@@ -72,6 +72,28 @@ static const char *env_suf[6] = {"rt", "bk", "lf", "ft", "up", "dn"};
 #define ENV_CNT (CS_PLAYERSKINS + MAX_CLIENTS * PLAYER_MULT)
 #define TEXTURE_CNT (ENV_CNT + 13)
 
+/* optech2: a picture (path without extension) as a true color one the
+   renderers load before the .pcx (png, tga, jpg) */
+static qboolean
+CL_PicInOtherFormat(const char *stem)
+{
+	static const char *extensions[] = {"png", "tga", "jpg"};
+	char path[MAX_OSPATH];
+	size_t i;
+
+	for (i = 0; i < sizeof(extensions) / sizeof(extensions[0]); i++)
+	{
+		Com_sprintf(path, sizeof(path), "%s.%s", stem, extensions[i]);
+
+		if (FS_FileExists(path))
+		{
+			return true;
+		}
+	}
+
+	return false;
+}
+
 void
 CL_RequestNextDownload(void)
 {
@@ -291,7 +313,14 @@ CL_RequestNextDownload(void)
 			char fn[MAX_OSPATH];
 
 			Com_sprintf(fn, sizeof(fn), "pics/%s.pcx",
-					cl.configstrings[precache_check++]);
+				cl.configstrings[precache_check]);
+
+			/* optech2: the renderers take a picture in another format too
+			   (the re-release's pics/friend.png): no download for it then */
+			if (CL_PicInOtherFormat(va("pics/%s", cl.configstrings[precache_check++])))
+			{
+				continue;
+			}
 
 			if (!CL_CheckOrDownloadFile(fn))
 			{
@@ -460,6 +489,12 @@ CL_RequestNextDownload(void)
 				char fn[MAX_OSPATH];
 
 				int n = precache_check++ - ENV_CNT - 1;
+
+				/* optech2: this side in another format (the re-release's png skies) */
+				if (CL_PicInOtherFormat(va("env/%s%s", cl.configstrings[CS_SKY], env_suf[n / 2])))
+				{
+					continue;
+				}
 
 				if (n & 1)
 				{
