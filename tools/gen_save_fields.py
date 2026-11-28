@@ -38,7 +38,8 @@ ROOTS = [("edict_t", "edict"), ("gclient_t", "client"), ("level_locals_t", "leve
 # members not saved: the engine's own bookkeeping, rebuilt when entities are linked again
 SKIP = {
     # client: set again for player slots on load; ai: bot state, set up again when a bot spawns
-    "edict_t": {"area", "client", "ai"},
+    # net: net fields, set again each frame (G_UpdateNetFields)
+    "edict_t": {"area", "client", "ai", "net"},
     # set by InitAllocations when the game is loaded
     "game_locals_t": {"clients", "maxclients", "maxentities"},
     # CTF multiplayer state (ghost slot, menu, grapple hook), not used in saved games

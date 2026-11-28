@@ -708,6 +708,48 @@ FX_EntityState(int entnum, vec3_t origin, vec3_t angles)
 	return true;
 }
 
+/* optech2: version 9, the server game's net fields */
+static int
+FX_NetFieldIndex(const char *name)
+{
+	int i;
+
+	for (i = 0; name && (i < cl.num_netfields); i++)
+	{
+		if (!strcmp(cl.netfield_names[i], name))
+		{
+			return i;
+		}
+	}
+
+	return -1;
+}
+
+static qboolean
+FX_EntityNetField(int entnum, int field, optech2_netvalue_t *current, optech2_netvalue_t *prev)
+{
+	const centity_t *ent;
+
+	if ((entnum < 1) || (entnum >= cl_numentities) || (field < 0) || (field >= cl.num_netfields))
+	{
+		return false;
+	}
+
+	ent = &cl_entities[entnum];
+
+	if (current)
+	{
+		current->i = ent->current.netfields[field];
+	}
+
+	if (prev)
+	{
+		prev->i = ent->prev.netfields[field];
+	}
+
+	return true;
+}
+
 static float
 FX_CvarValue(const char *name)
 {
@@ -917,7 +959,8 @@ static const optech2_fx_import_t fx_import = {
 	R_RegisterModel, FX_RegisterPic, FX_AddEntity, FX_AddLight,
 	CL_MaterialFootstepSfx,
 	FX_ModelForIndex, FX_ModelName, FX_ModelBounds, FX_PlayerModel, FX_PlayerWeaponModel,
-	FX_CvarString};
+	FX_CvarString,
+	FX_NetFieldIndex, FX_EntityNetField};
 
 /* the game library's effects, if it has them */
 static void

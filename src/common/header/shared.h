@@ -1460,6 +1460,9 @@ typedef struct entity_state_s
 							/* are automatically cleared each frame */
 } entity_state_t;
 
+/* optech2: most fields a game library can add to the entity state */
+#define OPTECH2_MAX_NETFIELDS 16
+
 /* ReRelease states */
 typedef struct entity_rrstate_s
 {
@@ -1502,6 +1505,10 @@ typedef struct entity_xstate_s
 	   (0 = the usual, -1 = none); engine side only, from re-release games */
 	float loop_volume;
 	float loop_attenuation;
+
+	/* optech2: fields the game library defines (optech2_ext.h, netfields),
+	   raw 32-bit values (floats as their bits); our protocol only */
+	int netfields[OPTECH2_MAX_NETFIELDS];
 } entity_xstate_t;
 
 typedef struct

@@ -200,6 +200,94 @@ MSG_ConfigString_Size(const char *s)
 	return strlen(s) + 4; /* string length + null char + message type + index */
 }
 
+/* optech2: net field values go out as zigzag varints: small numbers
+   either side of 0 take a byte */
+static unsigned
+NetFieldZigzag(int value)
+{
+	return ((unsigned)value << 1) ^ ((value < 0) ? ~0u : 0u);
+}
+
+static int
+NetFieldVarIntSize(unsigned value)
+{
+	int size = 1;
+
+	while (value >= 0x80)
+	{
+		value >>= 7;
+		size++;
+	}
+
+	return size;
+}
+
+/* which net fields differ, a bit each */
+static unsigned
+NetFieldsChanged(const entity_xstate_t *from, const entity_xstate_t *to)
+{
+	unsigned changed = 0;
+	int i;
+
+	for (i = 0; i < OPTECH2_MAX_NETFIELDS; i++)
+	{
+		if (from->netfields[i] != to->netfields[i])
+		{
+			changed |= 1u << i;
+		}
+	}
+
+	return changed;
+}
+
+static size_t
+NetFieldsSize(const entity_xstate_t *from, const entity_xstate_t *to)
+{
+	unsigned changed = NetFieldsChanged(from, to);
+	size_t size = NetFieldVarIntSize(changed);
+	int i;
+
+	for (i = 0; i < OPTECH2_MAX_NETFIELDS; i++)
+	{
+		if (changed & (1u << i))
+		{
+			size += NetFieldVarIntSize(NetFieldZigzag(to->netfields[i]));
+		}
+	}
+
+	return size;
+}
+
+void
+MSG_WriteVarUInt(sizebuf_t *sb, unsigned value)
+{
+	while (value >= 0x80)
+	{
+		MSG_WriteByte(sb, (value & 0x7f) | 0x80);
+		value >>= 7;
+	}
+
+	MSG_WriteByte(sb, value);
+}
+
+/* the net fields that differ from the old state; the rest stay as they were */
+void
+MSG_ReadNetFields(sizebuf_t *msg_read, int *values)
+{
+	unsigned changed = MSG_ReadVarUInt(msg_read);
+	int i;
+
+	for (i = 0; i < OPTECH2_MAX_NETFIELDS; i++)
+	{
+		if (changed & (1u << i))
+		{
+			unsigned zigzag = MSG_ReadVarUInt(msg_read);
+
+			values[i] = (int)((zigzag >> 1) ^ (0u - (zigzag & 1)));
+		}
+	}
+}
+
 static uint64_t
 DeltaEntityBits(const entity_xstate_t *from,
 		const entity_xstate_t *to,
@@ -281,6 +369,12 @@ DeltaEntityBits(const entity_xstate_t *from,
 		((to->loop_volume != from->loop_volume) || (to->loop_attenuation != from->loop_attenuation)))
 	{
 		bits |= U_LOOPSOUND;
+	}
+
+	/* optech2: the game's own fields, our protocol only */
+	if ((protocol == PROTOCOL_VERSION) && NetFieldsChanged(from, to))
+	{
+		bits |= U_NETFIELDS;
 	}
 
 	if (to->frame != from->frame)
@@ -665,6 +759,11 @@ MSG_DeltaEntity_Size(const entity_xstate_t *from, const entity_xstate_t *to,
 	if (bits & U_LOOPSOUND)
 	{
 		sz += 2;
+	}
+
+	if (bits & U_NETFIELDS)
+	{
+		sz += NetFieldsSize(from, to);
 	}
 
 	if (bits & U_SOLID)
@@ -1505,6 +1604,22 @@ MSG_WriteDeltaEntity(const entity_xstate_t *from,
 		MSG_WriteByte(msg, (int)(Q_clamp(to->loop_volume, 0, 1) * 255.0f + 0.5f));
 		MSG_WriteByte(msg, (int)((Q_clamp(to->loop_attenuation, -1, 4) + 1) * 50.0f + 0.5f));
 	}
+
+	if (bits & U_NETFIELDS)
+	{
+		unsigned changed = NetFieldsChanged(from, to);
+		int i;
+
+		MSG_WriteVarUInt(msg, changed);
+
+		for (i = 0; i < OPTECH2_MAX_NETFIELDS; i++)
+		{
+			if (changed & (1u << i))
+			{
+				MSG_WriteVarUInt(msg, NetFieldZigzag(to->netfields[i]));
+			}
+		}
+	}
 }
 
 void
@@ -1551,6 +1666,33 @@ MSG_ReadByte(sizebuf_t *msg_read)
 	msg_read->readcount++;
 
 	return c;
+}
+
+/* optech2: 7 bits a byte, low first, high bit set while more follow */
+unsigned
+MSG_ReadVarUInt(sizebuf_t *msg_read)
+{
+	unsigned value = 0;
+	int shift;
+
+	for (shift = 0; shift < 35; shift += 7)
+	{
+		int c = MSG_ReadByte(msg_read);
+
+		if (c == -1)
+		{
+			break; /* past the end; the caller sees the bad read */
+		}
+
+		value |= (unsigned)(c & 0x7f) << shift;
+
+		if (!(c & 0x80))
+		{
+			break;
+		}
+	}
+
+	return value;
 }
 
 int

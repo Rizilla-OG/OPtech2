@@ -1420,6 +1420,7 @@ void M_SetStandMinMax(edict_t *ent, float *mins, float *maxs);
 
 /* g_phys.c */
 void G_RunEntity(edict_t *ent);
+void G_UpdateNetFields(edict_t *ent); /* optech2 */
 void SV_AddGravity(edict_t *ent);
 
 /* g_main.c */
@@ -1876,6 +1877,13 @@ typedef struct
 	float next_tick;
 } bmodel_anim_t;
 
+/* optech2: an entity's net fields (g_extension.c) */
+typedef struct
+{
+	short health; /* monsters: health, 0 when dead */
+	short max_health;
+} edict_net_t;
+
 struct edict_s
 {
 	entity_state_t s;
@@ -2079,6 +2087,10 @@ struct edict_s
 	float last_update;
 
 	int hackflags; /* optech2: re-release "hackflags" key (Quake II 64 cameras, monsters) */
+
+	/* optech2: net fields, sent to clients with the entity's state
+	   (g_extension.c lists them); set each frame by G_UpdateNetFields */
+	edict_net_t net;
 };
 
 #define SPHERE_DEFENDER 0x0001

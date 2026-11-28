@@ -161,8 +161,9 @@ void
 SV_GetEntityState(const edict_t *svent, entity_xstate_t *state)
 {
 #ifdef DEBUG
-	/* optech2: two loop sound floats follow */
-	if (sizeof(entity_xstate_t) != sizeof(entity_state_t) + sizeof(entity_rrstate_t) + 2 * sizeof(float))
+	/* optech2: two loop sound floats and the game's net fields follow */
+	if (sizeof(entity_xstate_t) != sizeof(entity_state_t) + sizeof(entity_rrstate_t) + 2 * sizeof(float) +
+									   OPTECH2_MAX_NETFIELDS * sizeof(int))
 	{
 		Sys_Error("%s: incorrect entity struct sizes\n", __func__);
 	}
@@ -175,6 +176,9 @@ SV_GetEntityState(const edict_t *svent, entity_xstate_t *state)
 	state->loop_volume = 0;
 	state->loop_attenuation = 0;
 	SV_RR_LoopSound(svent, &state->loop_volume, &state->loop_attenuation);
+
+	/* optech2: the game library's own fields */
+	SV_GetNetFields(svent, state->netfields);
 }
 
 /*

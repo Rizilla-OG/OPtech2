@@ -638,11 +638,19 @@ SV_ServerRecord_f(void)
 
 	/* 2 means server demo */
 	MSG_WriteByte(&buf, 2);   /* demos are always attract loops */
+	/* optech2: our protocol carries the tick rate too (as SV_New_f writes it) */
+	if (IS_QIIRR_PROTOCOL(protocol) || (protocol == PROTOCOL_VERSION))
+	{
+		MSG_WriteByte(&buf, sv.tickrate);
+	}
 	MSG_WriteString(&buf, (char *)Cvar_VariableString("gamedir"));
 	MSG_WriteShort(&buf, -1);
 
 	/* send full levelname */
 	MSG_WriteString(&buf, sv.configstrings[CS_NAME]);
+
+	/* optech2: the game's net fields */
+	SV_WriteNetFields(&buf, protocol);
 
 	for (i = 0; i < MAX_CONFIGSTRINGS; i++)
 	{

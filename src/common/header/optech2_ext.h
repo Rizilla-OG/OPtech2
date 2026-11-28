@@ -44,6 +44,51 @@ typedef struct
 } optech2_pmove_ext_t;
 
 /*
+ * Net fields: the game library adds its own fields to every entity's state.
+ * Each names a field of the game's edict_t (offset from the edict's start);
+ * the engine reads it as each snapshot is built and sends it like the stock
+ * fields (deltas, baselines, demos), on our protocol only. Clients read them
+ * by name (optech2_fx_import_t NetFieldIndex / EntityNetField). At most
+ * OPTECH2_MAX_NETFIELDS fields; small integers cost the least on the wire.
+ */
+#define OPTECH2_EXT_NETFIELDS "optech2_netfields"
+#define OPTECH2_NETFIELDS_EXT_VERSION 1
+
+typedef enum
+{
+	OPTECH2_NETFIELD_INT8 = 1,
+	OPTECH2_NETFIELD_UINT8,
+	OPTECH2_NETFIELD_INT16,
+	OPTECH2_NETFIELD_UINT16,
+	OPTECH2_NETFIELD_INT32,
+	OPTECH2_NETFIELD_UINT32,
+	OPTECH2_NETFIELD_FLOAT,
+	OPTECH2_NETFIELD_NUM_TYPES
+} optech2_netfield_type_t;
+
+typedef struct
+{
+	const char *name; /* up to 31 characters */
+	int type; /* optech2_netfield_type_t */
+	int offset; /* in the game's edict_t, offsetof(edict_t, ...) */
+} optech2_netfield_t;
+
+typedef struct
+{
+	int version; /* OPTECH2_NETFIELDS_EXT_VERSION */
+	int num_fields;
+	const optech2_netfield_t *fields;
+} optech2_netfields_ext_t;
+
+/* a field's value: i for the integer types, u for UINT32, f for FLOAT */
+typedef union
+{
+	int i;
+	unsigned u;
+	float f;
+} optech2_netvalue_t;
+
+/*
  * Client effects: the game library draws effects the server sends as
  * temporary entities (svc_temp_entity). The engine offers it the calls in
  * optech2_fx_import_t; the library returns optech2_fx_ext_t. A temp entity
@@ -51,7 +96,7 @@ typedef struct
  * ones; types it doesn't handle get the engine's built-in effects.
  */
 #define OPTECH2_EXT_FX "optech2_fx"
-#define OPTECH2_FX_EXT_VERSION 8 /* optech2: 6 adds ClearModels, 7 AddEntityModels, 8 AddViewWeapon + AddShadowLight */
+#define OPTECH2_FX_EXT_VERSION 9 /* optech2: 6 adds ClearModels, 7 AddEntityModels, 8 AddViewWeapon + AddShadowLight, 9 net fields */
 
 struct sfx_s;
 struct model_s;
@@ -243,6 +288,14 @@ typedef struct
 	   weapon in the next (cl_vwep off or unknown: the default one) */
 	struct model_s *(*PlayerWeaponModel)(int skinnum);
 	const char *(*CvarString)(const char *name);
+
+	/* version 9: the server game's net fields (OPTECH2_EXT_NETFIELDS) as the
+	   server sent them. NetFieldIndex: the field's index, -1 if the server
+	   has none of that name (or uses another protocol). EntityNetField: the
+	   field's value in the entity's current and previous state (prev may be
+	   NULL); false if the entity or field isn't known */
+	int (*NetFieldIndex)(const char *name);
+	qboolean (*EntityNetField)(int entnum, int field, optech2_netvalue_t *current, optech2_netvalue_t *prev);
 } optech2_fx_import_t;
 
 typedef struct

@@ -28,6 +28,9 @@
  * =======================================================================
  */
 
+#include <limits.h>
+#include <stddef.h>
+
 #include "header/local.h"
 #include "../common/header/optech2_ext.h"
 
@@ -54,6 +57,39 @@ static const optech2_server_ext_t server_extension = {
 	Server_SetImport,
 };
 
+/* net fields: our edict's own state for clients (optech2_ext.h) */
+static const optech2_netfield_t netfields[] = {
+	{"health", OPTECH2_NETFIELD_INT16, offsetof(edict_t, net.health)},
+	{"max_health", OPTECH2_NETFIELD_INT16, offsetof(edict_t, net.max_health)},
+};
+
+static const optech2_netfields_ext_t netfields_extension = {
+	OPTECH2_NETFIELDS_EXT_VERSION,
+	sizeof(netfields) / sizeof(netfields[0]),
+	netfields};
+
+static short
+NetFieldShort(int value)
+{
+	return (value < 0) ? 0 : ((value > SHRT_MAX) ? SHRT_MAX : value);
+}
+
+/* each frame, after the entities ran */
+void
+G_UpdateNetFields(edict_t *ent)
+{
+	if ((ent->svflags & SVF_MONSTER) && !(ent->svflags & SVF_DEADMONSTER) && ent->max_health)
+	{
+		ent->net.health = NetFieldShort(ent->health);
+		ent->net.max_health = NetFieldShort(ent->max_health);
+	}
+	else
+	{
+		ent->net.health = 0;
+		ent->net.max_health = 0;
+	}
+}
+
 /*
  * OPtech2 additions the game library offers the engine, by name; NULL for
  * names it doesn't know. Exported next to GetGameAPI and GetCGameAPI.
@@ -74,6 +110,11 @@ OPtech2_GetExtension(const char *name)
 	if (name && !strcmp(name, OPTECH2_EXT_SERVER))
 	{
 		return (void *)&server_extension;
+	}
+
+	if (name && !strcmp(name, OPTECH2_EXT_NETFIELDS))
+	{
+		return (void *)&netfields_extension;
 	}
 
 	return NULL;

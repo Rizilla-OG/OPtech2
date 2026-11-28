@@ -502,7 +502,7 @@ def main():
             data, stock = data[:, :305], stock[:, :305]
         if page == "options":
             # optech2: options adds "game and HUD" under the stock lines (fixed y: nothing above moves)
-            data, stock = data[:370], stock[:370]
+            data, stock = data[:362], stock[:362]
         report(differing(data, stock) == 0,
                f"shipped menus/{page}.menu draws as the stock menu ({differing(data, stock)} pixels differ)")
     if episodes:

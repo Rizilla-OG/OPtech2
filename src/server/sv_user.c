@@ -175,6 +175,9 @@ SV_New_f(void)
 	/* send full levelname */
 	MSG_WriteString(&sv_client->netchan.message, sv.configstrings[CS_NAME]);
 
+	/* optech2: the game's net fields, before any entity state */
+	SV_WriteNetFields(&sv_client->netchan.message, sv_client->protocol);
+
 	/* game server */
 	if (sv.state == ss_game)
 	{

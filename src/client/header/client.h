@@ -183,6 +183,12 @@ typedef struct
 
 	int tickrate; /* optech2: server frames per second (was frame_msec) */
 
+	/* optech2: the server game's net fields (svc_netfields); values are in
+	   each entity_xstate_t's netfields */
+	int num_netfields;
+	char netfield_names[OPTECH2_MAX_NETFIELDS][32];
+	int netfield_types[OPTECH2_MAX_NETFIELDS];
+
 	/* optech2: weapon model animation frames change every 0.1 s; like
 	   monsters (centity_t), each change is spread over the time since the
 	   previous one (at most 100 ms) */

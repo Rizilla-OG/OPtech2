@@ -137,6 +137,7 @@ size_t MSG_DeltaEntity_Size(const entity_xstate_t *from, const entity_xstate_t *
 
 void MSG_WriteChar(sizebuf_t *sb, int c);
 void MSG_WriteByte(sizebuf_t *sb, int c);
+void MSG_WriteVarUInt(sizebuf_t *sb, unsigned value); /* optech2 */
 void MSG_WriteShort(sizebuf_t *sb, int c);
 void MSG_WriteLong(sizebuf_t *sb, int c);
 void MSG_WriteFloat(sizebuf_t *sb, float f);
@@ -165,6 +166,8 @@ void MSG_BeginReading(sizebuf_t *msg);
 
 int MSG_ReadChar(sizebuf_t *msg_read);
 int MSG_ReadByte(sizebuf_t *msg_read);
+unsigned MSG_ReadVarUInt(sizebuf_t *msg_read); /* optech2 */
+void MSG_ReadNetFields(sizebuf_t *msg_read, int *values); /* optech2 */
 int MSG_ReadShort(sizebuf_t *msg_read);
 int MSG_ReadLong(sizebuf_t *msg_read);
 float MSG_ReadFloat(sizebuf_t *msg_read);
@@ -307,6 +310,9 @@ enum svc_ops_e
 
 	/* Q2Test / Quake World messages */
 	svc_chokecount,             /* Packets choked */
+
+	/* optech2: our protocol only */
+	svc_netfields, /* [byte] count, then [byte] type [string] name each */
 };
 
 /* ============================================== */
@@ -426,6 +432,7 @@ enum clc_ops_e
 #define U_OWNER  (1LL << 34)
 #define U_OLDFRAME (1LL << 35)
 #define U_LOOPSOUND (1LL << 36) /* optech2: loop sound volume and attenuation, a byte each */
+#define U_NETFIELDS (1LL << 37) /* optech2: the game's net fields: a changed mask, then each value (varints) */
 
 /* CMD - Command text buffering and command execution */
 

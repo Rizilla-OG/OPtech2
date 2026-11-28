@@ -27,6 +27,7 @@
 
 #include <errno.h>
 #include "header/client.h"
+#include "../common/header/optech2_ext.h" /* optech2: net field types */
 #include "input/header/input.h"
 
 void CL_ForwardToServer_f(void);
@@ -269,6 +270,19 @@ CL_Record_f(void)
 	MSG_WriteShort(&buf, cl.playernum);
 
 	MSG_WriteString(&buf, cl.configstrings[CS_NAME]);
+
+	/* optech2: the server game's net fields, as they came */
+	if (cl.num_netfields && (cls.serverProtocol == PROTOCOL_VERSION))
+	{
+		MSG_WriteByte(&buf, svc_netfields);
+		MSG_WriteByte(&buf, cl.num_netfields);
+
+		for (i = 0; i < cl.num_netfields; i++)
+		{
+			MSG_WriteByte(&buf, cl.netfield_types[i]);
+			MSG_WriteString(&buf, cl.netfield_names[i]);
+		}
+	}
 
 	/* configstrings */
 	for (i = 0; i < MAX_CONFIGSTRINGS; i++)
@@ -666,6 +680,91 @@ CL_CurrentMap_f(void)
 	Com_Printf("%s\n", cl.configstrings[CS_MODELS + 1]);
 }
 
+/* optech2: the server game's net fields, and one entity's values */
+static void
+CL_NetFields_f(void)
+{
+	static const char *type_names[OPTECH2_NETFIELD_NUM_TYPES] = {
+		"?", "int8", "uint8", "int16", "uint16", "int32", "uint32", "float"};
+	int entnum = (Cmd_Argc() > 1) ? (int)strtol(Cmd_Argv(1), NULL, 10) : 0;
+	int i;
+
+	if (!cl.num_netfields)
+	{
+		Com_Printf("no net fields from this server\n");
+		return;
+	}
+
+	/* "all": one line per entity in this frame with a field set */
+	if ((Cmd_Argc() > 1) && !strcmp(Cmd_Argv(1), "all"))
+	{
+		for (entnum = 1; entnum < cl_numentities; entnum++)
+		{
+			const centity_t *ent = &cl_entities[entnum];
+			char line[1024];
+			qboolean any = false;
+
+			if (ent->serverframe != cl.frame.serverframe)
+			{
+				continue;
+			}
+
+			Com_sprintf(line, sizeof(line), "netfield entity %d", entnum);
+
+			for (i = 0; i < cl.num_netfields; i++)
+			{
+				optech2_netvalue_t value;
+
+				value.i = ent->current.netfields[i];
+				any |= (value.i != 0);
+				Q_strlcat(line, (cl.netfield_types[i] == OPTECH2_NETFIELD_FLOAT) ? va(" %s %g", cl.netfield_names[i], value.f) : va(" %s %d", cl.netfield_names[i], value.i), sizeof(line));
+			}
+
+			if (any)
+			{
+				Com_Printf("%s\n", line);
+			}
+		}
+
+		return;
+	}
+
+	if (entnum && ((entnum < 1) || (entnum >= cl_numentities)))
+	{
+		Com_Printf("no entity %d\n", entnum);
+		return;
+	}
+
+	for (i = 0; i < cl.num_netfields; i++)
+	{
+		int type = cl.netfield_types[i];
+
+		Com_Printf("%2d %-24s %-6s", i, cl.netfield_names[i], type_names[type]);
+
+		if (entnum)
+		{
+			optech2_netvalue_t value;
+
+			value.i = cl_entities[entnum].current.netfields[i];
+
+			if (type == OPTECH2_NETFIELD_FLOAT)
+			{
+				Com_Printf(" %g", value.f);
+			}
+			else if (type == OPTECH2_NETFIELD_UINT32)
+			{
+				Com_Printf(" %u", value.u);
+			}
+			else
+			{
+				Com_Printf(" %d", value.i);
+			}
+		}
+
+		Com_Printf("\n");
+	}
+}
+
 static void
 CL_InitLocal(void)
 {
@@ -760,6 +859,7 @@ CL_InitLocal(void)
 	Cmd_AddCommand("pause", CL_Pause_f);
 	Cmd_AddCommand("pingservers", CL_PingServers_f);
 	Cmd_AddCommand("skins", CL_Skins_f);
+	Cmd_AddCommand("netfields", CL_NetFields_f); /* optech2 */
 
 	Cmd_AddCommand("userinfo", CL_Userinfo_f);
 	Cmd_AddCommand("cl_netstats", CL_Netstats_f);

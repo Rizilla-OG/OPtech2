@@ -583,6 +583,162 @@ SV_ConnectGameExtensions(void)
 	}
 }
 
+/* optech2: the game library's net fields (optech2_ext.h), checked against
+   its edict size; sv_num_netfields is 0 for games without them */
+typedef struct
+{
+	char name[32];
+	int type;
+	int offset;
+} sv_netfield_t;
+
+static sv_netfield_t sv_netfields[OPTECH2_MAX_NETFIELDS];
+static int sv_num_netfields;
+
+static int
+SV_NetFieldSize(int type)
+{
+	switch (type)
+	{
+		case OPTECH2_NETFIELD_INT8:
+		case OPTECH2_NETFIELD_UINT8:
+			return 1;
+		case OPTECH2_NETFIELD_INT16:
+		case OPTECH2_NETFIELD_UINT16:
+			return 2;
+		case OPTECH2_NETFIELD_INT32:
+		case OPTECH2_NETFIELD_UINT32:
+		case OPTECH2_NETFIELD_FLOAT:
+			return 4;
+		default:
+			return 0;
+	}
+}
+
+/* after the game's Init, when its edict size is known */
+static void
+SV_ConnectNetFields(void)
+{
+	OPtech2_GetExtension_t get_extension = (OPtech2_GetExtension_t)Sys_GetGameProc("OPtech2_GetExtension");
+	const optech2_netfields_ext_t *ext = get_extension ? get_extension(OPTECH2_EXT_NETFIELDS) : NULL;
+	int i, j;
+
+	sv_num_netfields = 0;
+
+	if (!ext || sv_rerelease_game)
+	{
+		return;
+	}
+
+	if (ext->version != OPTECH2_NETFIELDS_EXT_VERSION)
+	{
+		Com_Printf("game library: net fields version %d, the engine needs %d; no net fields\n",
+			ext->version, OPTECH2_NETFIELDS_EXT_VERSION);
+		return;
+	}
+
+	if ((ext->num_fields < 0) || (ext->num_fields > OPTECH2_MAX_NETFIELDS) || (ext->num_fields && !ext->fields))
+	{
+		Com_Printf("game library: %d net fields, at most %d; no net fields\n", ext->num_fields,
+			OPTECH2_MAX_NETFIELDS);
+		return;
+	}
+
+	for (i = 0; i < ext->num_fields; i++)
+	{
+		const optech2_netfield_t *field = &ext->fields[i];
+		int size = SV_NetFieldSize(field->type);
+
+		if (!field->name || !field->name[0] || (strlen(field->name) >= sizeof(sv_netfields[0].name)) || !size ||
+			(field->offset < (int)sizeof(edict_t)) || (field->offset + size > ge->edict_size))
+		{
+			Com_Printf("game library: net field %d (%s) is bad; no net fields\n", i,
+				field->name ? field->name : "no name");
+			return;
+		}
+
+		for (j = 0; j < i; j++)
+		{
+			if (!strcmp(sv_netfields[j].name, field->name))
+			{
+				Com_Printf("game library: net field %s twice; no net fields\n", field->name);
+				return;
+			}
+		}
+
+		Q_strlcpy(sv_netfields[i].name, field->name, sizeof(sv_netfields[i].name));
+		sv_netfields[i].type = field->type;
+		sv_netfields[i].offset = field->offset;
+	}
+
+	sv_num_netfields = ext->num_fields;
+	Com_DPrintf("game library: %d net fields\n", sv_num_netfields);
+}
+
+/* an entity's net field values for its state; zeroes past the game's fields */
+void
+SV_GetNetFields(const edict_t *svent, int *values)
+{
+	const byte *base = (const byte *)svent;
+	int i;
+
+	memset(values, 0, OPTECH2_MAX_NETFIELDS * sizeof(int));
+
+	for (i = 0; i < sv_num_netfields; i++)
+	{
+		const byte *where = base + sv_netfields[i].offset;
+
+		switch (sv_netfields[i].type)
+		{
+			case OPTECH2_NETFIELD_INT8:
+				values[i] = *(const signed char *)where;
+				break;
+			case OPTECH2_NETFIELD_UINT8:
+				values[i] = *where;
+				break;
+			case OPTECH2_NETFIELD_INT16:
+			{
+				short value;
+				memcpy(&value, where, sizeof(value));
+				values[i] = value;
+				break;
+			}
+			case OPTECH2_NETFIELD_UINT16:
+			{
+				unsigned short value;
+				memcpy(&value, where, sizeof(value));
+				values[i] = value;
+				break;
+			}
+			default: /* 32 bits; floats as their bits */
+				memcpy(&values[i], where, sizeof(int));
+				break;
+		}
+	}
+}
+
+/* the field list for a client (svc_netfields), after the serverdata; our
+   protocol only, and only when the game has fields */
+void
+SV_WriteNetFields(sizebuf_t *msg, int protocol)
+{
+	int i;
+
+	if ((protocol != PROTOCOL_VERSION) || !sv_num_netfields)
+	{
+		return;
+	}
+
+	MSG_WriteByte(msg, svc_netfields);
+	MSG_WriteByte(msg, sv_num_netfields);
+
+	for (i = 0; i < sv_num_netfields; i++)
+	{
+		MSG_WriteByte(msg, sv_netfields[i].type);
+		MSG_WriteString(msg, sv_netfields[i].name);
+	}
+}
+
 /* optech2: the loaded game runs at sv_tickrate: our own game library (its
    extension) and re-release ones (they read gi.tick_rate). Classic game
    libraries count 0.1 s per frame and would run that many times too fast. */
@@ -617,6 +773,7 @@ SV_ShutdownGameProgs(void)
 		sv_optech2_ext = NULL;
 	}
 
+	sv_num_netfields = 0; /* optech2 */
 	Sys_UnloadGame();
 	ge = NULL;
 }
@@ -842,6 +999,7 @@ SV_InitGameProgs(void)
 	}
 
 	ge->Init();
+	SV_ConnectNetFields(); /* optech2 */
 
 	Com_Printf("------------------------------------\n\n");
 }

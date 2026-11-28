@@ -242,6 +242,8 @@ int SV_ModelIndex(const char *name);
 int SV_SoundIndex(const char *name);
 int SV_ImageIndex(const char *name);
 void SV_GetEntityState(const edict_t *svent, entity_xstate_t *state);
+void SV_GetNetFields(const edict_t *svent, int *values); /* optech2 */
+void SV_WriteNetFields(sizebuf_t *msg, int protocol); /* optech2 */
 
 void SV_WriteClientdataToMessage(client_t *client, sizebuf_t *msg);
 

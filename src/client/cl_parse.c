@@ -25,6 +25,7 @@
  */
 
 #include "header/client.h"
+#include "../common/header/optech2_ext.h" /* optech2: net field types */
 #include "input/header/input.h"
 #include "../common/unzip/miniz/miniz.h"
 
@@ -72,6 +73,7 @@ static const char *svc_strings[] = {
 
 	/* Quake World */
 	"svc_chokecount",
+	"svc_netfields",
 };
 
 void
@@ -612,6 +614,12 @@ CL_ParseDelta(const entity_xstate_t *from, entity_xstate_t *to, int number, uint
 		to->loop_attenuation = MSG_ReadByte(&net_message) / 50.0f - 1;
 		Com_DPrintf("%s: entity %d loop sound volume %.2f attenuation %.2f\n", __func__, to->number,
 			to->loop_volume, to->loop_attenuation);
+	}
+
+	/* optech2: the game's net fields; our protocol only */
+	if ((bits & U_NETFIELDS) && (cls.serverProtocol == PROTOCOL_VERSION))
+	{
+		MSG_ReadNetFields(&net_message, to->netfields);
 	}
 
 	/* Revalidate model indexes limits */
@@ -1469,6 +1477,35 @@ CL_GetProtocolName(int protocol)
 		default:
 			return "Unknown protocol version";
 	};
+}
+
+/* optech2: the server game's net field list; after the serverdata, before
+   any entity state */
+static void
+CL_ParseNetFields(void)
+{
+	int count = MSG_ReadByte(&net_message);
+	int i;
+
+	if ((count < 0) || (count > OPTECH2_MAX_NETFIELDS))
+	{
+		Com_Error(ERR_DROP, "%s: %d net fields, at most %d", __func__, count, OPTECH2_MAX_NETFIELDS);
+	}
+
+	for (i = 0; i < count; i++)
+	{
+		cl.netfield_types[i] = MSG_ReadByte(&net_message);
+		Q_strlcpy(cl.netfield_names[i], MSG_ReadString(&net_message), sizeof(cl.netfield_names[i]));
+
+		if ((cl.netfield_types[i] < OPTECH2_NETFIELD_INT8) || (cl.netfield_types[i] >= OPTECH2_NETFIELD_NUM_TYPES))
+		{
+			Com_Error(ERR_DROP, "%s: net field %s has bad type %d", __func__, cl.netfield_names[i],
+				cl.netfield_types[i]);
+		}
+	}
+
+	cl.num_netfields = count;
+	Com_DPrintf("%s: %d net fields\n", __func__, count);
 }
 
 static void
@@ -2823,6 +2860,10 @@ CL_ParseServerMessage(void)
 				break;
 
 			/* Quake World */
+			case svc_netfields: /* optech2 */
+				CL_ParseNetFields();
+				break;
+
 			case svc_chokecount:
 				Com_DPrintf("%s: %d packages skipped\n",
 					__func__, MSG_ReadByte(&net_message));

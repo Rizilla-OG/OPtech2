@@ -673,6 +673,17 @@ G_RunFrame(void)
 		G_RunEntity(ent);
 	}
 
+	/* optech2: what clients see of each entity beyond its stock state */
+	ent = &g_edicts[0];
+
+	for (i = 0; i < globals.num_edicts; i++, ent++)
+	{
+		if (ent->inuse)
+		{
+			G_UpdateNetFields(ent);
+		}
+	}
+
 	/* see if it is time to end a deathmatch */
 	CheckDMRules();
 

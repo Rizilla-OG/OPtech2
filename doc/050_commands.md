@@ -35,6 +35,10 @@ original clients (Vanilla Quake II) commands are still in place.
   * **stop**: Stop playback.
   * **toggle**: Pause or unpause playback.
 
+* **netfields <entity | all>**: Lists the server game's net fields (its
+  own entity fields), with one entity's values, or one line for each
+  entity in view that has a field set.
+
 * **playermodels**: Lists available multiplayer models.
 
 * **prefweap <weapons>**: Similar to the cycleweap command, this will
