@@ -87,17 +87,22 @@ def main():
             'delay 7000 "record netf"',
             'delay 8200 "netfields"', 'delay 8300 "netfields all"',
             'delay 8500 "+attack"', 'delay 8600 "-attack"',
-            'delay 9800 "netfields all"', 'delay 10000 "stop"', 'delay 10200 "quit"',
+            'delay 9800 "netfields all"', 'delay 10000 "stop"',
+            'delay 10200 "give flare gun"', 'delay 10250 "give flares"', 'delay 10300 "use flare gun"',
+            'delay 12000 "+attack"', 'delay 12100 "-attack"', 'delay 13000 "netfields all"', 'delay 13200 "quit"',
         ], arguments.datadir, home, OUTPUT_DIR / "live.log")
 
         listed = re.findall(r"^\s*\d+ (health|max_health)\s+int16", live, re.MULTILINE)
-        report(listed == ["health", "max_health"], f"client got the field list ({', '.join(listed) or 'none'})")
+        report(listed[:2] == ["health", "max_health"] and "light" in re.findall(r"^\s*\d+ (light)\s+int32", live, re.MULTILINE), f"client got the field list ({', '.join(listed) or 'none'})")
 
         health = supertank_health(live)
         report(bool(health) and health[0] == SUPERTANK_HEALTH,
                f"supertank's health reached the client ({health[0] if health else 'none'})")
         report(len(health) >= 2 and 0 < health[-1] < SUPERTANK_HEALTH,
                f"health went down after the shot ({health[-1] if health else 'none'})")
+        lights = [int(value) for value in re.findall(r"netfield entity \d+ .*light (-?\d+)", live) if int(value)]
+        report(bool(lights) and (lights[-1] >> 24) * 8 == 320,
+               f"a fired flare carries its light field ({hex(lights[-1]) if lights else 'none'})")
         report(not bad_lines(live), "no errors" + (f": {bad_lines(live)[0][:90]}" if bad_lines(live) else ""))
 
         demo = run(["demomap netf.dm2"] + [f'delay {1000 + 500 * step} "netfields all"' for step in range(30)]

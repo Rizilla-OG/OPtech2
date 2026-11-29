@@ -224,6 +224,38 @@ FX_AddCustomLight(const optech2_fx_entity_model_t *info, const entity_t *ent)
 		((unsigned char *)&color)[2] / 255.0f);
 }
 
+/*
+ * optech2: the game's "light" net field: radius / 8 in the top byte, then
+ * red, green, blue (g_extension.c NetLight). Flickers a little, as a
+ * flame. Servers without the field add nothing.
+ */
+static void
+FX_AddNetLight(int number, const vec3_t origin)
+{
+	static int light_field = -1, checked_time = -1;
+	optech2_netvalue_t value;
+	unsigned int packed;
+	float radius;
+
+	/* field indexes change with the server; look again each second */
+	if ((checked_time < 0) || (cl.time - checked_time > 1000) || (cl.time < checked_time))
+	{
+		light_field = (fxi->version >= 9) ? fxi->NetFieldIndex("light") : -1;
+		checked_time = cl.time;
+	}
+
+	if ((light_field < 0) || !fxi->EntityNetField(number, light_field, &value, NULL) || !value.i)
+	{
+		return;
+	}
+
+	packed = (unsigned int)value.i;
+	radius = 8.0f * (packed >> 24);
+	radius *= 0.9f + 0.1f * (fxi->Rand() % 1000) / 1000.0f;
+	V_AddLight(origin, radius, ((packed >> 16) & 255) / 255.0f, ((packed >> 8) & 255) / 255.0f,
+		(packed & 255) / 255.0f);
+}
+
 qboolean
 FX_AddEntityModels(optech2_fx_entity_model_t *info)
 {
@@ -234,6 +266,7 @@ FX_AddEntityModels(optech2_fx_entity_model_t *info)
 	entity_t ent = {0};
 
 	FX_RefreshState();
+	FX_AddNetLight(info->number, info->origin);
 
 	autorotate = anglemod(cl.time * 0.1f); /* bonus items rotate at a fixed rate */
 	autoanim = 2 * cl.time / 1000; /* brush models can auto animate their frames */

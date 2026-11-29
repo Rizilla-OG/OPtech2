@@ -242,6 +242,7 @@ Cmd_Give_f(edict_t *ent)
 	int i;
 	qboolean give_all;
 	edict_t *it_ent;
+	int skipped_items = 0; /* optech2: items this data has no model for */
 
 	if (!ent)
 	{
@@ -302,8 +303,9 @@ Cmd_Give_f(edict_t *ent)
 
 			if (!ItemHasValidModel(it))
 			{
-				gi.dprintf("Item %s does not have valid model\n",
-					it->classname ? it->classname : "<unknown>");
+				/* optech2: counted, one line at the end (mission pack
+				   items on data without their models) */
+				skipped_items++;
 				continue;
 			}
 
@@ -312,6 +314,12 @@ Cmd_Give_f(edict_t *ent)
 
 		if (!give_all)
 		{
+			if (skipped_items)
+			{
+				gi.cprintf(ent, PRINT_HIGH, "%d weapons left out: the data in use has no models for them\n",
+					skipped_items);
+			}
+
 			return;
 		}
 	}
@@ -334,12 +342,19 @@ Cmd_Give_f(edict_t *ent)
 
 			if (!ItemHasValidModel(it))
 			{
-				gi.dprintf("Item %s does not have valid model\n",
-					it->classname ? it->classname : "<unknown>");
+				/* optech2: counted, one line at the end (mission pack
+				   items on data without their models) */
+				skipped_items++;
 				continue;
 			}
 
 			Add_Ammo(ent, it, 1000);
+		}
+
+		if (skipped_items)
+		{
+			gi.cprintf(ent, PRINT_HIGH, "%d weapons and ammo left out: the data in use has no models for them\n",
+				skipped_items);
 		}
 
 		if (!give_all)

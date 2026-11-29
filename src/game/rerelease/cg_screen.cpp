@@ -1859,7 +1859,7 @@ void CG_InitScreen()
 {
     cl_paused = cgi.cvar("paused", "0", CVAR_NOFLAGS);
     cl_skipHud = cgi.cvar("cl_skipHud", "0", CVAR_ARCHIVE);
-    cl_healthbars = cgi.cvar("cl_healthbars", "1", CVAR_ARCHIVE); // optech2
+    cl_healthbars = cgi.cvar("cl_healthbars", "0", CVAR_ARCHIVE); // optech2
     scr_usekfont = cgi.cvar("scr_usekfont", "1", CVAR_NOFLAGS);
 
     scr_centertime  = cgi.cvar ("scr_centertime", "5.0",  CVAR_ARCHIVE); // [Sam-KEX] Changed from 2.5

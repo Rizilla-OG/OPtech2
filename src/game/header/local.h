@@ -979,6 +979,7 @@ void FixEntityPosition(const vec3_t ent_mins, const vec3_t ent_maxs, const edict
 void PrecacheItem(const gitem_t *it);
 void InitItems(void);
 qboolean ItemHasValidModel(const gitem_t *item);
+int NetLight(int radius, float red, float green, float blue); /* optech2: an edict_net_t light value */
 void SetItemNames(void);
 extern edict_t *ed_spawn_failed; /* optech2: the last entity that found no spawn function */
 void Compass_Update(edict_t *ent, qboolean first); /* optech2 */
@@ -1882,6 +1883,7 @@ typedef struct
 {
 	short health; /* monsters: health, 0 when dead */
 	short max_health;
+	int light; /* a light clients add on it: NetLight() color and radius, 0 none */
 } edict_net_t;
 
 struct edict_s

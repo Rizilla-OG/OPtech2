@@ -61,6 +61,7 @@ static const optech2_server_ext_t server_extension = {
 static const optech2_netfield_t netfields[] = {
 	{"health", OPTECH2_NETFIELD_INT16, offsetof(edict_t, net.health)},
 	{"max_health", OPTECH2_NETFIELD_INT16, offsetof(edict_t, net.max_health)},
+	{"light", OPTECH2_NETFIELD_INT32, offsetof(edict_t, net.light)},
 };
 
 static const optech2_netfields_ext_t netfields_extension = {
@@ -72,6 +73,21 @@ static short
 NetFieldShort(int value)
 {
 	return (value < 0) ? 0 : ((value > SHRT_MAX) ? SHRT_MAX : value);
+}
+
+/* a light for edict_net_t: radius / 8 in the top byte (8..2040 units),
+   then red, green and blue a byte each; fx_entities.c reads it back */
+int
+NetLight(int radius, float red, float green, float blue)
+{
+	int steps = radius / 8;
+
+	steps = (steps < 1) ? 1 : ((steps > 255) ? 255 : steps);
+
+	return (int)(((unsigned)steps << 24) |
+				 ((unsigned)(Q_clamp(red, 0, 1) * 255) << 16) |
+				 ((unsigned)(Q_clamp(green, 0, 1) * 255) << 8) |
+				 (unsigned)(Q_clamp(blue, 0, 1) * 255));
 }
 
 /* each frame, after the entities ran */

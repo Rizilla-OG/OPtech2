@@ -2085,6 +2085,10 @@ flare_think(edict_t *self)
 	/* We're still active, so lets shoot some sparks. */
 	flare_sparks(self);
 
+	/* optech2: and light the room, green-white as the sparks (net field;
+	   set each think so a loaded save gets it back) */
+	self->net.light = NetLight(320, 0.6f, 1.0f, 0.5f);
+
 	/* We'll think again in .3 seconds */
 	self->nextthink = level.time + FRAMETIME;
 }
@@ -2130,6 +2134,7 @@ fire_flaregun(edict_t *self, vec3_t start, vec3_t aimdir, int damage,
 	flare->dmg_radius = damage_radius;
 	flare->classname = "flare";
 	flare->timestamp = level.time + 15; /* live for 15 seconds */
+	flare->net.light = NetLight(320, 0.6f, 1.0f, 0.5f); /* optech2: lit from the start */
 	gi.linkentity(flare);
 }
 
