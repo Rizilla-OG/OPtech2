@@ -558,6 +558,18 @@ SV_LocalSound(edict_t *player, int soundindex, float volume)
 	MSG_WriteByte(&client->datagram, 0);
 }
 
+/* optech2: server extension 5, a model's bounds for sizing rigid bodies */
+static int
+SV_ModelBounds(const char *name, float *mins, float *maxs)
+{
+	if (!name || !name[0] || (name[0] == '*') || !mins || !maxs)
+	{
+		return 0;
+	}
+
+	return Mod_GetFrameBounds(name, 0, mins, maxs); /* its first frame: a spinning item's all-frames box is a cube */
+}
+
 /* optech2: engine services for our game library (optech2_ext.h) */
 static const optech2_server_import_t sv_optech2_import = {
 	OPTECH2_SERVER_EXT_VERSION,
@@ -570,6 +582,7 @@ static const optech2_server_import_t sv_optech2_import = {
 	Phys_Impulse,
 	Phys_RadialPush,
 	Phys_BodyCount,
+	SV_ModelBounds,
 };
 
 static const optech2_server_ext_t *sv_optech2_ext;

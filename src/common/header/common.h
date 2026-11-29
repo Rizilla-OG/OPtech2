@@ -821,6 +821,7 @@ int Mod_LoadFile(const char *name, void **buffer);
 void Mod_FreeFile(const char *path);
 void Mod_AliasesInit(void);
 void Mod_AliasesFreeAll(void);
+qboolean Mod_GetFrameBounds(const char *name, int frame, float *mins, float *maxs); /* optech2 */
 const dmdxframegroup_t *Mod_GetModelInfo(const char *name, int *num,
 	float *mins, float *maxs);
 void Mod_GetModelFrameInfo(const char *name, int num, float *mins, float *maxs);

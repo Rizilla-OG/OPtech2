@@ -380,7 +380,7 @@ typedef struct
  * table; a game library without it just doesn't get them.
  */
 #define OPTECH2_EXT_SERVER "optech2_server"
-#define OPTECH2_SERVER_EXT_VERSION 4 /* optech2: 3 adds LocalSound, 4 rigid body physics */
+#define OPTECH2_SERVER_EXT_VERSION 5 /* optech2: 3 adds LocalSound, 4 rigid body physics, 5 ModelBounds */
 
 typedef struct
 {
@@ -414,6 +414,11 @@ typedef struct
 	void (*PhysImpulse)(int body, const float *point, const float *impulse);
 	void (*PhysRadialPush)(const float *center, float radius, float strength);
 	int (*PhysBodyCount)(void);
+
+	/* version 5: an alias model's bounds (its first frame), loaded if it isn't
+	   yet; false for a model the engine can't read. For sizing a rigid body
+	   to its model */
+	int (*ModelBounds)(const char *name, float *mins, float *maxs);
 } optech2_server_import_t;
 
 typedef struct

@@ -1003,3 +1003,68 @@ Mod_LoadFile(const char *name, void **buffer)
 
 	return FS_LoadFile(newname, buffer);
 }
+
+/*
+ * optech2: the bounds of one frame of an alias model (Mod_GetModelInfo's
+ * are over every frame, which for a spinning item is a cube); NULL-safe,
+ * false if the model can't be read
+ */
+qboolean
+Mod_GetFrameBounds(const char *name, int frame, float *mins, float *maxs)
+{
+	const model_t *mod;
+	const dmdx_t *paliashdr;
+	const daliasxframe_t *framep;
+	int i, n;
+
+	if (!name || !mins || !maxs)
+	{
+		return false;
+	}
+
+	mod = Mod_FindModel(name);
+
+	if (!mod)
+	{
+		mod = Mod_LoadAndStoreModel(name);
+	}
+
+	if (!mod || (mod->extradatasize <= 4) || (((int *)mod->extradata)[0] != IDALIASHEADER))
+	{
+		return false;
+	}
+
+	paliashdr = (const dmdx_t *)mod->extradata;
+
+	if ((paliashdr->num_frames <= 0) || (paliashdr->num_xyz <= 0))
+	{
+		return false;
+	}
+
+	if ((frame < 0) || (frame >= paliashdr->num_frames))
+	{
+		frame = 0;
+	}
+
+	framep = (const daliasxframe_t *)((const byte *)paliashdr + paliashdr->ofs_frames +
+									  (size_t)frame * paliashdr->framesize);
+
+	for (n = 0; n < 3; n++)
+	{
+		mins[n] = 999999;
+		maxs[n] = -999999;
+	}
+
+	for (i = 0; i < paliashdr->num_xyz; i++)
+	{
+		for (n = 0; n < 3; n++)
+		{
+			float v = framep->translate[n] + framep->verts[i].v[n] * framep->scale[n];
+
+			mins[n] = Q_min(mins[n], v);
+			maxs[n] = Q_max(maxs[n], v);
+		}
+	}
+
+	return true;
+}
