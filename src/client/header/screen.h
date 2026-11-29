@@ -30,6 +30,9 @@
 void	SCR_Init(void);
 
 void	SCR_UpdateScreen(void);
+void SCR_BeginSplash(const char *then_command); /* optech2: the startup splash */
+qboolean SCR_SplashActive(void);
+void SCR_EndSplash(void);
 void SCR_DrawStatsOverlay(void); /* optech2: cl_perf */
 
 void	SCR_SizeUp(void);

@@ -1398,6 +1398,17 @@ Key_Event(int key, qboolean down, qboolean special)
 		return;
 	}
 
+	/* optech2: a key or click during the startup splash skips it */
+	if (SCR_SplashActive())
+	{
+		if (down)
+		{
+			SCR_EndSplash();
+		}
+
+		return;
+	}
+
 	// evil hack for the joystick key altselector, which turns K_BTN_x into K_BTN_x_ALT
 	if(joy_altselector_pressed && key >= K_JOY_FIRST_BTN && key < K_JOY_FIRST_BTN_ALT)
 	{

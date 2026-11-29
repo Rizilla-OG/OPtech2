@@ -1128,6 +1128,8 @@ assets:
 	cp stuff/menus/*.menu stuff/menus/*.lua $(BINDIR)/baseq2/menus/
 	${Q}mkdir -p $(BINDIR)/baseq2/defs
 	cp stuff/defs/*.materials $(BINDIR)/baseq2/defs/
+	${Q}mkdir -p $(BINDIR)/baseq2/pics
+	cp stuff/pics/*.png $(BINDIR)/baseq2/pics/
 
 $(BINDIR)/baseq2/models/entity.dat: stuff/models/entity.dat
 	${Q}mkdir -p $(BINDIR)/baseq2/models

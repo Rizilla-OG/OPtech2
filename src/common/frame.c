@@ -71,6 +71,7 @@ qboolean sv_paused_at_load; /* optech2: set by SV_Loadgame_f, taken by the clien
 void Key_Init(void);
 void Key_Shutdown(void);
 void SCR_EndLoadingPlaque(void);
+void SCR_BeginSplash(const char *then_command); /* optech2: the startup splash (cl_screen.c) */
 #endif
 
 // Is the game portable?
@@ -433,7 +434,11 @@ Qcommon_Init(int argc, char **argv)
 		if (!dedicated->value)
 		{
 			// Start demo loop...
+#ifndef DEDICATED_ONLY
+			SCR_BeginSplash("d1\n"); /* optech2: after the splash */
+#else
 			Cbuf_AddText("d1\n");
+#endif
 		}
 		else
 		{

@@ -1677,6 +1677,110 @@ SCR_Framecounter(void)
  * This is called every frame, and can also be called
  * explicitly to flush text to the screen.
  */
+/*
+ * optech2: the startup splash (pics/opentech2_splash.png, made by
+ * stuff/icon/opentech2/tools/make_splash.py): the logo on the dark brand
+ * color, fading in and out, shown on a plain start (nothing on the command
+ * line) before the demo loop. Any key or click skips it; cl_splash 0 turns
+ * it off.
+ */
+#define SPLASH_PIC "/pics/opentech2_splash.png"
+#define SPLASH_FADE_IN_MSEC 500
+#define SPLASH_HOLD_MSEC 2000
+#define SPLASH_FADE_OUT_MSEC 600
+#define SPLASH_WIDTH_SHARE 0.7f /* of the screen's width */
+
+static qboolean splash_active;
+static int splash_start; /* Sys_Milliseconds of its first frame, 0 before */
+static char splash_then[MAX_QPATH]; /* the command to run after it */
+
+/* shows the splash, then runs then_command (the demo loop) */
+void
+SCR_BeginSplash(const char *then_command)
+{
+	const cvar_t *cl_splash = Cvar_Get("cl_splash", "1", CVAR_ARCHIVE);
+
+	if (!cl_splash->value)
+	{
+		Cbuf_AddText(then_command);
+		return;
+	}
+
+	Q_strlcpy(splash_then, then_command, sizeof(splash_then));
+	splash_start = 0;
+	splash_active = true;
+	SCR_EndLoadingPlaque(); /* the startup plaque would keep the screen off */
+}
+
+qboolean
+SCR_SplashActive(void)
+{
+	return splash_active;
+}
+
+/* the splash is over (its time, a key): run what comes after it */
+void
+SCR_EndSplash(void)
+{
+	if (!splash_active)
+	{
+		return;
+	}
+
+	splash_active = false;
+	Cbuf_AddText(splash_then);
+}
+
+static void
+SCR_DrawSplash(void)
+{
+	static const float background[4] = {12 / 255.0f, 16 / 255.0f, 10 / 255.0f, 1.0f}; /* #0C100A */
+	float shade[4] = {0, 0, 0, 0};
+	int now = Sys_Milliseconds();
+	int elapsed, pic_width, pic_height;
+
+	if (!splash_start)
+	{
+		splash_start = now;
+	}
+
+	elapsed = now - splash_start;
+
+	/* done, or something else started (a map, a demo, a connection) */
+	if ((elapsed > SPLASH_FADE_IN_MSEC + SPLASH_HOLD_MSEC + SPLASH_FADE_OUT_MSEC) ||
+		(cls.state != ca_disconnected))
+	{
+		SCR_EndSplash();
+		return;
+	}
+
+	Draw_FillColor(0, 0, viddef.width, viddef.height, background);
+
+	Draw_GetPicSize(&pic_width, &pic_height, SPLASH_PIC);
+
+	if ((pic_width > 0) && (pic_height > 0))
+	{
+		const int width = (int)(viddef.width * SPLASH_WIDTH_SHARE);
+		const int height = width * pic_height / pic_width;
+		Draw_StretchPic((viddef.width - width) / 2, (viddef.height - height) / 2, width, height, SPLASH_PIC);
+	}
+
+	/* fade in from black and out to it */
+	if (elapsed < SPLASH_FADE_IN_MSEC)
+	{
+		shade[3] = 1.0f - (float)elapsed / SPLASH_FADE_IN_MSEC;
+	}
+	else if (elapsed > SPLASH_FADE_IN_MSEC + SPLASH_HOLD_MSEC)
+	{
+		shade[3] = (float)(elapsed - SPLASH_FADE_IN_MSEC - SPLASH_HOLD_MSEC) / SPLASH_FADE_OUT_MSEC;
+	}
+
+	if (shade[3] > 0)
+	{
+		Draw_FillColor(0, 0, viddef.width, viddef.height, shade);
+	}
+}
+
 void
 SCR_UpdateScreen(void)
 {
@@ -1720,7 +1824,12 @@ SCR_UpdateScreen(void)
 	{
 		R_BeginFrame(separation[i]);
 
-		if (scr_draw_loading == 2)
+		if (splash_active) /* optech2: the startup splash, alone */
+		{
+			R_EndWorldRenderpass();
+			SCR_DrawSplash();
+		}
+		else if (scr_draw_loading == 2)
 		{
 			/* loading plaque over black screen */
 			int w, h;

@@ -1287,6 +1287,11 @@ add_custom_target(optech2_defs ALL
 	COMMAND ${CMAKE_COMMAND} -E copy_directory
 		${CMAKE_SOURCE_DIR}/stuff/defs
 		${OPTECH2_FONT_DIR}/../defs)
+# optech2: our own pictures (the startup splash), copied on every build
+add_custom_target(optech2_pics ALL
+	COMMAND ${CMAKE_COMMAND} -E copy_directory
+		${CMAKE_SOURCE_DIR}/stuff/pics
+		${OPTECH2_FONT_DIR}/../pics)
 
 if(${GL1_RENDERER})
 
