@@ -1,6 +1,7 @@
 // Copyright (c) ZeniMax Media Inc.
 // Licensed under the GNU General Public License 2.0.
 #include "cg_local.h"
+#include "../cgame_fx/fx_healthbars.h" // optech2: monster health bars
 
 constexpr int32_t STAT_MINUS      = 10;  // num frame for '-' stats digit
 constexpr const char *sb_nums[2][11] =
@@ -1677,6 +1678,45 @@ static void CG_ExecuteLayoutString (const char *s, vrect_t hud_vrect, vrect_t hu
 
 static cvar_t *cl_skipHud;
 static cvar_t *cl_paused;
+static cvar_t *cl_healthbars; // optech2: 0 off, 1 hurt monsters, 2 every monster
+
+/*
+================
+CG_DrawHealthBars
+
+optech2: a bar over each monster the player can see, from the game's
+health net fields (cgame_fx/fx_healthbars.c finds them)
+================
+*/
+static void CG_DrawHealthBars(int32_t scale)
+{
+    fx_healthbar_t bars[FX_MAX_HEALTHBARS];
+    int count = FX_HealthBars(bars, FX_MAX_HEALTHBARS, cl_healthbars->integer);
+
+    for (int i = 0; i < count; i++)
+    {
+        const fx_healthbar_t &bar = bars[i];
+        // as wide as the monster, within limits at the HUD scale
+        int width = (int)std::clamp(bar.width, 16.0f * scale, 64.0f * scale);
+        int height = 2 * scale;
+        int left = (int)bar.x - width / 2;
+        int top = (int)bar.y - height;
+        uint8_t alpha = (uint8_t)(255 * std::clamp(bar.alpha, 0.0f, 1.0f));
+        int filled = (int)(width * bar.fraction + 0.5f);
+        int trail = (int)(width * bar.trail_fraction + 0.5f);
+        rgba_t fill_color = bar.fraction > 0.5f ? rgba_t { 64, 200, 64, alpha } :
+            bar.fraction > 0.25f ? rgba_t { 230, 200, 40, alpha } : rgba_t { 220, 40, 30, alpha };
+
+        // dark backing with a 1-pixel edge, the recent damage, then the health
+        cgi.SCR_DrawColorPic(left - 1, top - 1, width + 2, height + 2, "_white", { 0, 0, 0, (uint8_t)(alpha * 3 / 4) });
+
+        if (trail > filled)
+            cgi.SCR_DrawColorPic(left + filled, top, trail - filled, height, "_white", { 255, 240, 220, alpha });
+
+        if (filled > 0)
+            cgi.SCR_DrawColorPic(left, top, filled, height, "_white", fill_color);
+    }
+}
 
 /*
 ================
@@ -1775,6 +1815,10 @@ void CG_DrawHUD (int32_t isplit, const cg_server_data_t *data, vrect_t hud_vrect
         return;
     }
 
+    // optech2: monster health bars, under the HUD
+    if (!cl_skipHud->integer && !(ps->stats[STAT_LAYOUTS] & LAYOUTS_HIDE_HUD) && cl_healthbars->integer > 0)
+        CG_DrawHealthBars(scale);
+
     // draw HUD
     if (!cl_skipHud->integer && !(ps->stats[STAT_LAYOUTS] & LAYOUTS_HIDE_HUD))
         CG_ExecuteLayoutString(cgi.get_configstring(CS_STATUSBAR), hud_vrect, hud_safe, scale, playernum, ps);
@@ -1815,6 +1859,7 @@ void CG_InitScreen()
 {
     cl_paused = cgi.cvar("paused", "0", CVAR_NOFLAGS);
     cl_skipHud = cgi.cvar("cl_skipHud", "0", CVAR_ARCHIVE);
+    cl_healthbars = cgi.cvar("cl_healthbars", "1", CVAR_ARCHIVE); // optech2
     scr_usekfont = cgi.cvar("scr_usekfont", "1", CVAR_NOFLAGS);
 
     scr_centertime  = cgi.cvar ("scr_centertime", "5.0",  CVAR_ARCHIVE); // [Sam-KEX] Changed from 2.5

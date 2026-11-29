@@ -750,6 +750,48 @@ FX_EntityNetField(int entnum, int field, optech2_netvalue_t *current, optech2_ne
 	return true;
 }
 
+/* optech2: version 10, for the HUD drawing over entities */
+static int
+FX_EntityCount(void)
+{
+	return cl_numentities;
+}
+
+static qboolean
+FX_EntityBox(int entnum, vec3_t origin, vec3_t mins, vec3_t maxs)
+{
+	const centity_t *ent;
+	int solid;
+
+	if ((entnum < 1) || (entnum >= cl_numentities))
+	{
+		return false;
+	}
+
+	ent = &cl_entities[entnum];
+	solid = ent->current.solid;
+
+	/* not in this frame, not solid, or a brush model (31) */
+	if ((ent->serverframe != cl.frame.serverframe) || !solid || (solid == 31))
+	{
+		return false;
+	}
+
+	/* the packed box, as prediction reads it */
+	mins[0] = mins[1] = -8.0f * (solid & 31);
+	maxs[0] = maxs[1] = 8.0f * (solid & 31);
+	mins[2] = -8.0f * ((solid >> 5) & 31);
+	maxs[2] = 8.0f * ((solid >> 10) & 63) - 32;
+	VectorCopy(ent->lerp_origin, origin);
+	return true;
+}
+
+static qboolean
+FX_ProjectToScreen(const vec3_t point, float *x, float *y)
+{
+	return V_ProjectToScreen(point, x, y);
+}
+
 static float
 FX_CvarValue(const char *name)
 {
@@ -960,7 +1002,8 @@ static const optech2_fx_import_t fx_import = {
 	CL_MaterialFootstepSfx,
 	FX_ModelForIndex, FX_ModelName, FX_ModelBounds, FX_PlayerModel, FX_PlayerWeaponModel,
 	FX_CvarString,
-	FX_NetFieldIndex, FX_EntityNetField};
+	FX_NetFieldIndex, FX_EntityNetField,
+	FX_EntityCount, FX_EntityBox, FX_ProjectToScreen};
 
 /* the game library's effects, if it has them */
 static void

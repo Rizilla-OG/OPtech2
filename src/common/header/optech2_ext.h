@@ -96,7 +96,7 @@ typedef union
  * ones; types it doesn't handle get the engine's built-in effects.
  */
 #define OPTECH2_EXT_FX "optech2_fx"
-#define OPTECH2_FX_EXT_VERSION 9 /* optech2: 6 adds ClearModels, 7 AddEntityModels, 8 AddViewWeapon + AddShadowLight, 9 net fields */
+#define OPTECH2_FX_EXT_VERSION 10 /* optech2: 6 adds ClearModels, 7 AddEntityModels, 8 AddViewWeapon + AddShadowLight, 9 net fields, 10 EntityCount + EntityBox + ProjectToScreen */
 
 struct sfx_s;
 struct model_s;
@@ -296,6 +296,15 @@ typedef struct
 	   NULL); false if the entity or field isn't known */
 	int (*NetFieldIndex)(const char *name);
 	qboolean (*EntityNetField)(int entnum, int field, optech2_netvalue_t *current, optech2_netvalue_t *prev);
+
+	/* optech2: version 10, for the HUD drawing over entities (health bars).
+	   EntityCount: entity numbers below it may be known. EntityBox: an
+	   entity in the current server frame, where it is drawn and its box
+	   (none for brush models: false). ProjectToScreen: where a world point
+	   shows on screen, in pixels; false behind the view */
+	int (*EntityCount)(void);
+	qboolean (*EntityBox)(int entnum, vec3_t origin, vec3_t mins, vec3_t maxs);
+	qboolean (*ProjectToScreen)(const vec3_t point, float *x, float *y);
 } optech2_fx_import_t;
 
 typedef struct
