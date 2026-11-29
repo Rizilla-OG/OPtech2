@@ -352,14 +352,14 @@ PrintDisplayModes(void)
 static void
 SetSDLIcon()
 {
-	#include "icon/q2icon64.h" // 64x64 32 Bit
+#include "icon/opentech2_icon64.h" // optech2: the OpenTech2 icon, 64x64 RGBA (stuff/icon/opentech2)
 
 	/* these masks are needed to tell SDL_CreateRGBSurface(From)
 	   to assume the data it gets is byte-wise RGB(A) data */
 	Uint32 rmask, gmask, bmask, amask;
 
 #if SDL_BYTEORDER == SDL_BIG_ENDIAN
-	int shift = (q2icon64.bytes_per_pixel == 3) ? 8 : 0;
+	int shift = (opentech2_icon64.bytes_per_pixel == 3) ? 8 : 0;
 	rmask = 0xff000000 >> shift;
 	gmask = 0x00ff0000 >> shift;
 	bmask = 0x0000ff00 >> shift;
@@ -368,10 +368,10 @@ SetSDLIcon()
 	rmask = 0x000000ff;
 	gmask = 0x0000ff00;
 	bmask = 0x00ff0000;
-	amask = (q2icon64.bytes_per_pixel == 3) ? 0 : 0xff000000;
+	amask = (opentech2_icon64.bytes_per_pixel == 3) ? 0 : 0xff000000;
 #endif
 
-	SDL_Surface* icon = SDL_CreateSurfaceFrom(q2icon64.width, q2icon64.height, SDL_GetPixelFormatForMasks(q2icon64.bytes_per_pixel * 8, rmask, gmask, bmask, amask), (void *)q2icon64.pixel_data, q2icon64.bytes_per_pixel * q2icon64.width);
+	SDL_Surface *icon = SDL_CreateSurfaceFrom(opentech2_icon64.width, opentech2_icon64.height, SDL_GetPixelFormatForMasks(opentech2_icon64.bytes_per_pixel * 8, rmask, gmask, bmask, amask), (void *)opentech2_icon64.pixel_data, opentech2_icon64.bytes_per_pixel * opentech2_icon64.width);
 	SDL_SetWindowIcon(window, icon);
 	SDL_DestroySurface(icon);
 }
