@@ -58,6 +58,7 @@ jobs:
         cp -r stuff/models publish/OpenTech2-linux_aarch64-${{github.sha}}/misc
         cp -r stuff/mapfixes publish/OpenTech2-linux_aarch64-${{github.sha}}/misc
         cp LICENSE publish/OpenTech2-linux_aarch64-${{github.sha}}/misc/docs/LICENSE.txt
+        cp src/common/physics/jolt/LICENSE publish/OpenTech2-linux_aarch64-${{github.sha}}/misc/docs/LICENSE-Jolt.txt
         cp README.md publish/OpenTech2-linux_aarch64-${{github.sha}}/misc/docs/README.txt
         cp doc/010_index.md publish/OpenTech2-linux_aarch64-${{github.sha}}/misc/docs/010_index.txt
         cp doc/020_installation.md publish/OpenTech2-linux_aarch64-${{github.sha}}/misc/docs/020_installation.txt
@@ -83,7 +84,7 @@ jobs:
           --suppress=constParameterCallback --inline-suppr \
           --include=tools/ci/cppcheck_shims.h \
           --suppress=uninitMemberVarNoCtor:src/game/rerelease/game.h \
-          -i src/common/nav/recast -i src/game/lua -i src/common/unzip \
+          -i src/common/nav/recast -i src/common/physics/jolt -i src/game/lua -i src/common/unzip \
           -i src/client/refresh/vk/volk -i src/client/refresh/gl1/glad-gles1 \
           -i src/client/refresh/gl3/glad -i src/client/refresh/gl3/glad-gles3 \
           -i src/client/refresh/gl4/glad \

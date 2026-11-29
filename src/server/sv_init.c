@@ -27,6 +27,7 @@
 #include "header/server.h"
 #include "../common/header/debugdraw.h"
 #include "../common/header/nav.h" /* optech2 */
+#include "../common/header/physics.h" /* optech2 */
 #include <limits.h>
 
 /* initialize the entities array to at least this many entities */
@@ -366,6 +367,9 @@ SV_SpawnServer(char *server, char *spawnpoint, server_state_t serverstate,
 		/* optech2: the navigation mesh for walking monsters (built, or
 		   loaded from its cache) */
 		Nav_LoadMap(server);
+
+		/* optech2: the rigid body world: the map's solid brushes */
+		Phys_LoadMap();
 	}
 
 	Com_sprintf(sv.configstrings[CS_MAPCHECKSUM],

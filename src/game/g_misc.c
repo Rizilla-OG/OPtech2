@@ -285,6 +285,9 @@ ThrowGib(edict_t *self, const char *gibname, int damage, gibtype_t type)
 	gib->nextthink = level.time + 10 + random() * 10;
 	gib->s.renderfx |= RF_IR_VISIBLE;
 
+	/* optech2: a rigid body that tumbles and settles (g_physics) */
+	G_PhysicsBody(gib, 3, 20, (type == GIB_ORGANIC) ? 0.1f : 0.4f);
+
 	gi.linkentity(gib);
 
 	return gib;
@@ -362,6 +365,9 @@ ThrowHead(edict_t *self, const char *gibname, int damage, gibtype_t type)
 
 	self->think = G_FreeEdict;
 	self->nextthink = level.time + 10 + random() * 10;
+
+	/* optech2: a rigid body that tumbles and settles (g_physics) */
+	G_PhysicsBody(self, 6, 40, (type == GIB_ORGANIC) ? 0.1f : 0.4f);
 
 	gi.linkentity(self);
 }
@@ -604,6 +610,10 @@ ThrowDebris(edict_t *self, char *modelname, float speed, vec3_t origin)
 	chunk->takedamage = DAMAGE_YES;
 	chunk->die = debris_die;
 	chunk->health = 250;
+
+	/* optech2: a rigid body that tumbles and settles (g_physics) */
+	G_PhysicsBody(chunk, 4, 30, 0.3f);
+
 	gi.linkentity(chunk);
 }
 

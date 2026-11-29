@@ -135,7 +135,7 @@ rather than keeping numbers for long.
 | `game.spawn(classname, x, y, z)` | Spawns an item or monster there, e.g. a drop where a monster died. Returns `true` if it spawned. |
 | `game.after(seconds, function)` | Runs the function once, after that many seconds of level time. `0` means the next server frame. Up to 1024 can wait at once. They're forgotten when the level changes and aren't kept in save games. |
 | `game.monsters()` | A list of the entity numbers of every living monster in the level. |
-| `game.entity(number)` | A table about that entity, or `nil` if the number isn't in use: `classname`, `health`, `max_health`, `x`, `y`, `z` (its feet), `yaw`, `frame` (animation frame), `player` and `monster` (`true` / `false`), `alive`, `enemy` (the entity number of who it's after, `0` for nobody). |
+| `game.entity(number)` | A table about that entity, or `nil` if the number isn't in use: `classname`, `health`, `max_health`, `x`, `y`, `z` (its feet), `yaw`, `frame` (animation frame), `player` and `monster` (`true` / `false`), `alive`, `enemy` (the entity number of who it's after, `0` for nobody), `physics` (`true` for a rigid body: a gib or debris with `g_physics 1`), `speed` (units per second). |
 | `game.damage(number, n)` | Hurts a player or monster by `n` (1 to 100000), the way lava does: armor, god mode and the damage events count, no knockback. |
 | `game.remove(number)` | Takes a monster or item out of the level, without a death. Players can't be removed. |
 | `game.find(classname)` | A list of the entity numbers of every entity of that class (`"misc_model"`, `"monster_tank"`, `"item_health"`). |

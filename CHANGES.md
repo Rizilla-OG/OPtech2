@@ -9,6 +9,16 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-11-29
 
+- **Physics (Jolt):** gibs, heads and debris are rigid bodies in a Jolt Physics world (v5.7.0, MIT,
+  bundled in `src/common/physics/jolt`). They tumble and bounce off the map's solid brushes, settle
+  where they land, fly off from explosions, get knocked by shots, and players and monsters shove them
+  aside walking through (each one is a moving box in the physics world). Players and monsters still
+  move the Quake II way (the plan's hybrid). `g_physics 0` gives the stock gibs back. The engine
+  builds the world from the map at load (`Physics: N world triangles`) and steps it each server
+  frame; game libraries get it through the server extension, version 4 (`PhysAddBox`,
+  `PhysGetState`, `PhysImpulse`, `PhysRadialPush`...), with a new `MOVETYPE_PHYSICS`. A save keeps
+  the gibs: loading gives them new bodies where they lie. Lua `game.entity` tells `physics` and
+  `speed`. New check `physics`. Builds with CMake and the Makefile, Linux and Windows.
 - **Behaviour definitions:** weapons take `fire_rate` (percent of the stock firing pace, 10 to 400;
   every weapon, the mission packs' too) and monsters take `speed_percent` (their whole animation,
   walking and attacks, 10 to 400), `aggression` (the chance they attack, in percent, 0 to 1000; `0`

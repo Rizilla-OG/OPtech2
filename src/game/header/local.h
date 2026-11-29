@@ -273,7 +273,8 @@ typedef enum
 	MOVETYPE_FLYMISSILE, /* extra size to monsters */
 	MOVETYPE_BOUNCE, /* added this (the comma at the end of line) */
 	MOVETYPE_WALLBOUNCE,
-	MOVETYPE_NEWTOSS    /* for deathball */
+	MOVETYPE_NEWTOSS, /* for deathball */
+	MOVETYPE_PHYSICS /* optech2: a rigid body in the engine's physics world (phys_body) */
 } movetype_t;
 
 typedef struct
@@ -753,6 +754,11 @@ extern int snd_fry;
 
 extern int debristhisframe;
 extern int gibsthisframe;
+void gib_think(edict_t *self); /* g_misc.c */
+void gib_touch(edict_t *self, edict_t *other, const cplane_t *plane, const csurface_t *surf); /* g_misc.c */
+qboolean G_PhysicsBody(edict_t *ent, float half_size, float mass, float bounce); /* optech2: g_phys.c */
+void G_PhysicsRemove(edict_t *ent); /* optech2: g_phys.c */
+void G_PhysicsRadialPush(const vec3_t center, float radius, float strength); /* optech2: g_phys.c */
 void M_WorldEffects(edict_t *ent);
 
 /* means of death */
@@ -867,6 +873,7 @@ extern cvar_t *g_coop_enable_lives; /* optech2: coop players have lives */
 extern cvar_t *g_coop_num_lives;
 extern cvar_t *g_classic_balance; /* optech2: 1 = the 1997 numbers instead of the re-release's */
 extern cvar_t *g_skip_cameras; /* optech2: 1 = every camera scene can be skipped (a key after 2 s) */
+extern cvar_t *g_physics; /* optech2: 1 = gibs and debris are rigid bodies (when the engine has physics) */
 extern cvar_t *g_monster_nav; /* optech2: 0 = monsters chase the stock way, without paths; 2 = and log ledge drops; 3 = and draw paths */
 extern cvar_t *sv_maxvelocity;
 
@@ -2007,6 +2014,8 @@ struct edict_s
 	int max_health;
 	int gib_health;
 	int deadflag;
+
+	int phys_body; /* optech2: MOVETYPE_PHYSICS: its body in the engine's physics world */
 
 	float duration;
 	vec3_t rotate;

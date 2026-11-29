@@ -91,6 +91,7 @@ static const savefield_t savefields_edict[] = {
 	{"max_health", offsetof(edict_t, max_health), sizeof(((edict_t *)0)->max_health), SF_RAW},
 	{"gib_health", offsetof(edict_t, gib_health), sizeof(((edict_t *)0)->gib_health), SF_RAW},
 	{"deadflag", offsetof(edict_t, deadflag), sizeof(((edict_t *)0)->deadflag), SF_RAW},
+	{"phys_body", offsetof(edict_t, phys_body), sizeof(((edict_t *)0)->phys_body), SF_RAW},
 	{"duration", offsetof(edict_t, duration), sizeof(((edict_t *)0)->duration), SF_RAW},
 	{"rotate", offsetof(edict_t, rotate), sizeof(((edict_t *)0)->rotate), SF_RAW},
 	{"speeds", offsetof(edict_t, speeds), sizeof(((edict_t *)0)->speeds), SF_RAW},

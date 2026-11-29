@@ -48,6 +48,7 @@ jobs:
         cp -r stuff/models publish/OpenTech2-macos-${{github.sha}}/misc
         cp -r stuff/mapfixes publish/OpenTech2-macos-${{github.sha}}/misc
         cp LICENSE publish/OpenTech2-macos-${{github.sha}}/misc/docs/LICENSE.txt
+        cp src/common/physics/jolt/LICENSE publish/OpenTech2-macos-${{github.sha}}/misc/docs/LICENSE-Jolt.txt
         cp README.md publish/OpenTech2-macos-${{github.sha}}/misc/docs/README.txt
         cp doc/010_index.md publish/OpenTech2-macos-${{github.sha}}/misc/docs/010_index.txt
         cp doc/020_installation.md publish/OpenTech2-macos-${{github.sha}}/misc/docs/020_installation.txt

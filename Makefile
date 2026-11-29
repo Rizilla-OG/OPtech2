@@ -1383,8 +1383,13 @@ GAME_OBJS_ = \
 # Used by the client
 # optech2: Recast/Detour (src/common/nav) find their own headers by name
 NAV_INCLUDE := -Isrc/common/nav/recast/Recast/Include -Isrc/common/nav/recast/Detour/Include
+# optech2: Jolt Physics (src/common/physics/jolt, MIT) finds its headers as <Jolt/...>
+NAV_INCLUDE += -Isrc/common/physics/jolt
+JOLT_OBJS_ := $(patsubst %.cpp,%.o,$(shell find src/common/physics/jolt/Jolt -name '*.cpp'))
 
 CLIENT_OBJS_ := \
+	$(JOLT_OBJS_) \
+	src/common/physics/physics.o \
 	src/common/nav/nav.o \
 	src/common/nav/recast/Detour/Source/DetourAlloc.o \
 	src/common/nav/recast/Detour/Source/DetourAssert.o \
@@ -1797,6 +1802,8 @@ endif
 
 # Used by the server
 SERVER_OBJS_ := \
+	$(JOLT_OBJS_) \
+	src/common/physics/physics.o \
 	src/common/nav/nav.o \
 	src/common/nav/recast/Detour/Source/DetourAlloc.o \
 	src/common/nav/recast/Detour/Source/DetourAssert.o \

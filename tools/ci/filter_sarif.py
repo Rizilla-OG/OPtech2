@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Drops code scanning results in bundled third-party code from SARIF files.
 
-The libraries under VENDORED_PATHS are bundled unmodified (Recast/Detour,
+The libraries under VENDORED_PATHS are bundled unmodified (Recast/Detour, Jolt,
 Lua, unzip, stb, pl_mpeg, volk, glad, minimp3, HandmadeMath): their warnings are upstream's, not ours. CodeQL can't skip
 them for C/C++ (paths-ignore only works for interpreted languages), so the
 CodeQL workflow analyses everything and this filters the SARIF before upload.
@@ -16,6 +16,7 @@ from pathlib import Path
 
 VENDORED_PATHS = (
     "src/common/nav/recast/",
+    "src/common/physics/jolt/",
     "src/game/lua/",
     "src/common/unzip/",
     # single-file libraries bundled next to our code

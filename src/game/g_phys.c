@@ -1002,6 +1002,143 @@ SV_Physics_Pusher(edict_t *ent)
 /* ================================================================== */
 
 /*
+ * optech2: rigid bodies. The engine's physics world (Jolt) moves the body;
+ * the entity follows it: place, turn and speed, then thinks as usual.
+ */
+
+/* gives ent a box body (half_size each way) that starts where it is, at
+   its velocity and turn speed; false (it keeps its movetype) when physics
+   is off or the engine has none */
+qboolean
+G_PhysicsBody(edict_t *ent, float half_size, float mass, float bounce)
+{
+	vec3_t half;
+	int body;
+
+	if (!ent || !g_physics || !g_physics->value || !gi_optech2 || !gi_optech2->PhysAddBox)
+	{
+		return false;
+	}
+
+	VectorSet(half, half_size, half_size, half_size);
+	body = gi_optech2->PhysAddBox(ent->s.origin, ent->s.angles, half, mass, ent->velocity, ent->avelocity,
+		bounce, 0.8f);
+
+	if (!body)
+	{
+		return false;
+	}
+
+	G_PhysicsRemove(ent); /* a body it had before (a head thrown twice) */
+	ent->phys_body = body;
+	ent->movetype = MOVETYPE_PHYSICS;
+	return true;
+}
+
+/* its body leaves the physics world (the entity is freed, or stops being one) */
+void
+G_PhysicsRemove(edict_t *ent)
+{
+	if (!ent || !ent->phys_body)
+	{
+		return;
+	}
+
+	if (gi_optech2 && gi_optech2->PhysRemove)
+	{
+		gi_optech2->PhysRemove(ent->phys_body);
+	}
+
+	ent->phys_body = 0;
+}
+
+/* an explosion: bodies near it fly off (strength: units per second at its middle) */
+void
+G_PhysicsRadialPush(const vec3_t center, float radius, float strength)
+{
+	if (gi_optech2 && gi_optech2->PhysRadialPush && gi_optech2->PhysBodyCount && gi_optech2->PhysBodyCount())
+	{
+		gi_optech2->PhysRadialPush(center, radius, strength);
+	}
+}
+
+/* an organic gib's splat when it first lands hard (gib_touch's job for a
+   tossed one) */
+static void
+SV_Physics_RigidLanding(edict_t *ent, const vec3_t old_velocity)
+{
+	vec3_t change;
+
+	if (ent->touch != gib_touch)
+	{
+		return;
+	}
+
+	VectorSubtract(ent->velocity, old_velocity, change);
+
+	if ((VectorLength(change) < 150) || (old_velocity[2] > -100))
+	{
+		return;
+	}
+
+	ent->touch = NULL;
+	gi.sound(ent, CHAN_VOICE, gi.soundindex("misc/fhit3.wav"), 1, ATTN_NORM, 0);
+
+	if (ent->s.modelindex == sm_meat_index)
+	{
+		ent->s.frame++;
+		ent->think = gib_think;
+		ent->nextthink = level.time + FRAMETIME;
+	}
+}
+
+static void
+SV_Physics_Rigid(edict_t *ent)
+{
+	vec3_t old_velocity;
+	int asleep = 0;
+
+	if (!ent)
+	{
+		return;
+	}
+
+	VectorCopy(ent->velocity, old_velocity);
+
+	if (!gi_optech2 || !gi_optech2->PhysGetState ||
+		!gi_optech2->PhysGetState(ent->phys_body, ent->s.origin, ent->s.angles, ent->velocity, &asleep))
+	{
+		/* its body is gone (a save was loaded, or physics turned off):
+		   a new one where it lies, or the stock bounce */
+		ent->phys_body = 0;
+		VectorClear(ent->avelocity);
+
+		if (!G_PhysicsBody(ent, 4, 20, 0.2f))
+		{
+			ent->movetype = MOVETYPE_BOUNCE;
+		}
+
+		SV_RunThink(ent);
+		return;
+	}
+
+	/* out of the map (it slipped through a gap in the world): gone */
+	if ((fabsf(ent->s.origin[0]) > 4096) || (fabsf(ent->s.origin[1]) > 4096) || (fabsf(ent->s.origin[2]) > 4096))
+	{
+		G_FreeEdict(ent);
+		return;
+	}
+
+	if (!asleep)
+	{
+		gi.linkentity(ent);
+		SV_Physics_RigidLanding(ent, old_velocity);
+	}
+
+	SV_RunThink(ent);
+}
+
+/*
  * Non moving objects can only think
  */
 static void
@@ -1610,6 +1747,9 @@ G_RunEntity(edict_t *ent)
 			break;
 		case MOVETYPE_NEWTOSS:
 			SV_Physics_NewToss(ent);
+			break;
+		case MOVETYPE_PHYSICS:
+			SV_Physics_Rigid(ent);
 			break;
 		default:
 			gi.dprintf("%s:%d has bad movetype: %d\n",

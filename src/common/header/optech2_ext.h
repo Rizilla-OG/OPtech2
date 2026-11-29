@@ -380,7 +380,7 @@ typedef struct
  * table; a game library without it just doesn't get them.
  */
 #define OPTECH2_EXT_SERVER "optech2_server"
-#define OPTECH2_SERVER_EXT_VERSION 3 /* optech2: 3 adds LocalSound */
+#define OPTECH2_SERVER_EXT_VERSION 4 /* optech2: 3 adds LocalSound, 4 rigid body physics */
 
 typedef struct
 {
@@ -399,6 +399,21 @@ typedef struct
 	/* a sound only this player hears, at full volume wherever they are
 	   (the re-release's local_sound for its own player) */
 	void (*LocalSound)(struct edict_s *player, int soundindex, float volume);
+
+	/* version 4: rigid bodies (Jolt Physics; common/header/physics.h has
+	   the details). The engine steps them each server frame before the
+	   game's frame, with every player and monster pushing them. Units are
+	   Quake units, angles an alias model's (pitch, yaw, roll) in degrees.
+	   PhysAddBox: a loose box half_size each way from origin; its body
+	   number, 0 if none could be made. PhysGetState: false once the body
+	   is gone (a new map, a save loaded: numbers are never reused) */
+	int (*PhysAddBox)(const float *origin, const float *angles, const float *half_size, float mass,
+		const float *velocity, const float *angular_velocity, float bounce, float friction);
+	void (*PhysRemove)(int body);
+	int (*PhysGetState)(int body, float *origin, float *angles, float *velocity, int *asleep);
+	void (*PhysImpulse)(int body, const float *point, const float *impulse);
+	void (*PhysRadialPush)(const float *center, float radius, float strength);
+	int (*PhysBodyCount)(void);
 } optech2_server_import_t;
 
 typedef struct

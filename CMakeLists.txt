@@ -615,6 +615,7 @@ set(Client-Source
 	${COMMON_SRC_DIR}/rerelease.c
 	${COMMON_SRC_DIR}/debugdraw.c
 	${COMMON_SRC_DIR}/nav/nav.cpp
+	${COMMON_SRC_DIR}/physics/physics.cpp
 	${COMMON_SRC_DIR}/nav/recast/Detour/Source/DetourAlloc.cpp
 	${COMMON_SRC_DIR}/nav/recast/Detour/Source/DetourAssert.cpp
 	${COMMON_SRC_DIR}/nav/recast/Detour/Source/DetourCommon.cpp
@@ -745,6 +746,7 @@ set(Server-Source
 	${COMMON_SRC_DIR}/rerelease.c
 	${COMMON_SRC_DIR}/debugdraw.c
 	${COMMON_SRC_DIR}/nav/nav.cpp
+	${COMMON_SRC_DIR}/physics/physics.cpp
 	${COMMON_SRC_DIR}/nav/recast/Detour/Source/DetourAlloc.cpp
 	${COMMON_SRC_DIR}/nav/recast/Detour/Source/DetourAssert.cpp
 	${COMMON_SRC_DIR}/nav/recast/Detour/Source/DetourCommon.cpp
@@ -1116,6 +1118,14 @@ set(VK-Header
 	${COMMON_SRC_DIR}/header/shared.h
 	)
 
+# optech2: Jolt Physics (src/common/physics/jolt, MIT license), rigid bodies
+# for gibs and debris (src/common/physics/physics.cpp)
+file(GLOB_RECURSE Jolt-Source CONFIGURE_DEPENDS ${COMMON_SRC_DIR}/physics/jolt/Jolt/*.cpp)
+add_library(optech2_jolt STATIC ${Jolt-Source})
+target_include_directories(optech2_jolt PUBLIC ${COMMON_SRC_DIR}/physics/jolt)
+set_target_properties(optech2_jolt PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON
+	POSITION_INDEPENDENT_CODE ON)
+
 # Main Quake 2 executable
 
 if(${CMAKE_SYSTEM_NAME} MATCHES "Windows")
@@ -1124,6 +1134,7 @@ if(${CMAKE_SYSTEM_NAME} MATCHES "Windows")
 	set_target_properties(yquake2 PROPERTIES
 			RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/release
 			)
+	target_link_libraries(yquake2 optech2_jolt) # optech2: physics
 	target_link_libraries(yquake2 ${yquake2LinkerFlags} ${yquake2ClientLinkerFlags}
 			${yquake2SDLLinkerFlags} ${yquake2ZLibLinkerFlags} ws2_32 winmm)
 	if(SDL3_SUPPORT)
@@ -1145,6 +1156,7 @@ else()
 			RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/release
 			OUTPUT_NAME OpenTech2 # optech2: own executable name
 			)
+	target_link_libraries(quake2 optech2_jolt) # optech2: physics
 	target_link_libraries(quake2 ${yquake2LinkerFlags} ${yquake2ClientLinkerFlags}
 		${yquake2SDLLinkerFlags} ${yquake2ZLibLinkerFlags})
 	if(SDL3_SUPPORT)
@@ -1179,6 +1191,7 @@ set_target_properties(q2ded PROPERTIES
 	RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/release
 	OUTPUT_NAME OpenTech2-server # optech2: own executable name
 	)
+target_link_libraries(q2ded optech2_jolt) # optech2: physics
 if(${CMAKE_SYSTEM_NAME} MATCHES "Windows")
 	target_link_libraries(q2ded ${yquake2LinkerFlags} ${yquake2ZLibLinkerFlags} ws2_32 winmm)
 else()

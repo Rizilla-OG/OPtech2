@@ -26,6 +26,7 @@
 
 #include "header/server.h"
 #include "../common/header/nav.h" /* optech2 */
+#include "../common/header/physics.h" /* optech2 */
 
 #define HEARTBEAT_SECONDS 300
 
@@ -339,6 +340,50 @@ SV_PrepWorldFrame(void)
 	}
 }
 
+/*
+ * optech2: the rigid body world (physics.h). Players and monsters are
+ * boxes in it that push loose bodies, moved to where they are at the
+ * speed they went; then it steps one server frame, before the game runs
+ * (the game reads where its bodies went).
+ */
+static void
+SV_RunPhysics(void)
+{
+	static vec3_t last_origin[MAX_EDICTS];
+	static int last_frame[MAX_EDICTS];
+	float seconds = 1.0f / sv.tickrate;
+	int i;
+
+	if (!ge || !ge->edicts || !Phys_BodyCount())
+	{
+		return; /* nothing loose to push */
+	}
+
+	for (i = 1; i < ge->num_edicts && i < MAX_EDICTS; i++)
+	{
+		edict_t *ent = EDICT_NUM(i);
+		vec3_t velocity = {0, 0, 0};
+
+		if (!ent->inuse || (ent->solid == SOLID_NOT) || (ent->solid == SOLID_TRIGGER) ||
+			!((ent->svflags & SVF_MONSTER) || ent->client) || (ent->svflags & SVF_DEADMONSTER))
+		{
+			continue;
+		}
+
+		if (last_frame[i] == sv.framenum - 1)
+		{
+			VectorSubtract(ent->s.origin, last_origin[i], velocity);
+			VectorScale(velocity, 1.0f / seconds, velocity);
+		}
+
+		VectorCopy(ent->s.origin, last_origin[i]);
+		last_frame[i] = sv.framenum;
+		Phys_SetMover(i, ent->s.origin, ent->mins, ent->maxs, velocity);
+	}
+
+	Phys_Step(seconds);
+}
+
 static void
 SV_RunGameFrame(void)
 {
@@ -359,6 +404,7 @@ SV_RunGameFrame(void)
 	/* don't run if paused */
 	if (!sv_paused->value || (maxclients->value > 1))
 	{
+		SV_RunPhysics(); /* optech2 */
 		ge->RunFrame();
 
 		/* never get more than one tic behind */
@@ -770,6 +816,7 @@ SV_Shutdown(const char *finalmsg, qboolean reconnect)
 	Master_Shutdown();
 	SV_ShutdownGameProgs();
 	Nav_Free(); /* optech2 */
+	Phys_ClearWorld(); /* optech2: the next map builds its own */
 
 	/* free current level */
 	if (sv.demofile)

@@ -740,6 +740,7 @@ G_FreeEdict(edict_t *ed)
 		return;
 	}
 
+	G_PhysicsRemove(ed); /* optech2: its rigid body goes too */
 	gi.unlinkentity(ed); /* unlink from world */
 
 	if (deathmatch->value || coop->value)

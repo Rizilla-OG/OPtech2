@@ -183,10 +183,18 @@ clock. `run_all.py --headless` runs only the checks that need no window or sound
 - `python3 tests/rerelease/rr_path_check.py`: a re-release game's monsters path on our mesh (a Berserker through a slot, a Tank around)
 - `python3 tests/run_all.py`: all of the above and more (`--list` names them)
 
+## Physics
+
+Gibs and debris are rigid bodies in a Jolt Physics world (MIT license, bundled in
+`src/common/physics/jolt`): they tumble, bounce off the map's brushes, settle where they land, get
+thrown around by explosions and shots, and players and monsters shove them aside when they walk
+through. Players and monsters themselves still move the Quake II way. `g_physics 0` gives the stock
+gibs back.
+
 ## Code scanning
 
 Every push to `main` runs CodeQL and cppcheck (full rule set) on GitHub; both are clean, with bundled
-libraries (Recast/Detour, Lua, miniz, stb, glad, volk, pl_mpeg, minimp3, HandmadeMath) left out. To run
+libraries (Recast/Detour, Jolt Physics, Lua, miniz, stb, glad, volk, pl_mpeg, minimp3, HandmadeMath) left out. To run
 the same scans locally before pushing:
 
 - `tools/ci/run_cppcheck.sh`: no output means clean (cppcheck 2.13 or newer)

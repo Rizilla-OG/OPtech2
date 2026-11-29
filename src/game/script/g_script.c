@@ -639,6 +639,10 @@ Script_Entity(lua_State *L)
 	lua_setfield(L, -2, "alive");
 	lua_pushinteger(L, (ent->enemy && ent->enemy->inuse) ? (lua_Integer)(ent->enemy - g_edicts) : 0);
 	lua_setfield(L, -2, "enemy");
+	lua_pushboolean(L, ent->movetype == MOVETYPE_PHYSICS);
+	lua_setfield(L, -2, "physics");
+	lua_pushnumber(L, VectorLength(ent->velocity));
+	lua_setfield(L, -2, "speed");
 	return 1;
 }
 

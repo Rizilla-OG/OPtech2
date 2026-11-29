@@ -50,7 +50,7 @@ jobs:
         category: "/language:${{ matrix.language }}"
         upload: never
         output: sarif-results
-    # optech2: drop results in bundled libraries (Recast, Lua, unzip) before upload
+    # optech2: drop results in bundled libraries (Recast, Jolt, Lua, unzip) before upload
     - name: Filter out bundled libraries
       run: python3 tools/ci/filter_sarif.py sarif-results
     - name: Upload SARIF to GitHub Code Scanning

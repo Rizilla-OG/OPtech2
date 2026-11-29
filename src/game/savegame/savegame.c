@@ -427,6 +427,7 @@ InitGame(void)
 	g_coop_enable_lives = gi.cvar("g_coop_enable_lives", "0", CVAR_LATCH);
 	g_coop_num_lives = gi.cvar("g_coop_num_lives", "2", CVAR_LATCH);
 	g_monster_nav = gi.cvar("g_monster_nav", "1", 0); /* optech2: monsters follow the navigation mesh */
+	g_physics = gi.cvar("g_physics", "1", CVAR_ARCHIVE); /* optech2: gibs and debris as rigid bodies */
 	g_monster_freeze = gi.cvar("g_monster_freeze", "0", 0); /* optech2: monsters stand still, for tests */
 	sv_stopspeed = gi.cvar("sv_stopspeed", "100", 0);
 	g_showlogic = gi.cvar("g_showlogic", "0", 0);

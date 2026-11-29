@@ -28,6 +28,7 @@
 #include "header/server.h"
 #include "../common/header/optech2_ext.h" /* optech2 */
 #include "../common/header/nav.h" /* optech2 */
+#include "../common/header/physics.h" /* optech2 */
 #include <limits.h>
 
 #ifndef DEDICATED_ONLY
@@ -563,6 +564,12 @@ static const optech2_server_import_t sv_optech2_import = {
 	Nav_GetPathToGoal,
 	Nav_GetPathToGoalSized,
 	SV_LocalSound,
+	Phys_AddBox,
+	Phys_Remove,
+	Phys_GetState,
+	Phys_Impulse,
+	Phys_RadialPush,
+	Phys_BodyCount,
 };
 
 static const optech2_server_ext_t *sv_optech2_ext;
