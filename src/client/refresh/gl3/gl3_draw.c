@@ -1103,3 +1103,91 @@ GL3_Draw_CharAdvance(void)
 
 	return 8.0f;
 }
+
+/* optech2: the tool UI (the editor, Dear ImGui) */
+static GLuint vaoUI, vboUI, eboUI;
+
+int
+GL3_UITexture(int texture, int width, int height, const byte *rgba)
+{
+	GLuint tex = (GLuint)texture;
+
+	if ((width <= 0) || (height <= 0) || !rgba)
+	{
+		return 0;
+	}
+
+	GL3_DrawCurrent2Dbatch();
+
+	if (!tex)
+	{
+		glGenTextures(1, &tex);
+	}
+
+	GL3_Bind(tex);
+	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width, height, 0, GL_RGBA, GL_UNSIGNED_BYTE, rgba);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_CLAMP_TO_EDGE);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_CLAMP_TO_EDGE);
+	return (int)tex;
+}
+
+void
+GL3_DrawUITriangles(int texture, const refui_vertex_t *vertices, int num_vertices, const unsigned short *indices,
+	int num_indices, int clip_x, int clip_y, int clip_w, int clip_h)
+{
+	if (!vertices || !indices || (num_vertices <= 0) || (num_indices <= 0) || (clip_w <= 0) || (clip_h <= 0))
+	{
+		return;
+	}
+
+	GL3_DrawCurrent2Dbatch();
+
+	if (!vaoUI)
+	{
+		glGenVertexArrays(1, &vaoUI);
+		glBindVertexArray(vaoUI);
+		glGenBuffers(1, &vboUI);
+		glGenBuffers(1, &eboUI);
+		GL3_BindVBO(vboUI);
+		glEnableVertexAttribArray(GL3_ATTRIB_POSITION);
+		qglVertexAttribPointer(GL3_ATTRIB_POSITION, 2, GL_FLOAT, GL_FALSE, sizeof(refui_vertex_t), 0);
+		glEnableVertexAttribArray(GL3_ATTRIB_TEXCOORD);
+		qglVertexAttribPointer(GL3_ATTRIB_TEXCOORD, 2, GL_FLOAT, GL_FALSE, sizeof(refui_vertex_t),
+			offsetof(refui_vertex_t, uv));
+		glEnableVertexAttribArray(GL3_ATTRIB_COLOR);
+		qglVertexAttribPointer(GL3_ATTRIB_COLOR, 4, GL_UNSIGNED_BYTE, GL_TRUE, sizeof(refui_vertex_t),
+			offsetof(refui_vertex_t, color));
+	}
+
+	GL3_UseProgram(gl3state.si2Dui.shaderProgram);
+	GL3_Bind((GLuint)texture);
+	GL3_BindVAO(vaoUI);
+	GL3_BindVBO(vboUI);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(refui_vertex_t) * num_vertices, vertices, GL_STREAM_DRAW);
+	GL3_BindEBO(eboUI);
+	glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(unsigned short) * num_indices, indices, GL_STREAM_DRAW);
+
+	{
+		/* the blend state the rest of the 2D drawing expects comes back after */
+		GLboolean blend = glIsEnabled(GL_BLEND);
+		GLint blend_src, blend_dst;
+
+		glGetIntegerv(GL_BLEND_SRC_ALPHA, &blend_src);
+		glGetIntegerv(GL_BLEND_DST_ALPHA, &blend_dst);
+		glEnable(GL_BLEND);
+		glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+		glEnable(GL_SCISSOR_TEST);
+		/* GL's scissor counts from the bottom of the window */
+		glScissor(clip_x, vid.height - (clip_y + clip_h), clip_w, clip_h);
+		glDrawElements(GL_TRIANGLES, num_indices, GL_UNSIGNED_SHORT, NULL);
+		glDisable(GL_SCISSOR_TEST);
+		glBlendFunc((GLenum)blend_src, (GLenum)blend_dst);
+
+		if (!blend)
+		{
+			glDisable(GL_BLEND);
+		}
+	}
+}

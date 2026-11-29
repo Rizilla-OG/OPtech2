@@ -222,6 +222,7 @@ typedef struct
 	// NOTE: make sure si2D is always the first shaderInfo (or adapt GL4_ShutdownShaders() and GL4_SetDrawCmdShader())
 	gl4ShaderInfo_t si2D;      // shader for rendering 2D with textures
 	gl4ShaderInfo_t si2Dtinted; // shader for rendering 2D with textures and color tinting
+	gl4ShaderInfo_t si2Dui; // optech2: tool UI (the editor): textured, per-vertex color, alpha blended
 	gl4ShaderInfo_t si2Dcolor; // shader for rendering 2D with flat colors
 	gl4ShaderInfo_t si2DpostProcess; // shader to render postprocess FBO, when *not* underwater
 	gl4ShaderInfo_t si2DpostProcessWater; // shader to apply water-warp postprocess effect
@@ -504,6 +505,9 @@ extern void GL4_Draw_FadeScreen(void);
 extern void GL4_Draw_FillColor(int x, int y, int w, int h, const float *rgba); /* optech2 */
 float GL4_Draw_CharAdvance(void); /* optech2 */
 void GL4_Draw_StringScaledCol(int x, int y, float scale, const vec3_t color, const char *message); /* optech2 */
+int GL4_UITexture(int texture, int width, int height, const byte *rgba); /* optech2 */
+void GL4_DrawUITriangles(int texture, const refui_vertex_t *vertices, int num_vertices, const unsigned short *indices,
+	int num_indices, int clip_x, int clip_y, int clip_w, int clip_h); /* optech2 */
 extern void GL4_Draw_Flash(const float color[4], float x, float y, float w, float h);
 extern void GL4_Draw_StretchRaw(int x, int y, int w, int h, int cols, int rows, const byte *data, int bits);
 

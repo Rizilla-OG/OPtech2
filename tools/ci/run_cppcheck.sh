@@ -24,10 +24,10 @@ cppcheck -j "$(nproc)" --enable=all \
   --suppress=constParameterCallback --inline-suppr \
   --include=tools/ci/cppcheck_shims.h \
   --suppress=uninitMemberVarNoCtor:src/game/rerelease/game.h \
-  -i src/common/nav/recast -i src/common/physics/jolt -i src/game/lua -i src/common/unzip \
+  -i src/common/nav/recast -i src/common/physics/jolt -i src/client/editor/imgui -i src/game/lua -i src/common/unzip \
   -i src/client/refresh/vk/volk -i src/client/refresh/gl1/glad-gles1 \
   -i src/client/refresh/gl3/glad -i src/client/refresh/gl3/glad-gles3 \
   -i src/client/refresh/gl4/glad \
   --template='{file}:{line}|{id}|{severity}|{message}' $partial \
   -DYQ2OSTYPE=\"Linux\" -DYQ2ARCH=\"aarch64\" "$@" 2>&1 >/dev/null \
-  | grep -vE "stb_|pl_mpeg|minimp3|HandmadeMath|nav/recast|physics/jolt|^Checking|files checked|^nofile|checkersReport" > "$out"
+  | grep -vE "stb_|pl_mpeg|minimp3|HandmadeMath|nav/recast|physics/jolt|editor/imgui|^Checking|files checked|^nofile|checkersReport" > "$out"

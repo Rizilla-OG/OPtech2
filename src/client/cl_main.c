@@ -27,6 +27,7 @@
 
 #include <errno.h>
 #include "header/client.h"
+#include "editor/editor.h" /* optech2 */
 #include "../common/header/optech2_ext.h" /* optech2: net field types */
 #include "input/header/input.h"
 
@@ -1230,6 +1231,7 @@ CL_Init(void)
 	cls.disable_screen = true; /* don't draw yet */
 
 	CL_InitLocal();
+	Editor_Init(); /* optech2: the in-game editor (F10) */
 
 	Cbuf_Execute();
 
@@ -1258,6 +1260,8 @@ CL_Shutdown(void)
 	Key_WriteConsoleHistory();
 
 	OGG_Stop();
+
+	Editor_Shutdown(); /* optech2 */
 
 	S_Shutdown();
 	IN_Shutdown();

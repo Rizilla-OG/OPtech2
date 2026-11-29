@@ -39,6 +39,7 @@
 #include "SDL3/SDL_gamepad.h"
 #include "SDL3/SDL_properties.h"
 #include "SDL3/SDL_stdinc.h"
+#include "../editor/editor.h" /* optech2 */
 #include "header/input.h"
 #include "header/gyro.h"
 #include "../header/keyboard.h"
@@ -823,6 +824,11 @@ IN_Update(void)
 	/* Get and process an event */
 	while (SDL_PollEvent(&event))
 	{
+		/* optech2: the in-game editor takes the mouse and keyboard while it's open */
+		if (Editor_HandleEvent(&event))
+		{
+			continue;
+		}
 
 		switch (event.type)
 		{
@@ -1201,6 +1207,12 @@ IN_Update(void)
 	{
 		want_grab = (vid_fullscreen->value || in_grab->value == 1 ||
 			(in_grab->value == 2 && windowed_mouse->value));
+	}
+
+	/* optech2: the editor needs the mouse pointer */
+	if (Editor_Active())
+	{
+		want_grab = false;
 	}
 
 	// calling GLimp_GrabInput() each frame is a bit ugly but simple and should work.

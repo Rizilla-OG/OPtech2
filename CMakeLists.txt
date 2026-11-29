@@ -608,6 +608,12 @@ set(Client-Source
 	${CLIENT_SRC_DIR}/sound/sound.c
 	${CLIENT_SRC_DIR}/sound/wave.c
 	${CLIENT_SRC_DIR}/vid/vid.c
+	${CLIENT_SRC_DIR}/editor/editor.cpp
+	${CLIENT_SRC_DIR}/editor/imgui/imgui.cpp
+	${CLIENT_SRC_DIR}/editor/imgui/imgui_demo.cpp
+	${CLIENT_SRC_DIR}/editor/imgui/imgui_draw.cpp
+	${CLIENT_SRC_DIR}/editor/imgui/imgui_tables.cpp
+	${CLIENT_SRC_DIR}/editor/imgui/imgui_widgets.cpp
 	${COMMON_SRC_DIR}/argproc.c
 	${COMMON_SRC_DIR}/clientserver.c
 	${COMMON_SRC_DIR}/crashreport.c

@@ -94,6 +94,14 @@ typedef struct {
 	float	intensity;
 } dlight_t;
 
+/* optech2: a tool UI vertex, the same layout as Dear ImGui's ImDrawVert */
+typedef struct
+{
+	float pos[2]; /* screen pixels */
+	float uv[2];
+	unsigned int color; /* RGBA bytes in memory order */
+} refui_vertex_t;
+
 typedef struct {
 	vec3_t	origin;
 	unsigned	color;
@@ -139,7 +147,7 @@ typedef enum {
 	RESTART_PARTIAL
 } ref_restart_t;
 
-#define API_VERSION 12 /* optech2: 9 added DrawFillColor, 10 DrawCharAdvance, 11 DrawStringScaledCol, 12 entity_t animation layer */
+#define API_VERSION 13 /* optech2: 9 added DrawFillColor, 10 DrawCharAdvance, 11 DrawStringScaledCol, 12 entity_t animation layer, 13 UITexture + DrawUITriangles */
 #define EXPORT
 #define IMPORT
 
@@ -245,6 +253,16 @@ typedef struct
 	   font's own colors) */
 	void(EXPORT *DrawStringScaledCol)(int x, int y, float scale, const vec3_t color, const char *message);
 
+	/* optech2: tool UI (the in-game editor, Dear ImGui). UITexture uploads
+	   an RGBA picture (width * height * 4 bytes) and returns a handle, 0 if
+	   it can't; texture is an earlier handle to replace, or 0 for a new one.
+	   DrawUITriangles draws indexed triangles in screen pixels with that
+	   texture, blended by alpha, clipped to the rectangle. NULL in renderers
+	   that don't have them (the editor says so) */
+	int(EXPORT *UITexture)(int texture, int width, int height, const byte *rgba);
+	void(EXPORT *DrawUITriangles)(int texture, const refui_vertex_t *vertices, int num_vertices,
+		const unsigned short *indices, int num_indices, int clip_x, int clip_y, int clip_w, int clip_h);
+
 	//void	(EXPORT *AppActivate)( qboolean activate );
 } refexport_t;
 
@@ -332,6 +350,10 @@ void Draw_FadeScreen(void);
 void Draw_FillColor(int x, int y, int w, int h, const float *rgba); /* optech2 */
 float Draw_CharAdvance(void); /* optech2 */
 void Draw_StringScaledCol(int x, int y, float scale, const vec3_t color, const char *message); /* optech2 */
+qboolean R_HasUIDrawing(void); /* optech2: the editor's UI */
+int R_UITexture(int texture, int width, int height, const byte *rgba); /* optech2 */
+void R_DrawUITriangles(int texture, const refui_vertex_t *vertices, int num_vertices, const unsigned short *indices,
+	int num_indices, int clip_x, int clip_y, int clip_w, int clip_h); /* optech2 */
 void Draw_StretchRaw(int x, int y, int w, int h, int cols, int rows, const byte *data, int bits);
 void R_SetPalette(const unsigned char *palette);
 void R_BeginFrame(float camera_separation);

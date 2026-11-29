@@ -17,6 +17,7 @@ from pathlib import Path
 VENDORED_PATHS = (
     "src/common/nav/recast/",
     "src/common/physics/jolt/",
+    "src/client/editor/imgui/",
     "src/game/lua/",
     "src/common/unzip/",
     # single-file libraries bundled next to our code

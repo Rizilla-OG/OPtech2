@@ -2227,6 +2227,8 @@ GetRefAPI(refimport_t imp)
 	exports.DrawFillColor = GL4_Draw_FillColor;
 	exports.DrawCharAdvance = GL4_Draw_CharAdvance;
 	exports.DrawStringScaledCol = GL4_Draw_StringScaledCol;
+	exports.UITexture = GL4_UITexture;
+	exports.DrawUITriangles = GL4_DrawUITriangles;
 
 	exports.DrawStretchRaw = GL4_Draw_StretchRaw;
 	exports.SetPalette = GL4_SetPalette;

@@ -1389,6 +1389,12 @@ JOLT_OBJS_ := $(patsubst %.cpp,%.o,$(shell find src/common/physics/jolt/Jolt -na
 
 CLIENT_OBJS_ := \
 	$(JOLT_OBJS_) \
+	src/client/editor/editor.o \
+	src/client/editor/imgui/imgui.o \
+	src/client/editor/imgui/imgui_demo.o \
+	src/client/editor/imgui/imgui_draw.o \
+	src/client/editor/imgui/imgui_tables.o \
+	src/client/editor/imgui/imgui_widgets.o \
 	src/common/physics/physics.o \
 	src/common/nav/nav.o \
 	src/common/nav/recast/Detour/Source/DetourAlloc.o \

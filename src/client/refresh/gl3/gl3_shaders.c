@@ -311,6 +311,44 @@ static const char* fragmentSrc2DpostprocessWater = MULTILINE_STRING(
 );
 
 // 2D color only rendering, GL3_Draw_Fill(), GL3_Draw_FadeScreen()
+// optech2: tool UI (the editor, Dear ImGui): texture times vertex color, blended
+static const char* vertexSrc2Dui = MULTILINE_STRING(
+
+		in vec2 position; // GL3_ATTRIB_POSITION
+		in vec2 texCoord; // GL3_ATTRIB_TEXCOORD
+		in vec4 vertColor; // GL3_ATTRIB_COLOR
+
+		layout (std140) uniform uni2D
+		{
+			mat4 trans;
+		};
+
+		out vec2 passTexCoord;
+		out vec4 passColor;
+
+		void main()
+		{
+			gl_Position = trans * vec4(position, 0.0, 1.0);
+			passTexCoord = texCoord;
+			passColor = vertColor;
+		}
+);
+
+static const char* fragmentSrc2Dui = MULTILINE_STRING(
+
+		in vec2 passTexCoord;
+		in vec4 passColor;
+
+		uniform sampler2D tex;
+
+		out vec4 outColor;
+
+		void main()
+		{
+			outColor = texture(tex, passTexCoord) * passColor;
+		}
+);
+
 static const char* vertexSrc2Dcolor = MULTILINE_STRING(
 
 		in vec2 position; // GL3_ATTRIB_POSITION
@@ -1437,6 +1475,11 @@ createShaders(void)
 		return false;
 	}
 
+	if (!initShader2D(&gl3state.si2Dui, vertexSrc2Dui, fragmentSrc2Dui, false))
+	{
+		Com_Printf("WARNING: Failed to create shader program for the tool UI!\n");
+		return false;
+	}
 	if (!initShader2D(&gl3state.si2Dcolor, vertexSrc2Dcolor, fragmentSrc2Dcolor, true))
 	{
 		Com_Printf("WARNING: Failed to create shader program for color-only 2D rendering!\n");

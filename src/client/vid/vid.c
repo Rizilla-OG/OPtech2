@@ -29,6 +29,7 @@
 
 #include "../../client/header/client.h"
 #include "../../client/header/keyboard.h"
+#include "../../client/editor/editor.h" /* optech2 */
 
 // --------
 
@@ -485,6 +486,7 @@ VID_LoadRenderer(void)
 
 	/* Ensure that all key states are cleared */
 	Key_MarkAllUp();
+	Editor_RendererRestarted(); /* optech2: its textures, in the new renderer */
 
 	Com_Printf("Successfully loaded %s as rendering backend.\n", reflib_name);
 	Com_Printf("------------------------------------\n\n");
@@ -793,6 +795,29 @@ Draw_StringScaled(int x, int y, float scale, qboolean alt, const char *message)
 	if (ref_active)
 	{
 		re.DrawStringScaled(x, y, scale, alt, message);
+	}
+}
+
+/* optech2: tool UI (the editor); false / nothing with a renderer without it */
+qboolean
+R_HasUIDrawing(void)
+{
+	return ref_active && re.UITexture && re.DrawUITriangles;
+}
+
+int
+R_UITexture(int texture, int width, int height, const byte *rgba)
+{
+	return R_HasUIDrawing() ? re.UITexture(texture, width, height, rgba) : 0;
+}
+
+void
+R_DrawUITriangles(int texture, const refui_vertex_t *vertices, int num_vertices, const unsigned short *indices,
+	int num_indices, int clip_x, int clip_y, int clip_w, int clip_h)
+{
+	if (R_HasUIDrawing())
+	{
+		re.DrawUITriangles(texture, vertices, num_vertices, indices, num_indices, clip_x, clip_y, clip_w, clip_h);
 	}
 }
 

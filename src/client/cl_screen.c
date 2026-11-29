@@ -26,6 +26,7 @@
  */
 
 #include "header/client.h"
+#include "editor/editor.h" /* optech2 */
 
 static float scr_con_current; /* aproaches scr_conlines at scr_conspeed */
 static float scr_conlines; /* 0.0 to 1.0 lines of console to display */
@@ -1953,7 +1954,17 @@ SCR_UpdateScreen(void)
 
 	SCR_DrawStatsOverlay(); /* optech2 */
 	SCR_Framecounter();
+	Editor_Draw(); /* optech2: the in-game editor, over everything */
 	R_EndFrame();
+}
+
+/* optech2: what the editor needs to know of the screen */
+void
+Editor_ScreenInfo(int *width, int *height, float *frame_seconds)
+{
+	*width = viddef.width;
+	*height = viddef.height;
+	*frame_seconds = cls.rframetime;
 }
 
 static float
