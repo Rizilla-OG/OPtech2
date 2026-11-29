@@ -624,6 +624,7 @@ _Static_assert(offsetof(optech2_dlight_t, minlight) == offsetof(cdlight_t, minli
 _Static_assert(sizeof(optech2_entity_t) == sizeof(entity_t), "optech2_entity_t layout");
 _Static_assert(offsetof(optech2_entity_t, skin) == offsetof(entity_t, skin), "optech2_entity_t layout");
 _Static_assert(offsetof(optech2_entity_t, flags) == offsetof(entity_t, flags), "optech2_entity_t layout");
+_Static_assert(offsetof(optech2_entity_t, layer_joint) == offsetof(entity_t, layer_joint), "optech2_entity_t layout");
 
 static void
 FX_Printf(const char *fmt, ...)
@@ -989,6 +990,27 @@ FX_Trace(const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t 
 	return CM_BoxTrace(start, end, mins ? mins : vec3_origin, maxs ? maxs : vec3_origin, 0, contentmask);
 }
 
+/* optech2: fx extension 11, a file of the search path */
+static int
+FX_LoadFile(const char *path, void **buffer)
+{
+	if (!path || !buffer)
+	{
+		return -1;
+	}
+
+	return FS_LoadFile(path, buffer);
+}
+
+static void
+FX_FreeFile(void *buffer)
+{
+	if (buffer)
+	{
+		FS_FreeFile(buffer);
+	}
+}
+
 static const optech2_fx_import_t fx_import = {
 	OPTECH2_FX_EXT_VERSION,
 	FX_Printf, FX_Error,
@@ -1003,7 +1025,8 @@ static const optech2_fx_import_t fx_import = {
 	FX_ModelForIndex, FX_ModelName, FX_ModelBounds, FX_PlayerModel, FX_PlayerWeaponModel,
 	FX_CvarString,
 	FX_NetFieldIndex, FX_EntityNetField,
-	FX_EntityCount, FX_EntityBox, FX_ProjectToScreen};
+	FX_EntityCount, FX_EntityBox, FX_ProjectToScreen,
+	FX_LoadFile, FX_FreeFile};
 
 /* the game library's effects, if it has them */
 static void

@@ -372,15 +372,250 @@ R_SkeletalVerts_Worker(size_t start, size_t end, void *user)
 	}
 }
 
+/* optech2: a bone's place and turn, in model space */
+typedef struct
+{
+	vec3_t pos;
+	quat_t orient;
+} skeletal_pose_t;
+
+static skeletal_pose_t *posebuff;
+static size_t posebuffnum;
+
+/* room for count poses (three per joint: the animation, the layer, the result) */
+static skeletal_pose_t *
+R_PoseBufferRealloc(size_t count)
+{
+	void *ptr;
+
+	if (count <= posebuffnum)
+	{
+		return posebuff;
+	}
+
+	ptr = realloc(posebuff, ROUNDUP(count * 2, 32) * sizeof(skeletal_pose_t));
+	YQ2_COM_CHECK_OOM(ptr, "realloc()", ROUNDUP(count * 2, 32) * sizeof(skeletal_pose_t))
+
+	if (!ptr)
+	{
+		return NULL;
+	}
+
+	posebuff = ptr;
+	posebuffnum = ROUNDUP(count * 2, 32);
+	return posebuff;
+}
+
+/* out = a then b (Hamilton product, xyzw) */
 static void
-R_SkeletalVerts(const dmdx_t *pheader, int frame, int oldframe, float frontlerp,
-	float backlerp, float *lerp, const float move[3], const float *scale)
+Quat_Multiply(const quat_t a, const quat_t b, quat_t out)
+{
+	quat_t result;
+
+	result[0] = a[3] * b[0] + a[0] * b[3] + a[1] * b[2] - a[2] * b[1];
+	result[1] = a[3] * b[1] - a[0] * b[2] + a[1] * b[3] + a[2] * b[0];
+	result[2] = a[3] * b[2] + a[0] * b[1] - a[1] * b[0] + a[2] * b[3];
+	result[3] = a[3] * b[3] - a[0] * b[0] - a[1] * b[1] - a[2] * b[2];
+	memcpy(out, result, sizeof(quat_t));
+}
+
+static void
+Quat_Conjugate(const quat_t q, quat_t out)
+{
+	out[0] = -q[0];
+	out[1] = -q[1];
+	out[2] = -q[2];
+	out[3] = q[3];
+}
+
+/* the pose of every joint between two frames */
+static void
+R_SkeletalPose(const dmdx_t *pheader, int frame, int oldframe, float frontlerp, float backlerp,
+	skeletal_pose_t *out)
 {
 	const dmdx_baseframe_joint_t *poses, *old_poses;
+	int i;
+
+	poses = (const dmdx_baseframe_joint_t *)((const byte *)pheader + pheader->ofs_baseframe_joints) + frame * pheader->num_joints;
+	old_poses = (const dmdx_baseframe_joint_t *)((const byte *)pheader + pheader->ofs_baseframe_joints) + oldframe * pheader->num_joints;
+
+	for (i = 0; i < pheader->num_joints; i++)
+	{
+		int n;
+
+		for (n = 0; n < 3; n++)
+		{
+			out[i].pos[n] = old_poses[i].pos[n] * backlerp + poses[i].pos[n] * frontlerp;
+		}
+
+		BoneSlerp(old_poses[i].orient, poses[i].orient, frontlerp, out[i].orient);
+		Quat_normalize(out[i].orient);
+	}
+}
+
+/* a joint's pose relative to its parent's (the parent's own, if root) */
+static void
+R_LocalPose(const skeletal_pose_t *world, int joint, int parent, skeletal_pose_t *out)
+{
+	quat_t inverse;
+	vec3_t offset;
+
+	if (parent < 0)
+	{
+		*out = world[joint];
+		return;
+	}
+
+	Quat_Conjugate(world[parent].orient, inverse);
+	Quat_Multiply(inverse, world[joint].orient, out->orient);
+	VectorSubtract(world[joint].pos, world[parent].pos, offset);
+	Quat_rotatePoint(inverse, offset, out->pos);
+}
+
+/*
+ * optech2: mixes the entity's layer animation into pose (its animation).
+ * With no layer_joint every joint moves weight of the way to the layer's
+ * pose. With one, only that joint and the joints below it do, and they
+ * blend relative to their parents, so the upper body of a shooting
+ * animation sits on the legs of a running one.
+ */
+static void
+R_SkeletalLayer(const dmdx_t *pheader, const entity_t *entity, skeletal_pose_t *pose,
+	skeletal_pose_t *layer, skeletal_pose_t *result)
+{
+	const dmdx_joint_t *joints = (const dmdx_joint_t *)((const byte *)pheader + pheader->ofs_joints);
+	int num_joints = pheader->num_joints, i, top = -1;
+	float weight = Q_clamp(entity->layer_weight, 0.0f, 1.0f);
+	qboolean ordered = true;
+
+	R_SkeletalPose(pheader, entity->layer_frame, entity->layer_oldframe, 1.0f - entity->layer_backlerp,
+		entity->layer_backlerp, layer);
+
+	if (entity->layer_joint && entity->layer_joint[0] && pheader->ofs_joints)
+	{
+		for (i = 0; i < num_joints; i++)
+		{
+			if (!Q_stricmp(joints[i].name, entity->layer_joint))
+			{
+				top = i;
+			}
+
+			if (joints[i].parent >= i)
+			{
+				ordered = false; /* the blend below needs parents first */
+			}
+		}
+
+		if (top < 0)
+		{
+			return; /* no such joint: the animation alone */
+		}
+	}
+
+	/* which joints the layer moves: the top one and every joint below it */
+	{
+		static qboolean *moved;
+		static int moved_count;
+
+		if (moved_count < num_joints)
+		{
+			qboolean *bigger = realloc(moved, num_joints * sizeof(qboolean));
+
+			if (!bigger)
+			{
+				return;
+			}
+
+			moved = bigger;
+			moved_count = num_joints;
+		}
+
+		for (i = 0; i < num_joints; i++)
+		{
+			int parent = pheader->ofs_joints ? joints[i].parent : -1;
+
+			moved[i] = (top < 0) || (i == top) || ((parent >= 0) && (parent < i) && moved[parent]);
+		}
+
+		if (top < 0 || !ordered)
+		{
+			/* the whole body, or a skeleton listed out of order: blend each
+			   moved joint's model space pose */
+			for (i = 0; i < num_joints; i++)
+			{
+				if (moved[i])
+				{
+					int n;
+
+					for (n = 0; n < 3; n++)
+					{
+						pose[i].pos[n] += (layer[i].pos[n] - pose[i].pos[n]) * weight;
+					}
+
+					BoneSlerp(pose[i].orient, layer[i].orient, weight, pose[i].orient);
+					Quat_normalize(pose[i].orient);
+				}
+			}
+
+			return;
+		}
+
+		/* blend relative to the parents, then build model space again from
+		   the root down */
+		for (i = 0; i < num_joints; i++)
+		{
+			int parent = joints[i].parent;
+			skeletal_pose_t local, layer_local;
+
+			R_LocalPose(pose, i, parent, &local);
+
+			if (moved[i])
+			{
+				R_LocalPose(layer, i, parent, &layer_local);
+
+				/* the top joint keeps its place on the body: only its turn blends */
+				if (i != top)
+				{
+					int n;
+
+					for (n = 0; n < 3; n++)
+					{
+						local.pos[n] += (layer_local.pos[n] - local.pos[n]) * weight;
+					}
+				}
+
+				BoneSlerp(local.orient, layer_local.orient, weight, local.orient);
+				Quat_normalize(local.orient);
+			}
+
+			if (parent < 0)
+			{
+				result[i] = local;
+			}
+			else
+			{
+				vec3_t offset;
+
+				Quat_Multiply(result[parent].orient, local.orient, result[i].orient);
+				Quat_normalize(result[i].orient);
+				Quat_rotatePoint(result[parent].orient, local.pos, offset);
+				VectorAdd(result[parent].pos, offset, result[i].pos);
+			}
+		}
+
+		memcpy(pose, result, num_joints * sizeof(skeletal_pose_t));
+	}
+}
+
+static void
+R_SkeletalVerts(const dmdx_t *pheader, int frame, int oldframe, float frontlerp,
+	float backlerp, float *lerp, const float move[3], const float *scale, const entity_t *entity)
+{
 	int num_joints, num_verts, num_weights, i;
 	const dmdx_vertex_t *mesh_verteces;
 	const dmdx_weight_t *weights;
 	skeletal_bone_t *bonematrix;
+	skeletal_pose_t *pose;
 	skeletal_verts_job_t job;
 
 	if (pheader->num_xyz <= 0)
@@ -388,33 +623,37 @@ R_SkeletalVerts(const dmdx_t *pheader, int frame, int oldframe, float frontlerp,
 		return;
 	}
 
-	bonematrix = R_BonesBufferRealloc(pheader->num_joints);
+	num_joints = pheader->num_joints;
+	bonematrix = R_BonesBufferRealloc(num_joints);
+	pose = R_PoseBufferRealloc(num_joints * 3);
 
-	poses = (const dmdx_baseframe_joint_t *)((const byte *)pheader + pheader->ofs_baseframe_joints)
-	        + frame * pheader->num_joints;
-	old_poses = (const dmdx_baseframe_joint_t *)((const byte *)pheader + pheader->ofs_baseframe_joints)
-	           + oldframe * pheader->num_joints;
+	if (!bonematrix || !pose)
+	{
+		return;
+	}
+
 	weights = (const dmdx_weight_t *)((const byte *)pheader + pheader->ofs_weights);
 	mesh_verteces = (const dmdx_vertex_t *)((const byte *)pheader + pheader->ofs_mesh_verteces);
-	num_joints = pheader->num_joints;
 	num_weights = pheader->num_weights;
 	num_verts = pheader->num_xyz;
 
-	/* lerp/slerp each bone and build its world-space matrix */
+	/* lerp/slerp each bone */
+	R_SkeletalPose(pheader, frame, oldframe, frontlerp, backlerp, pose);
+
+	/* optech2: a second animation mixed in (frames checked here: the
+	   renderers only check frame and oldframe) */
+	if (entity && (entity->layer_weight > 0.0f) &&
+		(entity->layer_frame >= 0) && (entity->layer_frame < pheader->num_frames) &&
+		(entity->layer_oldframe >= 0) && (entity->layer_oldframe < pheader->num_frames))
+	{
+		R_SkeletalLayer(pheader, entity, pose, pose + num_joints, pose + num_joints * 2);
+	}
+
+	/* each bone's world-space matrix */
 	for (i = 0; i < num_joints; i++)
 	{
-		vec4_t lorient;
-		int n;
-
-		for (n = 0; n < 3; n++)
-		{
-			bonematrix[i].pos[n] = old_poses[i].pos[n] * backlerp +
-				poses[i].pos[n] * frontlerp;
-		}
-
-		BoneSlerp(old_poses[i].orient, poses[i].orient, frontlerp, lorient);
-		Quat_normalize(lorient);
-		Quat_toMat3(lorient, bonematrix[i].rot);
+		VectorCopy(pose[i].pos, bonematrix[i].pos);
+		Quat_toMat3(pose[i].orient, bonematrix[i].rot);
 	}
 
 	/* skin each vertex using parallel tasks */
@@ -433,12 +672,12 @@ R_SkeletalVerts(const dmdx_t *pheader, int frame, int oldframe, float frontlerp,
 void
 R_LerpVerts(const dmdx_t *paliashdr, int frame, int oldframe, float frontlerp,
 	float backlerp, float *lerp, const float base_move[3], const float *scale,
-	qboolean colorOnly)
+	qboolean colorOnly, const entity_t *entity)
 {
 	if (r_skeletalanimation->value && !colorOnly &&
 		paliashdr->ofs_baseframe_joints != 0 && paliashdr->num_weights > 0)
 	{
-		R_SkeletalVerts(paliashdr, frame, oldframe, frontlerp, backlerp, lerp, base_move, scale);
+		R_SkeletalVerts(paliashdr, frame, oldframe, frontlerp, backlerp, lerp, base_move, scale, entity);
 	}
 	else
 	{

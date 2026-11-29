@@ -109,6 +109,7 @@ FX_RegisterMedia(void)
 {
 	CL_RegisterTEntSounds();
 	CL_RegisterTEntModels();
+	FX_ClearModelAnims(); /* optech2: model indexes mean other models now */
 }
 
 static void

@@ -138,6 +138,9 @@ rather than keeping numbers for long.
 | `game.entity(number)` | A table about that entity, or `nil` if the number isn't in use: `classname`, `health`, `max_health`, `x`, `y`, `z` (its feet), `yaw`, `frame` (animation frame), `player` and `monster` (`true` / `false`), `alive`, `enemy` (the entity number of who it's after, `0` for nobody). |
 | `game.damage(number, n)` | Hurts a player or monster by `n` (1 to 100000), the way lava does: armor, god mode and the damage events count, no knockback. |
 | `game.remove(number)` | Takes a monster or item out of the level, without a death. Players can't be removed. |
+| `game.find(classname)` | A list of the entity numbers of every entity of that class (`"misc_model"`, `"monster_tank"`, `"item_health"`). |
+| `game.set_frame(number, frame)` | Sets an entity's animation frame. |
+| `game.set_layer(number, frame, weight)` | A skeletal model's second animation: that frame mixed in at `weight` (0 to 1, `0` turns it off). See [ANIMATION.md](ANIMATION.md). |
 | `game.command(name, function)` | Adds a console command (letters, digits and `_`, any case). When a player types it, the function gets the player's number and the rest of the line as one string. The game's own commands come first: a script can't replace `give` or `kill`. Up to 64. |
 
 `print(...)` writes to the server console. With `+set cheats 1`, the console

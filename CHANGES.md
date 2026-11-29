@@ -20,6 +20,19 @@ changes were made, with new things first and fixes after. The upstream history i
   and `monster_damage` / `monster_death` now end with the monster's entity number. Events from the
   old level's scripts no longer run while the next level spawns. `mods/SCRIPTING.md` documents them;
   new check `behavior-defs`.
+- **Animation layers:** skeletal models (IQM, MD5, MDR...) can play a second animation mixed in over
+  the whole body or from one joint down (upper body shooting while the legs run). The game sets it
+  with two new net fields, `layer_frame` and `layer_weight` (Lua `game.set_layer`); the joint comes
+  from a `.anim` file next to the model (`"layer_joint" "spine"`). The joints below it blend
+  relative to their parents, so the upper body stays on the hips. Done in the renderers' shared
+  skinning code, so every renderer draws it. New Lua `game.find(classname)` and
+  `game.set_frame`. `mods/ANIMATION.md` documents it; new check `anim-layers`. Renderer API 12,
+  effects extension 11 (adds `LoadFile` / `FreeFile` for the effects library).
+- **IQM models keep their skeleton:** the loader used to bake every frame and drop the bones, so IQM
+  models were never skinned while drawing. It now also stores the joints, each joint's pose in every
+  frame and the vertex weights, so `r_skeletalanimation 1` (the default) skins them from their bones
+  and animation layers work on them. With `r_skeletalanimation 0` they draw from the baked frames
+  as before.
 - **Changelog:** this file is sorted by release and by day, newest first, with fixes after the new
   things.
 - **Startup splash:** a plain start (nothing on the command line) shows the OpenTech2 logo on the

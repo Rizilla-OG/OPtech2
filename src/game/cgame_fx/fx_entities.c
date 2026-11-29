@@ -256,6 +256,155 @@ FX_AddNetLight(int number, const vec3_t origin)
 		(packed & 255) / 255.0f);
 }
 
+/* optech2: what a skeletal model's .anim file says, per model index */
+typedef struct
+{
+	qboolean read; /* looked for this level */
+	char layer_joint[64]; /* the joint the layer animation starts at; "" = whole body */
+} fx_model_anim_t;
+
+static fx_model_anim_t fx_model_anims[MAX_MODELS];
+
+/* a new level: model indexes mean other models now */
+void
+FX_ClearModelAnims(void)
+{
+	memset(fx_model_anims, 0, sizeof(fx_model_anims));
+}
+
+/* reads models/<name>.anim (the model's name with .anim for its
+   extension): blocks of "key" "value" pairs, like map entities */
+static const fx_model_anim_t *
+FX_ModelAnim(int modelindex)
+{
+	fx_model_anim_t *anim;
+	char path[MAX_QPATH];
+	const char *name;
+	char *dot, *buffer, *text, *cursor;
+	int length;
+
+	if ((modelindex <= 0) || (modelindex >= MAX_MODELS))
+	{
+		return NULL;
+	}
+
+	anim = &fx_model_anims[modelindex];
+
+	if (anim->read)
+	{
+		return anim;
+	}
+
+	anim->read = true;
+	name = fxi->ModelName(modelindex);
+
+	if (!name || !name[0] || (name[0] == '*') || (strlen(name) >= sizeof(path) - 5))
+	{
+		return anim;
+	}
+
+	Q_strlcpy(path, name, sizeof(path));
+	dot = strrchr(path, '.');
+
+	if (!dot || strchr(dot, '/'))
+	{
+		return anim;
+	}
+
+	Q_strlcpy(dot, ".anim", sizeof(path) - (dot - path));
+	length = fxi->LoadFile(path, (void **)&buffer);
+
+	if ((length <= 0) || !buffer)
+	{
+		return anim;
+	}
+
+	text = malloc(length + 1);
+
+	if (!text)
+	{
+		fxi->FreeFile(buffer);
+		return anim;
+	}
+
+	memcpy(text, buffer, length);
+	text[length] = '\0';
+	fxi->FreeFile(buffer);
+	cursor = text;
+
+	while (1)
+	{
+		char key[64];
+		const char *token = COM_Parse(&cursor);
+
+		if (!cursor)
+		{
+			break;
+		}
+
+		if (!strcmp(token, "{") || !strcmp(token, "}"))
+		{
+			continue;
+		}
+
+		Q_strlcpy(key, token, sizeof(key));
+		token = COM_Parse(&cursor);
+
+		if (!cursor)
+		{
+			fxi->Printf("%s: \"%s\" has no value\n", path, key);
+			break;
+		}
+
+		if (!Q_stricmp(key, "layer_joint"))
+		{
+			Q_strlcpy(anim->layer_joint, token, sizeof(anim->layer_joint));
+		}
+		else
+		{
+			fxi->Printf("%s: unknown key \"%s\"\n", path, key);
+		}
+	}
+
+	free(text);
+	return anim;
+}
+
+/* optech2: a skeletal model's second animation, from the game's
+   layer_frame / layer_weight net fields and the model's .anim file */
+static void
+FX_AddLayer(entity_t *ent, int number, int modelindex)
+{
+	static int frame_field = -1, weight_field = -1, checked_time = -1;
+	optech2_netvalue_t frame, oldframe, weight, oldweight;
+	const fx_model_anim_t *anim;
+	float lerp;
+
+	/* field indexes change with the server; look again each second */
+	if ((checked_time < 0) || (cl.time - checked_time > 1000) || (cl.time < checked_time))
+	{
+		frame_field = fxi->NetFieldIndex("layer_frame");
+		weight_field = fxi->NetFieldIndex("layer_weight");
+		checked_time = cl.time;
+	}
+
+	if ((frame_field < 0) || (weight_field < 0) ||
+		!fxi->EntityNetField(number, weight_field, &weight, &oldweight) ||
+		!fxi->EntityNetField(number, frame_field, &frame, &oldframe) ||
+		(!weight.i && !oldweight.i))
+	{
+		return;
+	}
+
+	anim = FX_ModelAnim(modelindex);
+	lerp = 1.0f - ent->backlerp;
+	ent->layer_frame = frame.i;
+	ent->layer_oldframe = oldweight.i ? oldframe.i : frame.i; /* just turned on: no old frame */
+	ent->layer_backlerp = ent->backlerp;
+	ent->layer_weight = (oldweight.i + (weight.i - oldweight.i) * lerp) / 100.0f;
+	ent->layer_joint = (anim && anim->layer_joint[0]) ? anim->layer_joint : NULL;
+}
+
 qboolean
 FX_AddEntityModels(optech2_fx_entity_model_t *info)
 {
@@ -489,6 +638,7 @@ FX_AddEntityModels(optech2_fx_entity_model_t *info)
 		ent.alpha = (effects & EF_TRACKERTRAIL) ? 0.6f : 0.3f;
 	}
 
+	FX_AddLayer(&ent, info->number, info->modelindex);
 	V_AddEntity(&ent);
 
 	/* a colour shell is a second copy of the model */

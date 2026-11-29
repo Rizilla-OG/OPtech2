@@ -62,6 +62,8 @@ static const optech2_netfield_t netfields[] = {
 	{"health", OPTECH2_NETFIELD_INT16, offsetof(edict_t, net.health)},
 	{"max_health", OPTECH2_NETFIELD_INT16, offsetof(edict_t, net.max_health)},
 	{"light", OPTECH2_NETFIELD_INT32, offsetof(edict_t, net.light)},
+	{"layer_frame", OPTECH2_NETFIELD_INT16, offsetof(edict_t, net.layer_frame)},
+	{"layer_weight", OPTECH2_NETFIELD_UINT8, offsetof(edict_t, net.layer_weight)},
 };
 
 static const optech2_netfields_ext_t netfields_extension = {

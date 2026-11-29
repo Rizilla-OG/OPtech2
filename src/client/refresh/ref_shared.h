@@ -515,7 +515,7 @@ extern void R_BuildLMPolygonFromSurface(model_t *currentmodel, msurface_t *fa,
 extern qboolean R_CullAliasModel(const model_t *currentmodel, vec3_t bbox[8], entity_t *e);
 extern void R_LerpVerts(const dmdx_t *paliashdr, int frame, int oldframe, float frontlerp,
 	float backlerp, float *lerp, const float base_move[3], const float *scale,
-	qboolean colorOnly);
+	qboolean colorOnly, const entity_t *entity);
 extern void R_ConvertNormalMDL(byte in_normal, signed char *normal);
 extern vec4_t *R_VertBufferRealloc(size_t num);
 extern float r_byteNormalScale[256];

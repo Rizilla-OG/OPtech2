@@ -1906,6 +1906,8 @@ typedef struct
 	short health; /* monsters: health, 0 when dead */
 	short max_health;
 	int light; /* a light clients add on it: NetLight() color and radius, 0 none */
+	short layer_frame; /* skeletal models: a second animation's frame (with layer_weight) */
+	byte layer_weight; /* how much of it shows, in percent; 0 = none */
 } edict_net_t;
 
 struct edict_s

@@ -385,7 +385,7 @@ Vk_DrawAliasFrameLerp(entity_t *currententity, dmdx_t *paliashdr, float backlerp
 	R_LerpVerts(paliashdr, currententity->frame, currententity->oldframe,
 		frontlerp, backlerp, (float *)s_lerped, move, currententity->scale,
 		/* optech2: 2 = a shell on the view weapon, kept from growing */
-		colorOnly ? ((currententity->flags & RF_WEAPONMODEL) ? 2 : 1) : 0);
+		colorOnly ? ((currententity->flags & RF_WEAPONMODEL) ? 2 : 1) : 0, currententity);
 
 	// player configuration screen model is using the UI renderpass
 	int pidx = (r_newrefdef.rdflags & RDF_NOWORLDMODEL) ? RP_UI : RP_WORLD;

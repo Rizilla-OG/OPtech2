@@ -680,6 +680,65 @@ Script_Remove(lua_State *L)
 	return 0;
 }
 
+/* game.find(classname): the entity numbers of every entity of that class */
+static int
+Script_Find(lua_State *L)
+{
+	const char *classname = luaL_checkstring(L, 1);
+	int i, count = 0;
+
+	lua_newtable(L);
+
+	for (i = 1; i < globals.num_edicts; i++)
+	{
+		const edict_t *ent = &g_edicts[i];
+
+		if (ent->inuse && ent->classname && !Q_stricmp(ent->classname, classname))
+		{
+			lua_pushinteger(L, i);
+			lua_rawseti(L, -2, ++count);
+		}
+	}
+
+	return 1;
+}
+
+/* game.set_layer(number, frame, weight): a skeletal model's second
+   animation (frame of its model, weight 0 to 1; 0 turns it off). Which
+   joints it moves comes from the model's .anim file. */
+static int
+Script_SetLayer(lua_State *L)
+{
+	edict_t *ent = Script_CheckEntity(L, 1);
+	lua_Integer frame = luaL_checkinteger(L, 2);
+	lua_Number weight = luaL_optnumber(L, 3, 1.0);
+
+	if (frame < 0 || frame > 32767)
+	{
+		return luaL_argerror(L, 2, "needs 0 to 32767");
+	}
+
+	ent->net.layer_frame = (short)frame;
+	ent->net.layer_weight = (byte)Q_clamp(weight * 100.0 + 0.5, 0.0, 100.0);
+	return 0;
+}
+
+/* game.set_frame(number, frame): an entity's animation frame */
+static int
+Script_SetFrame(lua_State *L)
+{
+	edict_t *ent = Script_CheckEntity(L, 1);
+	lua_Integer frame = luaL_checkinteger(L, 2);
+
+	if (frame < 0 || frame > 32767)
+	{
+		return luaL_argerror(L, 2, "needs 0 to 32767");
+	}
+
+	ent->s.frame = (int)frame;
+	return 0;
+}
+
 /* game.command(name, function): a console command for players; the
    function gets the player and the rest of the line */
 static int
@@ -760,6 +819,9 @@ Script_OpenGameAPI(lua_State *L)
 		{"damage", Script_DamageEntity},
 		{"remove", Script_Remove},
 		{"command", Script_AddCommand},
+		{"find", Script_Find},
+		{"set_layer", Script_SetLayer},
+		{"set_frame", Script_SetFrame},
 		{NULL, NULL}};
 	int i;
 

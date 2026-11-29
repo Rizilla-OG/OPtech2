@@ -96,7 +96,7 @@ typedef union
  * ones; types it doesn't handle get the engine's built-in effects.
  */
 #define OPTECH2_EXT_FX "optech2_fx"
-#define OPTECH2_FX_EXT_VERSION 10 /* optech2: 6 adds ClearModels, 7 AddEntityModels, 8 AddViewWeapon + AddShadowLight, 9 net fields, 10 EntityCount + EntityBox + ProjectToScreen */
+#define OPTECH2_FX_EXT_VERSION 11 /* optech2: 6 adds ClearModels, 7 AddEntityModels, 8 AddViewWeapon + AddShadowLight, 9 net fields, 10 EntityCount + EntityBox + ProjectToScreen, 11 animation layer in optech2_entity_t */
 
 struct sfx_s;
 struct model_s;
@@ -146,6 +146,13 @@ typedef struct
 	unsigned color;
 	struct image_s *skin; /* NULL: the model's own */
 	int flags; /* RF_* */
+	/* optech2 (fx extension 11): a second animation for skeletal models,
+	   layer_weight 0 = none; layer_joint NULL = the whole body, else that
+	   joint and the ones below it */
+	int layer_frame, layer_oldframe;
+	float layer_backlerp;
+	float layer_weight;
+	const char *layer_joint;
 } optech2_entity_t;
 
 /* an entity with effect flags, for its trail and flying light */
@@ -305,6 +312,12 @@ typedef struct
 	int (*EntityCount)(void);
 	qboolean (*EntityBox)(int entnum, vec3_t origin, vec3_t mins, vec3_t maxs);
 	qboolean (*ProjectToScreen)(const vec3_t point, float *x, float *y);
+
+	/* optech2: version 11. LoadFile: a file of the game's search path
+	   (packs and mod folders); its length, -1 if missing. FreeFile frees
+	   what it gave */
+	int (*LoadFile)(const char *path, void **buffer);
+	void (*FreeFile)(void *buffer);
 } optech2_fx_import_t;
 
 typedef struct

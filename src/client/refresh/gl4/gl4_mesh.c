@@ -246,7 +246,7 @@ DrawAliasFrameLerp(dmdx_t *paliashdr, entity_t* entity, vec3_t shadelight,
 	R_LerpVerts(paliashdr, entity->frame, entity->oldframe,
 		frontlerp, backlerp, (float *)s_lerped, move, entity->scale,
 		/* optech2: 2 = a shell on the view weapon, kept from growing */
-		colorOnly ? ((entity->flags & RF_WEAPONMODEL) ? 2 : 1) : 0);
+		colorOnly ? ((entity->flags & RF_WEAPONMODEL) ? 2 : 1) : 0, entity);
 
 	YQ2_STATIC_ASSERT(sizeof(gl4_alias_vtx_t) == 9 * sizeof(GLfloat), "invalid gl4_alias_vtx_t size");
 
@@ -389,7 +389,7 @@ DrawAliasShadow(gl4_shadowinfo_t* shadowInfo)
 		// false: don't extrude vertices for powerup - this means the powerup shell
 		//  is not seen in the shadow, only the underlying model..
 		R_LerpVerts(paliashdr, entity->frame, entity->oldframe,
-				frontlerp, backlerp, (float*)s_lerped, move, entity->scale, false);
+			frontlerp, backlerp, (float *)s_lerped, move, entity->scale, false, entity);
 	}
 
 	lheight = entity->origin[2] - shadowInfo->lightspot[2];

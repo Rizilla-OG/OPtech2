@@ -277,7 +277,8 @@ IQM_FindArray(const iqm_header_t *header, const iqm_vertexarray_t *arrays,
  */
 static iqm_matrix_t *
 IQM_BuildSkinMatrices(const char *mod_name, const iqm_header_t *header,
-	const byte *buffer, int num_out_frames)
+	const byte *buffer, int num_out_frames, iqm_matrix_t *frame_worlds, iqm_matrix_t *bind_worlds,
+	iqm_matrix_t *inverse_binds)
 {
 	const iqm_joint_t *joints;
 	iqm_matrix_t *bind_world, *inverse_bind, *skin, *pose_world;
@@ -319,12 +320,28 @@ IQM_BuildSkinMatrices(const char *mod_name, const iqm_header_t *header,
 		IQM_MatrixInvert(bind_world[j], inverse_bind[j]);
 	}
 
+	/* optech2: kept for the runtime skeleton (r_skeletalanimation) */
+	if (bind_worlds)
+	{
+		memcpy(bind_worlds, bind_world, header->num_joints * sizeof(iqm_matrix_t));
+	}
+
+	if (inverse_binds)
+	{
+		memcpy(inverse_binds, inverse_bind, header->num_joints * sizeof(iqm_matrix_t));
+	}
+
 	if (!header->num_frames || header->num_poses != header->num_joints)
 	{
 		/* no animation: the bind pose itself */
 		for (j = 0; j < header->num_joints; j++)
 		{
 			IQM_MatrixMultiply(bind_world[j], inverse_bind[j], skin[j]);
+
+			if (frame_worlds)
+			{
+				memcpy(frame_worlds[j], bind_world[j], sizeof(iqm_matrix_t));
+			}
 		}
 	}
 	else
@@ -369,6 +386,11 @@ IQM_BuildSkinMatrices(const char *mod_name, const iqm_header_t *header,
 
 				IQM_MatrixMultiply(pose_world[j], inverse_bind[j],
 					skin[(size_t)f * header->num_joints + j]);
+
+				if (frame_worlds)
+				{
+					memcpy(frame_worlds[(size_t)f * header->num_joints + j], pose_world[j], sizeof(iqm_matrix_t));
+				}
 			}
 		}
 	}
@@ -377,6 +399,106 @@ IQM_BuildSkinMatrices(const char *mod_name, const iqm_header_t *header,
 	free(pose_world);
 
 	return skin;
+}
+
+/*
+ * optech2: the skeleton in the common model layout, so renderers can skin
+ * the model while drawing (r_skeletalanimation, animation layers): joints
+ * with their bind pose, every joint's model space pose in every frame,
+ * and for each vertex its weights, each a position in its joint's space.
+ * False (with skin partly filled: free it) if a vertex has no weight.
+ */
+static qboolean
+IQM_RuntimeSkin(const iqm_header_t *header, const byte *data, const iqm_vertexarray_t *positions,
+	const iqm_vertexarray_t *blend_indexes, const iqm_vertexarray_t *blend_weights, int num_out_frames,
+	iqm_matrix_t *frame_worlds, iqm_matrix_t *bind_worlds, iqm_matrix_t *inverse_binds, model_skin_t *skin)
+{
+	const iqm_joint_t *joints = (const iqm_joint_t *)(data + header->ofs_joints);
+	unsigned int i, j;
+	int f, weight_count = 0;
+
+	skin->num_joints = header->num_joints;
+	skin->joints = calloc(header->num_joints, sizeof(dmdx_joint_t));
+	skin->poses = calloc((size_t)num_out_frames * header->num_joints, sizeof(dmdx_baseframe_joint_t));
+	skin->verts = calloc(header->num_vertexes, sizeof(dmdx_vertex_t));
+	skin->weights = calloc((size_t)header->num_vertexes * 4, sizeof(dmdx_weight_t));
+
+	if (!skin->joints || !skin->poses || !skin->verts || !skin->weights)
+	{
+		return false;
+	}
+
+	for (j = 0; j < header->num_joints; j++)
+	{
+		Q_strlcpy(skin->joints[j].name, IQM_Text(header, data, joints[j].name), sizeof(skin->joints[j].name));
+		skin->joints[j].parent = ((joints[j].parent >= 0) && ((unsigned int)joints[j].parent < j)) ? joints[j].parent : -1;
+		Mod_Mat3x4ToPose((const float (*)[4])bind_worlds[j], skin->joints[j].pos, skin->joints[j].orient);
+	}
+
+	for (f = 0; f < num_out_frames; f++)
+	{
+		for (j = 0; j < header->num_joints; j++)
+		{
+			dmdx_baseframe_joint_t *pose = &skin->poses[(size_t)f * header->num_joints + j];
+
+			Mod_Mat3x4ToPose((const float (*)[4])frame_worlds[(size_t)f * header->num_joints + j],
+				pose->pos, pose->orient);
+		}
+	}
+
+	for (i = 0; i < header->num_vertexes; i++)
+	{
+		const byte *in_position = data + positions->offset + (size_t)i * 3 * sizeof(float);
+		const byte *indexes = data + blend_indexes->offset + i * 4;
+		const byte *weights = data + blend_weights->offset + i * 4;
+		vec3_t position;
+		int b, n, total = 0;
+
+		for (n = 0; n < 3; n++)
+		{
+			position[n] = LittleFloat(Q_ReadFloat(in_position + n * sizeof(float)));
+		}
+
+		for (b = 0; b < 4; b++)
+		{
+			total += (weights[b] && indexes[b] < header->num_joints) ? weights[b] : 0;
+		}
+
+		if (!total)
+		{
+			return false;
+		}
+
+		skin->verts[i].start = weight_count;
+		skin->verts[i].count = 0;
+
+		for (b = 0; b < 4; b++)
+		{
+			dmdx_weight_t *weight;
+			const float (*inverse)[4];
+
+			if (!weights[b] || indexes[b] >= header->num_joints)
+			{
+				continue;
+			}
+
+			weight = &skin->weights[weight_count++];
+			inverse = (const float (*)[4])inverse_binds[indexes[b]];
+			weight->joint = indexes[b];
+			weight->bias = (float)weights[b] / total;
+
+			/* where the vertex sits in the joint's own space, in the bind pose */
+			for (n = 0; n < 3; n++)
+			{
+				weight->pos[n] = DotProduct(inverse[n], position) + inverse[n][3];
+			}
+
+			skin->verts[i].count++;
+		}
+	}
+
+	skin->num_weights = weight_count;
+	return true;
 }
 
 /*
@@ -392,6 +514,8 @@ Mod_LoadModel_IQM(const char *mod_name, const void *buffer, int modfilelen)
 	const iqm_mesh_t *meshes;
 	const unsigned int *triangles;
 	iqm_matrix_t *skin_matrices = NULL;
+	iqm_matrix_t *frame_worlds = NULL, *bind_worlds = NULL, *inverse_binds = NULL;
+	model_skin_t runtime_skin = {0};
 	dmdx_t dmdxheader, *pheader;
 	dmdxmesh_t *mesh_nodes;
 	dtriangle_t *tris;
@@ -546,11 +670,33 @@ Mod_LoadModel_IQM(const char *mod_name, const void *buffer, int modfilelen)
 
 	if (header.num_joints)
 	{
-		skin_matrices = IQM_BuildSkinMatrices(mod_name, &header, data, num_out_frames);
+		/* optech2: the skeleton is also kept, for skinning while drawing
+		   (animation layers): every joint's place in every frame */
+		if (blend_indexes && blend_weights)
+		{
+			frame_worlds = calloc((size_t)num_out_frames * header.num_joints, sizeof(iqm_matrix_t));
+			bind_worlds = calloc(header.num_joints * 2, sizeof(iqm_matrix_t));
+			inverse_binds = bind_worlds ? bind_worlds + header.num_joints : NULL;
+		}
+
+		skin_matrices = IQM_BuildSkinMatrices(mod_name, &header, data, num_out_frames,
+			frame_worlds, bind_worlds, inverse_binds);
 		if (!skin_matrices)
 		{
+			free(frame_worlds);
+			free(bind_worlds);
 			return NULL;
 		}
+
+		if (frame_worlds && bind_worlds &&
+			!IQM_RuntimeSkin(&header, data, positions, blend_indexes, blend_weights, num_out_frames,
+				frame_worlds, bind_worlds, inverse_binds, &runtime_skin))
+		{
+			Mod_FreeModelSkin(&runtime_skin); /* drawn from its baked frames only */
+		}
+
+		free(frame_worlds);
+		free(bind_worlds);
 	}
 
 	framesize = sizeof(daliasxframe_t) + sizeof(dxtrivertx_t) * header.num_vertexes;
@@ -568,8 +714,12 @@ Mod_LoadModel_IQM(const char *mod_name, const void *buffer, int modfilelen)
 	dmdxheader.num_st = header.num_vertexes;
 	dmdxheader.num_tris = header.num_triangles;
 	dmdxheader.num_animgroup = num_out_frames;
+	dmdxheader.num_joints = runtime_skin.num_joints;
+	dmdxheader.num_weights = runtime_skin.num_weights;
 
 	pheader = Mod_LoadAllocate(mod_name, &dmdxheader, &extradata);
+	Mod_StoreModelSkin(pheader, &runtime_skin);
+	Mod_FreeModelSkin(&runtime_skin);
 
 	mesh_nodes = (dmdxmesh_t *)((byte *)pheader + pheader->ofs_meshes);
 	tris = (dtriangle_t *)((byte *)pheader + pheader->ofs_tris);

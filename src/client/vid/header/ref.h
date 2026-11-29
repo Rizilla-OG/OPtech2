@@ -78,6 +78,14 @@ typedef struct entity_s {
 
 	struct image_s	*skin; /* NULL for inline skin */
 	int		flags;
+	/* optech2: a second animation for skeletal models (r_skeletalanimation):
+	   layer_weight 0 = none. With no layer_joint it blends over the whole
+	   body (a crossfade); with one, only that joint and the joints below it
+	   (upper body shooting while the legs run). */
+	int layer_frame, layer_oldframe;
+	float layer_backlerp;
+	float layer_weight;
+	const char *layer_joint;
 } entity_t;
 
 typedef struct {
@@ -131,7 +139,7 @@ typedef enum {
 	RESTART_PARTIAL
 } ref_restart_t;
 
-#define API_VERSION 11 /* optech2: 9 added DrawFillColor, 10 DrawCharAdvance, 11 DrawStringScaledCol */
+#define API_VERSION 12 /* optech2: 9 added DrawFillColor, 10 DrawCharAdvance, 11 DrawStringScaledCol, 12 entity_t animation layer */
 #define EXPORT
 #define IMPORT
 
