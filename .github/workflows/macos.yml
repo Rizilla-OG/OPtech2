@@ -66,6 +66,10 @@ jobs:
         unzip stuff/osx/quake2-appbundle.zip -d build/macos-dmg
         # optech2: the bundle's launcher starts the engine as Resources/quake2; ours is OpenTech2
         sed -i '' 's|/quake2"|/OpenTech2"|' "build/macos-dmg/Quake 2.app/Contents/MacOS/q2-launcher.sh"
+        # optech2: the OpenTech2 icon and name for the bundle (the template's quake2.icns stays, unused)
+        cp stuff/icon/opentech2/macos/opentech2.icns "build/macos-dmg/Quake 2.app/Contents/Resources/opentech2.icns"
+        /usr/libexec/PlistBuddy -c "Set :CFBundleIconFile opentech2" "build/macos-dmg/Quake 2.app/Contents/Info.plist"
+        /usr/libexec/PlistBuddy -c "Set :CFBundleName OpenTech2" "build/macos-dmg/Quake 2.app/Contents/Info.plist"
         # add files in root of disk image
         cp LICENSE README.md build/macos-dmg
         # copy all binaries to Resources dir
