@@ -1126,6 +1126,8 @@ assets:
 	$(MAKE) $(BINDIR)/baseq2/yq2.cfg
 	${Q}mkdir -p $(BINDIR)/baseq2/menus
 	cp stuff/menus/*.menu stuff/menus/*.lua $(BINDIR)/baseq2/menus/
+	${Q}mkdir -p $(BINDIR)/baseq2/defs
+	cp stuff/defs/*.materials $(BINDIR)/baseq2/defs/
 
 $(BINDIR)/baseq2/models/entity.dat: stuff/models/entity.dat
 	${Q}mkdir -p $(BINDIR)/baseq2/models
@@ -1481,6 +1483,7 @@ CLIENT_OBJS_ := \
 	src/common/glob.o \
 	src/common/md4.o \
 	src/common/maps.o \
+	src/common/materials.o \
 	src/common/models/image.o \
 	src/common/models/loadfile.o \
 	src/common/models/models.o \
@@ -1827,6 +1830,7 @@ SERVER_OBJS_ := \
 	src/common/md4.o \
 	src/common/frame.o \
 	src/common/maps.o \
+	src/common/materials.o \
 	src/common/models/image.o \
 	src/common/models/loadfile.o \
 	src/common/models/models.o \

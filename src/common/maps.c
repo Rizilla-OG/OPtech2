@@ -473,6 +473,9 @@ Mod_Load2QBSP_MATERIALS_TEXINFO(xtexinfo_t *out, size_t count)
 
 				FS_FreeFile(raw);
 			}
+
+			/* optech2: a material file's texture patterns win */
+			Mat_TextureMaterial(out->texture, out->material);
 		}
 
 		out ++;

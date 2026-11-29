@@ -640,6 +640,7 @@ set(Client-Source
 	${COMMON_SRC_DIR}/filesystem.c
 	${COMMON_SRC_DIR}/glob.c
 	${COMMON_SRC_DIR}/maps.c
+	${COMMON_SRC_DIR}/materials.c
 	${COMMON_SRC_DIR}/md4.c
 	${COMMON_SRC_DIR}/movemsg.c
 	${COMMON_SRC_DIR}/models/image.c
@@ -769,6 +770,7 @@ set(Server-Source
 	${COMMON_SRC_DIR}/filesystem.c
 	${COMMON_SRC_DIR}/glob.c
 	${COMMON_SRC_DIR}/maps.c
+	${COMMON_SRC_DIR}/materials.c
 	${COMMON_SRC_DIR}/models/image.c
 	${COMMON_SRC_DIR}/models/loadfile.c
 	${COMMON_SRC_DIR}/models/models.c
@@ -1280,6 +1282,11 @@ add_custom_target(optech2_menus ALL
 	COMMAND ${CMAKE_COMMAND} -E copy_directory
 		${CMAKE_SOURCE_DIR}/stuff/menus
 		${OPTECH2_FONT_DIR}/../menus)
+# optech2: the shipped definitions (surface materials), copied on every build
+add_custom_target(optech2_defs ALL
+	COMMAND ${CMAKE_COMMAND} -E copy_directory
+		${CMAKE_SOURCE_DIR}/stuff/defs
+		${OPTECH2_FONT_DIR}/../defs)
 
 if(${GL1_RENDERER})
 

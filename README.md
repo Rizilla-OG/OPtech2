@@ -122,7 +122,8 @@ Each mod folder can run a gameplay script in sandboxed Lua 5.4, `scripts/<folder
 `defs/<folder>.items` (weapons take damage, spread and speed numbers there too), and monsters in
 `defs/<folder>.monsters`: see [mods/DEFINITIONS.md](mods/DEFINITIONS.md). Menu pages are text files too,
 `menus/<name>.menu`, with an optional Lua script for lists: a mod can change the stock menus or add its
-own, see [mods/MENUS.md](mods/MENUS.md). [mods/survival](mods/survival/README.md)
+own, see [mods/MENUS.md](mods/MENUS.md). Surface materials (what each texture is made of, and its
+footstep sounds) are in `defs/<folder>.materials`: see [mods/MATERIALS.md](mods/MATERIALS.md). [mods/survival](mods/survival/README.md)
 is a small example script mod. For a mod with its own game library (new weapons, effects,
 HUD, movement), see [mods/testmod](mods/testmod/README.md).
 

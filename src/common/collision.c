@@ -1893,6 +1893,7 @@ CM_LoadCachedMap(const char *name, model_t *mod)
 	/* Can't detect will use provided */
 	maptype = r_maptype->value;
 
+	Mat_Load(); /* optech2: surface materials, read again for each map */
 	cmod_base = Mod_Load2QBSP(name, (byte *)filebuf, filelen, &length, &maptype);
 	FS_FreeFile(filebuf);
 

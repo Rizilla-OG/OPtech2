@@ -878,6 +878,12 @@ strlist_t FS_ListFiles2(const char *findname,
 		unsigned musthave, unsigned canthave);
 
 void FS_InitFilesystem(void);
+
+/* optech2: surface materials (materials.c) */
+void Mat_Init(void);
+void Mat_Load(void);
+void Mat_TextureMaterial(const char *texture, char *material);
+const char *Mat_FootstepPrefix(const char *name);
 void FS_ShutdownFilesystem(void);
 void FS_BuildGameSpecificSearchPath(const char *dir);
 const char *FS_Gamedir(void);

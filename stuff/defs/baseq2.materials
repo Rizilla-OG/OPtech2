@@ -1,0 +1,82 @@
+// OpenTech2 surface materials (mods/MATERIALS.md).
+//
+// A material is what a surface is made of. Each block names one:
+//   "name"       up to 15 letters; the map surface carries it
+//   "footsteps"  sound path prefix for its steps; 1, 2, 3 ... up to 8 are
+//                added and the ones that exist are used
+//                (default: player/steps/<name>)
+//   "textures"   texture names that are made of it, separated by spaces;
+//                * and ? match anything ("e1u1/grate*")
+//
+// The re-release's maps already name each texture's material in
+// textures/<texture>.mat files; "textures" here wins over those. A mod
+// adds defs/<its folder>.materials: a block with a name already used
+// changes that material, a new name adds one.
+//
+// These are the re-release's materials, with the step sounds it ships
+// (sound/player/steps/, re-release data only).
+
+{
+"name" "boot"
+"footsteps" "player/steps/boot"
+}
+{
+"name" "carpet"
+"footsteps" "player/steps/carpet"
+}
+{
+"name" "clank"
+"footsteps" "player/steps/clank"
+}
+{
+"name" "energy"
+"footsteps" "player/steps/energy"
+}
+{
+"name" "flesh"
+"footsteps" "player/steps/flesh"
+}
+{
+"name" "glass"
+"footsteps" "player/steps/glass"
+}
+{
+"name" "grass"
+"footsteps" "player/steps/grass"
+}
+{
+"name" "junk"
+"footsteps" "player/steps/junk"
+}
+{
+"name" "ladder"
+"footsteps" "player/steps/ladder"
+}
+{
+"name" "meat"
+"footsteps" "player/steps/meat"
+}
+{
+"name" "mech"
+"footsteps" "player/steps/mech"
+}
+{
+"name" "snow"
+"footsteps" "player/steps/snow"
+}
+{
+"name" "splash"
+"footsteps" "player/steps/splash"
+}
+{
+"name" "step"
+"footsteps" "player/steps/step"
+}
+{
+"name" "tile"
+"footsteps" "player/steps/tile"
+}
+{
+"name" "wood"
+"footsteps" "player/steps/wood"
+}

@@ -1128,9 +1128,40 @@ V_Viewpos_f(void)
 			(int)cl.refdef.viewangles[ROLL]);
 }
 
+/* optech2: material, the surface under the crosshair: its texture and
+   material (defs/<folder>.materials or the texture's .mat file) */
+static void
+V_Material_f(void)
+{
+	vec3_t forward, end;
+	trace_t trace;
+
+	if (cls.state != ca_active)
+	{
+		Com_Printf("material: not in a map\n");
+		return;
+	}
+
+	AngleVectors(cl.refdef.viewangles, forward, NULL, NULL);
+	VectorMA(cl.refdef.vieworg, 8192, forward, end);
+	trace = CM_BoxTrace(cl.refdef.vieworg, end, vec3_origin, vec3_origin, 0,
+		MASK_SOLID | MASK_WATER);
+
+	if ((trace.fraction >= 1.0f) || !trace.surface || !trace.surface->name[0])
+	{
+		Com_Printf("material: no surface in front of you\n");
+		return;
+	}
+
+	Com_Printf("texture %s, material %s, footsteps %s\n", trace.surface->name,
+		trace.surface->material[0] ? trace.surface->material : "(none)",
+		trace.surface->material[0] ? Mat_FootstepPrefix(trace.surface->material) : "(stock)");
+}
+
 void
 V_Init(void)
 {
+	Cmd_AddCommand("material", V_Material_f); /* optech2 */
 	Cmd_AddCommand("gun_next", V_Gun_Next_f);
 	Cmd_AddCommand("gun_prev", V_Gun_Prev_f);
 	Cmd_AddCommand("gun_model", V_Gun_Model_f);

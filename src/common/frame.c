@@ -368,6 +368,7 @@ Qcommon_Init(int argc, char **argv)
 
 	// The filesystems needs to be initialized after the cvars.
 	FS_InitFilesystem();
+	Mat_Init(); /* optech2: surface materials */
 	Mod_AliasesInit();
 	CM_ModInit();
 

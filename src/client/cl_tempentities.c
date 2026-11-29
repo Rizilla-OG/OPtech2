@@ -1823,11 +1823,12 @@ CL_AddTEnts(void)
 	CL_ProcessSustain();
 }
 
-/* optech2: step sounds by surface material, player/steps/<material>1-5.wav
-   (the re-release's; most materials have 4, a few 5). Which ones exist is
-   looked up once per material and level. */
-#define MAX_STEP_MATERIALS 32
-#define MAX_STEP_VERSIONS 5
+/* optech2: step sounds by surface material: the material's footsteps
+   prefix (defs/<folder>.materials; player/steps/<material> by default) with
+   1-8 after it, the versions that exist (the re-release's materials have 4
+   or 5). Looked up once per material and level. */
+#define MAX_STEP_MATERIALS 64
+#define MAX_STEP_VERSIONS 8
 
 typedef struct
 {
@@ -1873,7 +1874,7 @@ CL_MaterialFootstepSfx(const char *material)
 		{
 			char path[MAX_QPATH];
 
-			Com_sprintf(path, sizeof(path), "sound/player/steps/%s%i.wav", material, i);
+			Com_sprintf(path, sizeof(path), "sound/%s%i.wav", Mat_FootstepPrefix(material), i);
 
 			if (FS_LoadFile(path, NULL) <= 0)
 			{
