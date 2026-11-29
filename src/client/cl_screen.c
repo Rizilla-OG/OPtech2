@@ -540,7 +540,7 @@ SCR_DrawPause(void)
 		return;
 	}
 
-	if (!cl_paused->value)
+	if (!cl_paused->value || Editor_Active()) /* optech2: the editor pauses quietly */
 	{
 		return;
 	}

@@ -43,8 +43,20 @@ extern "C"
 	/* the renderer was restarted: textures must be uploaded again */
 	void Editor_RendererRestarted(void);
 
+	/* the editor holds the right mouse button to look around: the mouse is
+   grabbed (relative) meanwhile */
+	int Editor_WantsMouseGrab(void);
+
+	/* the view to draw: origin and angles in (the player's view, which the
+	   editor starts from) and out (the editor's camera) */
+	void Editor_Camera(float *origin, float *angles);
+
+	/* cl_view.c, for the editor: the view drawn last (origin, angles, the
+	   rectangle x y w h and fov x y) */
+	void Editor_ViewInfo(float *origin, float *angles, float *rect, float *fov);
+
 	/* cl_screen.c, for the editor: the screen's size in pixels and the last
-	   frame's length */
+		   frame's length */
 	void Editor_ScreenInfo(int *width, int *height, float *frame_seconds);
 
 #ifdef __cplusplus

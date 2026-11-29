@@ -25,6 +25,7 @@
  */
 
 #include "header/client.h"
+#include "editor/editor.h" /* optech2 */
 #include "../common/header/nav.h" /* optech2: cl_shownav */
 #include "../common/header/debugdraw.h" /* optech2: game debug drawing */
 #include "input/header/input.h"
@@ -981,7 +982,9 @@ V_RenderView(float stereo_separation)
 
 	/* an invalid frame will just use the exact previous refdef
 	   we can't use the old frame if the video mode has changed, though... */
-	if (cl.frame.valid && (cl.force_refdef || !cl_paused->value))
+	/* optech2: the editor pauses the game but its camera moves: the scene is
+	   built every frame while it's open */
+	if (cl.frame.valid && (cl.force_refdef || !cl_paused->value || Editor_Active()))
 	{
 		cl.force_refdef = false;
 
@@ -1088,6 +1091,13 @@ V_RenderView(float stereo_separation)
 		cl.refdef.vieworg[2] += 1.0/16;
 
 		cl.refdef.time = cl.time*0.001;
+	}
+
+	/* optech2: the in-game editor flies its own camera */
+	if (Editor_Active())
+	{
+		Editor_Camera(cl.refdef.vieworg, cl.refdef.viewangles);
+		AngleVectors(cl.refdef.viewangles, cl.v_forward, cl.v_right, cl.v_up);
 	}
 
 	cl.refdef.x = scr_vrect.x;
@@ -1241,4 +1251,18 @@ CL_TimedemoPrintFrameStats(void)
 		timedemo_frame_us[frame_count - 1] / 1000.0,
 		frame_count);
 	timedemo_recorded_frames = 0;
+}
+
+/* optech2: the view the editor draws over, for picking with the mouse */
+void
+Editor_ViewInfo(float *origin, float *angles, float *rect, float *fov)
+{
+	VectorCopy(cl.refdef.vieworg, origin);
+	VectorCopy(cl.refdef.viewangles, angles);
+	rect[0] = (float)cl.refdef.x;
+	rect[1] = (float)cl.refdef.y;
+	rect[2] = (float)cl.refdef.width;
+	rect[3] = (float)cl.refdef.height;
+	fov[0] = cl.refdef.fov_x;
+	fov[1] = cl.refdef.fov_y;
 }

@@ -25,6 +25,7 @@
  */
 
 #include <math.h>
+#include "editor/editor.h" /* optech2 */
 #include "header/client.h"
 
 extern cvar_t *hand; /* optech2: which side the view weapon is on */
@@ -893,6 +894,12 @@ CL_AddViewWeapon(const player_xstate_t *ps, const player_xstate_t *ops)
 {
 	entity_t gun = {0}; /* view model */
 	int i;
+
+	/* optech2: no gun in front of the editor's camera */
+	if (Editor_Active())
+	{
+		return;
+	}
 
 	if (gun_model)
 	{

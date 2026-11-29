@@ -1209,10 +1209,11 @@ IN_Update(void)
 			(in_grab->value == 2 && windowed_mouse->value));
 	}
 
-	/* optech2: the editor needs the mouse pointer */
+	/* optech2: the editor needs the mouse pointer, except while it looks
+	   around with the right button held */
 	if (Editor_Active())
 	{
-		want_grab = false;
+		want_grab = Editor_WantsMouseGrab();
 	}
 
 	// calling GLimp_GrabInput() each frame is a bit ugly but simple and should work.
