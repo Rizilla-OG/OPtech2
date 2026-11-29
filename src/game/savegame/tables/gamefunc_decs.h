@@ -59,6 +59,7 @@ extern void flyer_die (edict_t *, edict_t *, edict_t *, int, const vec3_t);
 extern void func_explosive_explode (edict_t *, edict_t *, edict_t *, int, const vec3_t);
 extern void gekk_die (edict_t *, edict_t *, edict_t *, int, const vec3_t);
 extern void gib_die (edict_t *, edict_t *, edict_t *, int, const vec3_t);
+extern void physics_prop_die(edict_t *, edict_t *, edict_t *, int, const vec3_t);
 extern void gladb_die (edict_t *, edict_t *, edict_t *, int, const vec3_t);
 extern void gladiator_die (edict_t *, edict_t *, edict_t *, int, const vec3_t);
 extern void guardian_die (edict_t *, edict_t *, edict_t *, int, const vec3_t);
@@ -387,6 +388,7 @@ extern void flechette_touch (edict_t *, edict_t *, const cplane_t *, const csurf
 extern void func_object_touch (edict_t *, edict_t *, const cplane_t *, const csurface_t *);
 extern void gekk_jump_touch (edict_t *, edict_t *, const cplane_t *, const csurface_t *);
 extern void gib_touch (edict_t *, edict_t *, const cplane_t *, const csurface_t *);
+extern void physics_prop_touch(edict_t *, edict_t *, const cplane_t *, const csurface_t *);
 extern void hint_path_touch (edict_t *, edict_t *, const cplane_t *, const csurface_t *);
 extern void hunter_touch (edict_t *, edict_t *, const cplane_t *, const csurface_t *);
 extern void hurt_touch (edict_t *, edict_t *, const cplane_t *, const csurface_t *);

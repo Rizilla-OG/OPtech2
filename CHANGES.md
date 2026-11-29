@@ -9,6 +9,18 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-11-29
 
+- **Physics props:** with `g_physics 1` the exploding barrels (`misc_explobox`) are rigid bodies:
+  they tip, roll, get shoved when you walk into them (at walking pace, slower the heavier they are),
+  knocked by shots and thrown by blasts, and still explode the same. New map entity
+  `misc_physics_prop`: any `model`, a `size` (full size, origin at the bottom middle; 32 cube by
+  default), `mass` (100), and `health` to make it break into debris (none: it can't break).
+  Players and monsters collide with a box that grows to fit the prop as it turns. Blasts and shots
+  move heavy things less (by the square root of the mass). Lua `game.spawn` takes map keys as a
+  fifth argument (`{model = "...", mass = 50}`).
+- **Doors, lifts and trains in the physics world:** every brush entity is a moving solid in it,
+  built from its own brushes, so lifts carry gibs and props, doors and trains push them out of the
+  way, and rotating doors swing them. Quake's own pusher code leaves rigid bodies alone (they never
+  block a door, so a train doesn't crush a barrel any more).
 - **Physics (Jolt):** gibs, heads and debris are rigid bodies in a Jolt Physics world (v5.7.0, MIT,
   bundled in `src/common/physics/jolt`). They tumble and bounce off the map's solid brushes, settle
   where they land, fly off from explosions, get knocked by shots, and players and monsters shove them

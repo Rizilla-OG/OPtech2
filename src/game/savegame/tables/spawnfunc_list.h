@@ -108,6 +108,7 @@
 	{"misc_easterchick2", SP_misc_easterchick2},
 	{"misc_eastertank", SP_misc_eastertank},
 	{"misc_explobox", SP_misc_explobox},
+	{"misc_physics_prop", SP_misc_physics_prop},
 	{"misc_flare", SP_misc_flare},
 	{"misc_gib_arm", SP_misc_gib_arm},
 	{"misc_gib_head", SP_misc_gib_head},

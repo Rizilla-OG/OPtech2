@@ -364,6 +364,15 @@ SV_RunPhysics(void)
 		edict_t *ent = EDICT_NUM(i);
 		vec3_t velocity = {0, 0, 0};
 
+		/* a brush entity (door, lift, train): its model pushes and carries */
+		if (ent->inuse && (ent->solid == SOLID_BSP) && (ent->s.modelindex > 0) &&
+			(ent->s.modelindex < MAX_MODELS) && (sv.configstrings[CS_MODELS + ent->s.modelindex][0] == '*'))
+		{
+			Phys_SetPusher(i, (int)strtol(sv.configstrings[CS_MODELS + ent->s.modelindex] + 1, NULL, 10),
+				ent->s.origin, ent->s.angles);
+			continue;
+		}
+
 		if (!ent->inuse || (ent->solid == SOLID_NOT) || (ent->solid == SOLID_TRIGGER) ||
 			!((ent->svflags & SVF_MONSTER) || ent->client) || (ent->svflags & SVF_DEADMONSTER))
 		{
@@ -688,6 +697,7 @@ SV_Init(void)
 	SV_SendInitBuffers();
 	SV_InitOperatorCommands();
 	Nav_Init(); /* optech2: nav_info, nav_path, nav_rebuild */
+	Cmd_AddCommand("physics", Phys_PrintInfo); /* optech2: what's in the physics world */
 
 	/* optech2: server frames per second. Latched: a change applies on the next new game. */
 	sv_tickrate = Cvar_Get("sv_tickrate", "60", CVAR_SERVERINFO | CVAR_LATCH); /* latched: game and server read it at the same point */

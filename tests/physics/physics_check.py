@@ -27,6 +27,10 @@ import sys
 import tempfile
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "maps"))
+sys.dont_write_bytecode = True
+import make_limits_map as map_tools  # noqa: E402
+
 REPO_DIR = Path(__file__).resolve().parent.parent.parent
 CLIENT_BINARY = REPO_DIR / "build" / "release" / "OpenTech2"
 OUTPUT_DIR = REPO_DIR / "build" / "physics-check"
@@ -60,6 +64,48 @@ game.command("ot_gib", function(player)
     end)
 end)
 
+-- props: a crate (a misc_physics_prop with the barrel model) on the pile, an
+-- exploding barrel 96 units to its left
+local ours = {{}}
+
+-- the entity of a class nearest a point: the one just spawned there
+local function nearest(classname, x, y)
+    local best, best_distance = nil, 1e9
+    for _, number in ipairs(game.find(classname)) do
+        local entity = game.entity(number)
+        local distance = (entity.x - x) ^ 2 + (entity.y - y) ^ 2
+        if distance < best_distance then best, best_distance = number, distance end
+    end
+    return best
+end
+
+game.command("ot_props", function(player)
+    game.spawn("misc_physics_prop", {PILE[0]}, {PILE[1]}, 8,
+        {{model = "models/objects/barrels/tris.md2", mass = 100, size = "32 32 40"}})
+    ours[nearest("misc_physics_prop", {PILE[0]}, {PILE[1]})] = true
+    game.spawn("misc_explobox", {PILE[0] - 68}, {PILE[1] - 68}, 8)
+    ours[nearest("misc_explobox", {PILE[0] - 68}, {PILE[1] - 68})] = true
+end)
+
+-- a crate on the lift's middle (the train is 96 square around 0 0, 16 thick)
+game.command("ot_crate", function(player)
+    game.spawn("misc_physics_prop", 0, 0, 300, {{model = "models/objects/barrels/tris.md2", mass = 100, size = "32 32 32"}})
+    ours[nearest("misc_physics_prop", 0, 0)] = true
+end)
+
+game.command("ot_where", function(player, label)
+    for _, classname in ipairs({{"misc_physics_prop", "misc_explobox"}}) do
+        for _, number in ipairs(game.find(classname)) do
+            local entity = game.entity(number)
+            -- only the two this script made (base1 has barrels of its own)
+            if ours[number] then
+                print(string.format("where %s %s %.1f %.1f %.1f %s", label, classname, entity.x, entity.y, entity.z,
+                    tostring(entity.physics)))
+            end
+        end
+    end
+end)
+
 -- count, fastest, lowest and highest, how far they went since the last report
 game.command("ot_report", function(player, label)
     local count, fastest, low, high, farthest, moved = 0, 0, 99999, -99999, 0, 0
@@ -82,9 +128,73 @@ end)
 """
 
 
-def session(name, physics):
+LIFT_MAP = "optech2_physlift"
+
+
+def build_lift_map(work_dir):
+    """a 512 square room with a 96 square train going 128 up and down from the floor (path_corners lower
+    and upper, start on), the player at the side"""
+    box = map_tools.box_brush
+    size, height, wall = 256, 384, 32
+    world = [
+        box((-size - wall, -size - wall, -wall), (size + wall, size + wall, 0), map_tools.FLOOR_TEXTURE),
+        box((-size - wall, -size - wall, height), (size + wall, size + wall, height + wall), map_tools.CEILING_TEXTURE),
+        box((-size - wall, -size - wall, 0), (size + wall, -size, height), map_tools.WALL_TEXTURE),
+        box((-size - wall, size, 0), (size + wall, size + wall, height), map_tools.WALL_TEXTURE),
+        box((-size - wall, -size, 0), (-size, size, height), map_tools.WALL_TEXTURE),
+        box((size, -size, 0), (size + wall, size, height), map_tools.WALL_TEXTURE),
+    ]
+    entities = [map_tools.entity({"classname": "worldspawn", "message": "OpenTech2 physics lift"}, world),
+                map_tools.entity({"classname": "info_player_start", "origin": "-160 -160 24", "angle": "45"}),
+                # a train's corners are where its mins go
+                map_tools.entity({"classname": "func_train", "target": "lower", "speed": "64", "spawnflags": "1"},
+                                 [box((-48, -48, 0), (48, 48, 16), map_tools.PILLAR_TEXTURE)]),
+                map_tools.entity({"classname": "path_corner", "targetname": "lower", "target": "upper",
+                                  "origin": "-48 -48 0"}),
+                map_tools.entity({"classname": "path_corner", "targetname": "upper", "target": "lower",
+                                  "origin": "-48 -48 128"})]
+    for x in (-150, 150):
+        entities.append(map_tools.entity({"classname": "light", "origin": f"{x} 0 300", "light": "400"}))
+    map_path, bsp_path = work_dir / f"{LIFT_MAP}.map", work_dir / f"{LIFT_MAP}.bsp"
+    map_path.write_text("\n".join(entities) + "\n")
+    game_paths = ["-basedir", str(DATA_DIR / "baseq2"), "-gamedir", str(DATA_DIR / "baseq2")]
+    for arguments in (["qbsp", "-qbism", "-subdivide", "240", *game_paths, str(map_path), str(bsp_path)],
+                      ["vis", *game_paths, str(bsp_path)], ["light", *game_paths, str(bsp_path)]):
+        result = subprocess.run([str(map_tools.DEFAULT_TOOLS_DIR / arguments[0]), *arguments[1:]], capture_output=True,
+                                text=True, check=False)
+        if result.returncode != 0:
+            sys.exit(f"{arguments[0]} failed:\n{result.stdout}{result.stderr}")
+    return bsp_path
+
+
+def lift_script():
+    # the train starts at the bottom; a crate on it rides up, then down again
+    return [
+        f"map {LIFT_MAP}", 'delay 2000 "god"', 'delay 2050 "notarget"',
+        'delay 2100 "ot_crate"', 'delay 2600 "ot_where lift0"',
+        'delay 3600 "ot_where lift1"', 'delay 4600 "ot_where lift2"', 'delay 5600 "ot_where lift3"',
+        'delay 6600 "ot_where lift4"', 'delay 7600 "ot_where lift5"', 'delay 8000 quit',
+    ]
+
+
+def props_script():
     spot = " ".join(str(value) for value in PLAYER_SPOT)
-    script = [
+    return [
+        "map base1", 'delay 3000 "god"', 'delay 3050 "notarget"', f'delay 3100 "teleport {spot} 0 135 0"',
+        'delay 3200 "give rocket launcher"', 'delay 3250 "give rockets"', 'delay 3300 "use rocket launcher"',
+        'delay 3500 "ot_props"', 'delay 5000 "ot_where start"',
+        # walk into the crate from 60 units before it
+        f'delay 5100 "teleport {PILE[0] + 42} {PILE[1] - 42} 32 0 135 0"', 'delay 5300 "+forward"',
+        'delay 5900 "-forward"', 'delay 6800 "ot_where walked"',
+        # a rocket at the barrel (to the crate's left): it explodes and throws the crate
+        f'delay 6900 "teleport {spot} 12 179 0"', 'delay 7100 "+attack"', 'delay 7200 "-attack"',
+        'delay 9000 "ot_where blast"', 'delay 9100 "ot_report debris"', 'delay 9500 quit',
+    ]
+
+
+def session(name, physics, script=None, bsp=None):
+    spot = " ".join(str(value) for value in PLAYER_SPOT)
+    script = script or [
         "map base1", 'delay 3000 "god"', 'delay 3050 "notarget"', f'delay 3100 "teleport {spot} 0 135 0"',
         'delay 3200 "give rocket launcher"', 'delay 3250 "give rockets"', 'delay 3300 "use rocket launcher"',
         'delay 3500 "ot_gib"', 'delay 3900 "ot_report flying"', 'delay 7500 "ot_report settled"',
@@ -102,6 +212,9 @@ def session(name, physics):
         (game_dir / "scripts").mkdir(parents=True)
         (game_dir / "scripts" / "baseq2.lua").write_text(SCRIPT)
         (game_dir / "physics.cfg").write_text("\n".join(script) + "\n")
+        if bsp:
+            (game_dir / "maps").mkdir(parents=True, exist_ok=True)
+            shutil.copy(bsp, game_dir / "maps")
         environment = dict(os.environ, HOME=home, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy")
         try:
             result = subprocess.run(["stdbuf", "-oL", str(CLIENT_BINARY), "-datadir", str(DATA_DIR),
@@ -163,12 +276,45 @@ def main():
     report(loaded["count"] >= 1 and loaded["low"] > floor - 8,
            f"loaded, the gibs are still rigid bodies on the floor ({loaded['count']}, lowest z {loaded['low']:.0f})")
 
+    props = session("props", True, props_script())
+    where = {}
+    for label, classname, x, y, z, physics in re.findall(r"^where (\S+) (\S+) (-?[\d.]+) (-?[\d.]+) (-?[\d.]+) (\S+)$",
+                                                         props, re.M):
+        where[(label, classname)] = (float(x), float(y), float(z), physics == "true")
+
+    def distance(first, second):
+        return sum((a - b) ** 2 for a, b in zip(first[:3], second[:3])) ** 0.5
+
+    crate = [where.get((label, "misc_physics_prop")) for label in ("start", "walked", "blast")]
+    barrel_start, barrel_after = where.get(("start", "misc_explobox")), where.get(("blast", "misc_explobox"))
+    report(crate[0] is not None and crate[0][3] and barrel_start is not None and barrel_start[3],
+           "the crate (misc_physics_prop) and the exploding barrel are rigid bodies")
+    report(crate[0] is not None and abs(crate[0][2] - floor) < 4,
+           f"the crate stands on the floor (z {crate[0][2] if crate[0] else '?'}, floor {floor})")
+    report(crate[1] is not None and distance(crate[0], crate[1]) > 16,
+           f"walking into the crate shoves it ({distance(crate[0], crate[1]) if crate[1] else 0:.0f} units)")
+    report(barrel_start is not None and barrel_after is None,
+           "a rocket at the exploding barrel blows it up")
+    # (about 100 units from the barrel, the edge of its blast: classic data throws it ~100 units, the
+    # re-release's weapon balance ~20)
+    report(crate[2] is not None and distance(crate[1], crate[2]) > 12,
+           f"the barrel's blast throws the crate ({distance(crate[1], crate[2]) if crate[2] else 0:.0f} units)")
+    debris = reports(props).get("debris", empty)
+    report(debris["count"] >= 4, f"the barrel's debris are rigid bodies ({debris['count']})")
+
+    lift = session("lift", True, lift_script(), build_lift_map(OUTPUT_DIR))
+    heights = [float(z) for label, z in re.findall(r"^where (lift\d) misc_physics_prop \S+ \S+ (-?[\d.]+) true$", lift,
+                                                    re.M)]
+    report(len(heights) == 6 and max(heights) - min(heights) > 64,
+           f"a crate on a moving train rides it up and down (heights {[round(z) for z in heights]})")
+    props += lift
+
     stock = session("stock", False)
     stock_found = reports(stock)
     report(stock_found.get("flying", empty)["count"] == 0 and "report flying" in stock,
            "g_physics 0: the gibs aren't rigid bodies")
 
-    errors = [line for line in (log + stock).splitlines()
+    errors = [line for line in (log + props + stock).splitlines()
               if "ERROR" in line or "crashed" in line or "script error" in line or "Jolt assert" in line]
     report(not errors, "no errors or crashes" + (f" ({errors[0].strip()})" if errors else ""))
 

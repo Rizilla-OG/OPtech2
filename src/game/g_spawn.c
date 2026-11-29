@@ -914,6 +914,13 @@ ED_ParseField(const char *key, const char *value, edict_t *ent)
 	}
 }
 
+/* optech2: one map key on an entity about to be spawned (scripts' game.spawn) */
+void
+G_SetSpawnKey(edict_t *ent, const char *key, const char *value)
+{
+	ED_ParseField(key, value, ent);
+}
+
 /*
  * Parses an edict out of the given string,
  * returning the new position. ed should be

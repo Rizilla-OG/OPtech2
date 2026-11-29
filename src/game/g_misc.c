@@ -1982,6 +1982,119 @@ SP_misc_explobox(edict_t *self)
 	self->think = barrel_start;
 	self->nextthink = level.time + 2 * FRAMETIME;
 
+	/* optech2: with g_physics, a rigid body that tips, rolls and gets
+	   blown around; it still explodes the same */
+	if (G_PhysicsProp(self, 0.2f))
+	{
+		self->touch = physics_prop_touch;
+		self->think = barrel_think; /* slime and lava as before; it lands on its own */
+		self->nextthink = level.time + FRAMETIME;
+	}
+
+	gi.linkentity(self);
+}
+
+/* ===================================================== */
+
+/*
+ * QUAKED misc_physics_prop (1 .5 0) (-16 -16 0) (16 16 32)
+ * optech2: a loose object that tumbles, gets pushed, shot and blown
+ * around (g_physics; without it, it just stands there).
+ *  "model"  its model (needed)
+ *  "size"   its box, full size: "32 32 32" by default; the origin is the
+ *           middle of the box's bottom, like a barrel's
+ *  "mass"   100 by default (a player is 200, a barrel 400)
+ *  "health" breaks into debris after this much damage; none: it can't break
+ *  "skinnum" its skin number
+ */
+void
+physics_prop_die(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker /* unused */,
+	int damage /* unused */, const vec3_t point /* unused */)
+{
+	vec3_t middle;
+	int chunk;
+
+	if (!self)
+	{
+		return;
+	}
+
+	VectorMA(self->absmin, 0.5f, self->size, middle);
+
+	for (chunk = 0; chunk < 4; chunk++)
+	{
+		vec3_t at;
+		int n;
+
+		for (n = 0; n < 3; n++)
+		{
+			at[n] = middle[n] + crandom() * self->size[n] * 0.4f;
+		}
+
+		ThrowDebris(self, (chunk & 1) ? "models/objects/debris2/tris.md2" : "models/objects/debris1/tris.md2",
+			1.0f, at);
+	}
+
+	gi.sound(self, CHAN_BODY, gi.soundindex("world/brkglas.wav"), 1, ATTN_NORM, 0);
+	G_FreeEdict(self);
+}
+
+void
+SP_misc_physics_prop(edict_t *self)
+{
+	vec3_t size;
+
+	if (!self)
+	{
+		return;
+	}
+
+	if (!self->model || !self->model[0])
+	{
+		gi.dprintf("misc_physics_prop at %s without a \"model\"\n", vtos(self->s.origin));
+		G_FreeEdict(self);
+		return;
+	}
+
+	VectorCopy(self->phys_half, size); /* the "size" key, full size */
+
+	if (!size[0] || !size[1] || !size[2])
+	{
+		VectorSet(size, 32, 32, 32);
+	}
+
+	gi.setmodel(self, self->model);
+	VectorSet(self->mins, -size[0] / 2, -size[1] / 2, 0);
+	VectorSet(self->maxs, size[0] / 2, size[1] / 2, size[2]);
+	self->solid = SOLID_BBOX;
+	self->movetype = MOVETYPE_NONE;
+
+	if (!self->mass)
+	{
+		self->mass = 100;
+	}
+
+	if (self->health > 0)
+	{
+		gi.modelindex("models/objects/debris1/tris.md2");
+		gi.modelindex("models/objects/debris2/tris.md2");
+		gi.soundindex("world/brkglas.wav");
+		self->takedamage = DAMAGE_YES;
+		self->die = physics_prop_die;
+	}
+	else
+	{
+		/* shots push it but don't hurt it */
+		self->takedamage = DAMAGE_YES;
+		self->health = 100000;
+		self->flags |= FL_GODMODE;
+	}
+
+	if (G_PhysicsProp(self, 0.2f))
+	{
+		self->touch = physics_prop_touch;
+	}
+
 	gi.linkentity(self);
 }
 

@@ -851,15 +851,9 @@ T_Damage(edict_t *targ, edict_t *inflictor, edict_t *attacker, vec3_t dir,
 
 	/* optech2: a hit knocks a rigid body (a gib, debris) along the shot,
 	   at the point it hit */
-	if ((targ->movetype == MOVETYPE_PHYSICS) && targ->phys_body && !(dflags & DAMAGE_NO_KNOCKBACK) &&
-		gi_optech2 && gi_optech2->PhysImpulse)
+	if ((targ->movetype == MOVETYPE_PHYSICS) && targ->phys_body && !(dflags & DAMAGE_NO_KNOCKBACK))
 	{
-		vec3_t push;
-		float speed = Q_min(damage * 20.0f, 400.0f);
-
-		VectorNormalize2(dir, push);
-		VectorScale(push, 20.0f * speed, push); /* mass times speed, for a gib of mass 20 */
-		gi_optech2->PhysImpulse(targ->phys_body, point, push);
+		G_PhysicsPush(targ, point, dir, Q_min(damage * 20.0f, 400.0f));
 	}
 
 	if (targ->flags & FL_NO_KNOCKBACK)

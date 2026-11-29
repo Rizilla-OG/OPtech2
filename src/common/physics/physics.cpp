@@ -33,6 +33,7 @@
 #include <Jolt/Core/JobSystemThreadPool.h>
 #include <Jolt/Core/TempAllocator.h>
 #include <Jolt/Physics/Body/BodyCreationSettings.h>
+#include <Jolt/Physics/Body/BodyLock.h>
 #include <Jolt/Physics/Collision/Shape/BoxShape.h>
 #include <Jolt/Physics/Collision/Shape/MeshShape.h>
 #include <Jolt/Physics/PhysicsSettings.h>
@@ -54,6 +55,8 @@ void Com_Printf(const char *fmt, ...);
 float Cvar_VariableValue(const char *var_name);
 int CM_ForEachSolidTriangle(int contents_mask, void (*emit)(const float *a, const float *b, const float *c, void *user),
 	void *user);
+int CM_ForEachModelTriangle(int model, const float *offset, int contents_mask,
+	void (*emit)(const float *a, const float *b, const float *c, void *user), void *user);
 }
 
 /* the contents that stop bodies: solid and windows (as MASK_SOLID) */
@@ -145,6 +148,8 @@ namespace
 		Vec3 target; /* its middle at the end of this step (metres) */
 		bool teleport = true; /* it jumped there (a teleporter, a respawn): placed, not swept */
 		bool seen = true; /* set again since the last step */
+		Quat rotation = Quat::sIdentity(); /* pushers turn (rotating doors) */
+		int model = 0; /* pushers: the inline model */
 	};
 
 	bool initialized;
@@ -158,6 +163,8 @@ namespace
 	std::vector<BodyID> world_bodies;
 	std::unordered_map<int, BodyID> bodies; /* body number -> Jolt body */
 	std::unordered_map<int, Mover> movers; /* entity number -> mover */
+	std::unordered_map<int, Mover> pushers; /* entity number -> brush entity */
+	std::unordered_map<int, RefConst<Shape>> model_shapes; /* inline model -> its mesh (nullptr: none) */
 	int next_body_number = 1;
 
 	void JoltTrace(const char *format, ...)
@@ -204,6 +211,15 @@ namespace
 
 		return Quat::sRotation(Vec3::sAxisZ(), angles[1] * RadiansPerDegree) *
 			   Quat::sRotation(Vec3::sAxisY(), angles[0] * RadiansPerDegree) *
+			   Quat::sRotation(Vec3::sAxisX(), -angles[2] * RadiansPerDegree);
+	}
+
+	/* a brush model's angles as drawn and clipped (yaw about z, pitch about y
+	   with positive nose up, roll the other way round) */
+	Quat BrushAnglesToQuat(const float *angles)
+	{
+		return Quat::sRotation(Vec3::sAxisZ(), angles[1] * RadiansPerDegree) *
+			   Quat::sRotation(Vec3::sAxisY(), -angles[0] * RadiansPerDegree) *
 			   Quat::sRotation(Vec3::sAxisX(), -angles[2] * RadiansPerDegree);
 	}
 
@@ -290,6 +306,11 @@ Phys_ClearWorld(void)
 		RemoveBodyID(entry.second.body);
 	}
 
+	for (const auto &entry : pushers)
+	{
+		RemoveBodyID(entry.second.body);
+	}
+
 	for (BodyID id : world_bodies)
 	{
 		RemoveBodyID(id);
@@ -297,6 +318,8 @@ Phys_ClearWorld(void)
 
 	bodies.clear();
 	movers.clear();
+	pushers.clear();
+	model_shapes.clear();
 	world_bodies.clear();
 	world_loaded = false;
 }
@@ -370,18 +393,21 @@ Phys_Step(float seconds)
 		return;
 	}
 
-	/* movers that weren't set again this frame are gone */
-	for (auto it = movers.begin(); it != movers.end();)
+	/* movers and pushers that weren't set again this frame are gone */
+	for (auto *list : {&movers, &pushers})
 	{
-		if (!it->second.seen)
+		for (auto it = list->begin(); it != list->end();)
 		{
-			RemoveBodyID(it->second.body);
-			it = movers.erase(it);
-		}
-		else
-		{
-			it->second.seen = false;
-			++it;
+			if (!it->second.seen)
+			{
+				RemoveBodyID(it->second.body);
+				it = list->erase(it);
+			}
+			else
+			{
+				it->second.seen = false;
+				++it;
+			}
 		}
 	}
 
@@ -394,19 +420,24 @@ Phys_Step(float seconds)
 	   what's in its way is pushed at its speed; placed when it jumped */
 	BodyInterface &body_interface = physics->GetBodyInterface();
 
-	for (auto &entry : movers)
+	for (auto *list : {&movers, &pushers})
 	{
-		Mover &mover = entry.second;
+		for (auto &entry : *list)
+		{
+			Mover &mover = entry.second;
 
-		if (mover.teleport)
-		{
-			body_interface.SetPositionAndRotation(mover.body, RVec3(mover.target), Quat::sIdentity(),
-				EActivation::Activate);
-			body_interface.SetLinearVelocity(mover.body, Vec3::sZero());
-		}
-		else
-		{
-			body_interface.MoveKinematic(mover.body, RVec3(mover.target), Quat::sIdentity(), seconds);
+			if (mover.teleport)
+			{
+				body_interface.SetPositionAndRotation(mover.body, RVec3(mover.target), mover.rotation,
+					EActivation::Activate);
+				body_interface.SetLinearVelocity(mover.body, Vec3::sZero());
+				body_interface.SetAngularVelocity(mover.body, Vec3::sZero());
+				mover.teleport = false;
+			}
+			else
+			{
+				body_interface.MoveKinematic(mover.body, RVec3(mover.target), mover.rotation, seconds);
+			}
 		}
 	}
 
@@ -563,6 +594,20 @@ Phys_RadialPush(const float *center, float radius, float strength)
 
 		Vec3 direction = (distance > 1.0e-3f) ? offset / distance : Vec3::sAxisZ();
 		float speed = std::min(strength * (1.0f - distance / reach), 900.0f) * PHYS_METRES_PER_UNIT;
+		float inverse_mass = 0.5f;
+
+		/* heavier things move less: the speed is for a gib (2 kg), scaled
+		   by the square root of the mass ratio so a barrel still hops */
+		{
+			BodyLockRead lock(physics->GetBodyLockInterface(), entry.second);
+
+			if (lock.Succeeded() && lock.GetBody().GetMotionProperties())
+			{
+				inverse_mass = lock.GetBody().GetMotionProperties()->GetInverseMass();
+			}
+		}
+
+		speed *= std::min(1.0f, std::sqrt(2.0f * inverse_mass));
 
 		/* never down (something a little below the blast would be driven
 		   into the floor), and a little up so things hop instead of slide */
@@ -627,8 +672,115 @@ Phys_SetMover(int key, const float *origin, const float *mins, const float *maxs
 	(void)velocity;
 }
 
+/* an inline model's brushes as a mesh, once per map */
+static RefConst<Shape>
+ModelShape(int model)
+{
+	auto it = model_shapes.find(model);
+
+	if (it != model_shapes.end())
+	{
+		return it->second;
+	}
+
+	TriangleList triangles;
+	RefConst<Shape> shape;
+
+	CM_ForEachModelTriangle(model, nullptr, PHYS_SOLID_CONTENTS, CollectTriangle, &triangles);
+
+	if (!triangles.empty())
+	{
+		MeshShapeSettings mesh(triangles);
+		ShapeSettings::ShapeResult result = mesh.Create();
+
+		if (!result.HasError())
+		{
+			shape = result.Get();
+		}
+	}
+
+	model_shapes[model] = shape;
+	return shape;
+}
+
+extern "C" void
+Phys_SetPusher(int key, int model, const float *origin, const float *angles)
+{
+	if (!initialized || !world_loaded || !origin || model <= 0)
+	{
+		return;
+	}
+
+	static const float no_angles[3] = {0, 0, 0};
+	Vec3 target = ToJolt(origin);
+	Quat rotation = BrushAnglesToQuat(angles ? angles : no_angles);
+	auto it = pushers.find(key);
+
+	/* the entity now has another model (a slot reused): start over */
+	if (it != pushers.end() && it->second.model != model)
+	{
+		RemoveBodyID(it->second.body);
+		pushers.erase(it);
+		it = pushers.end();
+	}
+
+	if (it == pushers.end())
+	{
+		RefConst<Shape> shape = ModelShape(model);
+
+		if (!shape)
+		{
+			return;
+		}
+
+		/* a mesh can't be dynamic, but it can be kinematic: moved by its
+		   entity, it pushes what's in its way and carries what's on it */
+		BodyCreationSettings settings(shape, RVec3(target), rotation, EMotionType::Kinematic, Layers::MOVER);
+		BodyID id = physics->GetBodyInterface().CreateAndAddBody(settings, EActivation::Activate);
+
+		if (id.IsInvalid())
+		{
+			return;
+		}
+
+		Mover pusher;
+		pusher.body = id;
+		pusher.half_size = Vec3::sZero();
+		pusher.target = target;
+		pusher.rotation = rotation;
+		pusher.model = model;
+		pusher.teleport = false;
+		pusher.seen = true;
+		pushers[key] = pusher;
+		return;
+	}
+
+	it->second.seen = true;
+	it->second.teleport = it->second.teleport || (target - it->second.target).Length() > 64.0f * PHYS_METRES_PER_UNIT;
+	it->second.target = target;
+	it->second.rotation = rotation;
+}
+
 extern "C" int
 Phys_BodyCount(void)
 {
 	return (int)bodies.size();
+}
+
+extern "C" void
+Phys_PrintInfo(void)
+{
+	if (!initialized || !world_loaded)
+	{
+		Com_Printf("Physics: no map loaded\n");
+		return;
+	}
+
+	BodyInterface &body_interface = physics->GetBodyInterface();
+	int awake = (int)std::count_if(bodies.begin(), bodies.end(),
+		[&body_interface](const auto &entry) { return body_interface.IsActive(entry.second); });
+
+	Com_Printf("Physics: %d loose bodies (%d awake), %d players and monsters, %d doors, lifts and other brush "
+		"entities, %d brush models built\n", (int)bodies.size(), awake, (int)movers.size(), (int)pushers.size(),
+		(int)model_shapes.size());
 }

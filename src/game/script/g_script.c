@@ -500,6 +500,32 @@ Script_Spawn(lua_State *L)
 	ent->s.origin[0] = (float)luaL_checknumber(L, 2);
 	ent->s.origin[1] = (float)luaL_checknumber(L, 3);
 	ent->s.origin[2] = (float)luaL_checknumber(L, 4);
+
+	/* optech2: map keys, as a table of key = value ({model = "...", mass = 50}) */
+	memset(&st, 0, sizeof(st));
+
+	if (lua_istable(L, 5))
+	{
+		lua_pushnil(L);
+
+		while (lua_next(L, 5))
+		{
+			if ((lua_type(L, -2) == LUA_TSTRING) && (lua_type(L, -1) == LUA_TSTRING || lua_type(L, -1) == LUA_TNUMBER))
+			{
+				const char *key = lua_tostring(L, -2);
+
+				if (strcmp(key, "classname") && strcmp(key, "origin"))
+				{
+					lua_pushvalue(L, -1); /* tostring on a copy: lua_next needs the key unchanged */
+					G_SetSpawnKey(ent, key, lua_tostring(L, -1));
+					lua_pop(L, 1);
+				}
+			}
+
+			lua_pop(L, 1);
+		}
+	}
+
 	ed_spawn_failed = NULL;
 	ED_CallSpawn(ent);
 

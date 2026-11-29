@@ -59,6 +59,7 @@
 	{"light", 0, F_IGNORE},
 	{"dmg", FOFS(dmg), F_INT},
 	{"mass", FOFS(mass), F_INT},
+	{"size", FOFS(phys_half), F_VECTOR}, /* optech2: misc_physics_prop's box */
 	{"volume", FOFS(volume), F_FLOAT},
 	{"attenuation", FOFS(attenuation), F_FLOAT},
 	{"map", FOFS(map), F_LRAWSTRING},

@@ -801,10 +801,13 @@ SV_Push(edict_t *pusher, vec3_t move, vec3_t amove)
 			continue;
 		}
 
+		/* optech2: rigid bodies are pushed by the physics world, which has
+		   doors and lifts in it too; they never block a door */
 		if ((check->movetype == MOVETYPE_PUSH) ||
 			(check->movetype == MOVETYPE_STOP) ||
 			(check->movetype == MOVETYPE_NONE) ||
-			(check->movetype == MOVETYPE_NOCLIP))
+			(check->movetype == MOVETYPE_NOCLIP) ||
+			(check->movetype == MOVETYPE_PHYSICS))
 		{
 			continue;
 		}
@@ -1035,6 +1038,155 @@ G_PhysicsBody(edict_t *ent, float half_size, float mass, float bounce)
 	return true;
 }
 
+/* optech2: v turned by an alias model's angles, as drawn (yaw about z, pitch
+   about y with positive nose down, roll about x the other way round) */
+static void
+G_PhysicsRotate(const vec3_t angles, const vec3_t in, vec3_t out)
+{
+	float yaw = angles[YAW] * (M_PI / 180.0f), pitch = angles[PITCH] * (M_PI / 180.0f);
+	float roll = -angles[ROLL] * (M_PI / 180.0f);
+	float cy = cosf(yaw), sy = sinf(yaw), cp = cosf(pitch), sp = sinf(pitch), cr = cosf(roll), sr = sinf(roll);
+	vec3_t a, b;
+
+	/* roll about x */
+	a[0] = in[0];
+	a[1] = cr * in[1] - sr * in[2];
+	a[2] = sr * in[1] + cr * in[2];
+	/* pitch about y */
+	b[0] = cp * a[0] + sp * a[2];
+	b[1] = a[1];
+	b[2] = -sp * a[0] + cp * a[2];
+	/* yaw about z */
+	out[0] = cy * b[0] - sy * b[1];
+	out[1] = sy * b[0] + cy * b[1];
+	out[2] = b[2];
+}
+
+/*
+ * optech2: a solid prop (an exploding barrel, misc_physics_prop): a body
+ * the size of its mins/maxs, whose middle may be off its origin (a barrel's
+ * origin is at its foot). Players and monsters collide with its bbox, which
+ * grows to fit the box as it turns. Its mass is ent->mass.
+ */
+qboolean
+G_PhysicsProp(edict_t *ent, float bounce)
+{
+	vec3_t middle;
+	int body, n;
+
+	if (!ent || !g_physics || !g_physics->value || !gi_optech2 || !gi_optech2->PhysAddBox)
+	{
+		return false;
+	}
+
+	for (n = 0; n < 3; n++)
+	{
+		ent->phys_half[n] = 0.5f * (ent->maxs[n] - ent->mins[n]);
+		ent->phys_offset[n] = 0.5f * (ent->maxs[n] + ent->mins[n]);
+	}
+
+	G_PhysicsRotate(ent->s.angles, ent->phys_offset, middle);
+	VectorAdd(ent->s.origin, middle, middle);
+	body = gi_optech2->PhysAddBox(middle, ent->s.angles, ent->phys_half, ent->mass > 0 ? (float)ent->mass : 100.0f,
+		ent->velocity, ent->avelocity, bounce, 0.8f);
+
+	if (!body)
+	{
+		return false;
+	}
+
+	G_PhysicsRemove(ent);
+	ent->phys_body = body;
+	ent->phys_solid = true;
+	ent->movetype = MOVETYPE_PHYSICS;
+	return true;
+}
+
+/* optech2: a push on a rigid body, as a change of speed for a body of mass
+   20 (a gib); heavier ones change less (by the square root of the mass
+   ratio, so a 400 barrel still moves) */
+void
+G_PhysicsPush(edict_t *ent, const vec3_t point, const vec3_t direction, float speed)
+{
+	vec3_t push;
+	float mass;
+
+	if (!ent || !ent->phys_body || !gi_optech2 || !gi_optech2->PhysImpulse)
+	{
+		return;
+	}
+
+	mass = (ent->mass > 0) ? (float)ent->mass : 20.0f;
+	VectorNormalize2(direction, push);
+	VectorScale(push, speed * sqrtf(20.0f * mass), push); /* mass times the speed change */
+	gi_optech2->PhysImpulse(ent->phys_body, point, push);
+}
+
+/* optech2: a player or monster walking into a prop shoves it the way they
+   go, at their speed scaled down by its weight (a barrel, 400, goes at
+   half a player's 200; a light crate as fast as they walk) */
+void
+physics_prop_touch(edict_t *self, edict_t *other, const cplane_t *plane, const csurface_t *surf)
+{
+	vec3_t direction, speed_now;
+	float wanted, along, push_mass;
+
+	if (!self || !other || !self->phys_body || !(other->client || (other->svflags & SVF_MONSTER)) ||
+		!gi_optech2 || !gi_optech2->PhysGetState)
+	{
+		return;
+	}
+
+	/* the way from them to it, flat */
+	VectorSubtract(self->s.origin, other->s.origin, direction);
+	direction[2] = 0;
+
+	if (VectorNormalize(direction) < 0.001f)
+	{
+		return;
+	}
+
+	/* they must be going towards it. Quake's movement has already stopped
+	   a player against it (their speed into it is 0 by now), so a player
+	   facing it pushes at walking pace */
+	wanted = DotProduct(other->velocity, direction);
+
+	if (other->client)
+	{
+		vec3_t forward;
+
+		AngleVectors(other->client->v_angle, forward, NULL, NULL);
+		forward[2] = 0;
+		VectorNormalize(forward);
+
+		if (DotProduct(forward, direction) < 0.3f)
+		{
+			return;
+		}
+
+		wanted = Q_max(wanted, 160.0f);
+	}
+	else if (wanted < 20)
+	{
+		return;
+	}
+
+	push_mass = (other->mass > 0) ? (float)other->mass : 200.0f;
+	wanted *= Q_min(1.0f, push_mass / (self->mass > 0 ? (float)self->mass : 100.0f));
+
+	/* only what it lacks of that speed: touches come every frame */
+	gi_optech2->PhysGetState(self->phys_body, NULL, NULL, speed_now, NULL);
+	along = DotProduct(speed_now, direction);
+
+	if (along >= wanted)
+	{
+		return;
+	}
+
+	/* G_PhysicsPush's speed is for a gib: undo its mass scaling */
+	G_PhysicsPush(self, NULL, direction, (wanted - along) * sqrtf((self->mass > 0 ? (float)self->mass : 100.0f) / 20.0f));
+}
+
 /* its body leaves the physics world (the entity is freed, or stops being one) */
 void
 G_PhysicsRemove(edict_t *ent)
@@ -1095,7 +1247,7 @@ SV_Physics_RigidLanding(edict_t *ent, const vec3_t old_velocity)
 static void
 SV_Physics_Rigid(edict_t *ent)
 {
-	vec3_t old_velocity;
+	vec3_t old_velocity, middle, offset;
 	int asleep = 0;
 
 	if (!ent)
@@ -1106,20 +1258,64 @@ SV_Physics_Rigid(edict_t *ent)
 	VectorCopy(ent->velocity, old_velocity);
 
 	if (!gi_optech2 || !gi_optech2->PhysGetState ||
-		!gi_optech2->PhysGetState(ent->phys_body, ent->s.origin, ent->s.angles, ent->velocity, &asleep))
+		!gi_optech2->PhysGetState(ent->phys_body, middle, ent->s.angles, ent->velocity, &asleep))
 	{
 		/* its body is gone (a save was loaded, or physics turned off):
-		   a new one where it lies, or the stock bounce */
+		   a new one where it lies, or the stock movement */
 		ent->phys_body = 0;
 		VectorClear(ent->avelocity);
+		VectorClear(ent->velocity);
 
-		if (!G_PhysicsBody(ent, 4, 20, 0.2f))
+		if (ent->phys_solid)
+		{
+			/* the box it was made with, back in its own turn */
+			VectorSubtract(ent->phys_offset, ent->phys_half, ent->mins);
+			VectorAdd(ent->phys_offset, ent->phys_half, ent->maxs);
+
+			if (!G_PhysicsProp(ent, 0.2f))
+			{
+				ent->phys_solid = false;
+				ent->movetype = MOVETYPE_STEP;
+				VectorClear(ent->s.angles);
+				gi.linkentity(ent);
+			}
+		}
+		else if (!G_PhysicsBody(ent, 4, 20, 0.2f))
 		{
 			ent->movetype = MOVETYPE_BOUNCE;
 		}
 
 		SV_RunThink(ent);
 		return;
+	}
+
+	/* its origin, from the box's middle */
+	G_PhysicsRotate(ent->s.angles, ent->phys_offset, offset);
+	VectorSubtract(middle, offset, ent->s.origin);
+
+	/* a solid prop: its bbox fits the turned box (players and monsters
+	   collide with boxes that don't turn) */
+	if (ent->phys_solid && !asleep)
+	{
+		int i;
+
+		for (i = 0; i < 3; i++)
+		{
+			vec3_t axis = {0, 0, 0}, turned;
+			float reach = 0;
+			int j;
+
+			for (j = 0; j < 3; j++)
+			{
+				VectorClear(axis);
+				axis[j] = ent->phys_half[j];
+				G_PhysicsRotate(ent->s.angles, axis, turned);
+				reach += fabsf(turned[i]);
+			}
+
+			ent->mins[i] = offset[i] - reach;
+			ent->maxs[i] = offset[i] + reach;
+		}
 	}
 
 	/* out of the map (it slipped through a gap in the world): gone */

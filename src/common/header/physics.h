@@ -68,7 +68,16 @@ extern "C"
 	   set again for a frame are removed by Phys_Step. */
 	void Phys_SetMover(int key, const float *origin, const float *mins, const float *maxs, const float *velocity);
 
+	/* a brush entity (door, lift, train, rotating thing): its inline model
+   ("*n" has model n) as a solid that moves to origin and angles each
+   frame, pushing and carrying bodies. Like movers, ones not set again for
+   a frame are removed by Phys_Step. */
+	void Phys_SetPusher(int key, int model, const float *origin, const float *angles);
+
 	int Phys_BodyCount(void);
+
+	/* console "physics": what's in the world */
+	void Phys_PrintInfo(void);
 
 #ifdef __cplusplus
 }

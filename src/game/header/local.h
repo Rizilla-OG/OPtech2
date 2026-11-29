@@ -755,8 +755,11 @@ extern int snd_fry;
 extern int debristhisframe;
 extern int gibsthisframe;
 void gib_think(edict_t *self); /* g_misc.c */
+void physics_prop_touch(edict_t *self, edict_t *other, const cplane_t *plane, const csurface_t *surf); /* g_phys.c */
 void gib_touch(edict_t *self, edict_t *other, const cplane_t *plane, const csurface_t *surf); /* g_misc.c */
 qboolean G_PhysicsBody(edict_t *ent, float half_size, float mass, float bounce); /* optech2: g_phys.c */
+qboolean G_PhysicsProp(edict_t *ent, float bounce); /* optech2: g_phys.c, a solid box from its mins/maxs */
+void G_PhysicsPush(edict_t *ent, const vec3_t point, const vec3_t direction, float speed); /* optech2: g_phys.c */
 void G_PhysicsRemove(edict_t *ent); /* optech2: g_phys.c */
 void G_PhysicsRadialPush(const vec3_t center, float radius, float strength); /* optech2: g_phys.c */
 void M_WorldEffects(edict_t *ent);
@@ -997,6 +1000,7 @@ void InitItems(void);
 qboolean ItemHasValidModel(const gitem_t *item);
 int NetLight(int radius, float red, float green, float blue); /* optech2: an edict_net_t light value */
 void SetItemNames(void);
+void G_SetSpawnKey(edict_t *ent, const char *key, const char *value); /* optech2: g_spawn.c */
 extern edict_t *ed_spawn_failed; /* optech2: the last entity that found no spawn function */
 void Compass_Update(edict_t *ent, qboolean first); /* optech2 */
 void G_SetLevelEntry(void); /* optech2 */
@@ -2016,6 +2020,9 @@ struct edict_s
 	int deadflag;
 
 	int phys_body; /* optech2: MOVETYPE_PHYSICS: its body in the engine's physics world */
+	vec3_t phys_half; /* optech2: its box, half each way (misc_physics_prop: its "size" key, full size) */
+	vec3_t phys_offset; /* optech2: the box's middle from its origin, in its own turn */
+	qboolean phys_solid; /* optech2: players and monsters collide with it (props): its bbox follows the box */
 
 	float duration;
 	vec3_t rotate;
