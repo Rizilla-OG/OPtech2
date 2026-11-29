@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=OpenTech2
+Comment=OpenTech2 engine
+Exec=OpenTech2
+Icon=opentech2
+Terminal=false
+Categories=Game;ActionGame;
