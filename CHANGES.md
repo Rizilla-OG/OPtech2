@@ -9,6 +9,15 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-11-29
 
+- **Model lighting is sampled 16 units above the origin.** A model lying on its side (a physics
+  item) can have its origin just under the floor, where the light lookup found nothing and the
+  model turned pitch black; anything standing samples the same floor as before. The BSPX light
+  grid now reads the point asked for too (it used the entity's origin).
+- **Physics bodies can't slip through the world:** each frame a Quake trace goes from a body's last
+  place to its new one; one that crossed a wall or floor goes back to just before it and bounces
+  off (small fast drops fell through floors). New console command `modelbounds <model> [frame]`
+  (a model's frame bounds, baked and from its bones). Server extension 5 adds `ModelBounds` (the
+  first frame's bounds) for sizing a body to its model.
 - **Physics props:** with `g_physics 1` the exploding barrels (`misc_explobox`) are rigid bodies:
   they tip, roll, get shoved when you walk into them (at walking pace, slower the heavier they are),
   knocked by shots and thrown by blasts, and still explode the same. New map entity

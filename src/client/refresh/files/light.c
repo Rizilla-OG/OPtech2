@@ -254,7 +254,7 @@ R_LightPoint(const model_t *model, const entity_t *currententity,
 	if (model->grid)
 	{
 		BSPX_LightGridValue(model->grid, r_newrefdef.lightstyles,
-			currententity->origin, color);
+			p, color); /* optech2: the point asked for (was the entity's origin) */
 	}
 	else
 	{
@@ -356,8 +356,14 @@ R_ApplyModelLight(const model_t *model, const entity_t *currententity,
 		}
 		else
 		{
-			R_LightPoint(model, currententity, currententity->origin,
-				shadelight, lightspot);
+			/* optech2: sampled a little above the origin: a model lying on
+			   its side (a physics item) can have its origin just under the
+			   floor, where the light lookup finds nothing and the model
+			   goes black; for anything standing it's the same floor */
+			vec3_t sample = {currententity->origin[0], currententity->origin[1],
+				currententity->origin[2] + 16.0f};
+
+			R_LightPoint(model, currententity, sample, shadelight, lightspot);
 		}
 
 		/* player lighting hack for communication back to server */
