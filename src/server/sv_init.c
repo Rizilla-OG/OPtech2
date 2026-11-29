@@ -412,8 +412,21 @@ SV_SpawnServer(char *server, char *spawnpoint, server_state_t serverstate,
 	}
 
 	entity[entitysize] = 0; /* jit entity bug - null terminate the entity string! */
-	/* load and spawn all other entities */
-	ge->SpawnEntities(sv.name, entity, spawnpoint);
+
+	/* optech2: the map's edit file (maps/<map>.edits, the in-game editor's
+	   changes) applied before anything spawns */
+	{
+		char *edited = Edits_Apply(sv.name, entity);
+
+		/* load and spawn all other entities */
+		ge->SpawnEntities(sv.name, edited ? edited : entity, spawnpoint);
+
+		if (edited)
+		{
+			Z_Free(edited);
+		}
+	}
+
 	free(entity);
 
 	/* run two frames to allow everything to settle */

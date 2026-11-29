@@ -34,6 +34,7 @@
 #include <cmath>
 #include <cstdint>
 #include <cstdlib>
+#include <cstdio>
 #include <cstring>
 #include <iterator>
 #include <string>
@@ -57,6 +58,12 @@ int V_ProjectToScreen(const float *origin, float *x, float *y);
 void *Cvar_Set(const char *var_name, const char *value);
 float Cvar_VariableValue(const char *var_name);
 const char *CM_EntityString(int *size);
+int FS_LoadFile(const char *path, void **buffer);
+void FS_FreeFile(void *buffer);
+const char *FS_Gamedir(void);
+void FS_CreatePath(const char *path);
+void Cbuf_AddText(const char *text);
+const char *Cvar_VariableString(const char *var_name);
 unsigned CM_MapChecksum(void);
 int CM_ModelBounds(int model, float *mins, float *maxs);
 }
@@ -138,9 +145,23 @@ namespace
 		float mins[3] = {0, 0, 0}, maxs[3] = {0, 0, 0}; /* its marker box, in the world */
 		unsigned int color = 0; /* ImGui colour of its marker */
 		int kind = 0;
+		int original = -1; /* its number in the map file; -1: added in the editor */
 	};
 
-	std::vector<MapEntity> map_entities;
+	struct Snapshot
+	{
+		std::vector<MapEntity> entities;
+		int selected = -1;
+	};
+
+	std::vector<Snapshot> undo_stack, redo_stack;
+	bool unsaved; /* the document differs from the edits file */
+	char status_text[160]; /* the last save / reload message */
+	enum { GIZMO_NONE = -1, GIZMO_X, GIZMO_Y, GIZMO_Z, GIZMO_TURN };
+	int gizmo_hover = GIZMO_NONE, gizmo_drag = GIZMO_NONE;
+
+	std::vector<MapEntity> original_entities; /* the map file's, as compiled */
+	std::vector<MapEntity> map_entities; /* the document: the map with its edits */
 	unsigned map_checksum;
 	bool map_loaded;
 	int selected = -1, hovered = -1;
@@ -225,38 +246,25 @@ namespace
 		ent.maxs[2] = origin[2] + high;
 	}
 
-	/* the entity text of the map loaded now, read again when the map changes */
-	void LoadMapEntities(void)
+	/* blocks of quoted key / value pairs in braces (map entity text, edit files) */
+	std::vector<MapEntity> ParseEntities(const char *text, size_t size)
 	{
-		int size = 0;
-		const char *text = CM_EntityString(&size);
-		unsigned checksum = CM_MapChecksum();
-
-		if (map_loaded && checksum == map_checksum)
-		{
-			return;
-		}
-
-		map_entities.clear();
-		selected = hovered = -1;
-		map_checksum = checksum;
-		map_loaded = true;
-
-		if (!text || size <= 0)
-		{
-			return;
-		}
-
+		std::vector<MapEntity> list;
 		const char *at = text, *end = text + size;
 		MapEntity current;
-		bool inside = false;
+		bool inside = false, have_key = false;
 		std::string token, key;
-		bool have_key = false;
 
-		/* quoted strings inside { } blocks: key, value, key, value... */
 		while (at < end && *at)
 		{
-			if (*at == '{')
+			if (at[0] == '/' && at + 1 < end && at[1] == '/')
+			{
+				while (at < end && *at && *at != '\n')
+				{
+					at++;
+				}
+			}
+			else if (*at == '{')
 			{
 				current = MapEntity();
 				inside = true;
@@ -270,8 +278,7 @@ namespace
 					const char *classname = KeyValue(current, "classname");
 
 					current.classname = classname ? classname : "";
-					PlaceMarker(current);
-					map_entities.push_back(current);
+					list.push_back(current);
 				}
 
 				inside = false;
@@ -305,6 +312,217 @@ namespace
 				at++;
 			}
 		}
+
+		return list;
+	}
+
+	void SetKey(MapEntity &ent, const std::string &key, const std::string &value)
+	{
+		auto found = std::find_if(ent.keys.begin(), ent.keys.end(),
+			[&key](const std::pair<std::string, std::string> &pair) { return pair.first == key; });
+
+		if (found != ent.keys.end())
+		{
+			found->second = value;
+		}
+		else
+		{
+			ent.keys.emplace_back(key, value);
+		}
+	}
+
+	void RemoveKey(MapEntity &ent, const std::string &key)
+	{
+		for (size_t i = 0; i < ent.keys.size(); i++)
+		{
+			if (ent.keys[i].first == key)
+			{
+				ent.keys.erase(ent.keys.begin() + i);
+				return;
+			}
+		}
+	}
+
+	bool SamePlace(const char *a, const char *b)
+	{
+		float pa[3] = {0, 0, 0}, pb[3] = {0, 0, 0};
+
+		if (!a || !b)
+		{
+			return !a && !b;
+		}
+
+		sscanf(a, "%f %f %f", &pa[0], &pa[1], &pa[2]);
+		sscanf(b, "%f %f %f", &pb[0], &pb[1], &pb[2]);
+		return fabsf(pa[0] - pb[0]) < 1 && fabsf(pa[1] - pb[1]) < 1 && fabsf(pa[2] - pb[2]) < 1;
+	}
+
+	std::string MapName(void)
+	{
+		const char *name = Cvar_VariableString("mapname");
+
+		return name ? name : "";
+	}
+
+	/* the map with maps/<map>.edits applied, the way the server does it
+	   (common/edits.c): the document the editor changes */
+	void ApplyEditsFile(void)
+	{
+		std::string path = "maps/" + MapName() + ".edits";
+		void *buffer = nullptr;
+		int length = FS_LoadFile(path.c_str(), &buffer);
+
+		map_entities = original_entities;
+
+		for (size_t i = 0; i < map_entities.size(); i++)
+		{
+			map_entities[i].original = (int)i;
+		}
+
+		if (length <= 0 || !buffer)
+		{
+			return;
+		}
+
+		std::vector<MapEntity> edits = ParseEntities(static_cast<const char *>(buffer), (size_t)length);
+		std::vector<bool> deleted(map_entities.size(), false);
+
+		FS_FreeFile(buffer);
+
+		for (const MapEntity &edit : edits)
+		{
+			const char *kind = KeyValue(edit, "edit");
+
+			if (!kind)
+			{
+				continue;
+			}
+
+			if (!strcmp(kind, "add"))
+			{
+				MapEntity added;
+
+				for (const auto &pair : edit.keys)
+				{
+					if (pair.first != "edit" && pair.first[0] != '-')
+					{
+						added.keys.push_back(pair);
+					}
+				}
+
+				added.classname = KeyValue(added, "classname") ? KeyValue(added, "classname") : "";
+				added.original = -1;
+				map_entities.push_back(added);
+				continue;
+			}
+
+			/* the entity it's about: by number, else by class and place */
+			const char *number = KeyValue(edit, "entity");
+			const char *classname = KeyValue(edit, "was_classname") ? KeyValue(edit, "was_classname") :
+				KeyValue(edit, "classname");
+			const char *was_origin = KeyValue(edit, "was_origin");
+			int target = -1;
+
+			if (!classname)
+			{
+				continue;
+			}
+
+			if (number)
+			{
+				int n = atoi(number);
+
+				if (n >= 0 && n < (int)original_entities.size() && !deleted[n] &&
+					original_entities[n].classname == classname &&
+					(!was_origin || SamePlace(KeyValue(original_entities[n], "origin"), was_origin)))
+				{
+					target = n;
+				}
+			}
+
+			for (int n = 0; target < 0 && was_origin && n < (int)original_entities.size(); n++)
+			{
+				if (!deleted[n] && original_entities[n].classname == classname &&
+					SamePlace(KeyValue(original_entities[n], "origin"), was_origin))
+				{
+					target = n;
+				}
+			}
+
+			if (target < 0)
+			{
+				continue;
+			}
+
+			if (!strcmp(kind, "delete"))
+			{
+				deleted[target] = true;
+				continue;
+			}
+
+			for (const auto &pair : edit.keys)
+			{
+				if (pair.first == "edit" || pair.first == "entity" || pair.first == "was_origin" ||
+					pair.first == "was_classname")
+				{
+					continue;
+				}
+
+				if (pair.first[0] == '-')
+				{
+					RemoveKey(map_entities[target], pair.first.substr(1));
+				}
+				else
+				{
+					SetKey(map_entities[target], pair.first, pair.second);
+				}
+			}
+
+			const char *name = KeyValue(map_entities[target], "classname");
+			map_entities[target].classname = name ? name : "";
+		}
+
+		/* deleted ones leave the document (from the end, so numbers hold) */
+		for (int n = (int)deleted.size() - 1; n >= 0; n--)
+		{
+			if (deleted[n])
+			{
+				map_entities.erase(map_entities.begin() + n);
+			}
+		}
+	}
+
+	void PlaceAllMarkers(void)
+	{
+		for (MapEntity &ent : map_entities)
+		{
+			PlaceMarker(ent);
+		}
+	}
+
+	/* the entity text of the map loaded now, read again when the map changes */
+	void LoadMapEntities(void)
+	{
+		int size = 0;
+		const char *text = CM_EntityString(&size);
+		unsigned checksum = CM_MapChecksum();
+
+		if (map_loaded && checksum == map_checksum)
+		{
+			return;
+		}
+
+		original_entities = (text && size > 0) ? ParseEntities(text, (size_t)size) : std::vector<MapEntity>();
+		selected = hovered = -1;
+		gizmo_drag = GIZMO_NONE;
+		undo_stack.clear();
+		redo_stack.clear();
+		unsaved = false;
+		status_text[0] = '\0';
+		map_checksum = checksum;
+		map_loaded = true;
+		ApplyEditsFile();
+		PlaceAllMarkers();
 	}
 
 	/* ---- the camera ---- */
@@ -426,6 +644,298 @@ namespace
 		return best;
 	}
 
+	/* ---- changing the document: undo, saving to maps/<map>.edits ---- */
+
+	const size_t undo_limit = 200;
+
+	/* before every change: the document as it was */
+	void PushUndo(void)
+	{
+		undo_stack.push_back({map_entities, selected});
+
+		if (undo_stack.size() > undo_limit)
+		{
+			undo_stack.erase(undo_stack.begin());
+		}
+
+		redo_stack.clear();
+		unsaved = true;
+	}
+
+	void Undo(void)
+	{
+		if (undo_stack.empty())
+		{
+			return;
+		}
+
+		redo_stack.push_back({map_entities, selected});
+		map_entities = undo_stack.back().entities;
+		selected = undo_stack.back().selected;
+		undo_stack.pop_back();
+		unsaved = true;
+	}
+
+	void Redo(void)
+	{
+		if (redo_stack.empty())
+		{
+			return;
+		}
+
+		undo_stack.push_back({map_entities, selected});
+		map_entities = redo_stack.back().entities;
+		selected = redo_stack.back().selected;
+		redo_stack.pop_back();
+		unsaved = true;
+	}
+
+	/* "x y z" with whole numbers kept whole */
+	std::string VectorText(const float *v)
+	{
+		char text[96];
+
+		snprintf(text, sizeof(text), "%g %g %g", v[0], v[1], v[2]);
+		return text;
+	}
+
+	bool ReadVector(const MapEntity &ent, const char *key, float *v)
+	{
+		const char *text = KeyValue(ent, key);
+
+		v[0] = v[1] = v[2] = 0;
+		return text && sscanf(text, "%f %f %f", &v[0], &v[1], &v[2]) == 3;
+	}
+
+	/* a key changed: classname and the marker follow */
+	void KeyChanged(MapEntity &ent)
+	{
+		const char *name = KeyValue(ent, "classname");
+
+		ent.classname = name ? name : "";
+		PlaceMarker(ent);
+	}
+
+	void AppendPair(std::string &out, const std::string &key, const std::string &value)
+	{
+		out += "\"" + key + "\" \"" + value + "\"\n";
+	}
+
+	/* the edits file for the document: the differences from the map */
+	std::string EditsText(int *count)
+	{
+		std::string out = "// OpenTech2 editor changes to maps/" + MapName() + ".bsp, applied when it loads.\n"
+			"// Bake or export them with editor_bake / editor_export (mods/EDITOR.md).\n";
+		std::vector<int> document_of(original_entities.size(), -1);
+
+		*count = 0;
+
+		for (size_t d = 0; d < map_entities.size(); d++)
+		{
+			int original = map_entities[d].original;
+
+			if (original >= 0 && original < (int)original_entities.size())
+			{
+				document_of[original] = (int)d;
+			}
+		}
+
+		for (size_t i = 0; i < original_entities.size(); i++)
+		{
+			const MapEntity &was = original_entities[i];
+			const char *was_origin = KeyValue(was, "origin");
+			std::string block;
+
+			if (document_of[i] < 0)
+			{
+				block = "\"edit\" \"delete\"\n";
+			}
+			else
+			{
+				const MapEntity &now = map_entities[document_of[i]];
+
+				for (const auto &pair : now.keys)
+				{
+					const char *old_value = KeyValue(was, pair.first.c_str());
+
+					if (!old_value || pair.second != old_value)
+					{
+						AppendPair(block, pair.first, pair.second);
+					}
+				}
+
+				for (const auto &pair : was.keys)
+				{
+					if (!KeyValue(now, pair.first.c_str()))
+					{
+						AppendPair(block, "-" + pair.first, "");
+					}
+				}
+
+				if (block.empty())
+				{
+					continue;
+				}
+
+				block = "\"edit\" \"change\"\n" + block;
+			}
+
+			std::string head = "{\n" + block.substr(0, block.find('\n') + 1);
+
+			AppendPair(head, "entity", std::to_string(i));
+			AppendPair(head, "was_classname", was.classname);
+
+			if (was_origin)
+			{
+				AppendPair(head, "was_origin", was_origin);
+			}
+
+			out += head + block.substr(block.find('\n') + 1) + "}\n";
+			(*count)++;
+		}
+
+		for (const MapEntity &ent : map_entities)
+		{
+			if (ent.original < 0)
+			{
+				out += "{\n\"edit\" \"add\"\n";
+
+				for (const auto &pair : ent.keys)
+				{
+					AppendPair(out, pair.first, pair.second);
+				}
+
+				out += "}\n";
+				(*count)++;
+			}
+		}
+
+		return out;
+	}
+
+	std::string EditsPath(void)
+	{
+		return std::string(FS_Gamedir()) + "/maps/" + MapName() + ".edits";
+	}
+
+	/* writes maps/<map>.edits in the user's game folder (none: removed) */
+	bool SaveEdits(void)
+	{
+		int count = 0;
+		std::string text = EditsText(&count);
+		std::string path = EditsPath();
+
+		if (MapName().empty())
+		{
+			return false;
+		}
+
+		if (count == 0)
+		{
+			remove(path.c_str());
+			snprintf(status_text, sizeof(status_text), "No changes: %s removed.", path.c_str());
+			unsaved = false;
+			return true;
+		}
+
+		FS_CreatePath(path.c_str());
+		FILE *file = fopen(path.c_str(), "wb");
+
+		if (!file)
+		{
+			snprintf(status_text, sizeof(status_text), "Can't write %s", path.c_str());
+			return false;
+		}
+
+		fwrite(text.data(), 1, text.size(), file);
+		fclose(file);
+		snprintf(status_text, sizeof(status_text), "Saved %d change%s to %s", count, (count == 1) ? "" : "s",
+			path.c_str());
+		Com_Printf("%s\n", status_text);
+		unsaved = false;
+		return true;
+	}
+
+	/* saves, then loads the level again so the game spawns the changes; the
+	   editor and its camera stay */
+	void SaveAndReload(void)
+	{
+		if (SaveEdits())
+		{
+			Cbuf_AddText(("map " + MapName() + "\n").c_str());
+		}
+	}
+
+	void DeleteSelected(void)
+	{
+		if (selected < 0 || selected >= (int)map_entities.size() || map_entities[selected].classname == "worldspawn")
+		{
+			return;
+		}
+
+		PushUndo();
+		map_entities.erase(map_entities.begin() + selected);
+		selected = -1;
+	}
+
+	/* a copy of the picked entity, 16 units over (brush entities can't be
+	   copied: their brushes are in the map) */
+	void DuplicateSelected(void)
+	{
+		if (selected < 0 || selected >= (int)map_entities.size())
+		{
+			return;
+		}
+
+		const char *model = KeyValue(map_entities[selected], "model");
+
+		if ((model && model[0] == '*') || map_entities[selected].classname == "worldspawn")
+		{
+			snprintf(status_text, sizeof(status_text), "Brush entities can't be copied (their brushes are in the map).");
+			return;
+		}
+
+		PushUndo();
+		MapEntity copy = map_entities[selected];
+		float origin[3];
+
+		ReadVector(copy, "origin", origin);
+		origin[0] += 16;
+		SetKey(copy, "origin", VectorText(origin));
+		copy.original = -1;
+		KeyChanged(copy);
+		map_entities.push_back(copy);
+		selected = (int)map_entities.size() - 1;
+	}
+
+	/* a new entity of a class, 128 units ahead of the camera on the 8 grid */
+	void AddEntity(const char *classname)
+	{
+		float forward[3], right[3], up[3], origin[3];
+
+		if (!classname[0])
+		{
+			return;
+		}
+
+		AngleVectorsF(camera_angles, forward, right, up);
+
+		for (int n = 0; n < 3; n++)
+		{
+			origin[n] = roundf((camera_origin[n] + forward[n] * 128.0f) / 8.0f) * 8.0f;
+		}
+
+		PushUndo();
+		MapEntity ent;
+
+		ent.keys.emplace_back("classname", classname);
+		ent.keys.emplace_back("origin", VectorText(origin));
+		ent.original = -1;
+		KeyChanged(ent);
+		map_entities.push_back(ent);
+		selected = (int)map_entities.size() - 1;
+	}
+
 	/* ---- drawing over the view ---- */
 
 	void DrawBox(ImDrawList *draw, const float *mins, const float *maxs, unsigned int color, float thickness)
@@ -519,13 +1029,258 @@ namespace
 		}
 	}
 
+	/* ---- the gizmo: arrows move the picked entity along an axis, the ring
+	   turns it (its "angle") ---- */
+
+	float drag_start_mouse[2], drag_start_origin[3], drag_start_angle, drag_start_turn;
+	Snapshot drag_snapshot; /* the document before the drag, for undo */
+	bool drag_changed;
+	float gizmo_center[2], gizmo_ends[3][2], gizmo_ring; /* on screen, this frame */
+	float gizmo_length; /* an arrow's length in world units, this frame */
+	bool gizmo_shown;
+
+	/* where the gizmo sits: a point entity's origin, a brush entity's middle */
+	void GizmoAnchor(const MapEntity &ent, float *anchor)
+	{
+		const char *model = KeyValue(ent, "model");
+
+		if (model && model[0] == '*')
+		{
+			for (int n = 0; n < 3; n++)
+			{
+				anchor[n] = 0.5f * (ent.mins[n] + ent.maxs[n]);
+			}
+		}
+		else
+		{
+			ReadVector(ent, "origin", anchor);
+		}
+	}
+
+	float SegmentDistance(const float *p, const float *a, const float *b)
+	{
+		const float ab[2] = {b[0] - a[0], b[1] - a[1]};
+		float length = ab[0] * ab[0] + ab[1] * ab[1];
+		float t = (length > 0) ? ((p[0] - a[0]) * ab[0] + (p[1] - a[1]) * ab[1]) / length : 0;
+
+		t = std::clamp(t, 0.0f, 1.0f);
+		return hypotf(p[0] - (a[0] + ab[0] * t), p[1] - (a[1] + ab[1] * t));
+	}
+
+	/* projects the gizmo for this frame; false when it can't be drawn */
+	bool PlaceGizmo(void)
+	{
+		gizmo_shown = false;
+
+		if (selected < 0 || selected >= (int)map_entities.size() || map_entities[selected].classname == "worldspawn")
+		{
+			return false;
+		}
+
+		float anchor[3], forward[3], right[3], up[3], depth = 0;
+
+		GizmoAnchor(map_entities[selected], anchor);
+		AngleVectorsF(camera_angles, forward, right, up);
+
+		for (int n = 0; n < 3; n++)
+		{
+			depth += (anchor[n] - camera_origin[n]) * forward[n];
+		}
+
+		if (depth < 16.0f || !V_ProjectToScreen(anchor, &gizmo_center[0], &gizmo_center[1]))
+		{
+			return false;
+		}
+
+		gizmo_length = depth * 0.18f; /* about the same size on screen at any distance */
+
+		for (int axis = 0; axis < 3; axis++)
+		{
+			float end[3] = {anchor[0], anchor[1], anchor[2]};
+
+			end[axis] += gizmo_length;
+
+			if (!V_ProjectToScreen(end, &gizmo_ends[axis][0], &gizmo_ends[axis][1]))
+			{
+				return false;
+			}
+		}
+
+		const float scale = (current_scale > 0) ? current_scale : 1.0f;
+
+		gizmo_ring = 40.0f * scale;
+		gizmo_shown = true;
+		return true;
+	}
+
+	int GizmoHit(float x, float y)
+	{
+		const float scale = (current_scale > 0) ? current_scale : 1.0f;
+		const float mouse[2] = {x, y};
+		int best = GIZMO_NONE;
+		float best_distance = 8.0f * scale;
+
+		if (!gizmo_shown)
+		{
+			return GIZMO_NONE;
+		}
+
+		for (int axis = 0; axis < 3; axis++)
+		{
+			float distance = SegmentDistance(mouse, gizmo_center, gizmo_ends[axis]);
+
+			if (distance < best_distance)
+			{
+				best = axis;
+				best_distance = distance;
+			}
+		}
+
+		float ring_distance = fabsf(hypotf(x - gizmo_center[0], y - gizmo_center[1]) - gizmo_ring);
+
+		if (best == GIZMO_NONE && ring_distance < 6.0f * scale)
+		{
+			best = GIZMO_TURN;
+		}
+
+		return best;
+	}
+
+	void StartDrag(int part, float x, float y)
+	{
+		const MapEntity &ent = map_entities[selected];
+		const char *angle = KeyValue(ent, "angle");
+
+		gizmo_drag = part;
+		drag_start_mouse[0] = x;
+		drag_start_mouse[1] = y;
+		ReadVector(ent, "origin", drag_start_origin);
+		drag_start_angle = angle ? (float)atof(angle) : 0.0f;
+		drag_start_turn = atan2f(y - gizmo_center[1], x - gizmo_center[0]);
+		drag_snapshot = {map_entities, selected};
+		drag_changed = false;
+	}
+
+	/* while the left button is held: the entity follows the mouse. 8 unit
+	   and 15 degree steps; Ctrl moves freely */
+	void UpdateDrag(float x, float y, bool free_move)
+	{
+		if (selected < 0 || selected >= (int)map_entities.size())
+		{
+			gizmo_drag = GIZMO_NONE;
+			return;
+		}
+
+		MapEntity &ent = map_entities[selected];
+
+		if (gizmo_drag == GIZMO_TURN)
+		{
+			float turned = atan2f(y - gizmo_center[1], x - gizmo_center[0]) - drag_start_turn;
+			/* screen y points down: dragging the ring counter-clockwise turns left */
+			float angle = drag_start_angle - turned * 180.0f / (float)M_PI;
+
+			angle = free_move ? roundf(angle) : roundf(angle / 15.0f) * 15.0f;
+			angle = fmodf(fmodf(angle, 360.0f) + 360.0f, 360.0f);
+
+			char text[32];
+			snprintf(text, sizeof(text), "%g", angle);
+
+			if (!KeyValue(ent, "angle") || strcmp(KeyValue(ent, "angle"), text))
+			{
+				SetKey(ent, "angle", text);
+				KeyChanged(ent);
+				drag_changed = true;
+			}
+
+			return;
+		}
+
+		/* how far the mouse went along the arrow, in world units */
+		const float screen_axis[2] = {gizmo_ends[gizmo_drag][0] - gizmo_center[0], gizmo_ends[gizmo_drag][1] - gizmo_center[1]};
+		float pixels = hypotf(screen_axis[0], screen_axis[1]);
+
+		if (pixels < 2.0f)
+		{
+			return; /* the arrow points at the camera */
+		}
+
+		float along = ((x - drag_start_mouse[0]) * screen_axis[0] + (y - drag_start_mouse[1]) * screen_axis[1]) / pixels;
+		float origin[3] = {drag_start_origin[0], drag_start_origin[1], drag_start_origin[2]};
+
+		origin[gizmo_drag] += along * gizmo_length / pixels;
+		origin[gizmo_drag] = free_move ? roundf(origin[gizmo_drag]) : roundf(origin[gizmo_drag] / 8.0f) * 8.0f;
+
+		std::string text = VectorText(origin);
+
+		if (!KeyValue(ent, "origin") || text != KeyValue(ent, "origin"))
+		{
+			SetKey(ent, "origin", text);
+			KeyChanged(ent);
+			drag_changed = true;
+		}
+	}
+
+	void EndDrag(void)
+	{
+		if (drag_changed)
+		{
+			undo_stack.push_back(drag_snapshot);
+			redo_stack.clear();
+			unsaved = true;
+		}
+
+		gizmo_drag = GIZMO_NONE;
+	}
+
+	void DrawGizmo(void)
+	{
+		static const unsigned int axis_colors[3] = {IM_COL32(240, 60, 60, 255), IM_COL32(60, 220, 60, 255),
+			IM_COL32(70, 120, 255, 255)};
+		const unsigned int highlight = IM_COL32(255, 230, 60, 255);
+		const float scale = (current_scale > 0) ? current_scale : 1.0f;
+		ImDrawList *draw = ImGui::GetBackgroundDrawList();
+
+		if (!gizmo_shown)
+		{
+			return;
+		}
+
+		const int active = (gizmo_drag != GIZMO_NONE) ? gizmo_drag : gizmo_hover;
+		ImVec2 center(gizmo_center[0], gizmo_center[1]);
+
+		draw->AddCircle(center, gizmo_ring, (active == GIZMO_TURN) ? highlight : IM_COL32(230, 230, 230, 200), 48,
+			((active == GIZMO_TURN) ? 3.0f : 1.5f) * scale);
+
+		for (int axis = 0; axis < 3; axis++)
+		{
+			ImVec2 end(gizmo_ends[axis][0], gizmo_ends[axis][1]);
+			unsigned int color = (active == axis) ? highlight : axis_colors[axis];
+			float dx = end.x - center.x, dy = end.y - center.y, length = hypotf(dx, dy);
+
+			draw->AddLine(center, end, color, 3.0f * scale);
+
+			if (length > 1.0f)
+			{
+				/* the arrow head */
+				float ux = dx / length, uy = dy / length, head = 12.0f * scale;
+				ImVec2 tip(end.x + ux * head, end.y + uy * head);
+				ImVec2 left(end.x - uy * head * 0.5f, end.y + ux * head * 0.5f);
+				ImVec2 right_side(end.x + uy * head * 0.5f, end.y - ux * head * 0.5f);
+
+				draw->AddTriangleFilled(tip, left, right_side, color);
+			}
+		}
+
+		draw->AddCircleFilled(center, 4.0f * scale, IM_COL32(255, 255, 255, 255));
+	}
+
 	/* ---- windows ---- */
 
 	void EntityListWindow(void)
 	{
 		const float scale = (current_scale > 0) ? current_scale : 1.0f;
 
-		ImGui::SetNextWindowPos(ImVec2(20 * scale, 300 * scale), ImGuiCond_FirstUseEver);
+		ImGui::SetNextWindowPos(ImVec2(20 * scale, 370 * scale), ImGuiCond_FirstUseEver);
 		ImGui::SetNextWindowSize(ImVec2(300 * scale, 420 * scale), ImGuiCond_FirstUseEver);
 
 		if (ImGui::Begin("Entities"))
@@ -560,6 +1315,9 @@ namespace
 		ImGui::End();
 	}
 
+	char new_key[64], new_value[256], new_class[64] = "monster_soldier";
+	Snapshot text_edit_snapshot; /* the document when a value field was clicked into */
+
 	void InspectorWindow(void)
 	{
 		const float scale = (current_scale > 0) ? current_scale : 1.0f;
@@ -567,8 +1325,8 @@ namespace
 		float seconds;
 
 		Editor_ScreenInfo(&width, &height, &seconds);
-		ImGui::SetNextWindowPos(ImVec2(width - 340 * scale, 20 * scale), ImGuiCond_FirstUseEver);
-		ImGui::SetNextWindowSize(ImVec2(320 * scale, 360 * scale), ImGuiCond_FirstUseEver);
+		ImGui::SetNextWindowPos(ImVec2(width - 380 * scale, 20 * scale), ImGuiCond_FirstUseEver);
+		ImGui::SetNextWindowSize(ImVec2(360 * scale, 420 * scale), ImGuiCond_FirstUseEver);
 
 		if (ImGui::Begin("Entity"))
 		{
@@ -578,24 +1336,119 @@ namespace
 			}
 			else
 			{
-				const MapEntity &ent = map_entities[selected];
+				MapEntity &ent = map_entities[selected];
+				int remove_key = -1;
 
-				ImGui::Text("#%d  %s", selected, ent.classname.c_str());
+				if (ent.original >= 0)
+				{
+					ImGui::Text("#%d  %s  (map #%d)", selected, ent.classname.c_str(), ent.original);
+				}
+				else
+				{
+					ImGui::Text("#%d  %s  (added)", selected, ent.classname.c_str());
+				}
+
+				if (ImGui::Button("Delete"))
+				{
+					DeleteSelected();
+					ImGui::End();
+					return;
+				}
+
+				ImGui::SameLine();
+
+				if (ImGui::Button("Copy"))
+				{
+					DuplicateSelected();
+					ImGui::End();
+					return;
+				}
+
 				ImGui::Separator();
 
-				if (ImGui::BeginTable("keys", 2, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV))
+				if (ImGui::BeginTable("keys", 3, ImGuiTableFlags_RowBg | ImGuiTableFlags_BordersInnerV))
 				{
-					for (const auto &pair : ent.keys)
+					ImGui::TableSetupColumn("key", ImGuiTableColumnFlags_WidthStretch, 0.35f);
+					ImGui::TableSetupColumn("value", ImGuiTableColumnFlags_WidthStretch, 0.65f);
+					ImGui::TableSetupColumn("x", ImGuiTableColumnFlags_WidthFixed);
+
+					for (int k = 0; k < (int)ent.keys.size(); k++)
 					{
+						auto &pair = ent.keys[k];
+						char value[512];
+
+						ImGui::PushID(k);
 						ImGui::TableNextRow();
 						ImGui::TableSetColumnIndex(0);
 						ImGui::TextUnformatted(pair.first.c_str());
 						ImGui::TableSetColumnIndex(1);
-						ImGui::TextUnformatted(pair.second.c_str());
+						ImGui::SetNextItemWidth(-1);
+						snprintf(value, sizeof(value), "%s", pair.second.c_str());
+
+						/* typing changes it live; one undo step per field visit */
+						if (ImGui::InputText("##value", value, sizeof(value)))
+						{
+							pair.second = value;
+							KeyChanged(ent);
+						}
+
+						if (ImGui::IsItemActivated())
+						{
+							text_edit_snapshot = {map_entities, selected};
+						}
+
+						if (ImGui::IsItemDeactivatedAfterEdit())
+						{
+							undo_stack.push_back(text_edit_snapshot);
+							redo_stack.clear();
+							unsaved = true;
+						}
+
+						ImGui::TableSetColumnIndex(2);
+
+						if (pair.first != "classname" && ImGui::SmallButton("x"))
+						{
+							remove_key = k;
+						}
+
+						ImGui::PopID();
 					}
 
 					ImGui::EndTable();
 				}
+
+				if (remove_key >= 0)
+				{
+					PushUndo();
+					map_entities[selected].keys.erase(map_entities[selected].keys.begin() + remove_key);
+					KeyChanged(map_entities[selected]);
+				}
+
+				ImGui::SeparatorText("Add a key");
+				ImGui::SetNextItemWidth(110 * scale);
+				ImGui::InputTextWithHint("##newkey", "key", new_key, sizeof(new_key));
+				ImGui::SameLine();
+				ImGui::SetNextItemWidth(150 * scale);
+				ImGui::InputTextWithHint("##newvalue", "value", new_value, sizeof(new_value));
+				ImGui::SameLine();
+
+				if (ImGui::Button("Add") && new_key[0])
+				{
+					PushUndo();
+					SetKey(map_entities[selected], new_key, new_value);
+					KeyChanged(map_entities[selected]);
+					new_key[0] = new_value[0] = '\0';
+				}
+			}
+
+			ImGui::SeparatorText("New entity");
+			ImGui::SetNextItemWidth(200 * scale);
+			ImGui::InputTextWithHint("##newclass", "classname", new_class, sizeof(new_class));
+			ImGui::SameLine();
+
+			if (ImGui::Button("Place ahead"))
+			{
+				AddEntity(new_class);
 			}
 		}
 
@@ -615,6 +1468,39 @@ namespace
 		int number = atoi(Cmd_Argv(1));
 		selected = (number >= 0 && number < (int)map_entities.size()) ? number : -1;
 	}
+
+	/* console, for scripts and tests: editor_set <key> <value> on the picked
+	   entity ("" removes the key), editor_delete, editor_undo, editor_redo,
+	   editor_save, editor_reload */
+	void SetCommand(void)
+	{
+		LoadMapEntities();
+
+		if (Cmd_Argc() < 3 || selected < 0 || selected >= (int)map_entities.size())
+		{
+			Com_Printf("editor_set <key> <value>, on the entity editor_select picked\n");
+			return;
+		}
+
+		PushUndo();
+
+		if (Cmd_Argv(2)[0])
+		{
+			SetKey(map_entities[selected], Cmd_Argv(1), Cmd_Argv(2));
+		}
+		else
+		{
+			RemoveKey(map_entities[selected], Cmd_Argv(1));
+		}
+
+		KeyChanged(map_entities[selected]);
+	}
+
+	void DeleteCommand(void) { LoadMapEntities(); DeleteSelected(); }
+	void UndoCommand(void) { Undo(); }
+	void RedoCommand(void) { Redo(); }
+	void SaveCommand(void) { LoadMapEntities(); SaveEdits(); }
+	void ReloadCommand(void) { LoadMapEntities(); SaveAndReload(); }
 
 	/* ImGui wants a texture made or changed: upload it whole */
 	void UpdateTextures(const ImDrawData *draw_data)
@@ -749,6 +1635,12 @@ Editor_Init(void)
 
 	Cmd_AddCommand("editor", ToggleEditor);
 	Cmd_AddCommand("editor_select", SelectCommand);
+	Cmd_AddCommand("editor_set", SetCommand);
+	Cmd_AddCommand("editor_delete", DeleteCommand);
+	Cmd_AddCommand("editor_undo", UndoCommand);
+	Cmd_AddCommand("editor_redo", RedoCommand);
+	Cmd_AddCommand("editor_save", SaveCommand);
+	Cmd_AddCommand("editor_reload", ReloadCommand);
 }
 
 extern "C" void
@@ -761,6 +1653,12 @@ Editor_Shutdown(void)
 
 	Cmd_RemoveCommand("editor");
 	Cmd_RemoveCommand("editor_select");
+	Cmd_RemoveCommand("editor_set");
+	Cmd_RemoveCommand("editor_delete");
+	Cmd_RemoveCommand("editor_undo");
+	Cmd_RemoveCommand("editor_redo");
+	Cmd_RemoveCommand("editor_save");
+	Cmd_RemoveCommand("editor_reload");
 	ImGui::DestroyContext();
 	editor_ready = false;
 	editor_open = false;
@@ -865,8 +1763,22 @@ Editor_HandleEvent(const void *sdl_event)
 			if (button == 0 && down && !io.WantCaptureMouse)
 			{
 				float scale = PixelScale(event->button.windowID);
+				float x = event->button.x * scale, y = event->button.y * scale;
+				int part = GizmoHit(x, y);
 
-				selected = PickAt(event->button.x * scale, event->button.y * scale);
+				if (part != GIZMO_NONE)
+				{
+					StartDrag(part, x, y);
+				}
+				else
+				{
+					selected = PickAt(x, y);
+				}
+			}
+
+			if (button == 0 && !down && gizmo_drag != GIZMO_NONE)
+			{
+				EndDrag();
 			}
 
 			if (button >= 0)
@@ -1004,18 +1916,91 @@ Editor_Draw(void)
 	ImGui::NewFrame();
 
 	ImGui::SetNextWindowPos(ImVec2(20 * current_scale, 20 * current_scale), ImGuiCond_FirstUseEver);
-	ImGui::SetNextWindowSize(ImVec2(440 * current_scale, 260 * current_scale), ImGuiCond_FirstUseEver);
 
 	LoadMapEntities();
-	hovered = (!io.WantCaptureMouse && !looking) ? PickAt(io.MousePos.x, io.MousePos.y) : -1;
+	PlaceGizmo();
+
+	if (gizmo_drag != GIZMO_NONE)
+	{
+		UpdateDrag(io.MousePos.x, io.MousePos.y, io.KeyCtrl);
+		PlaceGizmo();
+	}
+
+	gizmo_hover = (!io.WantCaptureMouse && !looking && gizmo_drag == GIZMO_NONE) ?
+		GizmoHit(io.MousePos.x, io.MousePos.y) : GIZMO_NONE;
+	hovered = (!io.WantCaptureMouse && !looking && gizmo_hover == GIZMO_NONE && gizmo_drag == GIZMO_NONE) ?
+		PickAt(io.MousePos.x, io.MousePos.y) : -1;
 	DrawMarkers();
+	DrawGizmo();
+
+	/* shortcuts, when no text field has the keyboard */
+	if (!io.WantTextInput && gizmo_drag == GIZMO_NONE)
+	{
+		if (ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_Z))
+		{
+			Undo();
+		}
+		else if (ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_Y) ||
+				 ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiMod_Shift | ImGuiKey_Z))
+		{
+			Redo();
+		}
+		else if (ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_S))
+		{
+			SaveEdits();
+		}
+		else if (ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_D))
+		{
+			DuplicateSelected();
+		}
+		else if (ImGui::IsKeyPressed(ImGuiKey_Delete, false))
+		{
+			DeleteSelected();
+		}
+	}
+
+	ImGui::SetNextWindowSize(ImVec2(460 * current_scale, 330 * current_scale), ImGuiCond_FirstUseEver);
 
 	if (ImGui::Begin("OpenTech2 editor"))
 	{
 		ImGui::TextUnformatted("F10 closes the editor. Hold the right mouse button");
 		ImGui::TextUnformatted("to look; WASD flies, Space up, C down, Shift fast.");
-		ImGui::TextUnformatted("Click a box to pick it.");
+		ImGui::TextUnformatted("Click a box to pick it; drag the arrows to move it");
+		ImGui::TextUnformatted("(8 unit steps, Ctrl: free), the ring to turn it.");
 		ImGui::Text("%.0f frames a second", io.Framerate);
+		ImGui::SeparatorText("Changes");
+		ImGui::BeginDisabled(undo_stack.empty());
+
+		if (ImGui::Button("Undo"))
+		{
+			Undo();
+		}
+
+		ImGui::EndDisabled();
+		ImGui::SameLine();
+		ImGui::BeginDisabled(redo_stack.empty());
+
+		if (ImGui::Button("Redo"))
+		{
+			Redo();
+		}
+
+		ImGui::EndDisabled();
+		ImGui::SameLine();
+
+		if (ImGui::Button("Save"))
+		{
+			SaveEdits();
+		}
+
+		ImGui::SameLine();
+
+		if (ImGui::Button("Save and reload the level"))
+		{
+			SaveAndReload();
+		}
+
+		ImGui::TextUnformatted(unsaved ? "Unsaved changes (Ctrl+S saves)." : (status_text[0] ? status_text : "No changes."));
 		ImGui::Checkbox("Show the ImGui demo window", &show_demo);
 		ImGui::SeparatorText("Show");
 

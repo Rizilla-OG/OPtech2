@@ -618,6 +618,7 @@ set(Client-Source
 	${COMMON_SRC_DIR}/clientserver.c
 	${COMMON_SRC_DIR}/crashreport.c
 	${COMMON_SRC_DIR}/collision.c
+	${COMMON_SRC_DIR}/edits.c
 	${COMMON_SRC_DIR}/rerelease.c
 	${COMMON_SRC_DIR}/debugdraw.c
 	${COMMON_SRC_DIR}/nav/nav.cpp
@@ -749,6 +750,7 @@ set(Server-Source
 	${COMMON_SRC_DIR}/clientserver.c
 	${COMMON_SRC_DIR}/crashreport.c
 	${COMMON_SRC_DIR}/collision.c
+	${COMMON_SRC_DIR}/edits.c
 	${COMMON_SRC_DIR}/rerelease.c
 	${COMMON_SRC_DIR}/debugdraw.c
 	${COMMON_SRC_DIR}/nav/nav.cpp

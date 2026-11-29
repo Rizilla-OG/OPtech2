@@ -9,6 +9,23 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-11-29
 
+- **In-game editor (work in progress, GL3 and GL4 for now).** F10 or `editor` opens it over the
+  game (Dear ImGui 1.93.1, bundled); single player pauses while it's open. Hold the right mouse
+  button to look; WASD flies, Space up, C down, Shift fast. Every map entity gets a box coloured by
+  kind (monsters, items, player starts, lights, triggers, brush entities, other), with Show
+  checkboxes and a distance slider; click one, or pick it in the Entities list. The Entity window
+  edits its keys (type in a value, x removes a key, add new ones), deletes or copies it, and places
+  a new entity of any class ahead of the camera. The picked entity gets a gizmo: drag an arrow to
+  move it along that axis (8 unit steps, Ctrl moves freely), the ring to turn it (15 degree steps).
+  Undo and redo (Ctrl+Z, Ctrl+Y), Ctrl+S saves, Ctrl+D copies, Delete deletes. Console:
+  `editor_select <n>`, `editor_set <key> <value>`, `editor_delete`, `editor_undo`, `editor_redo`,
+  `editor_save`, `editor_reload`. Renderer API 13 adds `UITexture` and `DrawUITriangles`.
+- **Map edit files (`maps/<map>.edits`).** The editor saves its changes to a map as a list of
+  edits in the user's game folder (change, delete, add, in the map's own key/value format), not
+  into the map; when the map loads, the server applies them to its entity list before the game
+  spawns anything, so it works with every game library, re-release mods included. An edit finds
+  its entity by number, or by class and origin if the map was rebuilt; one that matches nothing is
+  skipped with a message. "Save and reload the level" saves and restarts the map to play it.
 - **Model lighting is sampled 16 units above the origin.** A model lying on its side (a physics
   item) can have its origin just under the floor, where the light lookup found nothing and the
   model turned pitch black; anything standing samples the same floor as before. The BSPX light
