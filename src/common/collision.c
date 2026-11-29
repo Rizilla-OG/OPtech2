@@ -2088,6 +2088,14 @@ CM_LoadMap(const char *name, qboolean clientload, unsigned *checksum)
 	{
 		if (!strcmp(models[i].name, name))
 		{
+			/* optech2: flushmap reads the map file again (the editor's
+			   editor_bake rewrote it), not this copy */
+			if (!clientload && Cvar_VariableValue("flushmap"))
+			{
+				CM_ModFree(&models[i]);
+				continue;
+			}
+
 			model_num = i;
 			cmod = &models[model_num];
 			Com_DPrintf("%s: Loaded cached map: %s: %d Kb\n",

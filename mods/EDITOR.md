@@ -1,0 +1,158 @@
+# The in-game editor
+
+OpenTech2 has a map entity editor built into the game. You can move, turn, add,
+delete and change the entities of the map you're playing (monsters, items,
+lights, triggers, doors and the rest), then play the level again with the
+changes. Brushes (walls, floors, doors' shapes) aren't edited here: that stays
+in your map editor (TrenchBroom, J.A.C.K., NetRadiant).
+
+The editor works with every game: the stock game, mods, and re-release game
+libraries such as q2arpg. It needs the GL3 or GL4 renderer for now
+(`vid_renderer gl3`).
+
+## Opening it
+
+Press **F10**, or type `editor` in the console. Single player pauses while the
+editor is open; press F10 again to go back to the game.
+
+| To | Do |
+|---|---|
+| Look around | hold the right mouse button and move the mouse |
+| Fly | W A S D, Space up, C down, hold Shift to go faster |
+| Pick an entity | click its box, or click it in the Entities list |
+| Move it | drag one of its arrows (red X, green Y, blue Z) |
+| Turn it | drag the ring around it (changes its `angle`) |
+| Move or turn freely | hold Ctrl while dragging (else 8 unit and 15 degree steps) |
+| Undo, redo | Ctrl+Z, Ctrl+Y (or Ctrl+Shift+Z) |
+| Copy it | Ctrl+D, or Copy in the Entity window |
+| Delete it | Delete, or Delete in the Entity window |
+| Save | Ctrl+S, or Save |
+
+Each entity has a box coloured by kind: red monsters, green items, blue player
+starts, yellow lights, cyan triggers, purple brush entities (doors, lifts),
+grey everything else. The Show checkboxes hide kinds (triggers and brush
+entities start hidden), and the Distance slider hides boxes further away. The
+picked entity is drawn in white and always shown.
+
+### The Entity window
+
+It lists the picked entity's keys. Click a value to change it; the change
+shows at once, and one visit to a field is one undo step. **x** removes a key.
+**Add a key** adds one (or changes it, if it's there). **New entity** places
+an entity of any class 128 units in front of the camera.
+
+Brush entities can't be copied or added: their brushes are in the map file.
+They can be changed, moved (an `origin` key moves the whole brush model) and
+deleted.
+
+## How changes are kept: edit files
+
+The editor doesn't change the map file. It saves the changes to a list of
+edits, `maps/<map>.edits`, in your game folder (on Linux
+`~/.local/share/OpenTech2/baseq2/maps/`, or the mod's folder). When a map
+loads, the server reads its edits file and applies it to the map's entities
+before the game spawns anything. So:
+
+- the original map is never touched, and deleting the `.edits` file undoes
+  everything;
+- an edits file can be shared on its own, small, next to a map someone else
+  made;
+- it works with any game library, because the game only sees the edited
+  entity list.
+
+**Save** writes the file. **Save and reload the level** writes it and starts
+the map again, so you play the changed level; the editor stays open with its
+camera where it was. A change you didn't save is only in the editor.
+
+### The file
+
+It looks like the entities in a map file. Each block is one edit:
+
+```
+// OpenTech2 editor changes to maps/base1.bsp, applied when it loads.
+{
+"edit" "change"
+"entity" "9"
+"was_classname" "misc_deadsoldier"
+"was_origin" "-150 1424 -128"
+"origin" "128 -250 40"
+"angle" "90"
+}
+{
+"edit" "delete"
+"entity" "7"
+"was_classname" "monster_infantry"
+"was_origin" "-1824 1288 120"
+}
+{
+"edit" "add"
+"classname" "item_armor_shard"
+"origin" "160 -300 40"
+}
+```
+
+- `"edit"`: `change`, `delete` or `add`.
+- `change` and `delete` name the entity: `"entity"` is its number in the
+  map (the first entity, the world, is 0), `"was_classname"` and
+  `"was_origin"` its class and origin in the map. An edit is applied to that
+  number if the class (and origin) still match there; if the map was rebuilt
+  and the numbers moved, to the entity of that class at that origin. One that
+  matches nothing is skipped, with a message in the console.
+- `change` sets every other key it has; a key written `"-name" ""` removes
+  that key.
+- `add` makes a new entity with its keys.
+
+`//` starts a comment. You can write or change the file by hand.
+
+## Making the changes part of the map
+
+When you're happy with the changes, there are three ways to keep them:
+
+**Bake into the map** (`editor_bake`) writes a copy of the map with the
+changes in its entities, `maps/<map>.bsp`, to your game folder, where the
+game loads it in place of the original. Everything else in the map (lighting,
+BSPX data) is copied unchanged. The edits file is renamed `<map>.edits.baked`,
+since its changes are in the map now. Delete the copied `.bsp` to go back to
+the original map.
+
+**Export entities** (`editor_export`) writes the whole edited entity list to
+`maps/<map>.ent`. The engine loads a map's `.ent` file in place of the
+entities in the map, so this works like a bake without copying the map. The
+edits file is renamed `<map>.edits.baked` too.
+
+**Export into the map's source** (`editor_export <path to the .map file>`)
+puts the changes into your map's source file, for your map editor and
+compiler. It writes `<name>_edited.map` next to the source and doesn't change
+the source itself. Each compiled entity is found in the source by its class,
+in order (compilers keep the order; func_group and the like are left out),
+and checked by its origin. Only the keys that changed are written in, so the
+source keeps its brushes and any keys of its own. Added entities go at the
+end. The console says if a changed entity couldn't be found in the source.
+
+## Console commands
+
+All of these work with the editor open or closed, so scripts and tests can use
+them.
+
+| Command | Does |
+|---|---|
+| `editor` | opens or closes the editor (F10) |
+| `editor_select <number or classname>` | picks an entity by its number, or the first of a class |
+| `editor_set <key> <value>` | sets a key on the picked entity; `""` removes it |
+| `editor_add <classname> [x y z]` | adds an entity there (else in front of the camera) and picks it |
+| `editor_delete` | deletes the picked entity |
+| `editor_undo`, `editor_redo` | undo, redo |
+| `editor_save` | writes `maps/<map>.edits` |
+| `editor_reload` | saves and starts the map again |
+| `editor_bake` | saves, then writes the changes into a copy of the map |
+| `editor_export [source.map]` | writes `maps/<map>.ent`, or the changes into a copy of the source |
+
+Example, in a config file:
+
+```
+editor_select misc_deadsoldier
+editor_set origin "128 -320 24"
+editor_set angle "90"
+editor_add item_armor_shard 160 -300 40
+editor_reload
+```

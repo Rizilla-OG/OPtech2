@@ -778,6 +778,7 @@ int CM_NumClusters(void);
 int CM_NumInlineModels(void);
 const char *CM_EntityString(int *size);
 char *Edits_Apply(const char *mapname, const char *entities); /* optech2: edits.c, maps/<map>.edits; Z_Free the result */
+qboolean Edits_Bake(const char *mapname); /* optech2: the edits written into the user's copy of maps/<map>.bsp */
 
 /* creates a clipping hull for an arbitrary box */
 int CM_HeadnodeForBox(vec3_t mins, vec3_t maxs);

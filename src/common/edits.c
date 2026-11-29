@@ -486,3 +486,138 @@ Edits_Apply(const char *mapname, const char *entities)
 	Z_Free(edits_text);
 	return result;
 }
+
+/* ---- baking: the edits written into a copy of the map ---- */
+
+static void
+Edits_WriteFile(const char *path, const void *data, size_t size, qboolean *ok)
+{
+	FILE *file;
+
+	FS_CreatePath(path);
+	file = Q_fopen(path, "wb");
+	*ok = false;
+
+	if (!file)
+	{
+		return;
+	}
+
+	*ok = (fwrite(data, 1, size, file) == size);
+	fclose(file);
+}
+
+/*
+ * maps/<map>.bsp with its edits file applied to the entities, written to
+ * the user's game folder (where it's loaded before the original); the edits
+ * file is renamed .edits.baked (it would be applied twice). The new entity
+ * text goes after the map's lumps and before any BSPX data, whose offsets
+ * move along. True when done.
+ */
+qboolean
+Edits_Bake(const char *mapname)
+{
+	char path[MAX_QPATH], out_path[MAX_OSPATH], edits_path[MAX_OSPATH], baked_path[MAX_OSPATH];
+	byte *map_file, *out;
+	const dheader_t *header;
+	char *entities, *edited;
+	int size, i;
+	size_t lumps_end = 0, text_size, out_size, entity_space;
+	qboolean ok;
+
+	Com_sprintf(path, sizeof(path), "maps/%s.bsp", mapname);
+	size = FS_LoadFile(path, (void **)&map_file);
+
+	if (size < (int)sizeof(dheader_t) || !map_file)
+	{
+		Com_Printf("editor_bake: can't read %s\n", path);
+		return false;
+	}
+
+	header = (const dheader_t *)map_file;
+
+	for (i = 0; i < HEADER_LUMPS; i++)
+	{
+		size_t end = ((size_t)LittleLong(header->lumps[i].fileofs) + LittleLong(header->lumps[i].filelen) + 3) & ~(size_t)3;
+
+		lumps_end = (end > lumps_end) ? end : lumps_end;
+	}
+
+	if (LittleLong(header->lumps[LUMP_ENTITIES].fileofs) + LittleLong(header->lumps[LUMP_ENTITIES].filelen) > size ||
+		lumps_end > (size_t)size)
+	{
+		Com_Printf("editor_bake: %s looks broken, not baked\n", path);
+		FS_FreeFile(map_file);
+		return false;
+	}
+
+	entities = Z_Malloc(LittleLong(header->lumps[LUMP_ENTITIES].filelen) + 1);
+	memcpy(entities, map_file + LittleLong(header->lumps[LUMP_ENTITIES].fileofs),
+		LittleLong(header->lumps[LUMP_ENTITIES].filelen));
+	entities[LittleLong(header->lumps[LUMP_ENTITIES].filelen)] = '\0';
+	edited = Edits_Apply(mapname, entities);
+	Z_Free(entities);
+
+	if (!edited)
+	{
+		Com_Printf("editor_bake: %s has no edits to bake\n", mapname);
+		FS_FreeFile(map_file);
+		return false;
+	}
+
+	/* lumps, then the new entities (with their terminating zero), then the
+	   rest (BSPX), shifted */
+	text_size = strlen(edited) + 1;
+	entity_space = (text_size + 3) & ~(size_t)3;
+	out_size = lumps_end + entity_space + (size - lumps_end);
+	out = Z_Malloc(out_size); /* zeroed: the padding after the text too */
+	memcpy(out, map_file, lumps_end);
+	memcpy(out + lumps_end, edited, text_size);
+	memcpy(out + lumps_end + entity_space, map_file + lumps_end, size - lumps_end);
+	Z_Free(edited);
+
+	{
+		dheader_t *out_header = (dheader_t *)out;
+
+		out_header->lumps[LUMP_ENTITIES].fileofs = LittleLong((int)lumps_end);
+		/* with its zero, as compilers write it; the lump then ends where the
+		   next data starts (the loader takes bytes between the last lump's
+		   end, rounded to 4, and the file's end for BSPX data) */
+		out_header->lumps[LUMP_ENTITIES].filelen = LittleLong((int)entity_space);
+	}
+
+	/* BSPX lumps name absolute places in the file: they moved */
+	if ((size_t)size >= lumps_end + sizeof(bspx_header_t))
+	{
+		bspx_header_t *bspx = (bspx_header_t *)(out + lumps_end + entity_space);
+
+		if (LittleLong(bspx->ident) == BSPXHEADER)
+		{
+			int count = LittleLong(bspx->numlumps);
+			bspx_lump_t *lump = (bspx_lump_t *)(bspx + 1);
+
+			for (i = 0; i < count && (byte *)(lump + i + 1) <= out + out_size; i++)
+			{
+				lump[i].fileofs = LittleLong(LittleLong(lump[i].fileofs) + (int)entity_space);
+			}
+		}
+	}
+
+	FS_FreeFile(map_file);
+	Com_sprintf(out_path, sizeof(out_path), "%s/maps/%s.bsp", FS_Gamedir(), mapname);
+	Edits_WriteFile(out_path, out, out_size, &ok);
+	Z_Free(out);
+
+	if (!ok)
+	{
+		Com_Printf("editor_bake: can't write %s\n", out_path);
+		return false;
+	}
+
+	Com_sprintf(edits_path, sizeof(edits_path), "%s/maps/%s.edits", FS_Gamedir(), mapname);
+	Com_sprintf(baked_path, sizeof(baked_path), "%s/maps/%s.edits.baked", FS_Gamedir(), mapname);
+	remove(baked_path);
+	rename(edits_path, baked_path);
+	Com_Printf("Baked the edits into %s (the edits file is now %s.edits.baked)\n", out_path, mapname);
+	return true;
+}

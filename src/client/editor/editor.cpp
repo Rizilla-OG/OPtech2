@@ -64,6 +64,7 @@ const char *FS_Gamedir(void);
 void FS_CreatePath(const char *path);
 void Cbuf_AddText(const char *text);
 const char *Cvar_VariableString(const char *var_name);
+int Edits_Bake(const char *mapname); /* common/edits.c */
 unsigned CM_MapChecksum(void);
 int CM_ModelBounds(int model, float *mins, float *maxs);
 }
@@ -1460,13 +1461,390 @@ namespace
 	{
 		if (Cmd_Argc() < 2)
 		{
-			Com_Printf("editor_select <entity number>\n");
+			Com_Printf("editor_select <entity number or classname>\n");
 			return;
 		}
 
 		LoadMapEntities();
-		int number = atoi(Cmd_Argv(1));
-		selected = (number >= 0 && number < (int)map_entities.size()) ? number : -1;
+		const char *wanted = Cmd_Argv(1);
+
+		/* a number, or the first entity of a class */
+		if (wanted[0] >= '0' && wanted[0] <= '9')
+		{
+			int number = atoi(wanted);
+			selected = (number >= 0 && number < (int)map_entities.size()) ? number : -1;
+			return;
+		}
+
+		selected = -1;
+
+		for (int i = 0; i < (int)map_entities.size() && selected < 0; i++)
+		{
+			if (map_entities[i].classname == wanted)
+			{
+				selected = i;
+			}
+		}
+
+		if (selected < 0)
+		{
+			Com_Printf("editor_select: no %s in the map\n", wanted);
+		}
+	}
+
+	/* ---- baking and exporting ---- */
+
+	/* the map file changed: the level loads again, and the server and
+	   renderer read the file again instead of reusing the copy they hold */
+	void ReloadFresh(void)
+	{
+		std::string flush = Cvar_VariableString("flushmap");
+
+		Cbuf_AddText(("set flushmap 1\nmap " + MapName() + "\nset flushmap \"" + flush + "\"\n").c_str());
+		map_loaded = false;
+	}
+
+	/* editor_bake: saves, writes the edits into the user's copy of the map
+	   (common/edits.c), and loads it */
+	void BakeCommand(void)
+	{
+		LoadMapEntities();
+
+		if (!SaveEdits())
+		{
+			return;
+		}
+
+		if (Edits_Bake(MapName().c_str()))
+		{
+			snprintf(status_text, sizeof(status_text), "Baked into maps/%s.bsp in the game folder.", MapName().c_str());
+			ReloadFresh();
+		}
+	}
+
+	/* a .map source file's entities: their keys, and the rest (brushes,
+	   patches) as text */
+	struct SourceEntity
+	{
+		MapEntity keys;
+		std::string brushes;
+	};
+
+	std::vector<SourceEntity> ParseMapSource(const std::string &text)
+	{
+		std::vector<SourceEntity> list;
+		size_t at = 0;
+
+		while (at < text.size())
+		{
+			/* comments */
+			if (text.compare(at, 2, "//") == 0)
+			{
+				at = text.find('\n', at);
+				at = (at == std::string::npos) ? text.size() : at;
+				continue;
+			}
+
+			if (text[at] != '{')
+			{
+				at++;
+				continue;
+			}
+
+			SourceEntity ent;
+			int depth = 1;
+			size_t brush_start = 0;
+
+			at++;
+
+			while (at < text.size() && depth > 0)
+			{
+				char c = text[at];
+
+				if (depth == 1 && c == '"')
+				{
+					size_t key_end = text.find('"', at + 1);
+					size_t value_start = (key_end == std::string::npos) ? key_end : text.find('"', key_end + 1);
+					size_t value_end = (value_start == std::string::npos) ? value_start : text.find('"', value_start + 1);
+
+					if (value_end == std::string::npos)
+					{
+						at = text.size();
+						break;
+					}
+
+					ent.keys.keys.emplace_back(text.substr(at + 1, key_end - at - 1),
+						text.substr(value_start + 1, value_end - value_start - 1));
+					at = value_end + 1;
+					continue;
+				}
+
+				if (c == '"' && depth > 1)
+				{
+					/* a quoted string in a brush (texture names in some formats) */
+					size_t close = text.find('"', at + 1);
+
+					at = (close == std::string::npos) ? text.size() : close + 1;
+					continue;
+				}
+
+				if (c == '{')
+				{
+					if (depth == 1)
+					{
+						brush_start = at;
+					}
+
+					depth++;
+				}
+				else if (c == '}')
+				{
+					depth--;
+
+					if (depth == 1)
+					{
+						ent.brushes += text.substr(brush_start, at + 1 - brush_start) + "\n";
+					}
+				}
+
+				at++;
+			}
+
+			const char *classname = KeyValue(ent.keys, "classname");
+			ent.keys.classname = classname ? classname : "";
+			list.push_back(ent);
+		}
+
+		return list;
+	}
+
+	bool WriteText(const std::string &path, const std::string &text)
+	{
+		FS_CreatePath(path.c_str());
+		FILE *file = fopen(path.c_str(), "wb");
+
+		if (!file)
+		{
+			return false;
+		}
+
+		bool ok = fwrite(text.data(), 1, text.size(), file) == text.size();
+		fclose(file);
+		return ok;
+	}
+
+	/* editor_export: the document as an entity file, maps/<map>.ent (the
+	   engine loads it in place of the map's entities, like a bake);
+	   editor_export <source.map>: the changes merged into the map's source,
+	   written next to it as <name>_edited.map. A compiled entity is found in
+	   the source by its class and place in order (compilers keep the order;
+	   func_group and the like are left out), checked by origin */
+	void ExportCommand(void)
+	{
+		LoadMapEntities();
+
+		if (MapName().empty())
+		{
+			Com_Printf("editor_export: no map loaded\n");
+			return;
+		}
+
+		if (Cmd_Argc() < 2)
+		{
+			std::string text, path = std::string(FS_Gamedir()) + "/maps/" + MapName() + ".ent";
+
+			for (const MapEntity &ent : map_entities)
+			{
+				text += "{\n";
+
+				for (const auto &pair : ent.keys)
+				{
+					AppendPair(text, pair.first, pair.second);
+				}
+
+				text += "}\n";
+			}
+
+			if (WriteText(path, text))
+			{
+				/* the engine loads maps/<map>.ent in place of the map's own
+				   entities: the edits are in it now, and would apply twice */
+				std::string edits = EditsPath();
+
+				remove((edits + ".baked").c_str());
+				rename(edits.c_str(), (edits + ".baked").c_str());
+				snprintf(status_text, sizeof(status_text), "Exported %d entities to %s", (int)map_entities.size(),
+					path.c_str());
+				Com_Printf("%s (loaded in place of the map's entities; the edits file is now .edits.baked)\n",
+					status_text);
+				ReloadFresh();
+			}
+			else
+			{
+				Com_Printf("editor_export: can't write %s\n", path.c_str());
+			}
+
+			return;
+		}
+
+		std::string source_path = Cmd_Argv(1);
+		FILE *file = fopen(source_path.c_str(), "rb");
+
+		if (!file)
+		{
+			Com_Printf("editor_export: can't read %s\n", source_path.c_str());
+			return;
+		}
+
+		std::string source_text;
+		char chunk[65536];
+		size_t got;
+
+		while ((got = fread(chunk, 1, sizeof(chunk), file)) > 0)
+		{
+			source_text.append(chunk, got);
+		}
+
+		fclose(file);
+
+		std::vector<SourceEntity> source = ParseMapSource(source_text);
+		std::vector<int> source_of(original_entities.size(), -1);
+		std::vector<bool> taken(source.size(), false);
+		int unmatched = 0;
+
+		/* the compiled entities, matched to the source in order by class */
+		for (size_t i = 0; i < original_entities.size(); i++)
+		{
+			const MapEntity &compiled = original_entities[i];
+			const char *origin = KeyValue(compiled, "origin");
+			int found = -1;
+
+			for (size_t s = 0; s < source.size() && found < 0; s++)
+			{
+				if (!taken[s] && source[s].keys.classname == compiled.classname &&
+					(!origin || SamePlace(KeyValue(source[s].keys, "origin"), origin)))
+				{
+					found = (int)s;
+				}
+			}
+
+			if (found >= 0)
+			{
+				taken[found] = true;
+				source_of[i] = found;
+			}
+		}
+
+		/* the document's keys onto the matched source entities */
+		std::vector<bool> keep(source.size(), true);
+		std::vector<int> document_of(original_entities.size(), -1);
+
+		for (size_t d = 0; d < map_entities.size(); d++)
+		{
+			if (map_entities[d].original >= 0)
+			{
+				document_of[map_entities[d].original] = (int)d;
+			}
+		}
+
+		for (size_t i = 0; i < original_entities.size(); i++)
+		{
+			if (source_of[i] < 0)
+			{
+				/* only a problem when it was changed */
+				if (document_of[i] < 0 || map_entities[document_of[i]].keys != original_entities[i].keys)
+				{
+					unmatched++;
+				}
+
+				continue;
+			}
+
+			SourceEntity &target = source[source_of[i]];
+
+			if (document_of[i] < 0)
+			{
+				keep[source_of[i]] = false;
+				continue;
+			}
+
+			/* only what changed from the compiled map goes in: the source keeps
+			   its own keys otherwise (compiler keys, a brush entity's brushes
+			   instead of its "*n" model) */
+			const MapEntity &was = original_entities[i];
+			const MapEntity &now = map_entities[document_of[i]];
+
+			for (const auto &pair : now.keys)
+			{
+				const char *old_value = KeyValue(was, pair.first.c_str());
+
+				if ((!old_value || pair.second != old_value) && pair.first != "model")
+				{
+					SetKey(target.keys, pair.first, pair.second);
+				}
+			}
+
+			for (const auto &pair : was.keys)
+			{
+				if (!KeyValue(now, pair.first.c_str()) && pair.first != "model")
+				{
+					RemoveKey(target.keys, pair.first);
+				}
+			}
+		}
+
+		std::string out = "// " + source_path + " with the OpenTech2 editor's changes to maps/" + MapName() + ".bsp\n";
+
+		for (size_t s = 0; s < source.size(); s++)
+		{
+			if (!keep[s])
+			{
+				continue;
+			}
+
+			out += "{\n";
+
+			for (const auto &pair : source[s].keys.keys)
+			{
+				AppendPair(out, pair.first, pair.second);
+			}
+
+			out += source[s].brushes + "}\n";
+		}
+
+		for (const MapEntity &ent : map_entities)
+		{
+			if (ent.original < 0)
+			{
+				out += "{\n";
+
+				for (const auto &pair : ent.keys)
+				{
+					AppendPair(out, pair.first, pair.second);
+				}
+
+				out += "}\n";
+			}
+		}
+
+		std::string out_path = source_path;
+		size_t dot = out_path.rfind('.');
+
+		out_path = ((dot == std::string::npos) ? out_path : out_path.substr(0, dot)) + "_edited.map";
+
+		if (!WriteText(out_path, out))
+		{
+			Com_Printf("editor_export: can't write %s\n", out_path.c_str());
+			return;
+		}
+
+		snprintf(status_text, sizeof(status_text), "Exported to %s", out_path.c_str());
+		Com_Printf("%s\n", status_text);
+
+		if (unmatched)
+		{
+			Com_Printf("%d changed entities weren't found in the source; their changes aren't in it.\n", unmatched);
+		}
 	}
 
 	/* console, for scripts and tests: editor_set <key> <value> on the picked
@@ -1494,6 +1872,29 @@ namespace
 		}
 
 		KeyChanged(map_entities[selected]);
+	}
+
+	/* editor_add <classname> [x y z]: a new entity there (else ahead of the
+	   camera), picked */
+	void AddCommand(void)
+	{
+		LoadMapEntities();
+
+		if (Cmd_Argc() < 2)
+		{
+			Com_Printf("editor_add <classname> [x y z]\n");
+			return;
+		}
+
+		AddEntity(Cmd_Argv(1));
+
+		if (Cmd_Argc() >= 5)
+		{
+			const float origin[3] = {(float)atof(Cmd_Argv(2)), (float)atof(Cmd_Argv(3)), (float)atof(Cmd_Argv(4))};
+
+			SetKey(map_entities[selected], "origin", VectorText(origin));
+			KeyChanged(map_entities[selected]);
+		}
 	}
 
 	void DeleteCommand(void) { LoadMapEntities(); DeleteSelected(); }
@@ -1637,10 +2038,13 @@ Editor_Init(void)
 	Cmd_AddCommand("editor_select", SelectCommand);
 	Cmd_AddCommand("editor_set", SetCommand);
 	Cmd_AddCommand("editor_delete", DeleteCommand);
+	Cmd_AddCommand("editor_add", AddCommand);
 	Cmd_AddCommand("editor_undo", UndoCommand);
 	Cmd_AddCommand("editor_redo", RedoCommand);
 	Cmd_AddCommand("editor_save", SaveCommand);
 	Cmd_AddCommand("editor_reload", ReloadCommand);
+	Cmd_AddCommand("editor_bake", BakeCommand);
+	Cmd_AddCommand("editor_export", ExportCommand);
 }
 
 extern "C" void
@@ -1655,10 +2059,13 @@ Editor_Shutdown(void)
 	Cmd_RemoveCommand("editor_select");
 	Cmd_RemoveCommand("editor_set");
 	Cmd_RemoveCommand("editor_delete");
+	Cmd_RemoveCommand("editor_add");
 	Cmd_RemoveCommand("editor_undo");
 	Cmd_RemoveCommand("editor_redo");
 	Cmd_RemoveCommand("editor_save");
 	Cmd_RemoveCommand("editor_reload");
+	Cmd_RemoveCommand("editor_bake");
+	Cmd_RemoveCommand("editor_export");
 	ImGui::DestroyContext();
 	editor_ready = false;
 	editor_open = false;
@@ -1998,6 +2405,24 @@ Editor_Draw(void)
 		if (ImGui::Button("Save and reload the level"))
 		{
 			SaveAndReload();
+		}
+
+		if (ImGui::Button("Bake into the map"))
+		{
+			BakeCommand();
+		}
+
+		ImGui::SameLine();
+
+		if (ImGui::Button("Export entities"))
+		{
+			Cbuf_AddText("editor_export\n");
+		}
+
+		if (ImGui::IsItemHovered())
+		{
+			ImGui::SetTooltip("Writes maps/<map>.ent, which loads in place of the map's entities.\n"
+				"To merge the changes into the map's source: editor_export <path to .map>");
 		}
 
 		ImGui::TextUnformatted(unsaved ? "Unsaved changes (Ctrl+S saves)." : (status_text[0] ? status_text : "No changes."));

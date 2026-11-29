@@ -26,6 +26,12 @@ changes were made, with new things first and fixes after. The upstream history i
   spawns anything, so it works with every game library, re-release mods included. An edit finds
   its entity by number, or by class and origin if the map was rebuilt; one that matches nothing is
   skipped with a message. "Save and reload the level" saves and restarts the map to play it.
+  `editor_bake` writes the changes into a copy of the map in the game folder (lighting and BSPX
+  data copied unchanged); `editor_export` writes `maps/<map>.ent` (loaded in place of the map's
+  entities), or with a `.map` path merges the changed keys into a copy of the map's source,
+  `<name>_edited.map`. `editor_select` takes a classname too; new `editor_add <class> [x y z]`.
+  `flushmap 1` now reads the map file again even if an older copy is still held. New check
+  `map-edits`; mods/EDITOR.md documents the editor and the file.
 - **Model lighting is sampled 16 units above the origin.** A model lying on its side (a physics
   item) can have its origin just under the floor, where the light lookup found nothing and the
   model turned pitch black; anything standing samples the same floor as before. The BSPX light
