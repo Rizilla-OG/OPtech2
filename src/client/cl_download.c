@@ -671,6 +671,13 @@ CL_CheckOrDownloadFile(const char *filename)
 		return true;
 	}
 
+	/* optech2: the server runs in this process and reads the same files:
+	   whatever we lack, it lacks too. Downloads are for remote servers. */
+	if (Com_ServerState())
+	{
+		return true;
+	}
+
 #ifdef USE_CURL
 	if (!forceudp)
 	{
