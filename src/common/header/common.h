@@ -822,6 +822,8 @@ void Mod_FreeFile(const char *path);
 void Mod_AliasesInit(void);
 void Mod_AliasesFreeAll(void);
 qboolean Mod_GetFrameBounds(const char *name, int frame, float *mins, float *maxs); /* optech2 */
+qboolean Mod_GetSkeletalFrameBounds(const char *name, int frame, float *mins, float *maxs); /* optech2 */
+void Mod_ModelBounds_f(void); /* optech2: console modelbounds */
 const dmdxframegroup_t *Mod_GetModelInfo(const char *name, int *num,
 	float *mins, float *maxs);
 void Mod_GetModelFrameInfo(const char *name, int num, float *mins, float *maxs);

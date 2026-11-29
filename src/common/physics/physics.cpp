@@ -57,6 +57,8 @@ int CM_ForEachSolidTriangle(int contents_mask, void (*emit)(const float *a, cons
 	void *user);
 int CM_ForEachModelTriangle(int model, const float *offset, int contents_mask,
 	void (*emit)(const float *a, const float *b, const float *c, void *user), void *user);
+float CM_NavTrace(const float *start, const float *end, const float *mins, const float *maxs, int contents_mask,
+	float *endpos);
 }
 
 /* the contents that stop bodies: solid and windows (as MASK_SOLID) */
@@ -162,6 +164,7 @@ namespace
 	bool world_loaded;
 	std::vector<BodyID> world_bodies;
 	std::unordered_map<int, BodyID> bodies; /* body number -> Jolt body */
+	std::unordered_map<int, Vec3> last_places; /* body number -> its middle after the last step (Quake units) */
 	std::unordered_map<int, Mover> movers; /* entity number -> mover */
 	std::unordered_map<int, Mover> pushers; /* entity number -> brush entity */
 	std::unordered_map<int, RefConst<Shape>> model_shapes; /* inline model -> its mesh (nullptr: none) */
@@ -317,6 +320,7 @@ Phys_ClearWorld(void)
 	}
 
 	bodies.clear();
+	last_places.clear();
 	movers.clear();
 	pushers.clear();
 	model_shapes.clear();
@@ -443,6 +447,44 @@ Phys_Step(float seconds)
 
 	UpdateGravity();
 	physics->Update(seconds, 1, temp_allocator, job_system);
+
+	/* a small fast body can slip through the world's mesh (pushed into a
+	   floor from above, its triangles only stop it from the front): the
+	   line from where it was to where it is now must not cross a solid
+	   brush. If it does, it goes back to just before the brush, bouncing
+	   off softly. Traced with Quake's own collision, which has no gaps */
+	for (const auto &entry : bodies)
+	{
+		BodyID id = entry.second;
+
+		if (!body_interface.IsActive(id))
+		{
+			continue;
+		}
+
+		Vec3 now = Vec3(body_interface.GetCenterOfMassPosition(id)) / PHYS_METRES_PER_UNIT;
+		auto last = last_places.find(entry.first);
+
+		if (last != last_places.end())
+		{
+			static const float zero[3] = {0, 0, 0};
+			const float from[3] = {last->second.GetX(), last->second.GetY(), last->second.GetZ()};
+			const float to[3] = {now.GetX(), now.GetY(), now.GetZ()};
+			float stop[3];
+			float fraction = CM_NavTrace(from, to, zero, zero, PHYS_SOLID_CONTENTS, stop);
+
+			if ((fraction >= 0.0f) && (fraction < 1.0f))
+			{
+				Vec3 back = last->second + (now - last->second) * std::max(0.0f, fraction - 0.05f);
+
+				body_interface.SetPosition(id, RVec3(back * PHYS_METRES_PER_UNIT), EActivation::Activate);
+				body_interface.SetLinearVelocity(id, body_interface.GetLinearVelocity(id) * -0.3f);
+				now = back;
+			}
+		}
+
+		last_places[entry.first] = now;
+	}
 }
 
 extern "C" int
@@ -503,6 +545,7 @@ Phys_Remove(int body)
 	}
 
 	RemoveBodyID(it->second);
+	last_places.erase(body);
 	bodies.erase(it);
 }
 

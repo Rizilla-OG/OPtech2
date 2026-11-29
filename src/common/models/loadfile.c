@@ -26,6 +26,7 @@
  */
 
 #include "models.h"
+#include "mesh.h" /* optech2: Quat_rotatePoint for skeletal bounds */
 
 #define MAX_MOD_KNOWN MAX_MODELS
 
@@ -1067,4 +1068,133 @@ Mod_GetFrameBounds(const char *name, int frame, float *mins, float *maxs)
 	}
 
 	return true;
+}
+
+/*
+ * optech2: the bounds of one frame of a skeletal model as its bones place it
+ * (what renderers draw with r_skeletalanimation 1): each vertex is the sum
+ * of its weights, each a position in its joint's space moved by the joint's
+ * pose in that frame. False for a model without a skeleton.
+ */
+qboolean
+Mod_GetSkeletalFrameBounds(const char *name, int frame, float *mins, float *maxs)
+{
+	const model_t *mod;
+	const dmdx_t *paliashdr;
+	const dmdx_baseframe_joint_t *poses;
+	const dmdx_weight_t *weights;
+	const dmdx_vertex_t *vertices;
+	int i, n;
+
+	if (!name || !mins || !maxs)
+	{
+		return false;
+	}
+
+	mod = Mod_FindModel(name);
+
+	if (!mod)
+	{
+		mod = Mod_LoadAndStoreModel(name);
+	}
+
+	if (!mod || (mod->extradatasize <= 4) || (((int *)mod->extradata)[0] != IDALIASHEADER))
+	{
+		return false;
+	}
+
+	paliashdr = (const dmdx_t *)mod->extradata;
+
+	if (!paliashdr->ofs_baseframe_joints || (paliashdr->num_weights <= 0) || (paliashdr->num_joints <= 0) ||
+		(paliashdr->num_xyz <= 0))
+	{
+		return false;
+	}
+
+	if ((frame < 0) || (frame >= paliashdr->num_frames))
+	{
+		frame = 0;
+	}
+
+	poses = (const dmdx_baseframe_joint_t *)((const byte *)paliashdr + paliashdr->ofs_baseframe_joints) +
+			(size_t)frame * paliashdr->num_joints;
+	weights = (const dmdx_weight_t *)((const byte *)paliashdr + paliashdr->ofs_weights);
+	vertices = (const dmdx_vertex_t *)((const byte *)paliashdr + paliashdr->ofs_mesh_verteces);
+
+	for (n = 0; n < 3; n++)
+	{
+		mins[n] = 999999;
+		maxs[n] = -999999;
+	}
+
+	for (i = 0; i < paliashdr->num_xyz; i++)
+	{
+		vec3_t point = {0, 0, 0};
+		int k;
+
+		for (k = 0; k < vertices[i].count; k++)
+		{
+			const dmdx_weight_t *weight;
+			vec3_t turned;
+
+			if ((vertices[i].start + k < 0) || (vertices[i].start + k >= paliashdr->num_weights))
+			{
+				break;
+			}
+
+			weight = &weights[vertices[i].start + k];
+
+			if ((weight->joint < 0) || (weight->joint >= paliashdr->num_joints))
+			{
+				break;
+			}
+
+			Quat_rotatePoint(poses[weight->joint].orient, weight->pos, turned);
+
+			for (n = 0; n < 3; n++)
+			{
+				point[n] += (poses[weight->joint].pos[n] + turned[n]) * weight->bias;
+			}
+		}
+
+		for (n = 0; n < 3; n++)
+		{
+			mins[n] = Q_min(mins[n], point[n]);
+			maxs[n] = Q_max(maxs[n], point[n]);
+		}
+	}
+
+	return true;
+}
+
+/* optech2: console "modelbounds <model> [frame]": a model's frame bounds, from its
+   baked frame and, for a skeletal model, as its bones place it */
+void
+Mod_ModelBounds_f(void)
+{
+	vec3_t mins, maxs;
+	int frame = (Cmd_Argc() > 2) ? (int)strtol(Cmd_Argv(2), NULL, 10) : 0;
+
+	if (Cmd_Argc() < 2)
+	{
+		Com_Printf("modelbounds <model> [frame]\n");
+		return;
+	}
+
+	if (Mod_GetFrameBounds(Cmd_Argv(1), frame, mins, maxs))
+	{
+		Com_Printf("baked frame %d: %.1f %.1f %.1f  to  %.1f %.1f %.1f\n", frame, mins[0], mins[1], mins[2], maxs[0],
+			maxs[1], maxs[2]);
+	}
+	else
+	{
+		Com_Printf("can't read %s\n", Cmd_Argv(1));
+		return;
+	}
+
+	if (Mod_GetSkeletalFrameBounds(Cmd_Argv(1), frame, mins, maxs))
+	{
+		Com_Printf("bones frame %d: %.1f %.1f %.1f  to  %.1f %.1f %.1f\n", frame, mins[0], mins[1], mins[2], maxs[0],
+			maxs[1], maxs[2]);
+	}
 }

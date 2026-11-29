@@ -698,6 +698,7 @@ SV_Init(void)
 	SV_InitOperatorCommands();
 	Nav_Init(); /* optech2: nav_info, nav_path, nav_rebuild */
 	Cmd_AddCommand("physics", Phys_PrintInfo); /* optech2: what's in the physics world */
+	Cmd_AddCommand("modelbounds", Mod_ModelBounds_f); /* optech2: a model's frame bounds, baked and from its bones */
 
 	/* optech2: server frames per second. Latched: a change applies on the next new game. */
 	sv_tickrate = Cvar_Get("sv_tickrate", "60", CVAR_SERVERINFO | CVAR_LATCH); /* latched: game and server read it at the same point */
