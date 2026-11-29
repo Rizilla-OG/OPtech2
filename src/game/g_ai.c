@@ -1126,6 +1126,12 @@ M_CheckAttack(edict_t *self)
 								return false;
 							}
 
+							/* optech2: its definition's aggression (stock: always) */
+							if (random() >= Defs_AttackChance(self, 1.0f))
+							{
+								return false;
+							}
+
 							self->monsterinfo.attack_state = AS_BLIND;
 							return true;
 						}
@@ -1144,6 +1150,13 @@ M_CheckAttack(edict_t *self)
 		if ((skill->value == SKILL_EASY) && (randk() & 3))
 		{
 			/* fix for melee only monsters & strafing */
+			self->monsterinfo.attack_state = AS_STRAIGHT;
+			return false;
+		}
+
+		/* optech2: its definition's aggression (stock: always attacks up close) */
+		if (random() >= Defs_AttackChance(self, 1.0f))
+		{
 			self->monsterinfo.attack_state = AS_STRAIGHT;
 			return false;
 		}
@@ -1207,6 +1220,8 @@ M_CheckAttack(edict_t *self)
 	{
 		chance *= 2;
 	}
+
+	chance = Defs_AttackChance(self, chance); /* optech2: its definition's aggression */
 
 	/* go ahead and shoot every time if it's a info_notnull */
 	if ((random() < chance) || (self->enemy->solid == SOLID_NOT))
@@ -1571,7 +1586,7 @@ ai_checkattack(edict_t *self)
 
 	if (self->monsterinfo.checkattack_time <= level.time + 0.001f)
 	{
-		self->monsterinfo.checkattack_time = level.time + FRAMETIME;
+		self->monsterinfo.checkattack_time = level.time + Defs_MonsterFrameTime(self);
 		retval = self->monsterinfo.checkattack(self);
 	}
 

@@ -1238,13 +1238,20 @@ M_MoveFrame(edict_t *self)
 	int index, firstframe, lastframe;
 	qboolean reverse = false;
 	qboolean runFrame; /* optech2: true when the 0.1 s animation step is due */
-	float tickScale = level.ticktime / FRAMETIME; /* optech2: share of a 0.1 s step moved this frame */
+	float frameTime, tickScale;
 	mmove_t *move;
 
 	if (!self)
 	{
 		return;
 	}
+
+	/* optech2: one animation frame lasts 0.1 s, or as its definition's
+	   speed_percent says; each server frame moves a share of a step. A
+	   step can't be shorter than a server frame, so at a low tick rate a
+	   fast monster keeps one frame per server frame. */
+	frameTime = Defs_MonsterFrameTime(self);
+	tickScale = (level.ticktime < frameTime) ? level.ticktime / frameTime : 1.0f;
 
 	move = self->monsterinfo.currentmove;
 	if (move)
@@ -1396,7 +1403,7 @@ M_MoveFrame(edict_t *self)
 
 	if (runFrame)
 	{
-		self->monsterinfo.next_move_time = level.time + FRAMETIME;
+		self->monsterinfo.next_move_time = level.time + frameTime;
 	}
 
 	index = self->s.frame - firstframe;

@@ -684,6 +684,8 @@ G_RunFrame(void)
 		}
 	}
 
+	Script_RunFrame(); /* optech2: game.after functions that are due */
+
 	/* see if it is time to end a deathmatch */
 	CheckDMRules();
 

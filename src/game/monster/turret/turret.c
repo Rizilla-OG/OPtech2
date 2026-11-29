@@ -1084,6 +1084,8 @@ turret_checkattack(edict_t *self)
 		chance *= 2;
 	}
 
+	chance = Defs_AttackChance(self, chance); /* optech2: its definition's aggression */
+
 	if (((random() < chance) && (visible(self, self->enemy))) || (self->enemy->solid == SOLID_NOT))
 	{
 		self->monsterinfo.attack_state = AS_MISSILE;

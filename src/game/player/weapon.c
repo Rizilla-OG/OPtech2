@@ -812,6 +812,21 @@ Think_Weapon(edict_t *ent)
 
 		ent->client->pers.weapon->weaponthink(ent);
 
+		/* optech2: the item definition's fire_rate speeds up or slows down
+		   the firing frames (the pace is set for the frame after this one) */
+		if ((client->weaponstate == WEAPON_FIRING) && client->pers.weapon &&
+			(client->pers.weapon->weapon.set & WDEF_FIRE_RATE))
+		{
+			float frameTime = FRAMETIME * 100.0f / client->pers.weapon->weapon.fire_rate;
+
+			nextFrameTime += frameTime - FRAMETIME;
+
+			if (nextFrameTime < level.time + level.ticktime - 0.001f)
+			{
+				nextFrameTime = level.time + level.ticktime;
+			}
+		}
+
 		client->weapon_think_time = nextFrameTime;
 
 		if ((stateBefore != WEAPON_READY) || (client->weaponstate != WEAPON_READY))

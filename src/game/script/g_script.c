@@ -54,7 +54,20 @@
  *   game.spawn(classname, x, y, z)
  *                               spawn an item or monster there; true if it
  *                               spawned
- * Players are numbers, 1 to maxclients.
+ *   game.after(seconds, function)
+ *                               run function once, that much level time
+ *                               later (forgotten at a level change)
+ *   game.monsters()             entity numbers of every living monster
+ *   game.entity(number)         a table about an entity (classname, health,
+ *                               max_health, x, y, z, yaw, frame, player,
+ *                               monster, alive, enemy), nil if not in use
+ *   game.damage(number, n)      hurt a player or monster, as lava does
+ *   game.remove(number)         take a monster or item out of the level
+ *   game.command(name, function)
+ *                               a console command for players: function
+ *                               gets the player and the rest of the line
+ * Players are numbers, 1 to maxclients; every entity has a number too (the
+ * players' are theirs).
  *
  * Events:
  *   level_start(map)            after the level's entities spawned
@@ -69,14 +82,17 @@
  *                               before a player takes damage; attacker is
  *                               "player" or a classname. Return a number
  *                               to change the damage (0 for none)
- *   monster_damage(monster, damage, player)
+ *   monster_damage(monster, damage, player, number)
  *                               before a monster takes damage; monster is
  *                               its classname, player the attacker's
  *                               number (0 if not a player). Return a
  *                               number to change the damage
  *   player_death(player, attacker)
- *   monster_death(monster, player, x, y, z)
+ *   monster_death(monster, player, x, y, z, number)
  *                               where it died
+ *   monster_spawn(monster, number)
+ *                               a monster spawned during the level
+ * The monster events end with its entity number.
  *
  * print() goes to the server console.
  */
@@ -94,12 +110,18 @@
 #define SCRIPT_MAX_FOLDERS 20
 
 static const char *script_events[] = {"level_start", "player_spawn", "item_pickup", "item_taken",
-	"player_damage", "monster_damage", "player_death", "monster_death"};
+	"player_damage", "monster_damage", "player_death", "monster_death", "monster_spawn"};
+
+#define SCRIPT_MAX_TIMERS 1024 /* optech2: game.after calls waiting at once */
+#define SCRIPT_MAX_COMMANDS 64 /* optech2: game.command names */
 #define SCRIPT_EVENT_COUNT (int)(sizeof(script_events) / sizeof(script_events[0]))
 
 static lua_State *script_state;
 static size_t script_memory_used;
 static int script_instructions_left;
+/* optech2: from a new level's start until its scripts run, events are not
+   sent (the old level's scripts are still loaded) */
+static qboolean script_level_loading;
 
 /* ---- sandbox ---- */
 
@@ -497,6 +519,219 @@ Script_Spawn(lua_State *L)
 	return 1;
 }
 
+/* optech2: an entity a script may look at: any in use but the world */
+static edict_t *
+Script_CheckEntity(lua_State *L, int arg)
+{
+	lua_Integer number = luaL_checkinteger(L, arg);
+	edict_t *ent;
+
+	if (number < 1 || number >= globals.num_edicts)
+	{
+		luaL_argerror(L, arg, "no such entity");
+	}
+
+	ent = g_edicts + number;
+
+	if (!ent->inuse)
+	{
+		luaL_argerror(L, arg, "entity not in use");
+	}
+
+	return ent;
+}
+
+/* a living monster */
+static qboolean
+Script_IsLiveMonster(const edict_t *ent)
+{
+	return ent->inuse && (ent->svflags & SVF_MONSTER) && !(ent->svflags & SVF_DEADMONSTER) && (ent->health > 0);
+}
+
+/* game.after(seconds, function): runs it once, that much level time later */
+static int
+Script_After(lua_State *L)
+{
+	lua_Number delay = luaL_checknumber(L, 1);
+	lua_Integer count;
+
+	luaL_checktype(L, 2, LUA_TFUNCTION);
+
+	if (delay < 0)
+	{
+		delay = 0;
+	}
+
+	lua_getfield(L, LUA_REGISTRYINDEX, "timers");
+	count = luaL_len(L, -1);
+
+	if (count >= SCRIPT_MAX_TIMERS)
+	{
+		return luaL_error(L, "more than %d game.after calls waiting", SCRIPT_MAX_TIMERS);
+	}
+
+	/* timers[n] = {when, function} */
+	lua_createtable(L, 2, 0);
+	lua_pushnumber(L, level.time + delay);
+	lua_rawseti(L, -2, 1);
+	lua_pushvalue(L, 2);
+	lua_rawseti(L, -2, 2);
+	lua_rawseti(L, -2, count + 1);
+	return 0;
+}
+
+/* game.monsters(): the entity numbers of every living monster */
+static int
+Script_Monsters(lua_State *L)
+{
+	int i, count = 0;
+
+	lua_newtable(L);
+
+	for (i = game.maxclients + 1; i < globals.num_edicts; i++)
+	{
+		if (Script_IsLiveMonster(&g_edicts[i]))
+		{
+			lua_pushinteger(L, i);
+			lua_rawseti(L, -2, ++count);
+		}
+	}
+
+	return 1;
+}
+
+/* game.entity(number): a table describing it, or nil if it isn't in use */
+static int
+Script_Entity(lua_State *L)
+{
+	lua_Integer number = luaL_checkinteger(L, 1);
+	const edict_t *ent;
+
+	if (number < 1 || number >= globals.num_edicts || !g_edicts[number].inuse)
+	{
+		lua_pushnil(L);
+		return 1;
+	}
+
+	ent = &g_edicts[number];
+	lua_newtable(L);
+	lua_pushstring(L, ent->classname ? ent->classname : "");
+	lua_setfield(L, -2, "classname");
+	lua_pushinteger(L, ent->health);
+	lua_setfield(L, -2, "health");
+	lua_pushinteger(L, ent->max_health);
+	lua_setfield(L, -2, "max_health");
+	lua_pushnumber(L, ent->s.origin[0]);
+	lua_setfield(L, -2, "x");
+	lua_pushnumber(L, ent->s.origin[1]);
+	lua_setfield(L, -2, "y");
+	lua_pushnumber(L, ent->s.origin[2] + ent->mins[2]); /* feet, as game.position */
+	lua_setfield(L, -2, "z");
+	lua_pushnumber(L, ent->s.angles[YAW]);
+	lua_setfield(L, -2, "yaw");
+	lua_pushinteger(L, ent->s.frame);
+	lua_setfield(L, -2, "frame");
+	lua_pushboolean(L, ent->client != NULL);
+	lua_setfield(L, -2, "player");
+	lua_pushboolean(L, (ent->svflags & SVF_MONSTER) != 0);
+	lua_setfield(L, -2, "monster");
+	lua_pushboolean(L, ent->client ? (ent->health > 0) : Script_IsLiveMonster(ent));
+	lua_setfield(L, -2, "alive");
+	lua_pushinteger(L, (ent->enemy && ent->enemy->inuse) ? (lua_Integer)(ent->enemy - g_edicts) : 0);
+	lua_setfield(L, -2, "enemy");
+	return 1;
+}
+
+/* game.damage(number, amount): hurts a player or monster, as the world does
+   (lava, falling); the usual armor, god mode and damage events apply */
+static int
+Script_DamageEntity(lua_State *L)
+{
+	edict_t *ent = Script_CheckEntity(L, 1);
+	lua_Integer amount = luaL_checkinteger(L, 2);
+
+	if (!ent->takedamage)
+	{
+		return luaL_argerror(L, 1, "can't be damaged");
+	}
+
+	if (amount < 1 || amount > 100000)
+	{
+		return luaL_argerror(L, 2, "needs 1 to 100000");
+	}
+
+	T_Damage(ent, world, world, vec3_origin, ent->s.origin, vec3_origin, (int)amount, 0, DAMAGE_NO_KNOCKBACK,
+		MOD_TRIGGER_HURT);
+	return 0;
+}
+
+/* game.remove(number): takes a monster or item out of the level */
+static int
+Script_Remove(lua_State *L)
+{
+	edict_t *ent = Script_CheckEntity(L, 1);
+
+	if (ent->client || !(ent->svflags & SVF_MONSTER || ent->item))
+	{
+		return luaL_argerror(L, 1, "only monsters and items can be removed");
+	}
+
+	G_FreeEdict(ent);
+	return 0;
+}
+
+/* game.command(name, function): a console command for players; the
+   function gets the player and the rest of the line */
+static int
+Script_AddCommand(lua_State *L)
+{
+	const char *name = luaL_checkstring(L, 1);
+	char lowered[32];
+	const char *letter;
+	int count = 0;
+
+	luaL_checktype(L, 2, LUA_TFUNCTION);
+
+	if (!name[0] || strlen(name) >= 32)
+	{
+		return luaL_argerror(L, 1, "needs 1 to 31 letters");
+	}
+
+	for (letter = name; *letter; letter++)
+	{
+		if (!isalnum((unsigned char)*letter) && (*letter != '_'))
+		{
+			return luaL_argerror(L, 1, "only letters, digits and _");
+		}
+	}
+
+	Q_strlcpy(lowered, name, sizeof(lowered));
+	Q_strlwr(lowered);
+	lua_getfield(L, LUA_REGISTRYINDEX, "commands");
+	lua_pushnil(L);
+
+	while (lua_next(L, -2))
+	{
+		count++;
+		lua_pop(L, 1);
+	}
+
+	lua_getfield(L, -1, lowered);
+
+	if (lua_isnil(L, -1) && (count >= SCRIPT_MAX_COMMANDS))
+	{
+		return luaL_error(L, "more than %d script commands", SCRIPT_MAX_COMMANDS);
+	}
+
+	lua_pop(L, 1);
+
+	/* registry.commands[lower case name] = function */
+	lua_pushstring(L, lowered);
+	lua_pushvalue(L, 2);
+	lua_settable(L, -3);
+	return 0;
+}
+
 static void
 Script_OpenGameAPI(lua_State *L)
 {
@@ -519,6 +754,12 @@ Script_OpenGameAPI(lua_State *L)
 		{"position", Script_Position},
 		{"state", Script_State},
 		{"yaw", Script_Yaw},
+		{"after", Script_After},
+		{"monsters", Script_Monsters},
+		{"entity", Script_Entity},
+		{"damage", Script_DamageEntity},
+		{"remove", Script_Remove},
+		{"command", Script_AddCommand},
 		{NULL, NULL}};
 	int i;
 
@@ -530,6 +771,11 @@ Script_OpenGameAPI(lua_State *L)
 		lua_newtable(L);
 		lua_setfield(L, LUA_REGISTRYINDEX, script_events[i]);
 	}
+
+	lua_newtable(L);
+	lua_setfield(L, LUA_REGISTRYINDEX, "timers");
+	lua_newtable(L);
+	lua_setfield(L, LUA_REGISTRYINDEX, "commands");
 }
 
 /* ---- running scripts ---- */
@@ -772,7 +1018,7 @@ Script_FireV(const char *event, double *number_result, const char *types, ...)
 	qboolean allowed = true;
 	lua_Integer count, i;
 
-	if (!script_state)
+	if (!script_state || script_level_loading)
 	{
 		return true;
 	}
@@ -885,8 +1131,8 @@ Script_MonsterDamage(const edict_t *monster, const edict_t *attacker, int damage
 {
 	double result = damage;
 
-	Script_FireV("monster_damage", &result, "sii", monster->classname ? monster->classname : "", damage,
-		Script_PlayerNumber(attacker));
+	Script_FireV("monster_damage", &result, "siii", monster->classname ? monster->classname : "", damage,
+		Script_PlayerNumber(attacker), (int)(monster - g_edicts));
 	return Script_Damage(result, damage);
 }
 
@@ -899,9 +1145,107 @@ Script_PlayerDeath(const edict_t *player, const edict_t *attacker)
 void
 Script_MonsterDeath(const edict_t *monster, const edict_t *attacker)
 {
-	Script_FireV("monster_death", NULL, "sinnn", monster->classname ? monster->classname : "",
+	Script_FireV("monster_death", NULL, "sinnni", monster->classname ? monster->classname : "",
 		Script_PlayerNumber(attacker), (double)monster->s.origin[0], (double)monster->s.origin[1],
-		(double)monster->s.origin[2]);
+		(double)monster->s.origin[2], (int)(monster - g_edicts));
+}
+
+/* optech2: a monster spawned while the level runs (the map's own are
+   there before scripts start: game.monsters() lists them) */
+void
+Script_MonsterSpawn(const edict_t *monster)
+{
+	Script_FireV("monster_spawn", NULL, "si", monster->classname ? monster->classname : "",
+		(int)(monster - g_edicts));
+}
+
+/* optech2: every server frame: runs the game.after functions that are due */
+void
+Script_RunFrame(void)
+{
+	lua_Integer count, i;
+	int due_count = 0;
+
+	if (!script_state)
+	{
+		return;
+	}
+
+	lua_getfield(script_state, LUA_REGISTRYINDEX, "timers");
+	count = luaL_len(script_state, -1);
+
+	if (!count)
+	{
+		lua_pop(script_state, 1);
+		return;
+	}
+
+	/* take the due ones out first: a function may add new timers */
+	lua_newtable(script_state); /* due */
+	lua_newtable(script_state); /* waiting */
+
+	for (i = 1; i <= count; i++)
+	{
+		lua_Number when;
+
+		lua_rawgeti(script_state, -3, i);
+		lua_rawgeti(script_state, -1, 1);
+		when = lua_tonumber(script_state, -1);
+		lua_pop(script_state, 1);
+
+		if (when <= level.time + 0.001)
+		{
+			lua_rawgeti(script_state, -1, 2);
+			lua_rawseti(script_state, -4, ++due_count);
+			lua_pop(script_state, 1);
+		}
+		else
+		{
+			lua_rawseti(script_state, -2, luaL_len(script_state, -2) + 1);
+		}
+	}
+
+	lua_setfield(script_state, LUA_REGISTRYINDEX, "timers");
+
+	for (i = 1; i <= due_count; i++)
+	{
+		lua_rawgeti(script_state, -1, i);
+
+		Script_Call(0, "game.after");
+		lua_pop(script_state, 1);
+	}
+
+	lua_pop(script_state, 2);
+}
+
+/* optech2: a player's command a script added with game.command; false if
+   no script has it */
+qboolean
+Script_ClientCommand(const edict_t *ent, const char *command)
+{
+	char lowered[32];
+	qboolean found;
+
+	if (!script_state || !command || !command[0] || (strlen(command) >= sizeof(lowered)))
+	{
+		return false;
+	}
+
+	Q_strlcpy(lowered, command, sizeof(lowered));
+	Q_strlwr(lowered);
+	lua_getfield(script_state, LUA_REGISTRYINDEX, "commands");
+	lua_getfield(script_state, -1, lowered);
+	found = lua_isfunction(script_state, -1);
+
+	if (found)
+	{
+		lua_pushinteger(script_state, (lua_Integer)(ent - g_edicts));
+		lua_pushstring(script_state, gi.args());
+		Script_Call(2, command);
+	}
+
+	lua_pop(script_state, 2);
+	return found;
 }
 
 /* set from reading a save's game until its level is read: the map's own
@@ -915,8 +1259,16 @@ Script_LoadingSave(qboolean loading)
 }
 
 void
+Script_LevelLoading(void)
+{
+	script_level_loading = true;
+}
+
+void
 Script_LevelStart(void)
 {
+	script_level_loading = false;
+
 	if (!script_loading_save)
 	{
 		Script_Fire("level_start", 0, level.mapname);

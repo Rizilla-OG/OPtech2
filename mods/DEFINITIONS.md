@@ -90,6 +90,7 @@ made with `base` fires like its base, with these numbers.
 | `speed` | Projectiles: flight speed in units per second. |
 | `radius_damage` | Rockets: the most splash damage. |
 | `damage_radius` | Explosions: how far the splash reaches (for grenades, also the splash damage's reach). |
+| `fire_rate` | How fast it fires, in percent of the stock pace, 10 to 400 (`200` = twice as fast). Every weapon. |
 
 Which weapon uses which:
 
@@ -104,9 +105,16 @@ Which weapon uses which:
 | Rocket Launcher | `damage`, `speed`, `radius_damage`, `damage_radius` |
 | BFG10K | `damage`, `speed`, `damage_radius` |
 
-Quad Damage still multiplies the numbers. How fast a weapon fires comes from
-its animation and isn't a field yet. The mission pack weapons don't read
-these fields yet.
+Quad Damage still multiplies the numbers. The mission pack weapons don't read
+these fields yet, except `fire_rate`.
+
+`fire_rate` speeds up (or slows down) the weapon's firing animation, so
+everything that happens while it fires keeps step: a Machinegun at `200`
+fires 20 bullets a second instead of 10 and uses ammo twice as fast. Raising
+and lowering the weapon keep their stock speed. At a server tick rate of 10
+(`sv_tickrate 10`) a weapon can't fire faster than once a server frame, so
+`fire_rate` above 100 does nothing there for weapons that already fire every
+frame (Machinegun, Chaingun, HyperBlaster).
 
 Mistakes (an unknown field, a word where a number goes, a new item without
 `base`) are printed to the console and skipped; the rest of the file still
@@ -141,10 +149,30 @@ monster, with the changes, and can be placed in maps or spawned by scripts
 | `skin` | Skin number of its model (stock monsters have 0 and 1 for the pain skin; some have more). |
 | `scale` | Drawn size, 0.1 to 10. Only the look: the size it takes up in the world stays. |
 | `damage_percent` | How hard its attacks hit, in percent (`300` = three times, `0` = none). |
+| `speed_percent` | How fast it does everything, in percent, 10 to 400: walking, running, attacking, flinching (its whole animation runs faster). `200` is twice as fast. |
+| `aggression` | How eager it is to attack, in percent of stock, 0 to 1000. `0` never attacks, `50` attacks half as often, `300` three times as often (up to every chance it gets). |
+| `pain_delay` | Seconds it waits after flinching from a hit before it can flinch again, 0 to 60. Stock is about 3 for most monsters. `0` flinches at every hit it can, a big number makes it ignore hits while it keeps attacking. |
 | `drop_height` | How far it drops off a ledge when it follows a path, 0 to 256 (`0` = never; ledges come in steps of 64). Stock: 256 for most, 192 for Gladiators, Medics, Brains and Iron Maidens, 128 for Tanks, Shamblers and Arachnids, 64 for the Supertank, 0 for bosses. A new monster drops as its base. |
 
-Its behaviour, attacks and speed are its base's. Code that checks a monster
-by classname (a few stock special cases) sees the new name.
+Its attacks and the way it moves are its base's; the fields above change
+how fast and how often. Code that checks a monster by classname (a few stock
+special cases) sees the new name.
+
+Things to know about the behaviour fields:
+
+- `speed_percent` makes the animation run faster or slower, and the monster
+  moves as far per frame as before, so it walks and runs faster too, and
+  attacks come quicker. At a server tick rate of 10 a monster can't go faster
+  than its stock pace (one animation frame per server frame).
+- `aggression` changes the dice roll a monster makes to decide whether to
+  attack you right now. Up close most monsters always attack; with
+  `aggression` below 100 they roll there too. The Mutant, Gekk, Arachnid and
+  Cyborg decide with code of their own and ignore `aggression`; the Medic
+  and the Parasite listen to it except for their special moves (healing,
+  the Parasite's drain).
+- `pain_delay` only changes how soon the next flinch can come: the monster
+  still flinches as its own code says (some, like the Tank, flinch only from
+  big hits, and nightmare skill uses 5 seconds unless `pain_delay` is set).
 
 ## Things to know
 

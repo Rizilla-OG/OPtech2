@@ -1739,6 +1739,8 @@ Widow_CheckAttack(edict_t *self)
 	}
 
 	/* go ahead and shoot every time if it's a info_notnull */
+	chance = Defs_AttackChance(self, chance); /* optech2: its definition's aggression */
+
 	if ((random() < chance) || (self->enemy->solid == SOLID_NOT))
 	{
 		self->monsterinfo.attack_state = AS_MISSILE;

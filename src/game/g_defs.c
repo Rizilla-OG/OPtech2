@@ -290,6 +290,7 @@ static const struct
 	{"spread_v", WDEF_SPREAD_V, offsetof(weapon_def_t, spread_v)},
 	{"radius_damage", WDEF_RADIUS_DAMAGE, offsetof(weapon_def_t, radius_damage)},
 	{"damage_radius", WDEF_DAMAGE_RADIUS, offsetof(weapon_def_t, damage_radius)},
+	{"fire_rate", WDEF_FIRE_RATE, offsetof(weapon_def_t, fire_rate)},
 };
 
 /* a weapon number (damage, speed, ...); false if the key isn't one */
@@ -315,6 +316,13 @@ Defs_SetWeaponField(gitem_t *item, const char *where, const char *key, const cha
 	if (!Defs_ParseInteger(value, &number) || number < 0 || number > 100000)
 	{
 		gi.dprintf("%s: \"%s\" needs a whole number from 0 to 100000, not \"%s\"\n", where, key, value);
+		return true;
+	}
+
+	/* optech2: faster than 400% would outrun the server's frames */
+	if ((weapon_field_names[i].bit == WDEF_FIRE_RATE) && ((number < 10) || (number > 400)))
+	{
+		gi.dprintf("%s: \"fire_rate\" needs a percent from 10 to 400, not \"%s\"\n", where, value);
 		return true;
 	}
 
@@ -739,10 +747,27 @@ Defs_ApplyMonsterBlock(const char *file)
 			continue;
 		}
 
+		if (!Q_stricmp(key, "pain_delay"))
+		{
+			char *end;
+			float delay = strtof(value, &end);
+
+			if (end == value || *end || delay < 0 || delay > 60)
+			{
+				gi.dprintf("%s: \"pain_delay\" needs seconds from 0 to 60, not \"%s\"\n", where, value);
+				continue;
+			}
+
+			def->pain_delay = delay;
+			def->set |= MDEF_PAIN_DELAY;
+			continue;
+		}
+
 		if (!Defs_ParseInteger(value, &number))
 		{
 			if (!Q_stricmp(key, "health") || !Q_stricmp(key, "gib_health") || !Q_stricmp(key, "mass") ||
-				!Q_stricmp(key, "skin") || !Q_stricmp(key, "damage_percent") || !Q_stricmp(key, "drop_height"))
+				!Q_stricmp(key, "skin") || !Q_stricmp(key, "damage_percent") || !Q_stricmp(key, "drop_height") ||
+				!Q_stricmp(key, "speed_percent") || !Q_stricmp(key, "aggression"))
 			{
 				gi.dprintf("%s: \"%s\" needs a whole number, not \"%s\"\n", where, key, value);
 			}
@@ -785,8 +810,19 @@ Defs_ApplyMonsterBlock(const char *file)
 			def->drop_height = number;
 			def->set |= MDEF_DROP_HEIGHT;
 		}
+		else if (!Q_stricmp(key, "speed_percent") && (number >= 10) && (number <= 400))
+		{
+			def->speed_percent = number;
+			def->set |= MDEF_SPEED_PERCENT;
+		}
+		else if (!Q_stricmp(key, "aggression") && (number >= 0) && (number <= 1000))
+		{
+			def->aggression = number;
+			def->set |= MDEF_AGGRESSION;
+		}
 		else if (!Q_stricmp(key, "health") || !Q_stricmp(key, "mass") || !Q_stricmp(key, "skin") ||
-				 !Q_stricmp(key, "damage_percent") || !Q_stricmp(key, "drop_height"))
+				 !Q_stricmp(key, "damage_percent") || !Q_stricmp(key, "drop_height") ||
+				 !Q_stricmp(key, "speed_percent") || !Q_stricmp(key, "aggression"))
 		{
 			gi.dprintf("%s: \"%s\" can't be %d\n", where, key, number);
 		}
@@ -892,6 +928,12 @@ Defs_ApplyMonster(edict_t *ent, const monster_def_t *def)
 	{
 		VectorSet(ent->rrs.scale, def->scale, def->scale, def->scale);
 	}
+
+	/* optech2: kept on the monster for the code that runs every frame */
+	ent->monsterinfo.defs_set = def->set;
+	ent->monsterinfo.speed_percent = def->speed_percent;
+	ent->monsterinfo.aggression = def->aggression;
+	ent->monsterinfo.pain_delay = def->pain_delay;
 }
 
 /* a monster's attack damage after its definition's damage_percent */
@@ -908,4 +950,43 @@ Defs_MonsterDamage(const edict_t *attacker, int damage)
 
 	damage = damage * def->damage_percent / 100;
 	return (damage < 1 && def->damage_percent > 0) ? 1 : damage;
+}
+
+/* optech2: how long one of the monster's animation frames lasts: 0.1 s,
+   or shorter / longer with its definition's speed_percent */
+float
+Defs_MonsterFrameTime(const edict_t *self)
+{
+	if (!self || !(self->monsterinfo.defs_set & MDEF_SPEED_PERCENT) || (self->monsterinfo.speed_percent <= 0))
+	{
+		return FRAMETIME;
+	}
+
+	return FRAMETIME * 100.0f / self->monsterinfo.speed_percent;
+}
+
+/* optech2: a ranged attack chance after the definition's aggression */
+float
+Defs_AttackChance(const edict_t *self, float chance)
+{
+	if (!self || !(self->monsterinfo.defs_set & MDEF_AGGRESSION))
+	{
+		return chance;
+	}
+
+	return chance * self->monsterinfo.aggression / 100.0f;
+}
+
+/* optech2: after a monster's pain function: if it went into pain (its
+   pain_debounce_time moved), the definition's pain_delay replaces the
+   stock wait before the next pain reaction */
+void
+Defs_AfterPain(edict_t *self, float debounce_before)
+{
+	if (!self || !(self->monsterinfo.defs_set & MDEF_PAIN_DELAY) || (self->pain_debounce_time == debounce_before))
+	{
+		return;
+	}
+
+	self->pain_debounce_time = level.time + self->monsterinfo.pain_delay;
 }

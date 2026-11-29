@@ -100,13 +100,18 @@ added.
 | `item_pickup` | player, item's pickup name | Before the pickup. Return `false` to refuse it. It's asked on every touch, every frame the player stands on an item, also for items they can't take (full ammo or health): don't count pickups here. |
 | `item_taken` | player, item's pickup name | After the player took an item: count pickups here. |
 | `player_damage` | player, damage, attacker | Before a player takes damage. `attacker` is `"player"` or a classname (`"monster_tank"`, `"worldspawn"` for falls and lava). Return a number to change the damage. |
-| `monster_damage` | monster's classname, damage, player | Before a living monster takes damage; `player` is the attacker's number, `0` if it wasn't a player. Return a number to change the damage. |
+| `monster_damage` | monster's classname, damage, player, monster | Before a living monster takes damage; `player` is the attacker's number, `0` if it wasn't a player; `monster` is the monster's entity number. Return a number to change the damage. |
 | `player_death` | player, attacker | A player died. |
-| `monster_death` | monster's classname, player, x, y, z | A monster died (once, not again when its body is gibbed), at x, y, z; `player` as above. |
+| `monster_death` | monster's classname, player, x, y, z, monster | A monster died (once, not again when its body is gibbed), at x, y, z; `player` and `monster` as above. |
+| `monster_spawn` | monster's classname, monster | A monster spawned while the level runs: from a script, `spawnentity` or a map's spawner (`target_spawner`). The map's own monsters are already there when scripts start: `game.monsters()` lists them. |
 
 ## Functions
 
-Players are numbers, from 1 to `maxclients`.
+Players are numbers, from 1 to `maxclients`. Every other entity (monsters,
+items, doors) has a number too, above the players'. A number belongs to an
+entity only while it's in use: after a monster is removed or its body is
+gone, the number can be given to something new, so check `game.entity` again
+rather than keeping numbers for long.
 
 | Function | Does |
 | --- | --- |
@@ -128,6 +133,12 @@ Players are numbers, from 1 to `maxclients`.
 | `game.yaw(player)` | Which way the player looks, in degrees (0 is +x, 90 is +y). |
 | `game.state(name)` | A table that lasts across levels and in save games (see above). |
 | `game.spawn(classname, x, y, z)` | Spawns an item or monster there, e.g. a drop where a monster died. Returns `true` if it spawned. |
+| `game.after(seconds, function)` | Runs the function once, after that many seconds of level time. `0` means the next server frame. Up to 1024 can wait at once. They're forgotten when the level changes and aren't kept in save games. |
+| `game.monsters()` | A list of the entity numbers of every living monster in the level. |
+| `game.entity(number)` | A table about that entity, or `nil` if the number isn't in use: `classname`, `health`, `max_health`, `x`, `y`, `z` (its feet), `yaw`, `frame` (animation frame), `player` and `monster` (`true` / `false`), `alive`, `enemy` (the entity number of who it's after, `0` for nobody). |
+| `game.damage(number, n)` | Hurts a player or monster by `n` (1 to 100000), the way lava does: armor, god mode and the damage events count, no knockback. |
+| `game.remove(number)` | Takes a monster or item out of the level, without a death. Players can't be removed. |
+| `game.command(name, function)` | Adds a console command (letters, digits and `_`, any case). When a player types it, the function gets the player's number and the rest of the line as one string. The game's own commands come first: a script can't replace `give` or `kill`. Up to 64. |
 
 `print(...)` writes to the server console. With `+set cheats 1`, the console
 command `lua <code>` runs one line of Lua, handy for trying things out:

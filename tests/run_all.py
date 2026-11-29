@@ -101,6 +101,7 @@ CHECKS = [
     Check("item-defs", "mod/defs_check.py"),
     Check("weapon-defs", "mod/weapon_defs_check.py", slow=True),
     Check("monster-defs", "mod/monster_check.py"),
+    Check("behavior-defs", "mod/behavior_check.py"),
     Check("clear-shot", "monsters/clear_shot_check.py", needs_map=("optech2_cover.bsp", "maps/make_cover_map.py")),
     Check("dodging", "monsters/dodge_check.py", needs_map=("optech2_ledge.bsp", "maps/make_ledge_map.py")),
     Check("monster-attacks", "monsters/attacks_check.py", needs_map=("optech2_cover.bsp", "maps/make_cover_map.py"), data="own"),

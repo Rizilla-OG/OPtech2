@@ -1381,6 +1381,8 @@ Widow2_CheckAttack(edict_t *self)
 		chance = 0.5;
 	}
 
+	chance = Defs_AttackChance(self, chance); /* optech2: its definition's aggression */
+
 	if ((random() < chance) || (self->enemy->solid == SOLID_NOT))
 	{
 		self->monsterinfo.attack_state = AS_MISSILE;

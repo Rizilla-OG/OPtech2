@@ -340,6 +340,7 @@ typedef enum
 #define WDEF_SPREAD_V 0x20
 #define WDEF_RADIUS_DAMAGE 0x40
 #define WDEF_DAMAGE_RADIUS 0x80
+#define WDEF_FIRE_RATE 0x100 /* optech2: firing frames' pace, in percent */
 
 typedef struct
 {
@@ -352,6 +353,7 @@ typedef struct
 	int spread_v;
 	int radius_damage;
 	int damage_radius;
+	int fire_rate; /* percent of the stock pace while firing, 10 to 400 */
 } weapon_def_t;
 
 typedef struct gitem_s
@@ -726,6 +728,13 @@ typedef struct
 	float nav_jump_time; /* optech2: when it last jumped a path's barrier jump or leap */
 	qboolean nav_leaping; /* optech2: its next jump is a path's leap, to nav_leap_target */
 	vec3_t nav_leap_target; /* optech2: where the leap lands (feet) */
+
+	/* optech2: copied from its definition at spawn (g_defs.c), so the
+	   per-frame code needn't look it up; defs_set holds the MDEF_ bits */
+	int defs_set;
+	int speed_percent;
+	int aggression;
+	float pain_delay;
 } monsterinfo_t;
 
 /* this determines how long to wait after a duck to duck again.
@@ -1009,6 +1018,9 @@ int Defs_LoadItems(int item_count);
 #define MDEF_SCALE 0x10
 #define MDEF_DAMAGE_PERCENT 0x20
 #define MDEF_DROP_HEIGHT 0x40 /* optech2 */
+#define MDEF_SPEED_PERCENT 0x80 /* optech2 */
+#define MDEF_AGGRESSION 0x100 /* optech2 */
+#define MDEF_PAIN_DELAY 0x200 /* optech2 */
 
 typedef struct
 {
@@ -1022,18 +1034,25 @@ typedef struct
 	float scale;
 	int damage_percent;
 	int drop_height; /* optech2: how far it drops off a ledge on a path (0 = never) */
+	int speed_percent; /* optech2: animation and movement pace, 10 to 400 */
+	int aggression; /* optech2: ranged attack chance, in percent of stock */
+	float pain_delay; /* optech2: seconds between pain reactions */
 } monster_def_t;
 
 void Defs_LoadMonsters(void);
 const monster_def_t *Defs_FindMonster(const char *classname);
 void Defs_ApplyMonster(edict_t *ent, const monster_def_t *def);
 int Defs_MonsterDamage(const edict_t *attacker, int damage);
+float Defs_MonsterFrameTime(const edict_t *self);
+float Defs_AttackChance(const edict_t *self, float chance);
+void Defs_AfterPain(edict_t *self, float debounce_before);
 
 /* optech2: Lua gameplay scripts (script/g_script.c) */
 void Script_Init(void);
 void Script_SaveState(void);
 void Script_Shutdown(void);
 void Script_LevelStart(void);
+void Script_LevelLoading(void);
 void Script_LoadingSave(qboolean loading);
 void Script_PlayerSpawn(const edict_t *player);
 qboolean Script_ItemPickup(const edict_t *player, const gitem_t *item);
@@ -1043,6 +1062,9 @@ int Script_MonsterDamage(const edict_t *monster, const edict_t *attacker, int da
 void Script_PlayerDeath(const edict_t *player, const edict_t *attacker);
 void Script_MonsterDeath(const edict_t *monster, const edict_t *attacker);
 void Script_Command(edict_t *ent);
+void Script_MonsterSpawn(const edict_t *monster);
+void Script_RunFrame(void);
+qboolean Script_ClientCommand(const edict_t *ent, const char *command);
 gitem_t *FindItemByClassname(const char *classname);
 
 #define ITEM_INDEX(x) ((x) - itemlist)

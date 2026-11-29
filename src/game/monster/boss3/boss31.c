@@ -838,6 +838,8 @@ Jorg_CheckAttack(edict_t *self)
 		return false;
 	}
 
+	chance = Defs_AttackChance(self, chance); /* optech2: its definition's aggression */
+
 	if (random() < chance)
 	{
 		self->monsterinfo.attack_state = AS_MISSILE;

@@ -694,10 +694,8 @@ ED_CallSpawn(edict_t *ent)
 	if (!def)
 	{
 		ED_CallSpawnStock(ent);
-		return;
 	}
-
-	if (def->base[0])
+	else if (def->base[0])
 	{
 		ent->classname = def->base;
 		ED_CallSpawnStock(ent);
@@ -708,7 +706,15 @@ ED_CallSpawn(edict_t *ent)
 		ED_CallSpawnStock(ent);
 	}
 
-	Defs_ApplyMonster(ent, def); /* if it's still there */
+	if (def)
+	{
+		Defs_ApplyMonster(ent, def); /* if it's still there */
+	}
+
+	if (ent && ent->inuse && (ent->svflags & SVF_MONSTER))
+	{
+		Script_MonsterSpawn(ent); /* optech2 */
+	}
 }
 
 char *
@@ -1258,6 +1264,7 @@ SpawnEntities(const char *mapname, char *entities, const char *spawnpoint)
 	ReinitGameEntities(SpawnEntitiesCount(entities));
 
 	memset(&level, 0, sizeof(level));
+	Script_LevelLoading(); /* optech2: the old level's scripts hear nothing more */
 	memset(g_edicts, 0, game.maxentities * sizeof(g_edicts[0]));
 	G_ScreenFader_Reset();
 
