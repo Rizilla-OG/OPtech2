@@ -1325,6 +1325,7 @@ CL_CGame_Load(void)
 		cl_cgame = Cvar_Get("cl_cgame", "", 0);
 		cl_cgame_entities = Cvar_Get("cl_cgame_entities", "1", 0);
 		cl_hud_safezone = Cvar_Get("cl_hud_safezone", "0.02", CVAR_ARCHIVE);
+		Cvar_Get("cl_showanimevents", "0", 0); /* optech2: the effects library prints animation frame events */
 	}
 
 	if (cl_cgame->string[0])

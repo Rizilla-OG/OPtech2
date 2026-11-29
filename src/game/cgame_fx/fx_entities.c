@@ -257,11 +257,36 @@ FX_AddNetLight(int number, const vec3_t origin)
 }
 
 /* optech2: what a skeletal model's .anim file says, per model index */
+#define FX_MAX_ANIM_EVENTS 32 /* per model */
+
+typedef enum
+{
+	FX_ANIM_SOUND, /* a sound file */
+	FX_ANIM_FOOTSTEP /* the step sound of the floor under it */
+} fx_anim_event_kind_t;
+
+/* something that happens when a model shows a frame */
+typedef struct
+{
+	int frame;
+	fx_anim_event_kind_t kind;
+	struct sfx_s *sound;
+	char text[MAX_QPATH]; /* for cl_showanimevents */
+} fx_anim_event_t;
+
 typedef struct
 {
 	qboolean read; /* looked for this level */
 	char layer_joint[64]; /* the joint the layer animation starts at; "" = whole body */
+	int event_count;
+	fx_anim_event_t events[FX_MAX_ANIM_EVENTS];
 } fx_model_anim_t;
+
+static const fx_model_anim_t *FX_ModelAnim(int modelindex);
+
+/* the frames each entity showed last, for frame events (-1: not seen yet) */
+static int fx_last_frame[MAX_EDICTS];
+static int fx_last_layer_frame[MAX_EDICTS];
 
 static fx_model_anim_t fx_model_anims[MAX_MODELS];
 
@@ -270,6 +295,122 @@ void
 FX_ClearModelAnims(void)
 {
 	memset(fx_model_anims, 0, sizeof(fx_model_anims));
+	memset(fx_last_frame, -1, sizeof(fx_last_frame));
+	memset(fx_last_layer_frame, -1, sizeof(fx_last_layer_frame));
+}
+
+/* "event" "<frame> sound <file>" or "<frame> footstep" */
+static void
+FX_ParseAnimEvent(const char *path, fx_model_anim_t *anim, const char *value)
+{
+	fx_anim_event_t *event;
+	char kind[16], argument[MAX_QPATH];
+	int frame, fields;
+
+	kind[0] = argument[0] = '\0';
+	fields = sscanf(value, "%d %15s %63s", &frame, kind, argument);
+
+	if ((fields < 2) || (frame < 0))
+	{
+		fxi->Printf("%s: event \"%s\" needs a frame number and what happens\n", path, value);
+		return;
+	}
+
+	if (anim->event_count >= FX_MAX_ANIM_EVENTS)
+	{
+		fxi->Printf("%s: more than %d events, \"%s\" left out\n", path, FX_MAX_ANIM_EVENTS, value);
+		return;
+	}
+
+	event = &anim->events[anim->event_count];
+	event->frame = frame;
+	Q_strlcpy(event->text, value, sizeof(event->text));
+
+	if (!Q_stricmp(kind, "sound") && argument[0])
+	{
+		event->kind = FX_ANIM_SOUND;
+		event->sound = fxi->RegisterSound(argument);
+	}
+	else if (!Q_stricmp(kind, "footstep"))
+	{
+		event->kind = FX_ANIM_FOOTSTEP;
+		event->sound = NULL;
+	}
+	else
+	{
+		fxi->Printf("%s: event \"%s\": the kinds are \"sound <file>\" and \"footstep\"\n", path, value);
+		return;
+	}
+
+	anim->event_count++;
+}
+
+/* optech2: the events of a frame the entity just reached */
+static void
+FX_AnimEvents(const fx_model_anim_t *anim, int number, int frame, const vec3_t origin)
+{
+	int i;
+
+	for (i = 0; i < anim->event_count; i++)
+	{
+		const fx_anim_event_t *event = &anim->events[i];
+
+		if (event->frame != frame)
+		{
+			continue;
+		}
+
+		if (fxi->CvarValue("cl_showanimevents"))
+		{
+			fxi->Printf("anim event: entity %d frame %d: %s\n", number, frame, event->text);
+		}
+
+		if (event->kind == FX_ANIM_FOOTSTEP)
+		{
+			FX_Footstep(number, origin);
+		}
+		else if (event->sound)
+		{
+			S_StartSound(NULL, number, CHAN_AUTO, event->sound, 1, ATTN_NORM, 0);
+		}
+	}
+}
+
+/* optech2: an entity's frame events, when its frame (or its layer's) changes */
+static void
+FX_EntityAnimEvents(const entity_t *ent, int number, int modelindex)
+{
+	const fx_model_anim_t *anim;
+	int layer_frame = (ent->layer_weight > 0.0f) ? ent->layer_frame : -1;
+
+	if ((number <= 0) || (number >= MAX_EDICTS))
+	{
+		return;
+	}
+
+	if ((fx_last_frame[number] == ent->frame) && (fx_last_layer_frame[number] == layer_frame))
+	{
+		return;
+	}
+
+	anim = FX_ModelAnim(modelindex);
+
+	/* first seen this level: its frame is where it starts, not a new one */
+	if (anim && anim->event_count && (fx_last_frame[number] >= 0))
+	{
+		if (fx_last_frame[number] != ent->frame)
+		{
+			FX_AnimEvents(anim, number, ent->frame, ent->origin);
+		}
+
+		if ((layer_frame >= 0) && (fx_last_layer_frame[number] != layer_frame))
+		{
+			FX_AnimEvents(anim, number, layer_frame, ent->origin);
+		}
+	}
+
+	fx_last_frame[number] = ent->frame;
+	fx_last_layer_frame[number] = layer_frame;
 }
 
 /* reads models/<name>.anim (the model's name with .anim for its
@@ -359,6 +500,10 @@ FX_ModelAnim(int modelindex)
 		if (!Q_stricmp(key, "layer_joint"))
 		{
 			Q_strlcpy(anim->layer_joint, token, sizeof(anim->layer_joint));
+		}
+		else if (!Q_stricmp(key, "event"))
+		{
+			FX_ParseAnimEvent(path, anim, token);
 		}
 		else
 		{
@@ -639,6 +784,7 @@ FX_AddEntityModels(optech2_fx_entity_model_t *info)
 	}
 
 	FX_AddLayer(&ent, info->number, info->modelindex);
+	FX_EntityAnimEvents(&ent, info->number, info->modelindex);
 	V_AddEntity(&ent);
 
 	/* a colour shell is a second copy of the model */

@@ -60,6 +60,26 @@ game.command("ot_layer", function(player, weight)
     game.set_layer(models[2], 9, tonumber(weight))
     print("layer set", #models, weight)
 end)
+
+-- A plays frames 0 to 9, ten a second, then stays on 10 (its .anim events
+-- fire on 3 and 5)
+game.command("ot_play", function(player)
+    local a = game.find("misc_model")[1]
+    print("playing", a)
+    for frame = 0, 10 do
+        game.after(frame * 0.1, function() game.set_frame(a, frame) end)
+    end
+end)
+"""
+
+# the .anim of the joint run: the layer joint, frame events, and a mistake
+ANIM_FILE = """{
+"layer_joint" "tip"
+"event" "3 sound misc/menu1.wav"
+"event" "5 footstep"
+"event" "9 sound misc/menu2.wav"
+"event" "4 dance"
+}
 """
 
 
@@ -81,6 +101,8 @@ def session(name, anim_text, tools, renderer, data_dir):
         for weight in WEIGHTS:
             script += [f'delay {at} "ot_layer {weight}"', f'delay {at + 600} "screenshot png"', f'delay {at + 700} "netfields all"']
             at += 1200
+        script += [f'delay {at} "ot_play"']
+        at += 2000
         script += [f'delay {at} "quit"']
         (game_dir / "anim.cfg").write_text("\n".join(script) + "\n")
         environment = dict(os.environ, HOME=home, SDL_AUDIODRIVER="dummy")
@@ -88,7 +110,8 @@ def session(name, anim_text, tools, renderer, data_dir):
             environment["SDL_VIDEODRIVER"] = "dummy"
         settings = ["+set", "fixedtime", "16667", "+set", "vid_renderer", renderer, "+set", "vid_fullscreen", "0",
                     "+set", "r_mode", "4", "+set", "r_vsync", "0", "+set", "cl_maxfps", "60", "+set", "s_initsound", "0",
-                    "+set", "cl_gun", "0", "+set", "crosshair", "0", "+set", "developer", "1"]
+                    "+set", "cl_gun", "0", "+set", "crosshair", "0", "+set", "developer", "1",
+                    "+set", "cl_showanimevents", "1"]
         log_path = OUTPUT_DIR / f"{name}.log"
         with open(log_path, "w") as log_file:
             subprocess.run([str(CLIENT_BINARY), "-datadir", str(data_dir), *settings, "+exec", "anim.cfg"],
@@ -135,7 +158,7 @@ def main():
         results.append(passed)
         print(f"{'ok' if passed else 'FAIL':<6}{text}")
 
-    for name, anim_text in (("joint", '{\n"layer_joint" "tip"\n}\n'), ("whole", None)):
+    for name, anim_text in (("joint", ANIM_FILE), ("whole", None)):
         log, shots = session(name, anim_text, arguments.tools, arguments.renderer, arguments.datadir)
         label = "the \"tip\" joint (iqmtest.anim)" if anim_text else "the whole body (no .anim file)"
         report(len(shots) == 3 and len(re.findall(r"^layer set\s+4\s", log, re.M)) == 3, f"{label}: three shots, the layer set on B each time")
@@ -152,6 +175,17 @@ def main():
         errors = [line for line in log.splitlines() if "iqmtest" in line and ("rror" in line or "unknown key" in line)
                   or "script error" in line]
         report(not errors, f"{label}: no errors" + (f" ({errors[0].strip()})" if errors else ""))
+        if anim_text:
+            playing = re.search(r"^playing\s+(\d+)", log, re.M)
+            a = playing.group(1) if playing else "?"
+            events = re.findall(r"^anim event: entity (\d+) frame (\d+): (.*)$", log, re.M)
+            a_events = [(frame, text) for entity, frame, text in events if entity == a]
+            report(a_events == [("3", "3 sound misc/menu1.wav"), ("5", "5 footstep"), ("9", "9 sound misc/menu2.wav")],
+                   f"frame events: A playing frames 0-10 fired frames 3, 5 and 9 once each ({a_events})")
+            nines = [entity for entity, frame, _ in events if frame == "9" and entity != a]
+            report(nines == [str(int(a) + 1)] if a.isdigit() else False,
+                   f"frame 9 also fired once for B's layer turning on, not for C standing on frame 9 ({nines})")
+            report("event \"4 dance\": the kinds are" in log, "a broken event is reported")
         if anim_text and arguments.renderer != "soft" and DOC_SHOTS_WANTED:
             DOC_SHOT_DIR.mkdir(parents=True, exist_ok=True)
             shutil.copy(shots[2], DOC_SHOT_DIR / "m2_anim_layer_half.png")

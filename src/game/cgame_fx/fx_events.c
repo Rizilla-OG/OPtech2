@@ -68,6 +68,37 @@ CL_ItemRespawnParticles(const vec3_t org)
  * optech2: an entity event (was the engine's CL_EntityEvent): item respawn,
  * teleport, footsteps, falling. True when handled.
  */
+/* optech2: a footstep sound for entity number at origin, from the material
+   under it (also for animation frame events, fx_entities.c) */
+void
+FX_Footstep(int number, const vec3_t origin)
+{
+	vec3_t mins = {0, 0, 0}, maxs = {0, 0, 0}, down;
+	struct sfx_s *sfx;
+	trace_t trace;
+
+	if (!fxi->CvarValue("cl_footsteps"))
+	{
+		return;
+	}
+
+	VectorCopy(origin, down);
+	down[2] -= 1000000;
+	trace = fxi->Trace(origin, mins, maxs, down, MASK_DEADSOLID);
+
+	/* optech2: the re-release's player/steps/ sounds; a ladder has
+	   no material of its own */
+	sfx = fxi->FootstepSfx((trace.contents & CONTENTS_LADDER) ? "ladder" : trace.surface->material);
+
+	/* no material steps sound found */
+	if (!sfx)
+	{
+		sfx = CL_RandomFootstepSfx();
+	}
+
+	S_StartSound(NULL, number, CHAN_BODY, sfx, 1, ATTN_NORM, 0);
+}
+
 qboolean
 CL_EntityEvent(int number, int event, const vec3_t origin)
 {
@@ -85,27 +116,7 @@ CL_EntityEvent(int number, int event, const vec3_t origin)
 			break;
 		case EV_FOOTSTEP:
 
-			if (fxi->CvarValue("cl_footsteps"))
-			{
-				vec3_t mins = {0, 0, 0}, maxs = {0, 0, 0}, dir = {0, 0, -1000000};
-				struct sfx_s *sfx = NULL;
-				trace_t trace;
-				trace = fxi->Trace(origin, mins, maxs, dir, MASK_DEADSOLID);
-
-				/* optech2: the re-release's player/steps/ sounds; a ladder has
-				   no material of its own */
-				sfx = fxi->FootstepSfx((trace.contents & CONTENTS_LADDER) ? "ladder" : trace.surface->material);
-
-				/* no material steps sound found */
-				if (!sfx)
-				{
-					sfx = CL_RandomFootstepSfx();
-				}
-
-				S_StartSound(NULL, number, CHAN_BODY,
-					sfx, 1, ATTN_NORM, 0);
-			}
-
+			FX_Footstep(number, origin);
 			break;
 		case EV_FALLSHORT:
 			S_StartSound(NULL, number, CHAN_AUTO,

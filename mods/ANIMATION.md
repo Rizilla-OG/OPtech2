@@ -1,6 +1,7 @@
-# Skeletal animation: layers
+# Model animation: layers and frame events
 
-Models with a skeleton (IQM, MD5, MDR and the other formats the engine
+Every model can have a small `.anim` text file next to it with frame
+events (sounds on frames, below). Models with a skeleton (IQM, MD5, MDR and the other formats the engine
 loads with joints) are animated on the fly from their bones while
 `r_skeletalanimation` is `1` (the default). On top of the normal animation,
 the game can play a **second animation** on the same model, the layer, and
@@ -58,6 +59,7 @@ models/monsters/guard/tris.anim
 | Key | Meaning |
 | --- | --- |
 | `layer_joint` | The joint the layer starts at, by its name in the model. The layer moves that joint and every joint below it; the rest keep the normal animation. Without it (or without the file), the layer blends over the whole body. |
+| `event` | Something that happens when the model reaches a frame (see below). Give it as many times as you like, up to 32. |
 
 The joint at the top keeps its place on the body and only turns, and the
 joints below it are blended relative to their parents, so the upper body
@@ -67,6 +69,38 @@ the model doesn't have turns the layer off for that model.
 The file is read the first time the model shows up in a level, from any
 pack or mod folder like the model itself, so a mod can add one for a model
 it doesn't own. Change it and load the map again to see the change.
+
+## Frame events
+
+The same file can tie sounds to frames, so a model's footsteps and swooshes
+stay in step with its animation without game code:
+
+```
+// models/monsters/guard/tris.anim
+{
+"layer_joint" "spine"
+"event" "4 footstep"
+"event" "10 footstep"
+"event" "22 sound guard/swing.wav"
+}
+```
+
+An `event` value is a frame number and what happens:
+
+| Event | Does |
+| --- | --- |
+| `<frame> sound <file>` | plays the sound (a path under `sound/`) from the model |
+| `<frame> footstep` | plays the step sound of the floor under the model, from its material (see MATERIALS.md), like a player's footstep; nothing with `cl_footsteps 0` |
+
+Events fire on the client, each time the model's frame changes to that
+frame, for the normal animation and for the layer's. They work on every
+model, MD2 too, not only skeletal ones. A model that comes into view (or
+is already standing on the frame when the level starts) doesn't fire the
+frame it's on; only frames it moves to do.
+
+`cl_showanimevents 1` prints every event as it fires, with the entity
+number and frame, to check the frame numbers. A mistake in an event is
+printed when the model is first seen, and the event is left out.
 
 ## Things to know
 

@@ -28,6 +28,13 @@ changes were made, with new things first and fixes after. The upstream history i
   skinning code, so every renderer draws it. New Lua `game.find(classname)` and
   `game.set_frame`. `mods/ANIMATION.md` documents it; new check `anim-layers`. Renderer API 12,
   effects extension 11 (adds `LoadFile` / `FreeFile` for the effects library).
+- **Frame events:** a model's `.anim` file can tie sounds to frames, `"event" "4 footstep"` (the
+  floor's step sound, from its material) or `"event" "22 sound guard/swing.wav"`, for any model, MD2
+  too; they fire on the client when the model's frame (or its layer's) changes to that frame.
+  `cl_showanimevents 1` prints them as they fire.
+- **Footstep fix:** the step sound's floor was found with a trace towards a fixed point far below
+  the map's middle instead of straight down, so far from the middle of a big map it could hit a
+  wall or a ledge beside the player and pick that surface's material. It now traces straight down.
 - **IQM models keep their skeleton:** the loader used to bake every frame and drop the bones, so IQM
   models were never skinned while drawing. It now also stores the joints, each joint's pose in every
   frame and the vertex weights, so `r_skeletalanimation 1` (the default) skins them from their bones
