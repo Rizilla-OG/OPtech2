@@ -39,6 +39,10 @@ extern const size_t basic_frag_size;
 extern const uint32_t basic_tinted_vert_spv[];
 extern const size_t basic_tinted_vert_size;
 
+// optech2: tool UI triangles (the editor's Dear ImGui), drawn with basic.frag
+extern const uint32_t ui_vert_spv[];
+extern const size_t ui_vert_size;
+
 // colored quad (alpha)
 extern const uint32_t basic_color_quad_vert_spv[];
 extern const size_t basic_color_quad_vert_size;

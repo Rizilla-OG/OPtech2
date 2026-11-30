@@ -1782,6 +1782,8 @@ GetRefAPI(refimport_t imp)
 	refexport.DrawStringScaledCol = RE_Draw_StringScaledCol;
 
 	refexport.DrawStretchRaw = RE_Draw_StretchRaw;
+	refexport.UITexture = RE_UITexture; /* optech2: the editor's tool UI */
+	refexport.DrawUITriangles = RE_DrawUITriangles;
 
 	refexport.DrawPicScaledCol = RE_Draw_PicScaledCol;
 

@@ -213,7 +213,7 @@ same world (q2arpg's loot drops do). Players and monsters themselves still move 
 
 ## Editor
 
-F8 (or `editor`) opens the in-game entity editor on the OpenGL 3 renderer: move, turn, add,
+F8 (or `editor`) opens the in-game entity editor on the Vulkan and OpenGL 3 renderers: move, turn, add,
 delete and change map entities, live in the running level, with undo. Keys get dropdowns, checkboxes
 and colour pickers from FGD entity definitions. Modder tools: pick many entities at once, a grid with
 nudge keys, drop to the floor, focus, copy-drag, lines between what triggers what, linking and click to

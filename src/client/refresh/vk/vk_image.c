@@ -1553,6 +1553,7 @@ Vk_ShutdownImages(void)
 	}
 
 	QVk_ReleaseTexture(&vk_rawTexture, true);
+	QVk_ReleaseUITextures(); /* optech2: the tool UI's */
 
 	for(i = 0; i < MAX_SCRAPS; i++)
 	{

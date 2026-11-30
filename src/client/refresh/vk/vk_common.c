@@ -163,6 +163,8 @@ qvkpipeline_t vk_drawTexQuadPipeline[RP_COUNT]    = {
 	QVKPIPELINE_INIT, QVKPIPELINE_INIT, QVKPIPELINE_INIT };
 qvkpipeline_t vk_drawTexQuadTintedPipeline[RP_COUNT] = {
 	QVKPIPELINE_INIT, QVKPIPELINE_INIT, QVKPIPELINE_INIT };
+qvkpipeline_t vk_drawUIPipeline[RP_COUNT] = {/* optech2: tool UI triangles */
+	QVKPIPELINE_INIT, QVKPIPELINE_INIT, QVKPIPELINE_INIT};
 qvkpipeline_t vk_drawColorQuadPipeline[RP_COUNT]  = {
 	QVKPIPELINE_INIT, QVKPIPELINE_INIT, QVKPIPELINE_INIT };
 qvkpipeline_t vk_drawModelPipelineFan[RP_COUNT]   = {
@@ -1112,15 +1114,12 @@ CreateDescriptorPool(void)
 		// UBO
 		{
 			.type = VK_DESCRIPTOR_TYPE_UNIFORM_BUFFER_DYNAMIC,
-			.descriptorCount = 16
-		},
+			.descriptorCount = 16},
 		// sampler
 		{
 			.type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
-			/* + 3 == vk_colorbuffer, vk_colorbufferWarp, vk_rawTexture */
-			.descriptorCount = MAX_TEXTURES + MAX_LIGHTMAPS * 2 + MAX_SCRAPS + 3
-		}
-	};
+			/* + 3 == vk_colorbuffer, vk_colorbufferWarp, vk_rawTexture; optech2: + the tool UI's */
+			.descriptorCount = MAX_TEXTURES + MAX_LIGHTMAPS * 2 + MAX_SCRAPS + 3 + MAX_UI_TEXTURES}};
 
 	VkDescriptorPoolCreateInfo poolInfo = {
 		.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO,
@@ -1429,6 +1428,11 @@ CreatePipelines(void)
 												VK_INPUTATTR_DESC(1, VK_FORMAT_R32G32B32A32_SFLOAT, sizeof(float) * 3),
 												VK_INPUTATTR_DESC(2, VK_FORMAT_R32G32_SFLOAT, sizeof(float) * 7));
 
+	/* optech2: tool UI vertices (refui_vertex_t, Dear ImGui's layout) */
+	VK_VERTINFO(UI, sizeof(refui_vertex_t), VK_INPUTATTR_DESC(0, VK_FORMAT_R32G32_SFLOAT, offsetof(refui_vertex_t, pos)),
+		VK_INPUTATTR_DESC(1, VK_FORMAT_R32G32_SFLOAT, offsetof(refui_vertex_t, uv)),
+		VK_INPUTATTR_DESC(2, VK_FORMAT_R8G8B8A8_UNORM, offsetof(refui_vertex_t, color)));
+
 	/* Lightmap shaders input */
 	VK_VERTINFO(MEM_VERTEX_T, sizeof(mvtx_t),	VK_INPUTATTR_DESC(0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(mvtx_t, pos)),
 												VK_INPUTATTR_DESC(1, VK_FORMAT_R32G32_SFLOAT, offsetof(mvtx_t, texCoord)),
@@ -1487,6 +1491,18 @@ CreatePipelines(void)
 		QVk_DebugSetObjectName((uint64_t)vk_drawTexQuadTintedPipeline[i].pl,
 			VK_OBJECT_TYPE_PIPELINE,
 			va("Pipeline: textured quad tinted (%s)", renderpassObjectNames[i]));
+	}
+
+	/* optech2: tool UI triangles: blended, no depth, scissored per draw */
+	VK_LOAD_VERTFRAG_SHADERS(shaders, ui, basic);
+	for (int i = 0; i < RP_COUNT; ++i)
+	{
+		vk_drawUIPipeline[i].depthTestEnable = VK_FALSE;
+		vk_drawUIPipeline[i].blendOpts.blendEnable = VK_TRUE;
+		QVk_CreatePipeline(&vk_samplerDescSetLayout, 1, &vertInfoUI,
+			&vk_drawUIPipeline[i], &vk_renderpasses[i], shaders, 2);
+		QVk_DebugSetObjectName((uint64_t)vk_drawUIPipeline[i].pl, VK_OBJECT_TYPE_PIPELINE,
+			va("Pipeline: tool UI (%s)", renderpassObjectNames[i]));
 	}
 
 	// draw particles pipeline (using a texture)
@@ -1721,6 +1737,7 @@ QVk_Shutdown(void)
 			QVk_DestroyPipeline(&vk_drawModelPipelineFan[i]);
 			QVk_DestroyPipeline(&vk_drawTexQuadTintedPipeline[i]);
 			QVk_DestroyPipeline(&vk_drawTexQuadPipeline[i]);
+			QVk_DestroyPipeline(&vk_drawUIPipeline[i]);
 		}
 
 		QVk_DestroyPipeline(&vk_drawNullModelPipeline);
@@ -3422,4 +3439,157 @@ QVk_GetError(VkResult errorCode)
 		default: return va("<unknown> %8x", errorCode);
 	}
 #undef ERRSTR
+}
+
+/* optech2: the tool UI (the editor's Dear ImGui) on Vulkan: a few RGBA
+   textures (its font atlas) and indexed triangles with a colour per vertex,
+   clipped to a rectangle, drawn over everything as 2D. The same two calls
+   the GL3 renderer has. */
+static qvktexture_t vk_uiTextures[MAX_UI_TEXTURES];
+static int vk_uiTextureSize[MAX_UI_TEXTURES][2];
+static qboolean vk_uiTexturesCleared;
+
+static void
+QVk_ClearUITextures(void)
+{
+	int i;
+
+	if (vk_uiTexturesCleared)
+	{
+		return;
+	}
+
+	for (i = 0; i < MAX_UI_TEXTURES; i++)
+	{
+		QVVKTEXTURE_CLEAR(vk_uiTextures[i]);
+	}
+
+	vk_uiTexturesCleared = true;
+}
+
+/* a texture for the UI: a new one (texture 0) or a new picture for one it
+   made before; returns its handle (slot + 1), 0 when none is free */
+int
+RE_UITexture(int texture, int width, int height, const byte *rgba)
+{
+	int slot = texture - 1;
+
+	if ((width <= 0) || (height <= 0) || !rgba)
+	{
+		return 0;
+	}
+
+	QVk_ClearUITextures();
+	QVk_Draw2DCallsRender();
+
+	if ((slot < 0) || (slot >= MAX_UI_TEXTURES))
+	{
+		for (slot = 0; slot < MAX_UI_TEXTURES; slot++)
+		{
+			if (vk_uiTextures[slot].resource.image == VK_NULL_HANDLE)
+			{
+				break;
+			}
+		}
+
+		if (slot == MAX_UI_TEXTURES)
+		{
+			R_Printf(PRINT_ALL, "%s: no free UI texture\n", __func__);
+			return 0;
+		}
+	}
+
+	if ((vk_uiTextures[slot].resource.image != VK_NULL_HANDLE) &&
+		((vk_uiTextureSize[slot][0] != width) || (vk_uiTextureSize[slot][1] != height)))
+	{
+		QVk_ReleaseTexture(&vk_uiTextures[slot], true);
+		QVVKTEXTURE_CLEAR(vk_uiTextures[slot]);
+	}
+
+	if (vk_uiTextures[slot].resource.image != VK_NULL_HANDLE)
+	{
+		QVk_UpdateTextureData(&vk_uiTextures[slot], rgba, 0, 0, width, height);
+	}
+	else
+	{
+		QVk_CreateTexture(&vk_uiTextures[slot], rgba, width, height, S_LINEAR, true);
+		QVk_DebugSetObjectName((uint64_t)vk_uiTextures[slot].resource.image, VK_OBJECT_TYPE_IMAGE,
+			va("Image: tool UI %d", slot));
+		vk_uiTextureSize[slot][0] = width;
+		vk_uiTextureSize[slot][1] = height;
+	}
+
+	return slot + 1;
+}
+
+void
+RE_DrawUITriangles(int texture, const refui_vertex_t *vertices, int num_vertices, const unsigned short *indices,
+	int num_indices, int clip_x, int clip_y, int clip_w, int clip_h)
+{
+	const int slot = texture - 1;
+	const qvkpipeline_t *pipeline;
+	float pixel_to_clip[2];
+	float gamma = 2.1F - vid_gamma->value;
+	float scale_x, scale_y;
+	VkDeviceSize vbo_offset, ibo_offset;
+	VkBuffer vbo, *ibo;
+	VkRect2D clip;
+	uint8_t *vertex_data;
+
+	if (!vertices || !indices || (num_vertices <= 0) || (num_indices <= 0) || (clip_w <= 0) || (clip_h <= 0) ||
+		(slot < 0) || (slot >= MAX_UI_TEXTURES) || !vk_uiTexturesCleared ||
+		(vk_uiTextures[slot].resource.image == VK_NULL_HANDLE) || !vk_frameStarted)
+	{
+		return;
+	}
+
+	/* what came before is drawn first, in order */
+	QVk_Draw2DCallsRender();
+
+	vertex_data = QVk_GetVertexBuffer(sizeof(refui_vertex_t) * num_vertices, &vbo, &vbo_offset);
+	memcpy(vertex_data, vertices, sizeof(refui_vertex_t) * num_vertices);
+	ibo = UpdateIndexBuffer(indices, sizeof(unsigned short) * num_indices, &ibo_offset);
+
+	pipeline = &vk_drawUIPipeline[vk_state.current_renderpass];
+	QVk_BindPipeline((qvkpipeline_t *)pipeline);
+
+	pixel_to_clip[0] = 2.0f / vid.width;
+	pixel_to_clip[1] = 2.0f / vid.height;
+	vkCmdPushConstants(vk_activeCmdbuffer, pipeline->layout, VK_SHADER_STAGE_VERTEX_BIT,
+		0, sizeof(pixel_to_clip), pixel_to_clip);
+	vkCmdPushConstants(vk_activeCmdbuffer, pipeline->layout, VK_SHADER_STAGE_FRAGMENT_BIT,
+		PUSH_CONSTANT_VERTEX_SIZE * sizeof(float), sizeof(gamma), &gamma);
+	vkCmdBindDescriptorSets(vk_activeCmdbuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline->layout, 0, 1,
+		&vk_uiTextures[slot].descriptorSet, 0, NULL);
+	vkCmdBindVertexBuffers(vk_activeCmdbuffer, 0, 1, &vbo, &vbo_offset);
+	vkCmdBindIndexBuffer(vk_activeCmdbuffer, *ibo, ibo_offset, VK_INDEX_TYPE_UINT16);
+
+	/* the clip rectangle is in screen pixels; the framebuffer may be bigger */
+	scale_x = (float)vk_scissor.extent.width / vid.width;
+	scale_y = (float)vk_scissor.extent.height / vid.height;
+	clip.offset.x = Q_max(0, (int)(clip_x * scale_x));
+	clip.offset.y = Q_max(0, (int)(clip_y * scale_y));
+	clip.extent.width = (uint32_t)Q_min((int)(clip_w * scale_x), (int)vk_scissor.extent.width - clip.offset.x);
+	clip.extent.height = (uint32_t)Q_min((int)(clip_h * scale_y), (int)vk_scissor.extent.height - clip.offset.y);
+	vkCmdSetScissor(vk_activeCmdbuffer, 0, 1, &clip);
+	vkCmdDrawIndexed(vk_activeCmdbuffer, num_indices, 1, 0, 0, 0);
+	vkCmdSetScissor(vk_activeCmdbuffer, 0, 1, &vk_scissor);
+	vk_num2Ddraws++;
+}
+
+void
+QVk_ReleaseUITextures(void)
+{
+	int i;
+
+	if (!vk_uiTexturesCleared)
+	{
+		return;
+	}
+
+	for (i = 0; i < MAX_UI_TEXTURES; i++)
+	{
+		QVk_ReleaseTexture(&vk_uiTextures[i], true);
+		QVVKTEXTURE_CLEAR(vk_uiTextures[i]);
+	}
 }

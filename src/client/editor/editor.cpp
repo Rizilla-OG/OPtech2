@@ -122,7 +122,7 @@ namespace
 	{
 		if (!editor_open && !R_HasUIDrawing())
 		{
-			Com_Printf("The editor needs the OpenGL 3 renderer for now (vid_renderer gl3).\n");
+			Com_Printf("The editor needs the Vulkan or OpenGL 3 renderer (vid_renderer vk or gl3).\n");
 			return;
 		}
 

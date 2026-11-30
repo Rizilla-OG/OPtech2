@@ -13,6 +13,10 @@ changes were made, with new things first and fixes after. The upstream history i
   sources for OpenGL or Vulkan calls, types and headers outside the renderers and fails on any; today there
   are none, which the threaded renderer depends on.
 
+- **The editor on Vulkan.** F8 opens the in-game editor on the Vulkan renderer too: its windows, boxes,
+  gizmos and lines are drawn by a new Vulkan pipeline for tool UI (blended triangles with a colour per vertex,
+  clipped per window), the same two calls the OpenGL 3 renderer has.
+
 - **Two renderers: Vulkan and OpenGL 3 (M3).** The OpenGL 1.4, OpenGL 4.6, OpenGL ES 3 and OpenGL ES 1
   renderers are retired, so the threaded renderer work lands on two backends instead of five. A config that
   names one of them starts on OpenGL 3 instead, with a line in the console saying so. The video menu offers
