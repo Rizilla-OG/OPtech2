@@ -155,6 +155,9 @@ footer nav { display: flex; gap: 18px; flex-wrap: wrap; margin-bottom: 12px; }
 .task-group h3 { display: flex; justify-content: space-between; gap: 8px; margin: 0; font-size: 1rem; }
 .task-group h3 span { color: var(--muted); font: .85rem/1.6 ui-monospace, monospace; }
 .task-group.goals { margin-top: 12px; }
+.done-tasks { margin: 12px 0 28px; }
+.done-tasks > summary { cursor: pointer; padding: 10px 16px; background: var(--panel); border: 1px solid var(--line); border-radius: 8px; font-weight: 600; color: var(--muted); }
+.done-tasks > summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 .task-group .note { margin: 0; font-size: .85rem; }
 .tasks { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
 .tasks li { position: relative; padding-left: 22px; font-size: .93rem; line-height: 1.45; color: var(--muted); }
