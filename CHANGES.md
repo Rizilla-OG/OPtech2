@@ -66,6 +66,9 @@ changes were made, with new things first and fixes after. The upstream history i
   once. The classic data has no translations, so the choice doesn't show there. New `menu.languages()` for
   menu scripts and `menu_language` command.
 
+- **unicode-text check.** Typing and editing UTF-8 in the console and chat, the printed text, Japanese drawn
+  through the fallback font on the re-release data, and the language switch.
+
 - **README rewritten.** The OpenTech2 banner at the top, what the engine is for, where each milestone
   stands and what comes next, an up-to-date summary of M2 (editor tools and box volumes included), and a
   short guide to the checks in place of the long list.
