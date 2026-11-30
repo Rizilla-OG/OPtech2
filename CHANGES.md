@@ -17,7 +17,9 @@ changes were made, with new things first and fixes after. The upstream history i
   colour. The engine ships `fgd/optech2.fgd` for the stock game (459 classes), written by the new
   `tools/gen_fgd.py` from the game code's entity notes and spawn field tables; mods ship their own
   (q2arpg's re-release FGD works as is). The editor now opens and closes with **F8** (F10 is Quake's
-  quit key); worldspawn can't be deleted.
+  quit key); worldspawn can't be deleted. The stock FGD also lists the map compiler's keys (ericw-tools'
+  sunlight, minimum light, dirt, bounce, phong, spotlight and falloff settings on the world, lights and
+  brush entities), with help text. A choice whose value and label are the same shows once.
 - **In-game editor (work in progress, GL3 and GL4 for now).** F8 or `editor` opens it over the
   game (Dear ImGui 1.93.1, bundled); single player pauses while it's open. Hold the right mouse
   button to look; WASD flies, Space up, C down, Shift fast. Every map entity gets a box coloured by

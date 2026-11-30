@@ -58,6 +58,110 @@ HEADER = """// OpenTech2 entity definitions for the stock game (baseq2).
     angle(integer) : "Facing (yaw)" : 0 : "Degrees; -1 points up, -2 down."
 ]
 
+// Keys the map compiler (ericw-tools' qbsp and light) reads; the game ignores them.
+// Written here from ericw-tools' documentation, in our own words.
+@baseclass = CompilerWorld [
+    _sunlight(float) : "Sunlight brightness" : : "Light from the sky: brightness of the sun (light)."
+    _sunlight_color(color255) : "Sunlight colour" : : "Colour of the sunlight (light)."
+    _sunlight_mangle(vector) : "Sun direction" : : "Pitch, yaw and roll the sunlight comes from (light)."
+    _sunlight_penumbra(float) : "Sun softness" : : "Degrees the sun's shadows blur over (light)."
+    _sunlight_dirt(choices) : "Dirt on sunlight" : : "Ambient occlusion on the sunlight (light)." = [
+        -1 : "Off"
+        1 : "On"
+    ]
+    _sunlight2(float) : "Sky dome brightness" : : "Light from the whole sky, not one direction (light)."
+    _sunlight2_color(color255) : "Sky dome colour" : : "Colour of the sky dome light (light)."
+    _sunlight3(float) : "Lower sky dome brightness" : : "Sky light from below (light)."
+    _minlight(float) : "Minimum light" : : "No spot of the world is darker than this (light)."
+    _minlight_color(color255) : "Minimum light colour" : : "Colour of the minimum light (light)."
+    _minlight_dirt(choices) : "Dirt on minimum light" : : "Ambient occlusion on the minimum light (light)." = [
+        -1 : "Off"
+        1 : "On"
+    ]
+    _dirt(choices) : "Dirt (ambient occlusion)" : : "Darken corners and creases, for every light (light)." = [
+        -1 : "Off"
+        1 : "On"
+    ]
+    _dirtscale(float) : "Dirt strength" : : "How dark the dirt makes corners (light)."
+    _dirtgain(float) : "Dirt gain" : : "Exponent that shapes the dirt (light)."
+    _dirtdepth(float) : "Dirt depth" : : "How far, in units, dirt looks for nearby surfaces (light)."
+    _range(float) : "Light range scale" : : "Scales how far every light reaches (light)."
+    _dist(float) : "Light distance scale" : : "Scales the falloff distance of every light (light)."
+    _gamma(float) : "Lightmap gamma" : : "Brightens or darkens the whole lightmap (light)."
+    _anglescale(float) : "Angle scale" : : "How much a surface's angle to a light dims it, 0 to 1 (light)."
+    _bounce(choices) : "Bounce light" : : "Light bounces off surfaces once (light)." = [
+        0 : "Off"
+        1 : "On"
+    ]
+    _bouncescale(float) : "Bounce strength" : : "Brightness of bounced light (light)."
+    _bouncecolorscale(float) : "Bounce colour" : : "How much a surface's colour tints its bounced light, 0 to 1 (light)."
+    _lightmap_scale(integer) : "Lightmap scale" : : "Lightmap texels per 16 units; smaller is sharper (qbsp)."
+    _phong(choices) : "Smooth shading" : : "Smooth light across brush edges for the whole world (light)." = [
+        0 : "Off"
+        1 : "On"
+    ]
+    _phong_angle(float) : "Smoothing angle" : : "Edges sharper than this stay hard (light)."
+]
+
+@baseclass = CompilerLight [
+    light(integer) : "Brightness" : 300 : "How bright the light is."
+    _color(color255) : "Colour"
+    style(integer) : "Light style" : 0 : "Flicker or pulse pattern; 0 is steady. Switchable lights get their own."
+    _cone(float) : "Spotlight cone" : 10 : "For a spotlight (aimed with target or mangle): the cone's angle in degrees."
+    _softangle(float) : "Spotlight soft edge" : : "Inner angle where the spotlight starts to fade (light)."
+    mangle(vector) : "Spotlight direction" : : "Pitch, yaw, roll for a spotlight with no target (light)."
+    wait(float) : "Falloff scale" : 1 : "Bigger fades faster (light)."
+    delay(choices) : "Falloff" : 0 : "How the light fades with distance (light)." = [
+        0 : "Linear"
+        1 : "Inverse distance"
+        2 : "Inverse square"
+        3 : "None (fills the range evenly)"
+        4 : "Local minimum light"
+        5 : "Inverse square, offset"
+    ]
+    _falloff(float) : "Falloff distance" : : "Units until the light reaches zero, for linear lights (light)."
+    _deviance(float) : "Area light size" : : "Spreads the light over a sphere this big, for soft shadows (light)."
+    _samples(integer) : "Area light samples" : : "How many points the sphere is split into (light)."
+    _dirt(choices) : "Dirt" : : "Ambient occlusion for this light (light)." = [
+        -1 : "Off"
+        0 : "As the world"
+        1 : "On"
+    ]
+    _anglescale(float) : "Angle scale" : : "How much a surface's angle dims this light, 0 to 1 (light)."
+    _bounce(float) : "Bounce scale" : : "How much of this light bounces (light)."
+    _sun(choices) : "Is a sun" : : "Make this light the sun, aimed by target or mangle (light)." = [
+        0 : "No"
+        1 : "Yes"
+    ]
+    _nostaticlight(choices) : "Not baked" : : "Leave this light out of the lightmap (light)." = [
+        0 : "Baked"
+        1 : "Not baked"
+    ]
+]
+
+@baseclass = CompilerBrush [
+    _minlight(float) : "Minimum light" : : "This entity's surfaces are never darker than this (light)."
+    _minlight_color(color255) : "Minimum light colour" : : "(light)"
+    _shadow(choices) : "Casts shadows" : : "Whether this brush entity blocks light (light)." = [
+        0 : "No"
+        1 : "Yes"
+    ]
+    _shadowself(choices) : "Shadows itself" : : "Blocks light on its own surfaces only (light)." = [
+        0 : "No"
+        1 : "Yes"
+    ]
+    _phong(choices) : "Smooth shading" : : "Smooth light across this entity's edges (light)." = [
+        0 : "Off"
+        1 : "On"
+    ]
+    _phong_angle(float) : "Smoothing angle" : : "(light)"
+    _lmscale(integer) : "Lightmap scale" : : "Lightmap texels per 16 units for this entity (qbsp)."
+    _dirt(choices) : "Dirt" : : "Ambient occlusion on this entity (light)." = [
+        -1 : "Off"
+        1 : "On"
+    ]
+]
+
 @baseclass base(EditorFlags, Targetname, Angle) = Monster [
     target(target_destination) : "Target" : : "Path corner to walk to, or fired when it first sees a player."
     combattarget(target_destination) : "Combat target" : : "Point it runs to when it starts fighting."
@@ -209,13 +313,15 @@ def main():
         _, color, size, flags, body = blocks[name]
         solid = size is None
         if name == "worldspawn":
-            bases = []
+            bases = ["CompilerWorld"]
+        elif name == "light" or name.startswith("light_spot"):
+            bases = ["EditorFlags", "Targetname", "Targets", "Angle", "CompilerLight"]
         elif name.startswith("monster_"):
             bases = ["Monster"]
         elif name.split("_")[0] in ("item", "weapon", "ammo", "key"):
             bases = ["Item"]
         elif solid:
-            bases = ["EditorFlags", "Targetname", "Targets"]
+            bases = ["EditorFlags", "Targetname", "Targets", "CompilerBrush"]
         else:
             bases = ["EditorFlags", "Targetname", "Targets", "Angle"]
 

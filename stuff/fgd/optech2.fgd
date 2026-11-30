@@ -29,6 +29,110 @@
     angle(integer) : "Facing (yaw)" : 0 : "Degrees; -1 points up, -2 down."
 ]
 
+// Keys the map compiler (ericw-tools' qbsp and light) reads; the game ignores them.
+// Written here from ericw-tools' documentation, in our own words.
+@baseclass = CompilerWorld [
+    _sunlight(float) : "Sunlight brightness" : : "Light from the sky: brightness of the sun (light)."
+    _sunlight_color(color255) : "Sunlight colour" : : "Colour of the sunlight (light)."
+    _sunlight_mangle(vector) : "Sun direction" : : "Pitch, yaw and roll the sunlight comes from (light)."
+    _sunlight_penumbra(float) : "Sun softness" : : "Degrees the sun's shadows blur over (light)."
+    _sunlight_dirt(choices) : "Dirt on sunlight" : : "Ambient occlusion on the sunlight (light)." = [
+        -1 : "Off"
+        1 : "On"
+    ]
+    _sunlight2(float) : "Sky dome brightness" : : "Light from the whole sky, not one direction (light)."
+    _sunlight2_color(color255) : "Sky dome colour" : : "Colour of the sky dome light (light)."
+    _sunlight3(float) : "Lower sky dome brightness" : : "Sky light from below (light)."
+    _minlight(float) : "Minimum light" : : "No spot of the world is darker than this (light)."
+    _minlight_color(color255) : "Minimum light colour" : : "Colour of the minimum light (light)."
+    _minlight_dirt(choices) : "Dirt on minimum light" : : "Ambient occlusion on the minimum light (light)." = [
+        -1 : "Off"
+        1 : "On"
+    ]
+    _dirt(choices) : "Dirt (ambient occlusion)" : : "Darken corners and creases, for every light (light)." = [
+        -1 : "Off"
+        1 : "On"
+    ]
+    _dirtscale(float) : "Dirt strength" : : "How dark the dirt makes corners (light)."
+    _dirtgain(float) : "Dirt gain" : : "Exponent that shapes the dirt (light)."
+    _dirtdepth(float) : "Dirt depth" : : "How far, in units, dirt looks for nearby surfaces (light)."
+    _range(float) : "Light range scale" : : "Scales how far every light reaches (light)."
+    _dist(float) : "Light distance scale" : : "Scales the falloff distance of every light (light)."
+    _gamma(float) : "Lightmap gamma" : : "Brightens or darkens the whole lightmap (light)."
+    _anglescale(float) : "Angle scale" : : "How much a surface's angle to a light dims it, 0 to 1 (light)."
+    _bounce(choices) : "Bounce light" : : "Light bounces off surfaces once (light)." = [
+        0 : "Off"
+        1 : "On"
+    ]
+    _bouncescale(float) : "Bounce strength" : : "Brightness of bounced light (light)."
+    _bouncecolorscale(float) : "Bounce colour" : : "How much a surface's colour tints its bounced light, 0 to 1 (light)."
+    _lightmap_scale(integer) : "Lightmap scale" : : "Lightmap texels per 16 units; smaller is sharper (qbsp)."
+    _phong(choices) : "Smooth shading" : : "Smooth light across brush edges for the whole world (light)." = [
+        0 : "Off"
+        1 : "On"
+    ]
+    _phong_angle(float) : "Smoothing angle" : : "Edges sharper than this stay hard (light)."
+]
+
+@baseclass = CompilerLight [
+    light(integer) : "Brightness" : 300 : "How bright the light is."
+    _color(color255) : "Colour"
+    style(integer) : "Light style" : 0 : "Flicker or pulse pattern; 0 is steady. Switchable lights get their own."
+    _cone(float) : "Spotlight cone" : 10 : "For a spotlight (aimed with target or mangle): the cone's angle in degrees."
+    _softangle(float) : "Spotlight soft edge" : : "Inner angle where the spotlight starts to fade (light)."
+    mangle(vector) : "Spotlight direction" : : "Pitch, yaw, roll for a spotlight with no target (light)."
+    wait(float) : "Falloff scale" : 1 : "Bigger fades faster (light)."
+    delay(choices) : "Falloff" : 0 : "How the light fades with distance (light)." = [
+        0 : "Linear"
+        1 : "Inverse distance"
+        2 : "Inverse square"
+        3 : "None (fills the range evenly)"
+        4 : "Local minimum light"
+        5 : "Inverse square, offset"
+    ]
+    _falloff(float) : "Falloff distance" : : "Units until the light reaches zero, for linear lights (light)."
+    _deviance(float) : "Area light size" : : "Spreads the light over a sphere this big, for soft shadows (light)."
+    _samples(integer) : "Area light samples" : : "How many points the sphere is split into (light)."
+    _dirt(choices) : "Dirt" : : "Ambient occlusion for this light (light)." = [
+        -1 : "Off"
+        0 : "As the world"
+        1 : "On"
+    ]
+    _anglescale(float) : "Angle scale" : : "How much a surface's angle dims this light, 0 to 1 (light)."
+    _bounce(float) : "Bounce scale" : : "How much of this light bounces (light)."
+    _sun(choices) : "Is a sun" : : "Make this light the sun, aimed by target or mangle (light)." = [
+        0 : "No"
+        1 : "Yes"
+    ]
+    _nostaticlight(choices) : "Not baked" : : "Leave this light out of the lightmap (light)." = [
+        0 : "Baked"
+        1 : "Not baked"
+    ]
+]
+
+@baseclass = CompilerBrush [
+    _minlight(float) : "Minimum light" : : "This entity's surfaces are never darker than this (light)."
+    _minlight_color(color255) : "Minimum light colour" : : "(light)"
+    _shadow(choices) : "Casts shadows" : : "Whether this brush entity blocks light (light)." = [
+        0 : "No"
+        1 : "Yes"
+    ]
+    _shadowself(choices) : "Shadows itself" : : "Blocks light on its own surfaces only (light)." = [
+        0 : "No"
+        1 : "Yes"
+    ]
+    _phong(choices) : "Smooth shading" : : "Smooth light across this entity's edges (light)." = [
+        0 : "Off"
+        1 : "On"
+    ]
+    _phong_angle(float) : "Smoothing angle" : : "(light)"
+    _lmscale(integer) : "Lightmap scale" : : "Lightmap texels per 16 units for this entity (qbsp)."
+    _dirt(choices) : "Dirt" : : "Ambient occlusion on this entity (light)." = [
+        -1 : "Off"
+        1 : "On"
+    ]
+]
+
 @baseclass base(EditorFlags, Targetname, Angle) = Monster [
     target(target_destination) : "Target" : : "Path corner to walk to, or fired when it first sees a player."
     combattarget(target_destination) : "Combat target" : : "Point it runs to when it starts fighting."
@@ -134,7 +238,7 @@
 [
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(128 128 128) = choose_cdtrack : "Heretic 2: Sets CD track"
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(128 128 128) = choose_cdtrack : "Heretic 2: Sets CD track"
 [
 ]
 
@@ -142,7 +246,7 @@
 [
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(255 128 128) = dm_dball_goal : "Deathball goal"
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(255 128 128) = dm_dball_goal : "Deathball goal"
 [
     spawnflags(flags) = [
         1 : "Team1" : 0
@@ -151,7 +255,7 @@
     wait(float) : "wait" : : "score to be given for this goal (default 10) player gets score+5."
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(255 128 128) = dm_dball_speed_change : "Deathball ball speed changing field."
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(255 128 128) = dm_dball_speed_change : "Deathball ball speed changing field."
 [
     spawnflags(flags) = [
         1 : "Oneway" : 0
@@ -181,18 +285,18 @@
 [
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(0 128 204) = func_animation : "Similar to func_wall, but triggering it will toggle animation state rather than going on/off."
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(0 128 204) = func_animation : "Similar to func_wall, but triggering it will toggle animation state rather than going on/off."
 [
     spawnflags(flags) = [
         1 : "Start on" : 0 : "will start in alterate animation"
     ]
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(0 0 0) = func_areaportal : "This is a non-visible object that divides the world into areas that are seperated when this portal is not activated. Usually enclosed in the middle of a door."
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(0 0 0) = func_areaportal : "This is a non-visible object that divides the world into areas that are seperated when this portal is not activated. Usually enclosed in the middle of a door."
 [
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(0 128 204) = func_button : "When a button is touched, it moves some distance in the direction of it's angle, triggers all of it's targets, waits some time, then returns to it's original position where it can be triggered again."
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(0 128 204) = func_button : "When a button is touched, it moves some distance in the direction of it's angle, triggers all of it's targets, waits some time, then returns to it's original position where it can be triggered again."
 [
     angle(integer) : "angle" : : "determines the opening direction"
     target(target_destination) : "target" : : "all entities with a matching targetname will be used"
@@ -220,7 +324,7 @@
     style(integer) : "style" : : "0 'xx' 1 'xx:xx' 2 'xx:xx:xx'"
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(0 128 204) = func_conveyor : "Conveyors are stationary brushes that move what's on them. The brush should be have a surface with at least one current content enabled."
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(0 128 204) = func_conveyor : "Conveyors are stationary brushes that move what's on them. The brush should be have a surface with at least one current content enabled."
 [
     spawnflags(flags) = [
         1 : "Start on" : 0
@@ -228,7 +332,7 @@
     ]
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(0 128 204) = func_door
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(0 128 204) = func_door
 [
     spawnflags(flags) = [
         1 : "Start open" : 0 : "the door to moves to its destination when spawned, and operate in reverse."
@@ -253,7 +357,7 @@
     ]
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(0 128 204) = func_door_rotating
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(0 128 204) = func_door_rotating
 [
     spawnflags(flags) = [
         1 : "Start open" : 0 : "the door to moves to its destination when spawned, and operate in reverse."
@@ -280,7 +384,7 @@
     ]
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(0 128 204) = func_door_secret : "A secret door. Slide back and then to the side."
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(0 128 204) = func_door_secret : "A secret door. Slide back and then to the side."
 [
     spawnflags(flags) = [
         1 : "Always shoot" : 0 : "door is shootebale even if targeted"
@@ -292,7 +396,7 @@
     wait(float) : "wait" : : "how long to hold in the open position (default 5, -1 means hold)"
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(0 128 204) = func_door_secret2 : "Basic secret door. Slides back, then to the left. Angle determines direction."
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(0 128 204) = func_door_secret2 : "Basic secret door. Slides back, then to the left. Angle determines direction."
 [
     spawnflags(flags) = [
         1 : "Open once" : 0 : "= not implemented yet"
@@ -305,7 +409,7 @@
     ]
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(0 128 204) = func_explosive : "Any brush that you want to explode or break apart.  If you want an explosion, set dmg and it will do a radius explosion of that amount at the center of the bursh."
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(0 128 204) = func_explosive : "Any brush that you want to explode or break apart.  If you want an explosion, set dmg and it will do a radius explosion of that amount at the center of the bursh."
 [
     spawnflags(flags) = [
         1 : "Trigger spawn" : 0
@@ -315,27 +419,27 @@
     ]
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(0 255 0) = func_eye : "Call of the Machine's watching eyes (re-release): turns to watch the nearest player. 'eye_position': the eye, forward right up from the brush's origin along its angles (or 'pathtarget': an info_notnull there);"
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(0 255 0) = func_eye : "Call of the Machine's watching eyes (re-release): turns to watch the nearest player. 'eye_position': the eye, forward right up from the brush's origin along its angles (or 'pathtarget': an info_notnull there);"
 [
     radius(float) : "radius" : : "(512) how far it sees; 'vision_cone' (0.5) how wide, as a dot"
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(255 0 255) = func_force_wall : "A vertical particle force wall. Turns on and solid when triggered. If someone is in the force wall when it turns on, they're telefragged."
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(255 0 255) = func_force_wall : "A vertical particle force wall. Turns on and solid when triggered. If someone is in the force wall when it turns on, they're telefragged."
 [
     spawnflags(flags) = [
         1 : "Start on" : 0 : "forcewall begins activated. triggering will turn it off."
     ]
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(0 0 0) = func_group : "Used to group brushes together just for editor convenience."
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(0 0 0) = func_group : "Used to group brushes together just for editor convenience."
 [
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(255 0 0) = func_killbox : "Kills everything inside when fired, irrespective of protection."
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(255 0 0) = func_killbox : "Kills everything inside when fired, irrespective of protection."
 [
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(0 128 204) = func_object : "This is solid bmodel that will fall if it's support it removed."
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(0 128 204) = func_object : "This is solid bmodel that will fall if it's support it removed."
 [
     spawnflags(flags) = [
         1 : "Trigger spawn" : 0
@@ -349,7 +453,7 @@
     delay(float) : "delay" : : "the delay in seconds for spark to occur"
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(0 128 204) = func_plat : "speed -> default 150"
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(0 128 204) = func_plat : "speed -> default 150"
 [
     spawnflags(flags) = [
         1 : "Plat low trigger" : 0
@@ -359,7 +463,7 @@
     lip(integer) : "lip" : : "overrides default 8 pixel lip"
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(0 128 204) = func_plat2 : "speed default 150"
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(0 128 204) = func_plat2 : "speed default 150"
 [
     spawnflags(flags) = [
         1 : "Plat low trigger" : 0 : "creates a short trigger field at the bottom"
@@ -374,7 +478,7 @@
     lip(integer) : "lip" : : "no default"
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(0 128 204) = func_rotate_train : "Oblivion: Rotating trains are moving platforms that players can ride. The target origin specifies the exact point of the train at each corner. The train spawns at the first target it is pointing at. If the train is the target of a button or trigger, it will not begin moving until activated."
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(0 128 204) = func_rotate_train : "Oblivion: Rotating trains are moving platforms that players can ride. The target origin specifies the exact point of the train at each corner. The train spawns at the first target it is pointing at. If the train is the target of a button or trigger, it will not begin moving until activated."
 [
     spawnflags(flags) = [
         1 : "Start on" : 0
@@ -390,7 +494,7 @@
     speeds(vector) : "speeds" : : "x y z angular speeds for the next leg"
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(0 128 204) = func_rotating : "You need to have an origin brush as part of this entity. The center of that brush will be the point around which it is rotated. It will rotate around the Z axis by default. You can check either the X_AXIS or Y_AXIS box to change that."
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(0 128 204) = func_rotating : "You need to have an origin brush as part of this entity. The center of that brush will be the point around which it is rotated. It will rotate around the Z axis by default. You can check either the X_AXIS or Y_AXIS box to change that."
 [
     spawnflags(flags) = [
         1 : "Start on" : 0
@@ -424,7 +528,7 @@
     pausetime(float) : "pausetime" : : "additional delay used only the very first time and only if spawned with START_ON"
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(0 128 204) = func_train : "Trains are moving platforms that players can ride. The targets origin specifies the min point of the train at each corner. The train spawns at the first target it is pointing at. If the train is the target of a button or trigger, it will not begin moving until activated."
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(0 128 204) = func_train : "Trains are moving platforms that players can ride. The targets origin specifies the min point of the train at each corner. The train spawns at the first target it is pointing at. If the train is the target of a button or trigger, it will not begin moving until activated."
 [
     spawnflags(flags) = [
         1 : "Start on" : 0
@@ -433,7 +537,7 @@
     ]
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(0 128 204) = func_wall : "This is just a solid wall if not inhibited"
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(0 128 204) = func_wall : "This is just a solid wall if not inhibited"
 [
     spawnflags(flags) = [
         1 : "Trigger spawn" : 0 : "the wall will not be present until triggered"
@@ -444,7 +548,7 @@
     ]
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(0 128 204) = func_water : "func_water is a moveable water brush.  It must be targeted to operate. Use a non-water texture at your own risk."
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(0 128 204) = func_water : "func_water is a moveable water brush.  It must be targeted to operate. Use a non-water texture at your own risk."
 [
     spawnflags(flags) = [
         1 : "Start open" : 0 : "causes the water to move to its destination when spawned"
@@ -818,7 +922,7 @@
 [
 ]
 
-@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(0 255 0) = light : "Non-displayed light. Default light value is 300. Default style is 0. If targeted, will toggle between on and off. Default _cone value is 10 (used to set size of light for spotlights)"
+@PointClass base(EditorFlags, Targetname, Targets, Angle, CompilerLight) size(-8 -8 -8, 8 8 8) color(0 255 0) = light : "Non-displayed light. Default light value is 300. Default style is 0. If targeted, will toggle between on and off. Default _cone value is 10 (used to set size of light for spotlights)"
 [
     spawnflags(flags) = [
         1 : "Start off" : 0
@@ -837,21 +941,21 @@
 [
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(0 0 0) = light_flame_large_yellow
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(0 0 0) = light_flame_large_yellow
 [
     spawnflags(flags) = [
         2 : "10" : 0
     ]
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(0 0 0) = light_flame_small_white
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(0 0 0) = light_flame_small_white
 [
     spawnflags(flags) = [
         2 : "12" : 0
     ]
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(0 0 0) = light_flame_small_yellow : "Quake I: Large yellow flame Quake I: Small white flame Quake I: Small yellow flame Quake I: Small walltorch"
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(0 0 0) = light_flame_small_yellow : "Quake I: Large yellow flame Quake I: Small white flame Quake I: Small yellow flame Quake I: Small walltorch"
 [
     spawnflags(flags) = [
         2 : "12" : 0
@@ -866,7 +970,7 @@
 [
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(0 0 0) = light_torch_small_walltorch
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(0 0 0) = light_torch_small_walltorch
 [
     spawnflags(flags) = [
         2 : "10" : 0
@@ -1065,7 +1169,7 @@
     ]
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(128 128 128) = misc_update_spawner : "Heretic 2: Updates level spawn point to trigger's position. Relevant for teleport spell."
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(128 128 128) = misc_update_spawner : "Heretic 2: Updates level spawn point to trigger's position. Relevant for teleport spell."
 [
 ]
 
@@ -2485,7 +2589,7 @@
 [
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(0 0 255) = target_character : "used with target_string (must be on same 'team')"
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(0 0 255) = target_character : "used with target_string (must be on same 'team')"
 [
     count(integer) : "count" : : "is position in the string (starts at 1)"
 ]
@@ -2699,14 +2803,14 @@
 [
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(128 128 128) = trigger_counter : "Acts as an intermediary for an action that takes multiple inputs."
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(128 128 128) = trigger_counter : "Acts as an intermediary for an action that takes multiple inputs."
 [
     spawnflags(flags) = [
         1 : "Nomessage" : 0
     ]
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(128 128 128) = trigger_disguise : "Anything passing through this trigger when it is active will be marked as disguised."
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(128 128 128) = trigger_disguise : "Anything passing through this trigger when it is active will be marked as disguised."
 [
     spawnflags(flags) = [
         1 : "Toggle" : 0 : "field is turned off and on when used."
@@ -2719,12 +2823,12 @@
 [
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(128 128 128) = trigger_flashlight : "Players moving against this trigger will have their flashlight turned on or off."
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(128 128 128) = trigger_flashlight : "Players moving against this trigger will have their flashlight turned on or off."
 [
     style(integer) : "style" : : "default to 0, set to 1 to always turn flashlight on, 2 to always turn off, otherwise 'angles' are used to control on/off state"
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(128 128 128) = trigger_fog : "Players moving against this trigger will have their fog settings changed. Fog/heightfog will be adjusted if the spawnflags are set. Instantaneous ignores any delays. Force causes it to ignore movement dir and always use the 'on' values. Blend causes it to change towards how far you are into the trig"
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(128 128 128) = trigger_fog : "Players moving against this trigger will have their fog settings changed. Fog/heightfog will be adjusted if the spawnflags are set. Instantaneous ignores any delays. Force causes it to ignore movement dir and always use the 'on' values. Blend causes it to change towards how far you are into the trig"
 [
     spawnflags(flags) = [
         1 : "Affect fog" : 0
@@ -2756,15 +2860,15 @@
     heightfog_end_dist_off(float) : "heightfog_end_dist_off" : : "; transition the end distance for the fog (units)"
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(128 128 128) = trigger_fogdensity : "Heretic 2: Sets r_fog_density"
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(128 128 128) = trigger_fogdensity : "Heretic 2: Sets r_fog_density"
 [
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(128 128 128) = trigger_gravity : "Changes the touching entites gravity to the value of 'gravity'.  1.0 is standard gravity for the level."
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(128 128 128) = trigger_gravity : "Changes the touching entites gravity to the value of 'gravity'.  1.0 is standard gravity for the level."
 [
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(128 128 128) = trigger_hurt : "Any entity that touches this will be hurt."
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(128 128 128) = trigger_hurt : "Any entity that touches this will be hurt."
 [
     spawnflags(flags) = [
         1 : "Start off" : 0
@@ -2780,21 +2884,21 @@
 [
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(128 128 128) = trigger_mission_give : "Heretic 2: Gives mission objectives"
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(128 128 128) = trigger_mission_give : "Heretic 2: Gives mission objectives"
 [
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(128 128 128) = trigger_mission_take : "Heretic 2: Removes mission objectives"
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(128 128 128) = trigger_mission_take : "Heretic 2: Removes mission objectives"
 [
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(128 128 128) = trigger_monsterjump : "Walking monsters that touch this will jump in the direction of the trigger's angle"
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(128 128 128) = trigger_monsterjump : "Walking monsters that touch this will jump in the direction of the trigger's angle"
 [
     speed(float) : "speed" : : "default to 200, the speed thrown forward"
     height(integer) : "height" : : "default to 200, the speed thrown upwards"
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(128 128 128) = trigger_multiple : "Variable sized repeatable trigger.  Must be targeted at one or more entities. If 'delay' is set, the trigger waits some time after activating before firing."
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(128 128 128) = trigger_multiple : "Variable sized repeatable trigger.  Must be targeted at one or more entities. If 'delay' is set, the trigger waits some time after activating before firing."
 [
     spawnflags(flags) = [
         1 : "Monster" : 0
@@ -2811,7 +2915,7 @@
     ]
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(128 128 128) = trigger_once : "Triggers once, then removes itself."
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(128 128 128) = trigger_once : "Triggers once, then removes itself."
 [
     spawnflags(flags) = [
         4 : "Triggered" : 0
@@ -2824,7 +2928,7 @@
     message(string) : "message" : : "string to be displayed when triggered"
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(128 128 128) = trigger_push : "Pushes the player"
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(128 128 128) = trigger_push : "Pushes the player"
 [
     spawnflags(flags) = [
         1 : "Push once" : 0
@@ -2836,7 +2940,7 @@
 [
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(128 128 128) = trigger_teleport : "Any object touching this will be transported to the corresponding info_teleport_destination entity. You must set the 'target' field, and create an object with a 'targetname' field that matches."
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(128 128 128) = trigger_teleport : "Any object touching this will be transported to the corresponding info_teleport_destination entity. You must set the 'target' field, and create an object with a 'targetname' field that matches."
 [
     spawnflags(flags) = [
         1 : "Player only" : 0 : "only players are teleported"
@@ -2846,11 +2950,11 @@
     ]
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(0 0 0) = turret_base : "This portion of the turret changes yaw only."
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(0 0 0) = turret_base : "This portion of the turret changes yaw only."
 [
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets) color(0 0 0) = turret_breach : "This portion of the turret can change both pitch and yaw. The model  should be made with a flat pitch. It (and the associated base) need to be oriented towards 0. Use 'angle' to set the starting angle."
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(0 0 0) = turret_breach : "This portion of the turret can change both pitch and yaw. The model  should be made with a flat pitch. It (and the associated base) need to be oriented towards 0. Use 'angle' to set the starting angle."
 [
     speed(float) : "speed" : : "default 50"
     dmg(integer) : "dmg" : : "default 10"
@@ -2994,7 +3098,7 @@
     ]
 ]
 
-@SolidClass color(0 0 0) = worldspawn : "Only used for the world."
+@SolidClass base(CompilerWorld) color(0 0 0) = worldspawn : "Only used for the world."
 [
     message(string) : "Level name" : : "Shown when a player enters."
     sky(string) : "Sky" : : "Sky name, from env/ (unit1_, space1, ...)."

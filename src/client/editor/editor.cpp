@@ -1479,6 +1479,19 @@ namespace
 		ImGui::EndCombo();
 	}
 
+	/* a choice as shown: its label, with the value in front when they differ
+	   ("5  Mythic"; "Pistol" once, not "Pistol  Pistol"); an empty value shows
+	   just the label */
+	std::string ChoiceText(const entity_defs::Choice &choice)
+	{
+		if (choice.label.empty() || choice.label == choice.value)
+		{
+			return choice.value.empty() ? "(empty)" : choice.value;
+		}
+
+		return choice.value.empty() ? choice.label : choice.value + "  " + choice.label;
+	}
+
 	void ChoicesWidget(MapEntity &ent, std::string &value, const entity_defs::Key &def)
 	{
 		std::string preview = value;
@@ -1487,7 +1500,7 @@ namespace
 		{
 			if (choice.value == value)
 			{
-				preview = value + "  " + choice.label;
+				preview = ChoiceText(choice);
 			}
 		}
 
@@ -1497,7 +1510,7 @@ namespace
 		{
 			for (const entity_defs::Choice &choice : def.choices)
 			{
-				std::string label = choice.value + "  " + choice.label;
+				std::string label = ChoiceText(choice);
 
 				if (ImGui::Selectable(label.c_str(), choice.value == value))
 				{
