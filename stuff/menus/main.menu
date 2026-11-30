@@ -36,6 +36,12 @@
 }
 {
 "type" "action"
+"label" "Achievements"
+"alttext" "$m_achievements"
+"command" "menu achievements"
+}
+{
+"type" "action"
 "label" "Quit"
 "alttext" "$m_main_quit"
 "command" "menu_quit"

@@ -1,0 +1,77 @@
+// optech2: Quake II's achievements, for OpenTech2's achievement list
+// (Main menu -> achievements). The re-release's maps give the ACH_ ones with
+// target_achievement; OT2_ ones only happen on OpenTech2.
+// Copy this file to <yourmod>/defs/<yourmod>.achievements to add your own or
+// rename these: "id" names it, "name" and "description" are shown,
+// "hidden" "1" keeps them secret until earned. See mods/ACHIEVEMENTS.md.
+
+{
+"id" "ACH_eou1"
+"name" "Outer Base"
+"description" "Finish the first unit, the Outer Base."
+}
+{
+"id" "ACH_eou2"
+"name" "Warehouse District"
+"description" "Finish the second unit, in the warehouses."
+}
+{
+"id" "ACH_eou3"
+"name" "Jailbreak"
+"description" "Finish the third unit and get out of the prison."
+}
+{
+"id" "ACH_eou4"
+"name" "Deep Down"
+"description" "Finish the fourth unit, in the mines."
+}
+{
+"id" "ACH_eou5"
+"name" "Production Line"
+"description" "Finish the fifth unit, the factory."
+}
+{
+"id" "ACH_eou6"
+"name" "Lights Out"
+"description" "Finish the sixth unit, the power plant."
+}
+{
+"id" "ACH_eou7"
+"name" "The Big Gun"
+"description" "Finish the seventh unit and fire the Big Gun."
+}
+{
+"id" "ACH_eou8"
+"name" "Hangar Run"
+"description" "Finish the eighth unit, the hangar."
+}
+{
+"id" "ACH_end"
+"name" "The Makron Falls"
+"description" "Finish Quake II."
+}
+{
+"id" "ACH_xatrix"
+"name" "The Reckoning"
+"description" "Finish Quake II: The Reckoning."
+}
+{
+"id" "ACH_rogue"
+"name" "Ground Zero"
+"description" "Finish Quake II: Ground Zero."
+}
+{
+"id" "ACH_mg2"
+"name" "Call of the Machine"
+"description" "Finish Call of the Machine."
+}
+{
+"id" "ACH_n64"
+"name" "Sixty-Four"
+"description" "Finish Quake II 64."
+}
+{
+"id" "OT2_RAGDOLL_PHYSICS"
+"name" "Ragdoll Physics"
+"description" "Blow a barrel or a prop 512 units with one explosion. Only on OpenTech2."
+}

@@ -1098,6 +1098,7 @@ gitem_t *FindItemByClassname(const char *classname);
 
 edict_t *Drop_Item(edict_t *ent, const gitem_t *item);
 void G_SetHealthBarStats(edict_t *player); /* optech2: g_target.c, target_healthbar */
+void G_GiveAchievement(edict_t *player, const char *id); /* optech2: g_target.c; NULL player: everyone */
 int G_LiveSpawnedEntity(int map_index); /* optech2: g_spawn.c, live editing */
 int G_LiveSpawnEntity(const char *entity_text, int replace, int map_index);
 void G_LiveRemoveEntity(int number);
@@ -2058,6 +2059,10 @@ struct edict_s
 	vec3_t phys_half; /* optech2: its box, half each way (misc_physics_prop: its "size" key, full size) */
 	vec3_t phys_offset; /* optech2: the box's middle from its origin, in its own turn */
 	qboolean phys_solid; /* optech2: players and monsters collide with it (props): its bbox follows the box */
+	edict_t *phys_launcher; /* optech2: the player whose explosion last threw this prop (Ragdoll Physics) */
+	vec3_t phys_launch_origin; /* where it was last frame, since it was thrown */
+	float phys_launch_distance; /* how far it has travelled since */
+	float phys_launch_time; /* level.time it was thrown */
 
 	float duration;
 	vec3_t rotate;

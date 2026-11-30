@@ -384,6 +384,18 @@ Script_SetHealth(lua_State *L)
 	return 0;
 }
 
+/* optech2: game.achievement(player, id): the player earns it (their
+   client keeps it and shows a popup) */
+static int
+Script_Achievement(lua_State *L)
+{
+	edict_t *player = Script_CheckPlayer(L, 1);
+	const char *id = luaL_checkstring(L, 2);
+
+	G_GiveAchievement(player, id);
+	return 0;
+}
+
 static int
 Script_Give(lua_State *L)
 {
@@ -837,6 +849,7 @@ Script_OpenGameAPI(lua_State *L)
 		{"health", Script_Health},
 		{"set_health", Script_SetHealth},
 		{"give", Script_Give},
+		{"achievement", Script_Achievement},
 		{"count", Script_Count},
 		{"weapon", Script_Weapon},
 		{"use", Script_Use},

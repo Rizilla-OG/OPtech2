@@ -124,6 +124,7 @@ rather than keeping numbers for long.
 | `game.bprint(text)` | Prints to every player. |
 | `game.cprint(player, text)` | Prints to one player's console. |
 | `game.centerprint(player, text)` | Prints in the middle of one player's screen. |
+| `game.achievement(player, id)` | The player earns an achievement (see ACHIEVEMENTS.md): a popup, and it's kept. |
 | `game.name(player)` | The player's name. |
 | `game.health(player)` | The player's health. |
 | `game.set_health(player, n)` | Sets the health of a living player (1 to 10000). |

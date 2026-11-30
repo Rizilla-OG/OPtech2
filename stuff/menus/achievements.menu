@@ -1,0 +1,10 @@
+// optech2: the achievements this player has earned and the rest still to
+// get (achievements.lua builds the list from defs/<folder>.achievements and
+// the user folder's achievements.txt). Open it with "menu achievements".
+{
+"title" "Achievements"
+}
+{
+"type" "list"
+"source" "achievements"
+}

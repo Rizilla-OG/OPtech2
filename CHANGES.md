@@ -69,6 +69,15 @@ changes were made, with new things first and fixes after. The upstream history i
 - **unicode-text check.** Typing and editing UTF-8 in the console and chat, the printed text, Japanese drawn
   through the fallback font on the re-release data, and the language switch.
 
+- **Achievements.** Every game and mod can define achievements in `defs/<folder>.achievements` (id, name,
+  description, hidden), and players earn them from a map's `target_achievement` (the re-release's thirteen end
+  of unit and campaign ones now count), a Lua script's new `game.achievement(player, id)`, or a game library's
+  `svc_achievement`. Earning one shows a popup at the top of the screen; an **Achievements** page (main menu in
+  the re-release look, Options in the classic look) lists them, earned ones ticked with the date, hidden ones as
+  ??? until earned. They're kept per game folder in `achievements.txt`. OpenTech2's own **Ragdoll Physics**
+  goes to whoever knocks a physics prop or barrel 512 units with one explosion. Commands `achievements`,
+  `achievement_unlock` (cheats or developer) and `achievement_reset`; new achievements check; mods/ACHIEVEMENTS.md.
+
 - **README rewritten.** The OpenTech2 banner at the top, what the engine is for, where each milestone
   stands and what comes next, an up-to-date summary of M2 (editor tools and box volumes included), and a
   short guide to the checks in place of the long list.

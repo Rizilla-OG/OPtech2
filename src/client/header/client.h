@@ -734,6 +734,15 @@ void MenuLua_Shutdown(void); /* optech2 */
 void M_Free(void);
 void M_Keydown(int key);
 void M_TextInput(const char *text); /* optech2: UTF-8 typed text */
+
+/* optech2: achievements (cl_achievements.c) */
+void CL_Achievements_Init(void);
+void CL_Achievements_Load(void);
+void CL_Achievements_Unlock(const char *id);
+void CL_Achievements_Draw(void);
+int CL_Achievements_Count(void);
+qboolean CL_Achievements_Get(int index, const char **id, const char **name, const char **description,
+	qboolean *hidden, qboolean *unlocked, long long *unlocked_at);
 void M_Draw(void);
 void M_Menu_Main_f(void);
 void M_ForceMenuOff(void);

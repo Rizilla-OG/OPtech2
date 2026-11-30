@@ -217,6 +217,7 @@ The `menu` table:
 | `menu.renderers()` | the renderers this build has: `{ { name = "[OpenGL 3.2]", value = "gl3" }, ... }` |
 | `menu.modlist()` | `{ { name = "ctf", display = "...", description = "Quake II Capture The Flag" }, ... }`; `menu_setmod <name>` switches |
 | `menu.campaigns()` | `{ { name, index, levels = { "Unit 1: Base", ... } }, ... }`; `menu_pickstart <index> <level - 1>` picks one |
+| `menu.achievements()` | `{ { id, name, description, hidden, unlocked, date = "2026-11-30" }, ... }` (see ACHIEVEMENTS.md) |
 | `menu.languages()` | the translations there are: `{ { name = "english", display = "English" }, { name = "russian", display = "Русский" }, ... }` (`localization/loc_<name>.txt`) |
 | `menu.maps()` | the start server maps: `{ { title = "Outer Base", name = "base1", line = "title\nname" }, ... }`; `menu_beginserver <map> <rules>` starts one |
 | `menu.servers()` | the join server list's 8 slots: `{ { name = "<no server>", address = "" }, ... }`; the joinserver page is built again as servers answer |

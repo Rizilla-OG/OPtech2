@@ -112,6 +112,7 @@ CHECKS = [
     Check("lua-zone", "editor/lua_zone_check.py"),
     Check("map-loop", "editor/map_loop_check.py"),
     Check("unicode-text", "text/unicode_check.py", data="own"),
+    Check("achievements", "text/achievements_check.py"),
     Check("rr-entities", "game/rr_entities_check.py"),
     Check("clear-shot", "monsters/clear_shot_check.py", needs_map=("optech2_cover.bsp", "maps/make_cover_map.py")),
     Check("dodging", "monsters/dodge_check.py", needs_map=("optech2_ledge.bsp", "maps/make_ledge_map.py")),

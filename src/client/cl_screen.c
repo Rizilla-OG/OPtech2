@@ -1957,6 +1957,7 @@ SCR_UpdateScreen(void)
 	}
 
 	SCR_DrawStatsOverlay(); /* optech2 */
+	CL_Achievements_Draw(); /* optech2: the unlock popup */
 	SCR_Framecounter();
 	Editor_Draw(); /* optech2: the in-game editor, over everything */
 	R_EndFrame();

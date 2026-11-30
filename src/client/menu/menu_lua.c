@@ -330,6 +330,62 @@ MenuLua_Campaigns(lua_State *L)
 	return 1;
 }
 
+/* optech2: menu.achievements(): { { id, name, description, hidden, unlocked,
+   date = "2026-11-30" (earned ones) }, ... } (cl_achievements.c) */
+static int
+MenuLua_Achievements(lua_State *L)
+{
+	int count = CL_Achievements_Count(), i;
+
+	lua_createtable(L, count, 0);
+
+	for (i = 0; i < count; i++)
+	{
+		const char *id, *name, *description;
+		qboolean hidden, unlocked;
+		long long unlocked_at;
+		char date[32] = "";
+
+		if (!CL_Achievements_Get(i, &id, &name, &description, &hidden, &unlocked, &unlocked_at))
+		{
+			continue;
+		}
+
+		if (unlocked && unlocked_at > 0)
+		{
+			const time_t when = (time_t)unlocked_at;
+			struct tm local;
+#ifdef _WIN32
+			const qboolean converted = localtime_s(&local, &when) == 0;
+#else
+			const qboolean converted = localtime_r(&when, &local) != NULL;
+#endif
+
+			if (converted)
+			{
+				strftime(date, sizeof(date), "%Y-%m-%d", &local);
+			}
+		}
+
+		lua_createtable(L, 0, 6);
+		lua_pushstring(L, id);
+		lua_setfield(L, -2, "id");
+		lua_pushstring(L, name);
+		lua_setfield(L, -2, "name");
+		lua_pushstring(L, description);
+		lua_setfield(L, -2, "description");
+		lua_pushboolean(L, hidden);
+		lua_setfield(L, -2, "hidden");
+		lua_pushboolean(L, unlocked);
+		lua_setfield(L, -2, "unlocked");
+		lua_pushstring(L, date);
+		lua_setfield(L, -2, "date");
+		lua_rawseti(L, -2, i + 1);
+	}
+
+	return 1;
+}
+
 /* optech2: menu.languages(): the translations there are (localization/
    loc_<language>.txt), each with its name in its own language:
    { { name = "english", display = "English" }, ... } */
@@ -559,6 +615,7 @@ MenuLua_OpenState(void)
 		{"campaigns", MenuLua_Campaigns},
 		{"maps", MenuLua_Maps},
 		{"languages", MenuLua_Languages},
+		{"achievements", MenuLua_Achievements},
 		{"servers", MenuLua_Servers},
 		{"playermodels", MenuLua_PlayerModels},
 		{NULL, NULL}};

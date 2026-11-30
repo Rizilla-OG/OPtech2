@@ -1432,6 +1432,7 @@ CLIENT_OBJS_ := \
 	src/client/cl_main.o \
 	src/client/cl_network.o \
 	src/client/cl_parse.o \
+	src/client/cl_achievements.o \
 	src/client/cl_particles.o \
 	src/client/cl_prediction.o \
 	src/client/cl_screen.o \

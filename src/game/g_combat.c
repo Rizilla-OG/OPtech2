@@ -1123,6 +1123,24 @@ T_RadiusDamage(edict_t *inflictor, edict_t *attacker, float damage,
 	/* optech2: rigid bodies near it (gibs, debris) fly off */
 	G_PhysicsRadialPush(inflictor->s.origin, radius, damage * 5.0f);
 
+	/* optech2: a player's blast throwing props and barrels: Ragdoll Physics if
+	   one lands far away (SV_Physics_Rigid) */
+	if (attacker->client)
+	{
+		while ((ent = findradius(ent, inflictor->s.origin, radius)) != NULL)
+		{
+			if ((ent->movetype == MOVETYPE_PHYSICS) && ent->phys_solid && ent->phys_body)
+			{
+				ent->phys_launcher = attacker;
+				VectorCopy(ent->s.origin, ent->phys_launch_origin);
+				ent->phys_launch_distance = 0;
+				ent->phys_launch_time = level.time;
+			}
+		}
+
+		ent = NULL;
+	}
+
 	while ((ent = findradius(ent, inflictor->s.origin, radius)) != NULL)
 	{
 		if (ent == ignore)

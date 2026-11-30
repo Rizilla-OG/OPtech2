@@ -1318,6 +1318,27 @@ SV_Physics_Rigid(edict_t *ent)
 		}
 	}
 
+	/* optech2: knocked 512 units (bounces and all, within 5 seconds) by a
+	   player's explosion: the OpenTech2-only Ragdoll Physics achievement */
+	if (ent->phys_launcher)
+	{
+		vec3_t moved;
+
+		VectorSubtract(ent->s.origin, ent->phys_launch_origin, moved);
+		ent->phys_launch_distance += VectorLength(moved);
+		VectorCopy(ent->s.origin, ent->phys_launch_origin);
+
+		if (ent->phys_launcher->inuse && ent->phys_launcher->client && (ent->phys_launch_distance >= 512))
+		{
+			G_GiveAchievement(ent->phys_launcher, "OT2_RAGDOLL_PHYSICS");
+			ent->phys_launcher = NULL;
+		}
+		else if (level.time - ent->phys_launch_time > 5.0f)
+		{
+			ent->phys_launcher = NULL;
+		}
+	}
+
 	/* out of the map (it slipped through a gap in the world): gone */
 	if ((fabsf(ent->s.origin[0]) > 4096) || (fabsf(ent->s.origin[1]) > 4096) || (fabsf(ent->s.origin[2]) > 4096))
 	{

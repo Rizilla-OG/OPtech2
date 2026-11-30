@@ -2473,9 +2473,30 @@ SP_target_crossunit_target(edict_t *self)
 void
 use_target_achievement(edict_t *self, edict_t *other, edict_t *activator)
 {
+	G_GiveAchievement(NULL, self->map);
+}
+
+/* optech2: an achievement for one player (its client keeps it and shows a
+   popup), or everyone when player is NULL (a map's target_achievement) */
+void
+G_GiveAchievement(edict_t *player, const char *id)
+{
+	if (!id || !id[0])
+	{
+		return;
+	}
+
 	gi.WriteByte(svc_achievement);
-	gi.WriteString(self->map);
-	gi.multicast(vec3_origin, MULTICAST_ALL);
+	gi.WriteString(id);
+
+	if (player && player->client)
+	{
+		gi.unicast(player, true);
+	}
+	else
+	{
+		gi.multicast(vec3_origin, MULTICAST_ALL);
+	}
 }
 
 void

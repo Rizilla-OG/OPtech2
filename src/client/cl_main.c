@@ -774,6 +774,7 @@ CL_InitLocal(void)
 	cls.realtime = Sys_Milliseconds();
 
 	CL_Wheel_Init(); /* optech2 */
+	CL_Achievements_Init(); /* optech2 */
 
 	CL_InitInput();
 

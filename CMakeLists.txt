@@ -554,6 +554,7 @@ set(Client-Source
 	${CLIENT_SRC_DIR}/cl_main.c
 	${CLIENT_SRC_DIR}/cl_network.c
 	${CLIENT_SRC_DIR}/cl_parse.c
+	${CLIENT_SRC_DIR}/cl_achievements.c
 	${CLIENT_SRC_DIR}/cl_particles.c
 	${CLIENT_SRC_DIR}/cl_prediction.c
 	${CLIENT_SRC_DIR}/cl_screen.c

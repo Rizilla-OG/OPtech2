@@ -2855,8 +2855,8 @@ CL_ParseServerMessage(void)
 				}
 				break;
 
-			case svc_achievement:
-				Com_Printf("Achievement: %s\n", MSG_ReadString(&net_message));
+			case svc_achievement: /* optech2: kept, with a popup (cl_achievements.c) */
+				CL_Achievements_Unlock(MSG_ReadString(&net_message));
 				break;
 
 			/* Quake World */

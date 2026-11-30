@@ -132,6 +132,15 @@
 }
 {
 "type" "action"
+"label" "achievements"
+"alttext" "$m_achievements"
+"command" "menu achievements"
+"align" "right"
+"if" "!styled"
+"status" "what you've earned (the classic menu look has no main menu entry for it)"
+}
+{
+"type" "action"
 "label" "game and HUD"
 "command" "menu gameoptions"
 "align" "right"
