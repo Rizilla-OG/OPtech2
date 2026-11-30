@@ -75,7 +75,7 @@
           formats, packet splitting and savegames that survive code changes.</p>
       </li>
       <li class="milestone next">
-        <span class="id">M2</span><h3>Modding architecture</h3><span class="status">IN PROGRESS</span>
+        <span class="id">M2</span><h3>Modding architecture</h3><span class="status">RELEASE NEXT</span>
         <p>Client game module, shared movement code, data-driven definitions, mod stacking, monster navigation,
           animation system and an in-game editor for entities and lights. Done so far: the client game module
           with its HUD, effects and entity drawing, player movement as game code, stacked mod folders, Lua scripts, item, weapon and
@@ -83,8 +83,8 @@
           their movement, HUD, kill feed and weapon wheels, a modern console, and the re-release's game features
           (compass, co-op lives, end-of-unit screen) in the stock game, the re-release's monster AI and the Gunner
           Commander, every menu as a data page mods can change, play on either the classic or the re-release
-          game data, physics, an in-game editor with live editing, box volumes and a TrenchBroom loop, and text in any
-          language.</p>
+          game data, physics, an in-game editor with live editing, box volumes and a TrenchBroom loop, text in any
+          language, and achievements.</p>
       </li>
       <li class="milestone later">
         <span class="id">M3</span><h3>Multi-threaded renderer</h3><span class="status">PLANNED</span>
@@ -131,6 +131,12 @@
           window, no restarting the game.</p>
       </div>
       <div class="feature">
+        <h3>Achievements</h3>
+        <p>The re-release's achievements count on OpenTech2, with a popup when you earn one and a page that lists
+          them. Mods add their own in a text file and give them from a map or a Lua script. And one only happens here:
+          <em>Ragdoll Physics</em>, for blowing a prop or barrel clear across the room.</p>
+      </div>
+      <div class="feature">
         <h3>Text in any language</h3>
         <p>Text is drawn from TrueType fonts at the size it's shown, so it stays sharp at any HUD or menu scale.
           Accents, Greek, Cyrillic and, with the re-release's fonts, Japanese and Korean all show, in the HUD, the
@@ -168,6 +174,11 @@
         <a href="assets/img/text-language-menu.jpg"><img src="assets/img/text-language-menu.jpg" width="2000" height="1125" loading="lazy"
           alt="The Options menu with the language set to Russian, its translated items in Russian"></a>
         <figcaption>The language choice: the re-release's translations, switched at once.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/achievements.jpg"><img src="assets/img/achievements.jpg" width="2000" height="1125" loading="lazy"
+          alt="The Achievements page over the game: three earned and ticked, the rest listed below, and a popup for Ragdoll Physics at the top"></a>
+        <figcaption>Achievements: the popup and the page.</figcaption>
       </figure>
     </div>
   </div>
