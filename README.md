@@ -12,7 +12,7 @@ towards a modern engine: no arbitrary limits, mods without engine changes, an in
 then a multi-threaded renderer and real-time lighting, while staying playable on modest hardware.
 
 - Project page and roadmap: https://rizilla-og.github.io/OPtech2/
-- Downloads (pre-releases for Windows and Linux): https://github.com/Rizilla-OG/OPtech2/releases
+- Downloads for Windows and Linux (milestones, and previews between them): https://github.com/Rizilla-OG/OPtech2/releases
 - Guides for players, mappers and modders: the [wiki](https://github.com/Rizilla-OG/OPtech2/wiki)
 
 ## Why OpenTech2
@@ -32,8 +32,8 @@ It doesn't try to out-feature Unreal or Unity; it stands out where they are weak
 
 ## Where it stands
 
-Pre-release. Each milestone builds on the formats the one before it settles. The latest download is
-**M2** (`m2`), the finished modding milestone; M3 work comes out as previews once it starts.
+Early days. Each milestone builds on the formats the one before it settles. The latest release is
+**M2** (`m2`), the finished modding milestone; M3 work comes out as pre-release previews.
 
 | Milestone | State |
 |---|---|

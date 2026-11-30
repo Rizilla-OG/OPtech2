@@ -9,6 +9,9 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-11-30
 
+- **M2 is a full release now** (marked Latest on GitHub, at the top of the releases page); the previews between
+  milestones stay pre-releases. The README and site say so.
+
 - **Why OpenTech2, in the README and on the roadmap.** Five reasons it stands out next to Unreal and Unity
   (instant iteration, "Change anything. Blink. It's there."; moddable by default; tiny and fast; the home of
   the boomer shooter; free and open), and M5 gains the work behind them: hot reload of everything, Steam
