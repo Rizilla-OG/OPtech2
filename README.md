@@ -14,6 +14,7 @@ then a multi-threaded renderer and real-time lighting, while staying playable on
 - Project page and roadmap: https://rizilla-og.github.io/OPtech2/
 - Downloads for Windows and Linux (milestones, and previews between them): https://github.com/Rizilla-OG/OPtech2/releases
 - Guides for players, mappers and modders: the [wiki](https://github.com/Rizilla-OG/OPtech2/wiki)
+- Every change: [CHANGES.md](CHANGES.md). The upstream readme: [README.yamagi.md](README.yamagi.md)
 
 ## Why OpenTech2
 
@@ -45,7 +46,6 @@ It doesn't try to out-feature Unreal or Unity; it stands out where they are weak
 <td><img src="docs/screenshots/readme/achievements.jpg" alt="An 'Achievement unlocked: Outer Base' popup at the top of the screen in game"><br><b>Achievements.</b> The re-release's own count; mods add theirs in a text file.</td>
 </tr>
 </table>
-- Every change: [CHANGES.md](CHANGES.md). The upstream readme: [README.yamagi.md](README.yamagi.md)
 
 ## Where it stands
 
@@ -62,7 +62,7 @@ Early days. Each milestone builds on the formats the one before it settles. The 
 | **M4 Lighting and shadows**: materials, per-pixel lights, shadow maps, optional ray tracing, HDR, a light editor; lightmaps stay as the low-end option | Planned |
 | **M5 Supporting systems**: hot reload of everything, Steam Workshop from the editor, replays, one-click game packaging, sound occlusion and reverb, large outdoor spaces, a Blender pipeline, bots for the re-release | Planned |
 
-What M2 has so far:
+What M2 brought:
 
 - **Mods without engine changes:** stacked mod folders, sandboxed Lua 5.4 scripts, items, weapons,
   monsters and surface materials in text files, every menu a data page, a client game module and
