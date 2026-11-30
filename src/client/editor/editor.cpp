@@ -2697,7 +2697,8 @@ namespace
 
 				if (selection.size() > 1)
 				{
-					ImGui::Text("and %d more picked (Delete, Copy and moves act on all)", (int)selection.size() - 1);
+					ImGui::Text("+%d more picked", (int)selection.size() - 1);
+					ImGui::SetItemTooltip("Delete, Copy, Drop and moves act on every picked one.");
 				}
 
 				ImGui::BeginDisabled(ent.classname == "worldspawn");
@@ -3380,6 +3381,31 @@ namespace
 		}
 	}
 
+	/* editor_camera <x> <y> <z> [pitch yaw]: puts the editor camera there (scripts, screenshots) */
+	void CameraCommand(void)
+	{
+		if (Cmd_Argc() < 4)
+		{
+			Com_Printf("editor_camera <x> <y> <z> [pitch yaw]\n");
+			return;
+		}
+
+		for (int n = 0; n < 3; n++)
+		{
+			camera_origin[n] = (float)atof(Cmd_Argv(1 + n));
+		}
+
+		if (Cmd_Argc() >= 6)
+		{
+			camera_angles[0] = std::clamp((float)atof(Cmd_Argv(4)), -89.0f, 89.0f);
+			camera_angles[1] = (float)atof(Cmd_Argv(5));
+			camera_angles[2] = 0;
+		}
+
+		camera_set = true;
+	}
+
+	void FocusCommand(void) { LoadMapEntities(); FocusSelection(); camera_set = true; }
 	void CopyCommand(void) { LoadMapEntities(); DuplicateSelected(); SyncLive(); }
 	void DropCommand(void) { LoadMapEntities(); DropSelected(); SyncLive(); }
 	void DeleteCommand(void) { LoadMapEntities(); DeleteSelected(); SyncLive(); }
@@ -3530,6 +3556,8 @@ Editor_Init(void)
 	Cmd_AddCommand("editor_grid", GridCommand);
 	Cmd_AddCommand("editor_picked", PickedCommand);
 	Cmd_AddCommand("editor_copy", CopyCommand);
+	Cmd_AddCommand("editor_camera", CameraCommand);
+	Cmd_AddCommand("editor_focus", FocusCommand);
 	Cmd_AddCommand("editor_drop", DropCommand);
 	Cmd_AddCommand("editor_delete", DeleteCommand);
 	Cmd_AddCommand("editor_add", AddCommand);
@@ -3557,6 +3585,8 @@ Editor_Shutdown(void)
 	Cmd_RemoveCommand("editor_grid");
 	Cmd_RemoveCommand("editor_picked");
 	Cmd_RemoveCommand("editor_copy");
+	Cmd_RemoveCommand("editor_camera");
+	Cmd_RemoveCommand("editor_focus");
 	Cmd_RemoveCommand("editor_drop");
 	Cmd_RemoveCommand("editor_set");
 	Cmd_RemoveCommand("editor_delete");

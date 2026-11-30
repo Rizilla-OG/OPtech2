@@ -216,6 +216,8 @@ them.
 | `editor_copy` | copies the picked point entities one grid step over, and picks the copies |
 | `editor_link <number>` | the picked entities trigger that one (`target` = its `targetname`) |
 | `editor_grid [size]` | shows or sets the grid (1 to 256) |
+| `editor_focus` | flies the camera to the picked entities (F) |
+| `editor_camera <x> <y> <z> [pitch yaw]` | puts the editor camera there (scripts, screenshots) |
 | `editor_delete` | deletes the picked entities |
 | `editor_undo`, `editor_redo` | undo, redo |
 | `editor_save` | writes `maps/<map>.edits` |

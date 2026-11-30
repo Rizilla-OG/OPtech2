@@ -16,8 +16,8 @@ changes were made, with new things first and fixes after. The upstream history i
   out of the picked ones, cyan into them, a Links checkbox for all); L then a click links the picked entities
   to another (a free `targetname` is made up), and P then a click places a new entity on the floor where you
   point. The Entities list finds by class, any value or `key=value`, and picks everything found. New console
-  commands `editor_select_add`, `editor_picked`, `editor_nudge`, `editor_drop`, `editor_copy`, `editor_link`
-  and `editor_grid`, and a new editor-tools check.
+  commands `editor_select_add`, `editor_picked`, `editor_nudge`, `editor_drop`, `editor_copy`, `editor_link`,
+  `editor_grid`, `editor_focus` and `editor_camera`, and a new editor-tools check.
 
 ## M2 preview 7 (`m2-preview-7`, 2026-11-28 to 2026-11-29)
 
