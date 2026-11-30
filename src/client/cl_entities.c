@@ -217,6 +217,57 @@ CL_EntityTrails(centity_t *cent, const entity_xstate_t *s1, unsigned int effects
 	}
 }
 
+/* optech2: a beam with a real model (the re-release parasite's proboscis,
+   the shambler's lightning) is that model laid end to end from start to end,
+   as the temp entity beams are; laser beams carry the world's model (1) */
+static void
+CL_AddModelBeam(struct model_s *model, const char *model_name, const vec3_t start, const vec3_t end)
+{
+	const qboolean lightning = model_name && strstr(model_name, "lightning") != NULL;
+	const float model_length = lightning ? 35.0f : 30.0f;
+	vec3_t direction, at;
+	float distance, pitch, yaw, steps, step;
+	entity_t ent;
+
+	VectorSubtract(end, start, direction);
+	distance = VectorNormalize(direction);
+
+	if (distance < 1.0f)
+	{
+		return;
+	}
+
+	yaw = (direction[0] || direction[1]) ? (float)(atan2(direction[1], direction[0]) * 180.0 / M_PI) : 0.0f;
+	pitch = (float)(atan2(direction[2], sqrt(direction[0] * direction[0] + direction[1] * direction[1])) * -180.0 / M_PI);
+
+	if (yaw < 0)
+	{
+		yaw += 360;
+	}
+
+	if (pitch < 0)
+	{
+		pitch += 360;
+	}
+
+	steps = (float)ceil(distance / model_length);
+	step = (steps > 1) ? (distance - model_length) / (steps - 1) : 0;
+	VectorCopy(start, at);
+	memset(&ent, 0, sizeof(ent));
+	ent.model = model;
+
+	while (distance > 0)
+	{
+		VectorCopy(at, ent.origin);
+		ent.angles[0] = lightning ? -pitch : pitch;
+		ent.angles[1] = lightning ? yaw + 180.0f : yaw;
+		ent.angles[2] = (float)(randk() % 360);
+		V_AddEntity(&ent);
+		VectorMA(at, step, direction, at);
+		distance -= model_length;
+	}
+}
+
 static void
 CL_AddPacketEntities(const frame_t *frame)
 {
@@ -477,6 +528,14 @@ CL_AddPacketEntities(const frame_t *frame)
 				((unsigned char *)&color)[1] / 255.0f,
 				((unsigned char *)&color)[2] / 255.0f);
 
+			continue;
+		}
+
+		/* optech2: a beam with a model of its own is a chain of it */
+		if ((renderfx & RF_BEAM) && (s1->modelindex > 1) && cl.model_draw[s1->modelindex])
+		{
+			CL_AddModelBeam(cl.model_draw[s1->modelindex], cl.configstrings[CS_MODELS + s1->modelindex],
+				ent.origin, ent.oldorigin);
 			continue;
 		}
 

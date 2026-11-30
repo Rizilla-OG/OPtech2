@@ -9,6 +9,11 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-11-30
 
+- **Model beams in re-release games.** A beam entity with a model of its own (the re-release parasite's
+  proboscis, Call of the Machine's shambler lightning) is drawn as that model laid end to end from start to end,
+  as the re-release does, instead of a laser beam: the parasite's tongue reaches the player now instead of
+  curling at its head. Laser beams (the world's model) look as before.
+
 - **Code scanning.** Six effects lines did their math in double precision and stored it in floats; they use
   float math now, clearing the code scanner's "floating-point cast loses precision" alerts.
 
