@@ -77,7 +77,7 @@ CL_LogoutEffect(const vec3_t org, int type)
 		p->accel[2] = -PARTICLE_GRAVITY;
 		p->alpha = 1.0;
 
-		p->alphavel = -1.0 / (1.0 + frandk() * 0.3);
+		p->alphavel = -1.0f / (1.0f + frandk() * 0.3f); /* optech2: float math (cppcheck) */
 	}
 }
 

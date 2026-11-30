@@ -9,6 +9,9 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-11-30
 
+- **Code scanning.** Six effects lines did their math in double precision and stored it in floats; they use
+  float math now, clearing the code scanner's "floating-point cast loses precision" alerts.
+
 - **Editor: modder tools.** Pick more than one entity (Ctrl+click, Ctrl+A, Shift+click a run in the list),
   and the arrows, ring, Delete and Copy act on all of them. Moves snap to a grid you set (`[` and `]`, 1 to
   256 units), the arrow keys and Page Up/Down nudge one grid step, End drops the picked entities to the floor,

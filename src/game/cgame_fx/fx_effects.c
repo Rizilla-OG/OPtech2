@@ -463,7 +463,7 @@ CL_FlameEffects(const vec3_t origin)
 		p->time = cl.time;
 
 		p->alpha = 1.0;
-		p->alphavel = -1.0 / (1 + frandk() * 0.2);
+		p->alphavel = -1.0f / (1.0f + frandk() * 0.2f); /* optech2: float math (cppcheck) */
 		p->color = CL_CombineColors(0xff007fef, 0xff003bb7,
 			(float)(randk() & 15) / 15.0);
 
@@ -495,7 +495,7 @@ CL_FlameEffects(const vec3_t origin)
 		p->time = cl.time;
 
 		p->alpha = 1.0;
-		p->alphavel = -1.0 / (1 + frandk() * 0.5);
+		p->alphavel = -1.0f / (1.0f + frandk() * 0.5f); /* optech2: float math (cppcheck) */
 		p->color = CL_CombineColors(0xff0000ff, 0xff002f2f,
 			(float)(randk() & 15) / 15.0);
 		for (j = 0; j < 3; j++)
@@ -850,7 +850,7 @@ CL_ParticleSteamEffect2(cl_sustain_t *self)
 
 		for (j = 0; j < 3; j++)
 		{
-			p->org[j] = self->org[j] + self->magnitude * 0.1 * crandk();
+			p->org[j] = self->org[j] + self->magnitude * 0.1f * crandk(); /* optech2: float math (cppcheck) */
 		}
 
 		VectorScale(dir, self->magnitude, p->vel);
@@ -863,7 +863,7 @@ CL_ParticleSteamEffect2(cl_sustain_t *self)
 		p->accel[2] = -PARTICLE_GRAVITY / 2;
 		p->alpha = 1.0;
 
-		p->alphavel = -1.0 / (0.5 + frandk() * 0.3);
+		p->alphavel = -1.0f / (0.5f + frandk() * 0.3f); /* optech2: float math (cppcheck) */
 	}
 
 	self->nextthink += self->thinkinterval;
@@ -1223,7 +1223,7 @@ CL_ParticleEffect(vec3_t org, vec3_t dir, unsigned int basecolor, unsigned int f
 		p->accel[2] = -PARTICLE_GRAVITY + 0.2f;
 		p->alpha = 1.0;
 
-		p->alphavel = -1.0 / (0.5 + frandk() * 0.3);
+		p->alphavel = -1.0f / (0.5f + frandk() * 0.3f); /* optech2: float math (cppcheck) */
 	}
 }
 
