@@ -25,7 +25,7 @@
     limits for mappers and modders, a multi-threaded renderer and per-pixel lighting with real-time shadows,
     while staying playable on modest hardware. Stock Quake II maps and assets keep working as test content.</p>
   <div class="buttons">
-    <a class="btn primary" href="https://github.com/Rizilla-OG/OPtech2/releases/tag/m2-preview-7">Download M2 preview</a>
+    <a class="btn primary" href="https://github.com/Rizilla-OG/OPtech2/releases/tag/m2">Download M2</a>
     <a class="btn ghost" href="roadmap.html">Roadmap</a>
     <a class="btn ghost" href="https://github.com/Rizilla-OG/OPtech2">View on GitHub</a>
   </div>
@@ -74,8 +74,8 @@
         <p>60 Hz simulation, bigger worlds, thousands of entities, IQM models, true-color textures, modern sound
           formats, packet splitting and savegames that survive code changes.</p>
       </li>
-      <li class="milestone next">
-        <span class="id">M2</span><h3>Modding architecture</h3><span class="status">RELEASE NEXT</span>
+      <li class="milestone done">
+        <span class="id">M2</span><h3>Modding architecture</h3><span class="status">DONE</span>
         <p>Client game module, shared movement code, data-driven definitions, mod stacking, monster navigation,
           animation system and an in-game editor for entities and lights. Done so far: the client game module
           with its HUD, effects and entity drawing, player movement as game code, stacked mod folders, Lua scripts, item, weapon and
@@ -87,7 +87,7 @@
           language, and achievements.</p>
       </li>
       <li class="milestone later">
-        <span class="id">M3</span><h3>Multi-threaded renderer</h3><span class="status">PLANNED</span>
+        <span class="id">M3</span><h3>Multi-threaded renderer</h3><span class="status">NEXT</span>
         <p>Frontend / backend split with OpenGL on its own thread, following the Doom 3 BFG design. Also fixes the Vulkan renderer's speed on big maps.</p>
       </li>
       <li class="milestone later">
@@ -106,8 +106,9 @@
 
 <section id="coming">
   <div class="wrap">
-    <h2>Coming in the next preview</h2>
-    <p class="lead">Done in the code, not in a download yet.</p>
+    <h2>New in M2</h2>
+    <p class="lead">The last of the modding milestone, since the seventh preview: tools for mappers and modders, text
+      in any language, achievements.</p>
     <div class="features">
       <div class="feature">
         <h3>Editor tools for modders</h3>
@@ -788,8 +789,9 @@
     <div class="two-col">
       <div>
         <h3>Play</h3>
-        <p>Download the <a href="https://github.com/Rizilla-OG/OPtech2/releases/tag/m2-preview-7">M2 preview</a> for
-          Windows (64 or 32 bit) or Linux x86_64, an interim build of the modding work so far. You need the Quake II
+        <p>Download <a href="https://github.com/Rizilla-OG/OPtech2/releases/tag/m2">M2</a> for
+          Windows (64 or 32 bit) or Linux x86_64, the finished modding milestone (a pre-release: the engine is still
+          growing). You need the Quake II
           game data (Steam or GOG, the folder holding <code>baseq2</code>).</p>
         <pre><code>Windows:  OpenTech2.exe -datadir "C:\Path\To\Quake 2"
 Linux:    ./OpenTech2 -datadir "/path/to/Quake 2"</code></pre>

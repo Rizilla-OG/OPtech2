@@ -35,7 +35,7 @@
 #define YQ2VERSION "8.71RR16" /* upstream version this fork is based on */
 /* optech2: engine name and own version */
 #define ENGINE_NAME "OpenTech2"
-#define OPTECH2_VERSION "0.1.0-dev"
+#define OPTECH2_VERSION "0.2.0"
 #define BASEDIRNAME "baseq2"
 
 #ifndef YQ2OSTYPE

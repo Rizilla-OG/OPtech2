@@ -5,7 +5,7 @@ tag on the [releases page](https://github.com/Rizilla-OG/OPtech2/releases); unde
 changes were made, with new things first and fixes after. The upstream history is in
 `CHANGELOG.old`.
 
-## Not released yet
+## M2 (`m2`, 2026-11-30)
 
 ### 2026-11-30
 
