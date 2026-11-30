@@ -14,6 +14,20 @@ then a multi-threaded renderer and real-time lighting, while staying playable on
 - Project page and roadmap: https://rizilla-og.github.io/OPtech2/
 - Downloads (pre-releases for Windows and Linux): https://github.com/Rizilla-OG/OPtech2/releases
 - Guides for players, mappers and modders: the [wiki](https://github.com/Rizilla-OG/OPtech2/wiki)
+
+## Why OpenTech2
+
+It doesn't try to out-feature Unreal or Unity; it stands out where they are weak:
+
+- **Instant iteration. Change anything. Blink. It's there.** Edit a running level live, save a map in
+  TrenchBroom and play it seconds later; next, hot reload of everything a mod or game changes.
+- **Moddable by default.** Every game ships with the in-game editor, Lua, plain-text data files and stacked
+  mod folders: players get the tools the developer used.
+- **Tiny and fast.** A small download that starts in a second and runs at hundreds of frames a second on a
+  Steam Deck or an old laptop, with low latency for fast shooters.
+- **The home of the boomer shooter.** Real Quake movement and feel, brush levels and TrenchBroom out of the
+  box, modern rendering on top, a Classic look for purists.
+- **Free and open.** GPL, no royalties, no runtime fees.
 - Every change: [CHANGES.md](CHANGES.md). The upstream readme: [README.yamagi.md](README.yamagi.md)
 
 ## Where it stands
@@ -29,7 +43,7 @@ Pre-release. Each milestone builds on the formats the one before it settles. The
 | **M3 Multi-threaded renderer and presentation**: Vulkan (flagship) and OpenGL 3 drawn from a threaded frontend (after Doom 3 BFG), Vulkan's speed on big maps, frame pacing, FreeSync-aware caps, FSR 1, a new video menu | Next |
 | **M3.5 Temporal image quality**: TAA, AMD FSR 2/3 upscaling, FSR 3 frame generation on Vulkan | Planned |
 | **M4 Lighting and shadows**: materials, per-pixel lights, shadow maps, optional ray tracing, HDR, a light editor; lightmaps stay as the low-end option | Planned |
-| **M5 Supporting systems**: sound occlusion and reverb, large outdoor spaces, hot reload, a Blender pipeline, bots for the re-release | Planned |
+| **M5 Supporting systems**: hot reload of everything, Steam Workshop from the editor, replays, one-click game packaging, sound occlusion and reverb, large outdoor spaces, a Blender pipeline, bots for the re-release | Planned |
 
 What M2 has so far:
 

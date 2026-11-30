@@ -5,6 +5,15 @@ tag on the [releases page](https://github.com/Rizilla-OG/OPtech2/releases); unde
 changes were made, with new things first and fixes after. The upstream history is in
 `CHANGELOG.old`.
 
+## Not released yet
+
+### 2026-11-30
+
+- **Why OpenTech2, in the README and on the roadmap.** Five reasons it stands out next to Unreal and Unity
+  (instant iteration, "Change anything. Blink. It's there."; moddable by default; tiny and fast; the home of
+  the boomer shooter; free and open), and M5 gains the work behind them: hot reload of everything, Steam
+  Workshop from the editor, replays, test checks for modders, one-click game packaging.
+
 ## M2 (`m2`, 2026-11-30)
 
 ### 2026-11-30
