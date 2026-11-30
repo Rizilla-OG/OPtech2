@@ -2000,6 +2000,11 @@ struct edict_s
 	char *pathtarget;
 	char *deathtarget;
 	char *healthtarget; /* optech2: re-release, fired as it takes damage (trigger_health_relay) */
+	/* optech2: misc_spawn_zone, a box volume that spawns monsters */
+	char *zone_monsters; /* the zone's classnames to pick from */
+	int zone_total; /* monsters it spawns in all; 0: no end */
+	int zone_spawned; /* spawned so far */
+	edict_t *spawn_zone; /* a monster: the zone that spawned it */
 	int map_index; /* optech2: its place in the level's entity text + 1 (0: not from the map), for live editing */
 	char *combattarget;
 	char *itemtarget; /* extra target string used by dynamic lights */

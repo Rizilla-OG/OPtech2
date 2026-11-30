@@ -1461,10 +1461,17 @@ namespace
 	}
 
 	/* a brush class added in the editor gets a box volume instead of brushes:
-	   the triggers, and classes whose definitions are brush classes */
+	   the triggers, classes whose definitions are brush classes, and the box
+	   volume point classes (misc_spawn_zone and the other "_zone"s) */
 	bool WantsBox(const char *classname)
 	{
 		const entity_defs::Class *entity_class = entity_defs::Find(classname);
+		const size_t length = strlen(classname);
+
+		if (length > 5 && strcmp(classname + length - 5, "_zone") == 0)
+		{
+			return true;
+		}
 
 		if (entity_class)
 		{

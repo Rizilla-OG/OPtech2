@@ -101,7 +101,26 @@ Every trigger in the stock game takes a box (the ones that use brushes in the
 map: `trigger_multiple`, `trigger_once`, `trigger_push`, `trigger_hurt`,
 `trigger_gravity`, `trigger_monsterjump`, `trigger_teleport` and the rest). A
 trigger with neither brushes nor a box gets a small 16 unit box and a warning
-in the developer console.
+in the developer console. New entities whose class ends in `_zone` get a box
+too.
+
+### Monster spawn zones
+
+`misc_spawn_zone` is a box volume that spawns monsters: each one stands on
+the floor at a free spot somewhere in the box, with the teleport flash. Keys:
+
+| Key | Does |
+|---|---|
+| `monsters` | classnames to pick from at random, comma or space between (default `monster_soldier`) |
+| `count` | how many of its monsters can be alive at once (default 3) |
+| `total` | how many it spawns in all; 0 (default) never stops |
+| `wait` | seconds between spawns (default 5) |
+| `target` | fired once its total has spawned and all of them are dead |
+| `targetname` | using it turns it on and off |
+| spawnflag 1, Start off | it waits to be used before it spawns anything |
+
+It does nothing in deathmatch. Single player pauses while the editor is open,
+so close it (F8) to watch the zone fill.
 
 ## Live editing
 

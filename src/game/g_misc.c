@@ -5151,3 +5151,229 @@ SP_info_nav_lock(edict_t *self)
 	self->svflags |= SVF_NOCLIENT;
 	self->use = info_nav_lock_use;
 }
+
+/*
+ * QUAKED misc_spawn_zone (1 .5 0) (-32 -32 -32) (32 32 32) START_OFF
+ *
+ * optech2: a box volume that spawns monsters, placed in the in-game editor
+ * with no compile. The box is its "mins" and "maxs" keys around its origin.
+ *
+ * "monsters"  classnames to pick from, comma or space between (default monster_soldier)
+ * "count"     how many of its monsters can be alive at once (default 3)
+ * "total"     how many it spawns in all; 0 (default): no end
+ * "wait"      seconds between spawns (default 5)
+ * "target"    fired once its total has spawned and every one of them is dead
+ * "targetname" using it turns it on and off
+ *
+ * START_OFF: it waits to be used before it spawns anything.
+ */
+#define SPAWN_ZONE_START_OFF 1
+
+/* its monsters alive now */
+static int
+spawn_zone_alive(const edict_t *self)
+{
+	int alive = 0;
+
+	for (int i = (int)maxclients->value + 1; i < globals.num_edicts; i++)
+	{
+		const edict_t *other = &g_edicts[i];
+
+		if (other->inuse && other->spawn_zone == self && other->health > 0 && !other->deadflag)
+		{
+			alive++;
+		}
+	}
+
+	return alive;
+}
+
+/* one of its classnames, at random */
+static void
+spawn_zone_pick(const edict_t *self, char *classname, size_t size)
+{
+	const char *list = (self->zone_monsters && self->zone_monsters[0]) ? self->zone_monsters : "monster_soldier";
+	const char *separators = ", \t";
+	int choices = 0;
+	const char *at;
+
+	for (at = list; *at;)
+	{
+		at += strspn(at, separators);
+
+		if (*at)
+		{
+			choices++;
+			at += strcspn(at, separators);
+		}
+	}
+
+	int wanted = (choices > 0) ? (randk() % choices) : 0;
+
+	for (at = list; *at;)
+	{
+		at += strspn(at, separators);
+		size_t length = strcspn(at, separators);
+
+		if (length > 0 && wanted-- == 0)
+		{
+			length = (length < size - 1) ? length : size - 1;
+			memcpy(classname, at, length);
+			classname[length] = '\0';
+			return;
+		}
+
+		at += length;
+	}
+
+	Q_strlcpy(classname, "monster_soldier", size);
+}
+
+/* a monster of the zone, standing on the floor somewhere in the box where
+   it fits; false if no free spot turned up */
+static qboolean
+spawn_zone_spawn(edict_t *self)
+{
+	char classname[64];
+	edict_t *monster = G_Spawn();
+
+	spawn_zone_pick(self, classname, sizeof(classname));
+	monster->classname = G_CopyString(classname, TAG_LEVEL);
+	VectorCopy(self->s.origin, monster->s.origin);
+	monster->s.angles[YAW] = (float)(randk() % 360);
+	memset(&st, 0, sizeof(st)); /* no keys left over from the last entity the map spawned */
+	ED_CallSpawn(monster);
+
+	if (!monster->inuse || !(monster->svflags & SVF_MONSTER))
+	{
+		gi.dprintf("misc_spawn_zone at %s: %s isn't a monster\n", vtos(self->s.origin), classname);
+
+		if (monster->inuse)
+		{
+			G_FreeEdict(monster);
+		}
+
+		return false;
+	}
+
+	for (int attempt = 0; attempt < 12; attempt++)
+	{
+		vec3_t top, bottom;
+		trace_t trace;
+
+		top[0] = self->s.origin[0] + self->mins[0] + frandk() * (self->maxs[0] - self->mins[0]);
+		top[1] = self->s.origin[1] + self->mins[1] + frandk() * (self->maxs[1] - self->mins[1]);
+		top[2] = self->s.origin[2] + self->maxs[2] - monster->maxs[2];
+		VectorCopy(top, bottom);
+		bottom[2] = self->s.origin[2] + self->mins[2] - monster->mins[2];
+
+		if (bottom[2] > top[2])
+		{
+			bottom[2] = top[2]; /* the box is lower than the monster: stand on its floor */
+		}
+
+		trace = gi.trace(top, monster->mins, monster->maxs, bottom, monster, MASK_MONSTERSOLID);
+
+		if (trace.startsolid || trace.allsolid)
+		{
+			continue;
+		}
+
+		VectorCopy(trace.endpos, monster->s.origin);
+		VectorCopy(trace.endpos, monster->s.old_origin);
+		monster->spawn_zone = self;
+		monster->s.event = EV_PLAYER_TELEPORT; /* the teleport flash */
+		gi.linkentity(monster);
+		return true;
+	}
+
+	G_FreeEdict(monster);
+	return false;
+}
+
+void
+spawn_zone_think(edict_t *self)
+{
+	if (!self)
+	{
+		return;
+	}
+
+	const int alive = spawn_zone_alive(self);
+	const qboolean all_spawned = (self->zone_total > 0 && self->zone_spawned >= self->zone_total);
+
+	if (all_spawned)
+	{
+		if (alive == 0)
+		{
+			G_UseTargets(self, self->activator ? self->activator : self);
+			return; /* cleared: it stops */
+		}
+
+		self->nextthink = level.time + 0.5f;
+		return;
+	}
+
+	if (alive < self->count && spawn_zone_spawn(self))
+	{
+		self->zone_spawned++;
+		self->nextthink = level.time + self->wait;
+		return;
+	}
+
+	self->nextthink = level.time + 0.5f; /* full, or no room this time */
+}
+
+void
+spawn_zone_use(edict_t *self, edict_t *other /* unused */, edict_t *activator)
+{
+	if (!self)
+	{
+		return;
+	}
+
+	self->activator = activator;
+
+	if (self->nextthink > 0)
+	{
+		self->nextthink = 0; /* on: off */
+		return;
+	}
+
+	self->nextthink = level.time + FRAMETIME;
+}
+
+void
+SP_misc_spawn_zone(edict_t *self)
+{
+	if (!self)
+	{
+		return;
+	}
+
+	if (deathmatch->value)
+	{
+		G_FreeEdict(self);
+		return;
+	}
+
+	G_SetTriggerShape(self);
+	self->solid = SOLID_NOT;
+	self->movetype = MOVETYPE_NONE;
+	self->svflags |= SVF_NOCLIENT;
+
+	if (self->count <= 0)
+	{
+		self->count = 3;
+	}
+
+	if (self->wait <= 0)
+	{
+		self->wait = 5;
+	}
+
+	self->think = spawn_zone_think;
+	self->use = spawn_zone_use;
+	self->nextthink = (self->spawnflags & SPAWN_ZONE_START_OFF) ? 0 : level.time + 1.0f;
+	gi.linkentity(self);
+}

@@ -1168,6 +1168,18 @@
     ]
 ]
 
+@PointClass base(EditorFlags, Targetname, Targets, Angle, Rendering) size(-32 -32 -32, 32 32 32) color(255 128 0) = misc_spawn_zone : "A box volume that spawns monsters, placed in the in-game editor with no compile. The box is its 'mins' and 'maxs' keys around its origin."
+[
+    spawnflags(flags) = [
+        1 : "Start off" : 0 : "it waits to be used before it spawns anything."
+    ]
+    monsters(string) : "monsters" : : "classnames to pick from, comma or space between (default monster_soldier)"
+    count(integer) : "count" : : "how many of its monsters can be alive at once (default 3)"
+    total(integer) : "total" : : "how many it spawns in all; 0 (default): no end"
+    wait(float) : "wait" : : "seconds between spawns (default 5)"
+    target(target_destination) : "target" : : "fired once its total has spawned and every one of them is dead"
+]
+
 @PointClass base(EditorFlags, Targetname, Targets, Angle, Rendering) size(-16 -16 0, 16 16 32) color(255 128 0) = misc_strogg_ship : "This is a Storgg ship for the flybys. It is trigger_spawned, so you must have something use it for it to show up. There must be a path for it to follow once it is activated."
 [
     speed(float) : "speed" : : "How fast it should fly"

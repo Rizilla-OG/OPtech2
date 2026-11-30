@@ -556,6 +556,8 @@ static const fnlist_entry_t fnentries_use[] =
 		{"trigger_coop_relay_think", (byte *)trigger_coop_relay_think},
 		{"trigger_health_relay_use", (byte *)trigger_health_relay_use},
 		{"trigger_safe_fall_touch", (byte *)trigger_safe_fall_touch},
+		{"spawn_zone_think", (byte *)spawn_zone_think},
+		{"spawn_zone_use", (byte *)spawn_zone_use},
 		{"use_target_healthbar", (byte *)use_target_healthbar},
 		{"check_target_healthbar", (byte *)check_target_healthbar},
 		{"info_nav_lock_use", (byte *)info_nav_lock_use},

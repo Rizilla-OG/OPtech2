@@ -93,6 +93,7 @@ void SP_misc_easterchick ( edict_t * ent ) ;
 void SP_misc_easterchick2 ( edict_t * ent ) ;
 void SP_misc_eastertank ( edict_t * ent ) ;
 void SP_misc_explobox( edict_t * self ) ;
+void SP_misc_spawn_zone(edict_t *self); /* optech2 */
 void SP_misc_physics_prop(edict_t *self);
 void SP_misc_flare ( edict_t * ent ) ;
 void SP_misc_gib_arm ( edict_t * ent ) ;
