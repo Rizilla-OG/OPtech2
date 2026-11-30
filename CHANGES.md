@@ -34,6 +34,10 @@ changes were made, with new things first and fixes after. The upstream history i
   goes in and `zone_leave` when they come out, die or leave, with the zone's name and the player. Using it
   turns it on and off. In the stock FGD; new lua-zone check.
 
+- **README rewritten.** The OpenTech2 banner at the top, what the engine is for, where each milestone
+  stands and what comes next, an up-to-date summary of M2 (editor tools and box volumes included), and a
+  short guide to the checks in place of the long list.
+
 ## M2 preview 7 (`m2-preview-7`, 2026-11-28 to 2026-11-29)
 
 ### 2026-11-29

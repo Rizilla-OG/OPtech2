@@ -1,45 +1,52 @@
-# OpenTech2
+<p align="center"><img src="stuff/pics/opentech2_splash.png" alt="OpenTech2 engine" width="100%"></p>
 
 [![Linux](https://github.com/Rizilla-OG/OPtech2/actions/workflows/linux_x86_64.yml/badge.svg)](https://github.com/Rizilla-OG/OPtech2/actions/workflows/linux_x86_64.yml)
 [![Windows](https://github.com/Rizilla-OG/OPtech2/actions/workflows/win_mingw.yml/badge.svg)](https://github.com/Rizilla-OG/OPtech2/actions/workflows/win_mingw.yml)
 [![macOS](https://github.com/Rizilla-OG/OPtech2/actions/workflows/macos.yml/badge.svg)](https://github.com/Rizilla-OG/OPtech2/actions/workflows/macos.yml)
 
-OpenTech2 is a Quake II derived engine for building an original game:
-no arbitrary limits for mappers and modders, a multi-threaded renderer, and per-pixel
-lighting with real-time shadows, while staying playable on modest hardware.
+OpenTech2 is an open Quake II engine, forked from
+[Yamagi Quake II Remaster](https://github.com/yquake2/yquake2remaster) and built for two things: an
+original game in development on it, and anyone who mods Quake II. It runs the classic game and the 2023
+re-release (its episodes, and game libraries such as mods built for it), and it is moving step by step
+towards a modern engine: no arbitrary limits, mods without engine changes, an in-game editor, physics,
+then a multi-threaded renderer and real-time lighting, while staying playable on modest hardware.
 
-Project page: https://rizilla-og.github.io/OPtech2/
+- Project page and roadmap: https://rizilla-og.github.io/OPtech2/
+- Downloads (pre-releases for Windows and Linux): https://github.com/Rizilla-OG/OPtech2/releases
+- Guides for players, mappers and modders: the [wiki](https://github.com/Rizilla-OG/OPtech2/wiki)
+- Every change: [CHANGES.md](CHANGES.md). The upstream readme: [README.yamagi.md](README.yamagi.md)
 
-It is a fork of [Yamagi Quake II Remaster](https://github.com/yquake2/yquake2remaster)
-(see [README.yamagi.md](README.yamagi.md) for the upstream readme). Stock Quake II maps
-and assets keep loading and serve as test content.
+## Where it stands
 
-## Status
+Pre-release. Each milestone builds on the formats the one before it settles; downloads come out as
+"M2 preview" builds while M2 is under way.
 
-- **M0 Foundation:** done. One-command build, screenshot regression check, benchmark.
-- **M1 Remove limits:** done. Raised client render, particle, light and sound limits; 1024 packet
-  entities, 8192 entities; bigger configstring and image limits (protocol 2025); 60 Hz server tick
-  with client smoothing; network packet splitting; maps past +-4096 units with extended QBSP and BSPX
-  lightmaps; IQM models, true-color textures, more sound formats; saves that load across builds.
-- **M2 Modding and gameplay systems:** in progress (20 of 25 tasks). Done so far:
-  - **Mods:** stacked mod folders, sandboxed Lua scripts, items, weapons, monsters and behaviours in
-    text files, surface materials, every menu as a data page, re-release game libraries (q2arpg and
-    other re-release mods) with their saves, HUD and prediction.
-  - **Game:** the client game module and id's re-release HUD, shared player movement, game-defined
-    net fields, monster navigation (ledges, lifts, jumps, ladders), the re-release's AI and features.
-  - **Systems:** the animation system (layers, frame events), Jolt physics (gibs, debris, props,
-    barrels, movers), the in-game editor (F8: live editing, gizmo, undo, FGD entity definitions, map
-    edit files, bake and export), and the re-release map entities PSX and Call of the Machine use (boss
-    health bars, health relays, safe falls).
-  - **Left:** the editor's modder tools, box volumes and TrenchBroom loop; scalable Unicode text;
-    achievements.
+| Milestone | State |
+|---|---|
+| **M0 Foundation**: one-command build, screenshot regression check, benchmark | Done |
+| **M1 Remove limits**: 60 Hz server tick, 8192 entities, maps past +-4096 units (extended QBSP, BSPX lightmaps), packet splitting, IQM models, true-color textures, more sound formats, saves that load across builds | Done |
+| **M2 Modding and gameplay systems** | 22 of 25 tasks |
+| **M3 Multi-threaded renderer**: OpenGL on its own thread (after Doom 3 BFG), the Vulkan renderer's speed on big maps | Next |
+| **M4 Lighting and shadows**: materials, per-pixel lights, shadow maps, a light editor; lightmaps stay as the low-end option | Planned |
+| **M5 Supporting systems**: sound occlusion and reverb, large outdoor spaces, hot reload, a Blender pipeline, bots for the re-release | Planned |
 
-  Details: [CHANGES.md](CHANGES.md), the [wiki](https://github.com/Rizilla-OG/OPtech2/wiki) and the
-  [roadmap](https://rizilla-og.github.io/OPtech2/roadmap.html).
+What M2 has so far:
 
-Downloads (pre-releases, Windows and Linux): https://github.com/Rizilla-OG/OPtech2/releases
-
-Changes are listed in [CHANGES.md](CHANGES.md).
+- **Mods without engine changes:** stacked mod folders, sandboxed Lua 5.4 scripts, items, weapons,
+  monsters and surface materials in text files, every menu a data page, a client game module and
+  game-defined network fields.
+- **The re-release:** its episodes (Quake II, The Reckoning, Ground Zero, Call of the Machine, Quake II
+  64), its game libraries with their saves, HUD, prediction and weapon wheels (id's own game and mods
+  built on it, such as [q2arpg](https://github.com/Rizilla-OG/q2arpg), which ships in the download), and
+  its monster AI and map entities in the classic game, which keeps running on the classic data too.
+- **Game systems:** monster navigation (ledges, lifts, jumps, ladders, teleporters), an animation system
+  (layers, frame events), and Jolt physics for gibs, debris, props, barrels and movers.
+- **In-game editor (F8, experimental):** fly around the map you're playing and move, turn, add, delete
+  and change its entities live, with undo, FGD entity definitions, multi-select, a grid, linking, click
+  to place, and box volumes (triggers, monster spawn zones and Lua zones placed with no compile).
+  Changes stay beside the map in an edits file until you bake or export them.
+- **Left in M2:** the TrenchBroom loop (save the map there, it compiles and reloads in the game),
+  scalable Unicode text, achievements.
 
 ## Build
 
@@ -146,58 +153,38 @@ teleporters when its path goes through one.
 
 ## Checks
 
-All checks use a temporary HOME, so your own config and saves are never touched. Most run on a fixed
-clock (`+set fixedtime 16667`: every frame is one 60 Hz tick), so they play out the same way on every run
-and finish faster than real time; the ones that time real speed or run a separate server keep the real
-clock. `run_all.py --headless` runs only the checks that need no window or sound device.
+More than 50 automatic checks cover the engine: screenshots against reference images, a timedemo
+benchmark, multiplayer and packet splitting, the limits and stress maps, IQM models, savegames, mods,
+scripts and definitions, menus, monster navigation, physics, the re-release game libraries (and q2arpg),
+and the editor. They all use a temporary HOME, so your own config and saves are never touched, and most
+run on a fixed 60 Hz clock, so they play out the same way every time.
 
-- `python3 tests/screenshots/screenshot_check.py`: fixed viewpoints vs. reference images
-- `python3 tests/benchmark/benchmark.py`: timedemo against the saved baseline
-- `python3 tests/multiplayer/mp_check.py`: two clients on a dedicated server
-- `python3 tests/multiplayer/net_check.py`: traffic per player at several tick rates
-- `python3 tests/multiplayer/split_check.py`: packet splitting, clean and with loss
-- `python3 tests/maps/make_limits_map.py`, then `tests/maps/limits_check.py`: oversized test map
-- `python3 tests/maps/make_stress_map.py`, then `tests/maps/stress_check.py`: ~3800 entities, frame times
-- `python3 tests/models/iqm_check.py`: IQM test model (two bones, bend animation) in a small map
-- `python3 tests/savegame/save_check.py`: save and load, player and every entity compared
-- `python3 tests/cgame/cgame_check.py`: loads a test client game module and checks the engine's imports
-- `python3 tests/pmove/pmove_check.py`: player movement runs from the game library; a scripted walk on base1
-- `python3 tests/maps/make_lift_map.py`, then `tests/pmove/lift_check.py`: prediction while riding a lift
-- `python3 tests/maps/texture_check.py`: true-color textures
-- `python3 tests/sound/sound_check.py`: the extra sound formats
-- `python3 tests/tickrate/tick_check.py`, `damage_check.py`: 10 Hz vs 60 Hz behaviour
-- `python3 tests/mod/mod_check.py`: the test mod against the stock game (weapon, effect, HUD, movement)
-- `python3 tests/mod/stack_check.py`: stacked mod folders, override order, joining players
-- `python3 tests/mod/script_check.py`: Lua scripts from three mods, events, sandbox limits
-- `python3 tests/mod/defs_check.py`: item definitions from two mods, a new weapon, mistakes reported
-- `python3 tests/mod/weapon_defs_check.py`: weapon damage, pellets and speed from a definition, against stock
-- `python3 tests/mod/monster_check.py`: a new monster from a definition, damage and death events, drops
-- `python3 tests/maps/make_nav_map.py`, then `tests/nav/nav_check.py`: navigation mesh, paths around a wall, cache
-- `python3 tests/nav/monster_nav_check.py`: a Berserker paths around the wall to the player (and stock, to compare); hearing at 60 Hz
-- `python3 tests/maps/make_ledge_map.py`, then `tests/nav/ledge_check.py`: ledge drops, one way, not from too high; a Berserker walks off a ledge to the player
-- `python3 tests/maps/make_plat_map.py`, then `tests/nav/plat_check.py`: monsters (Berserker, Tank) ride a lift up and down to the player
-- `python3 tests/maps/make_jump_map.py`, then `tests/nav/jump_check.py`: a Berserker jumps up a ledge through a gap, using a re-release navigation file's barrier jump
-- `python3 tests/maps/make_leap_map.py`, then `tests/nav/leap_check.py`: a Berserker leaps a pit, using a re-release navigation file's long jump
-- `python3 tests/maps/make_ladder_map.py`, then `tests/nav/ladder_check.py`: a Berserker climbs a ladder to a balcony and takes a teleporter into a vault
-- `python3 tests/menus/datamenu_check.py`: menu pages from files, the shipped pages against the stock menus, scripts, mouse
-- `python3 tests/rerelease/rr_path_check.py`: a re-release game's monsters path on our mesh (a Berserker through a slot, a Tank around)
-- `python3 tests/run_all.py`: all of the above and more (`--list` names them)
+```
+python3 tests/run_all.py --headless      # the checks that need no window or sound device
+python3 tests/run_all.py --list          # every check, and the script behind it
+python3 tests/run_all.py --data both     # on the classic and the re-release data
+```
 
 ## Physics
 
-Gibs and debris are rigid bodies in a Jolt Physics world (MIT license, bundled in
-`src/common/physics/jolt`): they tumble, bounce off the map's brushes, settle where they land, get
-thrown around by explosions and shots, and players and monsters shove them aside when they walk
-through. Players and monsters themselves still move the Quake II way. `g_physics 0` gives the stock
-gibs back.
+Gibs, debris, props (`misc_physics_prop`) and exploding barrels are rigid bodies in a Jolt Physics
+world (MIT license, bundled in `src/common/physics/jolt`): they tumble, bounce off the map's brushes,
+settle where they land, ride lifts and get pushed by doors, get thrown around by explosions and shots,
+and players and monsters shove them aside when they walk through. Re-release game libraries can use the
+same world (q2arpg's loot drops do). Players and monsters themselves still move the Quake II way.
+`g_physics 0` gives the stock behaviour back.
 
 ## Editor
 
 F8 (or `editor`) opens the in-game entity editor on the GL3 and GL4 renderers: move, turn, add,
-delete and change map entities, with undo; changes happen live in the running level. Keys get
-dropdowns, checkboxes and colour pickers from FGD entity definitions. Changes go to `maps/<map>.edits` beside the map and load
-with it; `editor_bake` and `editor_export` make them part of the map. See
-[mods/EDITOR.md](mods/EDITOR.md). The editor is experimental: use it only on backed-up maps and game folders, and report problems on
+delete and change map entities, live in the running level, with undo. Keys get dropdowns, checkboxes
+and colour pickers from FGD entity definitions. Modder tools: pick many entities at once, a grid with
+nudge keys, drop to the floor, focus, copy-drag, lines between what triggers what, linking and click to
+place. Box volumes need no compile: any trigger can be a plain box with handles on its faces,
+`misc_spawn_zone` spawns monsters in its box and `trigger_lua` tells Lua scripts who walks in and out.
+Changes go to `maps/<map>.edits` beside the map and load with it; `editor_bake` and `editor_export`
+make them part of the map. See [mods/EDITOR.md](mods/EDITOR.md). The editor is experimental: use it
+only on backed-up maps and game folders, and report problems on
 [GitHub](https://github.com/Rizilla-OG/OPtech2/issues).
 
 ## Code scanning
