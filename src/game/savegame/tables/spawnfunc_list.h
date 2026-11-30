@@ -417,6 +417,11 @@
 	{"trigger_once", SP_trigger_once},
 	{"trigger_push", SP_trigger_push},
 	{"trigger_relay", SP_trigger_relay},
+	{"trigger_coop_relay", SP_trigger_coop_relay}, /* optech2: re-release */
+	{"trigger_health_relay", SP_trigger_health_relay},
+	{"trigger_safe_fall", SP_trigger_safe_fall},
+	{"target_healthbar", SP_target_healthbar},
+	{"info_nav_lock", SP_info_nav_lock},
 	{"trigger_teleport", SP_trigger_teleport},
 	{"turret_base", SP_turret_base},
 	{"turret_breach", SP_turret_breach},

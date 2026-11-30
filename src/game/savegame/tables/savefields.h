@@ -55,6 +55,7 @@ static const savefield_t savefields_edict[] = {
 	{"team", offsetof(edict_t, team), sizeof(((edict_t *)0)->team), SF_STRING},
 	{"pathtarget", offsetof(edict_t, pathtarget), sizeof(((edict_t *)0)->pathtarget), SF_STRING},
 	{"deathtarget", offsetof(edict_t, deathtarget), sizeof(((edict_t *)0)->deathtarget), SF_STRING},
+	{"healthtarget", offsetof(edict_t, healthtarget), sizeof(((edict_t *)0)->healthtarget), SF_STRING},
 	{"combattarget", offsetof(edict_t, combattarget), sizeof(((edict_t *)0)->combattarget), SF_STRING},
 	{"itemtarget", offsetof(edict_t, itemtarget), sizeof(((edict_t *)0)->itemtarget), SF_STRING},
 	{"target_ent", offsetof(edict_t, target_ent), sizeof(((edict_t *)0)->target_ent), SF_EDICT},
@@ -507,6 +508,8 @@ static const savefield_t savefields_client[] = {
 	{"heightfog.falloff", offsetof(gclient_t, heightfog.falloff), sizeof(((gclient_t *)0)->heightfog.falloff), SF_RAW},
 	{"heightfog.density", offsetof(gclient_t, heightfog.density), sizeof(((gclient_t *)0)->heightfog.density), SF_RAW},
 	{"landmark_name", offsetof(gclient_t, landmark_name), sizeof(((gclient_t *)0)->landmark_name), SF_STRING},
+	{"landmark_free_fall", offsetof(gclient_t, landmark_free_fall), sizeof(((gclient_t *)0)->landmark_free_fall), SF_RAW},
+	{"landmark_noise_time", offsetof(gclient_t, landmark_noise_time), sizeof(((gclient_t *)0)->landmark_noise_time), SF_RAW},
 };
 
 static const savefield_t savefields_level[] = {
@@ -559,6 +562,8 @@ static const savefield_t savefields_level[] = {
 	{"next_auto_save", offsetof(level_locals_t, next_auto_save), sizeof(((level_locals_t *)0)->next_auto_save), SF_RAW},
 	{"is_n64", offsetof(level_locals_t, is_n64), sizeof(((level_locals_t *)0)->is_n64), SF_RAW},
 	{"story_active", offsetof(level_locals_t, story_active), sizeof(((level_locals_t *)0)->story_active), SF_RAW},
+	{"health_bar_entities[0]", offsetof(level_locals_t, health_bar_entities[0]), sizeof(((level_locals_t *)0)->health_bar_entities[0]), SF_EDICT},
+	{"health_bar_entities[1]", offsetof(level_locals_t, health_bar_entities[1]), sizeof(((level_locals_t *)0)->health_bar_entities[1]), SF_EDICT},
 };
 
 static const savefield_t savefields_game[] = {

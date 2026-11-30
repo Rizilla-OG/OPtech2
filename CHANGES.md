@@ -9,6 +9,19 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-11-29
 
+- **Re-release map entities in the stock game.** Quake II PSX and Call of the Machine maps use
+  re-release entities our game library didn't have; on Linux (where PSX only ships a Windows game
+  library) and anywhere our game runs them, they were dropped. Now: `target_healthbar` (boss health
+  bars at the top of the HUD, two at most, staying `delay` seconds after the boss dies; Jorg's moves over
+  to the Makron), `trigger_health_relay` with a monster's `healthtarget` (fires once the monster is down
+  to `speed` of its health), `trigger_coop_relay` (fires only when every co-op player is inside; AUTO_FIRE
+  checks by itself), `trigger_safe_fall` (the next landing does no damage and makes no noise) and
+  `info_nav_lock` (locks doors for navigation). New keys: `healthtarget`, `itemtarget` (a monster's
+  dropped item fires it), `message2`, `alpha`, and `noise_start` / `noise_middle` / `noise_end` (replace a
+  mover's sounds; "" or "0" silences one). All 20 PSX single player maps now load with no unknown
+  classes. The stock FGD gains these classes and the re-release's rendering, shadow light and mover
+  sound keys (464 classes). `tools/gen_save_fields.py` handles short arrays of entity pointers. New
+  check `rr-entities`.
 - **Editor: entity definitions (FGD files).** The editor reads every `fgd/<name>.fgd` in the game
   folders in play (the format TrenchBroom uses; a class in a higher folder replaces a lower one) and
   edits each key by its type: a searchable classname list, dropdowns for choices, spawnflags as named

@@ -1189,6 +1189,8 @@ G_SetStats(edict_t *ent)
 	/* optech2: coop lives and why a dead player waits */
 	ent->client->ps_rrstats[STAT_LIVES] = (coop->value && g_coop_enable_lives->value) ? ent->client->pers.lives + 1 : 0;
 	ent->client->ps_rrstats[STAT_COOP_RESPAWN] = ent->client->coop_respawn_state ? CONFIG_COOP_RESPAWN_STRING + (ent->client->coop_respawn_state - 1) : 0;
+
+	G_SetHealthBarStats(ent); /* optech2: target_healthbar's boss bars */
 }
 
 void

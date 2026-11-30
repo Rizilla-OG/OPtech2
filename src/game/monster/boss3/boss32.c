@@ -1269,4 +1269,17 @@ MakronToss(edict_t *self)
 
 	ent->enemy = self->enemy;
 	ent->oldenemy = self->oldenemy;
+
+	/* optech2: a boss health bar on Jorg moves over to the Makron he throws out */
+	{
+		int i;
+
+		for (i = 0; i < MAX_HEALTH_BARS; i++)
+		{
+			if (level.health_bar_entities[i] && level.health_bar_entities[i]->enemy == self)
+			{
+				level.health_bar_entities[i]->enemy = ent;
+			}
+		}
+	}
 }

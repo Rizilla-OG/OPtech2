@@ -1058,6 +1058,17 @@ T_Damage(edict_t *targ, edict_t *inflictor, edict_t *attacker, vec3_t dir,
 
 			Defs_AfterPain(targ, debounceBefore); /* optech2: its definition's pain_delay */
 		}
+
+		/* optech2: the re-release's healthtarget, fired each time it's hurt
+		   (a trigger_health_relay waits for its share of health) */
+		if (targ->healthtarget && take)
+		{
+			char *target = targ->target;
+
+			targ->target = targ->healthtarget;
+			G_UseTargets(targ, targ->enemy ? targ->enemy : attacker);
+			targ->target = target;
+		}
 	}
 	else if (client)
 	{

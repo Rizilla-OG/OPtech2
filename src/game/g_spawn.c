@@ -686,6 +686,37 @@ ED_CallSpawnStock(edict_t *ent)
  */
 edict_t *ed_spawn_failed; /* optech2: the last entity that found no spawn function */
 
+/* optech2: the re-release's "noise_start", "noise_middle" and "noise_end"
+   replace a mover's own sounds; "" or "0" silences one */
+static int
+ED_MoverSound(int current, const char *wanted)
+{
+	if (!wanted)
+	{
+		return current;
+	}
+
+	if (!*wanted || *wanted == '0' || *wanted == ' ')
+	{
+		return 0;
+	}
+
+	return gi.soundindex(wanted);
+}
+
+static void
+ED_OverrideMoverSounds(edict_t *ent)
+{
+	if (!st.noise_start && !st.noise_middle && !st.noise_end)
+	{
+		return;
+	}
+
+	ent->moveinfo.sound_start = ED_MoverSound(ent->moveinfo.sound_start, st.noise_start);
+	ent->moveinfo.sound_middle = ED_MoverSound(ent->moveinfo.sound_middle, st.noise_middle);
+	ent->moveinfo.sound_end = ED_MoverSound(ent->moveinfo.sound_end, st.noise_end);
+}
+
 void
 ED_CallSpawn(edict_t *ent)
 {
@@ -714,6 +745,11 @@ ED_CallSpawn(edict_t *ent)
 	if (ent && ent->inuse && (ent->svflags & SVF_MONSTER))
 	{
 		Script_MonsterSpawn(ent); /* optech2 */
+	}
+
+	if (ent && ent->inuse)
+	{
+		ED_OverrideMoverSounds(ent);
 	}
 }
 
@@ -1426,13 +1462,13 @@ SpawnEntities(const char *mapname, char *entities, const char *spawnpoint)
 static char *single_statusbar =
 	"yb	-24 "
 
-/* health */
+	/* health */
 	"xv	0 "
 	"hnum "
 	"xv	50 "
 	"pic 0 "
 
-/* ammo */
+	/* ammo */
 	"if 2 "
 	"	xv	100 "
 	"	anum "
@@ -1440,7 +1476,7 @@ static char *single_statusbar =
 	"	pic 2 "
 	"endif "
 
-/* armor */
+	/* armor */
 	"if 4 "
 	"	xv	200 "
 	"	rnum "
@@ -1448,7 +1484,7 @@ static char *single_statusbar =
 	"	pic 4 "
 	"endif "
 
-/* selected item */
+	/* selected item */
 	"if 6 "
 	"	xv	296 "
 	"	pic 6 "
@@ -1456,7 +1492,7 @@ static char *single_statusbar =
 
 	"yb	-50 "
 
-/* picked up item */
+	/* picked up item */
 	"if 7 "
 	"	xv	0 "
 	"	pic 7 "
@@ -1466,7 +1502,7 @@ static char *single_statusbar =
 	"	yb	-50 "
 	"endif "
 
-/* timer */
+	/* timer */
 	"if 9 "
 	"	xv	262 "
 	"	num	2	10 "
@@ -1474,12 +1510,17 @@ static char *single_statusbar =
 	"	pic	9 "
 	"endif "
 
-/*  help / weapon icon */
+	/*  help / weapon icon */
 	"if 11 "
 	"	xv	148 "
 	"	pic	11 "
 	"endif "
-;
+
+	/* optech2: the re-release's boss health bars (target_healthbar), at the top */
+	"if 52 "
+	"	yt	24 "
+	"	health_bars "
+	"endif ";
 
 static char *dm_statusbar =
 	"yb	-24 "

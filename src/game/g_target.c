@@ -2517,3 +2517,186 @@ SP_target_story(edict_t *self)
 
 	self->use = use_target_story;
 }
+
+/*
+ * QUAKED target_healthbar (0 1 0) (-8 -8 -8) (8 8 8) PVS_ONLY
+ * optech2: the re-release's boss health bar. When fired, shows a health
+ * bar at the top of the screen for the monster it targets (two at most).
+ *
+ * PVS_ONLY - only shown to players who can see the monster's area
+ *
+ * "target"  the monster
+ * "message" the name over the bar
+ * "delay"   seconds the bar stays after the monster dies
+ */
+
+#define SPAWNFLAG_HEALTHBAR_PVS_ONLY 1
+
+void
+use_target_healthbar(edict_t *ent, edict_t *other /* unused */, edict_t *activator /* unused */)
+{
+	edict_t *target;
+	int i;
+
+	if (!ent)
+	{
+		return;
+	}
+
+	target = G_PickTarget(ent->target);
+
+	if (!target)
+	{
+		gi.dprintf("%s at %s: no target\n", ent->classname, vtos(ent->s.origin));
+		G_FreeEdict(ent);
+		return;
+	}
+
+	for (i = 0; i < MAX_HEALTH_BARS; i++)
+	{
+		if (level.health_bar_entities[i])
+		{
+			continue;
+		}
+
+		ent->enemy = target;
+		level.health_bar_entities[i] = ent;
+		gi.configstring(CONFIG_HEALTH_BAR_NAME, ent->message);
+		return;
+	}
+
+	gi.dprintf("%s at %s: too many health bars\n", ent->classname, vtos(ent->s.origin));
+	G_FreeEdict(ent);
+}
+
+void
+check_target_healthbar(edict_t *ent)
+{
+	const edict_t *target;
+
+	if (!ent)
+	{
+		return;
+	}
+
+	target = G_PickTarget(ent->target);
+
+	if (!target || !(target->svflags & SVF_MONSTER))
+	{
+		if (target)
+		{
+			gi.dprintf("%s at %s: its target isn't a monster\n", ent->classname, vtos(ent->s.origin));
+		}
+
+		G_FreeEdict(ent);
+	}
+}
+
+void
+SP_target_healthbar(edict_t *self)
+{
+	if (!self)
+	{
+		return;
+	}
+
+	if (deathmatch->value)
+	{
+		G_FreeEdict(self);
+		return;
+	}
+
+	if (!self->target || !*self->target)
+	{
+		gi.dprintf("%s at %s: no target\n", self->classname, vtos(self->s.origin));
+		G_FreeEdict(self);
+		return;
+	}
+
+	if (!self->message)
+	{
+		gi.dprintf("%s at %s: no message\n", self->classname, vtos(self->s.origin));
+		G_FreeEdict(self);
+		return;
+	}
+
+	self->use = use_target_healthbar;
+	self->think = check_target_healthbar;
+	self->nextthink = level.time + FRAMETIME;
+}
+
+/* optech2: each frame, the health bars' bytes for a player's HUD
+   (STAT_HEALTH_BARS: per bar 7 bits of health, 1 bit "shown") */
+void
+G_SetHealthBarStats(edict_t *player)
+{
+	unsigned char bars[2] = {0, 0};
+	int i;
+
+	if (!player || !player->client)
+	{
+		return;
+	}
+
+	for (i = 0; i < MAX_HEALTH_BARS; i++)
+	{
+		edict_t *bar = level.health_bar_entities[i];
+		edict_t *monster;
+		float health_left;
+
+		if (!bar)
+		{
+			continue;
+		}
+
+		monster = bar->enemy;
+
+		/* staying up for a while after the monster died */
+		if (bar->timestamp)
+		{
+			if (bar->timestamp < level.time)
+			{
+				level.health_bar_entities[i] = NULL;
+				continue;
+			}
+
+			bars[i] = 0x80;
+			continue;
+		}
+
+		if (!monster || !monster->inuse || monster->health <= 0)
+		{
+			/* a dead Jorg is about to throw the Makron out: the bar waits
+			   for him (MakronToss hands it over) */
+			if (monster && monster->inuse && monster->classname && !strcmp(monster->classname, "monster_jorg"))
+			{
+				bars[i] = 0x80;
+				continue;
+			}
+
+			if (bar->delay)
+			{
+				bar->timestamp = level.time + bar->delay;
+				bars[i] = 0x80;
+			}
+			else
+			{
+				level.health_bar_entities[i] = NULL;
+			}
+
+			continue;
+		}
+
+		if ((bar->spawnflags & SPAWNFLAG_HEALTHBAR_PVS_ONLY) && !gi.inPVS(player->s.origin, monster->s.origin))
+		{
+			continue;
+		}
+
+		health_left = (monster->max_health > 0) ? (float)monster->health / (float)monster->max_health : 0;
+		health_left = (health_left < 0) ? 0 : (health_left > 1) ? 1
+																: health_left;
+		bars[i] = (unsigned char)(health_left * 127) | 0x80;
+	}
+
+	player->client->ps_rrstats[STAT_HEALTH_BARS] = (short)(bars[0] | (bars[1] << 8));
+}

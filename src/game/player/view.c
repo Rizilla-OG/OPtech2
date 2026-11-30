@@ -892,6 +892,15 @@ P_FallingDamage(edict_t *ent)
 		return;
 	}
 
+	/* optech2: the re-release's free fall (trigger_safe_fall): this landing
+	   hurts nothing and makes no noise monsters hear */
+	if (ent->client->landmark_free_fall)
+	{
+		delta = (delta > 30) ? 30 : delta;
+		ent->client->landmark_free_fall = false;
+		ent->client->landmark_noise_time = level.time + 0.1f;
+	}
+
 	if (delta < 15)
 	{
 		ent->s.event = EV_FOOTSTEP;

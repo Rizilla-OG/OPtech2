@@ -162,16 +162,46 @@ HEADER = """// OpenTech2 entity definitions for the stock game (baseq2).
     ]
 ]
 
-@baseclass base(EditorFlags, Targetname, Angle) = Monster [
+// Keys the re-release added that most point entities take.
+@baseclass = Rendering [
+    alpha(float) : "See-through" : : "0 to 1; 1 is solid."
+    scale(float) : "Model scale" : : "One number, or x y z."
+    rgba(string) : "Tint" : : "Red green blue alpha, 0 to 255 each."
+    fade_start_dist(float) : "Fade start" : : "Distance where the model starts to fade out."
+    fade_end_dist(float) : "Fade end" : : "Distance where it's gone."
+    effects(integer) : "Effects" : : "Effect flags (EF_*) to add."
+]
+
+@baseclass = ShadowLight [
+    shadowlightradius(float) : "Shadow light radius" : : "Makes this a real-time shadow-casting light of this radius."
+    shadowlightintensity(float) : "Shadow light brightness"
+    shadowlightresolution(integer) : "Shadow map size"
+    shadowlightstyle(integer) : "Shadow light style"
+    shadowlightconeangle(float) : "Shadow light cone" : : "Degrees, for a spotlight."
+    shadowlightstartfadedistance(float) : "Shadow light fade start"
+    shadowlightendfadedistance(float) : "Shadow light fade end"
+    shadowlightstyletarget(target_destination) : "Shadow light style from" : : "Takes its style from this entity."
+]
+
+// Movers: replace their sounds; "" or 0 silences one.
+@baseclass = MoverSounds [
+    noise_start(string) : "Start sound"
+    noise_middle(string) : "Moving sound"
+    noise_end(string) : "Stop sound"
+]
+
+@baseclass base(EditorFlags, Targetname, Angle, Rendering) = Monster [
     target(target_destination) : "Target" : : "Path corner to walk to, or fired when it first sees a player."
     combattarget(target_destination) : "Combat target" : : "Point it runs to when it starts fighting."
     deathtarget(target_destination) : "Death target" : : "Fired when it dies."
     killtarget(target_destination) : "Kill target"
     item(string) : "Item it drops" : : "An item classname, dropped when it dies."
     health_multiplier(float) : "Health multiplier" : 1
+    healthtarget(target_destination) : "Health target" : : "Fired each time it's hurt; point it at a trigger_health_relay."
+    itemtarget(target_destination) : "Item target" : : "Fired when the item it drops is picked up."
 ]
 
-@baseclass base(EditorFlags, Targetname, Angle) = Item [
+@baseclass base(EditorFlags, Targetname, Angle, Rendering) = Item [
     target(target_destination) : "Target" : : "Fired when it's picked up."
 ]
 """
@@ -301,7 +331,8 @@ def description(body, flags):
                 or re.match(r"-?\d+[).=]?\s", stripped)):
             break
         text.append(stripped)
-    return " ".join(text)[:300]
+    joined = " ".join(text)[:300]
+    return joined[:1].upper() + joined[1:]
 
 
 def main():
@@ -315,15 +346,18 @@ def main():
         if name == "worldspawn":
             bases = ["CompilerWorld"]
         elif name == "light" or name.startswith("light_spot"):
-            bases = ["EditorFlags", "Targetname", "Targets", "Angle", "CompilerLight"]
+            bases = ["EditorFlags", "Targetname", "Targets", "Angle", "CompilerLight", "ShadowLight"]
         elif name.startswith("monster_"):
             bases = ["Monster"]
         elif name.split("_")[0] in ("item", "weapon", "ammo", "key"):
             bases = ["Item"]
+        elif solid and name in ("func_door", "func_door_rotating", "func_door_secret", "func_plat", "func_plat2",
+                                "func_train", "func_button", "func_water", "func_rotating"):
+            bases = ["EditorFlags", "Targetname", "Targets", "CompilerBrush", "MoverSounds"]
         elif solid:
             bases = ["EditorFlags", "Targetname", "Targets", "CompilerBrush"]
         else:
-            bases = ["EditorFlags", "Targetname", "Targets", "Angle"]
+            bases = ["EditorFlags", "Targetname", "Targets", "Angle", "Rendering"]
 
         head = "@SolidClass" if solid else "@PointClass"
         if bases:

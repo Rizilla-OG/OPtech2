@@ -1685,3 +1685,314 @@ SP_misc_update_spawner(edict_t *self)
 	InitTrigger(self);
 	self->touch = misc_update_spawner_touch;
 }
+
+/*
+ * ==============================================================================
+ *
+ * optech2: the re-release's trigger_coop_relay, trigger_health_relay and
+ * trigger_safe_fall (Quake II PSX and other re-release maps use them)
+ *
+ * ==============================================================================
+ */
+
+#define SPAWNFLAG_COOP_RELAY_AUTO_FIRE 1
+
+/* a player that doesn't count toward "everyone is here": dead, flying
+   about in noclip, a spectator, or not in a player body */
+static qboolean
+trigger_coop_relay_skip(const edict_t *player)
+{
+	return (player->health <= 0 || player->deadflag || player->movetype == MOVETYPE_NOCLIP ||
+			player->client->resp.spectator || player->s.modelindex != 255);
+}
+
+static qboolean
+trigger_coop_relay_inside(const edict_t *self, const edict_t *player)
+{
+	int n;
+
+	for (n = 0; n < 3; n++)
+	{
+		if (player->absmin[n] > self->absmax[n] || player->absmax[n] < self->absmin[n])
+		{
+			return false;
+		}
+	}
+
+	return true;
+}
+
+/* true when every counted player is inside; tells the ones outside to come
+   (message2), at most every 5 seconds */
+static qboolean
+trigger_coop_relay_everyone_here(edict_t *self)
+{
+	qboolean everyone = true;
+	int i;
+
+	if (!coop->value)
+	{
+		return true; /* single player: a plain trigger_relay */
+	}
+
+	for (i = 1; i <= game.maxclients; i++)
+	{
+		edict_t *player = &g_edicts[i];
+
+		if (!player->inuse || !player->client || trigger_coop_relay_skip(player))
+		{
+			continue;
+		}
+
+		if (trigger_coop_relay_inside(self, player))
+		{
+			continue;
+		}
+
+		if (self->timestamp < level.time && self->map)
+		{
+			gi.centerprintf(player, "%s", self->map);
+		}
+
+		everyone = false;
+	}
+
+	return everyone;
+}
+
+void
+trigger_coop_relay_use(edict_t *self, edict_t *other /* unused */, edict_t *activator)
+{
+	const char *message;
+
+	if (!self)
+	{
+		return;
+	}
+
+	if (!trigger_coop_relay_everyone_here(self))
+	{
+		if (self->timestamp < level.time && activator && activator->client && self->message)
+		{
+			gi.centerprintf(activator, "%s", self->message);
+		}
+
+		self->timestamp = level.time + 5;
+		return;
+	}
+
+	/* fire without printing its own message */
+	message = self->message;
+	self->message = NULL;
+	G_UseTargets(self, activator);
+	self->message = (char *)message;
+}
+
+/* AUTO_FIRE: fires (once) when every player is inside */
+void
+trigger_coop_relay_think(edict_t *self)
+{
+	int counted = 0, inside = 0, i;
+
+	if (!self)
+	{
+		return;
+	}
+
+	for (i = 1; i <= game.maxclients; i++)
+	{
+		const edict_t *player = &g_edicts[i];
+
+		if (!player->inuse || !player->client || trigger_coop_relay_skip(player))
+		{
+			continue;
+		}
+
+		counted++;
+
+		if (trigger_coop_relay_inside(self, player))
+		{
+			inside++;
+		}
+	}
+
+	if (counted && inside == counted)
+	{
+		const char *message = self->message;
+
+		self->message = NULL;
+		G_UseTargets(self, &g_edicts[1]);
+		self->message = (char *)message;
+		G_FreeEdict(self);
+		return;
+	}
+
+	if (inside && self->timestamp < level.time)
+	{
+		for (i = 1; i <= game.maxclients; i++)
+		{
+			edict_t *player = &g_edicts[i];
+
+			if (!player->inuse || !player->client || trigger_coop_relay_skip(player))
+			{
+				continue;
+			}
+
+			gi.centerprintf(player, "%s", trigger_coop_relay_inside(self, player) ? self->message : self->map);
+		}
+
+		self->timestamp = level.time + 5;
+	}
+
+	self->nextthink = level.time + self->wait;
+}
+
+/*
+ * QUAKED trigger_coop_relay (.5 .5 .5) ? AUTO_FIRE
+ * Like a trigger_relay, but in co-op every player must be inside its box
+ * for it to fire; otherwise a message is printed. In single player it
+ * fires like a trigger_relay.
+ *
+ * AUTO_FIRE - checks every "wait" seconds instead of waiting to be fired,
+ *             fires once everyone is in, then removes itself.
+ *
+ * "message"  printed to the player who fired it when not everyone is inside
+ * "message2" printed to the players who aren't inside
+ * "wait"     seconds between checks for AUTO_FIRE (1 default)
+ */
+void
+SP_trigger_coop_relay(edict_t *self)
+{
+	if (!self)
+	{
+		return;
+	}
+
+	if (self->targetname && (self->spawnflags & SPAWNFLAG_COOP_RELAY_AUTO_FIRE))
+	{
+		gi.dprintf("%s at %s: targetname and AUTO_FIRE don't go together\n", self->classname,
+			vtos(self->s.origin));
+	}
+
+	InitTrigger(self);
+
+	if (!self->message)
+	{
+		self->message = "Waiting for all players.";
+	}
+
+	if (!self->map)
+	{
+		self->map = "The other players are waiting for you.";
+	}
+
+	if (!self->wait)
+	{
+		self->wait = 1;
+	}
+
+	if (self->spawnflags & SPAWNFLAG_COOP_RELAY_AUTO_FIRE)
+	{
+		self->think = trigger_coop_relay_think;
+		self->nextthink = level.time + self->wait;
+	}
+	else
+	{
+		self->use = trigger_coop_relay_use;
+	}
+
+	self->svflags |= SVF_NOCLIENT;
+	gi.linkentity(self);
+}
+
+void
+trigger_health_relay_use(edict_t *self, edict_t *other, edict_t *activator)
+{
+	float health_left;
+
+	if (!self || !other || other->max_health <= 0)
+	{
+		return;
+	}
+
+	health_left = (float)other->health / (float)other->max_health;
+
+	if (health_left < 0)
+	{
+		health_left = 0;
+	}
+
+	/* "speed" is the share of health it waits for */
+	if (health_left > self->speed)
+	{
+		return;
+	}
+
+	G_UseTargets(self, activator);
+	G_FreeEdict(self);
+}
+
+/*
+ * QUAKED trigger_health_relay (1.0 1.0 0.0) (-8 -8 -8) (8 8 8)
+ * A relay that fires once a monster pointing at it (its "healthtarget")
+ * is down to a share of its health, then removes itself.
+ *
+ * "targetname" the name the monster's "healthtarget" uses
+ * "speed"      the share of health left to fire at, 0 to 1 (0.5 = half)
+ */
+void
+SP_trigger_health_relay(edict_t *self)
+{
+	if (!self)
+	{
+		return;
+	}
+
+	if (!self->targetname)
+	{
+		gi.dprintf("%s at %s: no targetname\n", self->classname, vtos(self->s.origin));
+		G_FreeEdict(self);
+		return;
+	}
+
+	if (self->speed < 0 || self->speed > 100)
+	{
+		gi.dprintf("%s at %s: \"speed\" (share of health) must be 0 to 1\n", self->classname,
+			vtos(self->s.origin));
+		G_FreeEdict(self);
+		return;
+	}
+
+	self->svflags |= SVF_NOCLIENT;
+	self->use = trigger_health_relay_use;
+}
+
+void
+trigger_safe_fall_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
+	const csurface_t *surf /* unused */)
+{
+	if (other && other->client && !other->groundentity)
+	{
+		other->client->landmark_free_fall = true;
+	}
+}
+
+/*
+ * QUAKED trigger_safe_fall (.5 .5 .5) ?
+ * A player who touches this while already in the air takes no damage on
+ * their next landing (from the re-release's Quake II PSX).
+ */
+void
+SP_trigger_safe_fall(edict_t *self)
+{
+	if (!self)
+	{
+		return;
+	}
+
+	InitTrigger(self);
+	self->touch = trigger_safe_fall_touch;
+	self->svflags |= SVF_NOCLIENT;
+	self->solid = SOLID_TRIGGER;
+	gi.linkentity(self);
+}

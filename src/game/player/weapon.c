@@ -363,6 +363,13 @@ PlayerNoise(edict_t *who, vec3_t where, int type)
 		return;
 	}
 
+	/* optech2: a free fall's landing (trigger_safe_fall) is silent */
+	if (type == PNOISE_SELF &&
+		(who->client->landmark_free_fall || who->client->landmark_noise_time >= level.time))
+	{
+		return;
+	}
+
 	if (who->flags & FL_DISGUISED)
 	{
 		if (type == PNOISE_WEAPON)

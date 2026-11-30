@@ -39,6 +39,10 @@
 	{"targetname", FOFS(targetname), F_LRAWSTRING},
 	{"pathtarget", FOFS(pathtarget), F_LRAWSTRING},
 	{"deathtarget", FOFS(deathtarget), F_LRAWSTRING},
+	{"healthtarget", FOFS(healthtarget), F_LRAWSTRING}, /* optech2: re-release */
+	{"itemtarget", FOFS(itemtarget), F_LRAWSTRING}, /* optech2: re-release, a monster's dropped item fires it */
+	{"message2", FOFS(map), F_LRAWSTRING}, /* optech2: re-release trigger_coop_relay's second message */
+	{"alpha", FOFS(rrs.alpha), F_FLOAT}, /* optech2: re-release model alpha */
 	{"killtarget", FOFS(killtarget), F_LRAWSTRING},
 	{"combattarget", FOFS(combattarget), F_LRAWSTRING},
 	{"message", FOFS(message), F_LSTRING},

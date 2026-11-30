@@ -5094,3 +5094,60 @@ SP_target_poi(edict_t *self)
 	self->think = target_poi_setup;
 	self->nextthink = level.time + FRAMETIME;
 }
+
+void
+info_nav_lock_use(edict_t *self, edict_t *other /* unused */, edict_t *activator /* unused */)
+{
+	edict_t *door = NULL;
+
+	if (!self)
+	{
+		return;
+	}
+
+	while ((door = G_Find(door, FOFS(targetname), self->target)) != NULL)
+	{
+		if (!door->classname || strncmp(door->classname, "func_door", 9))
+		{
+			gi.dprintf("%s at %s: %s isn't a door\n", self->classname, vtos(self->s.origin), door->classname);
+			continue;
+		}
+
+		door->flags ^= FL_LOCKED;
+	}
+}
+
+/*
+ * QUAKED info_nav_lock (1.0 1.0 0.0) (-16 -16 0) (16 16 32)
+ * optech2: from the re-release. When fired, switches the doors it targets
+ * between locked and unlocked for navigation (bots and pathing treat a
+ * locked door as closed).
+ *
+ * "targetname" its name
+ * "target"     the doors
+ */
+void
+SP_info_nav_lock(edict_t *self)
+{
+	if (!self)
+	{
+		return;
+	}
+
+	if (!self->targetname)
+	{
+		gi.dprintf("%s at %s: no targetname\n", self->classname, vtos(self->s.origin));
+		G_FreeEdict(self);
+		return;
+	}
+
+	if (!self->target)
+	{
+		gi.dprintf("%s at %s: no target\n", self->classname, vtos(self->s.origin));
+		G_FreeEdict(self);
+		return;
+	}
+
+	self->svflags |= SVF_NOCLIENT;
+	self->use = info_nav_lock_use;
+}

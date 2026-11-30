@@ -2180,7 +2180,16 @@ monster_death_use(edict_t *self)
 
 	if (self->item)
 	{
-		Drop_Item(self, self->item);
+		edict_t *dropped = Drop_Item(self, self->item);
+
+		/* optech2: the re-release's itemtarget: fired when the dropped item
+		   is picked up */
+		if (dropped && self->itemtarget)
+		{
+			dropped->target = self->itemtarget;
+			self->itemtarget = NULL;
+		}
+
 		self->item = NULL;
 	}
 

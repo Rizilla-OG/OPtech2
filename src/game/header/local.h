@@ -97,6 +97,8 @@
 #define FL_NOGIB 0x00010000                 /* player has been vaporized by a nuke, drop no gibs */
 #define FL_FLASHLIGHT 0x00020000            /* enable flashlight */
 #define FL_DODGE 0x00040000 /* optech2: a projectile monsters try to dodge (re-release) */
+#define MAX_HEALTH_BARS 2 /* optech2: re-release boss health bars (target_healthbar) */
+#define FL_LOCKED 0x00080000 /* optech2: locked for navigation (re-release info_nav_lock toggles it) */
 
 /* optech2: the think and animation step. Monsters, weapons and player
    animation still advance in 0.1 s steps; physics uses level.ticktime. */
@@ -509,6 +511,9 @@ typedef struct
 
 	qboolean is_n64;
 	qboolean story_active;
+
+	/* optech2: the re-release's boss health bars on the HUD (target_healthbar) */
+	edict_t *health_bar_entities[MAX_HEALTH_BARS];
 } level_locals_t;
 
 /* shadow light data structures */
@@ -593,6 +598,11 @@ typedef struct
 	float health_multiplier;
 
 	int weight;//JABot
+
+	/* optech2: the re-release's mover sound overrides ("" or "0": silent) */
+	char *noise_start;
+	char *noise_middle;
+	char *noise_end;
 } spawn_temp_t;
 
 typedef struct
@@ -1081,6 +1091,7 @@ gitem_t *FindItemByClassname(const char *classname);
 #define ITEM_INDEX(x) ((x) - itemlist)
 
 edict_t *Drop_Item(edict_t *ent, const gitem_t *item);
+void G_SetHealthBarStats(edict_t *player); /* optech2: g_target.c, target_healthbar */
 void SetRespawn(edict_t *ent, float delay);
 void ChangeWeapon(edict_t *ent);
 int FirstPersonWeaponModel(const gitem_t *weapon);
@@ -1852,6 +1863,11 @@ struct gclient_s
 
 	/* ReRelease landmark */
 	const char* landmark_name;
+
+	/* optech2: the re-release's free fall: one landing without damage
+	   (trigger_safe_fall), and quiet landings until landmark_noise_time */
+	qboolean landmark_free_fall;
+	float landmark_noise_time;
 };
 
 typedef struct {
@@ -1975,6 +1991,7 @@ struct edict_s
 	char *team;
 	char *pathtarget;
 	char *deathtarget;
+	char *healthtarget; /* optech2: re-release, fired as it takes damage (trigger_health_relay) */
 	char *combattarget;
 	char *itemtarget; /* extra target string used by dynamic lights */
 	edict_t *target_ent;
@@ -2251,6 +2268,8 @@ void PMenu_Select(edict_t *ent);
 #define NUM_POWERUP_STATS 3
 #define STAT_ACTIVE_WHEEL_WEAPON 47
 #define STAT_HIT_MARKER 50 /* damage the player landed this frame (hit markers) */
+#define STAT_HEALTH_BARS 52 /* optech2: re-release boss health bars, a byte each: 7 bits health, 1 bit shown */
+#define CONFIG_HEALTH_BAR_NAME (CS_GENERAL + 266) /* re-release bg_local.h: after the coop respawn strings and N64 physics */
 #define STAT_COOP_RESPAWN 48 /* why a dead coop player waits: a configstring */
 #define STAT_LIVES 49 /* coop lives + 1, 0 = not shown */
 
