@@ -58,7 +58,7 @@ changes were made, with new things first and fixes after. The upstream history i
 - **Typing any language.** Text typed beyond ASCII (accents, Cyrillic, Greek, an input method's Japanese or
   Korean) goes into the console, the chat line and menu text fields as whole characters; the arrows,
   Backspace and Delete step over whole characters, and the cursor sits after the text it follows, measured.
-  New `typetext <text>` and `typekey <key>` commands type from scripts (for tests).
+  New `typetext <text>` (developer 1) types text from scripts, beside `presskey` for keys (for tests).
 
 - **Language in the Options menu.** A **language** choice lists the translations the game data has
   (`localization/loc_<language>.txt`: English, French, German, Italian, Russian and Spanish on the re-release

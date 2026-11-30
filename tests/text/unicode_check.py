@@ -3,7 +3,7 @@
 drawn whole, and the language can be switched.
 
 Hidden single player on base1 (software renderer, temporary HOME):
-  - typing (typetext / typekey, the keyboard's own path) into the console:
+  - typing (typetext / presskey, the keyboard's own path) into the console:
     mixed scripts, Backspace takes off a whole Japanese character, Left and
     another character go in before it; Enter runs it as an echo, and the
     printed line (console, terminal) is exactly the text;
@@ -38,6 +38,7 @@ CLIENT_SETTINGS = [
     "+set", "fixedtime", "16667", "+set", "vid_renderer", "soft", "+set", "r_vsync", "0",
     "+set", "cl_maxfps", "60", "+set", "s_initsound", "0", "+set", "r_mode", "-1",
     "+set", "r_customwidth", "1280", "+set", "r_customheight", "720", "+set", "r_hudscale", "3",
+    "+set", "developer", "1",  # typetext and presskey
 ]
 
 TYPED = "TYPED Привет мир ё日"  # what the console line holds after the editing below
@@ -45,14 +46,14 @@ SCRIPT_TYPING = [
     "map base1",
     'delay 2500 "toggleconsole"',
     'delay 2600 "typetext echo TYPED Привет мир 日本"',
-    'delay 2700 "typekey BACKSPACE"',
-    'delay 2800 "typekey LEFTARROW"',
+    'delay 2700 "presskey BACKSPACE"',
+    'delay 2800 "presskey LEFTARROW"',
     'delay 2900 "typetext ё"',
-    'delay 3000 "typekey ENTER"',
+    'delay 3000 "presskey ENTER"',
     'delay 3100 "toggleconsole"',
     'delay 3300 "messagemode"',
     'delay 3400 "typetext Grüße, ελληνικά"',
-    'delay 3500 "typekey ENTER"',
+    'delay 3500 "presskey ENTER"',
     'delay 4000 "quit"',
 ]
 

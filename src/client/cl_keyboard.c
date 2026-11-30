@@ -1201,41 +1201,25 @@ Key_Bindlist_f(void)
 
 static void Key_PressKey_f(void); /* optech2 */
 
-/* optech2: scripted typing for tests and demos: typetext puts text where the
-   keyboard's text goes, typekey presses and lets go of one key */
+/* optech2: typetext <text>: text where the keyboard's text goes (UTF-8, as
+   an input method sends it; developer 1 only), so checks can type; presskey
+   does the keys */
 static void
 Key_TypeText_f(void)
 {
 	if (Cmd_Argc() < 2)
 	{
-		Com_Printf("typetext <text>: types it, as the keyboard would\n");
+		Com_Printf("usage: typetext <text>   (needs developer 1)\n");
+		return;
+	}
+
+	if (!Cvar_VariableValue("developer"))
+	{
+		Com_Printf("typetext needs developer 1\n");
 		return;
 	}
 
 	Char_TextInput(Cmd_Args());
-}
-
-static void
-Key_TypeKey_f(void)
-{
-	int key;
-
-	if (Cmd_Argc() < 2)
-	{
-		Com_Printf("typekey <key name>: presses and releases it (BACKSPACE, LEFTARROW...)\n");
-		return;
-	}
-
-	key = Key_StringToKeynum(Cmd_Argv(1));
-
-	if (key < 0)
-	{
-		Com_Printf("typekey: no key %s\n", Cmd_Argv(1));
-		return;
-	}
-
-	Key_Event(key, true, true); /* as SDL sends Enter, arrows, Backspace */
-	Key_Event(key, false, true);
 }
 
 void
@@ -1308,7 +1292,6 @@ Key_Init(void)
 	/* register our functions */
 	Cmd_AddCommand("bind", Key_Bind_f);
 	Cmd_AddCommand("typetext", Key_TypeText_f); /* optech2 */
-	Cmd_AddCommand("typekey", Key_TypeKey_f);
 	Cmd_AddCommand("unbind", Key_Unbind_f);
 	Cmd_AddCommand("unbindall", Key_Unbindall_f);
 	Cmd_AddCommand("bindlist", Key_Bindlist_f);
