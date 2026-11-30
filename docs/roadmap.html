@@ -157,28 +157,30 @@
 
     <ol class="roadmap">
       <li class="milestone next">
-        <span class="id">M3</span><h3>Multi-threaded renderer and presentation</h3><span class="status">NEXT · 0 / 15</span>
+        <span class="id">M3</span><h3>Multi-threaded renderer and presentation</h3><span class="status">NEXT · 3 / 15</span>
         <p>Two renderers from here on: <strong>Vulkan</strong>, the flagship that gets every modern feature, and
           <strong>OpenGL 3</strong> for wide compatibility. One frontend on its own thread feeds both, after the Doom 3 BFG
           design; Vulkan is rebuilt first. Then modern display options and a new video menu.</p>
-        <div class="bar" aria-label="0 of 15 tasks done"><i style="width:3%"></i></div>
+        <p class="note">Under way on the <code>m3-renderer</code> branch: the old renderers are retired, the in-game editor
+          runs on Vulkan, and Vulkan keeps the world on the GPU, about 25 times faster on mgu2m1.</p>
+        <div class="bar" aria-label="3 of 15 tasks done"><i style="width:20%"></i></div>
       </li>
     </ol>
 
     <div class="task-groups">
       <div class="task-group">
-        <h3>Renderers <span>0 / 2</span></h3>
+        <h3>Renderers <span>2 / 2</span></h3>
         <ul class="tasks">
-          <li>Retire GL1, GL4 and GLES3 (GL4's extras fold into OpenGL 3; settings naming them fall back to it); the software renderer stays, hidden, only for the automated tests</li>
-          <li>A hard boundary: no Vulkan or OpenGL calls or types outside their own backend</li>
+          <li class="done">Retire GL1, GL4 and GLES3 (GL4's extras fold into OpenGL 3; settings naming them fall back to it); the software renderer stays, hidden, only for the automated tests</li>
+          <li class="done">A hard boundary: no Vulkan or OpenGL calls or types outside their own backend (a check keeps it so)</li>
         </ul>
       </div>
 
       <div class="task-group">
-        <h3>Threaded frontend <span>0 / 7</span></h3>
+        <h3>Threaded frontend <span>1 / 7</span></h3>
         <ul class="tasks">
-          <li class="part">A self-contained scene: the frame's view, entities, lights and particles copied into the renderer's own memory, so it never reads the game's (written, being tested)</li>
-          <li>One shared frontend (culling, sorting, building draw commands) and two backends: Vulkan first, with the world's geometry kept on the GPU (the fix for Vulkan's speed on big maps), then OpenGL 3</li>
+          <li class="done">A self-contained scene: the frame's view, entities, lights and particles copied into the renderer's own memory, so it never reads the game's</li>
+          <li class="part">One shared frontend (culling, sorting, building draw commands) and two backends: Vulkan first, with the world's geometry kept on the GPU (done: Call of the Machine's mgu2m1 went from 36 to about 1000 fps, its worst dips in play from 45 to 400), then OpenGL 3</li>
           <li>Everything through the command list: 2D, console, HUD, cinematics, screenshots, the editor</li>
           <li>Resource work queued for the backend: texture and model uploads, video restarts, frees</li>
           <li>The backend on its own thread, with two scene and command buffers swapped each frame (no per-frame copy, so huge maps cost nothing extra)</li>

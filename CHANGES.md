@@ -9,6 +9,9 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-11-30
 
+- **Roadmap: M3 under way** (3 of 15: the self-contained scene, the old renderers retired, the API boundary;
+  the Vulkan world on the GPU, about 25 times faster on mgu2m1), on the `m3-renderer` branch.
+
 - **The README shows the engine:** a gallery of the editor, box volumes, the TrenchBroom loop, physics, text in
   any language and achievements, for people who find the repository on GitHub.
 
