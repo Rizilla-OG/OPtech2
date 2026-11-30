@@ -1862,7 +1862,9 @@ GL3_RenderView(const refdef_t *fd)
 		return;
 	}
 
-	r_newrefdef = *fd;
+	/* optech2: a self-contained copy: nothing in it points into the client
+	   (step 1 of the multi-threaded renderer) */
+	r_newrefdef = *R_CopyScene(fd);
 
 	if (!r_worldmodel && !(r_newrefdef.rdflags & RDF_NOWORLDMODEL))
 	{

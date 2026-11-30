@@ -468,6 +468,9 @@ extern qboolean R_FontGlyph(unsigned codepoint, float scale, qboolean alt, r_fon
 extern float R_FontAdvance(void);
 extern float R_FontStringWidth(const char *text);
 extern unsigned R_NextTextCode(const char **text);
+
+/* optech2: the frame's scene copied into renderer memory (files/scene.c, M3) */
+extern const refdef_t *R_CopyScene(const refdef_t *fd);
 extern void R_FloodFillSkin(byte *skin, int skinwidth, int skinheight, const unsigned *table_8to24);
 extern unsigned *R_Convert8to32(const byte *data, size_t width, size_t height, const unsigned *table_8to24);
 extern void R_Convert8to32Solid(const byte *src, unsigned *dst, size_t size,
