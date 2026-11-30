@@ -11,7 +11,7 @@ achievement and adds a hidden one of its own:
   - a Lua script's game.achievement earns the mod's hidden one;
   - a map's target_achievement (fired by a trigger_multiple box volume around
     the player, both added live with the editor's commands) earns ACH_end;
-  - a rocket next to a light misc_physics_prop knocks it 512 units: Ragdoll
+  - a rocket next to a light misc_physics_prop knocks it 256 units: Ragdoll
     Physics;
   - achievements.txt in the mod's user folder holds the four, and
     achievement_reset forgets one.
@@ -126,7 +126,7 @@ def main():
            "achievement_unlock earns ACH_eou1 once, under the mod's name for it")
     report("Found It" in unlocked, "a Lua script's game.achievement earns the mod's own achievement")
     report("The Makron Falls" in unlocked, "a map's target_achievement (a box trigger fired it) earns ACH_end")
-    report("Ragdoll Physics" in unlocked, "a rocket knocking a prop 512 units earns the OpenTech2-only Ragdoll Physics")
+    report("Ragdoll Physics" in unlocked, "a rocket knocking a prop 256 units earns the OpenTech2-only Ragdoll Physics")
     report("[x] ACHMOD_SECRET" in listing and "[ ] OT2_RAGDOLL_PHYSICS" not in listing,
            "the achievements list shows what's earned")
     report(all(id_ in saved for id_ in ("ACH_eou1", "ACHMOD_SECRET", "OT2_RAGDOLL_PHYSICS")) and "ACH_end" not in saved,

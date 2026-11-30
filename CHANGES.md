@@ -80,7 +80,7 @@ changes were made, with new things first and fixes after. The upstream history i
   `svc_achievement`. Earning one shows a popup at the top of the screen; an **Achievements** page (main menu in
   the re-release look, Options in the classic look) lists them, earned ones ticked with the date, hidden ones as
   ??? until earned. They're kept per game folder in `achievements.txt`. OpenTech2's own **Ragdoll Physics**
-  goes to whoever knocks a physics prop or barrel 512 units with one explosion. Commands `achievements`,
+  goes to whoever knocks a physics prop or barrel 256 units with one explosion (bounces included). Commands `achievements`,
   `achievement_unlock` (cheats or developer) and `achievement_reset`; new achievements check; mods/ACHIEVEMENTS.md.
 
 - **README rewritten.** The OpenTech2 banner at the top, what the engine is for, where each milestone

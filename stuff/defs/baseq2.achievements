@@ -73,5 +73,5 @@
 {
 "id" "OT2_RAGDOLL_PHYSICS"
 "name" "Ragdoll Physics"
-"description" "Blow a barrel or a prop 512 units with one explosion. Only on OpenTech2."
+"description" "Blow a barrel or a prop 256 units with one explosion. Only on OpenTech2."
 }

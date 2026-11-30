@@ -47,7 +47,7 @@ The stock file (`baseq2/defs/baseq2.achievements`) names the thirteen the
 re-release's maps give (`ACH_eou1` to `ACH_eou8` at the end of each unit,
 `ACH_end`, `ACH_xatrix`, `ACH_rogue`, `ACH_mg2`, `ACH_n64` at the end of each
 campaign) and OpenTech2's own **Ragdoll Physics** (`OT2_RAGDOLL_PHYSICS`:
-knock a physics prop or barrel 512 units with one explosion; it only happens
+knock a physics prop or barrel 256 units with one explosion; it only happens
 on OpenTech2).
 
 ## Giving them
