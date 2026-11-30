@@ -886,6 +886,11 @@ IN_Update(void)
 				{
 					Char_Event(c);
 				}
+				else if ((unsigned char)c >= 0x80)
+				{
+					/* optech2: text beyond ASCII goes in as UTF-8 */
+					Char_TextInput(event.text.text);
+				}
 			}
 
 				break;

@@ -532,23 +532,16 @@ Key_Console(int key)
 		return;
 	}
 
+	/* optech2: the cursor moves and deletes by whole UTF-8 characters */
 	if (key == K_LEFTARROW)
 	{
-		if (key_linepos > 0)
-		{
-			key_linepos--;
-		}
-
+		key_linepos = (int)Q_UTF8Prev(key_lines[edit_line], key_linepos);
 		return;
 	}
 
 	if (key == K_RIGHTARROW)
 	{
-		if (key_lines[edit_line][key_linepos] != '\0')
-		{
-			key_linepos++;
-		}
-
+		key_linepos = (int)Q_UTF8Next(key_lines[edit_line], key_linepos);
 		return;
 	}
 
@@ -557,8 +550,10 @@ Key_Console(int key)
 	{
 		if (key_linepos > 0)
 		{
-			Q_strdel(key_lines[edit_line], key_linepos - 1, 1);
-			key_linepos--;
+			const int previous = (int)Q_UTF8Prev(key_lines[edit_line], key_linepos);
+
+			Q_strdel(key_lines[edit_line], previous, key_linepos - previous);
+			key_linepos = previous;
 		}
 
 		return;
@@ -566,9 +561,11 @@ Key_Console(int key)
 
 	if (key == K_DEL)
 	{
-		if (key_lines[edit_line][key_linepos] != '\0')
+		const int next = (int)Q_UTF8Next(key_lines[edit_line], key_linepos);
+
+		if (next > key_linepos)
 		{
-			Q_strdel(key_lines[edit_line], key_linepos, 1);
+			Q_strdel(key_lines[edit_line], key_linepos, next - key_linepos);
 		}
 
 		return;
@@ -725,15 +722,16 @@ Key_Message(int key)
 		return;
 	}
 
+	/* optech2: the cursor moves and deletes by whole UTF-8 characters */
 	if (key == K_BACKSPACE)
 	{
 		if (chat_cursorpos)
 		{
-			memmove(chat_buffer + chat_cursorpos - 1,
-					chat_buffer + chat_cursorpos,
-					chat_bufferlen - chat_cursorpos + 1);
-			chat_cursorpos--;
-			chat_bufferlen--;
+			const int previous = (int)Q_UTF8Prev(chat_buffer, chat_cursorpos);
+
+			memmove(chat_buffer + previous, chat_buffer + chat_cursorpos, chat_bufferlen - chat_cursorpos + 1);
+			chat_bufferlen -= chat_cursorpos - previous;
+			chat_cursorpos = previous;
 		}
 
 		return;
@@ -743,10 +741,10 @@ Key_Message(int key)
 	{
 		if (chat_bufferlen && (chat_cursorpos != chat_bufferlen))
 		{
-			memmove(chat_buffer + chat_cursorpos,
-					chat_buffer + chat_cursorpos + 1,
-					chat_bufferlen - chat_cursorpos + 1);
-			chat_bufferlen--;
+			const int next = (int)Q_UTF8Next(chat_buffer, chat_cursorpos);
+
+			memmove(chat_buffer + chat_cursorpos, chat_buffer + next, chat_bufferlen - next + 1);
+			chat_bufferlen -= next - chat_cursorpos;
 		}
 
 		return;
@@ -754,11 +752,7 @@ Key_Message(int key)
 
 	if (key == K_LEFTARROW)
 	{
-		if (chat_cursorpos > 0)
-		{
-			chat_cursorpos--;
-		}
-
+		chat_cursorpos = (int)Q_UTF8Prev(chat_buffer, chat_cursorpos);
 		return;
 	}
 
@@ -776,11 +770,7 @@ Key_Message(int key)
 
 	if (key == K_RIGHTARROW)
 	{
-		if (chat_buffer[chat_cursorpos])
-		{
-			chat_cursorpos++;
-		}
-
+		chat_cursorpos = (int)Q_UTF8Next(chat_buffer, chat_cursorpos);
 		return;
 	}
 
@@ -1211,6 +1201,43 @@ Key_Bindlist_f(void)
 
 static void Key_PressKey_f(void); /* optech2 */
 
+/* optech2: scripted typing for tests and demos: typetext puts text where the
+   keyboard's text goes, typekey presses and lets go of one key */
+static void
+Key_TypeText_f(void)
+{
+	if (Cmd_Argc() < 2)
+	{
+		Com_Printf("typetext <text>: types it, as the keyboard would\n");
+		return;
+	}
+
+	Char_TextInput(Cmd_Args());
+}
+
+static void
+Key_TypeKey_f(void)
+{
+	int key;
+
+	if (Cmd_Argc() < 2)
+	{
+		Com_Printf("typekey <key name>: presses and releases it (BACKSPACE, LEFTARROW...)\n");
+		return;
+	}
+
+	key = Key_StringToKeynum(Cmd_Argv(1));
+
+	if (key < 0)
+	{
+		Com_Printf("typekey: no key %s\n", Cmd_Argv(1));
+		return;
+	}
+
+	Key_Event(key, true, true); /* as SDL sends Enter, arrows, Backspace */
+	Key_Event(key, false, true);
+}
+
 void
 Key_Init(void)
 {
@@ -1280,6 +1307,8 @@ Key_Init(void)
 
 	/* register our functions */
 	Cmd_AddCommand("bind", Key_Bind_f);
+	Cmd_AddCommand("typetext", Key_TypeText_f); /* optech2 */
+	Cmd_AddCommand("typekey", Key_TypeKey_f);
 	Cmd_AddCommand("unbind", Key_Unbind_f);
 	Cmd_AddCommand("unbindall", Key_Unbindall_f);
 	Cmd_AddCommand("bindlist", Key_Bindlist_f);
@@ -1348,6 +1377,57 @@ Key_Shutdown(void)
  * chat window are handled by this function.
  * Anything else is handled by Key_Event().
  */
+/* optech2: typed text beyond ASCII (accents, Cyrillic, an input method's
+   Japanese...), whole UTF-8 characters, into what has the keyboard */
+void
+Char_TextInput(const char *text)
+{
+	size_t length = text ? strlen(text) : 0;
+
+	if (!length)
+	{
+		return;
+	}
+
+	switch (cls.key_dest)
+	{
+		case key_message:
+			if (chat_bufferlen + length < sizeof(chat_buffer))
+			{
+				memmove(chat_buffer + chat_cursorpos + length, chat_buffer + chat_cursorpos,
+					chat_bufferlen - chat_cursorpos + 1);
+				memcpy(chat_buffer + chat_cursorpos, text, length);
+				chat_bufferlen += (int)length;
+				chat_cursorpos += (int)length;
+			}
+
+			break;
+
+		case key_menu:
+			M_TextInput(text);
+			break;
+
+		case key_game:
+			if (cls.state != ca_disconnected && cls.state != ca_connecting)
+			{
+				break;
+			}
+
+			/* fall through: the console is open, not connected */
+
+		case key_console:
+			if (strlen(key_lines[edit_line]) + length < MAXCMDLINE)
+			{
+				key_linepos += (int)Q_strins(key_lines[edit_line], text, key_linepos, MAXCMDLINE);
+			}
+
+			break;
+
+		default:
+			break;
+	}
+}
+
 void
 Char_Event(int key)
 {

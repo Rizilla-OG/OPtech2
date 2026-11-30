@@ -162,6 +162,7 @@ void M_PushMenu(menuframework_s* menu);
 
 void Field_InitState(menufield_s *f, const char *s, int len, int vislen);
 void Field_ResetCursor(const menuframework_s *m);
+qboolean Field_TextInput(menufield_s *field, const char *text); /* optech2 */
 qboolean Field_Key(menufield_s *field, int key);
 
 void Menu_AddItem(menuframework_s *menu, void *item);

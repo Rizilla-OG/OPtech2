@@ -8475,6 +8475,19 @@ M_Keydown(int key)
 	}
 }
 
+/* optech2: typed UTF-8 text goes to the text field under the cursor */
+void
+M_TextInput(const char *text)
+{
+	const menuframework_s *menu = M_GetActiveMenu();
+	menucommon_s *item = menu ? (menucommon_s *)Menu_ItemAtCursor(menu) : NULL;
+
+	if (item && item->type == MTYPE_FIELD)
+	{
+		Field_TextInput((menufield_s *)item, text);
+	}
+}
+
 void
 M_Free(void)
 {

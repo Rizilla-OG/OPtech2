@@ -1978,3 +1978,46 @@ Word_Count(const char *s)
 
 	return n;
 }
+
+/* optech2: a UTF-8 continuation byte (10xxxxxx) */
+static qboolean
+Q_UTF8Continues(char c)
+{
+	return ((unsigned char)c & 0xC0) == 0x80;
+}
+
+size_t
+Q_UTF8Prev(const char *s, size_t pos)
+{
+	if (pos == 0)
+	{
+		return 0;
+	}
+
+	pos--;
+
+	while (pos > 0 && Q_UTF8Continues(s[pos]))
+	{
+		pos--;
+	}
+
+	return pos;
+}
+
+size_t
+Q_UTF8Next(const char *s, size_t pos)
+{
+	if (!s[pos])
+	{
+		return pos;
+	}
+
+	pos++;
+
+	while (s[pos] && Q_UTF8Continues(s[pos]))
+	{
+		pos++;
+	}
+
+	return pos;
+}

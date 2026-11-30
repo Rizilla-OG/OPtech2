@@ -55,6 +55,11 @@ changes were made, with new things first and fixes after. The upstream history i
   files keep UTF-8 text whole, and the terminal and log files get it as written (Quake's green text still
   comes out as plain letters there).
 
+- **Typing any language.** Text typed beyond ASCII (accents, Cyrillic, Greek, an input method's Japanese or
+  Korean) goes into the console, the chat line and menu text fields as whole characters; the arrows,
+  Backspace and Delete step over whole characters, and the cursor sits after the text it follows, measured.
+  New `typetext <text>` and `typekey <key>` commands type from scripts (for tests).
+
 - **README rewritten.** The OpenTech2 banner at the top, what the engine is for, where each milestone
   stands and what comes next, an up-to-date summary of M2 (editor tools and box volumes included), and a
   short guide to the checks in place of the long list.

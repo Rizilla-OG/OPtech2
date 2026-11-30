@@ -389,6 +389,11 @@ void Q_strdel(char *s, size_t i, size_t n);
 /* Insert src into dest starting at index i, total, n is the total size of the buffer */
 /* Returns length of src on success, 0 if there is not enough space in dest for src */
 size_t Q_strins(char *dest, const char *src, size_t i, size_t n);
+
+/* optech2: text editing by UTF-8 character: the byte where the character
+   before / after position pos starts (0 / the string's end at the edges) */
+size_t Q_UTF8Prev(const char *s, size_t pos);
+size_t Q_UTF8Next(const char *s, size_t pos);
 qboolean Q_strisnum(const char *s);
 
 /* fix backslashes in path */

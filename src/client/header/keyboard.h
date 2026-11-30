@@ -286,6 +286,7 @@ extern qboolean	chat_team;
 
 qboolean IN_NumpadIsOn();
 void Char_Event(int key);
+void Char_TextInput(const char *text); /* optech2: UTF-8 typed text */
 void Key_Event(int key, qboolean down, qboolean special);
 void Key_Init(void);
 void Key_Shutdown(void);

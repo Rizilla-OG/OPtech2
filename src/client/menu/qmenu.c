@@ -226,6 +226,13 @@ Field_Draw(menufield_s *f)
 	}
 
 	i = (f->cursor > f->visible_length) ? (f->cursor - f->visible_length) : 0;
+
+	/* optech2: scrolled text starts on a whole UTF-8 character */
+	while (i > 0 && ((unsigned char)f->buffer[i] & 0xC0) == 0x80)
+	{
+		i++;
+	}
+
 	Q_strlcpy(tempbuffer, f->buffer + i, n);
 
 	Draw_CharScaled(x + (16 * scale),
@@ -253,20 +260,18 @@ Field_Draw(menufield_s *f)
 	{
 		if ((cls.realtime / 250) & 1) /* optech2: engine time */
 		{
-			int offset;
+			/* optech2: the cursor after the text before it, measured (UTF-8 glyphs) */
+			char before[sizeof(tempbuffer)];
+			const int start = (f->cursor > f->visible_length) ? f->cursor - f->visible_length : 0;
+			int shown = f->cursor - start;
 
-			if (f->cursor > f->visible_length)
+			if (shown < 0)
 			{
-				offset = f->visible_length;
-			}
-			else
-			{
-				offset = f->cursor;
+				shown = 0;
 			}
 
-			Draw_CharScaled(
-				x + (24 * scale) + (offset * (8 * scale)),
-				y * scale, 11, scale);
+			Q_strlcpy(before, tempbuffer, (shown + 1 < (int)sizeof(before)) ? shown + 1 : (int)sizeof(before));
+			Draw_CharScaled(x + (24 * scale) + (int)(Draw_StringWidth(before) * scale), y * scale, 11, scale);
 		}
 	}
 }
@@ -337,27 +342,24 @@ Field_Key(menufield_s *field, int key)
 
 	switch (key)
 	{
+		/* optech2: the cursor moves and deletes by whole UTF-8 characters */
 		case K_KP_LEFTARROW:
 		case K_LEFTARROW:
-			if (field->cursor > 0)
-			{
-				field->cursor--;
-			}
+			field->cursor = (int)Q_UTF8Prev(field->buffer, field->cursor);
 			break;
 
 		case K_KP_RIGHTARROW:
 		case K_RIGHTARROW:
-			if (field->buffer[field->cursor] != '\0')
-			{
-				field->cursor++;
-			}
+			field->cursor = (int)Q_UTF8Next(field->buffer, field->cursor);
 			break;
 
 		case K_BACKSPACE:
 			if (field->cursor > 0)
 			{
-				Q_strdel(field->buffer, field->cursor - 1, 1);
-				field->cursor--;
+				const int previous = (int)Q_UTF8Prev(field->buffer, field->cursor);
+
+				Q_strdel(field->buffer, previous, field->cursor - previous);
+				field->cursor = previous;
 			}
 			break;
 
@@ -376,7 +378,7 @@ Field_Key(menufield_s *field, int key)
 		case K_DEL:
 			if (field->buffer[field->cursor] != '\0')
 			{
-				Q_strdel(field->buffer, field->cursor, 1);
+				Q_strdel(field->buffer, field->cursor, Q_UTF8Next(field->buffer, field->cursor) - field->cursor);
 			}
 			break;
 
@@ -403,6 +405,19 @@ Field_Key(menufield_s *field, int key)
 			field->cursor += Q_strins(field->buffer, txt, field->cursor, field->length);
 	}
 
+	return true;
+}
+
+/* optech2: typed UTF-8 text into a text field (not a numbers-only one) */
+qboolean
+Field_TextInput(menufield_s *field, const char *text)
+{
+	if (!field || !text || (field->generic.flags & QMF_NUMBERSONLY))
+	{
+		return false;
+	}
+
+	field->cursor += (int)Q_strins(field->buffer, text, field->cursor, field->length);
 	return true;
 }
 

@@ -733,6 +733,7 @@ qboolean MenuLua_Key(const char *page, const char *function, const char *key, co
 void MenuLua_Shutdown(void); /* optech2 */
 void M_Free(void);
 void M_Keydown(int key);
+void M_TextInput(const char *text); /* optech2: UTF-8 typed text */
 void M_Draw(void);
 void M_Menu_Main_f(void);
 void M_ForceMenuOff(void);

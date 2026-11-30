@@ -101,6 +101,22 @@ Con_DrawTextLine(int y, const char *text, float scale)
 	Draw_StringScaled(Con_Column(1, scale), y, scale, false, line);
 }
 
+/* optech2: an edited line (console input, chat) as UTF-8 text with the
+   blinking cursor at byte position cursor */
+static void
+Con_DrawEditLine(int x, int y, const char *text, int cursor, float scale)
+{
+	Draw_StringScaled(x, y, scale, false, text);
+
+	if ((cls.realtime >> 8) & 1)
+	{
+		char before[MAXCMDLINE];
+
+		Q_strlcpy(before, text, (cursor + 1 < (int)sizeof(before)) ? cursor + 1 : (int)sizeof(before));
+		Draw_CharScaled(x + (int)(Draw_StringWidth(before) * scale), y, CON_INPUT_CURSOR, scale);
+	}
+}
+
 extern char key_lines[NUM_KEY_LINES][MAXCMDLINE];
 extern int edit_line;
 extern int key_linepos;
@@ -536,11 +552,8 @@ Con_Print(const char *txt)
 static void
 Con_DrawInput(void)
 {
-	int i;
 	float scale;
 	char *text;
-	char ch;
-	size_t txtlen;
 	int linepos;
 	int draw_icon;
 
@@ -564,6 +577,11 @@ Con_DrawInput(void)
 	{
 		int ofs = 1 + linepos - con.linewidth;
 
+		while (ofs < linepos && ((unsigned char)text[ofs] & 0xC0) == 0x80)
+		{
+			ofs++; /* optech2: start on a whole UTF-8 character */
+		}
+
 		text += ofs;
 		linepos -= ofs;
 
@@ -575,32 +593,9 @@ Con_DrawInput(void)
 		draw_icon = 1;
 	}
 
-	txtlen = strlen(text);
-
-	for (i = 0; i < (con.linewidth - draw_icon); i++)
-	{
-		if (i == linepos)
-		{
-			if ((cls.realtime >> 8) & 1)
-			{
-				ch = CON_INPUT_CURSOR;
-			}
-			else
-			{
-				ch = (text[i] == '\0') ? 10 : text[i];
-			}
-		}
-		else if (i >= txtlen)
-		{
-			ch = ' ';
-		}
-		else
-		{
-			ch = text[i];
-		}
-
-		Draw_CharScaled(Con_Column(i + 1 + draw_icon, scale), con.vislines - (22 - Con_TextOffset()) * scale, ch, scale);
-	}
+	/* optech2: the line as UTF-8 text, the blinking cursor after the text
+	   before it (measured, so it sits right whatever the characters are) */
+	Con_DrawEditLine(Con_Column(1 + draw_icon, scale), con.vislines - (22 - Con_TextOffset()) * scale, text, linepos, scale);
 }
 
 /*
@@ -674,15 +669,8 @@ Con_DrawNotify(void)
 			}
 		}
 
-		int x = 0;
-
-		while (s[x])
-		{
-			Draw_CharScaled(Con_Column(x + skip, scale), (v + Con_TextOffset()) * scale, s[x], scale);
-			x++;
-		}
-
-		Draw_CharScaled(Con_Column(x + skip, scale), (v + Con_TextOffset()) * scale, 10 + ((cls.realtime >> 8) & 1), scale);
+		Con_DrawEditLine(Con_Column(skip, scale), (v + Con_TextOffset()) * scale, s,
+			(int)(chat_buffer + chat_cursorpos - s), scale); /* optech2: UTF-8 text */
 		v += Con_LinePitch();
 	}
 
