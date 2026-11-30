@@ -9,6 +9,9 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-11-30
 
+- **Weapon wheel icons without ammo** are dimmed to 55% instead of 35%, and the one you're pointing at to
+  80%, so dark icons like the HyperBlaster's stay readable (it nearly vanished under the selection frame).
+
 - **Model beams in re-release games.** A beam entity with a model of its own (the re-release parasite's
   proboscis, Call of the Machine's shambler lightning) is drawn as that model laid end to end from start to end,
   as the re-release does, instead of a laser beam: the parasite's tongue reaches the player now instead of

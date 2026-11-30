@@ -408,7 +408,10 @@ CL_Wheel_Draw(void)
 	static const float backdrop[4] = {0.0f, 0.0f, 0.0f, 0.55f};
 	static const float picked[4] = {0.85f, 0.55f, 0.15f, 0.75f};
 	static const float in_hand[4] = {0.35f, 0.35f, 0.35f, 0.7f};
-	static const vec3_t grey = {0.35f, 0.35f, 0.35f};
+	/* optech2: an item that can't be used (no ammo) is dimmed, not blacked out: dark icons (the
+	   HyperBlaster's) vanished at 0.35; the pointed one stays clear under its orange frame */
+	static const vec3_t grey = {0.55f, 0.55f, 0.55f};
+	static const vec3_t grey_pointed = {0.8f, 0.8f, 0.8f};
 	float radius, hud_scale;
 	int center_x, center_y, i, icon_size;
 
@@ -462,7 +465,8 @@ CL_Wheel_Draw(void)
 		}
 		else
 		{
-			Draw_PicScaledCol(x - icon_size / 2, y - icon_size / 2, pic, pic_scale, grey, NULL);
+			Draw_PicScaledCol(x - icon_size / 2, y - icon_size / 2, pic, pic_scale,
+				(i == wheel_selected) ? grey_pointed : grey, NULL);
 		}
 	}
 
