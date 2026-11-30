@@ -427,4 +427,32 @@ typedef struct
 	void (*SetImport)(const optech2_server_import_t *import); /* NULL when the game unloads */
 } optech2_server_ext_t;
 
+/*
+ * optech2: live editing. The in-game editor changes the running level
+ * through the game library: it finds the entity a map entity spawned as,
+ * spawns or respawns one from its keys, and removes one. Map entities are
+ * numbered by their place in the entity text the level spawned from (after
+ * the map's edits file), starting at 0 for the world.
+ */
+#define OPTECH2_EXT_EDIT "optech2_edit"
+#define OPTECH2_EDIT_EXT_VERSION 1
+
+typedef struct
+{
+	int version; /* OPTECH2_EDIT_EXT_VERSION */
+
+	/* the edict number map entity map_index spawned as, -1 if none is left
+	   (inhibited, freed, killed and removed) */
+	int (*SpawnedEntity)(int map_index);
+
+	/* spawns an entity from key / value text ({ "classname" "..." ... }),
+	   first freeing edict replace (-1: none); map_index is remembered for
+	   SpawnedEntity (-1: an entity the editor added). Returns the new edict
+	   number, -1 when it didn't spawn (unknown class, not in this skill). */
+	int (*SpawnEntity)(const char *entity_text, int replace, int map_index);
+
+	/* frees an edict the editor deleted (never the world or a player) */
+	void (*RemoveEntity)(int edict);
+} optech2_edit_ext_t;
+
 #endif

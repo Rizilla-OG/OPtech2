@@ -2193,6 +2193,17 @@ monster_death_use(edict_t *self)
 		self->item = NULL;
 	}
 
+	/* optech2: the re-release's healthtarget fires on the killing blow too
+	   (a trigger_health_relay at any share fires once its monster dies) */
+	if (self->healthtarget)
+	{
+		char *target = self->target;
+
+		self->target = self->healthtarget;
+		G_UseTargets(self, self->enemy);
+		self->target = target;
+	}
+
 	if (self->deathtarget)
 	{
 		self->target = self->deathtarget;

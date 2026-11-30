@@ -52,6 +52,14 @@ Server_SetImport(const optech2_server_import_t *import)
 	gi_optech2 = (import && import->version == OPTECH2_SERVER_EXT_VERSION) ? import : NULL;
 }
 
+/* optech2: live editing for the in-game editor (g_spawn.c) */
+static const optech2_edit_ext_t edit_extension = {
+	OPTECH2_EDIT_EXT_VERSION,
+	G_LiveSpawnedEntity,
+	G_LiveSpawnEntity,
+	G_LiveRemoveEntity,
+};
+
 static const optech2_server_ext_t server_extension = {
 	OPTECH2_SERVER_EXT_VERSION,
 	Server_SetImport,
@@ -133,6 +141,11 @@ OPtech2_GetExtension(const char *name)
 	if (name && !strcmp(name, OPTECH2_EXT_NETFIELDS))
 	{
 		return (void *)&netfields_extension;
+	}
+
+	if (name && !strcmp(name, OPTECH2_EXT_EDIT))
+	{
+		return (void *)&edit_extension;
 	}
 
 	return NULL;

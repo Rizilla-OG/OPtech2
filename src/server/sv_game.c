@@ -586,14 +586,23 @@ static const optech2_server_import_t sv_optech2_import = {
 };
 
 static const optech2_server_ext_t *sv_optech2_ext;
+static const optech2_edit_ext_t *sv_edit_ext; /* optech2: live editing, NULL if the game hasn't it */
 
 static void
 SV_ConnectGameExtensions(void)
 {
 	OPtech2_GetExtension_t get_extension = (OPtech2_GetExtension_t)Sys_GetGameProc("OPtech2_GetExtension");
 	const optech2_server_ext_t *ext = get_extension ? get_extension(OPTECH2_EXT_SERVER) : NULL;
+	const optech2_edit_ext_t *edit = get_extension ? get_extension(OPTECH2_EXT_EDIT) : NULL;
 
 	sv_optech2_ext = NULL;
+	sv_edit_ext = NULL;
+
+	if (edit && (edit->version == OPTECH2_EDIT_EXT_VERSION) && edit->SpawnedEntity && edit->SpawnEntity &&
+		edit->RemoveEntity)
+	{
+		sv_edit_ext = edit;
+	}
 
 	if (ext && ext->version == OPTECH2_SERVER_EXT_VERSION && ext->SetImport)
 	{
@@ -792,6 +801,8 @@ SV_ShutdownGameProgs(void)
 		sv_optech2_ext->SetImport(NULL); /* optech2 */
 		sv_optech2_ext = NULL;
 	}
+
+	sv_edit_ext = NULL; /* optech2 */
 
 	sv_num_netfields = 0; /* optech2 */
 	Sys_UnloadGame();
@@ -1024,3 +1035,42 @@ SV_InitGameProgs(void)
 	Com_Printf("------------------------------------\n\n");
 }
 
+/*
+ * optech2: live editing for the in-game editor (client/editor). Only while
+ * this machine runs the level (single player, or the host) and the game
+ * library offers it.
+ */
+qboolean
+SV_LiveEditAvailable(void)
+{
+	return sv_edit_ext && (sv.state == ss_game) && ge;
+}
+
+int
+SV_LiveSpawnedEntity(int map_index)
+{
+	return SV_LiveEditAvailable() ? sv_edit_ext->SpawnedEntity(map_index) : -1;
+}
+
+int
+SV_LiveSpawnEntity(const char *entity_text, int replace, int map_index)
+{
+	return SV_LiveEditAvailable() ? sv_edit_ext->SpawnEntity(entity_text, replace, map_index) : -1;
+}
+
+void
+SV_LiveRemoveEntity(int edict)
+{
+	if (SV_LiveEditAvailable())
+	{
+		sv_edit_ext->RemoveEntity(edict);
+	}
+}
+
+/* optech2: changes each time a level is spawned, so the editor knows its
+   live entity numbers are stale */
+int
+SV_LiveLevelCount(void)
+{
+	return svs.spawncount;
+}

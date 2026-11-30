@@ -1092,6 +1092,9 @@ gitem_t *FindItemByClassname(const char *classname);
 
 edict_t *Drop_Item(edict_t *ent, const gitem_t *item);
 void G_SetHealthBarStats(edict_t *player); /* optech2: g_target.c, target_healthbar */
+int G_LiveSpawnedEntity(int map_index); /* optech2: g_spawn.c, live editing */
+int G_LiveSpawnEntity(const char *entity_text, int replace, int map_index);
+void G_LiveRemoveEntity(int number);
 void SetRespawn(edict_t *ent, float delay);
 void ChangeWeapon(edict_t *ent);
 int FirstPersonWeaponModel(const gitem_t *weapon);
@@ -1992,6 +1995,7 @@ struct edict_s
 	char *pathtarget;
 	char *deathtarget;
 	char *healthtarget; /* optech2: re-release, fired as it takes damage (trigger_health_relay) */
+	int map_index; /* optech2: its place in the level's entity text + 1 (0: not from the map), for live editing */
 	char *combattarget;
 	char *itemtarget; /* extra target string used by dynamic lights */
 	edict_t *target_ent;

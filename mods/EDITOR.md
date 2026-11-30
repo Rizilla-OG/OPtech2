@@ -45,6 +45,21 @@ Brush entities can't be copied or added: their brushes are in the map file.
 They can be changed, moved (an `origin` key moves the whole brush model) and
 deleted.
 
+## Live editing
+
+Changes happen in the running level as you make them: drag a monster's arrow and the real monster
+moves; change a key and the entity respawns with the new value; Place ahead, Copy, Delete, undo and
+redo all show at once. Untick **Live** to change only the boxes (handy with monsters awake nearby);
+the changes waiting go through when you tick it again. The world's own keys (sky, fog, music) need a
+reload. Live changes are only in the running level until you save.
+
+It works on the machine running the level (single player, or the host), with game libraries that offer
+OpenTech2's `optech2_edit` extension (our game does; q2arpg is getting it). Others still get the boxes,
+and Save and reload. A game library offers it by exporting `OPtech2_GetExtension` and answering
+`"optech2_edit"` with an `optech2_edit_ext_t` (common/header/optech2_ext.h): find the entity a map
+entity spawned as (by its place in the level's entity text), spawn or respawn one from key / value
+text, remove one.
+
 ## Entity definitions (FGD files)
 
 The editor reads every `fgd/<name>.fgd` in the game folders in play (the format TrenchBroom uses). A

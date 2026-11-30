@@ -21,16 +21,18 @@ and assets keep loading and serve as test content.
   entities, 8192 entities; bigger configstring and image limits (protocol 2025); 60 Hz server tick
   with client smoothing; network packet splitting; maps past +-4096 units with extended QBSP and BSPX
   lightmaps; IQM models, true-color textures, more sound formats; saves that load across builds.
-- **M2 Modding and gameplay systems:** in progress (18 of 25 tasks). Done so far:
+- **M2 Modding and gameplay systems:** in progress (20 of 25 tasks). Done so far:
   - **Mods:** stacked mod folders, sandboxed Lua scripts, items, weapons, monsters and behaviours in
     text files, surface materials, every menu as a data page, re-release game libraries (q2arpg and
     other re-release mods) with their saves, HUD and prediction.
   - **Game:** the client game module and id's re-release HUD, shared player movement, game-defined
     net fields, monster navigation (ledges, lifts, jumps, ladders), the re-release's AI and features.
   - **Systems:** the animation system (layers, frame events), Jolt physics (gibs, debris, props,
-    barrels, movers), and the in-game editor's base (F8: gizmo, undo, map edit files, bake and export).
-  - **Left:** the editor's entity definitions, live editing, modder tools, box volumes and TrenchBroom
-    loop; scalable Unicode text; achievements.
+    barrels, movers), the in-game editor (F8: live editing, gizmo, undo, FGD entity definitions, map
+    edit files, bake and export), and the re-release map entities PSX and Call of the Machine use (boss
+    health bars, health relays, safe falls).
+  - **Left:** the editor's modder tools, box volumes and TrenchBroom loop; scalable Unicode text;
+    achievements.
 
   Details: [CHANGES.md](CHANGES.md), the [wiki](https://github.com/Rizilla-OG/OPtech2/wiki) and the
   [roadmap](https://rizilla-og.github.io/OPtech2/roadmap.html).
@@ -192,7 +194,8 @@ gibs back.
 ## Editor
 
 F8 (or `editor`) opens the in-game entity editor on the GL3 and GL4 renderers: move, turn, add,
-delete and change map entities, with undo. Changes go to `maps/<map>.edits` beside the map and load
+delete and change map entities, with undo; changes happen live in the running level. Keys get
+dropdowns, checkboxes and colour pickers from FGD entity definitions. Changes go to `maps/<map>.edits` beside the map and load
 with it; `editor_bake` and `editor_export` make them part of the map. See
 [mods/EDITOR.md](mods/EDITOR.md).
 

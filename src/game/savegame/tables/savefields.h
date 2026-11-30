@@ -56,6 +56,7 @@ static const savefield_t savefields_edict[] = {
 	{"pathtarget", offsetof(edict_t, pathtarget), sizeof(((edict_t *)0)->pathtarget), SF_STRING},
 	{"deathtarget", offsetof(edict_t, deathtarget), sizeof(((edict_t *)0)->deathtarget), SF_STRING},
 	{"healthtarget", offsetof(edict_t, healthtarget), sizeof(((edict_t *)0)->healthtarget), SF_STRING},
+	{"map_index", offsetof(edict_t, map_index), sizeof(((edict_t *)0)->map_index), SF_RAW},
 	{"combattarget", offsetof(edict_t, combattarget), sizeof(((edict_t *)0)->combattarget), SF_STRING},
 	{"itemtarget", offsetof(edict_t, itemtarget), sizeof(((edict_t *)0)->itemtarget), SF_STRING},
 	{"target_ent", offsetof(edict_t, target_ent), sizeof(((edict_t *)0)->target_ent), SF_EDICT},

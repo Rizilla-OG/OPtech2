@@ -5120,8 +5120,8 @@ info_nav_lock_use(edict_t *self, edict_t *other /* unused */, edict_t *activator
 /*
  * QUAKED info_nav_lock (1.0 1.0 0.0) (-16 -16 0) (16 16 32)
  * optech2: from the re-release. When fired, switches the doors it targets
- * between locked and unlocked for navigation (bots and pathing treat a
- * locked door as closed).
+ * between locked and unlocked for navigation (the re-release's bots treat a
+ * locked door as closed; our monster pathing doesn't read it yet).
  *
  * "targetname" its name
  * "target"     the doors

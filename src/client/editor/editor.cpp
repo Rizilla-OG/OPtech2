@@ -66,6 +66,11 @@ void FS_CreatePath(const char *path);
 void Cbuf_AddText(const char *text);
 const char *Cvar_VariableString(const char *var_name);
 int Edits_Bake(const char *mapname); /* common/edits.c */
+int SV_LiveEditAvailable(void); /* server/sv_game.c, live editing */
+int SV_LiveSpawnedEntity(int map_index);
+int SV_LiveSpawnEntity(const char *entity_text, int replace, int map_index);
+void SV_LiveRemoveEntity(int edict);
+int SV_LiveLevelCount(void);
 unsigned CM_MapChecksum(void);
 int CM_ModelBounds(int model, float *mins, float *maxs);
 }
@@ -148,6 +153,8 @@ namespace
 		unsigned int color = 0; /* ImGui colour of its marker */
 		int kind = 0;
 		int original = -1; /* its number in the map file; -1: added in the editor */
+		int uid = 0; /* stays the same through edits, undo and redo (live editing) */
+		int spawn_index = -1; /* its place in the entity text the running level spawned from; -1: not spawned from it */
 	};
 
 	struct Snapshot
@@ -264,6 +271,13 @@ namespace
 			ent.color = IM_COL32((int)(entity_class->color[0] * 255), (int)(entity_class->color[1] * 255),
 				(int)(entity_class->color[2] * 255), 255);
 		}
+	}
+
+	int next_uid = 1;
+
+	int NewUid(void)
+	{
+		return next_uid++;
 	}
 
 	/* blocks of quoted key / value pairs in braces (map entity text, edit files) */
@@ -386,26 +400,28 @@ namespace
 
 	/* the map with maps/<map>.edits applied, the way the server does it
 	   (common/edits.c): the document the editor changes */
-	void ApplyEditsFile(void)
+	std::vector<MapEntity> BuildFromEditsFile(void)
 	{
+		std::vector<MapEntity> list;
+
 		std::string path = "maps/" + MapName() + ".edits";
 		void *buffer = nullptr;
 		int length = FS_LoadFile(path.c_str(), &buffer);
 
-		map_entities = original_entities;
+		list = original_entities;
 
-		for (size_t i = 0; i < map_entities.size(); i++)
+		for (size_t i = 0; i < list.size(); i++)
 		{
-			map_entities[i].original = (int)i;
+			list[i].original = (int)i;
 		}
 
 		if (length <= 0 || !buffer)
 		{
-			return;
+			return list;
 		}
 
 		std::vector<MapEntity> edits = ParseEntities(static_cast<const char *>(buffer), (size_t)length);
-		std::vector<bool> deleted(map_entities.size(), false);
+		std::vector<bool> deleted(list.size(), false);
 
 		FS_FreeFile(buffer);
 
@@ -432,7 +448,7 @@ namespace
 
 				added.classname = KeyValue(added, "classname") ? KeyValue(added, "classname") : "";
 				added.original = -1;
-				map_entities.push_back(added);
+				list.push_back(added);
 				continue;
 			}
 
@@ -490,16 +506,16 @@ namespace
 
 				if (pair.first[0] == '-')
 				{
-					RemoveKey(map_entities[target], pair.first.substr(1));
+					RemoveKey(list[target], pair.first.substr(1));
 				}
 				else
 				{
-					SetKey(map_entities[target], pair.first, pair.second);
+					SetKey(list[target], pair.first, pair.second);
 				}
 			}
 
-			const char *name = KeyValue(map_entities[target], "classname");
-			map_entities[target].classname = name ? name : "";
+			const char *name = KeyValue(list[target], "classname");
+			list[target].classname = name ? name : "";
 		}
 
 		/* deleted ones leave the document (from the end, so numbers hold) */
@@ -507,8 +523,20 @@ namespace
 		{
 			if (deleted[n])
 			{
-				map_entities.erase(map_entities.begin() + n);
+				list.erase(list.begin() + n);
 			}
+		}
+	
+		return list;
+	}
+
+	void ApplyEditsFile(void)
+	{
+		map_entities = BuildFromEditsFile();
+
+		for (MapEntity &ent : map_entities)
+		{
+			ent.uid = NewUid();
 		}
 	}
 
@@ -520,8 +548,19 @@ namespace
 		}
 	}
 
-	/* the entity text of the map loaded now, read again when the map changes */
+	void LiveLevelCheck(void);
+	void LoadMapDocument(void);
+
+	/* the entity text of the map loaded now, read again when the map changes;
+	   then, if a level was spawned since, live editing starts from it (before
+	   any change is made) */
 	void LoadMapEntities(void)
+	{
+		LoadMapDocument();
+		LiveLevelCheck();
+	}
+
+	void LoadMapDocument(void)
 	{
 		int size = 0;
 		const char *text = CM_EntityString(&size);
@@ -544,6 +583,214 @@ namespace
 		entity_defs::Load();
 		ApplyEditsFile();
 		PlaceAllMarkers();
+	}
+
+	/* ---- live editing: the running level follows the document ---- */
+
+	bool live_edit = true; /* the Live checkbox */
+	std::vector<MapEntity> live_synced; /* the document as the running level has it */
+	int live_level = -1; /* SV_LiveLevelCount when live_synced was taken */
+
+	/* entities added in the editor get a place past the map's, so the game
+	   finds them the same way as map entities (a cached edict number could
+	   go stale: the entity dies, and its slot holds something else) */
+	const int live_added_base = 1 << 24;
+
+	int AddedSpawnIndex(int uid)
+	{
+		return live_added_base + uid;
+	}
+
+	/* the edict a document entity is in the running level, -1 if none */
+	int LiveEdictOf(const MapEntity &ent)
+	{
+		return (ent.spawn_index > 0) ? SV_LiveSpawnedEntity(ent.spawn_index) : -1;
+	}
+
+	/* key / value text for the game; a quote would end a value early, so
+	   it becomes an apostrophe (map files can't hold quotes either) */
+	std::string EntityText(const MapEntity &ent)
+	{
+		std::string text = "{\n";
+
+		for (const auto &pair : ent.keys)
+		{
+			std::string key = pair.first, value = pair.second;
+
+			std::replace(key.begin(), key.end(), '"', '\'');
+			std::replace(value.begin(), value.end(), '"', '\'');
+			text += "\"" + key + "\" \"" + value + "\"\n";
+		}
+
+		return text + "}\n";
+	}
+
+	/* not ready to spawn: a brush model being typed ("*", "*9" past the
+	   map's models) would stop the level */
+	bool LiveReady(const MapEntity &ent)
+	{
+		const char *model = KeyValue(ent, "model");
+		float mins[3], maxs[3];
+
+		if (!model || model[0] != '*')
+		{
+			return true;
+		}
+
+		return model[1] >= '0' && model[1] <= '9' && CM_ModelBounds(atoi(model + 1), mins, maxs);
+	}
+
+	/* a level was spawned (a reload, a load, the map's own start): it came
+	   from the saved edits file, not from the document (which may hold
+	   unsaved changes). Builds what the level holds, matched to the document
+	   (map entities by their map number, added ones in order); the next sync
+	   sends the document's differences */
+	void LiveLevelChanged(void)
+	{
+		std::vector<MapEntity> spawned = BuildFromEditsFile();
+		std::vector<bool> matched(map_entities.size(), false);
+		size_t next_added = 0;
+
+		for (size_t i = 0; i < spawned.size(); i++)
+		{
+			MapEntity &level_ent = spawned[i];
+			int found = -1;
+
+			level_ent.spawn_index = (int)i;
+
+			if (level_ent.original >= 0)
+			{
+				for (size_t d = 0; d < map_entities.size() && found < 0; d++)
+				{
+					if (!matched[d] && map_entities[d].original == level_ent.original)
+					{
+						found = (int)d;
+					}
+				}
+			}
+			else
+			{
+				for (; next_added < map_entities.size() && found < 0; next_added++)
+				{
+					if (!matched[next_added] && map_entities[next_added].original < 0)
+					{
+						found = (int)next_added;
+					}
+				}
+			}
+
+			if (found >= 0)
+			{
+				matched[found] = true;
+				level_ent.uid = map_entities[found].uid;
+				map_entities[found].spawn_index = (int)i;
+			}
+			else
+			{
+				level_ent.uid = NewUid(); /* the document deleted it: the sync removes it */
+			}
+		}
+
+		/* the document's own additions, not in the level yet */
+		for (size_t d = 0; d < map_entities.size(); d++)
+		{
+			if (!matched[d])
+			{
+				map_entities[d].spawn_index = AddedSpawnIndex(map_entities[d].uid);
+			}
+		}
+
+		/* snapshots: by uid where the document has it, map entities by number */
+		auto renumber = [this_spawned = &spawned](std::vector<Snapshot> &stack) {
+			for (Snapshot &snapshot : stack)
+			{
+				for (MapEntity &ent : snapshot.entities)
+				{
+					auto found = std::find_if(this_spawned->begin(), this_spawned->end(),
+						[&ent](const MapEntity &level_ent) {
+							return level_ent.uid == ent.uid || (ent.original >= 0 && level_ent.original == ent.original);
+						});
+
+					ent.spawn_index = (found != this_spawned->end()) ? found->spawn_index : AddedSpawnIndex(ent.uid);
+				}
+			}
+		};
+
+		renumber(undo_stack);
+		renumber(redo_stack);
+		live_synced = spawned;
+		live_level = SV_LiveLevelCount();
+	}
+
+	void LiveLevelCheck(void)
+	{
+		if (SV_LiveEditAvailable() && live_level != SV_LiveLevelCount())
+		{
+			LiveLevelChanged();
+		}
+	}
+
+	/* once a frame: what changed in the document since the last sync is
+	   removed, spawned or respawned in the running level. Typing waits until
+	   the field is left, and an entity that isn't ready waits for its next
+	   change */
+	void SyncLive(void)
+	{
+		if (!SV_LiveEditAvailable())
+		{
+			return;
+		}
+
+		LiveLevelCheck();
+
+		if (!live_edit || (ImGui::GetCurrentContext() && ImGui::GetIO().WantTextInput))
+		{
+			return;
+		}
+
+		auto find_uid = [](const std::vector<MapEntity> &list, int uid) -> const MapEntity * {
+			auto found = std::find_if(list.begin(), list.end(), [uid](const MapEntity &ent) { return ent.uid == uid; });
+
+			return (found != list.end()) ? &*found : nullptr;
+		};
+
+		std::vector<MapEntity> next_synced;
+
+		/* deleted */
+		for (const MapEntity &was : live_synced)
+		{
+			if (!find_uid(map_entities, was.uid) && was.classname != "worldspawn")
+			{
+				SV_LiveRemoveEntity(LiveEdictOf(was));
+			}
+		}
+
+		/* added, or changed */
+		for (const MapEntity &now : map_entities)
+		{
+			const MapEntity *was = find_uid(live_synced, now.uid);
+
+			if (now.classname == "worldspawn" || (was && was->keys == now.keys))
+			{
+				next_synced.push_back(was ? *was : now); /* the world's keys need a reload */
+				continue;
+			}
+
+			if (!LiveReady(now))
+			{
+				if (was)
+				{
+					next_synced.push_back(*was); /* waits for its next change */
+				}
+
+				continue;
+			}
+
+			SV_LiveSpawnEntity(EntityText(now).c_str(), was ? LiveEdictOf(*was) : -1, now.spawn_index);
+			next_synced.push_back(now);
+		}
+
+		live_synced = next_synced;
 	}
 
 	/* ---- the camera ---- */
@@ -924,6 +1171,8 @@ namespace
 		origin[0] += 16;
 		SetKey(copy, "origin", VectorText(origin));
 		copy.original = -1;
+		copy.uid = NewUid();
+		copy.spawn_index = AddedSpawnIndex(copy.uid);
 		KeyChanged(copy);
 		map_entities.push_back(copy);
 		selected = (int)map_entities.size() - 1;
@@ -952,6 +1201,8 @@ namespace
 		ent.keys.emplace_back("classname", classname);
 		ent.keys.emplace_back("origin", VectorText(origin));
 		ent.original = -1;
+		ent.uid = NewUid();
+		ent.spawn_index = AddedSpawnIndex(ent.uid);
 		KeyChanged(ent);
 		map_entities.push_back(ent);
 		selected = (int)map_entities.size() - 1;
@@ -2282,6 +2533,8 @@ namespace
 		}
 
 		KeyChanged(map_entities[selected]);
+
+		SyncLive();
 	}
 
 	/* editor_add <classname> [x y z]: a new entity there (else ahead of the
@@ -2305,11 +2558,13 @@ namespace
 			SetKey(map_entities[selected], "origin", VectorText(origin));
 			KeyChanged(map_entities[selected]);
 		}
+
+		SyncLive();
 	}
 
-	void DeleteCommand(void) { LoadMapEntities(); DeleteSelected(); }
-	void UndoCommand(void) { Undo(); }
-	void RedoCommand(void) { Redo(); }
+	void DeleteCommand(void) { LoadMapEntities(); DeleteSelected(); SyncLive(); }
+	void UndoCommand(void) { Undo(); SyncLive(); }
+	void RedoCommand(void) { Redo(); SyncLive(); }
 	void SaveCommand(void) { LoadMapEntities(); SaveEdits(); }
 	void ReloadCommand(void) { LoadMapEntities(); SaveAndReload(); }
 
@@ -2735,6 +2990,7 @@ Editor_Draw(void)
 	ImGui::SetNextWindowPos(ImVec2(20 * current_scale, 20 * current_scale), ImGuiCond_FirstUseEver);
 
 	LoadMapEntities();
+	SyncLive();
 	PlaceGizmo();
 
 	if (gizmo_drag != GIZMO_NONE)
@@ -2786,6 +3042,14 @@ Editor_Draw(void)
 		ImGui::TextUnformatted("(8 unit steps, Ctrl: free), the ring to turn it.");
 		ImGui::Text("%.0f frames a second", io.Framerate);
 		ImGui::SeparatorText("Changes");
+
+		if (SV_LiveEditAvailable())
+		{
+			ImGui::Checkbox("Live", &live_edit);
+			ImGui::SetItemTooltip("Changes happen in the running level as you make them.\n"
+				"Off: only the boxes change until you save and reload.");
+			ImGui::SameLine();
+		}
 		ImGui::BeginDisabled(undo_stack.empty());
 
 		if (ImGui::Button("Undo"))

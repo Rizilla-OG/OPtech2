@@ -9,6 +9,19 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-11-29
 
+- **Editor: live editing.** Changes in the editor happen in the running level as you make them:
+  drag a monster and the real monster moves, change a key and the entity respawns with it, and adding,
+  copying, deleting, undo and redo all show at once. A **Live** checkbox turns it off (only the boxes change;
+  waiting changes go through when it's on again); the world's own keys still need a reload. It works on the
+  host's machine, through a new game library extension, `optech2_edit` (find the entity a map entity
+  spawned as, spawn or respawn one from its keys, remove one): our game has it, q2arpg is getting it. Map
+  entities remember their place in the level's entity text (`map_index`). A removed monster leaves the
+  level's kill count; one not meant for the current skill doesn't spawn. Typing waits until you leave
+  the field; a respawn reuses the slot it frees (dragging can't run the level out of entities); doors and
+  trains linked by "team" wait for a reload; quotes in values become apostrophes; after a reload or a
+  loaded save with unsaved edits, the editor works out what the level holds and sends the rest. Saves
+  keep each entity's map place. New check `live-edit`. Also: a `healthtarget` relay fires on the killing
+  blow too.
 - **Re-release map entities in the stock game.** Quake II PSX and Call of the Machine maps use
   re-release entities our game library didn't have; on Linux (where PSX only ships a Windows game
   library) and anywhere our game runs them, they were dropped. Now: `target_healthbar` (boss health

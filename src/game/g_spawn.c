@@ -1284,6 +1284,7 @@ SpawnEntities(const char *mapname, char *entities, const char *spawnpoint)
 	edict_t *ent;
 	int inhibit;
 	int i;
+	int map_number;
 	float skill_level;
 
 	if (!mapname || !entities || !spawnpoint)
@@ -1323,6 +1324,7 @@ SpawnEntities(const char *mapname, char *entities, const char *spawnpoint)
 
 	ent = NULL;
 	inhibit = 0;
+	map_number = 0; /* optech2: the map entity's place in the text, for live editing */
 
 	/* parse ents */
 	while (1)
@@ -1353,6 +1355,7 @@ SpawnEntities(const char *mapname, char *entities, const char *spawnpoint)
 		}
 
 		entities = ED_ParseEdict(entities, ent);
+		ent->map_index = ++map_number; /* optech2: its place + 1 */
 
 		/* yet another map hack */
 		if (!Q_stricmp(level.mapname, "command") &&
@@ -3061,4 +3064,160 @@ SpawnFree(void)
 
 	dynamicentities = NULL;
 	ndynamicentities = 0;
+}
+
+/*
+ * optech2: live editing (optech2_ext.h, OPTECH2_EXT_EDIT): the in-game
+ * editor's changes reach the running level through these.
+ */
+
+int
+G_LiveSpawnedEntity(int map_index)
+{
+	int i;
+
+	if (map_index < 0)
+	{
+		return -1;
+	}
+
+	if (map_index == 0)
+	{
+		return 0; /* the world */
+	}
+
+	for (i = game.maxclients + 1; i < globals.num_edicts; i++)
+	{
+		if (g_edicts[i].inuse && (g_edicts[i].map_index == map_index + 1))
+		{
+			return i;
+		}
+	}
+
+	return -1;
+}
+
+/* optech2: a door or train linked to others by "team": live editing leaves
+   it alone (freeing or respawning one would break the team's chain) */
+static qboolean
+G_LiveTeamed(const edict_t *ent)
+{
+	return ent->team || ent->teammaster || ent->teamchain;
+}
+
+/* optech2: the edict live editing may remove or replace, NULL if none */
+static edict_t *
+G_LiveEditable(int number)
+{
+	edict_t *ent;
+
+	/* optech2: never the world or a player */
+	if ((number <= game.maxclients) || (number >= globals.num_edicts))
+	{
+		return NULL;
+	}
+
+	ent = &g_edicts[number];
+	return (ent->inuse && !G_LiveTeamed(ent)) ? ent : NULL;
+}
+
+static void
+G_LiveFree(edict_t *ent)
+{
+	/* optech2: a living monster leaves the level's count */
+	if ((ent->svflags & SVF_MONSTER) && !(ent->svflags & SVF_DEADMONSTER) && (ent->health > 0) &&
+		(level.total_monsters > 0))
+	{
+		level.total_monsters--;
+	}
+
+	G_FreeEdict(ent);
+}
+
+void
+G_LiveRemoveEntity(int number)
+{
+	edict_t *ent = G_LiveEditable(number);
+
+	if (ent)
+	{
+		G_LiveFree(ent);
+	}
+}
+
+int
+G_LiveSpawnEntity(const char *entity_text, int replace, int map_index)
+{
+	char *text, *data;
+	const char *token;
+	edict_t *ent, *old = NULL;
+
+	if (!entity_text)
+	{
+		return -1;
+	}
+
+	/* optech2: a teamed mover stays as it is until the level reloads */
+	if ((replace > game.maxclients) && (replace < globals.num_edicts) && g_edicts[replace].inuse &&
+		G_LiveTeamed(&g_edicts[replace]))
+	{
+		return replace;
+	}
+
+	text = gi.TagMalloc(strlen(entity_text) + 1, TAG_LEVEL);
+	strcpy(text, entity_text);
+	data = text;
+	token = COM_Parse(&data);
+
+	if (!data || (token[0] != '{'))
+	{
+		gi.TagFree(text);
+		return -1;
+	}
+
+	/* optech2: the replaced entity's slot is used again, so dragging or
+	   typing doesn't use up edicts (freed slots wait before G_Spawn reuses
+	   them, and the editor keeps the game paused) */
+	old = G_LiveEditable(replace);
+
+	if (old)
+	{
+		G_LiveFree(old);
+		ent = old;
+		G_InitEdict(ent);
+	}
+	else
+	{
+		ent = G_Spawn();
+	}
+
+	ED_ParseEdict(data, ent);
+	gi.TagFree(text);
+	ent->map_index = (map_index >= 0) ? map_index + 1 : 0;
+
+	if (G_InhibitEntity(ent))
+	{
+		G_FreeEdict(ent);
+		memset(&st, 0, sizeof(st));
+		return -1;
+	}
+
+	ent->spawnflags &= ~(SPAWNFLAG_NOT_EASY | SPAWNFLAG_NOT_MEDIUM | SPAWNFLAG_NOT_HARD |
+						 SPAWNFLAG_COOP_ONLY | SPAWNFLAG_NOT_COOP | SPAWNFLAG_NOT_DEATHMATCH);
+	ent->gravityVector[0] = 0.0;
+	ent->gravityVector[1] = 0.0;
+	ent->gravityVector[2] = -1.0;
+
+	/* optech2: a new entity with a "team" key isn't joined to its team
+	   until the level reloads */
+	ED_CallSpawn(ent);
+	memset(&st, 0, sizeof(st));
+
+	if (!ent->inuse)
+	{
+		return -1;
+	}
+
+	ent->s.renderfx |= RF_IR_VISIBLE;
+	return (int)(ent - g_edicts);
 }
