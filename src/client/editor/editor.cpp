@@ -43,6 +43,7 @@
 
 #include "editor.h"
 #include "entity_defs.h"
+#include "map_loop.h"
 
 extern "C" {
 void Com_Printf(const char *fmt, ...);
@@ -3801,6 +3802,7 @@ Editor_Init(void)
 	Cmd_AddCommand("editor_reload", ReloadCommand);
 	Cmd_AddCommand("editor_bake", BakeCommand);
 	Cmd_AddCommand("editor_export", ExportCommand);
+	MapLoop_Init(); /* the TrenchBroom loop */
 }
 
 extern "C" void
@@ -3811,6 +3813,7 @@ Editor_Shutdown(void)
 		return;
 	}
 
+	MapLoop_Shutdown(); /* the TrenchBroom loop */
 	Cmd_RemoveCommand("editor");
 	Cmd_RemoveCommand("editor_select");
 	Cmd_RemoveCommand("editor_select_add");
@@ -4087,6 +4090,8 @@ Editor_Draw(void)
 	int width, height;
 	float frame_seconds;
 
+	MapLoop_Frame(); /* the TrenchBroom loop runs with the editor closed too */
+
 	if (!Editor_Active())
 	{
 		return;
@@ -4274,6 +4279,31 @@ Editor_Draw(void)
 		}
 
 		ImGui::TextUnformatted(unsaved ? "Unsaved changes (Ctrl+S saves)." : (status_text[0] ? status_text : "No changes."));
+		ImGui::SeparatorText("TrenchBroom loop");
+
+		if (MapLoop_Source()[0])
+		{
+			ImGui::BeginDisabled(MapLoop_Compiling() != 0);
+
+			if (ImGui::Button("Compile now"))
+			{
+				Cbuf_AddText("editor_compile\n");
+			}
+
+			ImGui::SameLine();
+
+			if (ImGui::Button("Full compile"))
+			{
+				Cbuf_AddText("editor_compile full\n");
+			}
+
+			ImGui::EndDisabled();
+			ImGui::SetItemTooltip("qbsp, vis and light at release quality (slower).\n"
+				"Saving the .map runs a fast compile by itself.");
+		}
+
+		ImGui::TextWrapped("%s", MapLoop_Status()[0] ? MapLoop_Status() :
+			"No .map found for this level: editor_source <path to .map>");
 		ImGui::Checkbox("Show the ImGui demo window", &show_demo);
 		ImGui::SeparatorText("Show");
 

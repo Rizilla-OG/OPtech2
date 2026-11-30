@@ -610,6 +610,7 @@ set(Client-Source
 	${CLIENT_SRC_DIR}/vid/vid.c
 	${CLIENT_SRC_DIR}/editor/editor.cpp
 	${CLIENT_SRC_DIR}/editor/entity_defs.cpp
+	${CLIENT_SRC_DIR}/editor/map_loop.cpp
 	${CLIENT_SRC_DIR}/editor/imgui/imgui.cpp
 	${CLIENT_SRC_DIR}/editor/imgui/imgui_demo.cpp
 	${CLIENT_SRC_DIR}/editor/imgui/imgui_draw.cpp

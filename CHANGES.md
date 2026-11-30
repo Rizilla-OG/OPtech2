@@ -34,6 +34,12 @@ changes were made, with new things first and fixes after. The upstream history i
   goes in and `zone_leave` when they come out, die or leave, with the zone's name and the player. Using it
   turns it on and off. In the stock FGD; new lua-zone check.
 
+- **TrenchBroom loop.** Save the level's `.map` in TrenchBroom and the game compiles it in the background with
+  ericw-tools and loads it again, with you back where you stood. The game finds the `.map` in `maps/` or
+  `mapsrc/` of a game folder, or `editor_source <path>` sets it once per map. Saving runs a fast compile; Full
+  compile (or `editor_compile full`) runs vis and light at release quality. `editor_watch` and `editor_tools`
+  cvars; new map-loop check.
+
 - **README rewritten.** The OpenTech2 banner at the top, what the engine is for, where each milestone
   stands and what comes next, an up-to-date summary of M2 (editor tools and box volumes included), and a
   short guide to the checks in place of the long list.

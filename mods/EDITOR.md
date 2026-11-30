@@ -137,6 +137,31 @@ end)
 Using it turns it on and off; spawnflag 1 (Start off) waits for that. It
 works with brushes too.
 
+## The TrenchBroom loop
+
+Brushes stay in TrenchBroom (or any map editor). Keep the level's `.map`
+where the game finds it and the game does the rest: every time you save it,
+the map compiles in the background with ericw-tools and the level loads
+again, with you back where you stood (and the editor still open if it was).
+
+- **Where the .map goes:** `maps/<map>.map` or `mapsrc/<map>.map` in a game
+  folder (your user folder first), or anywhere else once you tell the game:
+  `editor_source <path to .map>`, remembered per map in your user folder's
+  `editor_sources.txt`. `editor_source` alone shows which file is watched.
+- **Compiles:** saving runs a fast compile (qbsp, a quick vis, light),
+  usually a second or two. **Full compile** in the editor window (or
+  `editor_compile full`) runs vis and light at release quality;
+  `editor_compile` runs a fast one by hand. The compiled map goes to your
+  user folder's `maps/<map>.bsp`; the tools' output is in
+  `maps/compile/<map>.log` there. Saving again during a compile starts
+  another one when it's done.
+- **The tools:** ericw-tools beside the game (an `ericw-tools` folder), in
+  the source tree's `build/tools/ericw-tools` (`python3
+  tools/get_ericw_tools.py`), or wherever `editor_tools` points.
+  `editor_watch 0` stops the watching (the commands still work).
+- Your entity edits (`maps/<map>.edits`) keep loading on top of the
+  compiled map.
+
 ## Live editing
 
 Changes happen in the running level as you make them: drag a monster's arrow and the real monster
@@ -266,6 +291,8 @@ them.
 | `editor_copy` | copies the picked point entities one grid step over, and picks the copies |
 | `editor_link <number>` | the picked entities trigger that one (`target` = its `targetname`) |
 | `editor_grid [size]` | shows or sets the grid (1 to 256) |
+| `editor_source [path]` | shows or sets the level's `.map` for the TrenchBroom loop |
+| `editor_compile [full]` | compiles the level's `.map` now (fast, or at release quality) and reloads it |
 | `editor_focus` | flies the camera to the picked entities (F) |
 | `editor_camera <x> <y> <z> [pitch yaw]` | puts the editor camera there (scripts, screenshots) |
 | `editor_delete` | deletes the picked entities |

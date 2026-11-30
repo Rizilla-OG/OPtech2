@@ -1254,6 +1254,21 @@ CL_TimedemoPrintFrameStats(void)
 }
 
 /* optech2: the view the editor draws over, for picking with the mouse */
+/* optech2: the TrenchBroom loop puts the player back here after a reload:
+   where the player stands and looks; false when not in a game */
+int
+MapLoop_PlayerView(float *origin, float *angles)
+{
+	if (cls.state != ca_active)
+	{
+		return 0;
+	}
+
+	VectorCopy(cl.predicted_origin, origin);
+	VectorCopy(cl.viewangles, angles);
+	return 1;
+}
+
 void
 Editor_ViewInfo(float *origin, float *angles, float *rect, float *fov)
 {
