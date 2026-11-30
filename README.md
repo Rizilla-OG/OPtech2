@@ -28,6 +28,23 @@ It doesn't try to out-feature Unreal or Unity; it stands out where they are weak
 - **The home of the boomer shooter.** Real Quake movement and feel, brush levels and TrenchBroom out of the
   box, modern rendering on top, a Classic look for purists.
 - **Free and open.** GPL, no royalties, no runtime fees.
+
+## A look around
+
+<table>
+<tr>
+<td width="50%"><img src="docs/screenshots/readme/editor.jpg" alt="The in-game editor over a running level: three health packs picked at once with a gizmo, lines to what they trigger, the entity list and the entity's keys"><br><b>The in-game editor (F8).</b> Pick, move and change anything in a running level; the real monster moves as you drag it.</td>
+<td width="50%"><img src="docs/screenshots/readme/box_volume.jpg" alt="A misc_spawn_zone box in the editor with its handles, and its monsters, count and wait keys in the Entity window"><br><b>Box volumes, no compile.</b> Triggers, monster spawn zones and Lua zones are boxes you place and stretch by their faces.</td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/readme/trenchbroom_loop.jpg" alt="The editor's TrenchBroom loop panel reading 'fast compile done in 0.03 s, reloading' over a small test room"><br><b>The TrenchBroom loop.</b> Save the map in TrenchBroom; the game compiles it in the background and drops you back where you stood.</td>
+<td><img src="docs/screenshots/readme/physics.jpg" alt="A heap of guns lying on their sides on the floor with tall rarity beams and sparks, from the q2arpg mod"><br><b>Jolt physics.</b> Gibs, debris, props and (in q2arpg, which comes with it) loot tumble and settle; Quake movement stays Quake.</td>
+</tr>
+<tr>
+<td><img src="docs/screenshots/readme/languages.jpg" alt="The Options menu in Russian, with the language choice set to Русский"><br><b>Text in any language.</b> Sharp TrueType text at any size: accents, Cyrillic, Greek, Japanese and Korean, and the re-release's translations.</td>
+<td><img src="docs/screenshots/readme/achievements.jpg" alt="An 'Achievement unlocked: Outer Base' popup at the top of the screen in game"><br><b>Achievements.</b> The re-release's own count; mods add theirs in a text file.</td>
+</tr>
+</table>
 - Every change: [CHANGES.md](CHANGES.md). The upstream readme: [README.yamagi.md](README.yamagi.md)
 
 ## Where it stands

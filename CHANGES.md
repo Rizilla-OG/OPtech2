@@ -9,6 +9,9 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-11-30
 
+- **The README shows the engine:** a gallery of the editor, box volumes, the TrenchBroom loop, physics, text in
+  any language and achievements, for people who find the repository on GitHub.
+
 - **M2 is a full release now** (marked Latest on GitHub, at the top of the releases page); the previews between
   milestones stay pre-releases. The README and site say so.
 
