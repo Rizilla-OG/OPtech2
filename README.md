@@ -25,7 +25,7 @@ Pre-release. Each milestone builds on the formats the one before it settles; dow
 |---|---|
 | **M0 Foundation**: one-command build, screenshot regression check, benchmark | Done |
 | **M1 Remove limits**: 60 Hz server tick, 8192 entities, maps past +-4096 units (extended QBSP, BSPX lightmaps), packet splitting, IQM models, true-color textures, more sound formats, saves that load across builds | Done |
-| **M2 Modding and gameplay systems** | 23 of 25 tasks |
+| **M2 Modding and gameplay systems** | 24 of 25 tasks |
 | **M3 Multi-threaded renderer**: OpenGL on its own thread (after Doom 3 BFG), the Vulkan renderer's speed on big maps | Next |
 | **M4 Lighting and shadows**: materials, per-pixel lights, shadow maps, a light editor; lightmaps stay as the low-end option | Planned |
 | **M5 Supporting systems**: sound occlusion and reverb, large outdoor spaces, hot reload, a Blender pipeline, bots for the re-release | Planned |
@@ -47,7 +47,10 @@ What M2 has so far:
   Changes stay beside the map in an edits file until you bake or export them.
 - **TrenchBroom loop:** save the level's `.map` in TrenchBroom and the game compiles it in the
   background with ericw-tools and loads it again, with you back where you stood.
-- **Left in M2:** scalable Unicode text, achievements.
+- **Text in any language:** text drawn from TrueType fonts at its on-screen size, sharp at any scale;
+  UTF-8 everywhere, so accents, Greek, Cyrillic and (with the re-release's fonts) Japanese and Korean show
+  and can be typed; a language choice in Options for the re-release's translations.
+- **Left in M2:** achievements.
 
 ## Build
 

@@ -27,7 +27,7 @@
     <a class="back" href="./">&larr; OpenTech2</a>
     <h1>Roadmap</h1>
     <p class="lead">Six milestones, in order. Each builds on the data formats the one before it settles.
-      M0 and M1 are done; M2, the modding milestone, has 23 of its 25 tasks done: scalable Unicode text and achievements are left.</p>
+      M0 and M1 are done; M2, the modding milestone, has 24 of its 25 tasks done: achievements are left.</p>
     <p class="updated">Updated 2026-11-30</p>
     <div class="legend">
       <span><i class="mark done"></i>Done</span>
@@ -52,9 +52,9 @@
           modern sound formats, savegames that survive code changes, 60 Hz simulation.</p>
       </li>
       <li class="milestone next">
-        <span class="id">M2</span><h3>Modding and gameplay systems</h3><span class="status">IN PROGRESS · 23 / 25</span>
+        <span class="id">M2</span><h3>Modding and gameplay systems</h3><span class="status">IN PROGRESS · 24 / 25</span>
         <p>Move everything a mod might change out of the engine and into game code or data files.</p>
-        <div class="bar" aria-label="23 of 25 tasks done"><i style="width:92%"></i></div>
+        <div class="bar" aria-label="24 of 25 tasks done"><i style="width:96%"></i></div>
       </li>
     </ol>
 
@@ -95,12 +95,12 @@
       </div>
 
       <div class="task-group">
-        <h3>Gameplay systems <span>3 / 5</span></h3>
+        <h3>Gameplay systems <span>4 / 5</span></h3>
         <ul class="tasks">
           <li class="done">Monster navigation (Recast / Detour): a navigation mesh built for every map in three monster sizes, with ledge drops as high as each monster can take; walking monsters follow it, ride lifts, and use the re-release's jump, leap, ladder and teleporter links; re-release games' monsters path on the mesh for their size</li>
           <li class="done">Animation system: layers (run while shooting) and frame events (footsteps, sounds, effects on a frame)</li>
           <li class="done">Physics: Jolt rigid bodies for gibs, debris, props and exploding barrels; doors, lifts and trains push and carry them (ragdolls later)</li>
-          <li class="part">Scalable Unicode text; HUD and menus that scale (TrueType console and menu text done)</li>
+          <li class="done">Scalable Unicode text: sharp at any scale, any script the fonts have (Japanese and Korean with the re-release data), typing in any language, a language menu</li>
           <li>Achievements defined in data files</li>
         </ul>
       </div>
