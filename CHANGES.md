@@ -9,6 +9,10 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-11-30
 
+- **Vulkan looks as bright as OpenGL 3.** Its `vk_intensity` default goes from 2 to 1.5 (OpenGL 3's
+  `gl3_intensity`): measured on eight views of mgu2m1, Vulkan was 35% brighter, now within 2%. Vulkan's reference
+  screenshots are updated.
+
 - **Vulkan: the whole world from the static buffer now, about 1000 fps on mgu2m1's `timerefresh`** (36 this
   morning; OpenGL 3: 681). A still surface was taken for a scrolling one (the scroll helper gives -64, a whole
   number of tiles, for still surfaces too), so only water and lava had used the static buffer; whether a surface

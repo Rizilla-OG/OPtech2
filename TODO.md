@@ -148,9 +148,11 @@ something unfinished; remove an entry in the commit that fixes it.
 
 ## Renderer performance
 
-- **Vulkan draws mgu2m1 brighter than OpenGL 3** (seen 2026-11-30 comparing the same views; it was
-  so before the static buffer work too). Compare their lightmap scale, overbright and gamma
-  (`vk_overbrightbits`, `r_modulate`, `vid_gamma`, intensity) against `gl3_overbrightbits`.
+- **Vulkan's textures look a little sharper than OpenGL 3's** (same views of mgu2m1, after matching their
+  brightness on 2026-11-30): compare default texture filtering and anisotropy (`vk_texturemode`,
+  `r_anisotropic`) with GL3's; the new video menu's quality settings should mean the same on both.
+- **GPU model animation (Vulkan)**: only 0.7% of CPU in a mgu2m1 session (2026-11-30), so later; profile
+  a q2arpg horde first.
 
 **Vulkan review (2026-11-30, for M3).** In order of payoff:
 1. **[done 2026-11-30: static world buffer, water included; 36 -> 172 fps on mgu2m1. Left: driver

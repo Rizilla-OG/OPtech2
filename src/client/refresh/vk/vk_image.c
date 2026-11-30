@@ -1461,7 +1461,7 @@ Vk_InitImages(void)
 	image_max = 0;
 
 	/* init intensity conversions */
-	intensity = ri.Cvar_Get("vk_intensity", "2", 0);
+	intensity = ri.Cvar_Get("vk_intensity", "1.5", 0); /* optech2: was 2, brighter than OpenGL 3 (gl3_intensity 1.5) */
 
 	if (intensity->value <= 1)
 	{
