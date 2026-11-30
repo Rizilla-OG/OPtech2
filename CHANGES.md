@@ -9,8 +9,8 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-11-30
 
-- **Renderer: a self-contained scene (M3, step 1).** Each frame GL3 copies the scene it draws (the view,
-  entities, lights, particles, light styles and visible areas) into its own memory first, so it never reads the
+- **Renderer: a self-contained scene (M3, step 1).** Each frame Vulkan and GL3 copy the scene they draw (the view,
+  entities, lights, particles, light styles and visible areas) into their own memory first, so they never read the
   client's arrays while drawing: the groundwork for drawing on a thread of its own. Nothing looks different.
 
 - **Roadmap: M3 under way** (3 of 15: the self-contained scene, the old renderers retired, the API boundary;
