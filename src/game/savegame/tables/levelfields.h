@@ -28,6 +28,7 @@
  */
 
 {"changemap", LLOFS(changemap), F_LSTRING},
+	{"achievement", LLOFS(achievement), F_LSTRING}, /* optech2: given at the end of the unit */
 	{"disguise_violator", LLOFS(disguise_violator), F_EDICT},
 	{"sight_client", LLOFS(sight_client), F_EDICT},
 	{"health_bar_entities", LLOFS(health_bar_entities[0]), F_EDICT}, /* optech2: re-release boss health bars */

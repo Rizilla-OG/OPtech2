@@ -570,6 +570,7 @@ static const savefield_t savefields_level[] = {
 	{"disguise_violator", offsetof(level_locals_t, disguise_violator), sizeof(((level_locals_t *)0)->disguise_violator), SF_EDICT},
 	{"disguise_violation_framenum", offsetof(level_locals_t, disguise_violation_framenum), sizeof(((level_locals_t *)0)->disguise_violation_framenum), SF_RAW},
 	{"start_items", offsetof(level_locals_t, start_items), sizeof(((level_locals_t *)0)->start_items), SF_STRING},
+	{"achievement", offsetof(level_locals_t, achievement), sizeof(((level_locals_t *)0)->achievement), SF_STRING},
 	{"next_auto_save", offsetof(level_locals_t, next_auto_save), sizeof(((level_locals_t *)0)->next_auto_save), SF_RAW},
 	{"is_n64", offsetof(level_locals_t, is_n64), sizeof(((level_locals_t *)0)->is_n64), SF_RAW},
 	{"story_active", offsetof(level_locals_t, story_active), sizeof(((level_locals_t *)0)->story_active), SF_RAW},

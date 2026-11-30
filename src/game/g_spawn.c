@@ -1790,6 +1790,10 @@ SP_worldspawn(edict_t *ent)
 		}
 	}
 
+	/* optech2: the re-release maps name the achievement for finishing their unit
+	   (ACH_eou1..8, ACH_end, the expansions' own) */
+	level.achievement = (st.achievement && *st.achievement) ? st.achievement : NULL;
+
 	if (st.start_items && *st.start_items)
 	{
 		level.start_items = st.start_items;

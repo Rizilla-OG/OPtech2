@@ -9,6 +9,13 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-11-30
 
+- **The re-release's unit and episode achievements count.** Its maps name one on the map itself (base2 for
+  unit 1, the last map of each unit, the expansions' finales); leaving the unit now earns it, as in the
+  re-release. The achievements check covers it on the re-release data.
+
+- **Options: the language line moved below the stock lines,** so on the re-release data the page keeps the
+  stock layout (it sat above "customize controls" and pushed the rest down).
+
 - **The renderer plan.** The roadmap, site and README now say where the renderers are going: Vulkan as the
   flagship with every modern option, OpenGL 3 for compatibility, the other renderers retiring in M3, which also
   brings frame pacing, FreeSync-aware caps, FSR 1 and a new video menu; then M3.5 (TAA, FSR 2/3, frame

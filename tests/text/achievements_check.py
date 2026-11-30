@@ -15,6 +15,9 @@ achievement and adds a hidden one of its own:
     Physics;
   - achievements.txt in the mod's user folder holds the four, and
     achievement_reset forgets one.
+On the re-release data a second run (baseq2) checks the maps' own: base2's
+worldspawn names ACH_eou1, earned when a changelevel ends the unit (one added
+live, fired by a box around the player start).
 
 Usage:
   achievements_check.py
@@ -84,6 +87,33 @@ COMMANDS = [
 ]
 
 
+UNIT_EDITS = [
+    # a unit-ending changelevel, fired by a box around base2's player start
+    "editor_add target_changelevel 0 0 0", "editor_set targetname leaveunit", 'editor_set map "*bunk1"',
+    "editor_add trigger_multiple 832 2292 -224", "editor_set target leaveunit",
+]
+
+UNIT_COMMANDS = ["map base2", 'delay 2500 "exec unit.cfg"', 'delay 6000 "quit"']
+
+
+def unit_end_run():
+    """The re-release maps' own achievement: base2 ends unit 1 with ACH_eou1."""
+    with tempfile.TemporaryDirectory(prefix="optech2-achievements-unit-") as home:
+        game_dir = Path(home) / ".local" / "share" / "OpenTech2" / "baseq2"
+        game_dir.mkdir(parents=True)
+        (game_dir / "unit.cfg").write_text("\n".join(UNIT_EDITS) + "\n")
+        (game_dir / "c.cfg").write_text("\n".join(UNIT_COMMANDS) + "\n")
+        settings = [value if value != MOD else "baseq2" for value in CLIENT_SETTINGS]
+        environment = dict(os.environ, HOME=home, SDL_VIDEODRIVER="dummy", SDL_AUDIODRIVER="dummy")
+        log_path = OUTPUT_DIR / "unit-end.log"
+        with open(log_path, "w") as log_file:
+            subprocess.run(["stdbuf", "-oL", str(CLIENT_BINARY), "-datadir", str(DATA_DIR), *settings,
+                            "+exec", "c.cfg"], env=environment, stdout=log_file, stderr=subprocess.STDOUT,
+                           timeout=120, check=False)
+        saved_path = game_dir / "achievements.txt"
+        return log_path.read_text(encoding="utf-8", errors="replace"), (saved_path.read_text() if saved_path.exists() else "")
+
+
 def main():
     if not CLIENT_BINARY.exists():
         sys.exit(f"Missing {CLIENT_BINARY}. Build first: cmake --workflow --preset default")
@@ -132,6 +162,11 @@ def main():
     report(all(id_ in saved for id_ in ("ACH_eou1", "ACHMOD_SECRET", "OT2_RAGDOLL_PHYSICS")) and "ACH_end" not in saved,
            "achievements.txt in the mod's folder keeps them; achievement_reset forgot ACH_end")
     report(not base_saved, "nothing was saved for baseq2 (each game folder keeps its own)")
+    if (DATA_DIR / "Q2Game.kpf").exists():  # the re-release data: its maps name their achievements
+        unit_log, unit_saved = unit_end_run()
+        report("Achievement unlocked: " in unit_log and "ACH_eou1" in unit_saved,
+               "leaving unit 1 from base2 earns the map's own ACH_eou1 (its worldspawn \"achievement\" key)")
+        log += unit_log
     errors = [line for line in log.splitlines() if "ERROR" in line or "Signal:" in line or "expected '{'" in line]
     report(not errors, "no errors" + (f": {errors[0][:90]}" if errors else ""))
 

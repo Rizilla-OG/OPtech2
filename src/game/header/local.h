@@ -507,6 +507,7 @@ typedef struct
 	int disguise_violation_framenum;
 
 	char *start_items;             /* level start items */
+	char *achievement; /* optech2: the re-release's worldspawn "achievement", given at the end of the unit */
 	float next_auto_save;          /* target_autosave */
 
 	qboolean is_n64;

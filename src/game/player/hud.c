@@ -183,6 +183,13 @@ BeginIntermission(const edict_t *targ)
 			}
 		}
 
+		/* optech2: leaving the unit earns the map's achievement, as in the
+		   re-release (its maps name one on worldspawn) */
+		if (level.achievement && level.achievement[0])
+		{
+			G_GiveAchievement(NULL, level.achievement);
+		}
+
 		/* optech2: re-release target_changelevel flags 16 "no end of unit"
 		   + 64 "immediate leave" (Quake II 64's intro, after its camera):
 		   go on at once instead of waiting on the intermission */
