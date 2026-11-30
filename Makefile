@@ -1392,6 +1392,7 @@ JOLT_OBJS_ := $(patsubst %.cpp,%.o,$(shell find src/common/physics/jolt/Jolt -na
 CLIENT_OBJS_ := \
 	$(JOLT_OBJS_) \
 	src/client/editor/editor.o \
+	src/client/editor/map_loop.o \
 	src/client/editor/entity_defs.o \
 	src/client/editor/imgui/imgui.o \
 	src/client/editor/imgui/imgui_demo.o \
