@@ -110,7 +110,8 @@
 #define SCRIPT_MAX_FOLDERS 20
 
 static const char *script_events[] = {"level_start", "player_spawn", "item_pickup", "item_taken",
-	"player_damage", "monster_damage", "player_death", "monster_death", "monster_spawn"};
+	"player_damage", "monster_damage", "player_death", "monster_death", "monster_spawn",
+	"zone_enter", "zone_leave" /* optech2: trigger_lua */};
 
 #define SCRIPT_MAX_TIMERS 1024 /* optech2: game.after calls waiting at once */
 #define SCRIPT_MAX_COMMANDS 64 /* optech2: game.command names */
@@ -1249,6 +1250,30 @@ Script_MonsterSpawn(const edict_t *monster)
 {
 	Script_FireV("monster_spawn", NULL, "si", monster->classname ? monster->classname : "",
 		(int)(monster - g_edicts));
+}
+
+/* optech2: trigger_lua, a player went into or out of a zone: (zone name, player number) */
+static const char *
+Script_ZoneName(const edict_t *zone)
+{
+	if (zone->zone_name && zone->zone_name[0])
+	{
+		return zone->zone_name;
+	}
+
+	return zone->targetname ? zone->targetname : "";
+}
+
+void
+Script_ZoneEnter(const edict_t *zone, const edict_t *player)
+{
+	Script_FireV("zone_enter", NULL, "si", Script_ZoneName(zone), (int)(player - g_edicts));
+}
+
+void
+Script_ZoneLeave(const edict_t *zone, const edict_t *player)
+{
+	Script_FireV("zone_leave", NULL, "si", Script_ZoneName(zone), (int)(player - g_edicts));
 }
 
 /* optech2: every server frame: runs the game.after functions that are due */

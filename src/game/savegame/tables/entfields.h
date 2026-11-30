@@ -43,6 +43,7 @@
 	{"itemtarget", FOFS(itemtarget), F_LRAWSTRING}, /* optech2: re-release, a monster's dropped item fires it */
 	{"monsters", FOFS(zone_monsters), F_LRAWSTRING}, /* optech2: misc_spawn_zone */
 	{"total", FOFS(zone_total), F_INT}, /* optech2: misc_spawn_zone */
+	{"zone", FOFS(zone_name), F_LRAWSTRING}, /* optech2: trigger_lua */
 	{"message2", FOFS(map), F_LRAWSTRING}, /* optech2: re-release trigger_coop_relay's second message */
 	{"alpha", FOFS(rrs.alpha), F_FLOAT}, /* optech2: re-release model alpha */
 	{"killtarget", FOFS(killtarget), F_LRAWSTRING},

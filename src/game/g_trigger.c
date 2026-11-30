@@ -2025,3 +2025,116 @@ SP_trigger_safe_fall(edict_t *self)
 	self->solid = SOLID_TRIGGER;
 	gi.linkentity(self);
 }
+
+/*
+ * QUAKED trigger_lua (.5 .5 1) ? START_OFF
+ *
+ * optech2: a zone for Lua scripts: when a player goes in, scripts get a
+ * "zone_enter" event, and "zone_leave" when they come out, die or leave the
+ * game, each with the zone's name and the player's number:
+ * game.on("zone_enter", function(zone, player) ... end).
+ * Brushes, or a box volume (its "mins" and "maxs" keys) placed in the
+ * in-game editor with no compile.
+ *
+ * "zone"       the name the events carry (default: its targetname)
+ * "targetname" using it turns it on and off
+ *
+ * START_OFF: it does nothing until it's used.
+ */
+#define TRIGGER_LUA_START_OFF 1
+
+static qboolean
+trigger_lua_overlaps(const edict_t *zone, const edict_t *other)
+{
+	for (int n = 0; n < 3; n++)
+	{
+		if (other->absmin[n] > zone->absmax[n] || other->absmax[n] < zone->absmin[n])
+		{
+			return false;
+		}
+	}
+
+	return true;
+}
+
+void
+trigger_lua_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused */, const csurface_t *surf /* unused */)
+{
+	if (!self || !other || !other->client || other->health <= 0)
+	{
+		return;
+	}
+
+	const unsigned int bit = 1u << ((other - g_edicts - 1) & 31);
+
+	if (!(self->zone_inside & bit))
+	{
+		self->zone_inside |= bit;
+		Script_ZoneEnter(self, other);
+	}
+}
+
+/* who came out: a player not touching it any more, dead, or gone */
+void
+trigger_lua_think(edict_t *self)
+{
+	if (!self)
+	{
+		return;
+	}
+
+	for (int player = 0; player < 32 && player < game.maxclients; player++)
+	{
+		const unsigned int bit = 1u << player;
+		const edict_t *client = &g_edicts[player + 1];
+
+		if ((self->zone_inside & bit) &&
+			(!client->inuse || !client->client || client->health <= 0 || self->solid == SOLID_NOT ||
+				!trigger_lua_overlaps(self, client)))
+		{
+			self->zone_inside &= ~bit;
+			Script_ZoneLeave(self, client);
+		}
+	}
+
+	self->nextthink = level.time + FRAMETIME;
+}
+
+void
+trigger_lua_use(edict_t *self, edict_t *other /* unused */, edict_t *activator /* unused */)
+{
+	if (!self)
+	{
+		return;
+	}
+
+	self->solid = (self->solid == SOLID_NOT) ? SOLID_TRIGGER : SOLID_NOT;
+	gi.linkentity(self);
+}
+
+void
+SP_trigger_lua(edict_t *self)
+{
+	if (!self)
+	{
+		return;
+	}
+
+	InitTrigger(self);
+	self->touch = trigger_lua_touch;
+	self->think = trigger_lua_think;
+	self->nextthink = level.time + FRAMETIME;
+	self->zone_inside = 0u;
+
+	if (self->targetname)
+	{
+		self->use = trigger_lua_use;
+	}
+
+	if (self->spawnflags & TRIGGER_LUA_START_OFF)
+	{
+		self->solid = SOLID_NOT;
+	}
+
+	gi.linkentity(self);
+}

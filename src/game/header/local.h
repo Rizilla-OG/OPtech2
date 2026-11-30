@@ -1088,6 +1088,8 @@ void Script_PlayerDeath(const edict_t *player, const edict_t *attacker);
 void Script_MonsterDeath(const edict_t *monster, const edict_t *attacker);
 void Script_Command(edict_t *ent);
 void Script_MonsterSpawn(const edict_t *monster);
+void Script_ZoneEnter(const edict_t *zone, const edict_t *player); /* optech2: trigger_lua */
+void Script_ZoneLeave(const edict_t *zone, const edict_t *player);
 void Script_RunFrame(void);
 qboolean Script_ClientCommand(const edict_t *ent, const char *command);
 gitem_t *FindItemByClassname(const char *classname);
@@ -2005,6 +2007,8 @@ struct edict_s
 	int zone_total; /* monsters it spawns in all; 0: no end */
 	int zone_spawned; /* spawned so far */
 	edict_t *spawn_zone; /* a monster: the zone that spawned it */
+	char *zone_name; /* optech2: trigger_lua, the name its Lua events carry */
+	unsigned int zone_inside; /* optech2: trigger_lua, a bit for each player inside it */
 	int map_index; /* optech2: its place in the level's entity text + 1 (0: not from the map), for live editing */
 	char *combattarget;
 	char *itemtarget; /* extra target string used by dynamic lights */

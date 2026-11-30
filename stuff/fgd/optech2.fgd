@@ -2944,6 +2944,15 @@
 [
 ]
 
+@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(128 128 255) = trigger_lua : "A zone for Lua scripts: when a player goes in, scripts get a"
+[
+    spawnflags(flags) = [
+        1 : "Start off" : 0 : "it does nothing until it's used."
+    ]
+    zone_enter(string) : "zone_enter" : : "event, and 'zone_leave' when they come out, die or leave the"
+    zone(string) : "zone" : : "the name the events carry (default: its targetname)"
+]
+
 @SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(128 128 128) = trigger_mission_give : "Heretic 2: Gives mission objectives"
 [
 ]

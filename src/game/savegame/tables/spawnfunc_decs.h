@@ -325,6 +325,7 @@ void SP_trigger_relay( edict_t * self ) ;
 void SP_trigger_coop_relay(edict_t *self);
 void SP_trigger_health_relay(edict_t *self);
 void SP_trigger_safe_fall(edict_t *self);
+void SP_trigger_lua(edict_t *self); /* optech2 */
 void SP_target_healthbar(edict_t *self);
 void SP_info_nav_lock(edict_t *self);
 void SP_trigger_teleport( edict_t * self ) ;

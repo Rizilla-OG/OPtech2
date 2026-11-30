@@ -60,6 +60,8 @@ static const savefield_t savefields_edict[] = {
 	{"zone_total", offsetof(edict_t, zone_total), sizeof(((edict_t *)0)->zone_total), SF_RAW},
 	{"zone_spawned", offsetof(edict_t, zone_spawned), sizeof(((edict_t *)0)->zone_spawned), SF_RAW},
 	{"spawn_zone", offsetof(edict_t, spawn_zone), sizeof(((edict_t *)0)->spawn_zone), SF_EDICT},
+	{"zone_name", offsetof(edict_t, zone_name), sizeof(((edict_t *)0)->zone_name), SF_STRING},
+	{"zone_inside", offsetof(edict_t, zone_inside), sizeof(((edict_t *)0)->zone_inside), SF_RAW},
 	{"map_index", offsetof(edict_t, map_index), sizeof(((edict_t *)0)->map_index), SF_RAW},
 	{"combattarget", offsetof(edict_t, combattarget), sizeof(((edict_t *)0)->combattarget), SF_STRING},
 	{"itemtarget", offsetof(edict_t, itemtarget), sizeof(((edict_t *)0)->itemtarget), SF_STRING},

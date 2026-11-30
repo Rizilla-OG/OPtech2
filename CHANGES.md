@@ -30,6 +30,10 @@ changes were made, with new things first and fixes after. The upstream history i
   one every `wait` seconds, up to a `total`, then it fires its `target` when they're all dead. Using it turns it
   on and off. In the stock FGD; new spawn-zone check.
 
+- **Lua zones.** `trigger_lua`, a box volume (or brushes), sends Lua scripts `zone_enter` when a player
+  goes in and `zone_leave` when they come out, die or leave, with the zone's name and the player. Using it
+  turns it on and off. In the stock FGD; new lua-zone check.
+
 ## M2 preview 7 (`m2-preview-7`, 2026-11-28 to 2026-11-29)
 
 ### 2026-11-29

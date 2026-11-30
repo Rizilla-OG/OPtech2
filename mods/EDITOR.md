@@ -122,6 +122,21 @@ the floor at a free spot somewhere in the box, with the teleport flash. Keys:
 It does nothing in deathmatch. Single player pauses while the editor is open,
 so close it (F8) to watch the zone fill.
 
+### Lua zones
+
+`trigger_lua` tells Lua scripts when a player goes into its box
+(`zone_enter`) and comes out (`zone_leave`), with the zone's name (its `zone`
+key, else its targetname) and the player's number (see SCRIPTING.md):
+
+```lua
+game.on("zone_enter", function(zone, player)
+  if zone == "armory" then game.centerprint(player, "The armory") end
+end)
+```
+
+Using it turns it on and off; spawnflag 1 (Start off) waits for that. It
+works with brushes too.
+
 ## Live editing
 
 Changes happen in the running level as you make them: drag a monster's arrow and the real monster

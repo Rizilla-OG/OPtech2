@@ -104,6 +104,8 @@ added.
 | `player_death` | player, attacker | A player died. |
 | `monster_death` | monster's classname, player, x, y, z, monster | A monster died (once, not again when its body is gibbed), at x, y, z; `player` and `monster` as above. |
 | `monster_spawn` | monster's classname, monster | A monster spawned while the level runs: from a script, `spawnentity` or a map's spawner (`target_spawner`). The map's own monsters are already there when scripts start: `game.monsters()` lists them. |
+| `zone_enter` | zone's name, player | A player went into a `trigger_lua` zone (its `zone` key, else its targetname). |
+| `zone_leave` | zone's name, player | A player came out of a `trigger_lua` zone, died in it or left the game. |
 
 ## Functions
 
