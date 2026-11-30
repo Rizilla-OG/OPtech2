@@ -1144,6 +1144,7 @@ if(${CMAKE_SYSTEM_NAME} MATCHES "Windows")
 			RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/release
 			)
 	target_link_libraries(yquake2 optech2_jolt) # optech2: physics
+set_target_properties(yquake2 PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON) # optech2: Jolt's headers need C++17 (MSVC defaults to 14)
 	target_link_libraries(yquake2 ${yquake2LinkerFlags} ${yquake2ClientLinkerFlags}
 			${yquake2SDLLinkerFlags} ${yquake2ZLibLinkerFlags} ws2_32 winmm)
 	if(SDL3_SUPPORT)
@@ -1166,6 +1167,7 @@ else()
 			OUTPUT_NAME OpenTech2 # optech2: own executable name
 			)
 	target_link_libraries(quake2 optech2_jolt) # optech2: physics
+set_target_properties(quake2 PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON) # optech2: Jolt's headers need C++17 (MSVC defaults to 14)
 	target_link_libraries(quake2 ${yquake2LinkerFlags} ${yquake2ClientLinkerFlags}
 		${yquake2SDLLinkerFlags} ${yquake2ZLibLinkerFlags})
 	if(SDL3_SUPPORT)
@@ -1201,6 +1203,7 @@ set_target_properties(q2ded PROPERTIES
 	OUTPUT_NAME OpenTech2-server # optech2: own executable name
 	)
 target_link_libraries(q2ded optech2_jolt) # optech2: physics
+set_target_properties(q2ded PROPERTIES CXX_STANDARD 17 CXX_STANDARD_REQUIRED ON) # optech2: Jolt's headers need C++17 (MSVC defaults to 14)
 if(${CMAKE_SYSTEM_NAME} MATCHES "Windows")
 	target_link_libraries(q2ded ${yquake2LinkerFlags} ${yquake2ZLibLinkerFlags} ws2_32 winmm)
 else()

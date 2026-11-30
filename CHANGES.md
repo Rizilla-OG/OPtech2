@@ -31,6 +31,8 @@ changes were made, with new things first and fixes after. The upstream history i
   engine's map fixes included), only bakes an edits file in your game folder, and undoes the bake if it
   can't set that file aside. `tools/gen_fgd.py` reads entity notes with no colour (4 light classes were
   brush entities).
+- **Windows builds:** the editor no longer uses `M_PI` (MinGW's C++ headers don't have it), and the
+  engine's own targets are built as C++17 (Jolt's headers need it; MSVC defaulted to C++14).
 - **The editor is experimental:** use it only on maps and game folders you have backed up, and report
   problems on GitHub (https://github.com/Rizilla-OG/OPtech2/issues).
 - **Re-release map entities in the stock game.** Quake II PSX and Call of the Machine maps use

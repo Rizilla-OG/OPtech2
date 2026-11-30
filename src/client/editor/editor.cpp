@@ -81,6 +81,9 @@ static_assert(sizeof(ImDrawIdx) == 2, "ImDrawIdx must be 16 bit");
 
 namespace
 {
+	/* M_PI isn't in every C++ library's headers (MinGW, MSVC without _USE_MATH_DEFINES) */
+	constexpr float editor_pi = 3.14159265358979323846f;
+
 	bool editor_open;
 	bool editor_ready; /* the ImGui context exists */
 
@@ -798,7 +801,7 @@ namespace
 
 	void AngleVectorsF(const float *angles, float *forward, float *right, float *up)
 	{
-		const float yaw = angles[1] * (float)M_PI / 180.0f, pitch = angles[0] * (float)M_PI / 180.0f;
+		const float yaw = angles[1] * editor_pi / 180.0f, pitch = angles[0] * editor_pi / 180.0f;
 		const float cy = cosf(yaw), sy = sinf(yaw), cp = cosf(pitch), sp = sinf(pitch);
 
 		forward[0] = cp * cy;
@@ -824,7 +827,7 @@ namespace
 
 		const float nx = ((x - rect[0]) / rect[2]) * 2.0f - 1.0f;
 		const float ny = 1.0f - ((y - rect[1]) / rect[3]) * 2.0f;
-		const float tx = tanf(fov[0] * (float)M_PI / 360.0f), ty = tanf(fov[1] * (float)M_PI / 360.0f);
+		const float tx = tanf(fov[0] * editor_pi / 360.0f), ty = tanf(fov[1] * editor_pi / 360.0f);
 		float length = 0;
 
 		for (int n = 0; n < 3; n++)
@@ -1449,7 +1452,7 @@ namespace
 		{
 			float turned = atan2f(y - gizmo_center[1], x - gizmo_center[0]) - drag_start_turn;
 			/* screen y points down: dragging the ring counter-clockwise turns left */
-			float angle = drag_start_angle - turned * 180.0f / (float)M_PI;
+			float angle = drag_start_angle - turned * 180.0f / editor_pi;
 
 			angle = free_move ? roundf(angle) : roundf(angle / 15.0f) * 15.0f;
 			angle = fmodf(fmodf(angle, 360.0f) + 360.0f, 360.0f);
