@@ -850,10 +850,11 @@ T_Damage(edict_t *targ, edict_t *inflictor, edict_t *attacker, vec3_t dir,
 	}
 
 	/* optech2: a hit knocks a rigid body (a gib, debris) along the shot,
-	   at the point it hit */
-	if ((targ->movetype == MOVETYPE_PHYSICS) && targ->phys_body && !(dflags & DAMAGE_NO_KNOCKBACK))
+	   at the point it hit; not a blast's splash (G_PhysicsRadialPush threw it
+	   already: twice made gibs fly off far too fast) */
+	if ((targ->movetype == MOVETYPE_PHYSICS) && targ->phys_body && !(dflags & (DAMAGE_NO_KNOCKBACK | DAMAGE_RADIUS)))
 	{
-		G_PhysicsPush(targ, point, dir, Q_min(damage * 20.0f, 400.0f));
+		G_PhysicsPush(targ, point, dir, Q_min(damage * 20.0f, 400.0f) * g_physics_push->value);
 	}
 
 	if (targ->flags & FL_NO_KNOCKBACK)
@@ -1120,8 +1121,9 @@ T_RadiusDamage(edict_t *inflictor, edict_t *attacker, float damage,
 		return;
 	}
 
-	/* optech2: rigid bodies near it (gibs, debris) fly off */
-	G_PhysicsRadialPush(inflictor->s.origin, radius, damage * 5.0f);
+	/* optech2: rigid bodies near it (gibs, debris) fly off: 4 units a second
+	   a point of damage at the middle (a rocket, 120: 480), g_physics_push scales it */
+	G_PhysicsRadialPush(inflictor->s.origin, radius, damage * 4.0f * g_physics_push->value);
 
 	/* optech2: a player's blast throwing props and barrels: Ragdoll Physics if
 	   one lands far away (SV_Physics_Rigid) */

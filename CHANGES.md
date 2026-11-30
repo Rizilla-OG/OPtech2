@@ -69,6 +69,11 @@ changes were made, with new things first and fixes after. The upstream history i
 - **unicode-text check.** Typing and editing UTF-8 in the console and chat, the printed text, Japanese drawn
   through the fallback font on the re-release data, and the language switch.
 
+- **Calmer physics.** Blasts throw gibs, debris and props less hard (4 units a second a point of damage, at most
+  600 instead of 900; gibs from a rocket left at over 1000 units a second, now about 500), spin them half as much,
+  and splash damage no longer pushes a body a second time on top of the blast. New `g_physics_push` (default 1)
+  scales every push from shots and blasts.
+
 - **Achievements.** Every game and mod can define achievements in `defs/<folder>.achievements` (id, name,
   description, hidden), and players earn them from a map's `target_achievement` (the re-release's thirteen end
   of unit and campaign ones now count), a Lua script's new `game.achievement(player, id)`, or a game library's

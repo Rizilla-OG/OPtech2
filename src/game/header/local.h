@@ -891,6 +891,7 @@ extern cvar_t *g_coop_num_lives;
 extern cvar_t *g_classic_balance; /* optech2: 1 = the 1997 numbers instead of the re-release's */
 extern cvar_t *g_skip_cameras; /* optech2: 1 = every camera scene can be skipped (a key after 2 s) */
 extern cvar_t *g_physics; /* optech2: 1 = gibs and debris are rigid bodies (when the engine has physics) */
+extern cvar_t *g_physics_push; /* optech2: how hard shots and blasts throw rigid bodies (1 = normal) */
 extern cvar_t *g_monster_nav; /* optech2: 0 = monsters chase the stock way, without paths; 2 = and log ledge drops; 3 = and draw paths */
 extern cvar_t *sv_maxvelocity;
 

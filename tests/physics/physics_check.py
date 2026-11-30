@@ -295,9 +295,9 @@ def main():
            f"walking into the crate shoves it ({distance(crate[0], crate[1]) if crate[1] else 0:.0f} units)")
     report(barrel_start is not None and barrel_after is None,
            "a rocket at the exploding barrel blows it up")
-    # (about 100 units from the barrel, the edge of its blast: classic data throws it ~100 units, the
-    # re-release's weapon balance ~20)
-    report(crate[2] is not None and distance(crate[1], crate[2]) > 12,
+    # (about 100 units from the barrel, the edge of its blast: a nudge there since blasts were calmed
+    # (4 a point of damage, 600 at most), ~17 units on the classic data)
+    report(crate[2] is not None and distance(crate[1], crate[2]) > 8,
            f"the barrel's blast throws the crate ({distance(crate[1], crate[2]) if crate[2] else 0:.0f} units)")
     debris = reports(props).get("debris", empty)
     report(debris["count"] >= 4, f"the barrel's debris are rigid bodies ({debris['count']})")

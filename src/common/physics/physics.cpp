@@ -636,7 +636,8 @@ Phys_RadialPush(const float *center, float radius, float strength)
 		}
 
 		Vec3 direction = (distance > 1.0e-3f) ? offset / distance : Vec3::sAxisZ();
-		float speed = std::min(strength * (1.0f - distance / reach), 900.0f) * PHYS_METRES_PER_UNIT;
+		/* optech2: at most 600 units a second (900 threw gibs across rooms) */
+		float speed = std::min(strength * (1.0f - distance / reach), 600.0f) * PHYS_METRES_PER_UNIT;
 		float inverse_mass = 0.5f;
 
 		/* heavier things move less: the speed is for a gib (2 kg), scaled
@@ -654,12 +655,12 @@ Phys_RadialPush(const float *center, float radius, float strength)
 
 		/* never down (something a little below the blast would be driven
 		   into the floor), and a little up so things hop instead of slide */
-		direction.SetZ(std::max(direction.GetZ(), 0.0f) + 0.3f);
+		direction.SetZ(std::max(direction.GetZ(), 0.0f) + 0.2f);
 		direction = direction.Normalized();
 		body_interface.ActivateBody(entry.second); /* a sleeping body ignores velocity */
 		body_interface.AddLinearVelocity(entry.second, direction * speed);
 		body_interface.SetAngularVelocity(entry.second, body_interface.GetAngularVelocity(entry.second) +
-			Vec3(direction.GetY(), -direction.GetX(), 0) * speed * 0.5f);
+			Vec3(direction.GetY(), -direction.GetX(), 0) * speed * 0.25f); /* a tumble, not a spin */
 	}
 }
 
