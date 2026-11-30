@@ -82,8 +82,8 @@
           monster definitions, monster navigation, re-release game libraries (id's own and mods built on it) with
           their movement, HUD, kill feed and weapon wheels, a modern console, and the re-release's game features
           (compass, co-op lives, end-of-unit screen) in the stock game, the re-release's monster AI and the Gunner
-          Commander, every menu as a data page mods can change, and play on either the classic or the re-release
-          game data.</p>
+          Commander, every menu as a data page mods can change, play on either the classic or the re-release
+          game data, physics, and an in-game editor with live editing, box volumes and a TrenchBroom loop.</p>
       </li>
       <li class="milestone later">
         <span class="id">M3</span><h3>Multi-threaded renderer</h3><span class="status">PLANNED</span>
@@ -116,12 +116,40 @@
           Lines show what triggers what; L and a click links a button to a door, and P and a click places a new
           entity on the floor where you point.</p>
       </div>
+      <div class="feature">
+        <h3>Box volumes, no compile</h3>
+        <p>Any trigger can be a plain box placed in the editor: drag the handle on each face to fit it to a
+          doorway or a room, and it works at once. <code>misc_spawn_zone</code> fills its box with monsters (how many
+          at once, how many in all, which kinds) and fires when they're all dead; <code>trigger_lua</code> tells a mod's
+          Lua script when a player walks in and out.</p>
+      </div>
+      <div class="feature">
+        <h3>The TrenchBroom loop</h3>
+        <p>Save your map in TrenchBroom and the game compiles it in the background with ericw-tools and loads it
+          again, with you standing where you were. A fast compile on every save, a full one from a button. No compile
+          window, no restarting the game.</p>
+      </div>
     </div>
     <div class="gallery" style="margin-top:16px">
       <figure class="wide">
         <a href="assets/img/editor-tools.jpg"><img src="assets/img/editor-tools.jpg" width="2000" height="1125" loading="lazy"
           alt="The in-game editor with three health packs picked at once, drawn in white, and yellow lines from them to the dead soldier they trigger"></a>
         <figcaption>Three entities picked at once, with lines to the one they trigger.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/editor-box-volume.jpg"><img src="assets/img/editor-box-volume.jpg" width="2000" height="1125" loading="lazy"
+          alt="A trigger_multiple as a box volume in the editor, with a square handle on each face and its mins and maxs keys"></a>
+        <figcaption>A trigger as a box volume: drag the face handles to size it.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/editor-spawn-zone.jpg"><img src="assets/img/editor-spawn-zone.jpg" width="2000" height="1125" loading="lazy"
+          alt="A misc_spawn_zone box over base1's start room in the editor, with its monsters, count and wait keys"></a>
+        <figcaption>A monster spawn zone: which monsters, how many at once.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/editor-trenchbroom-loop.jpg"><img src="assets/img/editor-trenchbroom-loop.jpg" width="2000" height="1125" loading="lazy"
+          alt="The editor window's TrenchBroom loop panel saying a fast compile finished and the level reloaded"></a>
+        <figcaption>The TrenchBroom loop: saved, compiled and reloaded in a blink.</figcaption>
       </figure>
     </div>
   </div>
