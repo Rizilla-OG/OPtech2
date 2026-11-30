@@ -12,8 +12,8 @@ libraries such as q2arpg. It needs the GL3 or GL4 renderer for now
 
 ## Opening it
 
-Press **F10**, or type `editor` in the console. Single player pauses while the
-editor is open; press F10 again to go back to the game.
+Press **F8**, or type `editor` in the console. Single player pauses while the
+editor is open; press F8 again to go back to the game.
 
 | To | Do |
 |---|---|
@@ -44,6 +44,18 @@ an entity of any class 128 units in front of the camera.
 Brush entities can't be copied or added: their brushes are in the map file.
 They can be changed, moved (an `origin` key moves the whole brush model) and
 deleted.
+
+## Entity definitions (FGD files)
+
+The editor reads every `fgd/<name>.fgd` in the game folders in play (the format TrenchBroom uses). A
+class in a higher folder replaces one in a lower folder. The engine ships `fgd/optech2.fgd` for the stock
+game, written by `tools/gen_fgd.py` from the game code's QUAKED notes and spawn field tables (run it
+again after changing either). A mod ships its own `fgd/<mod>.fgd`, with `@include` for shared files.
+
+Keys are edited by their FGD type: `choices` as a dropdown, `flags` as named checkboxes, `color` /
+`color1` / `color255` as a colour picker, `target_destination` with a list of the map's targetnames,
+`integer` and `float` as number fields. The classname is a searchable list of the defined classes.
+Hover over a key for its help text. Keys no definition mentions are plain text.
 
 ## How changes are kept: edit files
 
@@ -136,7 +148,7 @@ them.
 
 | Command | Does |
 |---|---|
-| `editor` | opens or closes the editor (F10) |
+| `editor` | opens or closes the editor (F8) |
 | `editor_select <number or classname>` | picks an entity by its number, or the first of a class |
 | `editor_set <key> <value>` | sets a key on the picked entity; `""` removes it |
 | `editor_add <classname> [x y z]` | adds an entity there (else in front of the camera) and picks it |

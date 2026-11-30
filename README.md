@@ -21,21 +21,19 @@ and assets keep loading and serve as test content.
   entities, 8192 entities; bigger configstring and image limits (protocol 2025); 60 Hz server tick
   with client smoothing; network packet splitting; maps past +-4096 units with extended QBSP and BSPX
   lightmaps; IQM models, true-color textures, more sound formats; saves that load across builds.
-- **M2 Modding architecture:** in progress. Done so far: the client game module (re-release client
-  game API, id's re-release HUD, effects), player movement as game code shared with prediction, the
-  re-release episodes in the Game menu, stacked mod folders, sandboxed Lua scripts, item, weapon and
-  monster definitions in text files, and monster navigation (paths, three monster sizes, ledge drops,
-  lifts, jumps, leaps, ladders and teleporters from the re-release's navigation files), re-release
-  game libraries (game API 2023: id's game and mods built on it, such as q2arpg) with their saves,
-  level changes and movement prediction, weapon and powerup wheels (hold E / Q), kill feed and chat,
-  colored text, autosave and Restart level, WASD default keys, a modern console (see-through panel,
-  Hack TrueType font), the Vulkan renderer in the default build, and the re-release's game features in
-  the stock game: compass trail, co-op squad respawn and lives, end-of-unit screen, re-release weapon and
-  monster balance (`g_classic_balance 1` for the original), monsters that see before they listen, and
-  footsteps by floor material; the re-release's monster AI (clear shots, dodging, per-monster tweaks) and
-  the Gunner Commander; every menu as a data page mods can change, with an Options > game and HUD page;
-  crash reports; per-monster ledge drop heights; Call of the Machine's watching cameras. Code reviews with
-  every finding fixed. Network protocol 2027.
+- **M2 Modding and gameplay systems:** in progress (18 of 25 tasks). Done so far:
+  - **Mods:** stacked mod folders, sandboxed Lua scripts, items, weapons, monsters and behaviours in
+    text files, surface materials, every menu as a data page, re-release game libraries (q2arpg and
+    other re-release mods) with their saves, HUD and prediction.
+  - **Game:** the client game module and id's re-release HUD, shared player movement, game-defined
+    net fields, monster navigation (ledges, lifts, jumps, ladders), the re-release's AI and features.
+  - **Systems:** the animation system (layers, frame events), Jolt physics (gibs, debris, props,
+    barrels, movers), and the in-game editor's base (F8: gizmo, undo, map edit files, bake and export).
+  - **Left:** the editor's entity definitions, live editing, modder tools, box volumes and TrenchBroom
+    loop; scalable Unicode text; achievements.
+
+  Details: [CHANGES.md](CHANGES.md), the [wiki](https://github.com/Rizilla-OG/OPtech2/wiki) and the
+  [roadmap](https://rizilla-og.github.io/OPtech2/roadmap.html).
 
 Downloads (pre-releases, Windows and Linux): https://github.com/Rizilla-OG/OPtech2/releases
 
@@ -190,6 +188,13 @@ Gibs and debris are rigid bodies in a Jolt Physics world (MIT license, bundled i
 thrown around by explosions and shots, and players and monsters shove them aside when they walk
 through. Players and monsters themselves still move the Quake II way. `g_physics 0` gives the stock
 gibs back.
+
+## Editor
+
+F8 (or `editor`) opens the in-game entity editor on the GL3 and GL4 renderers: move, turn, add,
+delete and change map entities, with undo. Changes go to `maps/<map>.edits` beside the map and load
+with it; `editor_bake` and `editor_export` make them part of the map. See
+[mods/EDITOR.md](mods/EDITOR.md).
 
 ## Code scanning
 

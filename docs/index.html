@@ -103,6 +103,56 @@
   </div>
 </section>
 
+<section id="next">
+  <div class="wrap">
+    <h2>Coming in the next preview</h2>
+    <p class="lead">Physics, an animation system and the first in-game editor. Not released yet: these are on the
+      way to the next M2 preview.</p>
+    <div class="features">
+      <div class="feature">
+        <h3>Things that tumble</h3>
+        <p>Gibs, debris and exploding barrels are rigid bodies (Jolt Physics): they bounce, roll, settle where they
+          land, get thrown by blasts and shots, and you shove them aside as you walk. Doors, lifts and trains push and
+          carry them. Mappers get <code>misc_physics_prop</code> for any model. <code>g_physics 0</code> brings back
+          the stock gibs.</p>
+      </div>
+      <div class="feature">
+        <h3>Animation layers and events</h3>
+        <p>A model can play two animations at once, its legs running while its upper body shoots, and fire events
+          on a frame: footsteps, sounds, effects. Set in the model's <code>.anim</code> file, no code.</p>
+      </div>
+      <div class="feature">
+        <h3>An editor in the game</h3>
+        <p>Press F8 to edit the map you're playing: fly around, click an entity, drag it with the gizmo, change its
+          keys, add or delete things, undo and redo. Changes are saved beside the map, never into it, and load with it;
+          bake them into a copy of the map or export them to its source for TrenchBroom.</p>
+      </div>
+      <div class="feature">
+        <h3>Mods get them too</h3>
+        <p>Re-release game libraries can use the physics world through OpenTech2's extensions. q2arpg drops its loot
+          as tumbling bodies with rarity beams and sparkles.</p>
+      </div>
+    </div>
+    <div class="gallery" style="margin-top:16px">
+      <figure class="wide">
+        <a href="assets/img/editor-gizmo.jpg"><img src="assets/img/editor-gizmo.jpg" width="2400" height="1350" loading="lazy"
+          alt="The in-game editor on base1: tool windows on both sides, coloured boxes around entities, and arrows and a ring on a picked dead soldier"></a>
+        <figcaption>The editor: entity boxes by kind, the picked entity's keys, and the gizmo to move and turn it.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/physics-gibs.jpg"><img src="assets/img/physics-gibs.jpg" width="1280" height="720" loading="lazy"
+          alt="Gibs scattered on the floor around exploding barrels, one resting on top of a barrel"></a>
+        <figcaption>Gibs where they came to rest, one on top of a barrel.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/q2arpg-loot-pile.jpg"><img src="assets/img/q2arpg-loot-pile.jpg" width="2400" height="1350" loading="lazy"
+          alt="A pile of guns lying on the floor with blue and green rarity beams rising from them"></a>
+        <figcaption>q2arpg, a mod running on OpenTech2: loot drops as physics bodies with rarity beams.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
 <section id="latest">
   <div class="wrap">
     <h2>New in M2 preview 6</h2>

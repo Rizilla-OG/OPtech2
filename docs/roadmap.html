@@ -52,9 +52,9 @@
           modern sound formats, savegames that survive code changes, 60 Hz simulation.</p>
       </li>
       <li class="milestone next">
-        <span class="id">M2</span><h3>Modding and gameplay systems</h3><span class="status">IN PROGRESS · 10 / 21</span>
+        <span class="id">M2</span><h3>Modding and gameplay systems</h3><span class="status">IN PROGRESS · 18 / 25</span>
         <p>Move everything a mod might change out of the engine and into game code or data files.</p>
-        <div class="bar" aria-label="9 of 21 tasks done"><i style="width:43%"></i></div>
+        <div class="bar" aria-label="18 of 25 tasks done"><i style="width:72%"></i></div>
       </li>
     </ol>
 
@@ -71,18 +71,18 @@
       </div>
 
       <div class="task-group">
-        <h3>Shared game code <span>1 / 2</span></h3>
+        <h3>Shared game code <span>2 / 2</span></h3>
         <ul class="tasks">
           <li class="done">Player movement as game code, used by the server and by prediction (and smooth lifts)</li>
-          <li>Game code defines its own networked entity fields</li>
+          <li class="done">Game code defines its own networked entity fields</li>
         </ul>
       </div>
 
       <div class="task-group">
-        <h3>Data-driven definitions <span>1 / 2</span></h3>
+        <h3>Data-driven definitions <span>2 / 2</span></h3>
         <ul class="tasks">
           <li class="done">Text files for items, weapons and monsters (<code>defs/&lt;folder&gt;.items</code> and <code>.monsters</code>)</li>
-          <li>Material files</li>
+          <li class="done">Material files: surface materials for footsteps, impacts and sounds (<code>defs/&lt;folder&gt;.materials</code>)</li>
         </ul>
       </div>
 
@@ -95,24 +95,28 @@
       </div>
 
       <div class="task-group">
-        <h3>Gameplay systems <span>1 / 5</span></h3>
+        <h3>Gameplay systems <span>3 / 5</span></h3>
         <ul class="tasks">
           <li class="done">Monster navigation (Recast / Detour): a navigation mesh built for every map in three monster sizes, with ledge drops as high as each monster can take; walking monsters follow it, ride lifts, and use the re-release's jump, leap, ladder and teleporter links; re-release games' monsters path on the mesh for their size</li>
-          <li>Animation system on IQM: blending, layers, events</li>
-          <li>Physics: Jolt for rigid bodies, ragdolls and debris</li>
+          <li class="done">Animation system: layers (run while shooting) and frame events (footsteps, sounds, effects on a frame)</li>
+          <li class="done">Physics: Jolt rigid bodies for gibs, debris, props and exploding barrels; doors, lifts and trains push and carry them (ragdolls later)</li>
           <li class="part">Scalable Unicode text; HUD and menus that scale (TrueType console and menu text done)</li>
           <li>Achievements defined in data files</li>
         </ul>
       </div>
 
       <div class="task-group">
-        <h3>In-game editor <span>0 / 5</span></h3>
+        <h3>In-game editor <span>4 / 9</span></h3>
         <ul class="tasks">
-          <li>Dear ImGui tool windows</li>
-          <li>Editor mode: free camera, click to select, move gizmo</li>
-          <li>Undo and redo</li>
-          <li>Entity panel with live respawn</li>
-          <li>Entity override files loaded at map start</li>
+          <li class="done">Dear ImGui tool windows</li>
+          <li class="done">Editor mode: pauses the game, free camera, click to select, move and turn gizmo</li>
+          <li class="done">Undo and redo</li>
+          <li class="done">Map edit files loaded at map start (<code>maps/&lt;map&gt;.edits</code>), baked into the map or exported to its source</li>
+          <li class="part">Entity panel: place, copy, delete, edit keys (done); live respawn as you edit</li>
+          <li>Entity definitions from FGD files: dropdowns, spawnflag checkboxes, colour and target pickers</li>
+          <li>Modder hotkeys and tools: multi-select, grid nudge, focus, drop to floor, find, target lines, click to place</li>
+          <li>Box volumes with no compile: triggers, monster spawn zones, loot zones, Lua zones and more</li>
+          <li>TrenchBroom loop: save the map there, it compiles and reloads in the game</li>
         </ul>
       </div>
 
@@ -141,7 +145,7 @@
         <li class="part">The stock game runs entirely through the client module</li>
         <li class="done">A monster paths around an obstacle to reach the player</li>
         <li>Text renders in a non-Latin script at 4K</li>
-        <li>An entity moved in the editor keeps its position after a reload</li>
+        <li class="done">An entity moved in the editor keeps its position after a reload</li>
       </ul>
     </div>
 
