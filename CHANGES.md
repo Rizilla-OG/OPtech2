@@ -49,6 +49,12 @@ changes were made, with new things first and fixes after. The upstream history i
   its real width. Every renderer (GL1, GL3, GL4, GLES3, Vulkan, software) shares the new code (renderer API
   14 adds DrawStringWidth).
 
+- **Unicode in the console and commands.** Console and notify lines draw as text, so translated messages
+  and UTF-8 from scripts or players show their real characters, and a character is never split over two
+  lines. The command parser no longer treats bytes 128 and up as spaces, so `echo`, `say`, cvars and config
+  files keep UTF-8 text whole, and the terminal and log files get it as written (Quake's green text still
+  comes out as plain letters there).
+
 - **README rewritten.** The OpenTech2 banner at the top, what the engine is for, where each milestone
   stands and what comes next, an up-to-date summary of M2 (editor tools and box volumes included), and a
   short guide to the checks in place of the long list.

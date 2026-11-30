@@ -78,6 +78,29 @@ Con_Column(int column, float scale)
 	return (int)(column * Con_CharWidth() * scale);
 }
 
+/* optech2: one line of console text as a string, so UTF-8 sequences draw as
+   their characters (Quake's own glyphs and green text stay as they were) */
+static void
+Con_DrawTextLine(int y, const char *text, float scale)
+{
+	char line[MAXCMDLINE * 4];
+	int length = (con.linewidth < (int)sizeof(line) - 1) ? con.linewidth : (int)sizeof(line) - 1;
+	int i;
+
+	for (i = 0; i < length; i++)
+	{
+		line[i] = text[i] ? text[i] : ' ';
+	}
+
+	while (length > 0 && line[length - 1] == ' ')
+	{
+		length--; /* the rest of the line is padding */
+	}
+
+	line[length] = '\0';
+	Draw_StringScaled(Con_Column(1, scale), y, scale, false, line);
+}
+
 extern char key_lines[NUM_KEY_LINES][MAXCMDLINE];
 extern int edit_line;
 extern int key_linepos;
@@ -449,6 +472,20 @@ Con_Print(const char *txt)
 
 		txt++;
 
+		/* optech2: a UTF-8 character isn't split over two lines: one that doesn't
+		   fit starts the next */
+		{
+			const unsigned char lead = (unsigned char)c;
+			const int sequence = ((lead & 0xE0) == 0xC0) ? 2 : ((lead & 0xF0) == 0xE0) ? 3
+														   : ((lead & 0xF8) == 0xF0)   ? 4
+																					   : 1;
+
+			if (sequence > 1 && con.x > 0 && con.x + sequence > con.linewidth)
+			{
+				con.x = 0;
+			}
+		}
+
 		if (cr)
 		{
 			con.current--;
@@ -572,7 +609,7 @@ Con_DrawInput(void)
 void
 Con_DrawNotify(void)
 {
-	int x, v;
+	int v;
 	const char *text;
 	int i;
 	int time;
@@ -604,11 +641,7 @@ Con_DrawNotify(void)
 		}
 
 		text = con.text + (i % con.totallines) * con.linewidth;
-
-		for (x = 0; x < con.linewidth; x++)
-		{
-			Draw_CharScaled(Con_Column(x + 1, scale), (v + Con_TextOffset()) * scale, text[x], scale);
-		}
+		Con_DrawTextLine((v + Con_TextOffset()) * scale, text, scale);
 
 		v += Con_LinePitch();
 	}
@@ -641,7 +674,7 @@ Con_DrawNotify(void)
 			}
 		}
 
-		x = 0;
+		int x = 0;
 
 		while (s[x])
 		{
@@ -788,11 +821,7 @@ Con_DrawConsole(float frac)
 		}
 
 		text = con.text + (row % con.totallines) * con.linewidth;
-
-		for (x = 0; x < con.linewidth; x++)
-		{
-			Draw_CharScaled(Con_Column(x + 1, scale), (y + Con_TextOffset()) * scale, text[x], scale);
-		}
+		Con_DrawTextLine((y + Con_TextOffset()) * scale, text, scale);
 	}
 
 	/* draw the download bar, figure out width */

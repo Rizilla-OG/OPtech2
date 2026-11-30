@@ -782,7 +782,7 @@ Cmd_TokenizeString(char *text, qboolean macroExpand)
 		const char *com_token;
 
 		/* skip whitespace up to a /n */
-		while (*text && *text <= ' ' && *text != '\n')
+		while (*text && (unsigned char)*text <= ' ' && *text != '\n') /* optech2: UTF-8 bytes are text */
 		{
 			text++;
 		}
@@ -810,7 +810,7 @@ Cmd_TokenizeString(char *text, qboolean macroExpand)
 
 			for ( ; l >= 0; l--)
 			{
-				if (cmd_args[l] <= ' ')
+				if ((unsigned char)cmd_args[l] <= ' ') /* optech2: UTF-8 bytes are text */
 				{
 					cmd_args[l] = 0;
 				}

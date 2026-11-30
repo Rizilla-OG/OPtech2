@@ -122,6 +122,34 @@ Com_VPrintf(int print_level, const char *fmt, va_list argptr)
 		{
 			char c = msg[i];
 
+			/* optech2: UTF-8 text goes through as it is; other high bytes are
+			   Quake's green text: their plain letter */
+			if ((unsigned char)c >= 0x80)
+			{
+				const unsigned char *at = (const unsigned char *)msg + i;
+				int size = (at[0] >= 0xC2 && at[0] <= 0xDF) ? 2 : (at[0] >= 0xE0 && at[0] <= 0xEF) ? 3
+															  : (at[0] >= 0xF0 && at[0] <= 0xF4)   ? 4
+																								   : 0;
+				int k;
+
+				for (k = 1; k < size; k++)
+				{
+					if (i + k >= msgLen || (at[k] & 0xC0) != 0x80)
+					{
+						size = 0;
+						break;
+					}
+				}
+
+				if (size)
+				{
+					i += size - 1;
+					continue;
+				}
+
+				c = msg[i] = (char)(at[0] & 127);
+			}
+
 			if(c < ' ' && (c < '\t' || c > '\r'))
 			{
 				switch(c)

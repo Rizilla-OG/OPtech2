@@ -1111,7 +1111,8 @@ COM_Parse(char **data_p)
 
 skipwhite:
 
-	while ((c = *data) <= ' ')
+	/* optech2: bytes as unsigned: UTF-8 text (0x80 and up) isn't whitespace */
+	while ((c = (unsigned char)*data) <= ' ')
 	{
 		if (c == 0)
 		{
@@ -1165,7 +1166,7 @@ skipwhite:
 		}
 
 		data++;
-		c = *data;
+		c = (unsigned char)*data;
 	}
 	while (c > 32);
 

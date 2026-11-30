@@ -343,8 +343,9 @@ GL4_Draw_StringScaled(int start_x, int y, float scale, qboolean alt, const char 
 			GL4_Draw_Glyph(x, (float)y, scale, &glyph);
 			x += glyph.advance * scale;
 		}
-		else if (value > ' ' && value < 128)
+		else if (value != ' ' && value < 128)
 		{
+			/* no font has it, or Quake's own glyphs 1-31 (bars, arrows): the bitmap font */
 			int xor = (value_alt && draw_chars_has_alt) ? 0x80 : 0;
 
 			GL4_Draw_CharScaled((int)x, y, value ^ xor, scale);
