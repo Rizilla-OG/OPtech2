@@ -9,6 +9,12 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-11-30
 
+- **Locked doors in monster navigation.** The navigation mesh is cut at every door, and a door locked for
+  navigation takes its doorway out of monster paths, as the re-release does: a `func_door` that something else
+  opens (it has a targetname) starts locked, and `info_nav_lock` toggles it. A locked door that's open doesn't
+  block. Works for our game and re-release game libraries (their own lock flag). Navigation caches are built
+  again once (format 11). New door-locks check.
+
 - **Weapon wheel icons without ammo** are dimmed to 55% instead of 35%, and the one you're pointing at to
   80%, so dark icons like the HyperBlaster's stay readable (it nearly vanished under the selection frame).
 

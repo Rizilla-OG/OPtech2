@@ -123,6 +123,7 @@ CHECKS = [
     Check("jumps", "nav/jump_check.py", needs_map=("optech2_jump.bsp", "maps/make_jump_map.py")),
     Check("leaps", "nav/leap_check.py", needs_map=("optech2_leap.bsp", "maps/make_leap_map.py")),
     Check("ladders", "nav/ladder_check.py", needs_map=("optech2_ladder.bsp", "maps/make_ladder_map.py")),
+    Check("door-locks", "nav/door_lock_check.py"),
     Check("lifts", "nav/plat_check.py", needs_map=("optech2_plat.bsp", "maps/make_plat_map.py")),
     # re-release game library (API 2023) on base1; builds id's stock game first
     Check("rr-game", "rerelease/rr_game_check.py", data="own"),

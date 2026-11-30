@@ -1991,6 +1991,40 @@ SV_RR_VisibleTo(const edict_t *shadow, const edict_t *client_shadow)
 	return rr_ge->Entity_IsVisibleToPlayer(ent, RR_GameEdictOf(client_shadow));
 }
 
+/* optech2: the doors a re-release game has locked for navigation (its
+   SVFL_IS_LOCKED_DOOR, from info_nav_lock or a door opened by a trigger),
+   as boxes where they stand; -1 when no re-release game runs */
+int
+SV_RR_LockedDoors(float (*boxes)[6], int max_boxes)
+{
+	int count = 0;
+
+	if (!rr_ge)
+	{
+		return -1;
+	}
+
+	for (int i = 1; i < (int)rr_ge->num_edicts && count < max_boxes; i++)
+	{
+		const rr_edict_t *ent = RR_EdictNum(i);
+
+		if (!ent->inuse || !(ent->svflags & RR_SVF_DOOR) || !(ent->sv.ent_flags & (1ull << 24) /* SVFL_IS_LOCKED_DOOR */))
+		{
+			continue;
+		}
+
+		for (int k = 0; k < 3; k++)
+		{
+			boxes[count][k] = ent->absmin[k];
+			boxes[count][k + 3] = ent->absmax[k];
+		}
+
+		count++;
+	}
+
+	return count;
+}
+
 /* optech2: the game asks for slow time (its help computer is open) */
 qboolean
 SV_RR_SlowTime(void)

@@ -74,7 +74,7 @@ static const float NAV_AGENT_CLIMB = 18.0f;
 static const float NAV_MAX_SLOPE = 45.57f; /* acos(0.7) */
 static const int NAV_TILE_CELLS = 64;      /* 512 units */
 static const float NAV_CLEARANCE = 8.0f;   /* kept from walls beyond a monster's half width */
-static const int NAV_FILE_VERSION = 10;
+static const int NAV_FILE_VERSION = 11; /* optech2: 11 cuts the mesh at doors */
 static const unsigned short NAV_FLAG_WALK = 1;
 
 /* ledge drops: one-way links from a floor's edge to floor up to
@@ -122,6 +122,14 @@ static const float NAV_LEAP_LONG = 320.0f;
 static const unsigned short NAV_FLAG_LADDER = NAV_FLAG_LIFT << 5;
 static const unsigned short NAV_FLAG_TELEPORT = NAV_FLAG_LIFT << 6;
 static const unsigned char NAV_AREA_TELEPORT = 4;
+
+/* doors: where each door closes is its own area of the mesh (walked as any
+   floor), so a door the game marks locked for navigation (the re-release's
+   info_nav_lock; a door opened by a trigger or button starts locked) can
+   take its polygons out of every path: they get NAV_FLAG_LOCKED, which no
+   query includes */
+static const unsigned char NAV_AREA_DOOR = 5;
+static const unsigned short NAV_FLAG_LOCKED = NAV_FLAG_LIFT << 7;
 static const float NAV_TELEPORT_COST = 0.01f;
 
 /* monster sizes: half its width and its height. A monster uses the
@@ -143,6 +151,7 @@ static const int NAV_AGENT_COUNT = (int)(sizeof(NAV_AGENTS) / sizeof(NAV_AGENTS[
 
 static dtNavMesh *nav_meshes[NAV_AGENT_COUNT];
 static dtNavMeshQuery *nav_queries[NAV_AGENT_COUNT];
+static int nav_generation; /* optech2: goes up with every mesh loaded or built */
 static char nav_mapname[64];
 static int nav_build_msec;
 static bool nav_from_cache;
@@ -193,9 +202,16 @@ struct NavJump
 	NavJumpKind kind;
 };
 
+/* a door where it is closed, Quake coordinates */
+struct NavDoor
+{
+	float mins[3], maxs[3];
+};
+
 struct NavGeometry
 {
 	std::vector<NavLift> lifts;
+	std::vector<NavDoor> doors;
 	std::vector<NavJump> jumps;
 	std::vector<float> vertices;  /* Recast coordinates */
 	std::vector<int> triangles;
@@ -375,6 +391,28 @@ NavJumpFlags(const optech2_path_request_t *request)
 /* one tile's polygons into tile->polymesh and tile->detail; false if it
    has no floor */
 /* the floor on top of each lift (where it rests) becomes the lift area */
+/* each door's floor, from just below to its top, is NAV_AREA_DOOR */
+static void
+NavMarkDoors(NavContext *context, const NavGeometry &geometry, rcCompactHeightfield &compact)
+{
+	for (const NavDoor &door : geometry.doors)
+	{
+		const float low[3] = {door.mins[0], door.mins[1], door.mins[2] - NAV_AGENT_CLIMB};
+		float a[3], b[3], bmin[3], bmax[3];
+
+		ToRecast(low, a);
+		ToRecast(door.maxs, b);
+
+		for (int k = 0; k < 3; k++)
+		{
+			bmin[k] = a[k] < b[k] ? a[k] : b[k];
+			bmax[k] = a[k] > b[k] ? a[k] : b[k];
+		}
+
+		rcMarkBoxArea(context, bmin, bmax, NAV_AREA_DOOR, compact);
+	}
+}
+
 static void
 NavMarkLifts(NavContext *context, const NavGeometry &geometry, rcCompactHeightfield &compact)
 {
@@ -472,6 +510,7 @@ BuildTile(NavContext &context, const NavGeometry &geometry, rcConfig config, Nav
 	}
 
 	NavMarkLifts(&context, geometry, *compact);
+	NavMarkDoors(&context, geometry, *compact);
 
 	if (!rcBuildDistanceField(&context, *compact) ||
 		!rcBuildRegions(&context, *compact, config.borderSize, config.minRegionArea, config.mergeRegionArea))
@@ -500,8 +539,8 @@ BuildTile(NavContext &context, const NavGeometry &geometry, rcConfig config, Nav
 
 	for (int i = 0; i < polymesh->npolys; i++)
 	{
-		polymesh->flags[i] = (polymesh->areas[i] == RC_WALKABLE_AREA) ? NAV_FLAG_WALK :
-			(polymesh->areas[i] == NAV_AREA_LIFT) ? NAV_FLAG_LIFT : 0;
+		polymesh->flags[i] = (polymesh->areas[i] == RC_WALKABLE_AREA || polymesh->areas[i] == NAV_AREA_DOOR) ?
+			NAV_FLAG_WALK : (polymesh->areas[i] == NAV_AREA_LIFT) ? NAV_FLAG_LIFT : 0;
 	}
 
 	tile->polymesh = polymesh;
@@ -1181,7 +1220,7 @@ FindJumps(const NavGeometry &geometry, const dtNavMeshQuery *query, int agent, s
 /* the map's func_plats from its entity string (the ones the game leaves at
    the bottom: not targeted) */
 static void
-FindMapLifts(std::vector<NavLift> &lifts)
+FindMapLifts(std::vector<NavLift> &lifts, std::vector<NavDoor> &doors)
 {
 	int size = 0;
 	const char *text = CM_EntityString(&size);
@@ -1287,6 +1326,25 @@ FindMapLifts(std::vector<NavLift> &lifts)
 		if (text < end && *text == '}')
 		{
 			text++;
+		}
+
+		/* a door, where it is closed (func_door, _rotating, _secret...) */
+		if (!strncmp(classname, "func_door", 9) && model[0] == '*')
+		{
+			NavDoor door;
+
+			if (CM_ModelBounds(atoi(model + 1), door.mins, door.maxs))
+			{
+				for (int k = 0; k < 3; k++)
+				{
+					door.mins[k] += origin[k];
+					door.maxs[k] += origin[k];
+				}
+
+				doors.push_back(door);
+			}
+
+			continue;
 		}
 
 		/* not targeted (those start at the top, moved by triggers), and in
@@ -1748,6 +1806,7 @@ NavAgentFor(float radius, float height)
 extern "C" void
 Nav_LoadMap(const char *mapname)
 {
+	nav_generation++; /* optech2: a new mesh, no door locked in it yet */
 	int start = Sys_Milliseconds();
 
 	Nav_Free();
@@ -1769,7 +1828,7 @@ Nav_LoadMap(const char *mapname)
 		CM_ForEachSolidTriangle(NAV_SOLID, CollectTriangle, &geometry);
 
 		/* lifts where they rest */
-		FindMapLifts(geometry.lifts);
+		FindMapLifts(geometry.lifts, geometry.doors);
 
 		for (const NavLift &lift : geometry.lifts)
 		{
@@ -1838,6 +1897,7 @@ NavFindPath(int agent, const float *start, const float *goal, float (*points)[3]
 		NAV_FLAG_JUMP_HIGH | NAV_FLAG_LEAP_SHORT | NAV_FLAG_LEAP_LONG | NAV_FLAG_LADDER | NAV_FLAG_TELEPORT); /* every link too */
 	filter.setAreaCost(NAV_AREA_LIFT, NAV_LIFT_COST);
 	filter.setAreaCost(NAV_AREA_TELEPORT, NAV_TELEPORT_COST);
+	filter.setExcludeFlags(NAV_FLAG_LOCKED); /* doors locked for navigation */
 	ToRecast(start, start_r);
 	ToRecast(goal, goal_r);
 
@@ -2061,6 +2121,7 @@ Nav_GetPathToGoalSized(const optech2_path_request_t *request, optech2_path_info_
 		((request->path_flags & OPTECH2_PATH_TELEPORT) ? NAV_FLAG_TELEPORT : 0));
 	filter.setAreaCost(NAV_AREA_LIFT, NAV_LIFT_COST);
 	filter.setAreaCost(NAV_AREA_TELEPORT, NAV_TELEPORT_COST);
+	filter.setExcludeFlags(NAV_FLAG_LOCKED); /* doors locked for navigation */
 	ToRecast(request->start, start_r);
 	ToRecast(request->goal, goal_r);
 
@@ -2305,6 +2366,80 @@ Nav_Rebuild_f(void)
 	NavCachePath(path, sizeof(path));
 	remove(path);
 	Nav_LoadMap(mapname);
+}
+
+/* optech2: the doors locked for navigation now, as boxes where they stand
+   (Quake coordinates, min x y z then max x y z each): the door polygons
+   inside one are taken out of every path, the rest put back */
+extern "C" int
+Nav_Generation(void)
+{
+	return nav_generation;
+}
+
+extern "C" void
+Nav_SetLockedDoors(const float (*boxes)[6], int count)
+{
+	for (int a = 0; a < NAV_AGENT_COUNT; a++)
+	{
+		dtNavMesh *mesh = nav_meshes[a];
+
+		if (!mesh)
+		{
+			continue;
+		}
+
+		for (int t = 0; t < mesh->getMaxTiles(); t++)
+		{
+			const dtMeshTile *tile = static_cast<const dtNavMesh *>(mesh)->getTile(t);
+
+			if (!tile || !tile->header)
+			{
+				continue;
+			}
+
+			const dtPolyRef base = mesh->getPolyRefBase(tile);
+
+			for (int i = 0; i < tile->header->polyCount; i++)
+			{
+				const dtPoly *poly = &tile->polys[i];
+				float middle_r[3] = {0, 0, 0}, middle[3];
+				bool locked = false;
+
+				if (poly->getArea() != NAV_AREA_DOOR || poly->vertCount == 0)
+				{
+					continue;
+				}
+
+				for (int v = 0; v < poly->vertCount; v++)
+				{
+					const float *vertex = &tile->verts[poly->verts[v] * 3];
+
+					for (int k = 0; k < 3; k++)
+					{
+						middle_r[k] += vertex[k] / poly->vertCount;
+					}
+				}
+
+				ToQuake(middle_r, middle);
+
+				for (int b = 0; b < count && !locked; b++)
+				{
+					locked = middle[0] >= boxes[b][0] - 8 && middle[0] <= boxes[b][3] + 8 &&
+						middle[1] >= boxes[b][1] - 8 && middle[1] <= boxes[b][4] + 8 &&
+						middle[2] >= boxes[b][2] - NAV_AGENT_CLIMB - 8 && middle[2] <= boxes[b][5] + 8;
+				}
+
+				unsigned short flags = 0;
+
+				if (dtStatusSucceed(mesh->getPolyFlags(base | (dtPolyRef)i, &flags)))
+				{
+					flags = locked ? (flags | NAV_FLAG_LOCKED) : (flags & ~NAV_FLAG_LOCKED);
+					mesh->setPolyFlags(base | (dtPolyRef)i, flags);
+				}
+			}
+		}
+	}
 }
 
 extern "C" void

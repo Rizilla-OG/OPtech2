@@ -44,6 +44,7 @@
 #define SVF_MONSTER 0x00000004              /* treat as CONTENTS_MONSTER for collision */
 #define SVF_DAMAGEABLE 0x00000008
 #define SVF_PROJECTILE 0x00000010           /* entity is simple projectile, used for network optimization */
+#define SVF_LOCKED_DOOR 0x00000020 /* optech2: a door locked for monster navigation (paths avoid it) */
 
 #define MAX_ENT_CLUSTERS 16
 

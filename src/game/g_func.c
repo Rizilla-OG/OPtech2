@@ -2801,10 +2801,19 @@ SP_func_door(edict_t *ent)
 		ent->die = door_killed;
 		ent->max_health = ent->health;
 	}
-	else if (ent->targetname && ent->message)
+	else if (ent->targetname)
 	{
-		gi.soundindex("misc/talk.wav");
-		ent->touch = door_touch;
+		if (ent->message)
+		{
+			gi.soundindex("misc/talk.wav");
+			ent->touch = door_touch;
+		}
+
+		/* optech2: as the re-release: a door something else opens is locked
+		   for monster navigation (paths avoid it) until an info_nav_lock
+		   unlocks it */
+		ent->flags |= FL_LOCKED;
+		ent->svflags |= SVF_LOCKED_DOOR;
 	}
 
 	ent->moveinfo.speed = ent->speed;

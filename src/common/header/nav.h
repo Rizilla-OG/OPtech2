@@ -33,6 +33,9 @@ extern "C"
 
 	/* builds (or loads from the cache) the mesh for the loaded map */
 	void Nav_LoadMap(const char *mapname);
+	/* optech2: the doors locked for navigation now, boxes {min x, y, z, max x, y, z} where they stand */
+	void Nav_SetLockedDoors(const float (*boxes)[6], int count);
+	int Nav_Generation(void); /* goes up with each mesh loaded */
 	void Nav_Free(void);
 	void Nav_Init(void); /* console commands and cvars */
 

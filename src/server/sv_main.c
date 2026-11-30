@@ -393,6 +393,50 @@ SV_RunPhysics(void)
 	Phys_Step(seconds);
 }
 
+/* optech2: the doors locked for monster navigation, from our game
+   (SVF_LOCKED_DOOR) or a re-release one; the navigation mesh hears of
+   them when they change (a door moving, info_nav_lock, a new level) */
+static void
+SV_UpdateNavLocks(void)
+{
+	static float last_boxes[64][6];
+	static int last_count = -1, last_generation = -1;
+	float boxes[64][6];
+	int count = SV_RR_LockedDoors(boxes, 64);
+
+	if (count < 0)
+	{
+		count = 0;
+
+		for (int i = 1; ge && i < ge->num_edicts && count < 64; i++)
+		{
+			const edict_t *ent = EDICT_NUM(i);
+
+			if (ent->inuse && (ent->svflags & SVF_LOCKED_DOOR))
+			{
+				for (int k = 0; k < 3; k++)
+				{
+					boxes[count][k] = ent->absmin[k];
+					boxes[count][k + 3] = ent->absmax[k];
+				}
+
+				count++;
+			}
+		}
+	}
+
+	if (count == last_count && last_generation == Nav_Generation() &&
+		!memcmp(boxes, last_boxes, sizeof(boxes[0]) * count))
+	{
+		return;
+	}
+
+	Nav_SetLockedDoors((const float (*)[6])boxes, count);
+	memcpy(last_boxes, boxes, sizeof(boxes[0]) * count);
+	last_count = count;
+	last_generation = Nav_Generation();
+}
+
 static void
 SV_RunGameFrame(void)
 {
@@ -415,6 +459,7 @@ SV_RunGameFrame(void)
 	{
 		SV_RunPhysics(); /* optech2 */
 		ge->RunFrame();
+		SV_UpdateNavLocks(); /* optech2 */
 
 		/* never get more than one tic behind */
 		if (sv.time < svs.realtime)
