@@ -9,6 +9,8 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-11-30
 
+- **Version 0.3.0-dev:** M3 work, after the M2 release (0.2.0).
+
 - **A check that keeps graphics code in the renderers (M3).** The `api-boundary` check scans the engine's
   sources for OpenGL or Vulkan calls, types and headers outside the renderers and fails on any; today there
   are none, which the threaded renderer depends on.
