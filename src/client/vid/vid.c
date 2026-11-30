@@ -726,6 +726,19 @@ Draw_CharAdvance(void)
 	return 8.0f;
 }
 
+/* optech2: a string's width at scale 1, glyph by glyph (UTF-8 text in the
+   scalable font); a renderer without it: a column a byte */
+float
+Draw_StringWidth(const char *text)
+{
+	if (ref_active && re.DrawStringWidth)
+	{
+		return re.DrawStringWidth(text);
+	}
+
+	return text ? strlen(text) * Draw_CharAdvance() : 0;
+}
+
 /* optech2: a translucent rectangle (renderers from before it draw nothing) */
 void
 Draw_FillColor(int x, int y, int w, int h, const float *rgba)

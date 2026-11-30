@@ -1049,7 +1049,7 @@ DrawKeyBindingFunc(void *self)
 		Menu_DrawString(a->generic.x + a->generic.parent->x + RCOLUMN_OFFSET * scale,
 					    a->generic.y + a->generic.parent->y, name);
 
-		x = (int)(strlen(name) * Draw_CharAdvance()); /* optech2: the font's width */
+		x = (int)(Draw_StringWidth(name)); /* optech2: the font's width */
 
 		if (keys[1] != -1)
 		{
@@ -1226,7 +1226,7 @@ MultiplayerDrawKeyBindingFunc(void *self)
 		Menu_DrawString(a->generic.x + a->generic.parent->x + RCOLUMN_OFFSET * scale,
 						a->generic.y + a->generic.parent->y, name);
 
-		x = (int)(strlen(name) * Draw_CharAdvance()); /* optech2: the font's width */
+		x = (int)(Draw_StringWidth(name)); /* optech2: the font's width */
 
 		if (keys[1] != -1)
 		{
@@ -1434,7 +1434,7 @@ M_BindingDraw(const void *self, const char *command, int scope)
 	else
 	{
 		const char *name = gamepad ? Key_KeynumToString_Joy(keys[0]) : Key_KeynumToString(keys[0]);
-		int width = (int)(strlen(name) * Draw_CharAdvance()); /* optech2: the font's width */
+		int width = (int)(Draw_StringWidth(name)); /* optech2: the font's width */
 
 		Menu_DrawString(x + RCOLUMN_OFFSET * scale, y, name);
 
@@ -1602,7 +1602,7 @@ DrawControllerButtonBindingFunc(void *self)
 		Menu_DrawString(a->generic.x + a->generic.parent->x + RCOLUMN_OFFSET * scale,
 			a->generic.y + a->generic.parent->y, name);
 
-		x = (int)(strlen(name) * Draw_CharAdvance()); /* optech2: the font's width */
+		x = (int)(Draw_StringWidth(name)); /* optech2: the font's width */
 
 		if (keys[1] != -1)
 		{
@@ -1785,7 +1785,7 @@ DrawControllerAltButtonBindingFunc(void *self)
 		Menu_DrawString(a->generic.x + a->generic.parent->x + RCOLUMN_OFFSET * scale,
 				a->generic.y + a->generic.parent->y, name);
 
-		x = (int)(strlen(name) * Draw_CharAdvance()); /* optech2: the font's width */
+		x = (int)(Draw_StringWidth(name)); /* optech2: the font's width */
 
 		if (keys[1] != -1)
 		{
@@ -3521,7 +3521,7 @@ M_Credits_Draw(menuframework_s *m)
 		}
 
 		/* optech2: centered at the font's width */
-		x = (viddef.width / scale - (int)(strlen(credits[i]) * Draw_CharAdvance()) - stringoffset * 8) / 2 + stringoffset * 8;
+		x = (viddef.width / scale - (int)(Draw_StringWidth(credits[i])) - stringoffset * 8) / 2 + stringoffset * 8;
 
 		Draw_StringScaled(x * scale, y * scale, scale, bold, credits[i] + stringoffset);
 	}

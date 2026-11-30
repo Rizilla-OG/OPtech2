@@ -362,9 +362,13 @@ SCR_DrawCenterString(void)
 
 		l = SCR_CopyUtf8(start, message, 60);
 
-		x = ((viddef.width / scale) - (l * CHAR_SIZE)) / 2;
+		/* optech2: centred by the line's real width (UTF-8 glyphs, not 8 a character) */
+		const int line_width = (int)Draw_StringWidth(message);
+
+		(void)l;
+		x = ((viddef.width / scale) - line_width) / 2;
 		SCR_AddDirtyPoint(x * scale, y * scale);
-		SCR_AddDirtyPoint((x + l * CHAR_SIZE) * scale, (y + CHAR_SIZE) * scale);
+		SCR_AddDirtyPoint((x + line_width) * scale, (y + CHAR_SIZE) * scale);
 
 		Draw_StringScaled(x * scale, y * scale, scale, false, message);
 

@@ -40,6 +40,15 @@ changes were made, with new things first and fixes after. The upstream history i
   compile (or `editor_compile full`) runs vis and light at release quality. `editor_watch` and `editor_tools`
   cvars; new map-loop check.
 
+- **Scalable Unicode text.** Text is drawn from TrueType fonts at the exact size it appears on screen, so it
+  stays sharp at any HUD, console or menu scale, and every character a font has shows: accents, Greek,
+  Cyrillic, and with the re-release's data Japanese and Korean too. A chain of fonts fills in characters:
+  `r_ttffont` (Hack, shipped) first, then `r_ttffont_fallback` (the re-release's Noto Sans, Noto Sans JP
+  and KR). Strings are UTF-8; bytes that aren't valid UTF-8 stay Quake's own glyphs, so green text and old
+  mods look the same. Centred text (centerprints, menus, the weapon wheel, the re-release HUD) is measured by
+  its real width. Every renderer (GL1, GL3, GL4, GLES3, Vulkan, software) shares the new code (renderer API
+  14 adds DrawStringWidth).
+
 - **README rewritten.** The OpenTech2 banner at the top, what the engine is for, where each milestone
   stands and what comes next, an up-to-date summary of M2 (editor tools and box volumes included), and a
   short guide to the checks in place of the long list.

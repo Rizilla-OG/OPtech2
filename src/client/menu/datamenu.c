@@ -717,7 +717,7 @@ DataMenu_Draw(menuframework_s *frame)
 		/* optech2: above the re-release look's panel, whose edge sits at the middle less 86 units */
 		float scale = SCR_GetMenuScale();
 		vec3_t white = {1, 1, 1};
-		int width = (int)(strlen(page->title) * Draw_CharAdvance() * scale * 1.5f);
+		int width = (int)(Draw_StringWidth(page->title) * scale * 1.5f);
 
 		Draw_StringScaledCol((viddef.width - width) / 2, viddef.height / 2 - (int)(104 * scale), scale * 1.5f,
 			white, page->title);

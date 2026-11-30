@@ -31,20 +31,12 @@
 
 unsigned d_8to24table[256];
 
-static float gl3_font_size = 8.0;
-static int gl3_font_height = 128;
 gl3image_t *draw_chars = NULL;
 GLint oldViewPort[4];
-static gl3image_t *draw_font = NULL;
-static stbtt_bakedchar *draw_fontcodes = NULL;
 static qboolean draw_chars_has_alt;
 
 static GLuint vbo2D = 0, ebo2D = 0, vao2D = 0, vao2Dcolor = 0; // vao2D is for textured rendering, vao2Dcolor for color-only
 
-void R_LoadTTFFont(const char *ttffont, int vid_height, float *r_font_size,
-	int *r_font_height, stbtt_bakedchar **draw_fontcodes,
-	struct image_s **draw_font,
-	loadimage_t R_LoadPic);
 
 int gl3_num3Ddraws = 0, gl3_num2Ddraws = 0, gl3_numBufferVtxData = 0, gl3_numBufferUniforms = 0;
 
@@ -62,8 +54,7 @@ static GLuint lastBatchTexture = 0;
 void
 GL3_Draw_InitLocal(void)
 {
-	R_LoadTTFFont(r_ttffont->string, vid.height, &gl3_font_size, &gl3_font_height,
-		&draw_fontcodes, &draw_font, (loadimage_t)GL3_LoadPic);
+	R_FontInit((loadimage_t)GL3_LoadPic); /* optech2: scalable Unicode text (files/font.c) */
 
 	draw_chars = R_LoadConsoleChars((findimage_t)GL3_FindImage);
 	/* Heretic 2 uses more than 128 symbols in image */
@@ -119,7 +110,7 @@ GL3_Draw_ShutdownLocal(void)
 	da_free(vtxBuf);
 	da_free(idxBuf);
 
-	free(draw_fontcodes);
+	R_FontShutdown();
 }
 
 static qboolean batch_tinted; /* optech2: see GL3_Draw_StringScaledCol */
@@ -257,7 +248,7 @@ GL3_Draw_CharScaled(int x, int y, int num, float scale)
 
 	/* optech2: with a TrueType font, its letters, digits and signs (the
 	   bitmap font keeps the special characters) */
-	if (draw_fontcodes && draw_font && (num & 127) > 32 && (num & 127) < 127)
+	if (R_FontActive() && (num & 127) > 32 && (num & 127) < 127)
 	{
 		const char text[2] = {(char)(num & 127), '\0'};
 
@@ -291,75 +282,77 @@ GL3_Draw_CharScaled(int x, int y, int num, float scale)
 		draw_chars->tl + (frow + size) * (draw_chars->th - draw_chars->tl));
 }
 
+/* optech2: one glyph of the scalable font, its box at the pen */
+static void
+GL3_Draw_Glyph(float x, float y, float scale, const r_fontglyph_t *glyph)
+{
+	const gl3image_t *page = (const gl3image_t *)glyph->image;
+	float s0 = glyph->s0, t0 = glyph->t0, s1 = glyph->s1, t1 = glyph->t1;
+
+	if (glyph->x1 <= glyph->x0)
+	{
+		return; /* a space */
+	}
+
+	if (page->scrap)
+	{
+		/* the page is packed in the scrap atlas: map into its part */
+		s0 = page->sl + glyph->s0 * (page->sh - page->sl);
+		s1 = page->sl + glyph->s1 * (page->sh - page->sl);
+		t0 = page->tl + glyph->t0 * (page->th - page->tl);
+		t1 = page->tl + glyph->t1 * (page->th - page->tl);
+	}
+
+	drawTexturedRectangle(page->texnum, x + glyph->x0 * scale, y + glyph->y0 * scale,
+		(glyph->x1 - glyph->x0) * scale, (glyph->y1 - glyph->y0) * scale, s0, t0, s1, t1);
+}
+
 void
 GL3_Draw_StringScaled(int start_x, int y, float scale, qboolean alt, const char *message)
 {
-	/* optech2: the pen moves by the font's own width, kept in a float so
-	   fractional widths don't round off */
+	/* optech2: UTF-8 text in the scalable font, glyphs made at the size they're
+	   drawn at; bytes that aren't UTF-8 are Quake's own glyphs. The pen moves by
+	   each glyph's width, kept in a float so fractional widths don't round off */
+	const float column = R_FontActive() ? R_FontAdvance() : 8.0f;
 	float x = start_x;
 
 	while (*message)
 	{
-		unsigned value = R_NextUTF8Code(&message);
+		unsigned value = R_NextTextCode(&message);
+		qboolean value_alt = alt;
+		r_fontglyph_t glyph;
 
-		if (draw_fontcodes && draw_font)
+		if (value & R_FONT_LEGACY)
 		{
-			float font_scale;
+			/* the high bit is Quake's alternate (green) text */
+			value &= 255;
+			value_alt = alt ^ ((value & 128) != 0);
 
-			font_scale = gl3_font_size / 8.0;
-
-			if (value >= 32 && value < MAX_FONTCODE)
+			if (!R_FontActive() || (value & 127) <= 32 || (value & 127) >= 127)
 			{
-				float xf = 0, yf = 0, xdiff;
-				stbtt_aligned_quad q;
-
-				stbtt_GetBakedQuad(draw_fontcodes, gl3_font_height, gl3_font_height,
-					value - 32, &xf, &yf, &q, 1);
-
-				if (alt)
-				{
-					q.t0 += 0.5;
-					q.t1 += 0.5;
-				}
-
-				xdiff = 0; /* optech2: no centering in an 8-wide cell, text runs at the font's width */
-
-				/* If the font texture is packed inside a scrap atlas,
-				 * map the 0.0-1.0 glyph coordinates into the scrap sub-region. */
-				if (draw_font->scrap)
-				{
-					q.s0 = draw_font->sl + q.s0 * (draw_font->sh - draw_font->sl);
-					q.s1 = draw_font->sl + q.s1 * (draw_font->sh - draw_font->sl);
-					q.t0 = draw_font->tl + q.t0 * (draw_font->th - draw_font->tl);
-					q.t1 = draw_font->tl + q.t1 * (draw_font->th - draw_font->tl);
-				}
-
-				drawTexturedRectangle(
-					draw_font->texnum,
-					(float)(x + (xdiff + q.x0 / font_scale) * scale),
-					(float)(y + q.y0 * scale / font_scale + 8 * scale),
-					(q.x1 - q.x0) * scale / font_scale,
-					(q.y1 - q.y0) * scale / font_scale,
-					q.s0, q.t0, q.s1, q.t1);
-				x += xf / font_scale * scale; /* optech2: its own width, not at least 8 */
+				GL3_Draw_CharScaled((int)x, y, value ^ (alt ? 128 : 0), scale);
+				x += column * scale;
+				continue;
 			}
-			else
-			{
-				x += 8 * scale;
-			}
+
+			value &= 127;
+		}
+
+		if (R_FontGlyph(value, scale, value_alt, &glyph))
+		{
+			GL3_Draw_Glyph(x, (float)y, scale, &glyph);
+			x += glyph.advance * scale;
+		}
+		else if (value > ' ' && value < 128)
+		{
+			int xor = (value_alt && draw_chars_has_alt) ? 0x80 : 0;
+
+			GL3_Draw_CharScaled((int)x, y, value ^ xor, scale);
+			x += column * scale;
 		}
 		else
 		{
-			int xor;
-
-			xor = (alt && draw_chars_has_alt) ? 0x80 : 0;
-
-			if (value > ' ' && value < 128)
-			{
-				GL3_Draw_CharScaled(x, y, value ^ xor, scale);
-			}
-
-			x += 8 * scale;
+			x += column * scale; /* a character no font has */
 		}
 	}
 }
@@ -1092,16 +1085,7 @@ GL3_EndFrame(void)
 float
 GL3_Draw_CharAdvance(void)
 {
-	if (draw_fontcodes && draw_font)
-	{
-		float xf = 0, yf = 0;
-		stbtt_aligned_quad q;
-
-		stbtt_GetBakedQuad(draw_fontcodes, gl3_font_height, gl3_font_height, 'M' - 32, &xf, &yf, &q, 1);
-		return xf / (gl3_font_size / 8.0f);
-	}
-
-	return 8.0f;
+	return R_FontActive() ? R_FontAdvance() : 8.0f;
 }
 
 /* optech2: the tool UI (the editor, Dear ImGui) */

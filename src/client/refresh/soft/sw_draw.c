@@ -22,17 +22,9 @@
 #include "header/local.h"
 #include "../files/stb_truetype.h"
 
-static float sw_font_size = 8.0;
-static int sw_font_height = 128;
 static image_t *draw_chars; // 8*8 graphic characters
-static image_t* draw_font = NULL;
-static stbtt_bakedchar* draw_fontcodes = NULL;
 static qboolean draw_chars_has_alt;
 
-void R_LoadTTFFont(const char *ttffont, int vid_height, float *r_font_size,
-	int *r_font_height, stbtt_bakedchar **draw_fontcodes,
-	struct image_s **draw_font,
-	loadimage_t R_LoadPic);
 
 image_t *
 RE_Draw_FindPic (const char *name)
@@ -43,8 +35,7 @@ RE_Draw_FindPic (const char *name)
 void
 Draw_InitLocal(void)
 {
-	R_LoadTTFFont(r_ttffont->string, vid.height, &sw_font_size, &sw_font_height,
-		&draw_fontcodes, &draw_font, (loadimage_t)R_LoadPic);
+	R_FontInit((loadimage_t)R_LoadPic); /* optech2: scalable Unicode text (files/font.c) */
 
 	draw_chars = R_LoadConsoleChars((findimage_t)R_FindImage);
 	/* Heretic 2 uses more than 128 symbols in image */
@@ -81,7 +72,7 @@ RE_Draw_CharScaled(int x, int y, int c, float scale)
 
 	/* optech2: with a TrueType font, its letters, digits and signs (the
 	   bitmap font keeps the special characters) */
-	if (draw_fontcodes && draw_font && (c & 127) > 32 && (c & 127) < 127)
+	if (R_FontActive() && (c & 127) > 32 && (c & 127) < 127)
 	{
 		const char text[2] = {(char)(c & 127), '\0'};
 
@@ -500,65 +491,68 @@ RE_Draw_StretchRaw(int x, int y, int w, int h, int cols, int rows, const byte *d
 	}
 }
 
+/* optech2: one glyph of the scalable font, its box at the pen */
+static void
+RE_Draw_Glyph(float x, float y, float scale, const r_fontglyph_t *glyph)
+{
+	const image_t *page = (const image_t *)glyph->image;
+	float s0 = glyph->s0, t0 = glyph->t0, s1 = glyph->s1, t1 = glyph->t1;
+
+	if (glyph->x1 <= glyph->x0)
+	{
+		return; /* a space */
+	}
+
+	RE_Draw_TexRect(x + glyph->x0 * scale, y + glyph->y0 * scale, (glyph->x1 - glyph->x0) * scale,
+		(glyph->y1 - glyph->y0) * scale, s0, t0, s1 - s0, t1 - t0, (image_t *)page);
+}
+
 void
 RE_Draw_StringScaled(int start_x, int y, float scale, qboolean alt, const char *message)
 {
-	/* optech2: the pen moves by the font's own width, kept in a float so
-	   fractional widths don't round off */
+	/* optech2: UTF-8 text in the scalable font, glyphs made at the size they're
+	   drawn at; bytes that aren't UTF-8 are Quake's own glyphs. The pen moves by
+	   each glyph's width, kept in a float so fractional widths don't round off */
+	const float column = R_FontActive() ? R_FontAdvance() : 8.0f;
 	float x = start_x;
 
 	while (*message)
 	{
-		unsigned value = R_NextUTF8Code(&message);
+		unsigned value = R_NextTextCode(&message);
+		qboolean value_alt = alt;
+		r_fontglyph_t glyph;
 
-		if (draw_fontcodes && draw_font)
+		if (value & R_FONT_LEGACY)
 		{
-			float font_scale;
+			/* the high bit is Quake's alternate (green) text */
+			value &= 255;
+			value_alt = alt ^ ((value & 128) != 0);
 
-			font_scale = sw_font_size / 8.0;
-
-			if (value >= 32 && value < MAX_FONTCODE)
+			if (!R_FontActive() || (value & 127) <= 32 || (value & 127) >= 127)
 			{
-				float xf = 0, yf = 0, xdiff;
-				stbtt_aligned_quad q;
-
-				stbtt_GetBakedQuad(draw_fontcodes, sw_font_height, sw_font_height,
-					value - 32, &xf, &yf, &q, 1);
-
-				if (alt)
-				{
-					q.t0 += 0.5;
-					q.t1 += 0.5;
-				}
-
-				xdiff = 0; /* optech2: no centering in an 8-wide cell, text runs at the font's width */
-
-				RE_Draw_TexRect(
-					x + (xdiff + q.x0 / font_scale) * scale,
-					y + q.y0 * scale / font_scale + 8 * scale,
-					(q.x1 - q.x0) * scale / font_scale,
-					(q.y1 - q.y0) * scale / font_scale,
-					q.s0, q.t0, q.s1 - q.s0, q.t1 - q.t0,
-					draw_font);
-				x += xf / font_scale * scale; /* optech2: its own width, not at least 8 */
+				RE_Draw_CharScaled((int)x, y, value ^ (alt ? 128 : 0), scale);
+				x += column * scale;
+				continue;
 			}
-			else
-			{
-				x += 8 * scale;
-			}
+
+			value &= 127;
+		}
+
+		if (R_FontGlyph(value, scale, value_alt, &glyph))
+		{
+			RE_Draw_Glyph(x, (float)y, scale, &glyph);
+			x += glyph.advance * scale;
+		}
+		else if (value > ' ' && value < 128)
+		{
+			int xor = (value_alt && draw_chars_has_alt) ? 0x80 : 0;
+
+			RE_Draw_CharScaled((int)x, y, value ^ xor, scale);
+			x += column * scale;
 		}
 		else
 		{
-			int xor;
-
-			xor = (alt && draw_chars_has_alt) ? 0x80 : 0;
-
-			if (value > ' ' && value < 128)
-			{
-				RE_Draw_CharScaled(x, y, value ^ xor, scale);
-			}
-
-			x += 8 * scale;
+			x += column * scale; /* a character no font has */
 		}
 	}
 }
@@ -910,14 +904,5 @@ RE_Draw_FadeScreen(void)
 float
 RE_Draw_CharAdvance(void)
 {
-	if (draw_fontcodes && draw_font)
-	{
-		float xf = 0, yf = 0;
-		stbtt_aligned_quad q;
-
-		stbtt_GetBakedQuad(draw_fontcodes, sw_font_height, sw_font_height, 'M' - 32, &xf, &yf, &q, 1);
-		return xf / (sw_font_size / 8.0f);
-	}
-
-	return 8.0f;
+	return R_FontActive() ? R_FontAdvance() : 8.0f;
 }

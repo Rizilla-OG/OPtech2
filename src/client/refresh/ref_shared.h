@@ -449,6 +449,25 @@ extern void R_PicPathCacheClean(void);
 extern qboolean R_PicIgnored(const char *name);
 extern struct image_s *R_LoadConsoleChars(findimage_t find_image);
 extern unsigned R_NextUTF8Code(const char **curr);
+
+/* optech2: scalable Unicode text (files/font.c), shared by every renderer */
+typedef struct
+{
+	struct image_s *image; /* the page the glyph is on */
+	float x0, y0, x1, y1; /* its box from the pen, in units at scale 1 (a line is 8 high) */
+	float s0, t0, s1, t1; /* where it is in the page, 0..1 */
+	float advance; /* how far the pen moves, in units at scale 1 */
+} r_fontglyph_t;
+
+#define R_FONT_LEGACY 0x80000000u /* R_NextTextCode: a byte that isn't UTF-8 text, Quake's own glyph */
+
+extern void R_FontInit(loadimage_t load_image);
+extern void R_FontShutdown(void);
+extern qboolean R_FontActive(void);
+extern qboolean R_FontGlyph(unsigned codepoint, float scale, qboolean alt, r_fontglyph_t *out);
+extern float R_FontAdvance(void);
+extern float R_FontStringWidth(const char *text);
+extern unsigned R_NextTextCode(const char **text);
 extern void R_FloodFillSkin(byte *skin, int skinwidth, int skinheight, const unsigned *table_8to24);
 extern unsigned *R_Convert8to32(const byte *data, size_t width, size_t height, const unsigned *table_8to24);
 extern void R_Convert8to32Solid(const byte *src, unsigned *dst, size_t size,

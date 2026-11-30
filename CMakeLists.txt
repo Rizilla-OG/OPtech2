@@ -895,6 +895,7 @@ set(GL1-Source
 	${REF_SRC_DIR}/files/mesh.c
 	${REF_SRC_DIR}/files/models.c
 	${REF_SRC_DIR}/files/stb.c
+	${REF_SRC_DIR}/files/font.c
 	${REF_SRC_DIR}/files/surf.c
 	${REF_SRC_DIR}/files/wal.c
 	${REF_SRC_DIR}/files/warp.c
@@ -945,6 +946,7 @@ set(GL3-Source
 	${REF_SRC_DIR}/files/mesh.c
 	${REF_SRC_DIR}/files/models.c
 	${REF_SRC_DIR}/files/stb.c
+	${REF_SRC_DIR}/files/font.c
 	${REF_SRC_DIR}/files/scrap.c
 	${REF_SRC_DIR}/files/surf.c
 	${REF_SRC_DIR}/files/wal.c
@@ -1002,6 +1004,7 @@ set(GL4-Source
 	${REF_SRC_DIR}/files/models.c
 	${REF_SRC_DIR}/files/scrap.c
 	${REF_SRC_DIR}/files/stb.c
+	${REF_SRC_DIR}/files/font.c
 	${REF_SRC_DIR}/files/surf.c
 	${REF_SRC_DIR}/files/wal.c
 	${REF_SRC_DIR}/files/warp.c
@@ -1056,6 +1059,7 @@ set(SOFT-Source
 	${REF_SRC_DIR}/files/mesh.c
 	${REF_SRC_DIR}/files/models.c
 	${REF_SRC_DIR}/files/stb.c
+	${REF_SRC_DIR}/files/font.c
 	${REF_SRC_DIR}/files/surf.c
 	${REF_SRC_DIR}/files/wal.c
 	${REF_SRC_DIR}/files/warp.c
@@ -1104,6 +1108,7 @@ set(VK-Source
 	${REF_SRC_DIR}/files/models.c
 	${REF_SRC_DIR}/files/scrap.c
 	${REF_SRC_DIR}/files/stb.c
+	${REF_SRC_DIR}/files/font.c
 	${REF_SRC_DIR}/files/surf.c
 	${REF_SRC_DIR}/files/wal.c
 	${REF_SRC_DIR}/files/warp.c

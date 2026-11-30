@@ -147,7 +147,7 @@ typedef enum {
 	RESTART_PARTIAL
 } ref_restart_t;
 
-#define API_VERSION 13 /* optech2: 9 added DrawFillColor, 10 DrawCharAdvance, 11 DrawStringScaledCol, 12 entity_t animation layer, 13 UITexture + DrawUITriangles */
+#define API_VERSION 14 /* optech2: 9 added DrawFillColor, 10 DrawCharAdvance, 11 DrawStringScaledCol, 12 entity_t animation layer, 13 UITexture + DrawUITriangles, 14 DrawStringWidth */
 #define EXPORT
 #define IMPORT
 
@@ -248,6 +248,7 @@ typedef struct
 	/* optech2: how far apart text characters are at scale 1: the TrueType
 	   font's character width, 8 for the bitmap font */
 	float(EXPORT *DrawCharAdvance)(void);
+	float(EXPORT *DrawStringWidth)(const char *text); /* optech2: in units at scale 1 */
 
 	/* optech2: DrawStringScaled in a color (rgb 0..1, multiplied with the
 	   font's own colors) */
@@ -349,6 +350,7 @@ void Draw_Fill(int x, int y, int w, int h, int c);
 void Draw_FadeScreen(void);
 void Draw_FillColor(int x, int y, int w, int h, const float *rgba); /* optech2 */
 float Draw_CharAdvance(void); /* optech2 */
+float Draw_StringWidth(const char *text); /* optech2: UTF-8 text's width at scale 1 */
 void Draw_StringScaledCol(int x, int y, float scale, const vec3_t color, const char *message); /* optech2 */
 qboolean R_HasUIDrawing(void); /* optech2: the editor's UI */
 int R_UITexture(int texture, int width, int height, const byte *rgba); /* optech2 */

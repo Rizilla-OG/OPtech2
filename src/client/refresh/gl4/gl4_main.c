@@ -2226,6 +2226,7 @@ GetRefAPI(refimport_t imp)
 	exports.DrawFadeScreen = GL4_Draw_FadeScreen;
 	exports.DrawFillColor = GL4_Draw_FillColor;
 	exports.DrawCharAdvance = GL4_Draw_CharAdvance;
+	exports.DrawStringWidth = R_FontStringWidth; /* optech2: files/font.c */
 	exports.DrawStringScaledCol = GL4_Draw_StringScaledCol;
 	exports.UITexture = GL4_UITexture;
 	exports.DrawUITriangles = GL4_DrawUITriangles;

@@ -472,7 +472,7 @@ CL_Wheel_Draw(void)
 		const wheel_slot_t *slot = &wheel_slots[wheel_selected];
 		const char *name = SV_LocalizationMessage(cl.configstrings[CS_ITEMS + slot->item], NULL);
 		float name_scale = hud_scale * 1.5f;
-		int width = (int)(strlen(name) * Draw_CharAdvance() * name_scale);
+		int width = (int)(Draw_StringWidth(name) * name_scale);
 
 		Draw_StringScaled(center_x - width / 2, center_y - (int)(12 * hud_scale), name_scale, false, name);
 
@@ -481,7 +481,7 @@ CL_Wheel_Draw(void)
 		{
 			const char *count = va("%d", slot->count);
 
-			width = (int)(strlen(count) * Draw_CharAdvance() * hud_scale);
+			width = (int)(Draw_StringWidth(count) * hud_scale);
 			Draw_StringScaled(center_x - width / 2, center_y + (int)(4 * hud_scale), hud_scale,
 				!slot->usable, count);
 		}
@@ -489,7 +489,7 @@ CL_Wheel_Draw(void)
 	else if (!wheel_slot_count)
 	{
 		const char *empty = (wheel_open == WHEEL_WEAPONS) ? "no weapons" : "no powerups";
-		int width = (int)(strlen(empty) * Draw_CharAdvance() * hud_scale);
+		int width = (int)(Draw_StringWidth(empty) * hud_scale);
 
 		Draw_StringScaled(center_x - width / 2, center_y - (int)(4 * hud_scale), hud_scale, true, empty);
 	}

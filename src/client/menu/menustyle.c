@@ -78,7 +78,7 @@ Style_Text(int x, int y, float scale, const float *color, const char *text)
 static int
 Style_TextWidth(float scale, const char *text)
 {
-	return (int)(strlen(text) * Draw_CharAdvance() * scale);
+	return (int)(Draw_StringWidth(text) * scale);
 }
 
 /* optech2: an owner-drawn item's value, right-aligned in its row (key bindings) */

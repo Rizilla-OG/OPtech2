@@ -1603,6 +1603,7 @@ REFGL1_OBJS_ := \
 	src/client/refresh/files/lightmap.o \
 	src/client/refresh/files/models.o \
 	src/client/refresh/files/stb.o \
+	src/client/refresh/files/font.o \
 	src/client/refresh/files/wal.o \
 	src/client/refresh/files/warp.o \
 	src/common/threads.o \
@@ -1647,6 +1648,7 @@ REFGL3_OBJS_ := \
 	src/client/refresh/files/models.o \
 	src/client/refresh/files/scrap.o \
 	src/client/refresh/files/stb.o \
+	src/client/refresh/files/font.o \
 	src/client/refresh/files/wal.o \
 	src/client/refresh/files/warp.o \
 	src/common/threads.o \
@@ -1694,6 +1696,7 @@ REFGL4_OBJS_ := \
 	src/client/refresh/files/models.o \
 	src/client/refresh/files/scrap.o \
 	src/client/refresh/files/stb.o \
+	src/client/refresh/files/font.o \
 	src/client/refresh/files/wal.o \
 	src/client/refresh/files/warp.o \
 	src/common/threads.o \
@@ -1742,6 +1745,7 @@ REFSOFT_OBJS_ := \
 	src/client/refresh/files/maps.o \
 	src/client/refresh/files/models.o \
 	src/client/refresh/files/stb.o \
+	src/client/refresh/files/font.o \
 	src/client/refresh/files/wal.o \
 	src/client/refresh/files/warp.o \
 	src/common/threads.o \
@@ -1791,6 +1795,7 @@ REFVK_OBJS_ := \
 	src/client/refresh/files/maps.o \
 	src/client/refresh/files/models.o \
 	src/client/refresh/files/stb.o \
+	src/client/refresh/files/font.o \
 	src/client/refresh/files/wal.o \
 	src/client/refresh/files/warp.o \
 	src/common/threads.o \
