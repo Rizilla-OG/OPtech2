@@ -8331,6 +8331,15 @@ M_GoToConsole_f(void)
 }
 
 /* optech2: menu_oggenable: starts or stops OGG music after ogg_enable changed */
+/* optech2: language changed: translations load again in it, the menus
+   built again so their own text follows */
+static void
+M_Language_f(void)
+{
+	SV_LocalizationFree();
+	Cbuf_AddText("menu_reload\n");
+}
+
 static void
 M_OggEnable_f(void)
 {
@@ -8351,6 +8360,7 @@ M_Init(void)
 	Cmd_AddCommand("menu_newgame", M_NewGame_f); /* optech2 */
 	Cmd_AddCommand("menu_console", M_GoToConsole_f); /* optech2 */
 	Cmd_AddCommand("menu_oggenable", M_OggEnable_f); /* optech2 */
+	Cmd_AddCommand("menu_language", M_Language_f); /* optech2 */
 	Cmd_AddCommand("menu_episode", M_Episode_f); /* optech2 */
 	Cmd_AddCommand("menu_deletesave", M_DeleteSave_f); /* optech2 */
 	Cmd_AddCommand("menu_close", M_Close_f); /* optech2 */

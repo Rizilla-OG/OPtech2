@@ -108,6 +108,10 @@
 "if" "gamepad"
 }
 {
+"type" "list"
+"source" "languages"
+}
+{
 "type" "action"
 "label" "customize controls"
 "command" "menu_keys"

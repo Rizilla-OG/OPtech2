@@ -60,6 +60,12 @@ changes were made, with new things first and fixes after. The upstream history i
   Backspace and Delete step over whole characters, and the cursor sits after the text it follows, measured.
   New `typetext <text>` and `typekey <key>` commands type from scripts (for tests).
 
+- **Language in the Options menu.** A **language** choice lists the translations the game data has
+  (`localization/loc_<language>.txt`: English, French, German, Italian, Russian and Spanish on the re-release
+  data), each in its own language, and switching changes the game's text and the menus' translated labels at
+  once. The classic data has no translations, so the choice doesn't show there. New `menu.languages()` for
+  menu scripts and `menu_language` command.
+
 - **README rewritten.** The OpenTech2 banner at the top, what the engine is for, where each milestone
   stands and what comes next, an up-to-date summary of M2 (editor tools and box volumes included), and a
   short guide to the checks in place of the long list.

@@ -330,6 +330,87 @@ MenuLua_Campaigns(lua_State *L)
 	return 1;
 }
 
+/* optech2: menu.languages(): the translations there are (localization/
+   loc_<language>.txt), each with its name in its own language:
+   { { name = "english", display = "English" }, ... } */
+static const char *
+MenuLua_LanguageName(const char *language)
+{
+	static const char *names[][2] = {
+		{"english", "English"}, {"french", "Français"}, {"german", "Deutsch"}, {"italian", "Italiano"},
+		{"spanish", "Español"}, {"russian", "Русский"}, {"polish", "Polski"}, {"portuguese", "Português"},
+		{"brazilian", "Português (Brasil)"}, {"japanese", "日本語"}, {"korean", "한국어"}, {"chinese", "中文"},
+		{"czech", "Čeština"}, {"turkish", "Türkçe"}, {"ukrainian", "Українська"}};
+	size_t i;
+
+	for (i = 0; i < sizeof(names) / sizeof(names[0]); i++)
+	{
+		if (!Q_stricmp(language, names[i][0]))
+		{
+			return names[i][1];
+		}
+	}
+
+	return language;
+}
+
+static int
+MenuLua_Languages(lua_State *L)
+{
+	strlist_t list = FS_ListFiles2("localization/loc_*.txt", 0, 0);
+	char seen[32][64];
+	int count = 0, i;
+
+	lua_newtable(L);
+
+	for (i = 0; i < list.num && count < 32; i++)
+	{
+		const char *file = strrchr(list.data[i], '/');
+		char language[64];
+		size_t length;
+		int k;
+		qboolean duplicate = false;
+
+		file = file ? file + 1 : list.data[i];
+
+		if (Q_strncasecmp(file, "loc_", 4))
+		{
+			continue;
+		}
+
+		Q_strlcpy(language, file + 4, sizeof(language));
+		length = strlen(language);
+
+		if (length <= 4 || Q_stricmp(language + length - 4, ".txt"))
+		{
+			continue;
+		}
+
+		language[length - 4] = '\0';
+
+		for (k = 0; k < count; k++)
+		{
+			duplicate = duplicate || !Q_stricmp(seen[k], language);
+		}
+
+		if (duplicate)
+		{
+			continue;
+		}
+
+		Q_strlcpy(seen[count], language, sizeof(seen[count]));
+		lua_createtable(L, 0, 2);
+		lua_pushstring(L, language);
+		lua_setfield(L, -2, "name");
+		lua_pushstring(L, MenuLua_LanguageName(language));
+		lua_setfield(L, -2, "display");
+		lua_rawseti(L, -2, ++count);
+	}
+
+	StrList_Free(&list);
+	return 1;
+}
+
 /* optech2: menu.maps(): the start server maps, { { title = "Outer Base", name = "base1" }, ... } */
 static int
 MenuLua_Maps(lua_State *L)
@@ -477,6 +558,7 @@ MenuLua_OpenState(void)
 		{"modlist", MenuLua_ModList},
 		{"campaigns", MenuLua_Campaigns},
 		{"maps", MenuLua_Maps},
+		{"languages", MenuLua_Languages},
 		{"servers", MenuLua_Servers},
 		{"playermodels", MenuLua_PlayerModels},
 		{NULL, NULL}};
