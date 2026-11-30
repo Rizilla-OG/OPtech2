@@ -5,7 +5,7 @@
 #  - Client (quake2)                                     #
 #  - Server (q2ded)                                      #
 #  - Quake II Game (baseq2)                              #
-#  - Renderer libraries (gl1, gl3, soft)                 #
+#  - Renderer libraries (gl3, vk, soft)                 #
 #  - Mission pack libraries (xatrix, rogue, ctf)         #
 #                                                        #
 # Base dependencies:                                     #
@@ -485,17 +485,12 @@ endif
 # ----------
 
 # Phony targets
-.PHONY : all client game icon server ref_gl1 ref_gl3 ref_gles1 ref_gles3 ref_soft ref_vk ref_gl4 xatrix rogue ctf pakextract viewer assets
+.PHONY : all client game icon server ref_gl3 ref_soft ref_vk xatrix rogue ctf pakextract viewer assets
 
 # ----------
 
-# Builds everything but the GLES1 renderer
-all: config client server game ref_gl1 ref_gl3 ref_gles3 ref_soft ref_vk ref_gl4 xatrix rogue ctf pakextract viewer assets
-
-# ----------
-
-# Builds everything, including the GLES1 renderer
-with_gles1: all ref_gles1
+# Builds everything
+all: config client server game ref_gl3 ref_soft ref_vk xatrix rogue ctf pakextract viewer assets
 
 # ----------
 
@@ -796,97 +791,6 @@ endif
 
 # ----------
 
-# The OpenGL 1.x renderer lib
-
-ifeq ($(YQ2_OSTYPE), Windows)
-
-ref_gl1:
-	@echo "===> Building ref_gl1.dll"
-	${Q}mkdir -p $(BINDIR)
-	$(MAKE) $(BINDIR)/ref_gl1.dll
-
-$(BINDIR)/ref_gl1.dll : LDFLAGS += -shared
-$(BINDIR)/ref_gl1.dll : LDLIBS += -lopengl32
-
-else ifeq ($(YQ2_OSTYPE), Darwin)
-
-ref_gl1:
-	@echo "===> Building ref_gl1.dylib"
-	${Q}mkdir -p $(BINDIR)
-	$(MAKE) $(BINDIR)/ref_gl1.dylib
-
-
-$(BINDIR)/ref_gl1.dylib : LDFLAGS += -shared -framework OpenGL
-
-else # not Windows or Darwin
-
-ref_gl1:
-	@echo "===> Building ref_gl1.so"
-	${Q}mkdir -p $(BINDIR)
-	$(MAKE) $(BINDIR)/ref_gl1.so
-
-
-$(BINDIR)/ref_gl1.so : CFLAGS += -fPIC
-$(BINDIR)/ref_gl1.so : LDFLAGS += -shared
-$(BINDIR)/ref_gl1.so : LDLIBS += -lGL
-
-endif # OS specific ref_gl1 stuff
-
-$(BUILDDIR)/ref_gl1/%.o: %.c
-	@if [ -z $(QUIET) ]; then\
-		echo "===> CC $<";\
-	fi
-	${Q}mkdir -p $(@D)
-	${Q}$(CC) -c $(CFLAGS) $(SDLCFLAGS) $(INCLUDE) -o $@ $<
-
-# ----------
-
-# The OpenGL ES 1.0 renderer lib
-
-ifeq ($(YQ2_OSTYPE), Windows)
-
-ref_gles1:
-	@echo "===> Building ref_gles1.dll"
-	${Q}mkdir -p $(BINDIR)
-	$(MAKE) $(BINDIR)/ref_gles1.dll
-
-$(BINDIR)/ref_gles1.dll : GLAD_INCLUDE = -Isrc/client/refresh/gl1/glad-gles1/include
-$(BINDIR)/ref_gles1.dll : CFLAGS += -DYQ2_GL1_GLES
-$(BINDIR)/ref_gles1.dll : LDFLAGS += -shared
-
-else ifeq ($(YQ2_OSTYPE), Darwin)
-
-ref_gles1:
-	@echo "===> Building ref_gles1.dylib"
-	${Q}mkdir -p $(BINDIR)
-	$(MAKE) $(BINDIR)/ref_gles1.dylib
-
-$(BINDIR)/ref_gles1.dylib : GLAD_INCLUDE = -Isrc/client/refresh/gl1/glad-gles1/include
-$(BINDIR)/ref_gles1.dylib : CFLAGS += -DYQ2_GL1_GLES
-$(BINDIR)/ref_gles1.dylib : LDFLAGS += -shared
-
-else # not Windows or Darwin
-
-ref_gles1:
-	@echo "===> Building ref_gles1.so"
-	${Q}mkdir -p $(BINDIR)
-	$(MAKE) $(BINDIR)/ref_gles1.so
-
-$(BINDIR)/ref_gles1.so : GLAD_INCLUDE = -Isrc/client/refresh/gl1/glad-gles1/include
-$(BINDIR)/ref_gles1.so : CFLAGS += -DYQ2_GL1_GLES -fPIC
-$(BINDIR)/ref_gles1.so : LDFLAGS += -shared
-
-endif # OS specific ref_gles1 stuff
-
-$(BUILDDIR)/ref_gles1/%.o: %.c
-	@if [ -z $(QUIET) ]; then\
-		echo "===> CC $<";\
-	fi
-	${Q}mkdir -p $(@D)
-	${Q}$(CC) -c $(CFLAGS) $(SDLCFLAGS) $(INCLUDE) $(GLAD_INCLUDE) -o $@ $<
-
-# ----------
-
 # The OpenGL 3.x renderer lib
 
 ifeq ($(YQ2_OSTYPE), Windows)
@@ -923,110 +827,6 @@ $(BINDIR)/ref_gl3.so : LDFLAGS += -shared
 endif # OS specific ref_gl3 stuff
 
 $(BUILDDIR)/ref_gl3/%.o: %.c
-	@if [ -z $(QUIET) ]; then\
-		echo "===> CC $<";\
-	fi
-	${Q}mkdir -p $(@D)
-	${Q}$(CC) -c $(CFLAGS) $(SDLCFLAGS) $(INCLUDE) $(GLAD_INCLUDE) -o $@ $<
-
-# ----------
-
-# The OpenGL ES 3.0 renderer lib
-
-ifeq ($(YQ2_OSTYPE), Windows)
-
-ref_gles3:
-	@echo "===> Building ref_gles3.dll"
-	${Q}mkdir -p $(BINDIR)
-	$(MAKE) $(BINDIR)/ref_gles3.dll
-
-$(BINDIR)/ref_gles3.dll : GLAD_INCLUDE = -Isrc/client/refresh/gl3/glad-gles3/include
-
-# YQ2_GL3_GLES3 is for GLES3, DYQ2_GL3_GLES is for things that are identical
-# in both GLES3 and GLES2 (in case we ever support that)
-$(BINDIR)/ref_gles3.dll : CFLAGS += -DYQ2_GL3_GLES3 -DYQ2_GL3_GLES
-
-$(BINDIR)/ref_gles3.dll : LDFLAGS += -shared
-
-else ifeq ($(YQ2_OSTYPE), Darwin)
-
-ref_gles3:
-	@echo "===> Building ref_gles3.dylib"
-	${Q}mkdir -p $(BINDIR)
-	$(MAKE) $(BINDIR)/ref_gles3.dylib
-
-$(BINDIR)/ref_gles3.dylib : GLAD_INCLUDE = -Isrc/client/refresh/gl3/glad-gles3/include
-
-# YQ2_GL3_GLES3 is for GLES3, DYQ2_GL3_GLES is for things that are identical
-# in both GLES3 and GLES2 (in case we ever support that)
-$(BINDIR)/ref_gles3.dylib : CFLAGS += -DYQ2_GL3_GLES3 -DYQ2_GL3_GLES
-
-$(BINDIR)/ref_gles3.dylib : LDFLAGS += -shared
-
-else # not Windows or Darwin
-
-ref_gles3:
-	@echo "===> Building ref_gles3.so"
-	${Q}mkdir -p $(BINDIR)
-	$(MAKE) $(BINDIR)/ref_gles3.so
-
-$(BINDIR)/ref_gles3.so : GLAD_INCLUDE = -Isrc/client/refresh/gl3/glad-gles3/include
-
-# YQ2_GL3_GLES3 is for GLES3, DYQ2_GL3_GLES is for things that are identical
-# in both GLES3 and GLES2 (in case we ever support that)
-$(BINDIR)/ref_gles3.so : CFLAGS += -DYQ2_GL3_GLES3 -DYQ2_GL3_GLES -fPIC
-
-$(BINDIR)/ref_gles3.so : LDFLAGS += -shared
-
-GLAD_INCLUDE = -Isrc/client/refresh/gl3/glad-gles3/include
-
-endif # OS specific ref_gl3 stuff
-
-$(BUILDDIR)/ref_gles3/%.o: %.c
-	@if [ -z $(QUIET) ]; then\
-		echo "===> CC $<";\
-	fi
-	${Q}mkdir -p $(@D)
-	${Q}$(CC) -c $(CFLAGS) $(SDLCFLAGS) $(INCLUDE) $(GLAD_INCLUDE) -o $@ $<
-
-# ----------
-
-# The OpenGL 4.6 renderer lib
-
-ifeq ($(YQ2_OSTYPE), Windows)
-
-ref_gl4:
-	@echo "===> Building ref_gl4.dll"
-	${Q}mkdir -p $(BINDIR)
-	$(MAKE) $(BINDIR)/ref_gl4.dll
-
-$(BINDIR)/ref_gl4.dll : GLAD_INCLUDE = -Isrc/client/refresh/gl4/glad/include
-$(BINDIR)/ref_gl4.dll : LDFLAGS += -shared
-
-else ifeq ($(YQ2_OSTYPE), Darwin)
-
-ref_gl4:
-	@echo "===> Building ref_gl4.dylib"
-	${Q}mkdir -p $(BINDIR)
-	$(MAKE) $(BINDIR)/ref_gl4.dylib
-
-$(BINDIR)/ref_gl4.dylib : GLAD_INCLUDE = -Isrc/client/refresh/gl4/glad/include
-$(BINDIR)/ref_gl4.dylib : LDFLAGS += -shared
-
-else # not Windows or Darwin - macOS doesn't support OpenGL 4.6
-
-ref_gl4:
-	@echo "===> Building ref_gl4.so"
-	${Q}mkdir -p $(BINDIR)
-	$(MAKE) $(BINDIR)/ref_gl4.so
-
-$(BINDIR)/ref_gl4.so : GLAD_INCLUDE = -Isrc/client/refresh/gl4/glad/include
-$(BINDIR)/ref_gl4.so : CFLAGS += -fPIC
-$(BINDIR)/ref_gl4.so : LDFLAGS += -shared
-
-endif # OS specific ref_gl4 stuff
-
-$(BUILDDIR)/ref_gl4/%.o: %.c
 	@if [ -z $(QUIET) ]; then\
 		echo "===> CC $<";\
 	fi
@@ -1582,53 +1382,6 @@ endif
 
 # ----------
 
-REFGL1_OBJS_ := \
-	src/client/refresh/gl1/qgl.o \
-	src/client/refresh/gl1/gl1_buffer.o \
-	src/client/refresh/gl1/gl1_draw.o \
-	src/client/refresh/gl1/gl1_image.o \
-	src/client/refresh/gl1/gl1_light.o \
-	src/client/refresh/gl1/gl1_lightmap.o \
-	src/client/refresh/gl1/gl1_main.o \
-	src/client/refresh/gl1/gl1_mesh.o \
-	src/client/refresh/gl1/gl1_misc.o \
-	src/client/refresh/gl1/gl1_model.o \
-	src/client/refresh/gl1/gl1_surf.o \
-	src/client/refresh/gl1/gl1_warp.o \
-	src/client/refresh/gl1/gl1_sdl.o \
-	src/client/refresh/files/scrap.o \
-	src/client/refresh/files/mesh.o \
-	src/client/refresh/files/light.o \
-	src/client/refresh/files/common.o \
-	src/client/refresh/files/surf.o \
-	src/client/refresh/files/maps.o \
-	src/client/refresh/files/lightmap.o \
-	src/client/refresh/files/models.o \
-	src/client/refresh/files/stb.o \
-	src/client/refresh/files/font.o \
-	src/client/refresh/files/scene.o \
-	src/client/refresh/files/wal.o \
-	src/client/refresh/files/warp.o \
-	src/common/threads.o \
-	src/common/shared/shared.o \
-	src/common/shared/utils.o \
-	src/common/cmodels.o \
-	src/common/models/mesh.o \
-	src/common/md4.o
-
-REFGL1_OBJS_GLADEES_ := \
-	src/client/refresh/gl1/glad-gles1/src/glad.o
-
-ifeq ($(YQ2_OSTYPE), Windows)
-REFGL1_OBJS_ += \
-	src/backends/windows/shared/hunk.o
-else # not Windows
-REFGL1_OBJS_ += \
-	src/backends/unix/shared/hunk.o
-endif
-
-# ----------
-
 REFGL3_OBJS_ := \
 	src/client/refresh/gl3/gl3_draw.o \
 	src/client/refresh/gl3/gl3_image.o \
@@ -1665,60 +1418,11 @@ REFGL3_OBJS_ := \
 REFGL3_OBJS_GLADE_ := \
 	src/client/refresh/gl3/glad/src/glad.o
 
-REFGL3_OBJS_GLADEES_ := \
-	src/client/refresh/gl3/glad-gles3/src/glad.o
-
 ifeq ($(YQ2_OSTYPE), Windows)
 REFGL3_OBJS_ += \
 	src/backends/windows/shared/hunk.o
 else # not Windows
 REFGL3_OBJS_ += \
-	src/backends/unix/shared/hunk.o
-endif
-
-# ----------
-
-REFGL4_OBJS_ := \
-	src/client/refresh/gl4/gl4_draw.o \
-	src/client/refresh/gl4/gl4_image.o \
-	src/client/refresh/gl4/gl4_light.o \
-	src/client/refresh/gl4/gl4_lightmap.o \
-	src/client/refresh/gl4/gl4_main.o \
-	src/client/refresh/gl4/gl4_mesh.o \
-	src/client/refresh/gl4/gl4_misc.o \
-	src/client/refresh/gl4/gl4_model.o \
-	src/client/refresh/gl4/gl4_sdl.o \
-	src/client/refresh/gl4/gl4_surf.o \
-	src/client/refresh/gl4/gl4_warp.o \
-	src/client/refresh/gl4/gl4_shaders.o \
-	src/client/refresh/files/common.o \
-	src/client/refresh/files/glshaders.o \
-	src/client/refresh/files/mesh.o \
-	src/client/refresh/files/light.o \
-	src/client/refresh/files/surf.o \
-	src/client/refresh/files/maps.o \
-	src/client/refresh/files/models.o \
-	src/client/refresh/files/scrap.o \
-	src/client/refresh/files/stb.o \
-	src/client/refresh/files/font.o \
-	src/client/refresh/files/scene.o \
-	src/client/refresh/files/wal.o \
-	src/client/refresh/files/warp.o \
-	src/common/threads.o \
-	src/common/shared/shared.o \
-	src/common/shared/utils.o \
-	src/common/cmodels.o \
-	src/common/models/mesh.o \
-	src/common/md4.o
-
-REFGL4_OBJS_GLADE_ := \
-	src/client/refresh/gl4/glad/src/glad.o
-
-ifeq ($(YQ2_OSTYPE), Windows)
-REFGL4_OBJS_ += \
-	src/backends/windows/shared/hunk.o
-else # not Windows
-REFGL4_OBJS_ += \
 	src/backends/unix/shared/hunk.o
 endif
 
@@ -1945,15 +1649,8 @@ VIEWER_OBJS_ := \
 
 # Rewrite paths to our object directory.
 CLIENT_OBJS = $(patsubst %,$(BUILDDIR)/client/%,$(CLIENT_OBJS_))
-REFGL1_OBJS = $(patsubst %,$(BUILDDIR)/ref_gl1/%,$(REFGL1_OBJS_))
-REFGLES1_OBJS = $(patsubst %,$(BUILDDIR)/ref_gles1/%,$(REFGL1_OBJS_))
-REFGLES1_OBJS += $(patsubst %,$(BUILDDIR)/ref_gles1/%,$(REFGL1_OBJS_GLADEES_))
 REFGL3_OBJS = $(patsubst %,$(BUILDDIR)/ref_gl3/%,$(REFGL3_OBJS_))
 REFGL3_OBJS += $(patsubst %,$(BUILDDIR)/ref_gl3/%,$(REFGL3_OBJS_GLADE_))
-REFGLES3_OBJS = $(patsubst %,$(BUILDDIR)/ref_gles3/%,$(REFGL3_OBJS_))
-REFGLES3_OBJS += $(patsubst %,$(BUILDDIR)/ref_gles3/%,$(REFGL3_OBJS_GLADEES_))
-REFGL4_OBJS = $(patsubst %,$(BUILDDIR)/ref_gl4/%,$(REFGL4_OBJS_))
-REFGL4_OBJS += $(patsubst %,$(BUILDDIR)/ref_gl4/%,$(REFGL4_OBJS_GLADE_))
 REFSOFT_OBJS = $(patsubst %,$(BUILDDIR)/ref_soft/%,$(REFSOFT_OBJS_))
 REFVK_OBJS = $(patsubst %,$(BUILDDIR)/ref_vk/%,$(REFVK_OBJS_))
 SERVER_OBJS = $(patsubst %,$(BUILDDIR)/server/%,$(SERVER_OBJS_))
@@ -1966,11 +1663,7 @@ GAME_OBJS = $(patsubst %,$(BUILDDIR)/baseq2/%,$(GAME_OBJS_))
 # Generate header dependencies.
 CLIENT_DEPS= $(CLIENT_OBJS:.o=.d)
 GAME_DEPS= $(GAME_OBJS:.o=.d)
-REFGL1_DEPS= $(REFGL1_OBJS:.o=.d)
-REFGLES1_DEPS= $(REFGLES1_OBJS:.o=.d)
 REFGL3_DEPS= $(REFGL3_OBJS:.o=.d)
-REFGLES3_DEPS= $(REFGLES3_OBJS:.o=.d)
-REFGL4_DEPS= $(REFGL4_OBJS:.o=.d)
 REFSOFT_DEPS= $(REFSOFT_OBJS:.o=.d)
 REFVK_DEPS= $(REFVK_OBJS:.o=.d)
 SERVER_DEPS= $(SERVER_OBJS:.o=.d)
@@ -1980,11 +1673,7 @@ VIEWER_DEPS= $(VIEWER_OBJS:.o=.d)
 # Suck header dependencies in.
 -include $(CLIENT_DEPS)
 -include $(GAME_DEPS)
--include $(REFGL1_DEPS)
--include $(REFGLES1_DEPS)
 -include $(REFGL3_DEPS)
--include $(REFGLES3_DEPS)
--include $(REFGL4_DEPS)
 -include $(REFVK_DEPS)
 -include $(SERVER_DEPS)
 -include $(PAKEXTRACT_DEPS)
@@ -2041,36 +1730,6 @@ $(BINDIR)/viewer : $(VIEWER_OBJS)
 	${Q}$(CC) $(LDFLAGS) $(VIEWER_OBJS) $(LDLIBS) $(SDLLDFLAGS) -lGL -o $@
 endif
 
-# ref_gl1.so
-ifeq ($(YQ2_OSTYPE), Windows)
-$(BINDIR)/ref_gl1.dll : $(REFGL1_OBJS)
-	@echo "===> LD $@"
-	${Q}$(CC) $(LDFLAGS) $(REFGL1_OBJS) $(LDLIBS) $(DLL_SDLLDFLAGS) -o $@
-else ifeq ($(YQ2_OSTYPE), Darwin)
-$(BINDIR)/ref_gl1.dylib : $(REFGL1_OBJS)
-	@echo "===> LD $@"
-	${Q}$(CC) $(LDFLAGS) $(REFGL1_OBJS) $(LDLIBS) $(SDLLDFLAGS) -o $@
-else
-$(BINDIR)/ref_gl1.so : $(REFGL1_OBJS)
-	@echo "===> LD $@"
-	${Q}$(CC) $(LDFLAGS) $(REFGL1_OBJS) $(LDLIBS) $(SDLLDFLAGS) -o $@
-endif
-
-# ref_gles1.so
-ifeq ($(YQ2_OSTYPE), Windows)
-$(BINDIR)/ref_gles1.dll : $(REFGLES1_OBJS)
-	@echo "===> LD $@"
-	${Q}$(CC) $(LDFLAGS) $(REFGLES1_OBJS) $(LDLIBS) $(DLL_SDLLDFLAGS) -o $@
-else ifeq ($(YQ2_OSTYPE), Darwin)
-$(BINDIR)/ref_gles1.dylib : $(REFGLES1_OBJS)
-	@echo "===> LD $@"
-	${Q}$(CC) $(LDFLAGS) $(REFGLES1_OBJS) $(LDLIBS) $(SDLLDFLAGS) -o $@
-else
-$(BINDIR)/ref_gles1.so : $(REFGLES1_OBJS)
-	@echo "===> LD $@"
-	${Q}$(CC) $(LDFLAGS) $(REFGLES1_OBJS) $(LDLIBS) $(SDLLDFLAGS) -o $@
-endif
-
 # ref_gl3.so
 ifeq ($(YQ2_OSTYPE), Windows)
 $(BINDIR)/ref_gl3.dll : $(REFGL3_OBJS)
@@ -2084,37 +1743,6 @@ else
 $(BINDIR)/ref_gl3.so : $(REFGL3_OBJS)
 	@echo "===> LD $@"
 	${Q}$(CC) $(LDFLAGS) $(REFGL3_OBJS) $(LDLIBS) $(SDLLDFLAGS) -o $@
-endif
-
-# ref_gles3.so
-ifeq ($(YQ2_OSTYPE), Windows)
-$(BINDIR)/ref_gles3.dll : $(REFGLES3_OBJS)
-	@echo "===> LD $@"
-	${Q}$(CC) $(LDFLAGS) $(REFGLES3_OBJS) $(LDLIBS) $(DLL_SDLLDFLAGS) -o $@
-else ifeq ($(YQ2_OSTYPE), Darwin)
-$(BINDIR)/ref_gles3.dylib : $(REFGLES3_OBJS)
-	@echo "===> LD $@"
-	${Q}$(CC) $(LDFLAGS) $(REFGLES3_OBJS) $(LDLIBS) $(SDLLDFLAGS) -o $@
-else
-$(BINDIR)/ref_gles3.so : $(REFGLES3_OBJS)
-	@echo "===> LD $@"
-	${Q}$(CC) $(LDFLAGS) $(REFGLES3_OBJS) $(LDLIBS) $(SDLLDFLAGS) -o $@
-endif
-
-# ref_gl4.so
-ifeq ($(YQ2_OSTYPE), Windows)
-$(BINDIR)/ref_gl4.dll : $(REFGL4_OBJS)
-	@echo "===> LD $@"
-	${Q}$(CC) $(LDFLAGS) $(REFGL4_OBJS) $(LDLIBS) $(DLL_SDLLDFLAGS) -o $@
-	$(Q)strip $@
-else ifeq ($(YQ2_OSTYPE), Darwin)
-$(BINDIR)/ref_gl4.dylib : $(REFGL4_OBJS)
-	@echo "===> LD $@"
-	${Q}$(CC) $(LDFLAGS) $(REFGL4_OBJS) $(LDLIBS) $(SDLLDFLAGS) -o $@
-else
-$(BINDIR)/ref_gl4.so : $(REFGL4_OBJS)
-	@echo "===> LD $@"
-	${Q}$(CC) $(LDFLAGS) $(REFGL4_OBJS) $(LDLIBS) $(SDLLDFLAGS) -o $@
 endif
 
 # ref_soft.so

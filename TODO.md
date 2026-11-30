@@ -39,8 +39,8 @@ something unfinished; remove an entry in the commit that fixes it.
   (monsters climb with their run animation: there's no climb animation).
   Left: trains and doors as lifts, and `.nav` links onto spots narrower than a
   monster's mesh (crates, narrow ledges) that only bots can use.
-- **GL3/GL4 report every texture as having alpha**: solid and alpha formats
-  are both `GL_RGBA`, so `GL3_Upload32`/`GL4_Upload32` always return true.
+- **GL3 reports every texture as having alpha**: solid and alpha formats
+  are both `GL_RGBA`, so `GL3_Upload32` always returns true.
   Only `imagelist` shows it; return whether a pixel below 255 alpha was seen.
 
 ## Re-release support
@@ -89,12 +89,24 @@ something unfinished; remove an entry in the commit that fixes it.
 - Left: the classic picture main menu is still C (`main.menu` only applies in
   the re-release look); the join server "searching" popup is the classic
   text box in both looks; the video page's multisampling cap
-  (`vid_msaa_max`) comes from GL3/GL4 only, Vulkan and GL1 list every count.
+  (`vid_msaa_max`) comes from GL3 only, Vulkan lists every count.
 - Later: game library menus in C through an extension hook (draw + keys),
   for libraries like q2arpg that want their own; engine/data menus stay the
   fallback for re-release games.
 
 ## Monster AI
+
+- **Monsters get stuck on corners a lot** (riz, 2026-11-30). Look at how a path
+  corner is turned: the steering target probably sits on the corner itself, so a
+  wide monster scrapes the wall. Ideas: aim past the corner (offset by the
+  monster's radius), Detour's corridor smoothing (`findStraightPath` with area
+  crossings), and the stuck-step-around fallback triggering earlier. Repro first:
+  which maps and monsters (classic or re-release data, q2arpg?).
+- **Exploding barrels sometimes lose the explosion** (riz, 2026-11-30): the
+  pieces fly (physics debris) but the explosion sprite/effect doesn't show.
+  Check `barrel_explode` against the effect it sends (TE_EXPLOSION1 vs the
+  re-release's) and whether the debris spawn uses up the temp-entity/effect
+  slot in the same frame; which data and game library it happens on.
 
 - FindTarget keeps a noise or sight for FRAMETIME * tickrate framenums, and
   framenum counts at 10 Hz, so 0.6 s at 60 Hz (stock: one think). Narrowing
@@ -136,6 +148,41 @@ something unfinished; remove an entry in the commit that fixes it.
 
 ## Renderer performance
 
+**Vulkan review (2026-11-30, for M3).** In order of payoff:
+1. **World vertices copied every frame** (`R_DrawPoly`, `DrawLightmappedChains`,
+   `Vk_RenderLightmappedPoly`): every visible surface's vertices go into the
+   dynamic buffer, and dynamic light bits are written into every vertex
+   (`SetLightFlags`). Fix: a static GPU vertex buffer built at map load, per-frame
+   index lists only, light masks per surface (also lifts the 32-light cap).
+2. **Dynamic buffers live in host memory** (`HOST_VISIBLE | HOST_CACHED`): the GPU
+   reads vertices over PCIe on discrete cards. Static geometry moves to
+   device-local memory (1); what stays dynamic could use a device-local +
+   host-visible (ReBAR) heap where there is one.
+3. **Animated light styles re-upload lightmaps per surface per frame**
+   (`vk_surf.c` R_SetCacheState + `QVk_UpdateTextureData`): each update is a staging
+   copy plus two image-layout barriers on the whole lightmap page, many per frame
+   on maps with flickering lights. Fix: keep each style's lightmap layer on the GPU
+   and blend them in the shader by the style values (GL3 does this).
+4. **Models are animated and lit on the CPU** (`vk_mesh.c`: lerp + per-vertex
+   shading every frame, one strip/fan list per model). Fix: frames in a GPU buffer,
+   lerp in the vertex shader (two frames + backlerp as push constants).
+5. **Texture uploads wait on the GPU** (`createTextureImage` -> `QVk_SubmitCommand`
+   waits a fence per texture; `QVk_ReleaseTexture(.., true)` does
+   `vkDeviceWaitIdle`): slow level loads; stalls if done mid-game. Batch level-load
+   uploads into one submit; free textures after the frames using them finish.
+6. **Vulkan 1.0 instance** (`vk_common.c` apiVersion): the plan's minimum is 1.2
+   (timeline semaphores, descriptor indexing, buffer device address) and the
+   temporal/RT work needs 1.2/1.3 features. Raise it with the M3 rebuild.
+7. **All renderer state is global** (`vk_activeCmdbuffer`, `r_newrefdef`,
+   `r_framecount`, `vk_state`...): fine for one render thread, but the frontend
+   (culling, chains, visible-surface lists) must stop writing into shared model
+   data (`surf->texturechain`, `surf->visframe`, `dlightframe`) before the split.
+8. Smaller: per-draw `vkCmdPushConstants` of the full view matrix; sky and
+   alpha surfaces rebuilt per frame (small); the known brown-rectangle flicker in
+   the lower right (likely a 2D pass or StretchRaw state; check while in here).
+Already good: particles are built by worker jobs (`Vk_DrawParticles_Worker`),
+two frames in flight, dynamic uniform offsets, present-mode choice.
+
 - Vulkan is CPU-bound on big maps (riz, 2026-11-23): 16 fps on mgu2m1 (Call of
   the Machine, 22 MB QBSP, re-release data), render submit 63 ms/frame on one
   core, (AMD 6750 XT)GPU 0% busy; GL3 is fast at the same spot. ref_vk (vkQuake2) rebuilds
@@ -157,7 +204,7 @@ something unfinished; remove an entry in the commit that fixes it.
 
 ## Builds and releases
 
-- TrueType console text looks blocky in GL4 at small window sizes (800x600, con_textscale 0.8); Vulkan draws it smoothly since 2026-11-22. Check the GL renderers' font sampling.
+- TrueType console text looks blocky in GL3 at small window sizes (800x600, con_textscale 0.8); Vulkan draws it smoothly since 2026-11-22. Check the GL renderers' font sampling.
 
 - Website (`docs/`): no screenshots yet of the barrier jumps, leaps, ladders
   or teleporters; the monster AI clip is parked (see NOTES.md).

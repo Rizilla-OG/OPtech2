@@ -87,7 +87,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--datadir", type=Path, default=map_tools.DEFAULT_DATA_DIR, help="folder holding the stock baseq2/")
     parser.add_argument("--tools", type=Path, default=map_tools.DEFAULT_TOOLS_DIR, help="ericw-tools folder")
-    parser.add_argument("--renderer", default="soft", choices=["soft", "gl3", "gl4", "gl1"])
+    parser.add_argument("--renderer", default="soft", choices=["soft", "gl3", "vk"])
     arguments = parser.parse_args()
 
     if OUTPUT_DIR.exists():

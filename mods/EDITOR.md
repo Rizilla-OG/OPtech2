@@ -7,8 +7,8 @@ changes. Brushes (walls, floors, doors' shapes) aren't edited here: that stays
 in your map editor (TrenchBroom, J.A.C.K., NetRadiant).
 
 The editor works with every game: the stock game, mods, and re-release game
-libraries such as q2arpg. It needs the GL3 or GL4 renderer for now
-(`vid_renderer gl3`).
+libraries such as q2arpg. It needs the OpenGL 3 renderer for now
+(`vid_renderer gl3`; Vulkan support comes with M3).
 
 > **Experimental.** Treat the editor as unsafe for now: only use it on maps and game folders you have
 > backed up. Please report anything that goes wrong on GitHub

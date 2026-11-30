@@ -135,7 +135,7 @@ def run_session(data_dir, renderer):
 def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--datadir", type=Path, default=DEFAULT_DATA_DIR, help="folder holding the stock baseq2/")
-    parser.add_argument("--renderer", default="soft", choices=["soft", "gl3", "gl4", "gl1"], help="renderer to test")
+    parser.add_argument("--renderer", default="soft", choices=["soft", "gl3", "vk"], help="renderer to test")
     arguments = parser.parse_args()
 
     if not CLIENT_BINARY.exists():

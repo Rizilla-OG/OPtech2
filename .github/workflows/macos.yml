@@ -80,9 +80,7 @@ jobs:
         ls -lha "build/macos-dmg/Quake 2.app/Contents/Resources/libSDL3.0.dylib"
         install_name_tool -id "libSDL3.0.dylib" "build/macos-dmg/Quake 2.app/Contents/Resources/libSDL3.0.dylib"
         install_name_tool -change "/opt/homebrew/lib/libSDL3.0.dylib" "@executable_path/../Resources/libSDL3.0.dylib" "build/macos-dmg/Quake 2.app/Contents/Resources/OpenTech2"
-        install_name_tool -change "/opt/homebrew/lib/libSDL3.0.dylib" "@executable_path/../Resources/libSDL3.0.dylib" "build/macos-dmg/Quake 2.app/Contents/Resources/ref_gl1.dylib"
         install_name_tool -change "/opt/homebrew/lib/libSDL3.0.dylib" "@executable_path/../Resources/libSDL3.0.dylib" "build/macos-dmg/Quake 2.app/Contents/Resources/ref_gl3.dylib"
-        install_name_tool -change "/opt/homebrew/lib/libSDL3.0.dylib" "@executable_path/../Resources/libSDL3.0.dylib" "build/macos-dmg/Quake 2.app/Contents/Resources/ref_gles3.dylib"
         install_name_tool -change "/opt/homebrew/lib/libSDL3.0.dylib" "@executable_path/../Resources/libSDL3.0.dylib" "build/macos-dmg/Quake 2.app/Contents/Resources/ref_soft.dylib"
         # make disk image
         hdiutil create -srcfolder build/macos-dmg -layout SPUD -fs HFS+ -volname "OpenTech2" "release/OpenTech2.dmg"

@@ -209,8 +209,8 @@ static int
 MenuLua_Renderers(lua_State *L)
 {
 	static const char *renderers[][2] = {
-		{"[OpenGL 1.4]", "gl1"}, {"[OpenGL ES1]", "gles1"}, {"[OpenGL 3.2]", "gl3"}, {"[OpenGL ES3]", "gles3"},
-		{"[OpenGL 4.6]", "gl4"}, {"[Vulkan    ]", "vk"}, {"[Software  ]", "soft"}};
+		/* optech2: the two renderers since M3 (software is for the tests) */
+		{"[OpenGL 3.2]", "gl3"}, {"[Vulkan    ]", "vk"}};
 	int i, count = 0;
 
 	lua_newtable(L);

@@ -74,6 +74,7 @@ CHECKS = [
     Check("screenshots-vk", "screenshots/screenshot_check.py", kind="window", arguments=("--renderer", "vk")),
     Check("cgame", "cgame/cgame_check.py", data="own"),
     Check("crash-report", "crash/crash_check.py", data="own"),
+    Check("api-boundary", "render/api_boundary_check.py", data="own"),  # optech2 M3: no GL/Vulkan outside the renderers
     Check("data-menus", "menus/datamenu_check.py"),
     Check("cgame-entities", "cgame/entities_check.py", data="own"),
     Check("pmove", "pmove/pmove_check.py", slow=True),

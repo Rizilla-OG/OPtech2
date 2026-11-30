@@ -29,22 +29,6 @@
 const char*
 glshader_version(int major_version, int minor_version)
 {
-#ifdef YQ2_GL3_GLES3
-	if (major_version == 2)
-	{
-		return "#version 100\nprecision highp float;\n";
-	}
-	else if (major_version == 3)
-	{
-		switch(minor_version)
-		{
-			case 0: return "#version 300 es\nprecision highp float;\n";
-			case 1: return "#version 310 es\nprecision highp float;\n";
-			case 2: return "#version 320 es\nprecision highp float;\n";
-			default: return "#version 320 es\nprecision highp float;\n";
-		}
-	}
-#else // Desktop GL
 	if (major_version == 2)
 	{
 		switch(minor_version)
@@ -79,7 +63,6 @@ glshader_version(int major_version, int minor_version)
 			default: return "#version 460\n";
 		}
 	}
-#endif
 
 	/* some unknown version */
 	return "#version 100\nprecision highp float;\n";

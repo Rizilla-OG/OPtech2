@@ -105,15 +105,10 @@ static void
 Renderer_FillRenderdef(void)
 {
 	static const renderer fulllist[] = {
-		{"[OpenGL 1.4]", "gl1"},
-		{"[OpenGL ES1]", "gles1"},
+		/* optech2: the two renderers since M3 (software is for the tests) */
 		{"[OpenGL 3.2]", "gl3"},
-		{"[OpenGL ES3]", "gles3"},
-		{"[OpenGL 4.6]", "gl4"},
 		{"[Vulkan    ]", "vk"},
-		{"[Software  ]", "soft"},
-		{NULL, NULL}
-	};
+		{NULL, NULL}};
 	int idx = 0;
 
 	numrenderer = -1;
@@ -569,7 +564,7 @@ VID_MenuInit(void)
 
 	if (!vid_renderer)
 	{
-		vid_renderer = Cvar_Get("vid_renderer", "gl1", CVAR_ARCHIVE);
+		vid_renderer = Cvar_Get("vid_renderer", "gl3", CVAR_ARCHIVE);
 	}
 
 	if (!r_vsync)

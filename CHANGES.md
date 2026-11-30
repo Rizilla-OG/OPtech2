@@ -9,6 +9,16 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-11-30
 
+- **A check that keeps graphics code in the renderers (M3).** The `api-boundary` check scans the engine's
+  sources for OpenGL or Vulkan calls, types and headers outside the renderers and fails on any; today there
+  are none, which the threaded renderer depends on.
+
+- **Two renderers: Vulkan and OpenGL 3 (M3).** The OpenGL 1.4, OpenGL 4.6, OpenGL ES 3 and OpenGL ES 1
+  renderers are retired, so the threaded renderer work lands on two backends instead of five. A config that
+  names one of them starts on OpenGL 3 instead, with a line in the console saying so. The video menu offers
+  Vulkan and OpenGL 3; the software renderer is still built, out of the menu, for the automated tests and as
+  the last fallback when neither starts. GL4 had nothing GL3 lacks (its settings were GL3's under another name).
+
 - **Renderer: a self-contained scene (M3, step 1).** Each frame Vulkan and GL3 copy the scene they draw (the view,
   entities, lights, particles, light styles and visible areas) into their own memory first, so they never read the
   client's arrays while drawing: the groundwork for drawing on a thread of its own. Nothing looks different.

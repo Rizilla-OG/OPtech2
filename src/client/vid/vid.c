@@ -501,15 +501,15 @@ VID_LoadRenderer(void)
 void
 VID_CheckChanges(void)
 {
+	/* optech2: two renderers since M3, Vulkan and OpenGL 3; the software
+	   one stays only for the automated tests and as the last way out */
 	static const char *r_order[] = {
 		"vk",
-		"gl4",
 		"gl3",
-		"gles3",
-		"gl1",
-		"gles1",
 		"soft"
 	};
+	/* optech2: renderers retired in M3: configs naming them get OpenGL 3 */
+	static const char *retired[] = {"gl1", "gles1", "gl4", "gles3"};
 	static const int r_order_len = ARRLEN(r_order);
 
 	// Hack around renderers that still abuse vid_fullscreen
@@ -547,6 +547,16 @@ VID_CheckChanges(void)
 
 		// More or less blocks the client.
 		cls.disable_screen = true;
+
+		for (int i = 0; i < ARRLEN(retired); i++)
+		{
+			if (Q_stricmp(vid_renderer->string, retired[i]) == 0)
+			{
+				Com_Printf("The %s renderer was retired; using OpenGL 3 (gl3).\n", retired[i]);
+				Cvar_Set("vid_renderer", "gl3");
+				break;
+			}
+		}
 
 		// Mkay, let's try our luck.
 		while (!VID_LoadRenderer())

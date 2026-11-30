@@ -120,7 +120,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--update", action="store_true", help="save fresh screenshots as the new references")
     parser.add_argument("--datadir", type=Path, default=DEFAULT_DATA_DIR, help="folder holding the stock baseq2/")
-    parser.add_argument("--renderer", default="gl3", help="vid_renderer to check (gl3, vk, gl1, soft...)")
+    parser.add_argument("--renderer", default="gl3", help="vid_renderer to check (gl3, vk, soft)")
     arguments = parser.parse_args()
     reference_dir = REFERENCE_DIR if arguments.renderer == "gl3" else REFERENCE_DIR / arguments.renderer
     suffix = "" if arguments.renderer == "gl3" else f"_{arguments.renderer}"

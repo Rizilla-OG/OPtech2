@@ -66,11 +66,7 @@ option(AVCODEC_SUPPORT "FFmpeg video playback (.ogv/.mpg/.avi cinematics, as the
 option(OPENAL_SUPPORT "OpenAL support" ON)
 option(SYSTEMWIDE_SUPPORT "Enable systemwide installation of game assets" OFF)
 option(SDL3_SUPPORT "Build against SDL 3 instead of SDL2" ON)
-option(GL1_RENDERER "Build the GL1 renderer" ON)
 option(GL3_RENDERER "Build the GL3 renderer" ON)
-option(GL4_RENDERER "Build the GL4 renderer" ON)
-option(GLES1_RENDERER "Build the GLES1 renderer" OFF)
-option(GLES3_RENDERER "Build the GLES3 renderer" ON)
 option(SOFT_RENDERER "Build the software renderer" ON)
 option(VK_RENDERER "Build the Vulkan renderer" ON)
 option(XDG_SUPPORT "Use XDG Directories to store user data" ON)
@@ -200,7 +196,7 @@ else()
 	list(APPEND yquake2SDLLinkerFlags ${SDL2_LIBRARY})
 endif()
 
-if(GL1_RENDERER OR VIEWER)
+if(VIEWER) # optech2: the model viewer draws with OpenGL itself
 	# We need an OpenGL implementation.
 	set(OpenGL_GL_PREFERENCE GLVND)
 	find_package(OpenGL REQUIRED)
@@ -874,60 +870,6 @@ set(Viewer-Header
 	${COMMON_SRC_DIR}/header/shared.h
 	)
 
-set(GL1-Source
-	${REF_SRC_DIR}/gl1/qgl.c
-	${REF_SRC_DIR}/gl1/gl1_draw.c
-	${REF_SRC_DIR}/gl1/gl1_image.c
-	${REF_SRC_DIR}/gl1/gl1_light.c
-	${REF_SRC_DIR}/gl1/gl1_lightmap.c
-	${REF_SRC_DIR}/gl1/gl1_main.c
-	${REF_SRC_DIR}/gl1/gl1_mesh.c
-	${REF_SRC_DIR}/gl1/gl1_misc.c
-	${REF_SRC_DIR}/gl1/gl1_model.c
-	${REF_SRC_DIR}/gl1/gl1_surf.c
-	${REF_SRC_DIR}/gl1/gl1_warp.c
-	${REF_SRC_DIR}/gl1/gl1_sdl.c
-	${REF_SRC_DIR}/gl1/gl1_buffer.c
-	${REF_SRC_DIR}/files/scrap.c
-	${REF_SRC_DIR}/files/common.c
-	${REF_SRC_DIR}/files/light.c
-	${REF_SRC_DIR}/files/lightmap.c
-	${REF_SRC_DIR}/files/maps.c
-	${REF_SRC_DIR}/files/mesh.c
-	${REF_SRC_DIR}/files/models.c
-	${REF_SRC_DIR}/files/stb.c
-	${REF_SRC_DIR}/files/font.c
-	${REF_SRC_DIR}/files/scene.c
-	${REF_SRC_DIR}/files/surf.c
-	${REF_SRC_DIR}/files/wal.c
-	${REF_SRC_DIR}/files/warp.c
-	${COMMON_SRC_DIR}/threads.c
-	${COMMON_SRC_DIR}/shared/utils.c
-	${COMMON_SRC_DIR}/shared/shared.c
-	${COMMON_SRC_DIR}/cmodels.c
-	${COMMON_SRC_DIR}/models/mesh.c
-	${COMMON_SRC_DIR}/md4.c
-	)
-
-set(Glad-GLES1-Source ${REF_SRC_DIR}/gl1/glad-gles1/src/glad.c)
-
-set(GL1-Header
-	${REF_SRC_DIR}/ref_shared.h
-	${REF_SRC_DIR}/constants/anormtab.h
-	${REF_SRC_DIR}/constants/warpsin.h
-	${REF_SRC_DIR}/files/lightmap.h
-	${REF_SRC_DIR}/files/stb_image.h
-	${REF_SRC_DIR}/files/surf.c
-	${REF_SRC_DIR}/gl1/header/local.h
-	${REF_SRC_DIR}/gl1/header/qgl.h
-	${COMMON_SRC_DIR}/header/shared.h
-	)
-
-set(Glad-GLES1-Header
-	${REF_SRC_DIR}/gl1/glad-gles1/include/glad/glad.h
-	${REF_SRC_DIR}/gl1/glad-gles1/include/KHR/khrplatform.h
-	)
-
 set(GL3-Source
 	${REF_SRC_DIR}/gl3/gl3_draw.c
 	${REF_SRC_DIR}/gl3/gl3_image.c
@@ -963,7 +905,6 @@ set(GL3-Source
 	)
 
 set(Glad-GL3-Source ${REF_SRC_DIR}/gl3/glad/src/glad.c)
-set(Glad-GLES3-Source ${REF_SRC_DIR}/gl3/glad-gles3/src/glad.c)
 
 set(GL3-Header
 	${REF_SRC_DIR}/ref_shared.h
@@ -979,63 +920,6 @@ set(GL3-Header
 set(Glad-GL3-Header
 	${REF_SRC_DIR}/gl3/glad/include/glad/glad.h
 	${REF_SRC_DIR}/gl3/glad/include/KHR/khrplatform.h
-	)
-
-set(Glad-GLES3-Header
-	${REF_SRC_DIR}/gl3/glad-gles3/include/glad/glad.h
-	${REF_SRC_DIR}/gl3/glad-gles3/include/KHR/khrplatform.h
-	)
-
-set(GL4-Source
-	${REF_SRC_DIR}/gl4/gl4_draw.c
-	${REF_SRC_DIR}/gl4/gl4_image.c
-	${REF_SRC_DIR}/gl4/gl4_light.c
-	${REF_SRC_DIR}/gl4/gl4_lightmap.c
-	${REF_SRC_DIR}/gl4/gl4_main.c
-	${REF_SRC_DIR}/gl4/gl4_mesh.c
-	${REF_SRC_DIR}/gl4/gl4_misc.c
-	${REF_SRC_DIR}/gl4/gl4_model.c
-	${REF_SRC_DIR}/gl4/gl4_sdl.c
-	${REF_SRC_DIR}/gl4/gl4_surf.c
-	${REF_SRC_DIR}/gl4/gl4_warp.c
-	${REF_SRC_DIR}/gl4/gl4_shaders.c
-	${REF_SRC_DIR}/files/common.c
-	${REF_SRC_DIR}/files/glshaders.c
-	${REF_SRC_DIR}/files/light.c
-	${REF_SRC_DIR}/files/maps.c
-	${REF_SRC_DIR}/files/mesh.c
-	${REF_SRC_DIR}/files/models.c
-	${REF_SRC_DIR}/files/scrap.c
-	${REF_SRC_DIR}/files/stb.c
-	${REF_SRC_DIR}/files/font.c
-	${REF_SRC_DIR}/files/scene.c
-	${REF_SRC_DIR}/files/surf.c
-	${REF_SRC_DIR}/files/wal.c
-	${REF_SRC_DIR}/files/warp.c
-	${COMMON_SRC_DIR}/threads.c
-	${COMMON_SRC_DIR}/shared/utils.c
-	${COMMON_SRC_DIR}/shared/shared.c
-	${COMMON_SRC_DIR}/cmodels.c
-	${COMMON_SRC_DIR}/models/mesh.c
-	${COMMON_SRC_DIR}/md4.c
-	)
-
-set(Glad-GL4-Source ${REF_SRC_DIR}/gl4/glad/src/glad.c)
-
-set(GL4-Header
-	${REF_SRC_DIR}/ref_shared.h
-	${REF_SRC_DIR}/constants/anormtab.h
-	${REF_SRC_DIR}/constants/warpsin.h
-	${REF_SRC_DIR}/files/stb_image.h
-	${REF_SRC_DIR}/files/DG_dynarr.h
-	${REF_SRC_DIR}/files/HandmadeMath.h
-	${REF_SRC_DIR}/gl4/header/local.h
-	${COMMON_SRC_DIR}/header/shared.h
-	)
-
-set(Glad-GL4-Header
-	${REF_SRC_DIR}/gl4/glad/include/glad/glad.h
-	${REF_SRC_DIR}/gl4/glad/include/KHR/khrplatform.h
 	)
 
 set(SOFT-Source
@@ -1336,24 +1220,6 @@ add_custom_target(optech2_pics ALL
 		${CMAKE_SOURCE_DIR}/stuff/pics
 		${OPTECH2_FONT_DIR}/../pics)
 
-if(${GL1_RENDERER})
-
-# Build the GL1 dynamic library
-add_library(ref_gl1 MODULE ${GL1-Source} ${GL1-Header} ${REF-Platform-Specific-Source})
-set_target_properties(ref_gl1 PROPERTIES
-		PREFIX ""
-		LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/release
-		RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/release
-		SUFFIX ${CMAKE_SHARED_LIBRARY_SUFFIX}
-		)
-target_link_libraries(ref_gl1 ${yquake2LinkerFlags} ${yquake2OpenGLLinkerFlags}
-		${yquake2SDLLinkerFlags})
-if(SDL3_SUPPORT)
-	target_link_libraries(ref_gl1 SDL3::SDL3)
-endif()
-
-endif()
-
 if(${GL3_RENDERER})
 
 # Build the GL3 dynamic library
@@ -1368,44 +1234,6 @@ target_include_directories(ref_gl3 PRIVATE ${CMAKE_SOURCE_DIR}/src/client/refres
 target_link_libraries(ref_gl3 ${yquake2LinkerFlags} ${yquake2SDLLinkerFlags})
 if(SDL3_SUPPORT)
 	target_link_libraries(ref_gl3 SDL3::SDL3)
-endif()
-
-endif()
-
-if(${GL4_RENDERER})
-
-# Build the GL4 dynamic library
-add_library(ref_gl4 MODULE ${GL4-Source} ${Glad-GL4-Source} ${GL4-Header} ${Glad-GL4-Header} ${REF-Platform-Specific-Source})
-set_target_properties(ref_gl4 PROPERTIES
-		PREFIX ""
-		LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/release
-		RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/release
-		SUFFIX ${CMAKE_SHARED_LIBRARY_SUFFIX}
-		)
-target_include_directories(ref_gl4 PRIVATE ${CMAKE_SOURCE_DIR}/src/client/refresh/gl4/glad/include)
-target_link_libraries(ref_gl4 ${yquake2LinkerFlags} ${yquake2SDLLinkerFlags})
-if(SDL3_SUPPORT)
-	target_link_libraries(ref_gl4 SDL3::SDL3)
-endif()
-
-endif()
-
-if(${GLES3_RENDERER})
-
-# Build the GLES3 dynamic library
-add_library(ref_gles3 MODULE ${GL3-Source} ${Glad-GLES3-Source} ${GL3-Header} ${Glad-GLES3-Header} ${REF-Platform-Specific-Source})
-set_target_properties(ref_gles3 PROPERTIES
-		PREFIX ""
-		#COMPILE_DEFINITIONS "YQ2_GL3_GLES3=1;YQ2_GL3_GLES=1"
-		LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/release
-		RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/release
-		SUFFIX ${CMAKE_SHARED_LIBRARY_SUFFIX}
-		)
-target_include_directories(ref_gles3 PRIVATE ${CMAKE_SOURCE_DIR}/src/client/refresh/gl3/glad-gles3/include)
-target_compile_definitions(ref_gles3 PRIVATE YQ2_GL3_GLES3=1 YQ2_GL3_GLES=1)
-target_link_libraries(ref_gles3 ${yquake2LinkerFlags} ${yquake2SDLLinkerFlags})
-if(SDL3_SUPPORT)
-	target_link_libraries(ref_gles3 SDL3::SDL3)
 endif()
 
 endif()
@@ -1440,26 +1268,6 @@ set_target_properties(ref_vk PROPERTIES
 target_link_libraries(ref_vk ${yquake2LinkerFlags} ${yquake2SDLLinkerFlags})
 if(SDL3_SUPPORT)
 	target_link_libraries(ref_vk SDL3::SDL3)
-endif()
-
-endif()
-
-if(${GLES1_RENDERER})
-
-# Build the GLES1 dynamic library
-add_library(ref_gles1 MODULE ${GL1-Source} ${Glad-GLES1-Source} ${GL1-Header} ${Glad-GLES1-Header} ${REF-Platform-Specific-Source})
-set_target_properties(ref_gles1 PROPERTIES
-		PREFIX ""
-		#COMPILE_DEFINITIONS "YQ2_GL1_GLES=1"
-		LIBRARY_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/release
-		RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/release
-		SUFFIX ${CMAKE_SHARED_LIBRARY_SUFFIX}
-		)
-target_include_directories(ref_gles1 PRIVATE ${CMAKE_SOURCE_DIR}/src/client/refresh/gl1/glad-gles1/include)
-target_compile_definitions(ref_gles1 PRIVATE YQ2_GL1_GLES=1)
-target_link_libraries(ref_gles1 ${yquake2LinkerFlags} ${yquake2SDLLinkerFlags})
-if(SDL3_SUPPORT)
-	target_link_libraries(ref_gles1 SDL3::SDL3)
 endif()
 
 endif()
