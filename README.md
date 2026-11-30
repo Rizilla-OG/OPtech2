@@ -4,9 +4,15 @@
 [![Windows](https://github.com/Rizilla-OG/OPtech2/actions/workflows/win_mingw.yml/badge.svg)](https://github.com/Rizilla-OG/OPtech2/actions/workflows/win_mingw.yml)
 [![macOS](https://github.com/Rizilla-OG/OPtech2/actions/workflows/macos.yml/badge.svg)](https://github.com/Rizilla-OG/OPtech2/actions/workflows/macos.yml)
 
-OpenTech2 is a Quake II derived engine for building an original game:
-no arbitrary limits for mappers and modders, a multi-threaded renderer, and per-pixel
-lighting with real-time shadows, while staying playable on modest hardware.
+OpenTech2 is an engine for building original games, grown from Quake II. The stock limits are
+gone: bigger maps, thousands of entities, a 60 Hz tick, IQM models and true-color textures. Mods
+change items, weapons, monsters, menus and gameplay with text files and sandboxed Lua, without
+touching the engine. It comes with Jolt physics, navmesh pathing for monsters, an animation system
+and an experimental in-game editor (F8), and it runs the 2023 re-release's episodes and game
+libraries, q2arpg included.
+
+Next up are a multi-threaded renderer and per-pixel lighting with real-time shadows, while staying
+playable on modest hardware.
 
 Project page: https://rizilla-og.github.io/OPtech2/
 
