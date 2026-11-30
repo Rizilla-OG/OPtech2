@@ -3102,7 +3102,8 @@ G_LiveSpawnedEntity(int map_index)
 static qboolean
 G_LiveTeamed(const edict_t *ent)
 {
-	return ent->team || ent->teammaster || ent->teamchain;
+	/* a lone door is its own team master: that's not a team */
+	return ent->team || (ent->teammaster && ent->teammaster != ent) || ent->teamchain;
 }
 
 /* optech2: the edict live editing may remove or replace, NULL if none */
@@ -3124,11 +3125,34 @@ G_LiveEditable(int number)
 static void
 G_LiveFree(edict_t *ent)
 {
-	/* optech2: a living monster leaves the level's count */
+	int i;
+
+	/* optech2: a living monster the level counted (as monster_start does)
+	   leaves the count */
 	if ((ent->svflags & SVF_MONSTER) && !(ent->svflags & SVF_DEADMONSTER) && (ent->health > 0) &&
-		(level.total_monsters > 0))
+		!(ent->monsterinfo.aiflags & (AI_GOOD_GUY | AI_DO_NOT_COUNT)) &&
+		!(ent->spawnflags & SPAWNFLAG_MONSTER_DEAD) && (level.total_monsters > 0))
 	{
 		level.total_monsters--;
+	}
+
+	/* optech2: helpers it spawned go with it: a door's or a lift's touch
+	   trigger (owner / enemy), its projectiles in flight */
+	for (i = game.maxclients + 1; i < globals.num_edicts; i++)
+	{
+		edict_t *other = &g_edicts[i];
+
+		if (other == ent || !other->inuse || other->client || other->map_index)
+		{
+			continue;
+		}
+
+		if ((other->owner == ent) ||
+			((other->enemy == ent) && (other->solid == SOLID_TRIGGER) && !(other->svflags & SVF_MONSTER)))
+		{
+			G_FreeEdict(other);
+			other->freetime = 0; /* optech2: reusable at once (the editor keeps the game paused) */
+		}
 	}
 
 	G_FreeEdict(ent);
@@ -3198,6 +3222,7 @@ G_LiveSpawnEntity(const char *entity_text, int replace, int map_index)
 	if (G_InhibitEntity(ent))
 	{
 		G_FreeEdict(ent);
+		ent->freetime = 0; /* optech2: reusable at once: dragging it shouldn't use up slots */
 		memset(&st, 0, sizeof(st));
 		return -1;
 	}
@@ -3215,6 +3240,7 @@ G_LiveSpawnEntity(const char *entity_text, int replace, int map_index)
 
 	if (!ent->inuse)
 	{
+		ent->freetime = 0; /* optech2: it removed itself (a light with no name): its slot is reusable at once */
 		return -1;
 	}
 

@@ -602,7 +602,7 @@
     wait(float) : "wait" : : "- set this if you want the monster to freeze when they touch this hintpath"
 ]
 
-@PointClass base(EditorFlags, Targetname, Targets, Angle, Rendering) size(-16 -16 0, 16 16 32) color(255 255 0) = info_nav_lock : "From the re-release. When fired, switches the doors it targets between locked and unlocked for navigation (bots and pathing treat a locked door as closed)."
+@PointClass base(EditorFlags, Targetname, Targets, Angle, Rendering) size(-16 -16 0, 16 16 32) color(255 255 0) = info_nav_lock : "From the re-release. When fired, switches the doors it targets between locked and unlocked for navigation (the re-release's bots treat a locked door as closed; our monster pathing doesn't read it yet)."
 [
     target(target_destination) : "target" : : "the doors"
 ]
@@ -976,25 +976,16 @@
 [
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(0 0 0) = light_flame_large_yellow
+@PointClass base(EditorFlags, Targetname, Targets, Angle, Rendering) size(-10 -10 -40, 10 10 40) color(128 128 128) = light_flame_large_yellow
 [
-    spawnflags(flags) = [
-        2 : "10" : 0
-    ]
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(0 0 0) = light_flame_small_white
+@PointClass base(EditorFlags, Targetname, Targets, Angle, Rendering) size(-10 -10 -12, 12 12 18) color(128 128 128) = light_flame_small_white
 [
-    spawnflags(flags) = [
-        2 : "12" : 0
-    ]
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(0 0 0) = light_flame_small_yellow : "Quake I: Large yellow flame Quake I: Small white flame Quake I: Small yellow flame Quake I: Small walltorch"
+@PointClass base(EditorFlags, Targetname, Targets, Angle, Rendering) size(-10 -10 -12, 12 12 18) color(128 128 128) = light_flame_small_yellow : "Quake I: Large yellow flame Quake I: Small white flame Quake I: Small yellow flame Quake I: Small walltorch"
 [
-    spawnflags(flags) = [
-        2 : "12" : 0
-    ]
 ]
 
 @PointClass base(EditorFlags, Targetname, Targets, Angle, Rendering) size(-2 -2 -12, 2 2 12) color(0 255 0) = light_mine1
@@ -1005,11 +996,8 @@
 [
 ]
 
-@SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(0 0 0) = light_torch_small_walltorch
+@PointClass base(EditorFlags, Targetname, Targets, Angle, Rendering) size(-10 -10 -20, 10 10 20) color(128 128 128) = light_torch_small_walltorch
 [
-    spawnflags(flags) = [
-        2 : "10" : 0
-    ]
 ]
 
 @PointClass base(EditorFlags, Targetname, Targets, Angle, Rendering) size(-16 -16 -24, 16 16 32) color(255 128 0) = misc_actor

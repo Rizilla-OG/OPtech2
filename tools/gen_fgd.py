@@ -253,18 +253,28 @@ def parse_blocks():
             continue
         lines = path.read_text(errors="replace").splitlines()
         for index, line in enumerate(lines):
-            match = re.search(r"QUAKED\s+(\S+)\s+\(([^)]*)\)\s*(.*)", line)
+            match = re.search(r"QUAKED\s+(\S+)\s+(.*)", line)
             if not match:
                 continue
-            name, color, rest = match.group(1), match.group(2), match.group(3).strip()
+            name, rest = match.group(1), match.group(2).strip()
+            # leading groups: (colour) (mins) (maxs), or (colour) ?, or (mins) (maxs) with no colour
+            groups = []
+            while rest.startswith("("):
+                close = rest.find(")")
+                if close < 0:
+                    break
+                groups.append(rest[1:close])
+                rest = rest[close + 1:].strip()
             size = None
             if rest.startswith("?"):
                 rest = rest[1:]
+                color = groups[0] if groups else "0.5 0.5 0.5"
+            elif len(groups) >= 3:
+                color, size = groups[0], (groups[1], groups[2])
+            elif len(groups) == 2:
+                color, size = "0.5 0.5 0.5", (groups[0], groups[1])
             else:
-                sizes = re.match(r"\(([^)]*)\)\s*\(([^)]*)\)\s*(.*)", rest)
-                if sizes:
-                    size = (sizes.group(1), sizes.group(2))
-                    rest = sizes.group(3)
+                continue
             flags = rest.split()
             body = []
             for follow in lines[index + 1:]:

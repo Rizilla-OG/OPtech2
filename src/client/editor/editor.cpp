@@ -65,7 +65,7 @@ const char *FS_Gamedir(void);
 void FS_CreatePath(const char *path);
 void Cbuf_AddText(const char *text);
 const char *Cvar_VariableString(const char *var_name);
-int Edits_Bake(const char *mapname); /* common/edits.c */
+int Edits_Bake(const char *mapname, const char *loaded, int loaded_size); /* common/edits.c */
 int SV_LiveEditAvailable(void); /* server/sv_game.c, live editing */
 int SV_LiveSpawnedEntity(int map_index);
 int SV_LiveSpawnEntity(const char *entity_text, int replace, int map_index);
@@ -2176,7 +2176,10 @@ namespace
 			return;
 		}
 
-		if (Edits_Bake(MapName().c_str()))
+		int loaded_size = 0;
+		const char *loaded = CM_EntityString(&loaded_size); /* as the level loaded them, .ent overrides included */
+
+		if (Edits_Bake(MapName().c_str(), loaded, loaded_size))
 		{
 			snprintf(status_text, sizeof(status_text), "Baked into maps/%s.bsp in the game folder.", MapName().c_str());
 			ReloadFresh();

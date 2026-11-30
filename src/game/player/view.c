@@ -1699,6 +1699,14 @@ ClientEndServerFrame(edict_t *ent)
 	if (level.thinkframe)
 	{
 		P_FallingDamage(ent);
+
+		/* optech2: the free fall (trigger_safe_fall) ends with any landing, as
+		   in the re-release, even one too small or too wet to hurt */
+		if (ent->client->landmark_free_fall && ent->groundentity)
+		{
+			ent->client->landmark_free_fall = false;
+			ent->client->landmark_noise_time = level.time + 0.1f;
+		}
 	}
 
 	/* apply all the damage taken this frame */

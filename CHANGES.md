@@ -5,7 +5,7 @@ tag on the [releases page](https://github.com/Rizilla-OG/OPtech2/releases); unde
 changes were made, with new things first and fixes after. The upstream history is in
 `CHANGELOG.old`.
 
-## Not released yet
+## M2 preview 7 (`m2-preview-7`, 2026-11-28 to 2026-11-29)
 
 ### 2026-11-29
 
@@ -22,6 +22,17 @@ changes were made, with new things first and fixes after. The upstream history i
   loaded save with unsaved edits, the editor works out what the level holds and sends the rest. Saves
   keep each entity's map place. New check `live-edit`. Also: a `healthtarget` relay fires on the killing
   blow too.
+- **Editor fixes (second review):** a lone door or lift can be live-edited (it counted as its own team);
+  its touch trigger and other helpers go with it when it's moved or deleted; an entity that removes itself
+  when it spawns (a light with no name) no longer uses up a slot each drag frame; removing a monster the
+  level never counted (a friendly) leaves the kill count alone; the safe fall ends on any landing (it could
+  keep a player silent to monsters); entities may have up to 1024 keys in a map with edits (64 before; a
+  warning past that). `editor_bake` bakes from the entities the level loaded (a `.ent` override and the
+  engine's map fixes included), only bakes an edits file in your game folder, and undoes the bake if it
+  can't set that file aside. `tools/gen_fgd.py` reads entity notes with no colour (4 light classes were
+  brush entities).
+- **The editor is experimental:** use it only on maps and game folders you have backed up, and report
+  problems on GitHub (https://github.com/Rizilla-OG/OPtech2/issues).
 - **Re-release map entities in the stock game.** Quake II PSX and Call of the Machine maps use
   re-release entities our game library didn't have; on Linux (where PSX only ships a Windows game
   library) and anywhere our game runs them, they were dropped. Now: `target_healthbar` (boss health

@@ -197,7 +197,8 @@ F8 (or `editor`) opens the in-game entity editor on the GL3 and GL4 renderers: m
 delete and change map entities, with undo; changes happen live in the running level. Keys get
 dropdowns, checkboxes and colour pickers from FGD entity definitions. Changes go to `maps/<map>.edits` beside the map and load
 with it; `editor_bake` and `editor_export` make them part of the map. See
-[mods/EDITOR.md](mods/EDITOR.md).
+[mods/EDITOR.md](mods/EDITOR.md). The editor is experimental: use it only on backed-up maps and game folders, and report problems on
+[GitHub](https://github.com/Rizilla-OG/OPtech2/issues).
 
 ## Code scanning
 

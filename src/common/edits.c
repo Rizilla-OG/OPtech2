@@ -35,7 +35,7 @@
 
 #include "header/common.h"
 
-#define EDITS_MAX_KEYS 64
+#define EDITS_MAX_KEYS 1024 /* keys per entity; more are dropped with a warning */
 
 typedef struct
 {
@@ -203,6 +203,19 @@ Edits_Parse(char *text, int *count)
 				ent->pairs[ent->count].value = (char *)value;
 				ent->count++;
 			}
+			else if (ent->count == EDITS_MAX_KEYS)
+			{
+				Com_Printf("Map edits: an entity has more than %d keys; the rest are left out\n", EDITS_MAX_KEYS);
+				ent->count++; /* warn once */
+			}
+		}
+	}
+
+	for (int k = 0; k < used; k++)
+	{
+		if (list[k].count > EDITS_MAX_KEYS)
+		{
+			list[k].count = EDITS_MAX_KEYS;
 		}
 	}
 
@@ -509,13 +522,15 @@ Edits_WriteFile(const char *path, const void *data, size_t size, qboolean *ok)
 
 /*
  * maps/<map>.bsp with its edits file applied to the entities, written to
+ * (loaded: the entity text the level loaded with, overrides included; NULL:
+ * the map's own lump)
  * the user's game folder (where it's loaded before the original); the edits
  * file is renamed .edits.baked (it would be applied twice). The new entity
  * text goes after the map's lumps and before any BSPX data, whose offsets
  * move along. True when done.
  */
 qboolean
-Edits_Bake(const char *mapname)
+Edits_Bake(const char *mapname, const char *loaded, int loaded_size)
 {
 	char path[MAX_QPATH], out_path[MAX_OSPATH], edits_path[MAX_OSPATH], baked_path[MAX_OSPATH];
 	byte *map_file, *out;
@@ -524,6 +539,25 @@ Edits_Bake(const char *mapname)
 	int size, i;
 	size_t lumps_end = 0, text_size, out_size, entity_space;
 	qboolean ok;
+
+	/* the edits must be in the user's game folder: it's the file set aside
+	   afterwards (one elsewhere in the search path would stay active and
+	   apply again on top of the baked map) */
+	Com_sprintf(edits_path, sizeof(edits_path), "%s/maps/%s.edits", FS_Gamedir(), mapname);
+	Com_sprintf(baked_path, sizeof(baked_path), "%s/maps/%s.edits.baked", FS_Gamedir(), mapname);
+
+	{
+		FILE *edits_file = Q_fopen(edits_path, "rb");
+
+		if (!edits_file)
+		{
+			Com_Printf("editor_bake: %s isn't there (save first; an edits file elsewhere can't be baked)\n",
+				edits_path);
+			return false;
+		}
+
+		fclose(edits_file);
+	}
 
 	Com_sprintf(path, sizeof(path), "maps/%s.bsp", mapname);
 	size = FS_LoadFile(path, (void **)&map_file);
@@ -551,10 +585,26 @@ Edits_Bake(const char *mapname)
 		return false;
 	}
 
-	entities = Z_Malloc(LittleLong(header->lumps[LUMP_ENTITIES].filelen) + 1);
-	memcpy(entities, map_file + LittleLong(header->lumps[LUMP_ENTITIES].fileofs),
-		LittleLong(header->lumps[LUMP_ENTITIES].filelen));
-	entities[LittleLong(header->lumps[LUMP_ENTITIES].filelen)] = '\0';
+	/* the entities as the level loaded them: a maps/<map>.ent override or
+	   the engine's map fixes (<map>@<crc>.ent) included, as the edits were
+	   numbered against that text; the map's own lump only if that map isn't
+	   the one loaded */
+	{
+		if (loaded && loaded_size > 0)
+		{
+			entities = Z_Malloc(loaded_size + 1);
+			memcpy(entities, loaded, loaded_size);
+			entities[loaded_size] = '\0';
+		}
+		else
+		{
+			entities = Z_Malloc(LittleLong(header->lumps[LUMP_ENTITIES].filelen) + 1);
+			memcpy(entities, map_file + LittleLong(header->lumps[LUMP_ENTITIES].fileofs),
+				LittleLong(header->lumps[LUMP_ENTITIES].filelen));
+			entities[LittleLong(header->lumps[LUMP_ENTITIES].filelen)] = '\0';
+		}
+	}
+
 	edited = Edits_Apply(mapname, entities);
 	Z_Free(entities);
 
@@ -614,10 +664,35 @@ Edits_Bake(const char *mapname)
 		return false;
 	}
 
-	Com_sprintf(edits_path, sizeof(edits_path), "%s/maps/%s.edits", FS_Gamedir(), mapname);
-	Com_sprintf(baked_path, sizeof(baked_path), "%s/maps/%s.edits.baked", FS_Gamedir(), mapname);
 	remove(baked_path);
-	rename(edits_path, baked_path);
+
+	if (rename(edits_path, baked_path) != 0)
+	{
+		/* the edits would apply again on top of the baked map: undo the bake */
+		remove(out_path);
+		Com_Printf("editor_bake: can't set %s aside, so the map wasn't baked\n", edits_path);
+		return false;
+	}
+
 	Com_Printf("Baked the edits into %s (the edits file is now %s.edits.baked)\n", out_path, mapname);
+
+	{
+		char ent_path[MAX_QPATH];
+		void *ent_file = NULL;
+
+		Com_sprintf(ent_path, sizeof(ent_path), "maps/%s.ent", mapname);
+
+		if (FS_LoadFile(ent_path, &ent_file) > 0 && ent_file)
+		{
+			Com_Printf("Note: %s still replaces this map's entities; delete it to play the baked map's own\n",
+				ent_path);
+		}
+
+		if (ent_file)
+		{
+			FS_FreeFile(ent_file);
+		}
+	}
+
 	return true;
 }

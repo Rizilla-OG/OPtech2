@@ -10,6 +10,10 @@ The editor works with every game: the stock game, mods, and re-release game
 libraries such as q2arpg. It needs the GL3 or GL4 renderer for now
 (`vid_renderer gl3`).
 
+> **Experimental.** Treat the editor as unsafe for now: only use it on maps and game folders you have
+> backed up. Please report anything that goes wrong on GitHub
+> (https://github.com/Rizilla-OG/OPtech2/issues) so it doesn't get lost.
+
 ## Opening it
 
 Press **F8**, or type `editor` in the console. Single player pauses while the
