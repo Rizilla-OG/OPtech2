@@ -9,6 +9,12 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-11-30
 
+- **Vulkan: the whole world from the static buffer now, about 1000 fps on mgu2m1's `timerefresh`** (36 this
+  morning; OpenGL 3: 681). A still surface was taken for a scrolling one (the scroll helper gives -64, a whole
+  number of tiles, for still surfaces too), so only water and lava had used the static buffer; whether a surface
+  scrolls now comes from its flags. The world's surfaces carry no dynamic lights in the buffer: a surface a
+  light reaches this frame takes the per-frame path with that light's bit, so lights never shine through walls.
+
 - **Vulkan: brush models drawn in batches (M3).** Doors, lifts, trains and walls were drawn one surface at a
   time (a vertex copy, a descriptor bind and a draw each); playing mgu2m1 the driver spent 64% of the game's
   CPU time on those. Their still surfaces are now sorted by texture and lightmap and drawn from the static world

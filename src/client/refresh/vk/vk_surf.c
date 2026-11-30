@@ -409,6 +409,14 @@ static qvkbuffer_t vk_worldStaticVbo;
 static qboolean vk_worldStaticBuilt;
 static qboolean AddStaticSurface(const msurface_t *surf, int *index_count);
 
+/* optech2 (M3): a surface whose texture moves each frame (R_FlowingScroll
+   returns -64, a whole number of tiles, for still ones too, so ask the flags) */
+static qboolean
+SurfaceScrolls(const msurface_t *surf)
+{
+	return (surf->texinfo->flags & (SURF_FLOWING | SURF_N64_SCROLL_X | SURF_N64_SCROLL_Y)) != 0;
+}
+
 /* a world (or inline brush model) surface that is in the built static buffer */
 static qboolean
 StaticSurfaceReady(const msurface_t *surf)
@@ -452,13 +460,16 @@ R_FreeStaticWorld(void)
 static void
 R_BuildStaticWorld(void)
 {
-	int i, total = 0, at = 0;
+	int i, total = 0, at = 0, world_surfaces;
 	mvtx_t *vertices;
 
 	if (vk_worldStaticBuilt || !r_worldmodel)
 	{
 		return;
 	}
+
+	/* the first surfaces belong to the world itself, the rest to its brush models */
+	world_surfaces = (r_worldmodel->numsubmodels > 0) ? r_worldmodel->submodels[0].firstmodelsurface + r_worldmodel->submodels[0].nummodelsurfaces : r_worldmodel->numsurfaces;
 
 	for (i = 0; i < r_worldmodel->numsurfaces; i++)
 	{
@@ -510,7 +521,11 @@ R_BuildStaticWorld(void)
 
 			for (j = 0; j < p->numverts; j++)
 			{
-				memset(vertices[at + j].lightFlags, 0xff, sizeof(vertices[at + j].lightFlags));
+				/* the world's own surfaces: no dynamic light (a lit one takes the
+				   per-frame path with its exact light bits); brush model surfaces:
+				   every light, sorted out by distance in the shader, as before */
+				memset(vertices[at + j].lightFlags, (i >= world_surfaces) ? 0xff : 0,
+					sizeof(vertices[at + j].lightFlags));
 
 				if (surf->flags & SURF_DRAWTURB)
 				{
@@ -776,7 +791,10 @@ DrawLightmappedChains(const entity_t *currententity)
 					&sscroll, &tscroll);
 
 			/* optech2 (M3): a still surface draws from the static world buffer */
-			if (!sscroll && !tscroll && AddStaticSurface(s, &static_count))
+			/* a surface a dynamic light reaches this frame keeps the per-frame path,
+			   with that light's bit in its vertices */
+			if (!SurfaceScrolls(s) && !(r_dynamic->value && (s->dlightframe == r_framecount)) &&
+				AddStaticSurface(s, &static_count))
 			{
 				c_brush_polys++;
 				continue;
@@ -1191,12 +1209,8 @@ R_DrawInlineBModel(const entity_t *currententity, const model_t *currentmodel,
 			}
 			else if (!(psurf->flags & SURF_DRAWTURB) && !r_showtris->value)
 			{
-				float sscroll, tscroll;
-
-				R_FlowingScroll(&r_newrefdef, psurf->texinfo->flags, &sscroll, &tscroll);
-
 				/* optech2 (M3): still surfaces are batched below */
-				if (!sscroll && !tscroll && StaticSurfaceReady(psurf) && QueueBModelSurface(psurf))
+				if (!SurfaceScrolls(psurf) && StaticSurfaceReady(psurf) && QueueBModelSurface(psurf))
 				{
 					continue;
 				}

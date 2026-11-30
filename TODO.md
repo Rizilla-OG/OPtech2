@@ -148,6 +148,10 @@ something unfinished; remove an entry in the commit that fixes it.
 
 ## Renderer performance
 
+- **Vulkan draws mgu2m1 brighter than OpenGL 3** (seen 2026-11-30 comparing the same views; it was
+  so before the static buffer work too). Compare their lightmap scale, overbright and gamma
+  (`vk_overbrightbits`, `r_modulate`, `vid_gamma`, intensity) against `gl3_overbrightbits`.
+
 **Vulkan review (2026-11-30, for M3).** In order of payoff:
 1. **[done 2026-11-30: static world buffer, water included; 36 -> 172 fps on mgu2m1. Left: driver
    overhead from many small draws and binds (batch by texture/lightmap, fewer UBO allocations, then
