@@ -406,8 +406,16 @@ FlushLmChainBatch(int *pos_vect, int *index_pos)
  * surfaces keep the per-frame path, their texture coordinates move.
  */
 static qvkbuffer_t vk_worldStaticVbo;
-static qboolean AddStaticSurface(const msurface_t *surf, int *index_count);
 static qboolean vk_worldStaticBuilt;
+static qboolean AddStaticSurface(const msurface_t *surf, int *index_count);
+
+/* a world (or inline brush model) surface that is in the built static buffer */
+static qboolean
+StaticSurfaceReady(const msurface_t *surf)
+{
+	return vk_worldStaticBuilt && r_worldmodel && (surf >= r_worldmodel->surfaces) &&
+		   (surf < r_worldmodel->surfaces + r_worldmodel->numsurfaces) && (surf->static_first_vertex >= 0);
+}
 
 /* a surface's polygons: water is cut into many, linked by next; others have
    one (chain links the rest of a lightmap chain) */
@@ -570,8 +578,7 @@ AddStaticSurface(const msurface_t *surf, int *index_count)
 	const mpoly_t *p;
 	int base = surf->static_first_vertex, needed = 0;
 
-	if (!vk_worldStaticBuilt || (base < 0) || !r_worldmodel || (surf < r_worldmodel->surfaces) ||
-		(surf >= r_worldmodel->surfaces + r_worldmodel->numsurfaces))
+	if (!StaticSurfaceReady(surf))
 	{
 		return false;
 	}
@@ -866,16 +873,14 @@ DrawTextureChains(const entity_t *currententity)
 	}
 }
 
-static void
-Vk_RenderLightmappedPoly(msurface_t *surf, float alpha,
-	const entity_t *currententity, VkDescriptorSet *uboDescriptorSet,
-	const uint32_t *uboOffset)
+/* optech2 (M3): the lightmap page a surface draws with this frame; a light
+   style that changed since its lightmap was built rebuilds it first */
+static unsigned
+R_SurfaceLightmap(msurface_t *surf)
 {
-	int		map;
-	image_t *image = R_TextureAnimation(currententity, surf->texinfo);
+	int map;
 	qboolean is_dynamic = false;
 	unsigned lmtex = surf->lightmaptexturenum;
-	const mpoly_t *p;
 
 	/* check for a light style that changed since the lightmap was built,
 	   dynamic lights are applied by the shader */
@@ -926,6 +931,20 @@ Vk_RenderLightmappedPoly(msurface_t *surf, float alpha,
 		QVk_UpdateTextureData(&vk_state.lightmap_textures[lmtex],
 			(byte*)temp, surf->light_s, surf->light_t, smax, tmax);
 	}
+
+	return lmtex;
+}
+
+static void
+Vk_RenderLightmappedPoly(msurface_t *surf, float alpha,
+	const entity_t *currententity, VkDescriptorSet *uboDescriptorSet,
+	const uint32_t *uboOffset)
+{
+	image_t *image = R_TextureAnimation(currententity, surf->texinfo);
+	unsigned lmtex;
+	const mpoly_t *p;
+
+	lmtex = R_SurfaceLightmap(surf); /* optech2: light styles, shared with the batched path */
 
 	VkDeviceSize vboOffset, dstOffset;
 	VkBuffer vbo, *buffer;
@@ -996,6 +1015,107 @@ Vk_RenderLightmappedPoly(msurface_t *surf, float alpha,
 	//==========
 }
 
+/*
+ * optech2 (M3): a brush model's still surfaces, drawn in batches: sorted by
+ * texture and lightmap page, one descriptor bind and one draw from the static
+ * world buffer per batch, instead of a vertex copy, a bind and a draw for every
+ * surface (most of the driver's time on maps with many doors, lifts and walls).
+ */
+typedef struct
+{
+	msurface_t *surf;
+	const image_t *image;
+	unsigned lmtex;
+} bmodel_entry_t;
+
+static bmodel_entry_t *bmodel_queue;
+static int bmodel_queued, bmodel_queue_max;
+
+static qboolean
+QueueBModelSurface(msurface_t *surf)
+{
+	if (bmodel_queued == bmodel_queue_max)
+	{
+		int grown = bmodel_queue_max ? bmodel_queue_max * 2 : 256;
+		bmodel_entry_t *bigger = realloc(bmodel_queue, sizeof(bmodel_entry_t) * grown);
+
+		if (!bigger)
+		{
+			return false;
+		}
+
+		bmodel_queue = bigger;
+		bmodel_queue_max = grown;
+	}
+
+	bmodel_queue[bmodel_queued++].surf = surf;
+	return true;
+}
+
+static int
+CompareBModelEntries(const void *a, const void *b)
+{
+	const bmodel_entry_t *first = a, *second = b;
+
+	if (first->image != second->image)
+	{
+		return (first->image < second->image) ? -1 : 1;
+	}
+
+	return (first->lmtex < second->lmtex) ? -1 : (first->lmtex > second->lmtex);
+}
+
+static void
+DrawQueuedBModelSurfaces(const entity_t *currententity, const VkDescriptorSet *uboDescriptorSet,
+	const uint32_t *uboOffset)
+{
+	int i, count = 0;
+	const image_t *bound_image = NULL;
+	unsigned bound_lmtex = ~0u;
+
+	if (!bmodel_queued)
+	{
+		return;
+	}
+
+	for (i = 0; i < bmodel_queued; i++)
+	{
+		bmodel_queue[i].image = R_TextureAnimation(currententity, bmodel_queue[i].surf->texinfo);
+		bmodel_queue[i].lmtex = R_SurfaceLightmap(bmodel_queue[i].surf);
+		c_brush_polys++;
+	}
+
+	qsort(bmodel_queue, bmodel_queued, sizeof(bmodel_entry_t), CompareBModelEntries);
+	QVk_BindPipeline(&vk_drawPolyLmapPipeline);
+
+	for (i = 0; i < bmodel_queued; i++)
+	{
+		const bmodel_entry_t *entry = &bmodel_queue[i];
+
+		if ((entry->image != bound_image) || (entry->lmtex != bound_lmtex))
+		{
+			VkDescriptorSet descriptorSets[] = {
+				entry->image->vk_texture.descriptorSet,
+				*uboDescriptorSet,
+				vk_state.lightmap_textures[entry->lmtex].descriptorSet,
+				vk_dlightUboDescriptorSet};
+			uint32_t dynamicOffsets[] = {*uboOffset, vk_dlightUboOffset};
+
+			FlushStaticBatch(&count);
+			vkCmdBindDescriptorSets(vk_activeCmdbuffer, VK_PIPELINE_BIND_POINT_GRAPHICS,
+				vk_drawPolyLmapPipeline.layout, 0, ARRLEN(descriptorSets), descriptorSets,
+				ARRLEN(dynamicOffsets), dynamicOffsets);
+			bound_image = entry->image;
+			bound_lmtex = entry->lmtex;
+		}
+
+		AddStaticSurface(entry->surf, &count);
+	}
+
+	FlushStaticBatch(&count);
+	bmodel_queued = 0;
+}
+
 static void
 R_DrawInlineBModel(const entity_t *currententity, const model_t *currentmodel,
 	const float *modelMatrix)
@@ -1003,6 +1123,8 @@ R_DrawInlineBModel(const entity_t *currententity, const model_t *currentmodel,
 	msurface_t *psurf;
 	size_t i;
 	float alpha = 1.f;
+
+	R_BuildStaticWorld(); /* optech2 (M3): if a brush model draws before the world */
 
 	/* calculate dynamic lighting for bmodel */
 	if (!r_flashblend->value)
@@ -1069,6 +1191,16 @@ R_DrawInlineBModel(const entity_t *currententity, const model_t *currentmodel,
 			}
 			else if (!(psurf->flags & SURF_DRAWTURB) && !r_showtris->value)
 			{
+				float sscroll, tscroll;
+
+				R_FlowingScroll(&r_newrefdef, psurf->texinfo->flags, &sscroll, &tscroll);
+
+				/* optech2 (M3): still surfaces are batched below */
+				if (!sscroll && !tscroll && StaticSurfaceReady(psurf) && QueueBModelSurface(psurf))
+				{
+					continue;
+				}
+
 				SetAllLightFlags(psurf);
 				Vk_RenderLightmappedPoly(psurf, alpha, currententity,
 					&uboDescriptorSet, &uboOffset);
@@ -1079,6 +1211,8 @@ R_DrawInlineBModel(const entity_t *currententity, const model_t *currentmodel,
 			}
 		}
 	}
+	DrawQueuedBModelSurfaces(currententity, &uboDescriptorSet, &uboOffset);
+
 	if (r_zfix->value)
 	{
 		vkCmdSetDepthBias(vk_activeCmdbuffer, 0.0f, 0.0f, 0.0f);
