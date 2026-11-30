@@ -26,7 +26,7 @@ changes were made, with new things first and fixes after. The upstream history i
   check.
 
 - **Monster spawn zones.** `misc_spawn_zone`, a box volume placed in the editor with no compile, spawns
-  monsters on the floor inside its box: a random pick from its `monsters` list, at most `count` alive at once,
+  monsters on the floor inside its box: a random pick from its `monsters` list (separated by `;`), at most `count` alive at once,
   one every `wait` seconds, up to a `total`, then it fires its `target` when they're all dead. Using it turns it
   on and off. In the stock FGD; new spawn-zone check.
 

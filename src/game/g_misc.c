@@ -5158,7 +5158,7 @@ SP_info_nav_lock(edict_t *self)
  * optech2: a box volume that spawns monsters, placed in the in-game editor
  * with no compile. The box is its "mins" and "maxs" keys around its origin.
  *
- * "monsters"  classnames to pick from, comma or space between (default monster_soldier)
+ * "monsters"  classnames to pick from, separated by ; (or commas or spaces) (default monster_soldier)
  * "count"     how many of its monsters can be alive at once (default 3)
  * "total"     how many it spawns in all; 0 (default): no end
  * "wait"      seconds between spawns (default 5)
@@ -5193,7 +5193,7 @@ static void
 spawn_zone_pick(const edict_t *self, char *classname, size_t size)
 {
 	const char *list = (self->zone_monsters && self->zone_monsters[0]) ? self->zone_monsters : "monster_soldier";
-	const char *separators = ", \t";
+	const char *separators = ",; \t";
 	int choices = 0;
 	const char *at;
 
@@ -5274,7 +5274,8 @@ spawn_zone_spawn(edict_t *self)
 
 		trace = gi.trace(top, monster->mins, monster->maxs, bottom, monster, MASK_MONSTERSOLID);
 
-		if (trace.startsolid || trace.allsolid)
+		/* in a wall, or on a player's or monster's head */
+		if (trace.startsolid || trace.allsolid || (trace.fraction < 1.0f && trace.ent && trace.ent != g_edicts))
 		{
 			continue;
 		}

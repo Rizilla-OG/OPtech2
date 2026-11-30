@@ -1173,7 +1173,7 @@
     spawnflags(flags) = [
         1 : "Start off" : 0 : "it waits to be used before it spawns anything."
     ]
-    monsters(string) : "monsters" : : "classnames to pick from, comma or space between (default monster_soldier)"
+    monsters(string) : "monsters" : : "classnames to pick from, separated by ; (or commas or spaces) (default monster_soldier)"
     count(integer) : "count" : : "how many of its monsters can be alive at once (default 3)"
     total(integer) : "total" : : "how many it spawns in all; 0 (default): no end"
     wait(float) : "wait" : : "seconds between spawns (default 5)"

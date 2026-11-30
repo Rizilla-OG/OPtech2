@@ -111,7 +111,7 @@ the floor at a free spot somewhere in the box, with the teleport flash. Keys:
 
 | Key | Does |
 |---|---|
-| `monsters` | classnames to pick from at random, comma or space between (default `monster_soldier`) |
+| `monsters` | classnames to pick from at random, separated by `;` (or commas or spaces; default `monster_soldier`) |
 | `count` | how many of its monsters can be alive at once (default 3) |
 | `total` | how many it spawns in all; 0 (default) never stops |
 | `wait` | seconds between spawns (default 5) |
