@@ -67,4 +67,7 @@
 	{"noise_start", STOFS(noise_start), F_LRAWSTRING},
 	{"noise_middle", STOFS(noise_middle), F_LRAWSTRING},
 	{"noise_end", STOFS(noise_end), F_LRAWSTRING},
+	/* optech2: box volumes (mins/maxs around the origin) */
+	{"mins", STOFS(box_mins), F_VECTOR},
+	{"maxs", STOFS(box_maxs), F_VECTOR},
 	{"weight", STOFS(weight), F_INT},

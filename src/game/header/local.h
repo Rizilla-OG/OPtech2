@@ -603,6 +603,10 @@ typedef struct
 	char *noise_start;
 	char *noise_middle;
 	char *noise_end;
+
+	/* optech2: box volumes, a trigger with no brushes: its box around the origin */
+	vec3_t box_mins;
+	vec3_t box_maxs;
 } spawn_temp_t;
 
 typedef struct
@@ -1120,6 +1124,7 @@ edict_t *findradius(edict_t *from, const vec3_t org, float rad);
 edict_t *G_PickTarget(const char *targetname);
 void G_UseTargets(edict_t *ent, edict_t *activator);
 void G_SetMovedir(vec3_t angles, vec3_t movedir);
+void G_SetTriggerShape(edict_t *self); /* optech2: brushes or a box volume */
 
 void G_InitEdict(edict_t *e);
 edict_t *G_SpawnOptional(void);

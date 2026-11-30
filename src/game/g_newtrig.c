@@ -181,7 +181,7 @@ SP_trigger_teleport(edict_t *self)
 		G_SetMovedir(self->s.angles, self->movedir);
 	}
 
-	gi.setmodel(self, self->model);
+	G_SetTriggerShape(self); /* optech2: brushes or a box volume */
 	gi.linkentity(self);
 }
 
@@ -260,6 +260,6 @@ SP_trigger_disguise(edict_t *self)
 	self->movetype = MOVETYPE_NONE;
 	self->svflags = SVF_NOCLIENT;
 
-	gi.setmodel(self, self->model);
+	G_SetTriggerShape(self); /* optech2: brushes or a box volume */
 	gi.linkentity(self);
 }

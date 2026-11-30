@@ -75,8 +75,37 @@ InitTrigger(edict_t *self)
 
 	self->solid = SOLID_TRIGGER;
 	self->movetype = MOVETYPE_NONE;
-	gi.setmodel(self, self->model);
+	G_SetTriggerShape(self);
 	self->svflags = SVF_NOCLIENT;
+}
+
+/* optech2: a trigger's shape: its brush model, or a box volume (the "mins"
+   and "maxs" keys around its origin, placed in the in-game editor with no
+   compile) */
+void
+G_SetTriggerShape(edict_t *self)
+{
+	if (!self)
+	{
+		return;
+	}
+
+	if (self->model && self->model[0])
+	{
+		gi.setmodel(self, self->model);
+		return;
+	}
+
+	if (st.box_maxs[0] > st.box_mins[0] && st.box_maxs[1] > st.box_mins[1] && st.box_maxs[2] > st.box_mins[2])
+	{
+		VectorCopy(st.box_mins, self->mins);
+		VectorCopy(st.box_maxs, self->maxs);
+		return;
+	}
+
+	gi.dprintf("%s at %s has no brushes and no box (mins/maxs keys)\n", self->classname, vtos(self->s.origin));
+	VectorSet(self->mins, -8, -8, -8);
+	VectorSet(self->maxs, 8, 8, 8);
 }
 
 /*
@@ -283,7 +312,7 @@ SP_trigger_multiple(edict_t *ent)
 		G_SetMovedir(ent->s.angles, ent->movedir);
 	}
 
-	gi.setmodel(ent, ent->model);
+	G_SetTriggerShape(ent); /* optech2: brushes or a box volume */
 	gi.linkentity(ent);
 }
 

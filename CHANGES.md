@@ -19,6 +19,12 @@ changes were made, with new things first and fixes after. The upstream history i
   commands `editor_select_add`, `editor_picked`, `editor_nudge`, `editor_drop`, `editor_copy`, `editor_link`,
   `editor_grid`, `editor_focus` and `editor_camera`, and a new editor-tools check.
 
+- **Box volumes.** A trigger with no brushes takes its shape from `mins` and `maxs` keys, a box around
+  its origin, so triggers can be placed in the in-game editor with no compile. A trigger added in the editor
+  gets a 64 unit box, and a picked box has a handle on each face to drag it bigger or smaller on the grid.
+  Works for every trigger in the stock game, live, from the edits file, baked and exported. New box-volumes
+  check.
+
 ## M2 preview 7 (`m2-preview-7`, 2026-11-28 to 2026-11-29)
 
 ### 2026-11-29

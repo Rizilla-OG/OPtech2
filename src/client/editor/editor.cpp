@@ -172,7 +172,7 @@ namespace
 	std::vector<Snapshot> undo_stack, redo_stack;
 	bool unsaved; /* the document differs from the edits file */
 	char status_text[160]; /* the last save / reload message */
-	enum { GIZMO_NONE = -1, GIZMO_X, GIZMO_Y, GIZMO_Z, GIZMO_TURN };
+	enum { GIZMO_NONE = -1, GIZMO_X, GIZMO_Y, GIZMO_Z, GIZMO_TURN, GIZMO_FACE = 10 /* 10 to 15: a box volume's faces */ };
 	int gizmo_hover = GIZMO_NONE, gizmo_drag = GIZMO_NONE;
 
 	std::vector<MapEntity> original_entities; /* the map file's, as compiled */
@@ -256,6 +256,25 @@ namespace
 		if (origin_text)
 		{
 			sscanf(origin_text, "%f %f %f", &origin[0], &origin[1], &origin[2]);
+		}
+
+		/* a box volume: a trigger with no brushes, its "mins" and "maxs" around the origin */
+		const char *box_mins = KeyValue(ent, "mins"), *box_maxs = KeyValue(ent, "maxs");
+		float low_corner[3], high_corner[3];
+
+		if (!(model && model[0] == '*') && box_mins && box_maxs &&
+			sscanf(box_mins, "%f %f %f", &low_corner[0], &low_corner[1], &low_corner[2]) == 3 &&
+			sscanf(box_maxs, "%f %f %f", &high_corner[0], &high_corner[1], &high_corner[2]) == 3)
+		{
+			for (int n = 0; n < 3; n++)
+			{
+				ent.mins[n] = origin[n] + low_corner[n];
+				ent.maxs[n] = origin[n] + high_corner[n];
+			}
+
+			ent.kind = (name.compare(0, 8, "trigger_") == 0) ? KIND_TRIGGER : KIND_OTHER;
+			ent.color = IM_COL32(60, 220, 220, 255);
+			return;
 		}
 
 		if (model && model[0] == '*' && CM_ModelBounds(atoi(model + 1), ent.mins, ent.maxs))
@@ -1441,6 +1460,20 @@ namespace
 		snprintf(status_text, sizeof(status_text), "Linked: target \"%s\".", name.c_str());
 	}
 
+	/* a brush class added in the editor gets a box volume instead of brushes:
+	   the triggers, and classes whose definitions are brush classes */
+	bool WantsBox(const char *classname)
+	{
+		const entity_defs::Class *entity_class = entity_defs::Find(classname);
+
+		if (entity_class)
+		{
+			return entity_class->kind == entity_defs::Class::SOLID;
+		}
+
+		return strncmp(classname, "trigger_", 8) == 0;
+	}
+
 	/* a new entity of a class at origin, picked */
 	void AddEntityAt(const char *classname, const float *origin)
 	{
@@ -1449,6 +1482,13 @@ namespace
 
 		ent.keys.emplace_back("classname", classname);
 		ent.keys.emplace_back("origin", VectorText(origin));
+
+		if (WantsBox(classname))
+		{
+			ent.keys.emplace_back("mins", "-32 -32 -32");
+			ent.keys.emplace_back("maxs", "32 32 32");
+		}
+
 		ent.original = -1;
 		ent.uid = NewUid();
 		ent.spawn_index = AddedSpawnIndex(ent.uid);
@@ -1828,8 +1868,183 @@ namespace
 		return true;
 	}
 
+	/* ---- a box volume's face handles: drag one to move that face ---- */
+
+	bool faces_shown;
+	float face_screen[6][2], face_axis_end[6][2]; /* a face's handle, and a point along its axis, on screen */
+	float face_length[6]; /* world units from face_screen to face_axis_end */
+	float face_start_mins[3], face_start_maxs[3], face_origin[3]; /* the box when the drag began */
+
+	bool ReadBox(const MapEntity &ent, float *mins, float *maxs)
+	{
+		const char *model = KeyValue(ent, "model");
+
+		return !(model && model[0] == '*') && ReadVector(ent, "mins", mins) && ReadVector(ent, "maxs", maxs);
+	}
+
+	/* the handles show when one box volume is picked */
+	void PlaceFaceHandles(void)
+	{
+		float mins[3], maxs[3], origin[3], forward[3], right[3], up[3];
+
+		faces_shown = false;
+
+		if (selection.size() != 1 || selected < 0 || selected >= (int)map_entities.size() ||
+			!ReadBox(map_entities[selected], mins, maxs))
+		{
+			return;
+		}
+
+		ReadVector(map_entities[selected], "origin", origin);
+		AngleVectorsF(camera_angles, forward, right, up);
+
+		for (int face = 0; face < 6; face++)
+		{
+			const int axis = face / 2;
+			float center[3], ahead[3], depth = 0;
+
+			for (int n = 0; n < 3; n++)
+			{
+				center[n] = origin[n] + 0.5f * (mins[n] + maxs[n]);
+			}
+
+			center[axis] = origin[axis] + ((face & 1) ? maxs[axis] : mins[axis]);
+
+			for (int n = 0; n < 3; n++)
+			{
+				depth += (center[n] - camera_origin[n]) * forward[n];
+			}
+
+			face_length[face] = std::max(depth, 64.0f) * 0.1f;
+			VectorCopyF(center, ahead);
+			ahead[axis] += face_length[face];
+
+			if (depth < 8.0f || !V_ProjectToScreen(center, &face_screen[face][0], &face_screen[face][1]) ||
+				!V_ProjectToScreen(ahead, &face_axis_end[face][0], &face_axis_end[face][1]))
+			{
+				face_screen[face][0] = face_screen[face][1] = -1.0e6f; /* behind the camera: can't be hit */
+			}
+		}
+
+		faces_shown = true;
+	}
+
+	int FaceHit(float x, float y)
+	{
+		const float scale = (current_scale > 0) ? current_scale : 1.0f;
+		int best = GIZMO_NONE;
+		float best_distance = 9.0f * scale;
+
+		if (!faces_shown)
+		{
+			return GIZMO_NONE;
+		}
+
+		for (int face = 0; face < 6; face++)
+		{
+			float distance = hypotf(x - face_screen[face][0], y - face_screen[face][1]);
+
+			if (distance < best_distance)
+			{
+				best = GIZMO_FACE + face;
+				best_distance = distance;
+			}
+		}
+
+		return best;
+	}
+
+	void StartFaceDrag(int part, float x, float y)
+	{
+		gizmo_drag = part;
+		drag_start_mouse[0] = x;
+		drag_start_mouse[1] = y;
+		drag_snapshot = {map_entities, selected, selection};
+		drag_changed = false;
+		drag_starts.clear();
+		ReadBox(map_entities[selected], face_start_mins, face_start_maxs);
+		ReadVector(map_entities[selected], "origin", face_origin);
+	}
+
+	/* the face follows the mouse along its axis, its world position on the
+	   grid (Ctrl: whole units); a box never gets thinner than 1 unit */
+	void UpdateFaceDrag(float x, float y, bool free_move)
+	{
+		const int face = gizmo_drag - GIZMO_FACE, axis = face / 2;
+		const bool high_side = (face & 1) != 0;
+		const float screen_axis[2] = {face_axis_end[face][0] - face_screen[face][0], face_axis_end[face][1] - face_screen[face][1]};
+		const float pixels = hypotf(screen_axis[0], screen_axis[1]);
+
+		if (selected < 0 || selected >= (int)map_entities.size() || pixels < 2.0f)
+		{
+			return; /* gone, or the face looks straight at the camera */
+		}
+
+		float along = ((x - drag_start_mouse[0]) * screen_axis[0] + (y - drag_start_mouse[1]) * screen_axis[1]) / pixels;
+		float mins[3], maxs[3];
+
+		VectorCopyF(face_start_mins, mins);
+		VectorCopyF(face_start_maxs, maxs);
+
+		float world = face_origin[axis] + (high_side ? maxs[axis] : mins[axis]) + along * face_length[face] / pixels;
+
+		world = free_move ? roundf(world) : SnapToGrid(world);
+
+		if (high_side)
+		{
+			maxs[axis] = std::max(world - face_origin[axis], mins[axis] + 1.0f);
+		}
+		else
+		{
+			mins[axis] = std::min(world - face_origin[axis], maxs[axis] - 1.0f);
+		}
+
+		MapEntity &ent = map_entities[selected];
+		const std::string mins_text = VectorText(mins), maxs_text = VectorText(maxs);
+
+		if (mins_text != KeyValue(ent, "mins") || maxs_text != KeyValue(ent, "maxs"))
+		{
+			SetKey(ent, "mins", mins_text);
+			SetKey(ent, "maxs", maxs_text);
+			KeyChanged(ent);
+			drag_changed = true;
+		}
+	}
+
+	void DrawFaceHandles(void)
+	{
+		static const unsigned int axis_colors[3] = {IM_COL32(240, 60, 60, 255), IM_COL32(60, 220, 60, 255),
+			IM_COL32(70, 120, 255, 255)};
+		const float scale = (current_scale > 0) ? current_scale : 1.0f;
+		ImDrawList *draw = ImGui::GetBackgroundDrawList();
+		const int active = (gizmo_drag != GIZMO_NONE) ? gizmo_drag : gizmo_hover;
+
+		if (!faces_shown)
+		{
+			return;
+		}
+
+		for (int face = 0; face < 6; face++)
+		{
+			const float half = ((active == GIZMO_FACE + face) ? 7.0f : 5.0f) * scale;
+			const ImVec2 middle(face_screen[face][0], face_screen[face][1]);
+			const unsigned int color = (active == GIZMO_FACE + face) ? IM_COL32(255, 230, 60, 255) : axis_colors[face / 2];
+
+			draw->AddRectFilled(ImVec2(middle.x - half, middle.y - half), ImVec2(middle.x + half, middle.y + half), color);
+			draw->AddRect(ImVec2(middle.x - half, middle.y - half), ImVec2(middle.x + half, middle.y + half),
+				IM_COL32(0, 0, 0, 200), 0.0f, 0, 1.0f * scale);
+		}
+	}
+
 	int GizmoHit(float x, float y)
 	{
+		const int face = FaceHit(x, y);
+
+		if (face != GIZMO_NONE)
+		{
+			return face; /* the face handles sit over the arrows */
+		}
+
 		const float scale = (current_scale > 0) ? current_scale : 1.0f;
 		const float mouse[2] = {x, y};
 		int best = GIZMO_NONE;
@@ -1865,6 +2080,12 @@ namespace
 	   dragged (one undo step for both) */
 	void StartDrag(int part, float x, float y, bool copy)
 	{
+		if (part >= GIZMO_FACE)
+		{
+			StartFaceDrag(part, x, y);
+			return;
+		}
+
 		drag_snapshot = {map_entities, selected, selection};
 		drag_changed = false;
 
@@ -1935,6 +2156,12 @@ namespace
 	   on grid steps and 15 degree turns; Ctrl moves freely */
 	void UpdateDrag(float x, float y, bool free_move)
 	{
+		if (gizmo_drag >= GIZMO_FACE)
+		{
+			UpdateFaceDrag(x, y, free_move);
+			return;
+		}
+
 		if (selected < 0 || selected >= (int)map_entities.size() || drag_starts.empty())
 		{
 			gizmo_drag = GIZMO_NONE;
@@ -3872,11 +4099,13 @@ Editor_Draw(void)
 	LoadMapEntities();
 	SyncLive();
 	PlaceGizmo();
+	PlaceFaceHandles();
 
 	if (gizmo_drag != GIZMO_NONE)
 	{
 		UpdateDrag(io.MousePos.x, io.MousePos.y, io.KeyCtrl);
 		PlaceGizmo();
+		PlaceFaceHandles();
 	}
 
 	gizmo_hover = (!io.WantCaptureMouse && !looking && gizmo_drag == GIZMO_NONE) ?
@@ -3886,6 +4115,7 @@ Editor_Draw(void)
 	DrawMarkers();
 	DrawLinks();
 	DrawGizmo();
+	DrawFaceHandles();
 
 	/* shortcuts, when no text field has the keyboard */
 	if (!io.WantTextInput && gizmo_drag == GIZMO_NONE)

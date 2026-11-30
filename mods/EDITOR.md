@@ -87,6 +87,22 @@ Brush entities can't be copied or added: their brushes are in the map file.
 They can be changed, moved (an `origin` key moves the whole brush model) and
 deleted.
 
+## Box volumes
+
+A trigger doesn't need brushes: give it a `mins` and a `maxs` key (corners of
+a box around its `origin`, like `"-32 -32 0"` and `"32 32 64"`) and the game
+uses that box instead. No compile: add `trigger_multiple`, `trigger_hurt`,
+`trigger_push` or any other trigger in the editor and it gets a 64 unit box
+at once. With one box volume picked, a square handle sits on each face: drag
+one to move that face (on the grid; Ctrl: whole units). The box is saved in
+the edits file like any other key, and bakes and exports with the map.
+
+Every trigger in the stock game takes a box (the ones that use brushes in the
+map: `trigger_multiple`, `trigger_once`, `trigger_push`, `trigger_hurt`,
+`trigger_gravity`, `trigger_monsterjump`, `trigger_teleport` and the rest). A
+trigger with neither brushes nor a box gets a small 16 unit box and a warning
+in the developer console.
+
 ## Live editing
 
 Changes happen in the running level as you make them: drag a monster's arrow and the real monster
