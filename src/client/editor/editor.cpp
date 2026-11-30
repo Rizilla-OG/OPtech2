@@ -73,6 +73,8 @@ void SV_LiveRemoveEntity(int edict);
 int SV_LiveLevelCount(void);
 unsigned CM_MapChecksum(void);
 int CM_ModelBounds(int model, float *mins, float *maxs);
+float CM_NavTrace(const float *start, const float *end, const float *mins, const float *maxs, int contents_mask,
+	float *endpos); /* common/collision.c: world-only box trace */
 }
 
 /* the renderer's vertex is ImGui's own */
@@ -164,6 +166,7 @@ namespace
 	{
 		std::vector<MapEntity> entities;
 		int selected = -1;
+		std::vector<int> selection;
 	};
 
 	std::vector<Snapshot> undo_stack, redo_stack;
@@ -177,7 +180,61 @@ namespace
 	unsigned map_checksum;
 	bool map_loaded;
 	int selected = -1, hovered = -1;
+	/* every picked entity, in the order picked (the gizmo, Delete, Copy and
+	   the nudge keys act on all of them); selected is the last one picked */
+	std::vector<int> selection;
+	int grid_size = 8; /* moves snap to it; [ and ] halve and double it */
 	char filter[64];
+
+	bool IsSelected(int index)
+	{
+		return std::find(selection.begin(), selection.end(), index) != selection.end();
+	}
+
+	/* pick one entity, or none (-1) */
+	void SelectOnly(int index)
+	{
+		selected = index;
+		selection.clear();
+
+		if (index >= 0)
+		{
+			selection.push_back(index);
+		}
+	}
+
+	/* Ctrl+click: add it to the picked ones, or take it out */
+	void ToggleSelected(int index)
+	{
+		if (index < 0)
+		{
+			return;
+		}
+
+		auto found = std::find(selection.begin(), selection.end(), index);
+
+		if (found != selection.end())
+		{
+			selection.erase(found);
+			selected = selection.empty() ? -1 : selection.back();
+		}
+		else
+		{
+			selection.push_back(index);
+			selected = index;
+		}
+	}
+
+	/* add without taking out (find, select all, editor_select_add) */
+	void AddToSelection(int index)
+	{
+		if (index >= 0 && !IsSelected(index))
+		{
+			selection.push_back(index);
+		}
+
+		selected = (index >= 0) ? index : selected;
+	}
 
 	const char *KeyValue(const MapEntity &ent, const char *key)
 	{
@@ -575,7 +632,8 @@ namespace
 		}
 
 		original_entities = (text && size > 0) ? ParseEntities(text, (size_t)size) : std::vector<MapEntity>();
-		selected = hovered = -1;
+		SelectOnly(-1);
+		hovered = -1;
 		gizmo_drag = GIZMO_NONE;
 		undo_stack.clear();
 		redo_stack.clear();
@@ -922,7 +980,7 @@ namespace
 	/* before every change: the document as it was */
 	void PushUndo(void)
 	{
-		undo_stack.push_back({map_entities, selected});
+		undo_stack.push_back({map_entities, selected, selection});
 
 		if (undo_stack.size() > undo_limit)
 		{
@@ -940,9 +998,10 @@ namespace
 			return;
 		}
 
-		redo_stack.push_back({map_entities, selected});
+		redo_stack.push_back({map_entities, selected, selection});
 		map_entities = undo_stack.back().entities;
 		selected = undo_stack.back().selected;
+		selection = undo_stack.back().selection;
 		undo_stack.pop_back();
 		unsaved = true;
 	}
@@ -954,11 +1013,19 @@ namespace
 			return;
 		}
 
-		undo_stack.push_back({map_entities, selected});
+		undo_stack.push_back({map_entities, selected, selection});
 		map_entities = redo_stack.back().entities;
 		selected = redo_stack.back().selected;
+		selection = redo_stack.back().selection;
 		redo_stack.pop_back();
 		unsaved = true;
+	}
+
+	void VectorCopyF(const float *from, float *to)
+	{
+		to[0] = from[0];
+		to[1] = from[1];
+		to[2] = from[2];
 	}
 
 	/* "x y z" with whole numbers kept whole */
@@ -1137,51 +1204,265 @@ namespace
 		}
 	}
 
+	bool IsBrushEntity(const MapEntity &ent)
+	{
+		const char *model = KeyValue(ent, "model");
+
+		return (model && model[0] == '*') || ent.classname == "worldspawn";
+	}
+
+	/* the picked entities the move tools can change (never the world) */
+	std::vector<int> MovableSelection(void)
+	{
+		std::vector<int> list;
+
+		std::copy_if(selection.begin(), selection.end(), std::back_inserter(list), [](int index) {
+			return index >= 0 && index < (int)map_entities.size() && map_entities[index].classname != "worldspawn";
+		});
+
+		return list;
+	}
+
 	void DeleteSelected(void)
 	{
-		if (selected < 0 || selected >= (int)map_entities.size() || map_entities[selected].classname == "worldspawn")
+		std::vector<int> doomed = MovableSelection();
+
+		if (doomed.empty())
 		{
 			return;
 		}
 
 		PushUndo();
-		map_entities.erase(map_entities.begin() + selected);
-		selected = -1;
-	}
+		std::sort(doomed.rbegin(), doomed.rend()); /* from the back, so the numbers stay right */
 
-	/* a copy of the picked entity, 16 units over (brush entities can't be
-	   copied: their brushes are in the map) */
-	void DuplicateSelected(void)
-	{
-		if (selected < 0 || selected >= (int)map_entities.size())
+		for (int index : doomed)
 		{
-			return;
+			map_entities.erase(map_entities.begin() + index);
 		}
 
-		const char *model = KeyValue(map_entities[selected], "model");
+		SelectOnly(-1);
+	}
 
-		if ((model && model[0] == '*') || map_entities[selected].classname == "worldspawn")
+	/* copies of the picked point entities, moved by offset on x, and they get
+	   picked (brush entities can't be copied: their brushes are in the map).
+	   with_undo false: the caller took the undo step (a copy-drag) */
+	bool CopySelection(float offset, bool with_undo)
+	{
+		std::vector<int> sources;
+		bool skipped_brush = false;
+
+		for (int index : MovableSelection())
+		{
+			if (IsBrushEntity(map_entities[index]))
+			{
+				skipped_brush = true;
+			}
+			else
+			{
+				sources.push_back(index);
+			}
+		}
+
+		if (skipped_brush)
 		{
 			snprintf(status_text, sizeof(status_text), "Brush entities can't be copied (their brushes are in the map).");
+		}
+
+		if (sources.empty())
+		{
+			return false;
+		}
+
+		if (with_undo)
+		{
+			PushUndo();
+		}
+
+		std::vector<int> copies;
+
+		for (int index : sources)
+		{
+			MapEntity copy = map_entities[index];
+			float origin[3];
+
+			ReadVector(copy, "origin", origin);
+			origin[0] += offset;
+			SetKey(copy, "origin", VectorText(origin));
+			copy.original = -1;
+			copy.uid = NewUid();
+			copy.spawn_index = AddedSpawnIndex(copy.uid);
+			KeyChanged(copy);
+			map_entities.push_back(copy);
+			copies.push_back((int)map_entities.size() - 1);
+		}
+
+		selection = copies;
+		selected = copies.back();
+		return true;
+	}
+
+	/* Ctrl+D and the Copy button: one grid step over (16 at least, so it shows) */
+	void DuplicateSelected(void)
+	{
+		CopySelection((float)std::max(grid_size, 16), true);
+	}
+
+	/* the nudge keys and editor_nudge: every picked entity moves by delta */
+	void MoveSelection(const float *delta)
+	{
+		std::vector<int> movers = MovableSelection();
+
+		if (movers.empty())
+		{
 			return;
 		}
 
 		PushUndo();
-		MapEntity copy = map_entities[selected];
-		float origin[3];
 
-		ReadVector(copy, "origin", origin);
-		origin[0] += 16;
-		SetKey(copy, "origin", VectorText(origin));
-		copy.original = -1;
-		copy.uid = NewUid();
-		copy.spawn_index = AddedSpawnIndex(copy.uid);
-		KeyChanged(copy);
-		map_entities.push_back(copy);
-		selected = (int)map_entities.size() - 1;
+		for (int index : movers)
+		{
+			MapEntity &ent = map_entities[index];
+			float origin[3];
+
+			ReadVector(ent, "origin", origin);
+
+			for (int n = 0; n < 3; n++)
+			{
+				origin[n] += delta[n];
+			}
+
+			SetKey(ent, "origin", VectorText(origin));
+			KeyChanged(ent);
+		}
 	}
 
-	/* a new entity of a class, 128 units ahead of the camera on the 8 grid */
+	const int world_solid = 1 | 2; /* CONTENTS_SOLID | CONTENTS_WINDOW: what stops a drop or a placement */
+
+	/* the marker box around the entity's origin (point entities) */
+	void MarkerBoxAround(const MapEntity &ent, float *mins, float *maxs)
+	{
+		float origin[3];
+
+		ReadVector(ent, "origin", origin);
+
+		for (int n = 0; n < 3; n++)
+		{
+			mins[n] = ent.mins[n] - origin[n];
+			maxs[n] = ent.maxs[n] - origin[n];
+		}
+	}
+
+	/* End and editor_drop: the picked point entities fall until their box
+	   stands on the world (whole units, just above the floor) */
+	void DropSelected(void)
+	{
+		const std::vector<int> movers = MovableSelection();
+		std::vector<int> droppers;
+
+		std::copy_if(movers.begin(), movers.end(), std::back_inserter(droppers),
+			[](int index) { return !IsBrushEntity(map_entities[index]); });
+
+		if (droppers.empty())
+		{
+			return;
+		}
+
+		PushUndo();
+
+		for (int index : droppers)
+		{
+			MapEntity &ent = map_entities[index];
+			float origin[3], mins[3], maxs[3], bottom[3], landed[3];
+
+			ReadVector(ent, "origin", origin);
+			MarkerBoxAround(ent, mins, maxs);
+			VectorCopyF(origin, bottom);
+			bottom[2] -= 4096.0f;
+
+			float fraction = CM_NavTrace(origin, bottom, mins, maxs, world_solid, landed);
+
+			if (fraction < 0.0f || fraction >= 1.0f)
+			{
+				continue; /* starts in a wall, or nothing below */
+			}
+
+			origin[2] = roundf(landed[2]); /* the trace stops a hair above the floor */
+			SetKey(ent, "origin", VectorText(origin));
+			KeyChanged(ent);
+		}
+	}
+
+	/* a targetname no entity has yet: t1, t2, ... (as TrenchBroom names them) */
+	std::string FreeTargetName(void)
+	{
+		for (int number = 1;; number++)
+		{
+			std::string name = "t" + std::to_string(number);
+			bool used = false;
+
+			for (const MapEntity &ent : map_entities)
+			{
+				const char *other = KeyValue(ent, "targetname");
+				used = used || (other && name == other);
+			}
+
+			if (!used)
+			{
+				return name;
+			}
+		}
+	}
+
+	/* the picked entities trigger the one at index: their target is its
+	   targetname (it gets a new one if it has none) */
+	void LinkSelectionTo(int index)
+	{
+		if (index < 0 || index >= (int)map_entities.size() || selection.empty())
+		{
+			return;
+		}
+
+		PushUndo();
+		const char *existing = KeyValue(map_entities[index], "targetname");
+		std::string name = (existing && existing[0]) ? existing : FreeTargetName();
+
+		SetKey(map_entities[index], "targetname", name);
+		KeyChanged(map_entities[index]);
+
+		for (int linker : selection)
+		{
+			if (linker != index && linker >= 0 && linker < (int)map_entities.size())
+			{
+				SetKey(map_entities[linker], "target", name);
+				KeyChanged(map_entities[linker]);
+			}
+		}
+
+		snprintf(status_text, sizeof(status_text), "Linked: target \"%s\".", name.c_str());
+	}
+
+	/* a new entity of a class at origin, picked */
+	void AddEntityAt(const char *classname, const float *origin)
+	{
+		PushUndo();
+		MapEntity ent;
+
+		ent.keys.emplace_back("classname", classname);
+		ent.keys.emplace_back("origin", VectorText(origin));
+		ent.original = -1;
+		ent.uid = NewUid();
+		ent.spawn_index = AddedSpawnIndex(ent.uid);
+		KeyChanged(ent);
+		map_entities.push_back(ent);
+		SelectOnly((int)map_entities.size() - 1);
+	}
+
+	float SnapToGrid(float value)
+	{
+		return roundf(value / (float)grid_size) * (float)grid_size;
+	}
+
+	/* a new entity of a class, 128 units ahead of the camera on the grid */
 	void AddEntity(const char *classname)
 	{
 		float forward[3], right[3], up[3], origin[3];
@@ -1195,20 +1476,73 @@ namespace
 
 		for (int n = 0; n < 3; n++)
 		{
-			origin[n] = roundf((camera_origin[n] + forward[n] * 128.0f) / 8.0f) * 8.0f;
+			origin[n] = SnapToGrid(camera_origin[n] + forward[n] * 128.0f);
 		}
 
-		PushUndo();
-		MapEntity ent;
+		AddEntityAt(classname, origin);
+	}
 
-		ent.keys.emplace_back("classname", classname);
-		ent.keys.emplace_back("origin", VectorText(origin));
-		ent.original = -1;
-		ent.uid = NewUid();
-		ent.spawn_index = AddedSpawnIndex(ent.uid);
-		KeyChanged(ent);
-		map_entities.push_back(ent);
-		selected = (int)map_entities.size() - 1;
+	/* click to place: the class's box flies along the ray through the
+	   pointer until it touches the world, snaps to the grid where that
+	   fits, and drops to the floor */
+	void PlaceAtScreen(const char *classname, float x, float y)
+	{
+		float start[3], direction[3], end[3], hit[3], mins[3], maxs[3];
+
+		if (!classname[0])
+		{
+			return;
+		}
+
+		ScreenRay(x, y, start, direction);
+
+		for (int n = 0; n < 3; n++)
+		{
+			end[n] = start[n] + direction[n] * 8192.0f;
+		}
+
+		/* the class's box: a throwaway entity at the world's middle */
+		MapEntity probe;
+		probe.keys.emplace_back("classname", classname);
+		probe.keys.emplace_back("origin", "0 0 0");
+		KeyChanged(probe);
+		MarkerBoxAround(probe, mins, maxs);
+
+		float fraction = CM_NavTrace(start, end, mins, maxs, world_solid, hit);
+
+		if (fraction < 0.0f)
+		{
+			const float point[3] = {0, 0, 0};
+
+			/* the camera is too close to a wall for the box: a point ray */
+			fraction = CM_NavTrace(start, end, point, point, world_solid, hit);
+		}
+
+		if (fraction < 0.0f || fraction >= 1.0f)
+		{
+			snprintf(status_text, sizeof(status_text), "Nothing under the pointer to place it on.");
+			return;
+		}
+
+		/* on the grid, unless that's inside a wall */
+		const float snapped[3] = {SnapToGrid(hit[0]), SnapToGrid(hit[1]), hit[2]};
+
+		if (CM_NavTrace(snapped, snapped, mins, maxs, world_solid, nullptr) >= 0.0f)
+		{
+			VectorCopyF(snapped, hit);
+		}
+
+		hit[2] = roundf(hit[2]);
+		AddEntityAt(classname, hit);
+
+		const size_t steps = undo_stack.size();
+
+		DropSelected();
+
+		if (undo_stack.size() > steps)
+		{
+			undo_stack.pop_back(); /* placing and dropping are one undo step */
+		}
 	}
 
 	/* ---- drawing over the view ---- */
@@ -1277,7 +1611,7 @@ namespace
 			}
 
 			/* nearby ones of the kinds shown, and the picked one always */
-			if (i != selected && (dist > show_distance * show_distance || !show_kind[ent.kind] ||
+			if (!IsSelected(i) && (dist > show_distance * show_distance || !show_kind[ent.kind] ||
 									 ent.classname == "worldspawn"))
 			{
 				continue;
@@ -1286,10 +1620,10 @@ namespace
 			unsigned int color = ent.color;
 			float thickness = 1.0f * scale;
 
-			if (i == selected)
+			if (IsSelected(i))
 			{
 				color = IM_COL32(255, 255, 255, 255);
-				thickness = 2.5f * scale;
+				thickness = ((i == selected) ? 2.5f : 2.0f) * scale;
 			}
 			else if (i == hovered)
 			{
@@ -1304,10 +1638,116 @@ namespace
 		}
 	}
 
+	/* keys that name another entity's targetname */
+	const char *link_keys[] = {"target", "killtarget", "pathtarget", "combattarget", "deathtarget", "healthtarget",
+		"itemtarget"};
+	bool show_all_links; /* the Show "Links" checkbox: every shown entity's, not just the picked ones' */
+
+	void MarkerMiddle(const MapEntity &ent, float *middle)
+	{
+		for (int n = 0; n < 3; n++)
+		{
+			middle[n] = 0.5f * (ent.mins[n] + ent.maxs[n]);
+		}
+	}
+
+	/* a line from what triggers to what it triggers, with a dot at the end
+	   that gets triggered: yellow out of the picked ones, cyan into them */
+	void DrawLink(ImDrawList *draw, const MapEntity &from, const MapEntity &to, unsigned int color)
+	{
+		const float scale = (current_scale > 0) ? current_scale : 1.0f;
+		float a[3], b[3], screen_a[2], screen_b[2];
+
+		MarkerMiddle(from, a);
+		MarkerMiddle(to, b);
+
+		if (!V_ProjectToScreen(a, &screen_a[0], &screen_a[1]) || !V_ProjectToScreen(b, &screen_b[0], &screen_b[1]))
+		{
+			return;
+		}
+
+		draw->AddLine(ImVec2(screen_a[0], screen_a[1]), ImVec2(screen_b[0], screen_b[1]), color, 1.5f * scale);
+		draw->AddCircleFilled(ImVec2(screen_b[0], screen_b[1]), 4.0f * scale, color);
+	}
+
+	bool NearCamera(const MapEntity &ent)
+	{
+		float middle[3], dist = 0;
+
+		MarkerMiddle(ent, middle);
+
+		for (int n = 0; n < 3; n++)
+		{
+			dist += (middle[n] - camera_origin[n]) * (middle[n] - camera_origin[n]);
+		}
+
+		return dist <= show_distance * show_distance;
+	}
+
+	void DrawLinks(void)
+	{
+		ImDrawList *draw = ImGui::GetBackgroundDrawList();
+		std::vector<std::pair<std::string, int>> named; /* targetname, entity */
+
+		for (int i = 0; i < (int)map_entities.size(); i++)
+		{
+			const char *name = KeyValue(map_entities[i], "targetname");
+
+			if (name && name[0])
+			{
+				named.emplace_back(name, i);
+			}
+		}
+
+		for (int i = 0; i < (int)map_entities.size(); i++)
+		{
+			const MapEntity &ent = map_entities[i];
+			const bool picked = IsSelected(i);
+
+			for (const char *key : link_keys)
+			{
+				const char *value = KeyValue(ent, key);
+
+				if (!value || !value[0])
+				{
+					continue;
+				}
+
+				for (const auto &pair : named)
+				{
+					if (pair.first != value)
+					{
+						continue;
+					}
+
+					if (picked)
+					{
+						DrawLink(draw, ent, map_entities[pair.second], IM_COL32(255, 220, 60, 230));
+					}
+					else if (IsSelected(pair.second))
+					{
+						DrawLink(draw, ent, map_entities[pair.second], IM_COL32(60, 220, 255, 230));
+					}
+					else if (show_all_links && show_kind[ent.kind] && NearCamera(ent))
+					{
+						DrawLink(draw, ent, map_entities[pair.second], IM_COL32(200, 200, 200, 110));
+					}
+				}
+			}
+		}
+	}
+
 	/* ---- the gizmo: arrows move the picked entity along an axis, the ring
 	   turns it (its "angle") ---- */
 
 	float drag_start_mouse[2], drag_start_origin[3], drag_start_angle, drag_start_turn;
+	struct DragStart
+	{
+		int index;
+		float origin[3];
+		float angle;
+	};
+	std::vector<DragStart> drag_starts; /* every picked entity where the drag began */
 	Snapshot drag_snapshot; /* the document before the drag, for undo */
 	bool drag_changed;
 	float gizmo_center[2], gizmo_ends[3][2], gizmo_ring; /* on screen, this frame */
@@ -1421,8 +1861,18 @@ namespace
 		return best;
 	}
 
-	void StartDrag(int part, float x, float y)
+	/* copy: Shift was held, the picked entities are copied and the copies
+	   dragged (one undo step for both) */
+	void StartDrag(int part, float x, float y, bool copy)
 	{
+		drag_snapshot = {map_entities, selected, selection};
+		drag_changed = false;
+
+		if (copy && CopySelection(0.0f, false))
+		{
+			drag_changed = true; /* the copies are a change even if they don't move */
+		}
+
 		const MapEntity &ent = map_entities[selected];
 		const char *angle = KeyValue(ent, "angle");
 
@@ -1432,33 +1882,31 @@ namespace
 		ReadVector(ent, "origin", drag_start_origin);
 		drag_start_angle = angle ? (float)atof(angle) : 0.0f;
 		drag_start_turn = atan2f(y - gizmo_center[1], x - gizmo_center[0]);
-		drag_snapshot = {map_entities, selected};
-		drag_changed = false;
+		drag_starts.clear();
+
+		for (int index : MovableSelection())
+		{
+			const char *its_angle = KeyValue(map_entities[index], "angle");
+			DragStart start;
+
+			start.index = index;
+			ReadVector(map_entities[index], "origin", start.origin);
+			start.angle = its_angle ? (float)atof(its_angle) : 0.0f;
+			drag_starts.push_back(start);
+		}
 	}
 
-	/* while the left button is held: the entity follows the mouse. 8 unit
-	   and 15 degree steps; Ctrl moves freely */
-	void UpdateDrag(float x, float y, bool free_move)
+	/* one picked entity during a drag: moved by the primary's change */
+	void DragOne(const DragStart &start, const float *move, float turn)
 	{
-		if (selected < 0 || selected >= (int)map_entities.size())
-		{
-			gizmo_drag = GIZMO_NONE;
-			return;
-		}
-
-		MapEntity &ent = map_entities[selected];
+		MapEntity &ent = map_entities[start.index];
 
 		if (gizmo_drag == GIZMO_TURN)
 		{
-			float turned = atan2f(y - gizmo_center[1], x - gizmo_center[0]) - drag_start_turn;
-			/* screen y points down: dragging the ring counter-clockwise turns left */
-			float angle = drag_start_angle - turned * 180.0f / editor_pi;
-
-			angle = free_move ? roundf(angle) : roundf(angle / 15.0f) * 15.0f;
-			angle = fmodf(fmodf(angle, 360.0f) + 360.0f, 360.0f);
-
+			float angle = fmodf(fmodf(start.angle + turn, 360.0f) + 360.0f, 360.0f);
 			char text[32];
-			snprintf(text, sizeof(text), "%g", angle);
+
+			snprintf(text, sizeof(text), "%g", roundf(angle * 100.0f) / 100.0f);
 
 			if (!KeyValue(ent, "angle") || strcmp(KeyValue(ent, "angle"), text))
 			{
@@ -1470,21 +1918,7 @@ namespace
 			return;
 		}
 
-		/* how far the mouse went along the arrow, in world units */
-		const float screen_axis[2] = {gizmo_ends[gizmo_drag][0] - gizmo_center[0], gizmo_ends[gizmo_drag][1] - gizmo_center[1]};
-		float pixels = hypotf(screen_axis[0], screen_axis[1]);
-
-		if (pixels < 2.0f)
-		{
-			return; /* the arrow points at the camera */
-		}
-
-		float along = ((x - drag_start_mouse[0]) * screen_axis[0] + (y - drag_start_mouse[1]) * screen_axis[1]) / pixels;
-		float origin[3] = {drag_start_origin[0], drag_start_origin[1], drag_start_origin[2]};
-
-		origin[gizmo_drag] += along * gizmo_length / pixels;
-		origin[gizmo_drag] = free_move ? roundf(origin[gizmo_drag]) : roundf(origin[gizmo_drag] / 8.0f) * 8.0f;
-
+		const float origin[3] = {start.origin[0] + move[0], start.origin[1] + move[1], start.origin[2] + move[2]};
 		std::string text = VectorText(origin);
 
 		if (!KeyValue(ent, "origin") || text != KeyValue(ent, "origin"))
@@ -1492,6 +1926,54 @@ namespace
 			SetKey(ent, "origin", text);
 			KeyChanged(ent);
 			drag_changed = true;
+		}
+	}
+
+	/* while the left button is held: the entity follows the mouse. 8 unit
+	   and 15 degree steps; Ctrl moves freely */
+	/* while the left button is held: the picked entities follow the mouse,
+	   on grid steps and 15 degree turns; Ctrl moves freely */
+	void UpdateDrag(float x, float y, bool free_move)
+	{
+		if (selected < 0 || selected >= (int)map_entities.size() || drag_starts.empty())
+		{
+			gizmo_drag = GIZMO_NONE;
+			return;
+		}
+
+		float move[3] = {0, 0, 0}, turn = 0;
+
+		if (gizmo_drag == GIZMO_TURN)
+		{
+			float turned = atan2f(y - gizmo_center[1], x - gizmo_center[0]) - drag_start_turn;
+			/* screen y points down: dragging the ring counter-clockwise turns left */
+			float angle = drag_start_angle - turned * 180.0f / editor_pi;
+
+			angle = free_move ? roundf(angle) : roundf(angle / 15.0f) * 15.0f;
+			turn = angle - drag_start_angle;
+		}
+		else
+		{
+			/* how far the mouse went along the arrow, in world units */
+			const float screen_axis[2] = {gizmo_ends[gizmo_drag][0] - gizmo_center[0],
+				gizmo_ends[gizmo_drag][1] - gizmo_center[1]};
+			float pixels = hypotf(screen_axis[0], screen_axis[1]);
+
+			if (pixels < 2.0f)
+			{
+				return; /* the arrow points at the camera */
+			}
+
+			float along = ((x - drag_start_mouse[0]) * screen_axis[0] + (y - drag_start_mouse[1]) * screen_axis[1]) / pixels;
+			float target = drag_start_origin[gizmo_drag] + along * gizmo_length / pixels;
+
+			target = free_move ? roundf(target) : SnapToGrid(target);
+			move[gizmo_drag] = target - drag_start_origin[gizmo_drag];
+		}
+
+		for (const DragStart &start : drag_starts)
+		{
+			DragOne(start, move, turn);
 		}
 	}
 
@@ -1549,6 +2031,145 @@ namespace
 		draw->AddCircleFilled(center, 4.0f * scale, IM_COL32(255, 255, 255, 255));
 	}
 
+	/* what a left click in the view does */
+	enum { CLICK_PICK, CLICK_PLACE, CLICK_LINK };
+	int click_mode = CLICK_PICK;
+
+	/* F: the camera flies back to look at the picked ones from where it looks now */
+	void FocusSelection(void)
+	{
+		float mins[3] = {1e9f, 1e9f, 1e9f}, maxs[3] = {-1e9f, -1e9f, -1e9f};
+		float forward[3], right[3], up[3], size = 0;
+
+		if (selection.empty())
+		{
+			return;
+		}
+
+		for (int index : selection)
+		{
+			if (index < 0 || index >= (int)map_entities.size() || map_entities[index].classname == "worldspawn")
+			{
+				continue;
+			}
+
+			for (int n = 0; n < 3; n++)
+			{
+				mins[n] = std::min(mins[n], map_entities[index].mins[n]);
+				maxs[n] = std::max(maxs[n], map_entities[index].maxs[n]);
+			}
+		}
+
+		if (mins[0] > maxs[0])
+		{
+			return; /* only the world was picked */
+		}
+
+		for (int n = 0; n < 3; n++)
+		{
+			size = std::max(size, maxs[n] - mins[n]);
+		}
+
+		AngleVectorsF(camera_angles, forward, right, up);
+		const float distance = std::max(96.0f, size * 1.5f + 64.0f);
+
+		for (int n = 0; n < 3; n++)
+		{
+			camera_origin[n] = 0.5f * (mins[n] + maxs[n]) - forward[n] * distance;
+		}
+	}
+
+	/* arrow keys: along the world axis closest to where the camera looks
+	   (up/down) or to its right (left/right); Page Up/Down: up and down */
+	void NudgeKeys(void)
+	{
+		float forward[3], right[3], up[3];
+		float delta[3] = {0, 0, 0};
+		const float step = (float)grid_size;
+
+		AngleVectorsF(camera_angles, forward, right, up);
+
+		const int ahead_axis = (fabsf(forward[0]) >= fabsf(forward[1])) ? 0 : 1;
+		const float ahead_sign = (forward[ahead_axis] >= 0) ? 1.0f : -1.0f;
+		const int side_axis = 1 - ahead_axis;
+		const float side_sign = (right[side_axis] >= 0) ? 1.0f : -1.0f;
+
+		if (ImGui::IsKeyPressed(ImGuiKey_UpArrow))
+		{
+			delta[ahead_axis] = step * ahead_sign;
+		}
+		else if (ImGui::IsKeyPressed(ImGuiKey_DownArrow))
+		{
+			delta[ahead_axis] = -step * ahead_sign;
+		}
+		else if (ImGui::IsKeyPressed(ImGuiKey_RightArrow))
+		{
+			delta[side_axis] = step * side_sign;
+		}
+		else if (ImGui::IsKeyPressed(ImGuiKey_LeftArrow))
+		{
+			delta[side_axis] = -step * side_sign;
+		}
+		else if (ImGui::IsKeyPressed(ImGuiKey_PageUp))
+		{
+			delta[2] = step;
+		}
+		else if (ImGui::IsKeyPressed(ImGuiKey_PageDown))
+		{
+			delta[2] = -step;
+		}
+		else
+		{
+			return;
+		}
+
+		MoveSelection(delta);
+	}
+
+	/* the Entities list's find: words in the box must all match the class or
+	   any key's value; "key=text" matches that key only */
+	bool MatchesFind(const MapEntity &ent, const char *find)
+	{
+		std::string words = find;
+		size_t at = 0;
+
+		while (at < words.size())
+		{
+			size_t space = words.find(' ', at);
+			std::string word = words.substr(at, (space == std::string::npos) ? std::string::npos : space - at);
+
+			at = (space == std::string::npos) ? words.size() : space + 1;
+
+			if (word.empty())
+			{
+				continue;
+			}
+
+			size_t equals = word.find('=');
+			bool matched = false;
+
+			for (const auto &pair : ent.keys)
+			{
+				if (equals != std::string::npos)
+				{
+					matched = matched || (pair.first == word.substr(0, equals) &&
+						pair.second.find(word.substr(equals + 1)) != std::string::npos);
+				}
+				else
+				{
+					matched = matched || pair.second.find(word) != std::string::npos;
+				}
+			}
+
+			if (!matched)
+			{
+				return false;
+			}
+		}
+
+		return true;
+	}
+
 	/* ---- windows ---- */
 
 	void EntityListWindow(void)
@@ -1560,8 +2181,27 @@ namespace
 
 		if (ImGui::Begin("Entities"))
 		{
-			ImGui::Text("%d in the map", (int)map_entities.size());
-			ImGui::InputTextWithHint("##filter", "filter by class", filter, sizeof(filter));
+			ImGui::Text("%d in the map, %d picked", (int)map_entities.size(), (int)selection.size());
+			ImGui::SetNextItemWidth(-1);
+			ImGui::InputTextWithHint("##filter", "find: class, any value, or key=value", filter, sizeof(filter));
+			ImGui::SetItemTooltip("Words must all match. \"target=t1\" finds what triggers t1,\n"
+				"\"monster spawnflags=2\" monsters with that flag.");
+
+			if (ImGui::Button("Pick all found"))
+			{
+				SelectOnly(-1);
+
+				for (int i = 0; i < (int)map_entities.size(); i++)
+				{
+					if (MatchesFind(map_entities[i], filter) && map_entities[i].classname != "worldspawn")
+					{
+						AddToSelection(i);
+					}
+				}
+			}
+
+			ImGui::SetItemTooltip("Click picks one, Ctrl+click adds or takes out, Shift+click picks a run.\n"
+				"Double-click flies the camera to it.");
 
 			if (ImGui::BeginChild("list"))
 			{
@@ -1569,17 +2209,54 @@ namespace
 				{
 					const MapEntity &ent = map_entities[i];
 
-					if (filter[0] && ent.classname.find(filter) == std::string::npos)
+					if (filter[0] && !MatchesFind(ent, filter))
 					{
 						continue;
 					}
 
-					char label[96];
-					snprintf(label, sizeof(label), "%4d  %s", i, ent.classname.c_str());
+					const char *name = KeyValue(ent, "targetname");
+					char label[160];
 
-					if (ImGui::Selectable(label, i == selected))
+					if (name && name[0])
 					{
-						selected = i;
+						snprintf(label, sizeof(label), "%4d  %s  (%s)", i, ent.classname.c_str(), name);
+					}
+					else
+					{
+						snprintf(label, sizeof(label), "%4d  %s", i, ent.classname.c_str());
+					}
+
+					if (ImGui::Selectable(label, IsSelected(i), ImGuiSelectableFlags_AllowDoubleClick))
+					{
+						const ImGuiIO &io = ImGui::GetIO();
+
+						if (io.KeyCtrl)
+						{
+							ToggleSelected(i);
+						}
+						else if (io.KeyShift && selected >= 0)
+						{
+							const int from = std::min(selected, i), to = std::max(selected, i);
+
+							for (int run = from; run <= to; run++)
+							{
+								if (!filter[0] || MatchesFind(map_entities[run], filter))
+								{
+									AddToSelection(run);
+								}
+							}
+
+							selected = i;
+						}
+						else
+						{
+							SelectOnly(i);
+						}
+
+						if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+						{
+							FocusSelection();
+						}
 					}
 				}
 			}
@@ -1601,7 +2278,7 @@ namespace
 	{
 		if (ImGui::IsItemActivated())
 		{
-			text_edit_snapshot = {map_entities, selected};
+			text_edit_snapshot = {map_entities, selected, selection};
 		}
 
 		if (ImGui::IsItemDeactivatedAfterEdit())
@@ -2018,6 +2695,11 @@ namespace
 					ImGui::Text("#%d  %s  (added)", selected, ent.classname.c_str());
 				}
 
+				if (selection.size() > 1)
+				{
+					ImGui::Text("and %d more picked (Delete, Copy and moves act on all)", (int)selection.size() - 1);
+				}
+
 				ImGui::BeginDisabled(ent.classname == "worldspawn");
 
 				if (ImGui::Button("Delete"))
@@ -2038,6 +2720,32 @@ namespace
 					ImGui::End();
 					return;
 				}
+
+				ImGui::SameLine();
+
+				if (ImGui::Button("Drop"))
+				{
+					DropSelected();
+				}
+
+				ImGui::SetItemTooltip("Drops the picked ones to the floor (End).");
+				ImGui::SameLine();
+
+				if (ImGui::Button("Focus"))
+				{
+					FocusSelection();
+				}
+
+				ImGui::SetItemTooltip("Flies the camera to the picked ones (F).");
+				ImGui::SameLine();
+
+				if (ImGui::Button((click_mode == CLICK_LINK) ? "Linking..." : "Link"))
+				{
+					click_mode = (click_mode == CLICK_LINK) ? CLICK_PICK : CLICK_LINK;
+				}
+
+				ImGui::SetItemTooltip("Then click the entity the picked ones should trigger (L):\n"
+					"their target becomes its targetname (made up if it has none).");
 
 				ImGui::Separator();
 
@@ -2115,6 +2823,16 @@ namespace
 			{
 				AddEntity(new_class);
 			}
+
+			ImGui::SameLine();
+
+			if (ImGui::Button((click_mode == CLICK_PLACE) ? "Click in the view..." : "Click to place"))
+			{
+				click_mode = (click_mode == CLICK_PLACE) ? CLICK_PICK : CLICK_PLACE;
+			}
+
+			ImGui::SetItemTooltip("Then click where it goes (P): it lands on the floor there.\n"
+				"Hold Shift while clicking to place more; Esc stops.");
 		}
 
 		ImGui::End();
@@ -2136,17 +2854,17 @@ namespace
 		if (wanted[0] >= '0' && wanted[0] <= '9')
 		{
 			int number = atoi(wanted);
-			selected = (number >= 0 && number < (int)map_entities.size()) ? number : -1;
+			SelectOnly((number >= 0 && number < (int)map_entities.size()) ? number : -1);
 			return;
 		}
 
-		selected = -1;
+		SelectOnly(-1);
 
 		for (int i = 0; i < (int)map_entities.size() && selected < 0; i++)
 		{
 			if (map_entities[i].classname == wanted)
 			{
-				selected = i;
+				SelectOnly(i);
 			}
 		}
 
@@ -2568,6 +3286,102 @@ namespace
 		SyncLive();
 	}
 
+	/* editor_select_add <number or classname>: picks more (every one of a class) */
+	void SelectAddCommand(void)
+	{
+		if (Cmd_Argc() < 2)
+		{
+			Com_Printf("editor_select_add <entity number or classname>\n");
+			return;
+		}
+
+		LoadMapEntities();
+		const char *wanted = Cmd_Argv(1);
+
+		if (wanted[0] >= '0' && wanted[0] <= '9')
+		{
+			int number = atoi(wanted);
+
+			if (number >= 0 && number < (int)map_entities.size())
+			{
+				AddToSelection(number);
+			}
+
+			return;
+		}
+
+		for (int i = 0; i < (int)map_entities.size(); i++)
+		{
+			if (map_entities[i].classname == wanted)
+			{
+				AddToSelection(i);
+			}
+		}
+	}
+
+	/* editor_nudge <x> <y> <z>: moves every picked entity */
+	void NudgeCommand(void)
+	{
+		if (Cmd_Argc() < 4)
+		{
+			Com_Printf("editor_nudge <x> <y> <z>, moves the picked entities\n");
+			return;
+		}
+
+		LoadMapEntities();
+		const float delta[3] = {(float)atof(Cmd_Argv(1)), (float)atof(Cmd_Argv(2)), (float)atof(Cmd_Argv(3))};
+
+		MoveSelection(delta);
+		SyncLive();
+	}
+
+	/* editor_link <number>: the picked entities trigger that one */
+	void LinkCommand(void)
+	{
+		if (Cmd_Argc() < 2)
+		{
+			Com_Printf("editor_link <entity number>, the picked entities target it\n");
+			return;
+		}
+
+		LoadMapEntities();
+		LinkSelectionTo(atoi(Cmd_Argv(1)));
+		SyncLive();
+	}
+
+	/* editor_grid [size]: shows or sets the grid */
+	void GridCommand(void)
+	{
+		if (Cmd_Argc() >= 2)
+		{
+			grid_size = std::clamp(atoi(Cmd_Argv(1)), 1, 256);
+		}
+
+		Com_Printf("editor grid: %d units\n", grid_size);
+	}
+
+	/* editor_picked: prints the picked entities (tests, scripts) */
+	void PickedCommand(void)
+	{
+		LoadMapEntities();
+
+		for (int index : selection)
+		{
+			if (index >= 0 && index < (int)map_entities.size())
+			{
+				const char *origin = KeyValue(map_entities[index], "origin");
+				const char *target = KeyValue(map_entities[index], "target");
+				const char *name = KeyValue(map_entities[index], "targetname");
+
+				Com_Printf("EDITOR-PICKED %d %s origin=\"%s\" target=\"%s\" targetname=\"%s\"\n", index,
+					map_entities[index].classname.c_str(), origin ? origin : "", target ? target : "",
+					name ? name : "");
+			}
+		}
+	}
+
+	void CopyCommand(void) { LoadMapEntities(); DuplicateSelected(); SyncLive(); }
+	void DropCommand(void) { LoadMapEntities(); DropSelected(); SyncLive(); }
 	void DeleteCommand(void) { LoadMapEntities(); DeleteSelected(); SyncLive(); }
 	void UndoCommand(void) { Undo(); SyncLive(); }
 	void RedoCommand(void) { Redo(); SyncLive(); }
@@ -2668,6 +3482,8 @@ namespace
 			case SDLK_COMMA: return ImGuiKey_Comma;
 			case SDLK_SLASH: return ImGuiKey_Slash;
 			case SDLK_SEMICOLON: return ImGuiKey_Semicolon;
+			case SDLK_LEFTBRACKET: return ImGuiKey_LeftBracket;
+			case SDLK_RIGHTBRACKET: return ImGuiKey_RightBracket;
 			default: return ImGuiKey_None;
 		}
 	}
@@ -2708,6 +3524,13 @@ Editor_Init(void)
 	Cmd_AddCommand("editor", ToggleEditor);
 	Cmd_AddCommand("editor_select", SelectCommand);
 	Cmd_AddCommand("editor_set", SetCommand);
+	Cmd_AddCommand("editor_select_add", SelectAddCommand);
+	Cmd_AddCommand("editor_nudge", NudgeCommand);
+	Cmd_AddCommand("editor_link", LinkCommand);
+	Cmd_AddCommand("editor_grid", GridCommand);
+	Cmd_AddCommand("editor_picked", PickedCommand);
+	Cmd_AddCommand("editor_copy", CopyCommand);
+	Cmd_AddCommand("editor_drop", DropCommand);
 	Cmd_AddCommand("editor_delete", DeleteCommand);
 	Cmd_AddCommand("editor_add", AddCommand);
 	Cmd_AddCommand("editor_undo", UndoCommand);
@@ -2728,6 +3551,13 @@ Editor_Shutdown(void)
 
 	Cmd_RemoveCommand("editor");
 	Cmd_RemoveCommand("editor_select");
+	Cmd_RemoveCommand("editor_select_add");
+	Cmd_RemoveCommand("editor_nudge");
+	Cmd_RemoveCommand("editor_link");
+	Cmd_RemoveCommand("editor_grid");
+	Cmd_RemoveCommand("editor_picked");
+	Cmd_RemoveCommand("editor_copy");
+	Cmd_RemoveCommand("editor_drop");
 	Cmd_RemoveCommand("editor_set");
 	Cmd_RemoveCommand("editor_delete");
 	Cmd_RemoveCommand("editor_add");
@@ -2844,13 +3674,27 @@ Editor_HandleEvent(const void *sdl_event)
 				float x = event->button.x * scale, y = event->button.y * scale;
 				int part = GizmoHit(x, y);
 
-				if (part != GIZMO_NONE)
+				if (click_mode == CLICK_PLACE)
 				{
-					StartDrag(part, x, y);
+					PlaceAtScreen(new_class, x, y);
+					click_mode = io.KeyShift ? CLICK_PLACE : CLICK_PICK; /* Shift: keep placing */
+				}
+				else if (click_mode == CLICK_LINK)
+				{
+					LinkSelectionTo(PickAt(x, y));
+					click_mode = CLICK_PICK;
+				}
+				else if (part != GIZMO_NONE)
+				{
+					StartDrag(part, x, y, io.KeyShift);
+				}
+				else if (io.KeyCtrl)
+				{
+					ToggleSelected(PickAt(x, y));
 				}
 				else
 				{
-					selected = PickAt(x, y);
+					SelectOnly(PickAt(x, y));
 				}
 			}
 
@@ -3010,6 +3854,7 @@ Editor_Draw(void)
 	hovered = (!io.WantCaptureMouse && !looking && gizmo_hover == GIZMO_NONE && gizmo_drag == GIZMO_NONE) ?
 		PickAt(io.MousePos.x, io.MousePos.y) : -1;
 	DrawMarkers();
+	DrawLinks();
 	DrawGizmo();
 
 	/* shortcuts, when no text field has the keyboard */
@@ -3032,9 +3877,63 @@ Editor_Draw(void)
 		{
 			DuplicateSelected();
 		}
+		else if (ImGui::IsKeyChordPressed(ImGuiMod_Ctrl | ImGuiKey_A))
+		{
+			SelectOnly(-1);
+
+			for (int i = 0; i < (int)map_entities.size(); i++)
+			{
+				if (show_kind[map_entities[i].kind] && map_entities[i].classname != "worldspawn")
+				{
+					AddToSelection(i);
+				}
+			}
+		}
 		else if (ImGui::IsKeyPressed(ImGuiKey_Delete, false))
 		{
 			DeleteSelected();
+		}
+		else if (!io.KeyCtrl && !looking)
+		{
+			if (ImGui::IsKeyPressed(ImGuiKey_F, false))
+			{
+				FocusSelection();
+			}
+			else if (ImGui::IsKeyPressed(ImGuiKey_End, false))
+			{
+				DropSelected();
+			}
+			else if (ImGui::IsKeyPressed(ImGuiKey_LeftBracket, false))
+			{
+				grid_size = std::max(1, grid_size / 2);
+			}
+			else if (ImGui::IsKeyPressed(ImGuiKey_RightBracket, false))
+			{
+				grid_size = std::min(256, grid_size * 2);
+			}
+			else if (ImGui::IsKeyPressed(ImGuiKey_L, false))
+			{
+				click_mode = (click_mode == CLICK_LINK) ? CLICK_PICK : CLICK_LINK;
+			}
+			else if (ImGui::IsKeyPressed(ImGuiKey_P, false))
+			{
+				click_mode = (click_mode == CLICK_PLACE) ? CLICK_PICK : CLICK_PLACE;
+			}
+			else if (ImGui::IsKeyPressed(ImGuiKey_Escape, false))
+			{
+				if (click_mode != CLICK_PICK)
+				{
+					click_mode = CLICK_PICK;
+				}
+				else
+				{
+					SelectOnly(-1);
+				}
+			}
+			else
+			{
+				NudgeKeys();
+			}
 		}
 	}
 
@@ -3045,7 +3944,9 @@ Editor_Draw(void)
 		ImGui::TextUnformatted("F8 closes the editor. Hold the right mouse button");
 		ImGui::TextUnformatted("to look; WASD flies, Space up, C down, Shift fast.");
 		ImGui::TextUnformatted("Click a box to pick it; drag the arrows to move it");
-		ImGui::TextUnformatted("(8 unit steps, Ctrl: free), the ring to turn it.");
+		ImGui::TextUnformatted("(grid steps, Ctrl: free, Shift: copy), the ring to turn it.");
+		ImGui::TextUnformatted("Ctrl+click picks more. Arrows/PgUp/PgDn nudge, F focus,");
+		ImGui::TextUnformatted("End drop, L link, P place, [ ] grid, Esc unpick.");
 		ImGui::Text("%.0f frames a second", io.Framerate);
 		ImGui::SeparatorText("Changes");
 
@@ -3119,7 +4020,25 @@ Editor_Draw(void)
 			}
 		}
 
+		ImGui::Checkbox("Links", &show_all_links);
+		ImGui::SetItemTooltip("Lines from every shown entity to what it triggers.\n"
+			"The picked ones' links always show: yellow out, cyan in.");
 		ImGui::SliderFloat("Distance", &show_distance, 256.0f, 4096.0f, "%.0f units");
+		ImGui::SetNextItemWidth(120 * current_scale);
+
+		if (ImGui::InputInt("Grid", &grid_size, 0, 0))
+		{
+			grid_size = std::clamp(grid_size, 1, 256);
+		}
+
+		ImGui::SetItemTooltip("Moves snap to it. [ halves it, ] doubles it.");
+
+		if (click_mode != CLICK_PICK)
+		{
+			ImGui::TextColored(ImVec4(1, 0.85f, 0.25f, 1), (click_mode == CLICK_PLACE) ?
+				"Click in the view to place %s (Esc stops)." : "Click what the picked ones should trigger (Esc stops).",
+				new_class);
+		}
 	}
 
 	ImGui::End();

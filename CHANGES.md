@@ -5,6 +5,20 @@ tag on the [releases page](https://github.com/Rizilla-OG/OPtech2/releases); unde
 changes were made, with new things first and fixes after. The upstream history is in
 `CHANGELOG.old`.
 
+## Not released yet
+
+### 2026-11-30
+
+- **Editor: modder tools.** Pick more than one entity (Ctrl+click, Ctrl+A, Shift+click a run in the list),
+  and the arrows, ring, Delete and Copy act on all of them. Moves snap to a grid you set (`[` and `]`, 1 to
+  256 units), the arrow keys and Page Up/Down nudge one grid step, End drops the picked entities to the floor,
+  F flies the camera to them, and Shift-dragging an arrow moves copies. Lines show what triggers what (yellow
+  out of the picked ones, cyan into them, a Links checkbox for all); L then a click links the picked entities
+  to another (a free `targetname` is made up), and P then a click places a new entity on the floor where you
+  point. The Entities list finds by class, any value or `key=value`, and picks everything found. New console
+  commands `editor_select_add`, `editor_picked`, `editor_nudge`, `editor_drop`, `editor_copy`, `editor_link`
+  and `editor_grid`, and a new editor-tools check.
+
 ## M2 preview 7 (`m2-preview-7`, 2026-11-28 to 2026-11-29)
 
 ### 2026-11-29

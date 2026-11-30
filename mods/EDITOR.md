@@ -24,23 +24,61 @@ editor is open; press F8 again to go back to the game.
 | Look around | hold the right mouse button and move the mouse |
 | Fly | W A S D, Space up, C down, hold Shift to go faster |
 | Pick an entity | click its box, or click it in the Entities list |
-| Move it | drag one of its arrows (red X, green Y, blue Z) |
-| Turn it | drag the ring around it (changes its `angle`) |
-| Move or turn freely | hold Ctrl while dragging (else 8 unit and 15 degree steps) |
+| Pick more than one | Ctrl+click boxes (Ctrl+click again takes one out); in the list, Ctrl+click or Shift+click a run |
+| Pick every shown one | Ctrl+A (the kinds the Show checkboxes show) |
+| Unpick | Esc, or click empty space |
+| Move them | drag one of the arrows (red X, green Y, blue Z): every picked entity moves together |
+| Turn them | drag the ring (changes each one's `angle`) |
+| Move or turn freely | hold Ctrl while dragging (else grid steps and 15 degree steps) |
+| Copy and move the copies | hold Shift when you start dragging an arrow |
+| Nudge them one grid step | arrow keys (along the world axis nearest to where you look), Page Up / Page Down for up and down |
+| Change the grid | `[` halves it, `]` doubles it (1 to 256, starts at 8), or the Grid box |
+| Drop them to the floor | End, or Drop in the Entity window |
+| Fly to them | F, Focus in the Entity window, or double-click in the Entities list |
+| Link them | L (or Link), then click the entity they should trigger |
+| Place a new entity | P (or Click to place), then click where it goes; Shift+click keeps placing |
 | Undo, redo | Ctrl+Z, Ctrl+Y (or Ctrl+Shift+Z) |
-| Copy it | Ctrl+D, or Copy in the Entity window |
-| Delete it | Delete, or Delete in the Entity window |
+| Copy them | Ctrl+D, or Copy in the Entity window (one grid step over, 16 at least) |
+| Delete them | Delete, or Delete in the Entity window |
 | Save | Ctrl+S, or Save |
 
 Each entity has a box coloured by kind: red monsters, green items, blue player
 starts, yellow lights, cyan triggers, purple brush entities (doors, lifts),
 grey everything else. The Show checkboxes hide kinds (triggers and brush
 entities start hidden), and the Distance slider hides boxes further away. The
-picked entity is drawn in white and always shown.
+picked entities are drawn in white and always shown.
+
+Lines show what triggers what (`target`, `killtarget`, `pathtarget`,
+`combattarget`, `deathtarget`, `healthtarget`, `itemtarget` pointing at a
+`targetname`): yellow from the picked entities to what they trigger, cyan
+from whatever triggers them. The **Links** checkbox draws every shown
+entity's lines, in grey.
+
+### The Entities list
+
+**Find** keeps the entities whose class or any key value has every word you
+type: `monster` finds every monster, `target=t1` finds what triggers `t1`,
+`monster spawnflags=256` finds monsters with that flag. **Pick all found**
+picks them all (to move or delete them together). Entities with a
+`targetname` show it in brackets.
+
+### Linking
+
+Pick what should do the triggering (a button, a trigger, several monsters),
+press **L**, then click what should be triggered (a door, a light). The
+picked entities' `target` is set to its `targetname`; if it has none it gets
+a free one (`t1`, `t2`, ...). One undo step takes it all back.
+
+### Placing
+
+**P** (or **Click to place** under New entity) places the class in the
+classname box where you click: it flies along the pointer until it touches
+the world, snaps to the grid where it fits, and drops to the floor. Hold
+Shift while clicking to place several; Esc stops.
 
 ### The Entity window
 
-It lists the picked entity's keys. Click a value to change it; the change
+It lists the last picked entity's keys (and how many more are picked). Click a value to change it; the change
 shows at once, and one visit to a field is one undo step. **x** removes a key.
 **Add a key** adds one (or changes it, if it's there). **New entity** places
 an entity of any class 128 units in front of the camera.
@@ -171,7 +209,14 @@ them.
 | `editor_select <number or classname>` | picks an entity by its number, or the first of a class |
 | `editor_set <key> <value>` | sets a key on the picked entity; `""` removes it |
 | `editor_add <classname> [x y z]` | adds an entity there (else in front of the camera) and picks it |
-| `editor_delete` | deletes the picked entity |
+| `editor_select_add <number or classname>` | picks one more, or every entity of a class |
+| `editor_picked` | prints the picked entities (number, class, origin, target, targetname) |
+| `editor_nudge <x> <y> <z>` | moves the picked entities |
+| `editor_drop` | drops the picked point entities to the floor |
+| `editor_copy` | copies the picked point entities one grid step over, and picks the copies |
+| `editor_link <number>` | the picked entities trigger that one (`target` = its `targetname`) |
+| `editor_grid [size]` | shows or sets the grid (1 to 256) |
+| `editor_delete` | deletes the picked entities |
 | `editor_undo`, `editor_redo` | undo, redo |
 | `editor_save` | writes `maps/<map>.edits` |
 | `editor_reload` | saves and starts the map again |
