@@ -609,6 +609,7 @@ set(Client-Source
 	${CLIENT_SRC_DIR}/sound/wave.c
 	${CLIENT_SRC_DIR}/vid/vid.c
 	${CLIENT_SRC_DIR}/editor/editor.cpp
+	${CLIENT_SRC_DIR}/editor/entity_defs.cpp
 	${CLIENT_SRC_DIR}/editor/imgui/imgui.cpp
 	${CLIENT_SRC_DIR}/editor/imgui/imgui_demo.cpp
 	${CLIENT_SRC_DIR}/editor/imgui/imgui_draw.cpp
@@ -1308,6 +1309,12 @@ add_custom_target(optech2_defs ALL
 	COMMAND ${CMAKE_COMMAND} -E copy_directory
 		${CMAKE_SOURCE_DIR}/stuff/defs
 		${OPTECH2_FONT_DIR}/../defs)
+# optech2: the stock entity definitions for the editor (tools/gen_fgd.py
+# writes them from the game code), copied on every build
+add_custom_target(optech2_fgd ALL
+	COMMAND ${CMAKE_COMMAND} -E copy_directory
+		${CMAKE_SOURCE_DIR}/stuff/fgd
+		${OPTECH2_FONT_DIR}/../fgd)
 # optech2: our own pictures (the startup splash), copied on every build
 add_custom_target(optech2_pics ALL
 	COMMAND ${CMAKE_COMMAND} -E copy_directory

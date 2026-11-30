@@ -1128,6 +1128,8 @@ assets:
 	cp stuff/menus/*.menu stuff/menus/*.lua $(BINDIR)/baseq2/menus/
 	${Q}mkdir -p $(BINDIR)/baseq2/defs
 	cp stuff/defs/*.materials $(BINDIR)/baseq2/defs/
+	${Q}mkdir -p $(BINDIR)/baseq2/fgd
+	cp stuff/fgd/*.fgd $(BINDIR)/baseq2/fgd/
 	${Q}mkdir -p $(BINDIR)/baseq2/pics
 	cp stuff/pics/*.png $(BINDIR)/baseq2/pics/
 
@@ -1390,6 +1392,7 @@ JOLT_OBJS_ := $(patsubst %.cpp,%.o,$(shell find src/common/physics/jolt/Jolt -na
 CLIENT_OBJS_ := \
 	$(JOLT_OBJS_) \
 	src/client/editor/editor.o \
+	src/client/editor/entity_defs.o \
 	src/client/editor/imgui/imgui.o \
 	src/client/editor/imgui/imgui_demo.o \
 	src/client/editor/imgui/imgui_draw.o \

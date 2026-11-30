@@ -34,7 +34,7 @@ extern "C"
 	int Editor_Active(void);
 
 	/* an SDL event (SDL_Event *); true if the editor used it and the game
-	   shouldn't see it. F10 opens and closes the editor */
+	   shouldn't see it. F8 opens and closes the editor */
 	int Editor_HandleEvent(const void *sdl_event);
 
 	/* draws the editor over everything, each frame it's open */

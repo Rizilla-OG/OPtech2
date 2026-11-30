@@ -1,0 +1,3019 @@
+// OpenTech2 entity definitions for the stock game (baseq2).
+// Written by tools/gen_fgd.py from the game code's QUAKED notes and spawn field
+// tables; edit those and run it again rather than editing this file.
+// Mods ship their own fgd/<name>.fgd; a class there replaces the one here.
+
+@baseclass = EditorFlags [
+    spawnflags(flags) = [
+        256 : "Not in Easy" : 0
+        512 : "Not in Normal" : 0
+        1024 : "Not in Hard" : 0
+        2048 : "Not in Deathmatch" : 0
+        4096 : "Not in Coop" : 0
+        16384 : "Coop only" : 0
+    ]
+]
+
+@baseclass = Targetname [
+    targetname(target_source) : "Name" : : "Other entities fire this one by this name."
+]
+
+@baseclass = Targets [
+    target(target_destination) : "Target" : : "Fired when this one is used or triggered."
+    killtarget(target_destination) : "Kill target" : : "Removed from the level when this one fires."
+    delay(float) : "Delay" : : "Seconds before the targets fire."
+    message(string) : "Message" : : "Printed on the screen when this one fires."
+]
+
+@baseclass = Angle [
+    angle(integer) : "Facing (yaw)" : 0 : "Degrees; -1 points up, -2 down."
+]
+
+@baseclass base(EditorFlags, Targetname, Angle) = Monster [
+    target(target_destination) : "Target" : : "Path corner to walk to, or fired when it first sees a player."
+    combattarget(target_destination) : "Combat target" : : "Point it runs to when it starts fighting."
+    deathtarget(target_destination) : "Death target" : : "Fired when it dies."
+    killtarget(target_destination) : "Kill target"
+    item(string) : "Item it drops" : : "An item classname, dropped when it dies."
+    health_multiplier(float) : "Health multiplier" : 1
+]
+
+@baseclass base(EditorFlags, Targetname, Angle) = Item [
+    target(target_destination) : "Target" : : "Fired when it's picked up."
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = ammo_bullets
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = ammo_cells
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = ammo_disruptor
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = ammo_flares
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = ammo_flechettes
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = ammo_grenades
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = ammo_magslug
+[
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = ammo_nuke
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = ammo_prox
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = ammo_rockets
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = ammo_shells
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = ammo_slugs
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = ammo_tesla
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = ammo_trap
+[
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(128 128 128) = choose_cdtrack : "Heretic 2: Sets CD track"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-48 -48 -48, 48 48 48) color(255 128 128) = dm_dball_ball_start : "Deathball ball start point"
+[
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(255 128 128) = dm_dball_goal : "Deathball goal"
+[
+    spawnflags(flags) = [
+        1 : "Team1" : 0
+        2 : "Team2" : 0
+    ]
+    wait(float) : "wait" : : "score to be given for this goal (default 10) player gets score+5."
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(255 128 128) = dm_dball_speed_change : "Deathball ball speed changing field."
+[
+    spawnflags(flags) = [
+        1 : "Oneway" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-16 -16 -24, 16 16 32) color(255 128 128) = dm_dball_team1_start : "Deathball team 1 start point"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-16 -16 -24, 16 16 32) color(255 128 128) = dm_dball_team2_start : "Deathball team 2 start point"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-16 -16 -16, 16 16 16) color(76 76 255) = dm_tag_token : "The tag token for deathmatch tag games."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(255 128 0) = dynamic_light : "Dynamic KEX light"
+[
+    spawnflags(flags) = [
+        1 : "Start off" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(76 76 255) = env_fire : "Heretic 2: Flame effect. Does not emit light."
+[
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(0 128 204) = func_animation : "Similar to func_wall, but triggering it will toggle animation state rather than going on/off."
+[
+    spawnflags(flags) = [
+        1 : "Start on" : 0 : "will start in alterate animation"
+    ]
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(0 0 0) = func_areaportal : "This is a non-visible object that divides the world into areas that are seperated when this portal is not activated. Usually enclosed in the middle of a door."
+[
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(0 128 204) = func_button : "When a button is touched, it moves some distance in the direction of it's angle, triggers all of it's targets, waits some time, then returns to it's original position where it can be triggered again."
+[
+    angle(integer) : "angle" : : "determines the opening direction"
+    target(target_destination) : "target" : : "all entities with a matching targetname will be used"
+    speed(float) : "speed" : : "override the default 40 speed"
+    wait(float) : "wait" : : "override the default 1 second wait (-1 = never return)"
+    lip(integer) : "lip" : : "override the default 4 pixel lip remaining at end of move"
+    health(integer) : "health" : : "if set, the button must be killed instead of touched"
+    sounds(choices) : "sounds" = [
+        1 : "silent"
+        2 : "steam metal"
+        3 : "wooden clunk"
+        4 : "metallic click"
+        5 : "in-out"
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(0 0 255) = func_clock : "target a target_string with this"
+[
+    spawnflags(flags) = [
+        1 : "Timer up" : 0 : "and TIMER_DOWN run for 'count' seconds and the fire 'pathtarget'"
+        2 : "Timer down" : 0
+        4 : "Start off" : 0
+        8 : "Multi use" : 0
+    ]
+    style(integer) : "style" : : "0 'xx' 1 'xx:xx' 2 'xx:xx:xx'"
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(0 128 204) = func_conveyor : "Conveyors are stationary brushes that move what's on them. The brush should be have a surface with at least one current content enabled."
+[
+    spawnflags(flags) = [
+        1 : "Start on" : 0
+        2 : "Toggle" : 0
+    ]
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(0 128 204) = func_door
+[
+    spawnflags(flags) = [
+        1 : "Start open" : 0 : "the door to moves to its destination when spawned, and operate in reverse."
+        4 : "Crusher" : 0
+        8 : "Nomonster" : 0 : "monsters will not trigger this door"
+        16 : "Animated" : 0
+        32 : "Toggle" : 0 : "wait in both the start and end states for a trigger event."
+        64 : "Animated fast" : 0
+    ]
+    message(string) : "message" : : "is printed when the door is touched if it is a trigger door and it hasn't been fired yet"
+    angle(integer) : "angle" : : "determines the opening direction"
+    health(integer) : "health" : : "if set, door must be shot open"
+    speed(float) : "speed" : : "movement speed (100 default)"
+    wait(float) : "wait" : : "wait before returning (3 default, -1 = never return)"
+    lip(integer) : "lip" : : "lip remaining at end of move (8 default)"
+    dmg(integer) : "dmg" : : "damage to inflict when blocked (2 default)"
+    sounds(choices) : "sounds" = [
+        1 : "silent"
+        2 : "light"
+        3 : "medium"
+        4 : "heavy"
+    ]
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(0 128 204) = func_door_rotating
+[
+    spawnflags(flags) = [
+        1 : "Start open" : 0 : "the door to moves to its destination when spawned, and operate in reverse."
+        2 : "Reverse" : 0 : "will cause the door to rotate in the opposite direction."
+        4 : "Crusher" : 0
+        8 : "Nomonster" : 0 : "monsters will not trigger this door"
+        16 : "Animated" : 0
+        32 : "Toggle" : 0 : "causes the door to wait in both the start and end states for a trigger event."
+        64 : "X axis" : 0
+        128 : "Y axis" : 0
+    ]
+    distance(integer) : "distance" : : "is how many degrees the door will be rotated."
+    speed(float) : "speed" : : "determines how fast the door moves; default value is 100."
+    message(string) : "message" : : "is printed when the door is touched if it is a trigger door and it hasn't been fired yet"
+    angle(integer) : "angle" : : "determines the opening direction"
+    health(integer) : "health" : : "if set, door must be shot open"
+    wait(float) : "wait" : : "wait before returning (3 default, -1 = never return)"
+    dmg(integer) : "dmg" : : "damage to inflict when blocked (2 default)"
+    sounds(choices) : "sounds" = [
+        1 : "silent"
+        2 : "light"
+        3 : "medium"
+        4 : "heavy"
+    ]
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(0 128 204) = func_door_secret : "A secret door. Slide back and then to the side."
+[
+    spawnflags(flags) = [
+        1 : "Always shoot" : 0 : "door is shootebale even if targeted"
+        2 : "1st left" : 0 : "1st move is left of arrow"
+        4 : "1st down" : 0 : "1st move is down from arrow"
+    ]
+    angle(integer) : "angle" : : "determines the direction"
+    dmg(integer) : "dmg" : : "damage to inflic when blocked (default 2)"
+    wait(float) : "wait" : : "how long to hold in the open position (default 5, -1 means hold)"
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(0 128 204) = func_door_secret2 : "Basic secret door. Slides back, then to the left. Angle determines direction."
+[
+    spawnflags(flags) = [
+        1 : "Open once" : 0 : "= not implemented yet"
+        2 : "1st left" : 0 : "= 1st move is left/right of arrow"
+        4 : "1st down" : 0 : "= 1st move is forwards/backwards"
+        8 : "No shoot" : 0 : "= not implemented yet"
+        16 : "Always shoot" : 0 : "= even if targeted, keep shootable"
+        32 : "Slide right" : 0
+        64 : "Slide forward" : 0
+    ]
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(0 128 204) = func_explosive : "Any brush that you want to explode or break apart.  If you want an explosion, set dmg and it will do a radius explosion of that amount at the center of the bursh."
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+        2 : "Animated" : 0
+        4 : "Animated fast" : 0
+        8 : "Inactive" : 0 : "specifies that the entity is not explodable until triggered. If you use this you must"
+    ]
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(0 255 0) = func_eye : "Call of the Machine's watching eyes (re-release): turns to watch the nearest player. 'eye_position': the eye, forward right up from the brush's origin along its angles (or 'pathtarget': an info_notnull there);"
+[
+    radius(float) : "radius" : : "(512) how far it sees; 'vision_cone' (0.5) how wide, as a dot"
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(255 0 255) = func_force_wall : "A vertical particle force wall. Turns on and solid when triggered. If someone is in the force wall when it turns on, they're telefragged."
+[
+    spawnflags(flags) = [
+        1 : "Start on" : 0 : "forcewall begins activated. triggering will turn it off."
+    ]
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(0 0 0) = func_group : "Used to group brushes together just for editor convenience."
+[
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(255 0 0) = func_killbox : "Kills everything inside when fired, irrespective of protection."
+[
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(0 128 204) = func_object : "This is solid bmodel that will fall if it's support it removed."
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+        2 : "Animated" : 0
+        4 : "Animated fast" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(255 128 0) = func_object_repair : "object to be repaired. The default delay is 1 second"
+[
+    delay(float) : "delay" : : "the delay in seconds for spark to occur"
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(0 128 204) = func_plat : "speed -> default 150"
+[
+    spawnflags(flags) = [
+        1 : "Plat low trigger" : 0
+    ]
+    speed(float) : "speed" : : "overrides default 200."
+    accel(float) : "accel" : : "overrides default 500"
+    lip(integer) : "lip" : : "overrides default 8 pixel lip"
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(0 128 204) = func_plat2 : "speed default 150"
+[
+    spawnflags(flags) = [
+        1 : "Plat low trigger" : 0 : "creates a short trigger field at the bottom"
+        2 : "Plat2 toggle" : 0 : "plat will not return to default position."
+        4 : "Plat2 top" : 0 : "plat's default position will the the top."
+        8 : "Plat2 trigger top" : 0 : "plat will trigger it's targets each time it hits top"
+        16 : "Plat2 trigger bottom" : 0 : "plat will trigger it's targets each time it hits bottom"
+        32 : "Box lift" : 0 : "this indicates that the lift is a box, rather than just a platform"
+    ]
+    speed(float) : "speed" : : "overrides default 200."
+    accel(float) : "accel" : : "overrides default 500"
+    lip(integer) : "lip" : : "no default"
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(0 128 204) = func_rotate_train : "Oblivion: Rotating trains are moving platforms that players can ride. The target origin specifies the exact point of the train at each corner. The train spawns at the first target it is pointing at. If the train is the target of a button or trigger, it will not begin moving until activated."
+[
+    spawnflags(flags) = [
+        1 : "Start on" : 0
+        2 : "Toggle" : 0
+        4 : "Block stops" : 0
+    ]
+    speed(float) : "speed" : : "default 100"
+    dmg(integer) : "dmg" : : "default 100"
+    noise(string) : "noise" : : "looping sound to play when the train is in motion"
+    wait(float) : "wait" : : "pause before advancing"
+    duration(float) : "duration" : : "overrides travel time for the next leg"
+    rotate(vector) : "rotate" : : "x y z angle delta for the next leg"
+    speeds(vector) : "speeds" : : "x y z angular speeds for the next leg"
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(0 128 204) = func_rotating : "You need to have an origin brush as part of this entity. The center of that brush will be the point around which it is rotated. It will rotate around the Z axis by default. You can check either the X_AXIS or Y_AXIS box to change that."
+[
+    spawnflags(flags) = [
+        1 : "Start on" : 0
+        2 : "Reverse" : 0 : "will cause the it to rotate in the opposite direction."
+        4 : "X axis" : 0
+        8 : "Y axis" : 0
+        16 : "Touch pain" : 0
+        32 : "Stop" : 0 : "mean it will stop moving instead of pushing entities"
+        64 : "Animated" : 0
+        128 : "Animated fast" : 0
+        256 : "East" : 0
+        512 : "Med" : 0
+        1024 : "Hard" : 0
+        2048 : "Dm" : 0
+        4096 : "Coop" : 0
+        8192 : "Accel" : 0 : "means it will accelerate to it's final speed and decelerate when shutting down."
+    ]
+    speed(float) : "speed" : : "determines how fast it moves; default value is 100."
+    dmg(integer) : "dmg" : : "damage to inflict when blocked (2 default)"
+    accel(float) : "accel" : : "if specified, is how much the rotation speed will increase per .1sec."
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(76 26 153) = func_timer
+[
+    spawnflags(flags) = [
+        1 : "Start on" : 0
+    ]
+    wait(float) : "wait" : : "base time between triggering all targets, default is 1"
+    random(float) : "random" : : "wait variance, default is 0"
+    delay(float) : "delay" : : "delay before first firing when turned on, default is 0"
+    pausetime(float) : "pausetime" : : "additional delay used only the very first time and only if spawned with START_ON"
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(0 128 204) = func_train : "Trains are moving platforms that players can ride. The targets origin specifies the min point of the train at each corner. The train spawns at the first target it is pointing at. If the train is the target of a button or trigger, it will not begin moving until activated."
+[
+    spawnflags(flags) = [
+        1 : "Start on" : 0
+        2 : "Toggle" : 0
+        4 : "Block stops" : 0
+    ]
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(0 128 204) = func_wall : "This is just a solid wall if not inhibited"
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0 : "the wall will not be present until triggered"
+        2 : "Toggle" : 0 : "only valid for TRIGGER_SPAWN walls"
+        4 : "Start on" : 0 : "only valid for TRIGGER_SPAWN walls"
+        8 : "Animated" : 0
+        16 : "Animated fast" : 0
+    ]
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(0 128 204) = func_water : "func_water is a moveable water brush.  It must be targeted to operate. Use a non-water texture at your own risk."
+[
+    spawnflags(flags) = [
+        1 : "Start open" : 0 : "causes the water to move to its destination when spawned"
+    ]
+    angle(integer) : "angle" : : "determines the opening direction (up or down only)"
+    speed(float) : "speed" : : "movement speed (25 default)"
+    wait(float) : "wait" : : "wait before returning (-1 default, -1 = TOGGLE)"
+    lip(integer) : "lip" : : "lip remaining at end of move (0 default)"
+    sounds(choices) : "sounds" : : "(yes, these need to be changed)" = [
+        0 : "no sound"
+        1 : "water"
+        2 : "lava"
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(128 76 0) = hint_path : "Target: next hint path"
+[
+    spawnflags(flags) = [
+        1 : "End" : 0 : "set this flag on the endpoints of each hintpath."
+    ]
+    wait(float) : "wait" : : "- set this if you want the monster to freeze when they touch this hintpath"
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-4 -4 -4, 4 4 4) color(0 128 0) = info_notnull : "Used as a positional target for lighting."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-4 -4 -4, 4 4 4) color(0 128 0) = info_null : "Used as a positional target for spotlights, etc."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-16 -16 -24, 16 16 32) color(255 0 255) = info_player_coop : "potential spawning position for coop games"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-16 -16 -24, 16 16 32) color(255 0 255) = info_player_coop_lava : "potential spawning position for coop games on rmine2 where lava level needs to be checked"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-16 -16 -24, 16 16 32) color(255 0 255) = info_player_deathmatch : "potential spawning position for deathmatch games"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-16 -16 -24, 16 16 32) color(255 0 255) = info_player_intermission : "The deathmatch intermission point will be at one of these Use 'angles' instead of 'angle', so you can set pitch or roll as well as yaw.  'pitch yaw roll'"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-16 -16 -24, 16 16 32) color(255 0 0) = info_player_start : "The normal starting point for a level."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-16 -16 -24, 16 16 32) color(255 0 0) = info_player_team1 : "potential team1 spawning position for ctf games"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-16 -16 -24, 16 16 32) color(0 0 255) = info_player_team2 : "potential team2 spawning position for ctf games"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-16 -16 -24, 16 16 32) color(128 128 128) = info_teleport_destination : "Destination marker for a teleporter."
+[
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = item_adrenaline : "gives +1 to maximum health"
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = item_ancient_head : "Special item that gives +2 to maximum health"
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = item_armor_body
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = item_armor_combat
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = item_armor_jacket
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = item_armor_shard
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = item_bandolier
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = item_breather
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = item_compass
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = item_doppleganger
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = item_double
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = item_enviro
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -24, 16 16 32) color(255 51 0) = item_flag_team1
+[
+]
+
+@PointClass base(Item) size(-16 -16 -24, 16 16 32) color(255 51 0) = item_flag_team2
+[
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = item_health
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-10 -10 -10, 10 10 10) color(76 76 255) = item_health_full : "Heretic 2: health full pack (30)"
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-10 -10 -10, 10 10 10) color(76 76 255) = item_health_half : "Heretic 2: health full pack (30)"
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = item_health_large
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = item_health_mega
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = item_health_small
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = item_invisibility
+[
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = item_invulnerability
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = item_ir_goggles
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = item_pack
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = item_power_screen
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = item_power_shield
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = item_quad
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = item_quadfire
+[
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = item_silencer
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = item_sphere_defender
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = item_sphere_hunter
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = item_sphere_vengeance
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(0 128 204) = key_airstrike_target : "tank commander's head"
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(0 128 204) = key_blue_key : "normal door key - blue"
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(0 128 204) = key_commander_head : "tank commander's head"
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(0 128 204) = key_data_cd : "key for computer centers"
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(0 128 204) = key_data_spinner : "key for the city computer"
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(0 128 204) = key_explosive_charges : "warehouse circuits, key for N64"
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+        2 : "No touch" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(0 128 204) = key_green_key : "normal door key - blue"
+[
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = key_nuke
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = key_nuke_container
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(0 128 204) = key_pass : "security pass for the security level"
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(0 128 204) = key_power_core : "key for N64"
+[
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(0 128 204) = key_power_cube : "warehouse circuits"
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+        2 : "No touch" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(0 128 204) = key_pyramid : "key for the entrance of jail3"
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(0 128 204) = key_red_key : "normal door key - red"
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(0 128 204) = key_yellow_key : "normal door key - yellow, key for N64"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(0 255 0) = light : "Non-displayed light. Default light value is 300. Default style is 0. If targeted, will toggle between on and off. Default _cone value is 10 (used to set size of light for spotlights)"
+[
+    spawnflags(flags) = [
+        1 : "Start off" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-36.0 -36.0 -43.0, 36.0 36.0 43.0) color(0 255 0) = light_chandelier1 : "Heretic 2: Chandelier (dirty gold) A tarnished gold chandelier hung from chains."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-38.0 -38.0 -40.0, 18.0 18.0 40.0) color(0 255 0) = light_chandelier2 : "Heretic 2: Chandelier (dirty metal) A tarnished metal chandelier hung from chains."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-34.0 -34.0 -80.0, 34.0 34.0 0.0) color(0 255 0) = light_chandelier3 : "Heretic 2: Chandelier (gold & large) A golden chandelier."
+[
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(0 0 0) = light_flame_large_yellow
+[
+    spawnflags(flags) = [
+        2 : "10" : 0
+    ]
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(0 0 0) = light_flame_small_white
+[
+    spawnflags(flags) = [
+        2 : "12" : 0
+    ]
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(0 0 0) = light_flame_small_yellow : "Quake I: Large yellow flame Quake I: Small white flame Quake I: Small yellow flame Quake I: Small walltorch"
+[
+    spawnflags(flags) = [
+        2 : "12" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-2 -2 -12, 2 2 12) color(0 255 0) = light_mine1
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-2 -2 -12, 2 2 12) color(0 255 0) = light_mine2
+[
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(0 0 0) = light_torch_small_walltorch
+[
+    spawnflags(flags) = [
+        2 : "10" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-16 -16 -24, 16 16 32) color(255 128 0) = misc_actor
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-16 -16 -16, 16 16 16) color(255 0 0) = misc_amb4 : "Mal's amb4 loop entity"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-4 -4 -4, 4 4 4) color(255 128 0) = misc_banner : "The origin is the bottom of the banner. The banner is 128 tall."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-176 -120 -24, 176 120 72) color(255 128 0) = misc_bigviper : "This is a large stationary viper as seen in Paul's intro"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(255 128 0) = misc_blackhole
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-176 -120 -24, 176 120 72) color(255 128 0) = misc_crashviper : "This is a large viper about to crash"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-4 -64 0, 4 64 248) color(255 128 0) = misc_ctf_banner : "The origin is the bottom of the banner. The banner is 248 tall."
+[
+    spawnflags(flags) = [
+        1 : "Team2" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-4 -32 0, 4 32 124) color(255 128 0) = misc_ctf_small_banner : "The origin is the bottom of the banner. The banner is 124 tall."
+[
+    spawnflags(flags) = [
+        1 : "Team2" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-16 -16 0, 16 16 16) color(255 128 0) = misc_deadsoldier : "This is the dead player model. Comes in 6 exciting different poses!"
+[
+    spawnflags(flags) = [
+        1 : "On back" : 0
+        2 : "On stomach" : 0
+        4 : "Back decap" : 0
+        8 : "Fetal pos" : 0
+        16 : "Sit decap" : 0
+        32 : "Impaled" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(0 0 0, 0 0 0) color(128 128 128) = misc_drip : "Infinity: misc_drip entities."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-32 -32 0, 32 32 32) color(255 128 0) = misc_easterchick
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-32 -32 0, 32 32 32) color(255 128 0) = misc_easterchick2
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-32 -32 -16, 32 32 32) color(255 128 0) = misc_eastertank
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-16 -16 0, 16 16 40) color(0 128 204) = misc_explobox : "Large exploding box.  You can override its mass (100), health (80), and dmg (150)."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-32 -32 -32, 32 32 32) color(255 255 0) = misc_flare : "Creates a flare seen in the N64 version."
+[
+    spawnflags(flags) = [
+        1 : "Red" : 0
+        2 : "Green" : 0
+        4 : "Blue" : 0
+        8 : "Lock angle" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(255 0 0) = misc_gib_arm : "Intended for use with the target_spawner"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(255 0 0) = misc_gib_head : "Intended for use with the target_spawner"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(255 0 0) = misc_gib_leg : "Intended for use with the target_spawner"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-16 -16 0, 16 16 32) color(255 255 0) = misc_hologram : "Ship hologram seen in the N64 version or infinity hologram."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-16 -16 -24, 16 16 32) color(255 128 0) = misc_insane
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Crawl" : 0
+        8 : "Crucified" : 0
+        16 : "Stand ground" : 0
+        32 : "Always stand" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(0 128 204) = misc_lavaball : "Lava Balls. Shamelessly copied from Quake 1, like N64 guys probably did too."
+[
+    spawnflags(flags) = [
+        1 : "No explode" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(0 0 0, 0 0 0) color(128 128 128) = misc_lightning : "Infinity: Lightning sound spawner."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(255 0 0) = misc_model : "model   model to show (any format, e.g. models/x/y.iqm) frame   frame shown (with ANIMATE: first frame of the loop)"
+[
+    spawnflags(flags) = [
+        1 : "Animate" : 0 : "(optech2) loop 'count' frames from 'frame',"
+    ]
+    wait(float) : "wait" : : "seconds per frame (default 0.1)"
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-16 -16 -16, 16 16 16) color(255 0 0) = misc_nuke
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-16 -16 -16, 16 16 16) color(255 0 0) = misc_nuke_core : "toggles visible/not visible. starts visible."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-16 -16 0, 16 16 32) color(255 128 0) = misc_physics_prop : "a loose object that tumbles, gets pushed, shot and blown around (g_physics; without it, it just stands there)."
+[
+    model(string) : "model" : : "its model (needed)"
+    size(vector) : "size" : : "its box, full size: '32 32 32' by default; the origin is the middle of the box's bottom, like a barrel's"
+    mass(integer) : "mass" : : "100 by default (a player is 200, a barrel 400)"
+    health(integer) : "health" : : "breaks into debris after this much damage; none: it can't break"
+    skinnum(integer) : "skinnum" : : "its skin number"
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-32 -32 -32, 32 32 32) color(255 255 0) = misc_player_mannequin : "Creates a player mannequin that stands around."
+[
+    distance(integer) : "distance" : : "- Sets the type of gesture mannequin when use when triggered"
+    height(integer) : "height" : : "- Sets the type of model to use ( valid numbers: 1 - 3 )"
+    goals(string) : "goals" : : "- Name of the weapon to use."
+    image(string) : "image" : : "- Name of the player skin to use."
+    radius(float) : "radius" : : "- How much to scale the model in-game"
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(0 0 0, 0 0 0) color(128 128 128) = misc_rain : "Infinity: misc_rain entities."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-64 -64 0, 64 64 128) color(255 128 0) = misc_satellite_dish
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(0 0 255) = misc_screenfader : "Oblivion: Fades the player's screen from the first color to the second over time."
+[
+    spawnflags(flags) = [
+        1 : "Start on" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-16 -16 0, 16 16 32) color(255 128 0) = misc_strogg_ship : "This is a Storgg ship for the flybys. It is trigger_spawned, so you must have something use it for it to show up. There must be a path for it to follow once it is activated."
+[
+    speed(float) : "speed" : : "How fast it should fly"
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-32 -32 -24, 32 32 -16) color(255 0 0) = misc_teleporter : "Stepping onto this disc will teleport players to the targeted misc_teleporter_dest object."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-32 -32 -24, 32 32 -16) color(255 0 0) = misc_teleporter_dest : "Point teleporters at these."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(0 0 0, 0 0 0) color(128 128 128) = misc_text_caption : "Infinity: show text from file."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(255 0 0) = misc_transport : "Maxx's transport at end of game"
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(128 128 128) = misc_update_spawner : "Heretic 2: Updates level spawn point to trigger's position. Relevant for teleport spell."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-16 -16 0, 16 16 32) color(255 128 0) = misc_viper : "This is the Viper for the flyby bombing. It is trigger_spawned, so you must have something use it for it to show up. There must be a path for it to follow once it is activated."
+[
+    speed(float) : "speed" : : "How fast the Viper should fly"
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(255 0 0) = misc_viper_bomb
+[
+    dmg(integer) : "dmg" : : "how much boom should the bomb make?"
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(255 0 0) = misc_viper_missile
+[
+    dmg(integer) : "dmg" : : "how much boom should the bomb make? the default value is 250"
+]
+
+@PointClass base(Monster) size(-34 -25 -13, 45 43 41) color(255 128 0) = monster_alienship1
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-48 -48 -20, 48 48 48) color(255 128 0) = monster_arachnid
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-16, -16, -24, 16, 16, 40) color(255 128 0) = monster_army
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-52.0 -40.0 -64.0, 38.0 40.0 32.0) color(255 128 0) = monster_badass : "Oblivion Badass"
+[
+]
+
+@PointClass base(Monster) size(-2.0 -2.0 -25.0, 2.0 2.0 25.0) color(255 128 0) = monster_bee : "The bee"
+[
+]
+
+@PointClass base(Monster) size(-16 -16 -24, 16 16 32) color(255 128 0) = monster_berserk
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-56 -56 0, 56 56 80) color(255 128 0) = monster_boss2
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-32 -32 0, 32 32 90) color(255 128 0) = monster_boss3_stand : "Just stands and cycles in one place until targeted, then teleports away."
+[
+]
+
+@PointClass base(Monster) size(-64 -64 0, 64 64 72) color(255 128 0) = monster_boss5
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-16 -16 -24, 16 16 32) color(255 128 0) = monster_brain
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-56 -56 -44, 56 56 44) color(255 128 0) = monster_carrier
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-16 -16 -24, 16 16 32) color(255 128 0) = monster_chick
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-16 -16 -24, 16 16 32) color(255 128 0) = monster_chick_heat
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-32 -32 0, 32 32 48) color(255 128 0) = monster_commander_body : "Not really a monster, this is the Tank Commander's decapitated body. There should be a item_commander_head that has this as it's target."
+[
+]
+
+@PointClass base(Monster) size(-16 -16 -38, 16 16 27) color(255 128 0) = monster_cyborg : "Oblivion: Cyborg"
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-16 -16 -24, 16 16 32) color(255 128 0) = monster_daedalus : "This is the improved icarus monster."
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-32, -32, -24, 32, 32, 64) color(255 128 0) = monster_demon
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-32, -32, -24, 32, 32, 40) color(255 128 0) = monster_dog
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-16, -16, -24, 16, 16, 40) color(255 128 0) = monster_enforcer
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-32 -32 -24, 32 32 24) color(255 128 0) = monster_fixbot
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Fixit" : 0
+        8 : "Takeoff" : 0
+        16 : "Landing" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-16 -16 -24, 16 16 32) color(255 128 0) = monster_flipper
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-16 -16 -24, 16 16 32) color(255 128 0) = monster_floater
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-16 -16 -24, 16 16 32) color(255 128 0) = monster_floaterv
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-16 -16 -24, 16 16 32) color(255 128 0) = monster_flyer
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-16 -16 -24, 16 16 32) color(255 128 0) = monster_flyerv
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-24 -24 -24, 24 24 24) color(255 128 0) = monster_gekk
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+        8 : "Chant" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-32 -32 -24, 32 32 64) color(255 128 0) = monster_gladb
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-32 -32 -24, 32 32 64) color(255 128 0) = monster_gladiator
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-16 -16 -25, 16 16 30) color(255 128 0) = monster_grunt1v1
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-16 -16 -25, 16 16 30) color(255 128 0) = monster_grunt1v2
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-9 -18 -24, 8 18 40) color(255 128 0) = monster_grunt2
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-96 -96 -66, 96 96 62) color(255 128 0) = monster_guardian
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-16 -16 -24, 16 16 32) color(255 128 0) = monster_guncmdr
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+        8 : "Nojumping" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-16 -16 -24, 16 16 32) color(255 128 0) = monster_gunner
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-16, -16, -24, 16, 16, 40) color(255 128 0) = monster_hknight
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-16 -16 -24, 16 16 32) color(255 128 0) = monster_hover
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-16 -16 -24, 16 16 32) color(255 128 0) = monster_infantry
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-80 -80 0, 90 90 140) color(255 128 0) = monster_jorg
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-20 -20 -32, 20 20 12) color(255 128 0) = monster_kigrax : "Oblivion Kigrax"
+[
+]
+
+@PointClass base(Monster) size(-16, -16, -24, 16, 16, 40) color(255 128 0) = monster_knight
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-30 -30 0, 30 30 90) color(255 128 0) = monster_makron
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-16 -16 -24, 16 16 32) color(255 128 0) = monster_medic
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-16 -16 -24, 16 16 32) color(255 128 0) = monster_medic_commander
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-32 -32 -24, 32 32 32) color(255 128 0) = monster_mutant
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-32 -32 -24, 32 32 32) color(255 128 0) = monster_mutantv
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-32, -32, -24, 32, 32, 64) color(255 128 0) = monster_ogre
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-16 -16 -24, 16 16 32) color(255 128 0) = monster_parasite
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-16, -16, -24, 16, 16, 24) color(255 128 0) = monster_rotfish
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-14 -14 -24, 14 14 38) color(255 128 0) = monster_screamer
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-32, -32, -24, 32, 32, 48) color(255 128 0) = monster_shalrath
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-32, -32, -24, 32, 32, 64) color(255 128 0) = monster_shambler
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-16 -16 -24, 16 16 32) color(255 128 0) = monster_soldier
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+        8 : "Blind" : 0 : "monster will just stand there until triggered"
+    ]
+]
+
+@PointClass base(Monster) size(-16 -16 -24, 16 16 32) color(255 128 0) = monster_soldier_deatom
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+        8 : "Blind" : 0 : "monster will just stand there until triggered"
+    ]
+]
+
+@PointClass base(Monster) size(-16 -16 -24, 16 16 32) color(255 128 0) = monster_soldier_hypergun
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-16 -16 -24, 16 16 32) color(255 128 0) = monster_soldier_lasergun
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-16 -16 -24, 16 16 32) color(255 128 0) = monster_soldier_light
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+        8 : "Blind" : 0 : "monster will just stand there until triggered"
+    ]
+]
+
+@PointClass base(Monster) size(-16 -16 -24, 16 16 32) color(255 128 0) = monster_soldier_ripper
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-16 -16 -24, 16 16 32) color(255 128 0) = monster_soldier_ss
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+        8 : "Blind" : 0 : "monster will just stand there until triggered"
+    ]
+]
+
+@PointClass base(Monster) size(-32 -32 -35, 32 32 32) color(255 128 0) = monster_spider : "Oblivion Spider"
+[
+]
+
+@PointClass base(Monster) size(-28 -28 -18, 28 28 18) color(255 128 0) = monster_stalker : "Spider Monster"
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+        8 : "Onroof" : 0 : "Monster starts sticking to the roof."
+    ]
+]
+
+@PointClass base(Monster) size(-64 -64 0, 64 64 72) color(255 128 0) = monster_supertank
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+        8 : "Powershield" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-32 -32 -16, 32 32 72) color(255 128 0) = monster_tank
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-32 -32 -16, 32 32 72) color(255 128 0) = monster_tank_commander
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-32 -32 0, 32 32 90) color(255 128 0) = monster_tank_stand : "Just stands and cycles in one place until targeted, then teleports away. N64 edition!"
+[
+]
+
+@PointClass base(Monster) size(-32 -32 -16, 32 32 72) color(255 128 0) = monster_tankv : "Tank model from vault."
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-16, -16, -24, 16, 16, 40) color(255 128 0) = monster_tarbaby
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-16 -16 -16, 16 16 16) color(255 128 0) = monster_turret : "The automated defense turret that mounts on walls. Check the weapon you want it to use: blaster, machinegun, rocket, heatbeam. Default weapon is blaster. When activated, wall units move 32 units in the direction they're facing."
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+        8 : "Blaster" : 0
+        16 : "Machinegun" : 0
+        32 : "Rocket" : 0
+        64 : "Heatbeam" : 0
+        128 : "Wallunit" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-40 -40 0, 40 40 144) color(255 128 0) = monster_widow
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-70 -70 0, 70 70 144) color(255 128 0) = monster_widow2
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-16, -16, -24, 16, 16, 40) color(255 128 0) = monster_wizard
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(Monster) size(-16, -16, -24, 16, 16, 40) color(255 128 0) = monster_zombie
+[
+    spawnflags(flags) = [
+        1 : "Ambush" : 0
+        2 : "Trigger spawn" : 0
+        4 : "Sight" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(0 255 0) = npc_timeminder : "Anachronox: Save menu open."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(0.0 -19.0 -24.0, 4.0 19.0 24.0) color(76 76 255) = obj_andwallhanging : "Heretic 2: Circular Andorian wall hanging"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8.0 -44.0 -296.0, 8.0 44.0 0.0) color(76 76 255) = obj_banner : "Heretic 2: Banner animated, can't be moved and damaged"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8.0 -28.0 -30.0, 8.0 28.0 30.0) color(76 76 255) = obj_banneronpole : "Heretic 2: Banner on pole, animated, can't be moved and damaged"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-12.0 -12.0 -19.0, 12.0 12.0 19.0) color(76 76 255) = obj_barrel : "Heretic 2: Barrel"
+[
+    spawnflags(flags) = [
+        1 : "Nodamage" : 0
+        2 : "Explode" : 0
+        4 : "Stopmove" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-13.0 -13.0 0.0, 13.0 13.0 36.0) color(128 128 128) = obj_barrel_exploding : "Hexen 2: Barrel exploding"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-11.0 -12.0 -18.0, 11.0 12.0 18.0) color(76 76 255) = obj_barrel_explosive : "Heretic 2: Explosive barrel. Use barrel with spawnflags 4 instead"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-13.0 -13.0 0.0, 13.0 13.0 36.0) color(128 128 128) = obj_barrel_indestructible : "Hexen 2: Barrel indestructible"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-11.0 -12.0 -18.0, 11.0 12.0 18.0) color(76 76 255) = obj_barrel_metal : "Heretic 2: Metal barrel"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-13.0 -13.0 -21.0, 13.0 13.0 21.0) color(76 76 255) = obj_basket : "Heretic 2: Basket"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-10.0 -21.0 -10.0, 10.0 21.0 10.0) color(76 76 255) = obj_bench : "Heretic 2: Bench, can't be moved"
+[
+    spawnflags(flags) = [
+        1 : "Nodamage" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-35.0 -35.0 -50.0, 35.0 35.0 50.0) color(76 76 255) = obj_bigcrystal : "Heretic 2: Rotating crystal"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-20.0 -33.0 -52.0, 20.0 33.0 52.0) color(76 76 255) = obj_biotank : "Heretic 2: Bio Tank, can't be moved and damaged."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8.0 -8.0 -8.0, 8.0 8.0 8.0) color(76 76 255) = obj_bloodsplat : "Heretic 2: Blood splat"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8.0 -8.0 -2.0, 8.0 8.0 2.0) color(76 76 255) = obj_bookclosed : "Heretic 2: Closed book standing up"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8.0 -16.0 -2.0, 8.0 16.0 2.0) color(76 76 255) = obj_bookopen : "Heretic 2: Open Book"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-3.0 -3.0 -7.0, 3.0 3.0 7.0) color(76 76 255) = obj_bottle1 : "Heretic 2: Bottle"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-2.0 -2.0 -25.0, 2.0 2.0 25.0) color(76 76 255) = obj_broom : "Heretic 2: Broom, can't be moved"
+[
+    spawnflags(flags) = [
+        1 : "Nodamage" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8.0 -8.0 -9.0, 8.0 8.0 10.0) color(76 76 255) = obj_bucket : "Heretic 2: Bucket, can't be moved"
+[
+    spawnflags(flags) = [
+        1 : "Nodamage" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-34.0 -34.0 -19.0, 34.0 34.0 19.0) color(76 76 255) = obj_bush1 : "Heretic 2: Bush"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-56.0 -56.0 -40.0, 56.0 56.0 40.0) color(76 76 255) = obj_bush2 : "Heretic 2: Bush 2"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-18.0 -18.0 -44.0, 18.0 18.0 44.0) color(76 76 255) = obj_cactus : "Heretic 2: Cactus"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-14.0 -14.0 -32.0, 18.0 18.0 32.0) color(76 76 255) = obj_cactus3 : "Heretic 2: Cactus 3"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-11.0 -11.0 -11.0, 11.0 11.0 11.0) color(76 76 255) = obj_cactus4 : "Heretic 2: Cactus 4 (triggerable)"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-22.0 -22.0 -10.0, 22.0 22.0 10.0) color(76 76 255) = obj_cauldron : "Heretic 2: Cauldron"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-12.0 -8.0 -26.0, 12.0 8.0 26.0) color(76 76 255) = obj_chair1 : "Heretic 2: Chair (wood)"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-18.0 -29.0 -30.0, 18.0 29.0 30.0) color(76 76 255) = obj_chair2 : "Heretic 2: Chair (wood, slanted), can't be moved"
+[
+    spawnflags(flags) = [
+        1 : "Nodamage" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-14.0 -21.0 -28.0, 14.0 21.0 28.0) color(76 76 255) = obj_chair3 : "Heretic 2: Chair (stone), can't be moved and damaged."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-10.0 -18.0 -19.0, 10.0 18.0 19.0) color(76 76 255) = obj_chest1 : "Heretic 2: Chest (opens when triggered)"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-14.0 -17.0 -9.0, 14.0 17.0 9.0) color(76 76 255) = obj_chest2 : "Heretic 2: Chest (mines)"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-10.0 -17.0 -6.0, 10.0 17.0 6.0) color(76 76 255) = obj_chest3 : "Heretic 2: Chest (mines, closed)"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-15.0 -40.0 -8.0, 15.0 40.0 8.0) color(76 76 255) = obj_choppeddude : "Heretic 2: Lying chopped corpse, can't be moved"
+[
+    spawnflags(flags) = [
+        1 : "Nodamage" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-6.0 -6.0 -2.0, 6.0 6.0 2.0) color(76 76 255) = obj_claybowl : "Heretic 2: Clay bowl"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-15.0 -15.0 -24.0, 15.0 15.0 24.0) color(76 76 255) = obj_clayjar : "Heretic 2: Clay jar"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8.0 -8.0 -8.0, 8.0 8.0 8.0) color(76 76 255) = obj_cocoon : "Heretic 2: Hanging cocoon, can't be moved"
+[
+    spawnflags(flags) = [
+        1 : "Nodamage" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8.0 -8.0 -8.0, 8.0 8.0 8.0) color(76 76 255) = obj_cocoonopen : "Heretic 2: Hanging cocoon"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8.0 -4.0 0.0, 8.0 4.0 20.0) color(76 76 255) = obj_cog1 : "Heretic 2: Cog (triggerable)"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-30.0 -12.0 0.0, 30.0 12.0 5.0) color(76 76 255) = obj_corpse1 : "Heretic 2: Plague Elf corpse"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-30.0 -12.0 0.0, 30.0 12.0 5.0) color(76 76 255) = obj_corpse2 : "Heretic 2: Plague Elf corpse (alternate skin)"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-30.0 -12.0 0.0, 30.0 12.0 5.0) color(76 76 255) = obj_dying_elf : "Heretic 2: Dying elf"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-4.0 -10.0 -1.0, 4.0 10.0 1.0) color(76 76 255) = obj_eggpan : "Heretic 2: Flat pan, can't be moved"
+[
+    spawnflags(flags) = [
+        1 : "Nodamage" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-13.0 -13.0 -18.0, 13.0 13.0 18.0) color(76 76 255) = obj_eyeball_jar : "Heretic 2: Jar of joy, can't be moved"
+[
+    spawnflags(flags) = [
+        1 : "Nodamage" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-18.0 -18.0 -12.0, 18.0 18.0 12.0) color(76 76 255) = obj_firepot : "Heretic 2: Firepot"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(0 -76 -86, 136 76 86) color(76 76 255) = obj_fishhead1 : "Heretic2: Fish head fountain, can't be moved and damaged."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(0 -110 -118, 136 110 118) color(76 76 255) = obj_fishhead2 : "Heretic2: Fish head fountain 2"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-14.0 -28.0 -13.0, 14.0 28.0 13.0) color(76 76 255) = obj_fishtrap : "Heretic 2: Fish trap"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8.0 -8.0 0.0, 8.0 8.0 60.0) color(76 76 255) = obj_flagonpole : "Heretic 2: Flag on pole"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8.0 -8.0 -35.0, 8.0 8.0 35.0) color(76 76 255) = obj_floor_candelabrum : "Heretic 2: Floor candelbrum. Does not emit light"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-52.0 -34.0 -48.0, 52.0 34.0 48.0) color(76 76 255) = obj_fountain_fish : "Heretic 2: Two-headed fish fountain. Water FX not included, can't be moved and damaged."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-1.0 -3.0 -10.0, 1.0 3.0 10.0) color(76 76 255) = obj_frypan : "Heretic 2: Hanging pan, can't be moved"
+[
+    spawnflags(flags) = [
+        1 : "Nodamage" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8.0 -9.0 -13.0, 8.0 9.0 13.0) color(76 76 255) = obj_gascan : "Heretic 2: Gas can"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-18.0 -38.0 -9.0, 18.0 38.0 1.0) color(76 76 255) = obj_gorgonbones : "Heretic 2: Gorgon bones, can't be moved"
+[
+    spawnflags(flags) = [
+        1 : "Nodamage" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8.0 -8.0 -10.0, 8.0 8.0 10.0) color(76 76 255) = obj_grass : "Heretic 2: Grass clump, can't be moved"
+[
+    spawnflags(flags) = [
+        1 : "Nodamage" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8.0 -16.0 -34.0, 8.0 16.0 34.0) color(76 76 255) = obj_hanging_ogle : "Heretic 2: Hanging Ogle, animated, can't be moved and damaged."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-3.0 -20.0 -55.0, 3.0 20.0 55.0) color(76 76 255) = obj_hangingdude : "Heretic 2: Hanging dude, can't be moved and damaged."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-4.0 -13.0 4.0, 4.0 13.0 shadow) color(76 255 0) = obj_hivepriestessssymbol : "Heretic 2: Hive Priestess symbol (triggered)"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8.0 -8.0 -8.0, 8.0 8.0 8.0) color(76 76 255) = obj_jawbone : "Heretic 2: Fish jawbone"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-6.0 -6.0 -6.0, 6.0 6.0 6.0) color(76 76 255) = obj_jug1 : "Heretic 2: Jug"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8.0 -8.0 0.0, 8.0 8.0 10.0) color(76 76 255) = obj_kettle : "Heretic 2: Kettle"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8.0 -8.0 -11.0, 8.0 8.0 11.0) color(76 76 255) = obj_lab_parts_container : "Heretic 2: Body parts container"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8.0 -8.0 -5.0, 8.0 8.0 5.0) color(76 76 255) = obj_lab_tray : "Heretic 2: Tray with heart and tools, can't be moved"
+[
+    spawnflags(flags) = [
+        1 : "Nodamage" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8.0 -8.0 -2.0, 8.0 8.0 2.0) color(76 76 255) = obj_larva : "Heretic 2: Squirming larva"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-6.0 -7.0 -5.0, 6.0 7.0 5.0) color(76 76 255) = obj_larvabrokenegg : "Heretic 2: Hive egg, can't be moved"
+[
+    spawnflags(flags) = [
+        1 : "Nodamage" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-6.0 -14.0 -6.0, 6.0 14.0 6.0) color(76 76 255) = obj_larvaegg : "Heretic 2: Hive egg, can't be moved"
+[
+    spawnflags(flags) = [
+        1 : "Nodamage" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-6.0 -14.0 -17.0, 6.0 14.0 17.0) color(76 76 255) = obj_lever1 : "Heretic 2: Floor lever"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-14.0 -14.0 -9.0, 14.0 14.0 9.0) color(76 76 255) = obj_lever2 : "Heretic 2: Wooden wheel lever"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-4.0 -6.0 -16.0, 4.0 6.0 16.0) color(76 76 255) = obj_lever3 : "Heretic 2: Wall lever"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-10.0 -26.0 -4.0, 10.0 26.0 4.0) color(76 76 255) = obj_metalchunk1 : "Heretic 2: Metal chunk"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-10.0 -26.0 -4.0, 10.0 26.0 4.0) color(76 76 255) = obj_metalchunk2 : "Heretic 2: Metal chunk"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-10.0 -26.0 -4.0, 10.0 26.0 4.0) color(76 76 255) = obj_metalchunk3 : "Heretic 2: Metal chunk"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-18.0 -29.0 -20.0, 18.0 29.0 20.0) color(76 76 255) = obj_minecart : "Heretic 2: Full minecart"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-18.0 -29.0 -20.0, 18.0 29.0 20.0) color(76 76 255) = obj_minecart2 : "Heretic 2: Empty minecart"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-18.0 -29.0 -20.0, 18.0 29.0 20.0) color(76 76 255) = obj_minecart3 : "Heretic 2: Busted minecart"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-4.0 -10.0 -40.0, 4.0 10.0 40.0) color(76 76 255) = obj_moss1 : "Heretic 2: Moss 1"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-4.0 -10.0 -40.0, 4.0 10.0 40.0) color(76 76 255) = obj_moss2 : "Heretic 2: Moss 2"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-4.0 -10.0 -40.0, 4.0 10.0 40.0) color(76 76 255) = obj_moss3 : "Heretic 2: Moss 3"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-4.0 -10.0 -40.0, 4.0 10.0 40.0) color(76 76 255) = obj_moss4 : "Heretic 2: Moss 4"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-4.0 -10.0 -40.0, 4.0 10.0 40.0) color(76 76 255) = obj_moss5 : "Heretic 2: Moss 5"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-25.0 -25.0 -4.0, 25.0 25.0 4.0) color(76 76 255) = obj_nest : "Heretic 2: Nest, can't be moved"
+[
+    spawnflags(flags) = [
+        1 : "Nodamage" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-12.0 -13.0 -2.0, 12.0 13.0 2.0) color(76 76 255) = obj_pick : "Heretic 2: Pick"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-11.0 -24.0 -7.0, 11.0 24.0 7.0) color(76 76 255) = obj_pipe1 : "Heretic 2: Pipe (90  turn)"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-6.0 -25.0 -4.0, 6.0 25.0 4.0) color(76 76 255) = obj_pipe2 : "Heretic 2: Pipe (straight)"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-14.0 -14.0 -12.0, 14.0 14.0 12.0) color(76 76 255) = obj_pipewheel : "Heretic 2: Pipe shutoff valve"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8.0 -8.0 -24.0, 8.0 8.0 24.0) color(76 76 255) = obj_plant1 : "Heretic 2: Plant"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-20.0 -20.0 -10.0, 20.0 20.0 20.0) color(76 76 255) = obj_plant2 : "Heretic 2: Plant"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8.0 -8.0 -12.0, 8.0 8.0 12.0) color(76 76 255) = obj_plant3 : "Heretic 2: Plant"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-3.0 -8.0 -8.0, 3.0 8.0 8.0) color(76 76 255) = obj_pot1 : "Heretic 2: Hanging cooking pot, can't be moved"
+[
+    spawnflags(flags) = [
+        1 : "Nodamage" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-7.0 -7.0 -3.0, 7.0 7.0 3.0) color(76 76 255) = obj_pot2 : "Heretic 2: Flat cooking pot"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-20.0 -20.0 -30.0, 20.0 20.0 30.0) color(76 76 255) = obj_pottedplant : "Heretic 2: Potted plant"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-13.0 -16.0 -41.0, 13.0 16.0 41.0) color(76 76 255) = obj_pushcart : "Heretic 2: Push cart"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-30.0 -28.0 -31.0, 30.0 28.0 31.0) color(76 76 255) = obj_queenchair : "Heretic 2: Hive queen chair, can't be moved"
+[
+    spawnflags(flags) = [
+        1 : "Nodamage" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-40.0 -56.0 -49.0, 40.0 56.0 49.0) color(76 76 255) = obj_queenthrone : "Heretic 2: Hive queen throne, can't be moved and damaged."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-2.0 -24.0 -20.0, 2.0 24.0 20.0) color(76 76 255) = obj_ring_plaque2 : "Heretic 2: Rings mounted on wall plate, can't be moved and damaged."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-12.0 -13.0 -4.0, 12.0 13.0 4.0) color(76 76 255) = obj_rocks1 : "Heretic 2: Rock cluster, can't be moved"
+[
+    spawnflags(flags) = [
+        1 : "Nodamage" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-9.0 -30.0 -4.0, 9.0 30.0 4.0) color(76 76 255) = obj_rocks2 : "Heretic 2: Big rock, can't be moved, can't be moved"
+[
+    spawnflags(flags) = [
+        1 : "Nodamage" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-20.0 -20.0 -14.0, 20.0 20.0 14.0) color(76 76 255) = obj_ropechain : "Heretic 2: Rope chain"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-2.0 -18.0 -3.0, 2.0 18.0 3.0) color(76 76 255) = obj_scroll : "Heretic 2: Scroll"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-80.0 -80.0 0.0, 80.0 80.0 100.0) color(76 76 255) = obj_seasonglobe : "Heretic 2: Globe (triggerable)"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8.0 -8.0 -20.0, 8.0 8.0 20.0) color(76 76 255) = obj_shovel : "Heretic 2: Shovel, can't be moved"
+[
+    spawnflags(flags) = [
+        1 : "Nodamage" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-26.0 -38.0 -38.0, 26.0 38.0 38.0) color(76 76 255) = obj_shrine : "Heretic 2: Shrine model. Target with a matching shrine_(style) trigger brush."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-29.0 -4.0 -16.0, 29.0 4.0 16.0) color(76 76 255) = obj_sign1 : "Heretic 2: Sign 1"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8.0 -18.0 -29.0, 8.0 18.0 29.0) color(76 76 255) = obj_sign4 : "Heretic 2: Sign 4"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-10.0 -10.0 -47.0, 10.0 10.0 47.0) color(76 76 255) = obj_skullpole : "Heretic 2: Skull pole, can't be moved and damaged."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-14.0 -14.0 -35.0, 14.0 14.0 40.0) color(76 76 255) = obj_spellbook : "Heretic 2: Spell book that closes when triggered"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-26.0 -16.0 -27.0, 26.0 16.0 27.0) color(76 76 255) = obj_statue_boulderfish : "Heretic 2: Fish statue, can't be moved"
+[
+    spawnflags(flags) = [
+        1 : "Nodamage" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-16.0 -16.0 0.0, 16.0 16.0 32.0) color(76 76 255) = obj_statue_corvus : "Heretic 2: Corvus statue, can't be moved and damaged."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-68.0 -22.0 -30.0, 68.0 22.0 30.0) color(76 76 255) = obj_statue_dolphin1 : "Heretic 2: Dolphin statue on all fours"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-17.0 -20.0 -70.0, 17.0 20.0 70.0) color(76 76 255) = obj_statue_dolphin2 : "Heretic 2: Dolphin statue on wall turned right"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-17.0 -20.0 -70.0, 17.0 20.0 70.0) color(76 76 255) = obj_statue_dolphin3 : "Heretic 2: Dolphin statue on wall turned left"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-63.0 -22.0 -37.0, 63.0 22.0 37.0) color(76 76 255) = obj_statue_dolphin4 : "Heretic 2: Dolphin statue on two legs"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-53.0 -33.0 -72.0, 53.0 33.0 72.0) color(76 76 255) = obj_statue_dragon : "Heretic 2: Dragon statue"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-76.0 -28.0 -46.0, 76.0 28.0 46.0) color(76 76 255) = obj_statue_dragonhead : "Heretic 2: Dragon head statue, can't be moved and damaged."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-63.0 -22.0 -37.0, 63.0 22.0 37.0) color(76 76 255) = obj_statue_duckbill1 : "Heretic 2: The duckbilled thing - tail to the right"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-67.0 -24.0 -50.0, 67.0 24.0 50.0) color(76 76 255) = obj_statue_duckbill2 : "Heretic 2: The duckbilled thing - tail to the left"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-100.0 -64.0 0.0, 64.0 64.0 128.0) color(76 76 255) = obj_statue_guardian : "Heretic 2: Guardian statue, can't be moved and damaged."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-10.0 -20.0 -24.0, 10.0 20.0 24.0) color(76 76 255) = obj_statue_saraphbust : "Heretic 2: Seraph bust, can't be moved"
+[
+    spawnflags(flags) = [
+        1 : "Nodamage" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-13.0 -16.0 -41.0, 13.0 16.0 41.0) color(76 76 255) = obj_statue_sariph : "Heretic 2: Seraph statue, can't be moved"
+[
+    spawnflags(flags) = [
+        1 : "Nodamage" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-22.0 -20.0 -57.0, 22.0 20.0 57.0) color(76 76 255) = obj_statue_sithraguard : "Heretic 2: A statue of a sithra guard with spear extended. When used he gains a shield and pulls his arm back. Used with: item_puzzle_shield"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8.0 -12.0 -15.0, 8.0 12.0 15.0) color(76 76 255) = obj_statue_tchecktrik_bust : "Heretic 2: A bust of a tchecktrik.  When used a necklace appears around it's neck."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-26.0 -40.0 -50.0, 26.0 40.0 50.0) color(76 76 255) = obj_statue_techeckrikleft : "Heretic 2: Tcheckrik statue left (triggerable)"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-26.0 -40.0 -50.0, 26.0 40.0 50.0) color(76 76 255) = obj_statue_techeckrikright : "Heretic 2: Tcheckrik statue right (triggerable)"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-41.0 -11.0 -14.0, 41.0 11.0 14.0) color(76 76 255) = obj_statue_techeckriktomb : "Heretic 2: Tchekrik laying down (triggerable)"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-2.0 -2.0 -3.0, 2.0 2.0 3.0) color(76 76 255) = obj_stein : "Heretic 2: Stein"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(0.0 -100.0 -48.0, 2.0 100.0 48.0) color(76 76 255) = obj_swampflat_bottom : "Heretic 2: A flat poly to be used on the outer edge of swamp levels. Vegetation growing down, can't be moved and damaged."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(0.0 -100.0 -48.0, 2.0 100.0 48.0) color(76 76 255) = obj_swampflat_top : "Heretic 2: A flat poly to be used on the outer edge of swamp levels. Vegetation growing up, can't be moved and damaged."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-28.0 -54.0 -18.0, 28.0 54.0 18.0) color(76 76 255) = obj_table1 : "Heretic 2: Table (wood)"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-28.0 -54.0 -18.0, 28.0 54.0 18.0) color(76 76 255) = obj_table2 : "Heretic 2: Table (stone), can't be moved"
+[
+    spawnflags(flags) = [
+        1 : "Nodamage" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-2.0 -5.0 -2.0, 2.0 5.0 2.0) color(76 76 255) = obj_tapper : "Heretic 2: Keg tapper, can't be moved"
+[
+    spawnflags(flags) = [
+        1 : "Nodamage" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-20.0 -22.0 -44.0, 20.0 22.0 44.0) color(76 76 255) = obj_throne : "Heretic 2: Throne, can't be moved"
+[
+    spawnflags(flags) = [
+        1 : "Nodamage" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-21.0 -43.0 -94.0, 21.0 43.0 94.0) color(76 76 255) = obj_torture_bed : "Heretic 2: Bed of spikes, can't be moved and damaged."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-18.0 -18.0 -49.0, 18.0 18.0 49.0) color(76 76 255) = obj_torture_ironmaiden : "Heretic 2: Iron maiden (closes when used), can't be moved and damaged."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-22.0 -46.0 -19.0, 22.0 46.0 19.0) color(76 76 255) = obj_torture_rack : "Heretic 2: Torture rack, can't be moved and damaged."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-46.0 -14.0 -14.0, 46.0 14.0 14.0) color(76 76 255) = obj_torture_table : "Heretic 2: Torture table"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-2.0 -4.0 -6.0, 2.0 4.0 6.0) color(76 76 255) = obj_torture_wallring : "Heretic 2: Hanging ring, can't be moved"
+[
+    spawnflags(flags) = [
+        1 : "Nodamage" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-100.0 -100.0 -120.0, 100.0 100.0 120.0) color(76 76 255) = obj_tree : "Heretic 2: Tree, can't be moved and damaged."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-50.0 -50.0 -286.0, 50.0 50.0 286.0) color(76 76 255) = obj_tree2 : "Heretic 2: Tree (swamp)"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-50.0 -50.0 -286.0, 50.0 50.0 286.0) color(76 76 255) = obj_tree3 : "Heretic 2: Tree with roots"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-24.0 -62.0 -35.0, 24.0 62.0 35.0) color(76 76 255) = obj_treefallen : "Heretic 2: Fallen tree"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-18.0 -18.0 -16.0, 18.0 18.0 16.0) color(76 76 255) = obj_treestump : "Heretic 2: Short tree stump, can't be moved and damaged."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-46.0 -46.0 -340.0, 46.0 46.0 340.0) color(76 76 255) = obj_treetall : "Heretic 2: Tree (tall)"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-176.0 -176.0 -125.0, 176.0 176.0 125.0) color(76 76 255) = obj_treetop : "Heretic 2: Tree canopy, can't be moved and damaged."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8.0 -8.0 -27.0, 8.0 8.0 30.0) color(76 76 255) = obj_urn : "Heretic 2: Urn (Andorian)"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-20.0 -20.0 -24.0, 20.0 20.0 24.0) color(76 76 255) = obj_venusflytrap : "Heretic 2: Venus flytrap"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-3.0 -20.0 -55.0, 3.0 20.0 55.0) color(76 76 255) = obj_wallringplaque : "Heretic 2: Wall ring plaque, can't be moved and damaged."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-2.0 -18.0 -20.0, 2.0 18.0 20.0) color(76 76 255) = obj_web : "Heretic 2: Cobweb"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-37.0 -20.0 -21.0, 37.0 20.0 21.0) color(76 76 255) = obj_wheelbarrow : "Heretic 2: Wheelbarrow"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-38.0 -26.0 -20.0, 38.0 26.0 20.0) color(76 76 255) = obj_wheelbarrowdamaged : "Heretic 2: Wheelbarrow on side"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-12.0 -20.0 -7.0, 12.0 20.0 7.0) color(76 76 255) = obj_woodpile : "Heretic 2: Wood Pile, can't be moved"
+[
+    spawnflags(flags) = [
+        1 : "Nodamage" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-10.0 -10.0 -14.0, 10.0 10.0 14.0) color(76 76 255) = object_barrel : "Dawn of Darkness: Barrel"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-3 -3 -6, 3 3 11) color(255 128 128) = object_big_fire : "Dawn of Darkness:"
+[
+    sounds(choices) : "sounds" = [
+        0 : "no sound (default)"
+        1 : "sound campfire"
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-10 -10 -5, 10 10 5) color(255 128 128) = object_campfire : "Dawn of Darkness:"
+[
+    sounds(choices) : "sounds" = [
+        0 : "no sound (default)"
+        1 : "sound campfire"
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-3 -3 -6, 3 3 11) color(255 128 128) = object_flame1 : "Dawn of Darkness:"
+[
+    sounds(choices) : "sounds" = [
+        0 : "no sound (default)"
+        1 : "sound torch"
+        2 : "sound campfire"
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(128 76 0) = path_corner : "Target: next path corner Pathtarget: gets used when an entity that has this path_corner targeted touches it"
+[
+    spawnflags(flags) = [
+        1 : "Teleport" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(128 76 0) = point_combat : "Makes this the target of a monster and it will head here when first activated before going after the activator.  If"
+[
+    spawnflags(flags) = [
+        1 : "Hold" : 0 : "is selected, it will stay here."
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(0 128 204) = rotating_light
+[
+    spawnflags(flags) = [
+        1 : "Start off" : 0
+        2 : "Alarm" : 0
+    ]
+    health(integer) : "health" : : "if set, the light may be killed."
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(128 128 128) = target_achievement : "Give an achievement."
+[
+    achievement(string) : "achievement" : : "cheevo to give"
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(128 76 0) = target_actor
+[
+    spawnflags(flags) = [
+        1 : "Jump" : 0 : "jump in set direction upon reaching this target"
+        2 : "Shoot" : 0 : "take a single shot at the pathtarget"
+        4 : "Attack" : 0 : "attack pathtarget until it or actor is dead"
+        16 : "Hold" : 0
+        32 : "Brutal" : 0
+    ]
+    target(target_destination) : "target" : : "next target_actor"
+    pathtarget(target_destination) : "pathtarget" : : "target of any action to be taken at this point"
+    wait(float) : "wait" : : "amount of time actor should pause at this point"
+    message(string) : "message" : : "actor will 'say' this to the player"
+    speed(float) : "speed" : : "speed thrown forward (default 200)"
+    height(integer) : "height" : : "speed thrown upwards (default 200)"
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(255 0 0) = target_anger : "This trigger will cause an entity to be angry at another entity when a player touches it. Target the entity you want to anger, and killtarget the entity you want it to be angry at."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(0 255 0) = target_autosave : "Auto save on command."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-16 -16 -24, 16 16 24) color(255 0 255) = target_blacklight : "Pulsing black light with sphere in the center"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(255 0 0) = target_blaster : "Fires a blaster bolt in the set direction when triggered."
+[
+    spawnflags(flags) = [
+        1 : "Notrail" : 0
+        2 : "Noeffects" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(255 0 0) = target_camera : "ReRelease: Creates a camera path as seen in the N64 version."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(255 0 0) = target_changelevel : "Changes level to 'map' when fired"
+[
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(0 0 255) = target_character : "used with target_string (must be on same 'team')"
+[
+    count(integer) : "count" : : "is position in the string (starts at 1)"
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(128 128 128) = target_crosslevel_target : "Triggered by a trigger_crosslevel elsewhere within a unit. If multiple triggers are checked, all must be true. Delay, target and killtarget also work."
+[
+    spawnflags(flags) = [
+        1 : "Trigger1" : 0
+        2 : "Trigger2" : 0
+        4 : "Trigger3" : 0
+        8 : "Trigger4" : 0
+        16 : "Trigger5" : 0
+        32 : "Trigger6" : 0
+        64 : "Trigger7" : 0
+        128 : "Trigger8" : 0
+    ]
+    delay(float) : "delay" : : "delay before using targets if the trigger has been activated (default 1)"
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(128 128 128) = target_crosslevel_trigger : "Once this trigger is touched/used, any trigger_crosslevel_target with the same trigger number is automatically used when a level is started within the same unit. It is OK to check multiple triggers. Message, delay, target, and killtarget also work."
+[
+    spawnflags(flags) = [
+        1 : "Trigger1" : 0
+        2 : "Trigger2" : 0
+        4 : "Trigger3" : 0
+        8 : "Trigger4" : 0
+        16 : "Trigger5" : 0
+        32 : "Trigger6" : 0
+        64 : "Trigger7" : 0
+        128 : "Trigger8" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(128 128 128) = target_crossunit_target : "Triggered by a trigger_crossunit elsewhere within a unit. If multiple triggers are checked, all must be true.  Delay, target and killtarget also work."
+[
+    delay(float) : "delay" : : "delay before using targets if the trigger has been activated (default 1)"
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(128 128 128) = target_crossunit_trigger : "Once this trigger is touched/used, any trigger_crossunit_target with the same trigger number is automatically used when a level is started within the same unit.  It is OK to check multiple triggers.  Message, delay, target, and killtarget also work."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(255 0 0) = target_earthquake : "When triggered, this initiates a level-wide earthquake. All players and monsters are affected."
+[
+    spawnflags(flags) = [
+        1 : "Silent" : 0
+    ]
+    speed(float) : "speed" : : "severity of the quake (default:200)"
+    count(integer) : "count" : : "duration of the quake (default:5)"
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(255 0 0) = target_explosion : "Spawns an explosion temporary entity when used."
+[
+    delay(float) : "delay" : : "wait this long before going off"
+    dmg(integer) : "dmg" : : "how much radius damage should be done, defaults to 0"
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(255 0 255) = target_goal : "Counts a goal completed. These are single use targets."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(255 0 0) = target_gravity : "ReRelease: Changes gravity, as seen in the N64 version"
+[
+    spawnflags(flags) = [
+        1 : "Notrail" : 0
+        2 : "Noeffects" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-16 -16 -24, 16 16 24) color(255 0 255) = target_help : "When fired, the 'message' key becomes the current personal computer string, and the message light will be set on all clients status bars."
+[
+    spawnflags(flags) = [
+        1 : "Help1" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(255 0 0) = target_killplayers : "When triggered, this will kill all the players on the map."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(0 128 204) = target_laser : "When triggered, fires a laser.  You can either set a target or a direction."
+[
+    spawnflags(flags) = [
+        1 : "Start on" : 0
+        2 : "Red" : 0
+        4 : "Green" : 0
+        8 : "Blue" : 0
+        16 : "Yellow" : 0
+        32 : "Orange" : 0
+        64 : "Fat" : 0
+        128 : "Windowstop" : 0 : "stops at CONTENTS_WINDOW"
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(255 0 0) = target_light : "[Paril-KEX] dynamic light entity that follows a lightstyle."
+[
+    spawnflags(flags) = [
+        1 : "Start on" : 0
+        2 : "No lerp" : 0
+        4 : "Flicker" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(0 128 204) = target_lightramp : "speed		How many seconds the ramping will take message		two letters; starting lightlevel and ending lightlevel"
+[
+    spawnflags(flags) = [
+        1 : "Toggle" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-4 -4 -4, 4 4 4) color(255 0 0) = target_mal_laser : "Mal's laser"
+[
+    spawnflags(flags) = [
+        1 : "Start on" : 0
+        2 : "Red" : 0
+        4 : "Green" : 0
+        8 : "Blue" : 0
+        16 : "Yellow" : 0
+        32 : "Orange" : 0
+        64 : "Fat" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(255 0 0) = target_music : "Change music when used"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-16 -16 -24, 16 16 24) color(255 0 255) = target_orb : "Translucent pulsing orb with speckles"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-4 -4 -4, 4 4 4) color(255 0 0) = target_poi : "re-release point of interest, where the compass points (ported from the re-release's g_target.cpp). Targeting it makes it the level's current one. 'count': the stage it belongs to (only takes effect at or after the level's current stage, and moves the stage on). 'team': teamed POIs act as one: activ"
+[
+    spawnflags(flags) = [
+        1 : "Nearest" : 0
+        2 : "Dummy" : 0
+        4 : "Dynamic" : 0
+        8 : "Disabled" : 0
+    ]
+    style(integer) : "style" : : ", and the nearest with NEAREST). DUMMY: a team member that can be"
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(255 0 0) = target_railgun : "Oblivion: Fires a railgun in the set direction when triggered."
+[
+    spawnflags(flags) = [
+        1 : "Notrail" : 0
+        2 : "Noeffects" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(255 0 0) = target_rocket : "Oblivion: Fires a rocket in the set direction when triggered."
+[
+    spawnflags(flags) = [
+        1 : "Notrail" : 0
+        2 : "Noeffects" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(255 0 255) = target_secret : "Counts a secret found. These are single use targets."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(255 0 0) = target_sky : "Change sky parameters - sky: Environment map name - skyaxis: Vector axis for rotating sky - skyrotate: Speed of rotation (degrees/second) - skyautorotate: Disable to set sky rotation manually"
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(255 0 0) = target_soundfx : "ReRelease: Plays a sound fx, as seen in the N64 version"
+[
+    spawnflags(flags) = [
+        1 : "Notrail" : 0
+        2 : "Noeffects" : 0
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(255 0 0) = target_spawner : "Set target to the type of entity you want spawned. Useful for spawning monsters and gibs in the factory levels."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(255 0 0) = target_speaker
+[
+    spawnflags(flags) = [
+        1 : "Looped-on" : 0
+        2 : "Looped-off" : 0
+        4 : "Reliable" : 0
+    ]
+    noise(string) : "noise" : : "wav file to play"
+    attenuation(float) : "attenuation" : : "-1 = none, send to whole level 1 = normal fighting sounds 2 = idle sound level 3 = ambient sound level"
+    volume(float) : "volume" : : "0.0 to 1.0"
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(255 0 0) = target_splash : "Creates a particle splash effect when used."
+[
+    count(integer) : "count" : : "how many pixels in the splash"
+    dmg(integer) : "dmg" : : "if set, does a radius damage at this location when it splashes useful for lava/sparks"
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(255 0 0) = target_steam : "Creates a steam effect (particles w/ velocity in a line)."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(0 0 255) = target_string
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(255 0 0) = target_temp_entity : "Fire an origin based temp entity event to the clients."
+[
+    style(integer) : "style" : : "type byte"
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(128 128 128) = trigger_always : "This trigger will always fire. It is activated by the world."
+[
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(128 128 128) = trigger_counter : "Acts as an intermediary for an action that takes multiple inputs."
+[
+    spawnflags(flags) = [
+        1 : "Nomessage" : 0
+    ]
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(128 128 128) = trigger_disguise : "Anything passing through this trigger when it is active will be marked as disguised."
+[
+    spawnflags(flags) = [
+        1 : "Toggle" : 0 : "field is turned off and on when used."
+        2 : "Start on" : 0 : "field is active when spawned."
+        4 : "Remove" : 0 : "field removes the disguise"
+    ]
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(76 26 153) = trigger_elevator
+[
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(128 128 128) = trigger_flashlight : "Players moving against this trigger will have their flashlight turned on or off."
+[
+    style(integer) : "style" : : "default to 0, set to 1 to always turn flashlight on, 2 to always turn off, otherwise 'angles' are used to control on/off state"
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(128 128 128) = trigger_fog : "Players moving against this trigger will have their fog settings changed. Fog/heightfog will be adjusted if the spawnflags are set. Instantaneous ignores any delays. Force causes it to ignore movement dir and always use the 'on' values. Blend causes it to change towards how far you are into the trig"
+[
+    spawnflags(flags) = [
+        1 : "Affect fog" : 0
+        2 : "Affect heightfog" : 0
+        4 : "Instantaneous" : 0
+        8 : "Force" : 0
+        16 : "Blend" : 0
+    ]
+    target(target_destination) : "target" : : "can target an info_notnull to pull the keys below from."
+    delay(float) : "delay" : : "default to 0.5; time in seconds a change in fog will occur over"
+    wait(float) : "wait" : : "default to 0.0; time in seconds before a re-trigger can be executed"
+    fog_density(float) : "fog_density" : : "; density value of fog, 0-1"
+    fog_color(color) : "fog_color" : : "; color value of fog, 3d vector with values between 0-1 (r g b)"
+    fog_density_off(float) : "fog_density_off" : : "; transition density value of fog, 0-1"
+    fog_color_off(vector) : "fog_color_off" : : "; transition color value of fog, 3d vector with values between 0-1 (r g b)"
+    fog_sky_factor(float) : "fog_sky_factor" : : "; sky factor value of fog, 0-1"
+    fog_sky_factor_off(float) : "fog_sky_factor_off" : : "; transition sky factor value of fog, 0-1"
+    heightfog_falloff(float) : "heightfog_falloff" : : "; falloff value of heightfog, 0-1"
+    heightfog_density(float) : "heightfog_density" : : "; density value of heightfog, 0-1"
+    heightfog_start_color(vector) : "heightfog_start_color" : : "; the start color for the fog (r g b, 0-1)"
+    heightfog_start_dist(float) : "heightfog_start_dist" : : "; the start distance for the fog (units)"
+    heightfog_end_color(vector) : "heightfog_end_color" : : "; the start color for the fog (r g b, 0-1)"
+    heightfog_end_dist(float) : "heightfog_end_dist" : : "; the end distance for the fog (units)"
+    heightfog_falloff_off(float) : "heightfog_falloff_off" : : "; transition falloff value of heightfog, 0-1"
+    heightfog_density_off(float) : "heightfog_density_off" : : "; transition density value of heightfog, 0-1"
+    heightfog_start_color_off(vector) : "heightfog_start_color_off" : : "; transition the start color for the fog (r g b, 0-1)"
+    heightfog_start_dist_off(float) : "heightfog_start_dist_off" : : "; transition the start distance for the fog (units)"
+    heightfog_end_color_off(vector) : "heightfog_end_color_off" : : "; transition the start color for the fog (r g b, 0-1)"
+    heightfog_end_dist_off(float) : "heightfog_end_dist_off" : : "; transition the end distance for the fog (units)"
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(128 128 128) = trigger_fogdensity : "Heretic 2: Sets r_fog_density"
+[
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(128 128 128) = trigger_gravity : "Changes the touching entites gravity to the value of 'gravity'.  1.0 is standard gravity for the level."
+[
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(128 128 128) = trigger_hurt : "Any entity that touches this will be hurt."
+[
+    spawnflags(flags) = [
+        1 : "Start off" : 0
+        2 : "Toggle" : 0
+        4 : "Silent" : 0 : "supresses playing the sound"
+        8 : "No protection" : 0 : "*nothing* stops the damage"
+        16 : "Slow" : 0 : "changes the damage rate to once per second"
+    ]
+    dmg(integer) : "dmg" : : "default 5 (whole numbers only)"
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(128 128 128) = trigger_key : "A relay trigger that only fires its targets if player has the proper key. Use 'item' to specify the required key, for example 'key_data_cd'"
+[
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(128 128 128) = trigger_mission_give : "Heretic 2: Gives mission objectives"
+[
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(128 128 128) = trigger_mission_take : "Heretic 2: Removes mission objectives"
+[
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(128 128 128) = trigger_monsterjump : "Walking monsters that touch this will jump in the direction of the trigger's angle"
+[
+    speed(float) : "speed" : : "default to 200, the speed thrown forward"
+    height(integer) : "height" : : "default to 200, the speed thrown upwards"
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(128 128 128) = trigger_multiple : "Variable sized repeatable trigger.  Must be targeted at one or more entities. If 'delay' is set, the trigger waits some time after activating before firing."
+[
+    spawnflags(flags) = [
+        1 : "Monster" : 0
+        2 : "Not player" : 0
+        4 : "Triggered" : 0
+        8 : "Toggle" : 0 : "using this trigger will activate/deactivate it. trigger will begin inactive."
+    ]
+    wait(float) : "wait" : : "Seconds between triggerings. (.2 default)"
+    sounds(choices) : "sounds" = [
+        1 : "secret"
+        2 : "beep beep"
+        3 : "large switch"
+        4 : "(none)"
+    ]
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(128 128 128) = trigger_once : "Triggers once, then removes itself."
+[
+    spawnflags(flags) = [
+        4 : "Triggered" : 0
+    ]
+    sounds(choices) : "sounds" = [
+        1 : "secret"
+        2 : "beep beep"
+        3 : "large switch"
+    ]
+    message(string) : "message" : : "string to be displayed when triggered"
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(128 128 128) = trigger_push : "Pushes the player"
+[
+    spawnflags(flags) = [
+        1 : "Push once" : 0
+    ]
+    speed(float) : "speed" : : "defaults to 1000"
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(128 128 128) = trigger_relay : "This fixed size trigger cannot be touched, it can only be fired by other events."
+[
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(128 128 128) = trigger_teleport : "Any object touching this will be transported to the corresponding info_teleport_destination entity. You must set the 'target' field, and create an object with a 'targetname' field that matches."
+[
+    spawnflags(flags) = [
+        1 : "Player only" : 0 : "only players are teleported"
+        2 : "Silent" : 0 : "<not used right now>"
+        4 : "Ctf only" : 0 : "<not used right now>"
+        8 : "Start on" : 0 : "when trigger has targetname, start active, deactivate when used."
+    ]
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(0 0 0) = turret_base : "This portion of the turret changes yaw only."
+[
+]
+
+@SolidClass base(EditorFlags, Targetname, Targets) color(0 0 0) = turret_breach : "This portion of the turret can change both pitch and yaw. The model  should be made with a flat pitch. It (and the associated base) need to be oriented towards 0. Use 'angle' to set the starting angle."
+[
+    speed(float) : "speed" : : "default 50"
+    dmg(integer) : "dmg" : : "default 10"
+    angle(integer) : "angle" : : "point this forward"
+    target(target_destination) : "target" : : "point this at an info_notnull at the muzzle tip"
+    minpitch(float) : "minpitch" : : "min acceptable pitch angle : default -30"
+    maxpitch(float) : "maxpitch" : : "max acceptable pitch angle : default 30"
+    minyaw(float) : "minyaw" : : "min acceptable yaw angle   : default 0"
+    maxyaw(float) : "maxyaw" : : "max acceptable yaw angle   : default 360"
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-16 -16 -24, 16 16 32) color(255 128 0) = turret_driver : "Must NOT be on the team with the rest of the turret parts. Instead it must target the turret_breach."
+[
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-16 -16 -16, 16 16 16) color(255 128 0) = turret_invisible_brain : "Invisible brain to drive the turret."
+[
+    delay(float) : "delay" : : "the delay between firing (default ramps for skill level)"
+    target(target_destination) : "target" : : "the turret breach"
+    killtarget(target_destination) : "killtarget" : : "the item you want it to attack."
+]
+
+@PointClass base(EditorFlags, Targetname, Targets, Angle) size(-8 -8 -8, 8 8 8) color(0 128 204) = viewthing : "Just for the debugging level.  Don't use"
+[
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = weapon_beta_disintegrator
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = weapon_bfg
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = weapon_boomer
+[
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = weapon_chainfist
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = weapon_chaingun
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = weapon_disintegrator
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = weapon_etf_rifle
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = weapon_flaregun
+[
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = weapon_grenadelauncher
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = weapon_hyperblaster
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = weapon_machinegun
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = weapon_phalanx
+[
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = weapon_plasmabeam
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = weapon_proxlauncher
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = weapon_railgun
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = weapon_rocketlauncher
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = weapon_shotgun
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = weapon_supershotgun
+[
+    spawnflags(flags) = [
+        1 : "Trigger spawn" : 0
+    ]
+]
+
+@SolidClass color(0 0 0) = worldspawn : "Only used for the world."
+[
+    message(string) : "Level name" : : "Shown when a player enters."
+    sky(string) : "Sky" : : "Sky name, from env/ (unit1_, space1, ...)."
+    skyaxis(vector) : "Sky axis" : : "Axis the sky turns around."
+    skyrotate(float) : "Sky rotation" : : "Degrees a second."
+    skyautorotate(integer) : "Sky turns by itself" : 1
+    sounds(integer) : "Music track" : : "CD track number."
+    music(string) : "Music" : : "A music file, in place of the track number."
+    gravity(integer) : "Gravity" : 800
+    nextmap(string) : "Next map" : : "Map to go to after this one (deathmatch)."
+    start_items(string) : "Starting items" : : "Items given at the start: name and amount, separated by ;"
+    instantitems(integer) : "Instant item use" : 0
+    fog_color(color) : "Fog colour"
+    fog_density(float) : "Fog density" : : "0 to 1."
+    fog_sky_factor(float) : "Fog on the sky" : : "0 to 1."
+    heightfog_density(float) : "Height fog density"
+    heightfog_falloff(float) : "Height fog falloff"
+    heightfog_start_color(color) : "Height fog start colour"
+    heightfog_end_color(color) : "Height fog end colour"
+    heightfog_start_dist(float) : "Height fog start height"
+    heightfog_end_dist(float) : "Height fog end height"
+]

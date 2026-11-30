@@ -42,6 +42,7 @@
 #include <vector>
 
 #include "editor.h"
+#include "entity_defs.h"
 
 extern "C" {
 void Com_Printf(const char *fmt, ...);
@@ -245,6 +246,24 @@ namespace
 
 		ent.mins[2] = origin[2] + low;
 		ent.maxs[2] = origin[2] + high;
+
+		/* the definitions' size and colour, where they give one */
+		const entity_defs::Class *entity_class = entity_defs::Find(name);
+
+		if (entity_class && entity_class->has_size)
+		{
+			for (int n = 0; n < 3; n++)
+			{
+				ent.mins[n] = origin[n] + entity_class->mins[n];
+				ent.maxs[n] = origin[n] + entity_class->maxs[n];
+			}
+		}
+
+		if (entity_class && entity_class->has_color && ent.kind == KIND_OTHER)
+		{
+			ent.color = IM_COL32((int)(entity_class->color[0] * 255), (int)(entity_class->color[1] * 255),
+				(int)(entity_class->color[2] * 255), 255);
+		}
 	}
 
 	/* blocks of quoted key / value pairs in braces (map entity text, edit files) */
@@ -522,6 +541,7 @@ namespace
 		status_text[0] = '\0';
 		map_checksum = checksum;
 		map_loaded = true;
+		entity_defs::Load();
 		ApplyEditsFile();
 		PlaceAllMarkers();
 	}
@@ -1319,6 +1339,388 @@ namespace
 	char new_key[64], new_value[256], new_class[64] = "monster_soldier";
 	Snapshot text_edit_snapshot; /* the document when a value field was clicked into */
 
+	/* ---- typed key editing (entity_defs: the FGD's key types) ---- */
+
+	/* the undo step for a widget that changes the value while it's held
+	   (text, colour drags): taken when it's clicked into, kept when let go */
+	void ContinuousUndo(void)
+	{
+		if (ImGui::IsItemActivated())
+		{
+			text_edit_snapshot = {map_entities, selected};
+		}
+
+		if (ImGui::IsItemDeactivatedAfterEdit())
+		{
+			undo_stack.push_back(text_edit_snapshot);
+			redo_stack.clear();
+			unsaved = true;
+		}
+	}
+
+	/* every targetname in the document, sorted, once each */
+	std::vector<std::string> TargetNames(void)
+	{
+		std::vector<std::string> names;
+
+		for (const MapEntity &ent : map_entities)
+		{
+			const char *name = KeyValue(ent, "targetname");
+
+			if (name && name[0])
+			{
+				names.emplace_back(name);
+			}
+		}
+
+		std::sort(names.begin(), names.end());
+		names.erase(std::unique(names.begin(), names.end()), names.end());
+		return names;
+	}
+
+	/* hover help for a key: its label, help text, type and default */
+	void KeyTooltip(const std::string &name, const entity_defs::Key *def)
+	{
+		if (!ImGui::BeginItemTooltip())
+		{
+			return;
+		}
+
+		ImGui::PushTextWrapPos(ImGui::GetFontSize() * 28.0f);
+		ImGui::TextUnformatted(name.c_str());
+
+		if (def)
+		{
+			if (!def->label.empty())
+			{
+				ImGui::TextUnformatted(def->label.c_str());
+			}
+
+			if (!def->description.empty())
+			{
+				ImGui::TextDisabled("%s", def->description.c_str());
+			}
+
+			ImGui::TextDisabled("type: %s%s%s", def->type_name.c_str(), def->default_value.empty() ? "" : ", default: ",
+				def->default_value.c_str());
+		}
+		else
+		{
+			ImGui::TextDisabled("not in the entity definitions (plain text)");
+		}
+
+		ImGui::PopTextWrapPos();
+		ImGui::EndTooltip();
+	}
+
+	void SetValue(MapEntity &ent, std::string &value, const std::string &changed_value, bool undo_step)
+	{
+		if (value == changed_value)
+		{
+			return;
+		}
+
+		if (undo_step)
+		{
+			PushUndo();
+		}
+
+		value = changed_value;
+		KeyChanged(ent);
+	}
+
+	/* the classname: a searchable list of the defined classes */
+	void ClassWidget(MapEntity &ent, std::string &value)
+	{
+		static char search[64];
+		const bool brush = KeyValue(ent, "model") && KeyValue(ent, "model")[0] == '*';
+
+		ImGui::SetNextItemWidth(-1);
+
+		if (!ImGui::BeginCombo("##class", value.c_str(), ImGuiComboFlags_HeightLarge))
+		{
+			return;
+		}
+
+		if (ImGui::IsWindowAppearing())
+		{
+			search[0] = '\0';
+			ImGui::SetKeyboardFocusHere();
+		}
+
+		ImGui::SetNextItemWidth(-1);
+		ImGui::InputTextWithHint("##search", "search", search, sizeof(search));
+
+		for (const entity_defs::Class *entity_class : entity_defs::Classes())
+		{
+			/* brush entities change to brush classes, point to point */
+			if ((entity_class->kind == entity_defs::Class::SOLID) != brush)
+			{
+				continue;
+			}
+
+			if (search[0] && entity_class->name.find(search) == std::string::npos &&
+				entity_class->description.find(search) == std::string::npos)
+			{
+				continue;
+			}
+
+			if (ImGui::Selectable(entity_class->name.c_str(), entity_class->name == value))
+			{
+				SetValue(ent, value, entity_class->name, true);
+			}
+
+			if (!entity_class->description.empty())
+			{
+				ImGui::SetItemTooltip("%s", entity_class->description.c_str());
+			}
+		}
+
+		ImGui::EndCombo();
+	}
+
+	void ChoicesWidget(MapEntity &ent, std::string &value, const entity_defs::Key &def)
+	{
+		std::string preview = value;
+
+		for (const entity_defs::Choice &choice : def.choices)
+		{
+			if (choice.value == value)
+			{
+				preview = value + "  " + choice.label;
+			}
+		}
+
+		ImGui::SetNextItemWidth(-1);
+
+		if (ImGui::BeginCombo("##choices", preview.c_str()))
+		{
+			for (const entity_defs::Choice &choice : def.choices)
+			{
+				std::string label = choice.value + "  " + choice.label;
+
+				if (ImGui::Selectable(label.c_str(), choice.value == value))
+				{
+					SetValue(ent, value, choice.value, true);
+				}
+			}
+
+			ImGui::EndCombo();
+		}
+	}
+
+	/* spawnflags: the number, and a named checkbox per bit */
+	void FlagsWidget(MapEntity &ent, std::string &value, const entity_defs::Key &def)
+	{
+		long bits = strtol(value.c_str(), nullptr, 10);
+		char text[32];
+
+		snprintf(text, sizeof(text), "%s", value.c_str());
+		ImGui::SetNextItemWidth(-1);
+
+		if (ImGui::InputText("##bits", text, sizeof(text), ImGuiInputTextFlags_CharsDecimal))
+		{
+			value = text;
+			KeyChanged(ent);
+		}
+
+		ContinuousUndo();
+
+		for (const entity_defs::Flag &flag : def.flags)
+		{
+			bool on = (bits & flag.bit) != 0;
+			char label[160];
+
+			snprintf(label, sizeof(label), "%s##%d", flag.label.c_str(), flag.bit);
+
+			if (ImGui::Checkbox(label, &on))
+			{
+				long changed = on ? (bits | flag.bit) : (bits & ~(long)flag.bit);
+
+				SetValue(ent, value, std::to_string(changed), true);
+			}
+
+			ImGui::SetItemTooltip("%d%s%s", flag.bit, flag.description.empty() ? "" : ": ", flag.description.c_str());
+		}
+	}
+
+	void ColorWidget(MapEntity &ent, std::string &value, bool is_255)
+	{
+		float color[3] = {1, 1, 1};
+		float extra = 0;
+		const int count = sscanf(value.c_str(), "%f %f %f %f", &color[0], &color[1], &color[2], &extra);
+		const float scale = is_255 ? 255.0f : 1.0f;
+
+		std::transform(std::begin(color), std::end(color), std::begin(color),
+			[scale](float channel) { return channel / scale; });
+
+		ImGui::SetNextItemWidth(-1);
+
+		if (ImGui::ColorEdit3("##color", color, ImGuiColorEditFlags_Float))
+		{
+			char text[96];
+
+			if (count == 4)
+			{
+				/* light colours may carry a fourth number (brightness): kept */
+				snprintf(text, sizeof(text), "%g %g %g %g", color[0] * scale, color[1] * scale, color[2] * scale, extra);
+			}
+			else
+			{
+				snprintf(text, sizeof(text), "%g %g %g", color[0] * scale, color[1] * scale, color[2] * scale);
+			}
+
+			value = text;
+			KeyChanged(ent);
+		}
+
+		ContinuousUndo();
+	}
+
+	/* target, killtarget, ...: type a name, or pick one the map has */
+	void TargetWidget(MapEntity &ent, std::string &value)
+	{
+		char text[256];
+		const float button = ImGui::GetFrameHeight();
+
+		snprintf(text, sizeof(text), "%s", value.c_str());
+		ImGui::SetNextItemWidth(-button - ImGui::GetStyle().ItemInnerSpacing.x);
+
+		if (ImGui::InputText("##target", text, sizeof(text)))
+		{
+			value = text;
+			KeyChanged(ent);
+		}
+
+		ContinuousUndo();
+		ImGui::SameLine(0, ImGui::GetStyle().ItemInnerSpacing.x);
+
+		if (ImGui::BeginCombo("##names", nullptr, ImGuiComboFlags_NoPreview | ImGuiComboFlags_PopupAlignLeft))
+		{
+			for (const std::string &name : TargetNames())
+			{
+				if (ImGui::Selectable(name.c_str(), name == value))
+				{
+					SetValue(ent, value, name, true);
+				}
+			}
+
+			ImGui::EndCombo();
+		}
+	}
+
+	/* the value cell of one key, by the key's type */
+	void ValueWidget(MapEntity &ent, const std::string &key, std::string &value, const entity_defs::Class *entity_class)
+	{
+		const entity_defs::Key *def = entity_defs::FindKey(entity_class, key);
+
+		if (key == "classname" && !entity_defs::Classes().empty())
+		{
+			ClassWidget(ent, value);
+			return;
+		}
+
+		if (def && def->type == entity_defs::KEY_CHOICES && !def->choices.empty())
+		{
+			ChoicesWidget(ent, value, *def);
+			return;
+		}
+
+		if (def && def->type == entity_defs::KEY_FLAGS)
+		{
+			FlagsWidget(ent, value, *def);
+			return;
+		}
+
+		if (def && (def->type == entity_defs::KEY_COLOR || def->type == entity_defs::KEY_COLOR255))
+		{
+			ColorWidget(ent, value, def->type == entity_defs::KEY_COLOR255);
+			return;
+		}
+
+		if ((def && def->type == entity_defs::KEY_TARGET) || key == "target" || key == "killtarget" ||
+			key == "pathtarget" || key == "combattarget")
+		{
+			TargetWidget(ent, value);
+			return;
+		}
+
+		char text[512];
+		ImGuiInputTextFlags flags = 0;
+
+		if (def && def->type == entity_defs::KEY_INTEGER)
+		{
+			flags = ImGuiInputTextFlags_CharsDecimal;
+		}
+		else if (def && def->type == entity_defs::KEY_FLOAT)
+		{
+			flags = ImGuiInputTextFlags_CharsScientific;
+		}
+
+		snprintf(text, sizeof(text), "%s", value.c_str());
+		ImGui::SetNextItemWidth(-1);
+
+		/* typing changes it live; one undo step per field visit */
+		if (ImGui::InputText("##value", text, sizeof(text), flags))
+		{
+			value = text;
+			KeyChanged(ent);
+		}
+
+		ContinuousUndo();
+	}
+
+	/* the class's keys the entity doesn't have yet, to add with a click */
+	void AddKeyFromDefs(const entity_defs::Class *entity_class)
+	{
+		if (!entity_class || selected < 0)
+		{
+			return;
+		}
+
+		ImGui::SetNextItemWidth(-1);
+
+		if (!ImGui::BeginCombo("##defkeys", "Add a key this class has...", ImGuiComboFlags_HeightLarge))
+		{
+			return;
+		}
+
+		for (const entity_defs::Key &key : entity_class->keys)
+		{
+			if (key.name == "classname" || KeyValue(map_entities[selected], key.name.c_str()))
+			{
+				continue;
+			}
+
+			std::string label = key.name + (key.label.empty() ? "" : "  (" + key.label + ")");
+
+			if (ImGui::Selectable(label.c_str()))
+			{
+				std::string value = key.default_value;
+
+				if (value.empty())
+				{
+					value = (key.type == entity_defs::KEY_INTEGER || key.type == entity_defs::KEY_FLOAT ||
+								key.type == entity_defs::KEY_FLAGS) ? "0" :
+						(key.type == entity_defs::KEY_COLOR) ? "1 1 1" :
+						(key.type == entity_defs::KEY_COLOR255) ? "255 255 255" :
+						(!key.choices.empty()) ? key.choices[0].value : "";
+				}
+
+				PushUndo();
+				SetKey(map_entities[selected], key.name, value);
+				KeyChanged(map_entities[selected]);
+			}
+
+			if (!key.description.empty())
+			{
+				ImGui::SetItemTooltip("%s", key.description.c_str());
+			}
+		}
+
+		ImGui::EndCombo();
+	}
+
 	void InspectorWindow(void)
 	{
 		const float scale = (current_scale > 0) ? current_scale : 1.0f;
@@ -1349,12 +1751,17 @@ namespace
 					ImGui::Text("#%d  %s  (added)", selected, ent.classname.c_str());
 				}
 
+				ImGui::BeginDisabled(ent.classname == "worldspawn");
+
 				if (ImGui::Button("Delete"))
 				{
 					DeleteSelected();
+					ImGui::EndDisabled();
 					ImGui::End();
 					return;
 				}
+
+				ImGui::EndDisabled();
 
 				ImGui::SameLine();
 
@@ -1373,38 +1780,26 @@ namespace
 					ImGui::TableSetupColumn("value", ImGuiTableColumnFlags_WidthStretch, 0.65f);
 					ImGui::TableSetupColumn("x", ImGuiTableColumnFlags_WidthFixed);
 
+					const entity_defs::Class *entity_class = entity_defs::Find(ent.classname);
+
 					for (int k = 0; k < (int)ent.keys.size(); k++)
 					{
 						auto &pair = ent.keys[k];
-						char value[512];
+						const entity_defs::Key *def = entity_defs::FindKey(entity_class, pair.first);
 
 						ImGui::PushID(k);
 						ImGui::TableNextRow();
 						ImGui::TableSetColumnIndex(0);
+						ImGui::AlignTextToFramePadding();
+
 						ImGui::TextUnformatted(pair.first.c_str());
+
+						KeyTooltip(pair.first, def);
 						ImGui::TableSetColumnIndex(1);
-						ImGui::SetNextItemWidth(-1);
-						snprintf(value, sizeof(value), "%s", pair.second.c_str());
+						ValueWidget(ent, pair.first, pair.second, entity_class);
 
-						/* typing changes it live; one undo step per field visit */
-						if (ImGui::InputText("##value", value, sizeof(value)))
-						{
-							pair.second = value;
-							KeyChanged(ent);
-						}
-
-						if (ImGui::IsItemActivated())
-						{
-							text_edit_snapshot = {map_entities, selected};
-						}
-
-						if (ImGui::IsItemDeactivatedAfterEdit())
-						{
-							undo_stack.push_back(text_edit_snapshot);
-							redo_stack.clear();
-							unsaved = true;
-						}
-
+						/* the widget may have changed the class: the rest of the
+						   keys this frame go by the old definitions, fine */
 						ImGui::TableSetColumnIndex(2);
 
 						if (pair.first != "classname" && ImGui::SmallButton("x"))
@@ -1417,6 +1812,8 @@ namespace
 
 					ImGui::EndTable();
 				}
+
+				AddKeyFromDefs(entity_defs::Find(map_entities[selected].classname));
 
 				if (remove_key >= 0)
 				{
@@ -2113,8 +2510,8 @@ Editor_HandleEvent(const void *sdl_event)
 		return false;
 	}
 
-	/* F10 opens and closes it, whatever else is going on */
-	if (event->type == SDL_EVENT_KEY_DOWN && event->key.key == SDLK_F10 && !event->key.repeat)
+	/* F8 (unbound in both stock configs; F10 is quit) opens and closes it, whatever else is going on */
+	if (event->type == SDL_EVENT_KEY_DOWN && event->key.key == SDLK_F8 && !event->key.repeat)
 	{
 		ToggleEditor();
 		return true;
@@ -2370,7 +2767,7 @@ Editor_Draw(void)
 
 	if (ImGui::Begin("OpenTech2 editor"))
 	{
-		ImGui::TextUnformatted("F10 closes the editor. Hold the right mouse button");
+		ImGui::TextUnformatted("F8 closes the editor. Hold the right mouse button");
 		ImGui::TextUnformatted("to look; WASD flies, Space up, C down, Shift fast.");
 		ImGui::TextUnformatted("Click a box to pick it; drag the arrows to move it");
 		ImGui::TextUnformatted("(8 unit steps, Ctrl: free), the ring to turn it.");

@@ -9,7 +9,16 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-11-29
 
-- **In-game editor (work in progress, GL3 and GL4 for now).** F10 or `editor` opens it over the
+- **Editor: entity definitions (FGD files).** The editor reads every `fgd/<name>.fgd` in the game
+  folders in play (the format TrenchBroom uses; a class in a higher folder replaces a lower one) and
+  edits each key by its type: a searchable classname list, dropdowns for choices, spawnflags as named
+  checkboxes, colour pickers, a list of the map's targetnames for `target` keys, number-only fields,
+  hover help for every key, and "Add a key this class has". Boxes take the definitions' size and
+  colour. The engine ships `fgd/optech2.fgd` for the stock game (459 classes), written by the new
+  `tools/gen_fgd.py` from the game code's entity notes and spawn field tables; mods ship their own
+  (q2arpg's re-release FGD works as is). The editor now opens and closes with **F8** (F10 is Quake's
+  quit key); worldspawn can't be deleted.
+- **In-game editor (work in progress, GL3 and GL4 for now).** F8 or `editor` opens it over the
   game (Dear ImGui 1.93.1, bundled); single player pauses while it's open. Hold the right mouse
   button to look; WASD flies, Space up, C down, Shift fast. Every map entity gets a box coloured by
   kind (monsters, items, player starts, lights, triggers, brush entities, other), with Show
