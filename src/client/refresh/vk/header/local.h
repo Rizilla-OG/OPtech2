@@ -285,6 +285,9 @@ qboolean Vkimp_CreateSurface(SDL_Window *window);
 
 extern mvtx_t	*verts_buffer;
 extern uint16_t	*vertIdxData;
+/* optech2 (M3): the world's surfaces in one static GPU vertex buffer */
+void R_FreeStaticWorld(void);
+qboolean R_DrawStaticSurface(const msurface_t *surf);
 
 void Mesh_Init (void);
 void Mesh_Free (void);

@@ -9,6 +9,13 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-11-30
 
+- **Vulkan: the world in one static GPU buffer (M3), 36 to 172 fps on mgu2m1.** Every world surface's vertices,
+  water and lava included, go into GPU memory once when a map loads; each frame only sends the indices of what
+  it draws, instead of copying every visible vertex (water is cut into many small pieces, megabytes a frame on
+  Call of the Machine's maps). Dynamic lights no longer rewrite vertices: the shader drops lights out of reach,
+  as for brush models. `timerefresh` at mgu2m1's start, 1080p: 36 fps before, 172 after (OpenGL 3: 681; the
+  rest is driver overhead from many small draws, next). Scrolling surfaces keep the per-frame path.
+
 - **Version 0.3.0-dev:** M3 work, after the M2 release (0.2.0).
 
 - **A check that keeps graphics code in the renderers (M3).** The `api-boundary` check scans the engine's

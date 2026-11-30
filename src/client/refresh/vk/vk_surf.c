@@ -394,6 +394,226 @@ FlushLmChainBatch(int *pos_vect, int *index_pos)
 }
 
 /*
+ * optech2 (M3): the world's surfaces in one static GPU vertex buffer.
+ *
+ * Built once per map (on the first frame that draws it): every world surface's
+ * polygon vertices, in order, in device-local memory. Each frame the world
+ * then only sends 32-bit indices for what it draws, instead of copying every
+ * visible vertex into the per-frame buffer (megabytes a frame on big maps, read
+ * by the GPU from host memory). Its vertices carry "every dynamic light" flags:
+ * the shader already drops lights that are out of reach of a fragment, the way
+ * brush models are lit, so lights never rewrite vertices. Scrolling (flowing)
+ * surfaces keep the per-frame path, their texture coordinates move.
+ */
+static qvkbuffer_t vk_worldStaticVbo;
+static qboolean AddStaticSurface(const msurface_t *surf, int *index_count);
+static qboolean vk_worldStaticBuilt;
+
+/* a surface's polygons: water is cut into many, linked by next; others have
+   one (chain links the rest of a lightmap chain) */
+static const mpoly_t *
+StaticNextPoly(const msurface_t *surf, const mpoly_t *p)
+{
+	return (surf->flags & SURF_DRAWTURB) ? p->next : NULL;
+}
+static uint32_t *vk_worldIndices;
+static int vk_worldIndicesMax;
+
+void
+R_FreeStaticWorld(void)
+{
+	if (!vk_worldStaticBuilt)
+	{
+		return;
+	}
+
+	/* frames in flight may still read it */
+	if (vk_device.logical != VK_NULL_HANDLE)
+	{
+		vkDeviceWaitIdle(vk_device.logical);
+	}
+
+	QVk_FreeBuffer(&vk_worldStaticVbo);
+	memset(&vk_worldStaticVbo, 0, sizeof(vk_worldStaticVbo));
+	vk_worldStaticBuilt = false;
+	free(vk_worldIndices);
+	vk_worldIndices = NULL;
+	vk_worldIndicesMax = 0;
+}
+
+static void
+R_BuildStaticWorld(void)
+{
+	int i, total = 0, at = 0;
+	mvtx_t *vertices;
+
+	if (vk_worldStaticBuilt || !r_worldmodel)
+	{
+		return;
+	}
+
+	for (i = 0; i < r_worldmodel->numsurfaces; i++)
+	{
+		msurface_t *surf = &r_worldmodel->surfaces[i];
+		const mpoly_t *p;
+
+		surf->static_first_vertex = -1;
+
+		if (!surf->polys)
+		{
+			continue;
+		}
+
+		for (p = surf->polys; p; p = StaticNextPoly(surf, p))
+		{
+			total += p->numverts;
+		}
+	}
+
+	if (!total)
+	{
+		return;
+	}
+
+	vertices = malloc(sizeof(mvtx_t) * total);
+	YQ2_COM_CHECK_OOM(vertices, "malloc()", sizeof(mvtx_t) * total)
+	if (!vertices)
+	{
+		return;
+	}
+
+	for (i = 0; i < r_worldmodel->numsurfaces; i++)
+	{
+		msurface_t *surf = &r_worldmodel->surfaces[i];
+		const mpoly_t *p;
+
+		if (!surf->polys)
+		{
+			continue;
+		}
+
+		surf->static_first_vertex = at;
+
+		for (p = surf->polys; p; p = StaticNextPoly(surf, p))
+		{
+			int j;
+
+			memcpy(vertices + at, p->verts, sizeof(mvtx_t) * p->numverts);
+
+			for (j = 0; j < p->numverts; j++)
+			{
+				memset(vertices[at + j].lightFlags, 0xff, sizeof(vertices[at + j].lightFlags));
+
+				if (surf->flags & SURF_DRAWTURB)
+				{
+					/* the warp shaders take texture coordinates in 64 unit tiles */
+					vertices[at + j].texCoord[0] /= 64.f;
+					vertices[at + j].texCoord[1] /= 64.f;
+				}
+			}
+
+			at += p->numverts;
+		}
+	}
+
+	QVk_CreateVertexBuffer(vertices, sizeof(mvtx_t) * total, &vk_worldStaticVbo,
+		VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, 0);
+	QVk_DebugSetObjectName((uint64_t)vk_worldStaticVbo.resource.buffer, VK_OBJECT_TYPE_BUFFER,
+		"Buffer: static world vertices");
+	free(vertices);
+	vk_worldStaticBuilt = true;
+	R_Printf(PRINT_DEVELOPER, "Static world buffer: %d vertices, %d kB\n", total,
+		(int)(sizeof(mvtx_t) * total / 1024));
+}
+
+/* draws what the static world batch holds and empties it */
+static void
+FlushStaticBatch(int *index_count)
+{
+	VkDeviceSize index_offset, vertex_offset = 0;
+	VkBuffer *index_buffer;
+
+	if (*index_count <= 0)
+	{
+		return;
+	}
+
+	index_buffer = UpdateIndexBuffer((const uint16_t *)vk_worldIndices,
+		sizeof(uint32_t) * (*index_count), &index_offset);
+	vkCmdBindVertexBuffers(vk_activeCmdbuffer, 0, 1, &vk_worldStaticVbo.resource.buffer, &vertex_offset);
+	vkCmdBindIndexBuffer(vk_activeCmdbuffer, *index_buffer, index_offset, VK_INDEX_TYPE_UINT32);
+	vkCmdDrawIndexed(vk_activeCmdbuffer, *index_count, 1, 0, 0, 0);
+	vk_num3Ddraws++;
+	*index_count = 0;
+}
+
+/* draws one world surface straight from the static buffer, with whatever
+   pipeline and descriptors are bound (the water path); false when it isn't in it */
+qboolean
+R_DrawStaticSurface(const msurface_t *surf)
+{
+	int count = 0;
+
+	if (!AddStaticSurface(surf, &count))
+	{
+		return false;
+	}
+
+	FlushStaticBatch(&count);
+	return true;
+}
+
+/* adds a surface's triangles (fans of its polygons) to the static world batch */
+static qboolean
+AddStaticSurface(const msurface_t *surf, int *index_count)
+{
+	const mpoly_t *p;
+	int base = surf->static_first_vertex, needed = 0;
+
+	if (!vk_worldStaticBuilt || (base < 0) || !r_worldmodel || (surf < r_worldmodel->surfaces) ||
+		(surf >= r_worldmodel->surfaces + r_worldmodel->numsurfaces))
+	{
+		return false;
+	}
+
+	for (p = surf->polys; p; p = StaticNextPoly(surf, p))
+	{
+		needed += (p->numverts - 2) * 3;
+	}
+
+	if (*index_count + needed > vk_worldIndicesMax)
+	{
+		int grown = Q_max(vk_worldIndicesMax * 2, *index_count + needed + 4096);
+		uint32_t *bigger = realloc(vk_worldIndices, sizeof(uint32_t) * grown);
+
+		YQ2_COM_CHECK_OOM(bigger, "realloc()", sizeof(uint32_t) * grown)
+		if (!bigger)
+		{
+			return false;
+		}
+
+		vk_worldIndices = bigger;
+		vk_worldIndicesMax = grown;
+	}
+
+	for (p = surf->polys; p; p = StaticNextPoly(surf, p))
+	{
+		int j;
+
+		for (j = 1; j < p->numverts - 1; j++)
+		{
+			vk_worldIndices[(*index_count)++] = base;
+			vk_worldIndices[(*index_count)++] = base + j;
+			vk_worldIndices[(*index_count)++] = base + j + 1;
+		}
+
+		base += p->numverts;
+	}
+
+	return true;
+}
+
+/*
    ================
    DrawLightmappedChains
 
@@ -413,6 +633,8 @@ DrawLightmappedChains(const entity_t *currententity)
 		float viewLightmaps;
 		uint32_t numDynLights;
 	} lmapPolyUbo;
+
+	R_BuildStaticWorld(); /* optech2 (M3): once per map */
 
 	lmapPolyUbo.viewLightmaps = r_lightmap->value ? 1.f : 0.f;
 	lmapPolyUbo.numDynLights = vk_dlightCount;
@@ -444,6 +666,7 @@ DrawLightmappedChains(const entity_t *currententity)
 
 		VkDescriptorSet lastLmDs = VK_NULL_HANDLE;
 		int pos_vect = 0, index_pos = 0;
+		int static_count = 0; /* optech2: indices into the static world buffer */
 		unsigned int lastLmtex = ~0u;
 
 		for (s = image->texturechain; s; s = s->texturechain)
@@ -463,8 +686,6 @@ DrawLightmappedChains(const entity_t *currententity)
 			{
 				continue;
 			}
-
-			SetLightFlags(s);
 
 			lmtex = s->lightmaptexturenum;
 
@@ -526,6 +747,7 @@ DrawLightmappedChains(const entity_t *currententity)
 			{
 				/* flush previous batch */
 				FlushLmChainBatch(&pos_vect, &index_pos);
+				FlushStaticBatch(&static_count);
 
 				lastLmtex = lmtex;
 				lastLmDs = vk_state.lightmap_textures[lmtex].descriptorSet;
@@ -545,6 +767,15 @@ DrawLightmappedChains(const entity_t *currententity)
 			/* accumulate geometry into batch */
 			R_FlowingScroll(&r_newrefdef, s->texinfo->flags,
 					&sscroll, &tscroll);
+
+			/* optech2 (M3): a still surface draws from the static world buffer */
+			if (!sscroll && !tscroll && AddStaticSurface(s, &static_count))
+			{
+				c_brush_polys++;
+				continue;
+			}
+
+			SetLightFlags(s);
 
 			for (p = s->polys; p; p = p->chain)
 			{
@@ -592,6 +823,7 @@ DrawLightmappedChains(const entity_t *currententity)
 
 		/* flush final batch for this texture */
 		FlushLmChainBatch(&pos_vect, &index_pos);
+		FlushStaticBatch(&static_count);
 	}
 }
 

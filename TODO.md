@@ -149,7 +149,9 @@ something unfinished; remove an entry in the commit that fixes it.
 ## Renderer performance
 
 **Vulkan review (2026-11-30, for M3).** In order of payoff:
-1. **World vertices copied every frame** (`R_DrawPoly`, `DrawLightmappedChains`,
+1. **[done 2026-11-30: static world buffer, water included; 36 -> 172 fps on mgu2m1. Left: driver
+   overhead from many small draws and binds (batch by texture/lightmap, fewer UBO allocations, then
+   indirect draws)]** World vertices copied every frame (`R_DrawPoly`, `DrawLightmappedChains`,
    `Vk_RenderLightmappedPoly`): every visible surface's vertices go into the
    dynamic buffer, and dynamic light bits are written into every vertex
    (`SetLightFlags`). Fix: a static GPU vertex buffer built at map load, per-frame

@@ -128,6 +128,12 @@ EmitWaterPolys(const msurface_t *fa, image_t *texture, const float *modelMatrix,
 			descriptorSets, 1, &uboOffset);
 	}
 
+	/* optech2 (M3): world water draws from the static world buffer, no copy */
+	if (R_DrawStaticSurface(fa))
+	{
+		return;
+	}
+
 	int total_indices = 0;
 	for (bp = fa->polys; bp; bp = bp->next)
 	{

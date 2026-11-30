@@ -269,6 +269,10 @@ typedef struct msurface_s
 
 	int	lightmaptexturenum;
 	byte	styles[MAXLIGHTMAPS];
+
+	/* optech2: Vulkan: where this surface's vertices start in the static world
+	   buffer (built at map load), -1 when it isn't in it */
+	int static_first_vertex;
 	byte	*samples;                /* [numstyles*surfsize] */
 
 	/* unused in gl* renders */
