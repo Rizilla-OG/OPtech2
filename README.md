@@ -26,8 +26,9 @@ Pre-release. Each milestone builds on the formats the one before it settles. The
 | **M0 Foundation**: one-command build, screenshot regression check, benchmark | Done |
 | **M1 Remove limits**: 60 Hz server tick, 8192 entities, maps past +-4096 units (extended QBSP, BSPX lightmaps), packet splitting, IQM models, true-color textures, more sound formats, saves that load across builds | Done |
 | **M2 Modding and gameplay systems** | Done: released as `m2` |
-| **M3 Multi-threaded renderer**: OpenGL on its own thread (after Doom 3 BFG), the Vulkan renderer's speed on big maps | Next |
-| **M4 Lighting and shadows**: materials, per-pixel lights, shadow maps, a light editor; lightmaps stay as the low-end option | Planned |
+| **M3 Multi-threaded renderer and presentation**: Vulkan (flagship) and OpenGL 3 drawn from a threaded frontend (after Doom 3 BFG), Vulkan's speed on big maps, frame pacing, FreeSync-aware caps, FSR 1, a new video menu | Next |
+| **M3.5 Temporal image quality**: TAA, AMD FSR 2/3 upscaling, FSR 3 frame generation on Vulkan | Planned |
+| **M4 Lighting and shadows**: materials, per-pixel lights, shadow maps, optional ray tracing, HDR, a light editor; lightmaps stay as the low-end option | Planned |
 | **M5 Supporting systems**: sound occlusion and reverb, large outdoor spaces, hot reload, a Blender pipeline, bots for the re-release | Planned |
 
 What M2 has so far:

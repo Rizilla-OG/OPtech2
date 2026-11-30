@@ -151,17 +151,27 @@
 
     <ol class="roadmap after">
       <li class="milestone later">
-        <span class="id">M3</span><h3>Multi-threaded renderer</h3><span class="status">NEXT · 0 / 8</span>
-        <p>Self-contained scene description, frontend and backend split, everything through the command list,
-          OpenGL on its own thread, a job system, a single-thread switch for debugging.</p>
+        <span class="id">M3</span><h3>Multi-threaded renderer and presentation</h3><span class="status">NEXT · 0 / 15</span>
+        <p>Two renderers from here on: <strong>Vulkan</strong>, the flagship that gets every modern feature, and
+          <strong>OpenGL 3</strong> for wide compatibility (GL1, GL4 and GLES3 retire; the software renderer stays only
+          for the automated tests). One shared frontend on its own thread feeds both; Vulkan is rebuilt first.
+          Then modern display options: a frame pacer, a frame rate target that knows about FreeSync and G-Sync,
+          AMD Anti-Lag 2, a render scale with FSR 1 upscaling and CAS sharpening, and a new video menu with
+          presets (including a Classic one) and every option explained.</p>
         <p class="note">Known issue for M3: the Vulkan renderer is slow on big maps (16 fps on Call of the Machine's
           mgu2m1, where OpenGL is fast). It is bound by the CPU, rebuilding the world's geometry every frame; M3 keeps
           that geometry on the GPU.</p>
       </li>
       <li class="milestone later">
+        <span class="id">M3.5</span><h3>Temporal image quality</h3><span class="status">PLANNED · 0 / 5</span>
+        <p>Motion vectors and camera jitter, then TAA, AMD FSR 2/3 upscaling and FSR 3 frame generation on Vulkan.
+          All optional: the default look stays crisp.</p>
+      </li>
+      <li class="milestone later">
         <span class="id">M4</span><h3>Lighting and shadows</h3><span class="status">PLANNED · 0 / 24</span>
         <p>Materials with normal and specular maps, real-time per-pixel lights, the stock lighting imported and
-          fitted, shadow maps, a light editor, decals, lit particles, post-processing.</p>
+          fitted, shadow maps, global illumination, ray-traced shadows and GI as an option on cards that support it,
+          HDR output, a light editor, decals, lit particles, post-processing.</p>
       </li>
       <li class="milestone later">
         <span class="id">M5</span><h3>Supporting systems</h3><span class="status">PLANNED · 1 / 12</span>

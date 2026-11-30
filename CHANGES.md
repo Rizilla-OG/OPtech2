@@ -9,6 +9,11 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-11-30
 
+- **The renderer plan.** The roadmap, site and README now say where the renderers are going: Vulkan as the
+  flagship with every modern option, OpenGL 3 for compatibility, the other renderers retiring in M3, which also
+  brings frame pacing, FreeSync-aware caps, FSR 1 and a new video menu; then M3.5 (TAA, FSR 2/3, frame
+  generation) and M4 (lighting, optional ray tracing, HDR).
+
 - **Locked doors in monster navigation.** The navigation mesh is cut at every door, and a door locked for
   navigation takes its doorway out of monster paths, as the re-release does: a `func_door` that something else
   opens (it has a targetname) starts locked, and `info_nav_lock` toggles it. A locked door that's open doesn't

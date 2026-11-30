@@ -88,12 +88,18 @@
       </li>
       <li class="milestone later">
         <span class="id">M3</span><h3>Multi-threaded renderer</h3><span class="status">NEXT</span>
-        <p>Frontend / backend split with OpenGL on its own thread, following the Doom 3 BFG design. Also fixes the Vulkan renderer's speed on big maps.</p>
+        <p>Vulkan as the flagship and OpenGL 3 for compatibility, both drawn from a frontend on its own thread
+          (after the Doom 3 BFG design). Fixes Vulkan's speed on big maps, and adds frame pacing, FreeSync-aware
+          frame caps, FSR 1 upscaling and a new video menu.</p>
+      </li>
+      <li class="milestone later">
+        <span class="id">M3.5</span><h3>Temporal image quality</h3><span class="status">PLANNED</span>
+        <p>TAA, AMD FSR 2/3 upscaling and FSR 3 frame generation on Vulkan.</p>
       </li>
       <li class="milestone later">
         <span class="id">M4</span><h3>Lighting and shadows</h3><span class="status">PLANNED</span>
         <p>Materials with normal and specular maps, real-time per-pixel lights and shadow maps, lights imported
-          from the stock maps, a light editor. Lightmaps stay as the low-end option.</p>
+          from the stock maps, optional ray tracing, HDR, a light editor. Lightmaps stay as the low-end option.</p>
       </li>
       <li class="milestone later">
         <span class="id">M5</span><h3>Supporting systems</h3><span class="status">PLANNED</span>
