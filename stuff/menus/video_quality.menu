@@ -66,9 +66,41 @@
 "type" "slider"
 "label" "outline width"
 "cvar" "r_cel_outline"
-"min" "0.5"
+"min" "0"
 "max" "4"
 "step" "0.5"
+"status" "the outer edges of things (silhouettes), in pixels; 0: none"
+"disabled" "!r_celshading"
+"disabled_status" "turn cel shading on first"
+}
+{
+"type" "slider"
+"label" "corner lines"
+"cvar" "r_cel_creases"
+"min" "0"
+"max" "4"
+"step" "0.5"
+"status" "lines where walls and faces meet, in pixels; thinner than the outline looks inked; 0: none"
+"disabled" "!r_celshading"
+"disabled_status" "turn cel shading on first"
+}
+{
+"type" "slider"
+"label" "line wobble"
+"cvar" "r_cel_wobble"
+"min" "0"
+"max" "4"
+"step" "0.5"
+"status" "lines waver like a pen stroke, by this many pixels; 0: straight"
+"disabled" "!r_celshading"
+"disabled_status" "turn cel shading on first"
+}
+{
+"type" "choice"
+"label" "ink"
+"cvar" "r_cel_ink"
+"options" "black=000000;dark brown=2a1a10;navy=10142e;dark green=0d2414;sepia=4d331f"
+"status" "the lines' colour"
 "disabled" "!r_celshading"
 "disabled_status" "turn cel shading on first"
 }

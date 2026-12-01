@@ -553,12 +553,14 @@ static float cel_znear = 4.0f, cel_zfar = 4096.0f;
 static float
 R_CelOutline(void)
 {
-	if (!r_celshading->value || (r_cel_outline->value <= 0.0f) || !QVk_DepthReadable())
+	/* optech2: on when any lines are: silhouettes or corners */
+	if (!r_celshading->value || ((r_cel_outline->value <= 0.0f) && (r_cel_creases->value <= 0.0f)) ||
+		!QVk_DepthReadable())
 	{
 		return 0.0f;
 	}
 
-	return r_cel_outline->value;
+	return 1.0f;
 }
 
 /* optech2: how many window pixels one world pixel covers: vk_pixel_size (the
@@ -1108,6 +1110,18 @@ qboolean RE_EndWorldRenderpass(void)
 		VK_SHADER_STAGE_FRAGMENT_BIT, PUSH_CONSTANT_VERTEX_SIZE * sizeof(float), sizeof(pushConsts), pushConsts);
 	vkCmdBindDescriptorSets(vk_activeCmdbuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, vk_worldWarpPipeline.layout, 0, 1, &vk_colorbuffer.descriptorSet, 0, NULL);
 	vkCmdBindDescriptorSets(vk_activeCmdbuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, vk_worldWarpPipeline.layout, 1, 1, &vk_depthDescriptorSet, 0, NULL); /* optech2 */
+	/* optech2: cel shading's line style */
+	{
+		float style[12];
+		uint32_t uboOffset;
+		VkDescriptorSet uboDescriptorSet;
+		uint8_t *uboData = QVk_GetUniformBuffer(sizeof(style), &uboOffset, &uboDescriptorSet);
+
+		R_CelStyle(&r_newrefdef, style);
+		memcpy(uboData, style, sizeof(style));
+		vkCmdBindDescriptorSets(vk_activeCmdbuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, vk_worldWarpPipeline.layout, 2, 1,
+			&uboDescriptorSet, 1, &uboOffset);
+	}
 	QVk_BindPipeline(&vk_worldWarpPipeline);
 	// Restore full viewport for future steps.
 	vkCmdSetViewport(vk_activeCmdbuffer, 0u, 1u, &vk_viewport);

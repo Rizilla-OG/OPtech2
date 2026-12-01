@@ -1117,17 +1117,21 @@ GL3_FsrRcas(GLuint tex, int x, int y, int w, int h, const float v_blend[4])
 	glViewport(0, 0, vid.width, vid.height);
 }
 
-/* optech2: cel shading outlines on OpenGL 3: dark lines where the view's
-   depth bends or jumps (creases, corners, silhouettes), blended over the world
-   once it is on screen. 1/distance changes linearly across a flat surface, so
-   its second difference is zero there. */
+/* optech2: cel shading outlines on OpenGL 3, blended over the world once it
+   is on screen, in the ink colour. Silhouettes: 1/distance bends hard (it
+   changes linearly across a flat surface, so its second difference is zero
+   there). Corners: the slope of 1/distance differs on either side, which a
+   flat surface never does from any angle. A wobble samples the edges a
+   little off, by noise that turns with the view (R_CelStyle). */
 static const char *celOutlineSrc =
 	"uniform sampler2D depthTex;\n"
 	"uniform vec2 origin;\n"
 	"uniform vec2 toScene;\n"
-	"uniform float radius;\n"
 	"uniform float zNear;\n"
 	"uniform float zFar;\n"
+	"uniform vec4 ink;\n"
+	"uniform vec4 widths;\n"
+	"uniform vec4 anchor;\n"
 	"out vec4 outColor;\n"
 	"float InverseDistance(ivec2 p)\n"
 	"{\n"
@@ -1136,21 +1140,52 @@ static const char *celOutlineSrc =
 	"	float ndc = d * 2.0 - 1.0;\n"
 	"	return (zFar + zNear - ndc * (zFar - zNear)) / (2.0 * zNear * zFar);\n"
 	"}\n"
+	"float CelHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }\n"
+	"float CelNoise(vec2 p)\n"
+	"{\n"
+	"	vec2 cell = floor(p), f = fract(p);\n"
+	"	f = f * f * (3.0 - 2.0 * f);\n"
+	"	return mix(mix(CelHash(cell), CelHash(cell + vec2(1.0, 0.0)), f.x),\n"
+	"		mix(CelHash(cell + vec2(0.0, 1.0)), CelHash(cell + vec2(1.0, 1.0)), f.x), f.y);\n"
+	"}\n"
+	"float CelCorner(ivec2 p, int r, float c, out float bend)\n"
+	"{\n"
+	"	float left = InverseDistance(p - ivec2(r, 0)), right = InverseDistance(p + ivec2(r, 0));\n"
+	"	float down = InverseDistance(p - ivec2(0, r)), up = InverseDistance(p + ivec2(0, r));\n"
+	"	float flatSlope = 0.002 * c * float(r);\n"
+	"	float across = abs((right - c) - (c - left)) / (abs(right - c) + abs(c - left) + flatSlope);\n"
+	"	float upDown = abs((up - c) - (c - down)) / (abs(up - c) + abs(c - down) + flatSlope);\n"
+	"	bend = abs(left + right + up + down - 4.0 * c) / max(c, 1e-6);\n"
+	"	return max(across, upDown);\n"
+	"}\n"
 	"void main()\n"
 	"{\n"
-	"	ivec2 p = ivec2((gl_FragCoord.xy - origin) * toScene);\n"
-	"	int r = max(1, int(round(radius)));\n"
+	"	vec2 screen = gl_FragCoord.xy - origin;\n"
+	"	float lines = 0.0, bend;\n"
+	"	if (widths.z > 0.0)\n"
+	"	{\n"
+	"		vec2 q = (screen + anchor.xy) / widths.w;\n"
+	"		screen += (vec2(CelNoise(q), CelNoise(q + vec2(37.2, 11.7))) * 2.0 - 1.0) * widths.z;\n"
+	"	}\n"
+	"	ivec2 p = ivec2(screen * toScene);\n"
 	"	float c = InverseDistance(p);\n"
-	"	float around = InverseDistance(p + ivec2(r, 0)) + InverseDistance(p - ivec2(r, 0)) +\n"
-	"		InverseDistance(p + ivec2(0, r)) + InverseDistance(p - ivec2(0, r));\n"
-	"	float bend = abs(around - 4.0 * c) / max(c, 1e-6);\n"
-	"	outColor = vec4(0.0, 0.0, 0.0, smoothstep(0.04, 0.12, bend));\n"
+	"	if (widths.x > 0.0)\n"
+	"	{\n"
+	"		float corner = CelCorner(p, max(1, int(round(widths.x * toScene.x))), c, bend);\n"
+	"		lines = smoothstep(0.35, 0.6, corner) * smoothstep(0.04, 0.12, bend);\n"
+	"	}\n"
+	"	if (widths.y > 0.0)\n"
+	"	{\n"
+	"		lines = max(lines, smoothstep(0.35, 0.6, CelCorner(p, max(1, int(round(widths.y * toScene.x))), c, bend)));\n"
+	"	}\n"
+	"	outColor = vec4(ink.rgb, lines);\n"
 	"}\n";
 
 float
 GL3_CelOutlineWidth(void)
 {
-	return (r_celshading->value && (r_cel_outline->value > 0.0f)) ? r_cel_outline->value : 0.0f;
+	/* optech2: on when any lines are: silhouettes or corners */
+	return (r_celshading->value && ((r_cel_outline->value > 0.0f) || (r_cel_creases->value > 0.0f))) ? 1.0f : 0.0f;
 }
 
 static GLuint
@@ -1220,9 +1255,17 @@ GL3_DrawCelOutline(int x, int y, int w, int h, int sceneW, int sceneH)
 	GL3_UseProgram(program);
 	glUniform2f(glGetUniformLocation(program, "origin"), (float)x, (float)screenY);
 	glUniform2f(glGetUniformLocation(program, "toScene"), (float)sceneW / w, (float)sceneH / h);
-	glUniform1f(glGetUniformLocation(program, "radius"), width * sceneW / w);
 	glUniform1f(glGetUniformLocation(program, "zNear"), R_GetNearValue());
 	glUniform1f(glGetUniformLocation(program, "zFar"), R_GetFarValue(r_worldmodel));
+	{
+		float style[12];
+
+		R_CelStyle(&r_newrefdef, style);
+		style[9] = -style[9]; /* GL counts screen rows from the bottom */
+		glUniform4fv(glGetUniformLocation(program, "ink"), 1, &style[0]);
+		glUniform4fv(glGetUniformLocation(program, "widths"), 1, &style[4]);
+		glUniform4fv(glGetUniformLocation(program, "anchor"), 1, &style[8]);
+	}
 	GL3_BindVAO(gl3state.fsrVAO);
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

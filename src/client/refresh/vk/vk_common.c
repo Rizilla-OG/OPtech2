@@ -1746,11 +1746,11 @@ CreatePipelines(void)
 	vk_worldWarpPipeline.depthTestEnable = VK_FALSE;
 	vk_worldWarpPipeline.depthWriteEnable = VK_FALSE;
 	vk_worldWarpPipeline.cullMode = VK_CULL_MODE_NONE;
-	/* optech2: set 1 is the world depth, for the cel shading outlines */
+	/* optech2: set 1 is the world depth, set 2 the line style, for the cel shading outlines */
 	{
-		const VkDescriptorSetLayout warpLayouts[] = {vk_samplerDescSetLayout, vk_samplerDescSetLayout};
+		const VkDescriptorSetLayout warpLayouts[] = {vk_samplerDescSetLayout, vk_samplerDescSetLayout, vk_uboDescSetLayout};
 
-		QVk_CreatePipeline(warpLayouts, 2, &vertInfoNull, &vk_worldWarpPipeline, &vk_renderpasses[RP_WORLD_WARP], shaders, 2);
+		QVk_CreatePipeline(warpLayouts, 3, &vertInfoNull, &vk_worldWarpPipeline, &vk_renderpasses[RP_WORLD_WARP], shaders, 2);
 	}
 	QVk_DebugSetObjectName((uint64_t)vk_worldWarpPipeline.layout, VK_OBJECT_TYPE_PIPELINE_LAYOUT, "Pipeline Layout: underwater view warp");
 	QVk_DebugSetObjectName((uint64_t)vk_worldWarpPipeline.pl, VK_OBJECT_TYPE_PIPELINE, "Pipeline: underwater view warp");

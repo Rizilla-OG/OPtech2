@@ -9,6 +9,15 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-11-30
 
+- **Cel shading: hand-drawn line work.** Lines are found by how the slope of 1/distance turns: a flat surface
+  keeps its slope from any angle, so a corner now gets its line however it's seen (before, the same corner had a
+  line from some angles and none from others). Each part has its own setting, all on Vulkan and OpenGL 3:
+  `r_cel_outline` the silhouettes' width (0: none), `r_cel_creases` the corner lines' width (1; 0: none; thinner
+  than the outline looks inked), `r_cel_wobble` how far lines waver like a pen stroke (0: straight; the wobble's
+  pattern turns with the view, so it stays on the world while you look around), `r_cel_ink` their colour (hex
+  `2a1a10` or `r g b`; black by default). The video menu's quality page has them all (ink: black, dark brown,
+  navy, dark green, sepia).
+
 - **A new menu look (M3): "ops terminal".** The re-release menu look (every menu on the re-release data, or
   `ui_menustyle 1`) is redrawn in OpenTech2's colours with a sci-fi terminal feel: a top bar naming the page
   (`OT2 :: VIDEO`) with its tabs (`[1] DISPLAY` ... `[5] ADVANCED`: TAB, 1-9 or a click), navy panels with grey

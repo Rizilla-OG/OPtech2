@@ -162,6 +162,9 @@ something unfinished; remove an entry in the commit that fixes it.
   3-4 at once (each with its own temporary HOME, build dir and gamescope) should bring a full `--data both` run
   from ~37 min to 10-15.
 
+- **Cel shading extras (riz, 2026-11-30, later):** paper grain (`r_cel_paper`) and shadow hatching
+  (`r_cel_hatching`), each its own on/off setting, on top of the hand-drawn line work.
+
 - **GL3: SMAA doesn't smooth the cel outlines** (they're drawn on top after it; Vulkan draws them first).
 
 - **GL3 particles at a reduced render scale** keep their full pixel size (Vulkan scales them down with

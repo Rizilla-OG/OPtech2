@@ -38,16 +38,80 @@ float InverseDistance(ivec2 p)
 	return (pc.zFar + pc.zNear - ndc * (pc.zFar - pc.zNear)) / (2.0 * pc.zNear * pc.zFar);
 }
 
-// optech2: how much of an outline covers this world pixel (0 to 1)
+// optech2: cel shading's line style (R_CelStyle): ink colour; silhouette width,
+// corner width, wobble, its wavelength (screen pixels); the view's turn (screen pixels)
+layout(set = 2, binding = 0) uniform CelStyle
+{
+	vec4 ink;
+	vec4 widths;
+	vec4 anchor;
+} cel;
+
+float CelHash(vec2 p)
+{
+	return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+// smooth noise, 0 to 1
+float CelNoise(vec2 p)
+{
+	vec2 cell = floor(p), f = fract(p);
+
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(CelHash(cell), CelHash(cell + vec2(1.0, 0.0)), f.x),
+		mix(CelHash(cell + vec2(0.0, 1.0)), CelHash(cell + vec2(1.0, 1.0)), f.x), f.y);
+}
+
+// optech2: how much the slope of 1/distance turns at p, sampled r pixels out
+// (0 to 1): on a flat surface it's the same on both sides from any angle, so
+// this is 0 there and high at corners and silhouettes however they're seen.
+// bend: how hard 1/distance bends there (high where it jumps: silhouettes).
+float CelCorner(ivec2 p, int r, float c, out float bend)
+{
+	float left = InverseDistance(p - ivec2(r, 0)), right = InverseDistance(p + ivec2(r, 0));
+	float up = InverseDistance(p - ivec2(0, r)), down = InverseDistance(p + ivec2(0, r));
+	// slopes this small count as flat (a face turned towards the view, depth noise)
+	float flatSlope = 0.002 * c * float(r);
+	float across = abs((right - c) - (c - left)) / (abs(right - c) + abs(c - left) + flatSlope);
+	float upDown = abs((down - c) - (c - up)) / (abs(down - c) + abs(c - up) + flatSlope);
+
+	bend = abs(left + right + up + down - 4.0 * c) / max(c, 1e-6);
+	return max(across, upDown);
+}
+
+// optech2: how much of a line covers this world pixel (0 to 1): silhouettes
+// (a corner where the distance also jumps) at the outline width, every corner
+// at the corner width; a wobble samples them a little off, like a pen
 float CelEdge(vec2 worldPixel)
 {
+	float pixelSize = max(pc.pixelSize, 1.0);
+	float lines = 0.0;
+	float bend;
+
+	if (cel.widths.z > 0.0)
+	{
+		vec2 q = (worldPixel * pixelSize + cel.anchor.xy) / cel.widths.w;
+		vec2 wobble = vec2(CelNoise(q), CelNoise(q + vec2(37.2, 11.7))) * 2.0 - 1.0;
+
+		worldPixel += wobble * cel.widths.z / pixelSize;
+	}
+
 	ivec2 p = ivec2(worldPixel);
-	int r = max(1, int(round(pc.celOutline / max(pc.pixelSize, 1.0))));
 	float c = InverseDistance(p);
-	float around = InverseDistance(p + ivec2(r, 0)) + InverseDistance(p - ivec2(r, 0)) +
-		InverseDistance(p + ivec2(0, r)) + InverseDistance(p - ivec2(0, r));
-	float bend = abs(around - 4.0 * c) / max(c, 1e-6);
-	return smoothstep(0.04, 0.12, bend);
+
+	if (cel.widths.x > 0.0)
+	{
+		float corner = CelCorner(p, max(1, int(round(cel.widths.x / pixelSize))), c, bend);
+
+		lines = smoothstep(0.35, 0.6, corner) * smoothstep(0.04, 0.12, bend);
+	}
+
+	if (cel.widths.y > 0.0)
+	{
+		lines = max(lines, smoothstep(0.35, 0.6, CelCorner(p, max(1, int(round(cel.widths.y / pixelSize))), c, bend)));
+	}
+
+	return lines;
 }
 
 // optech2: AMD FidelityFX Super Resolution 1 (MIT licence, LICENSE-FidelityFX-FSR.txt), its edge adaptive
@@ -111,7 +175,7 @@ void main()
 		FsrEasuF(color, AU2(fragCoord), con0, con1, con2, con3);
 		if (pc.celOutline > 0.0)
 		{
-			color *= 1.0 - CelEdge(fragCoord / pc.pixelSize);
+			color = mix(color, cel.ink.rgb, CelEdge(fragCoord / pc.pixelSize));
 		}
 		fragmentColor = vec4(color, 1.0);
 		return;
@@ -126,6 +190,6 @@ void main()
 	// optech2: cel shading outlines
 	if (pc.celOutline > 0.0)
 	{
-		fragmentColor.rgb *= 1.0 - CelEdge(uv);
+		fragmentColor.rgb = mix(fragmentColor.rgb, cel.ink.rgb, CelEdge(uv));
 	}
 }

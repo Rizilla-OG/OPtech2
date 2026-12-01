@@ -2,8 +2,16 @@
 """Runs every OpenTech2 check and prints one summary.
 
 Each check is its own script under tests/ (see its docstring for what it
-tests); this runs them one after another, keeps each one's output in
-build/run-all/<name>.log and exits 1 if any failed. Test maps that a check
+tests); this runs them, several at once (--jobs, 4 by default), keeps each
+one's output in build/run-all/<name>.log and exits 1 if any failed.
+
+Running at once: every check plays in its own temporary home and writes its
+own build/<name>-check folder, so most can share the machine. What they do
+share is held by locks: one run of a script at a time (its classic and @rr
+runs share a folder), the multiplayer checks' server ports, and the stock
+re-release game the rr-* checks build. The checks that time real speed
+(stress-map, network, sound) run alone. The longest checks start first,
+by the times the last run saved (build/run-all-times.json). Test maps that a check
 needs are built first when missing (needs ericw-tools, tools/get_ericw_tools.py;
 without them those checks are skipped).
 
@@ -34,12 +42,14 @@ Usage:
   run_all.py --quick         skip the slow ones (several minutes each)
   run_all.py --only lift pmove   only these (names as in the summary)
   run_all.py --list          list the checks
+  run_all.py --jobs 1        one check at a time, as before
   run_all.py --doc-shots     also refresh the shots in docs/screenshots/
                              (without it checks keep their shots in build/)
 Build first: cmake --workflow --preset default
 """
 
 import argparse
+import json
 import os
 import shutil
 import subprocess
@@ -49,6 +59,7 @@ from pathlib import Path
 
 REPO_DIR = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = REPO_DIR / "build" / "run-all"
+TIMES_FILE = REPO_DIR / "build" / "run-all-times.json"  # optech2: each run's seconds last time, longest first
 CLIENT_BINARY = REPO_DIR / "build" / "release" / "OpenTech2"
 MAPS_DIR = REPO_DIR / "build" / "maps"
 TOOLS_DIR = REPO_DIR / "build" / "tools" / "ericw-tools"
@@ -57,8 +68,13 @@ DATA_SETS = {"classic": STEAM_DIR, "rerelease": STEAM_DIR / "rerelease"}
 
 
 class Check:
-    def __init__(self, name, script, kind="hidden", slow=False, needs_map=None, arguments=(), data="any"):
+    def __init__(self, name, script, kind="hidden", slow=False, needs_map=None, arguments=(), data="any",
+                 locks=(), alone=False):
         self.name = name
+        # optech2: running at once: locks this check shares with others (one holder at a time), and
+        # alone: it times real speed, so nothing else runs beside it
+        self.locks = set(locks) | {"script:" + script}
+        self.alone = alone
         # data: "any" runs on the data set asked for, "own" picks its own
         # (run once), "classic" only on the classic data (with the reason)
         self.data = data
@@ -82,22 +98,22 @@ CHECKS = [
     Check("tickrate", "tickrate/tick_check.py"),
     Check("damage", "tickrate/damage_check.py"),
     Check("savegame", "savegame/save_check.py"),
-    Check("multiplayer", "multiplayer/mp_check.py"),
-    Check("coop", "multiplayer/coop_check.py"),
-    Check("network", "multiplayer/net_check.py", slow=True),
-    Check("packet-split", "multiplayer/split_check.py"),
+    Check("multiplayer", "multiplayer/mp_check.py", locks=("ports",)),
+    Check("coop", "multiplayer/coop_check.py", locks=("ports",)),
+    Check("network", "multiplayer/net_check.py", slow=True, locks=("ports",), alone=True),
+    Check("packet-split", "multiplayer/split_check.py", locks=("ports",)),
     Check("net-fields", "netfields/netfields_check.py"),
     Check("health-bars", "healthbars/healthbars_check.py"),
     Check("materials", "materials/materials_check.py"),
     Check("big-maps", "maps/big_map_check.py", data="own"),
     Check("limits-map", "maps/limits_check.py", needs_map=("optech2_limits.bsp", "maps/make_limits_map.py")),
-    Check("stress-map", "maps/stress_check.py", kind="window", slow=True,
+    Check("stress-map", "maps/stress_check.py", kind="window", slow=True, alone=True,
           needs_map=("optech2_stress.bsp", "maps/make_stress_map.py")),
     Check("textures", "maps/texture_check.py", kind="window", slow=True),
     Check("iqm-models", "models/iqm_check.py"),
-    Check("sound", "sound/sound_check.py", kind="sound"),
+    Check("sound", "sound/sound_check.py", kind="sound", alone=True),
     Check("test-mod", "mod/mod_check.py", kind="window", slow=True),
-    Check("mod-stack", "mod/stack_check.py"),
+    Check("mod-stack", "mod/stack_check.py", locks=("ports",)),
     Check("scripts", "mod/script_check.py"),
     Check("item-defs", "mod/defs_check.py"),
     Check("weapon-defs", "mod/weapon_defs_check.py", slow=True),
@@ -127,17 +143,18 @@ CHECKS = [
     Check("door-locks", "nav/door_lock_check.py"),
     Check("lifts", "nav/plat_check.py", needs_map=("optech2_plat.bsp", "maps/make_plat_map.py")),
     # re-release game library (API 2023) on base1; builds id's stock game first
-    Check("rr-game", "rerelease/rr_game_check.py", data="own"),
-    Check("rr-saves", "rerelease/rr_save_check.py", data="own"),
-    Check("rr-prediction", "rerelease/rr_predict_check.py", data="own"),
-    Check("rr-hud", "rerelease/rr_hud_check.py", data="own"),
-    Check("rr-debugdraw", "rerelease/rr_debugdraw_check.py", data="own"),
-    Check("rr-paths", "rerelease/rr_path_check.py", data="own"),
-    Check("rr-demos", "rerelease/rr_demo_check.py", data="own"),
-    Check("q2arpg", "rerelease/q2arpg_check.py", data="own"),
+    Check("rr-game", "rerelease/rr_game_check.py", data="own", locks=("rr-stock",)),
+    Check("rr-saves", "rerelease/rr_save_check.py", data="own", locks=("rr-stock",)),
+    Check("rr-prediction", "rerelease/rr_predict_check.py", data="own", locks=("rr-stock",)),
+    Check("rr-hud", "rerelease/rr_hud_check.py", data="own", locks=("rr-stock",)),
+    Check("rr-debugdraw", "rerelease/rr_debugdraw_check.py", data="own", locks=("rr-stock",)),
+    Check("rr-paths", "rerelease/rr_path_check.py", data="own", locks=("rr-stock",)),
+    Check("rr-demos", "rerelease/rr_demo_check.py", data="own", locks=("rr-stock",)),
+    Check("q2arpg", "rerelease/q2arpg_check.py", data="own", locks=("rr-stock",)),
     Check("rr-layout", "rerelease/layout_check.py",
           arguments=(str(REPO_DIR.parent / "research" / "rerelease-stock" / "rerelease"),
-                     str(REPO_DIR / "build" / "rerelease-stock-game" / "_deps" / "fmt-src" / "include")), data="own"),
+                     str(REPO_DIR / "build" / "rerelease-stock-game" / "_deps" / "fmt-src" / "include")), data="own",
+          locks=("rr-stock",)),
 ]
 
 
@@ -165,11 +182,13 @@ def main():
                         help="refresh docs/screenshots/ from the checks' shots (off: they stay in build/)")
     parser.add_argument("--data", choices=("classic", "rerelease", "both"), default="classic",
                         help="game data the checks run on (default classic)")
+    parser.add_argument("--jobs", type=int, default=4, metavar="N",
+                        help="checks running at once (default 4; 1: one after another)")
     arguments = parser.parse_args()
 
     if arguments.list:
         for check in CHECKS:
-            print(f"{check.name:<14}{check.kind:<8}{'slow' if check.slow else '':<6}tests/{check.script.relative_to(REPO_DIR / 'tests')}")
+            print(f"{check.name:<17}{check.kind:<8}{'slow' if check.slow else '':<6}tests/{check.script.relative_to(REPO_DIR / 'tests')}")
         return 0
     if arguments.only:
         unknown = set(arguments.only) - {check.name for check in CHECKS}
@@ -199,6 +218,8 @@ def main():
 
     rows = []
     started_all = time.monotonic()
+    # optech2: decide skips and build the test maps first (one at a time), then run the rest at once
+    pending = []
     for check, data_name, run_name in runs:
         if arguments.only and check.name not in arguments.only:
             continue
@@ -215,28 +236,83 @@ def main():
             rows.append((run_name, "skip", 0.0, skip))
             print(f"{run_name:<17}skip   {skip}", flush=True)
             continue
+        pending.append((check, data_name, run_name))
 
-        print(f"{run_name:<17}...", end="", flush=True)
-        started = time.monotonic()
-        log_path = OUTPUT_DIR / f"{run_name}.log"
+    # optech2: longest first (last run's times; unknown ones count as long), so the end isn't one slow check
+    try:
+        last_times = json.loads(TIMES_FILE.read_text())
+    except (OSError, ValueError):
+        last_times = {}
+    order = {run[2]: index for index, run in enumerate(pending)}
+    pending.sort(key=lambda run: (-last_times.get(run[2], 600), order[run[2]]))
+    # checks that share a lock keep their listed order among themselves (rr-game builds what rr-layout reads)
+    for lock in {lock for run in pending for lock in run[0].locks}:
+        holders = [index for index, run in enumerate(pending) if lock in run[0].locks]
+        in_list_order = sorted((pending[index] for index in holders), key=lambda run: order[run[2]])
+        for index, run in zip(holders, in_list_order):
+            pending[index] = run
+
+    jobs = max(1, arguments.jobs)
+    running = []  # (process, log file, run, started)
+    times = dict(last_times)
+
+    def start(run):
+        check, data_name, run_name = run
         environment = dict(os.environ)
         if arguments.doc_shots:
             environment["OPTECH2_DOC_SHOTS"] = "1"
         if data_name:
             environment["OPTECH2_DATA_DIR"] = str(DATA_SETS[data_name])
-        with open(log_path, "w") as log_file:
-            try:
-                result = subprocess.run([sys.executable, str(check.script), *check.arguments], cwd=REPO_DIR,
-                                        env=environment, stdout=log_file, stderr=subprocess.STDOUT, timeout=1800)
-                status = "ok" if result.returncode == 0 else "FAIL"
-            except subprocess.TimeoutExpired:
-                status = "FAIL"
+        log_file = open(OUTPUT_DIR / f"{run_name}.log", "w")
+        # optech2: at low priority, so the desktop (a call, a video) always comes first
+        process = subprocess.Popen([sys.executable, str(check.script), *check.arguments], cwd=REPO_DIR,
+                                   env=environment, stdout=log_file, stderr=subprocess.STDOUT,
+                                   preexec_fn=lambda: os.nice(10))
+        running.append((process, log_file, run, time.monotonic()))
+
+    def can_start(run):
+        if len(running) >= jobs:
+            return False
+        if running and (run[0].alone or any(other[2][0].alone for other in running)):
+            return False
+        held = {lock for other in running for lock in other[2][0].locks}
+        return not (run[0].locks & held)
+
+    while pending or running:
+        # start what may start, in order; a lock waits for its earlier holders in the list
+        waiting_locks = set()
+        for run in list(pending):
+            if not (run[0].locks & waiting_locks) and can_start(run):
+                pending.remove(run)
+                start(run)
+            else:
+                waiting_locks |= run[0].locks
+            if running and any(other[2][0].alone for other in running):
+                break
+        time.sleep(0.2)
+
+        for entry in list(running):
+            process, log_file, (check, data_name, run_name), started = entry
+            seconds = time.monotonic() - started
+            if process.poll() is None:
+                if seconds < 1800:
+                    continue
+                process.kill()
+                process.wait()
                 log_file.write("\nrun_all: timed out after 30 minutes\n")
-        seconds = time.monotonic() - started
-        # the check's own last line is its verdict
-        last_line = next((line for line in reversed(log_path.read_text(errors="replace").splitlines()) if line.strip()), "")
-        rows.append((run_name, status, seconds, last_line))
-        print(f"\r{run_name:<17}{status:<7}{seconds:5.0f} s  {last_line[:90]}", flush=True)
+                status = "FAIL"
+            else:
+                status = "ok" if process.returncode == 0 else "FAIL"
+            log_file.close()
+            running.remove(entry)
+            times[run_name] = round(seconds, 1)
+            log_path = OUTPUT_DIR / f"{run_name}.log"
+            # the check's own last line is its verdict
+            last_line = next((line for line in reversed(log_path.read_text(errors="replace").splitlines()) if line.strip()), "")
+            rows.append((run_name, status, seconds, last_line))
+            print(f"{run_name:<17}{status:<7}{seconds:5.0f} s  {last_line[:90]}", flush=True)
+
+    TIMES_FILE.write_text(json.dumps(times, indent=1, sort_keys=True))
 
     failed = [row for row in rows if row[1] == "FAIL"]
     ran = [row for row in rows if row[1] != "skip"]

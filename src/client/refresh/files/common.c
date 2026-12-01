@@ -70,6 +70,9 @@ cvar_t *r_renderscale;
 cvar_t *r_upscaler;
 cvar_t *r_sharpen;
 cvar_t *r_smaa; /* optech2 */
+cvar_t *r_cel_creases; /* optech2: cel shading's hand-drawn line work */
+cvar_t *r_cel_wobble;
+cvar_t *r_cel_ink;
 cvar_t *r_celshading;
 cvar_t *r_cel_outline;
 cvar_t *r_cel_bands;
@@ -275,6 +278,12 @@ R_InitCvar(void)
 	r_celshading = ri.Cvar_Get("r_celshading", "0", CVAR_ARCHIVE);
 	r_cel_outline = ri.Cvar_Get("r_cel_outline", "1.5", CVAR_ARCHIVE);
 	r_cel_bands = ri.Cvar_Get("r_cel_bands", "3", CVAR_ARCHIVE);
+	/* optech2: the line work, each part off on its own: r_cel_creases the corner
+	   lines' width (0: outlines only), r_cel_wobble how far lines waver like a
+	   pen stroke (0: straight), r_cel_ink their colour (hex "2a1a10" or "r g b", 0 to 1) */
+	r_cel_creases = ri.Cvar_Get("r_cel_creases", "1", CVAR_ARCHIVE);
+	r_cel_wobble = ri.Cvar_Get("r_cel_wobble", "0", CVAR_ARCHIVE);
+	r_cel_ink = ri.Cvar_Get("r_cel_ink", "000000", CVAR_ARCHIVE);
 	r_gunfov = ri.Cvar_Get("r_gunfov", "80", CVAR_ARCHIVE);
 	r_farsee = ri.Cvar_Get("r_farsee", "0", CVAR_LATCH | CVAR_ARCHIVE);
 	r_customwidth = ri.Cvar_Get("r_customwidth", "1024", CVAR_ARCHIVE);
@@ -343,4 +352,55 @@ float
 R_GetNearValue(void)
 {
 	return Q_max(r_znear->value, 0.1f);
+}
+
+/* optech2: cel shading's line style, for the outline passes of both
+   renderers (12 floats, three vec4s):
+	 0-2  the ink colour, 3 unused (1)
+	 4    silhouette width, 5 corner width, 6 wobble, 7 the wobble's wavelength
+		  (all screen pixels; a width of 0 leaves those lines out)
+	 8-9  how far the view has turned, in screen pixels (y down), so the
+		  wobble's pattern turns with the world instead of sliding over it */
+void
+R_CelStyle(const refdef_t *fd, float style[12])
+{
+	float ink[3] = {0, 0, 0};
+	float focal;
+	int i;
+
+	/* "r g b" (0 to 1), or hex "2a1a10" (with or without '#') */
+	if (r_cel_ink)
+	{
+		const char *text = (r_cel_ink->string[0] == '#') ? r_cel_ink->string + 1 : r_cel_ink->string;
+		unsigned hex;
+
+		if ((strlen(text) == 6) && (strspn(text, "0123456789abcdefABCDEF") == 6) && (sscanf(text, "%x", &hex) == 1))
+		{
+			ink[0] = ((hex >> 16) & 255) / 255.0f;
+			ink[1] = ((hex >> 8) & 255) / 255.0f;
+			ink[2] = (hex & 255) / 255.0f;
+		}
+		else if (sscanf(text, "%f %f %f", &ink[0], &ink[1], &ink[2]) != 3)
+		{
+			ink[0] = ink[1] = ink[2] = 0;
+		}
+	}
+
+	for (i = 0; i < 3; i++)
+	{
+		style[i] = Q_clamp(ink[i], 0.0f, 1.0f);
+	}
+
+	style[3] = 1.0f;
+	style[4] = Q_max(r_cel_outline ? r_cel_outline->value : 0.0f, 0.0f);
+	style[5] = Q_max(r_cel_creases ? r_cel_creases->value : 0.0f, 0.0f);
+	style[6] = Q_max(r_cel_wobble ? r_cel_wobble->value : 0.0f, 0.0f);
+	style[7] = Q_max(fd ? fd->height / 40.0f : 18.0f, 8.0f);
+
+	/* turning right (yaw down) moves the world left on screen; looking down
+	   (pitch up) moves it up: the pattern's origin follows */
+	focal = (fd && (fd->fov_x > 1.0f)) ? (fd->width * 0.5f) / (float)tan(fd->fov_x * 0.5f * M_PI / 180.0f) : 0.0f;
+	style[8] = fd ? -fd->viewangles[YAW] * (float)(M_PI / 180.0) * focal : 0.0f;
+	style[9] = fd ? fd->viewangles[PITCH] * (float)(M_PI / 180.0) * focal : 0.0f;
+	style[10] = style[11] = 0.0f;
 }
