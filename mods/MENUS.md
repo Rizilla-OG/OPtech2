@@ -67,7 +67,7 @@ comment. The first block is the page, every block after it an item:
 | `preview` | `player`: draws the player setup's turning model of `ui_pmodel` / `ui_pskin` (and, classic look, the skin's icon) |
 | `panel_right` | the re-release look: the panel ends this many units right of the middle (room for a preview) |
 | `bar_title` | the re-release look: the top bar's title when the page has no `banner` or `title` (else the page's name) |
-| `tabs` | the re-release look: tabs in the top bar, `label=page;label=page;...` (this page among them). TAB, `1`-`9` or a click picks one |
+| `tabs` | the re-release look: tabs in the top bar, `label=page;label=page;...` (this page among them). TAB, `1`-`9` or a click picks one. A tab whose page file isn't there is left out (checked as the page opens), so a page can name a tab a mod may fill in |
 | `tab_cvar`, `tab_lua` | what picking a tab does: sets `tab_cvar` to the tab's page, then runs the script's `tab_lua`; with no `tab_lua` the tab's page replaces this one |
 | `height` | the classic look: centered as if the page were this tall (pixels) |
 | `line` | pixels between rows in the classic look (10; the binding pages use 9 as the stock ones) |
@@ -81,7 +81,7 @@ comment. The first block is the page, every block after it an item:
 |---|---|---|
 | (any) | without a `label` the widget alone (a value under a heading); `cursor` moves the cursor (the stock player setup's -48) | |
 | `slider` | a number between two values | `cvar`, `min`, `max`, `step`, `format` (`%.1f`), `abs` (yes: keeps the cvar's sign), `command` and `lua` (run after a change) |
-| `choice` | one of several values | `cvar`, `options` (`name=value;name=value`), `command` and `lua` (run after a change), `mask` |
+| `choice` | one of several values | `cvar`, `options` (`name=value;name=value`; `$tabs`: the page's own tabs, as its top bar shows them, for the classic look's "page" row), `command` and `lua` (run after a change), `mask` |
 | `toggle` | a choice of `no=0;yes=1` | `cvar` |
 | `invert` | yes makes the cvar negative, keeping its size (invert mouse: `m_pitch`) | `cvar` |
 | `action` | runs a command on enter | `command`, `lua` |
@@ -158,6 +158,42 @@ deathmatch flags do (`dmflags` 8 is "no falling damage"):
 | `game=<name>` | the `game` cvar is that (`game=ctf`; `game=baseq2` also when it's empty) |
 | `lua:<fn>` | the page script's function returns true |
 | anything else | a cvar of that name, not 0 |
+
+### Your own key bindings tab
+
+The key bindings pages (`keys`, `keys_weapon`, `keys_inventory`, `keys_multiplayer`) have a fifth tab, **game**,
+that shows only when your mod ships `menus/keys_game.menu`. Put your mod's commands in it as `bind` items; copy
+the stock pages' header so the tabs and the classic look's "page" row work:
+
+```
+{
+"bar_title" "key bindings"
+"line" "9"
+"script" "keys"
+"open" "open_game"
+"tabs" "player=keys;weapon=keys_weapon;inventory=keys_inventory;multiplayer=keys_multiplayer;game=keys_game"
+"tab_cvar" "ui_k_tab"
+"tab_lua" "switch_tab"
+}
+{
+"type" "choice"
+"label" "page"
+"cvar" "ui_k_tab"
+"if" "!styled"
+"options" "$tabs"
+"lua" "switch_tab"
+}
+{
+"type" "bind"
+"label" "throw grenade"
+"command" "grenade"
+"scope" "keyboard"
+"status" "the help line for this row"
+}
+```
+
+Keep it to about 24 rows: a longer page is drawn smaller to fit the screen. q2arpg ships one (its loot,
+skills and weapon slot keys).
 
 ## Scripts
 

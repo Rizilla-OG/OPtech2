@@ -172,6 +172,22 @@ OPTIONS_PAGE = """
 
 # optech2: many small pages, more than the 16 page slots, to check an open page is never reused
 SLOT_PAGES = 18
+# optech2: a mod's own key binding tab (the key pages list "game=keys_game"; it shows when the page is there)
+KEYS_GAME_PAGE = """{
+"bar_title" "key bindings"
+"script" "keys"
+"open" "open_game"
+"tabs" "player=keys;weapon=keys_weapon;inventory=keys_inventory;multiplayer=keys_multiplayer;game=keys_game"
+"tab_cvar" "ui_k_tab"
+"tab_lua" "switch_tab"
+}
+{
+"type" "bind"
+"label" "mod skill"
+"command" "cmd modskill"
+"scope" "keyboard"
+}
+"""
 SLOT_PAGE = """
 {{
 "title" "Slot page {index}"
@@ -239,6 +255,7 @@ def run(name, script, mods=True, style=0):
         (mod_dir / "menus" / "broken.lua").write_text("this is not lua (\n")
         (mod_dir / "menus" / "metatest.menu").write_text(META_PAGE)
         (mod_dir / "menus" / "metatest.lua").write_text(META_SCRIPT)
+        (mod_dir / "menus" / "keys_game.menu").write_text(KEYS_GAME_PAGE)
         for index in range(SLOT_PAGES):
             (mod_dir / "menus" / f"slot{index}.menu").write_text(SLOT_PAGE.format(index=index))
         game_dir = Path(home) / ".opentech2" / "baseq2"
@@ -465,6 +482,15 @@ def main():
     report(cvar(player_log, "skin") not in (None, "male/grunt") and cvar(player_log, "skin").startswith("male/"),
            f"player setup page: a skin choice sets the skin cvar ({cvar(player_log, 'skin')})")
     log += player_log
+
+    # optech2: a mod's key binding tab: with the mod's keys_game.menu, key 5 opens it (its page row lists it);
+    # without, there's no fifth tab
+    tab_log, _ = run("keys-mod-tab", ["menu_keys", "presskey 5", "#", "#", "ui_k_tab"], mods=True, style=1)
+    stock_tab_log, _ = run("keys-no-mod-tab", ["menu_keys", "presskey 5", "#", "#", "ui_k_tab"], mods=False, style=1)
+    report(cvar(tab_log, "ui_k_tab") == "keys_game" and cvar(stock_tab_log, "ui_k_tab") == "keys",
+           f"a mod's keys_game.menu adds a key binding tab, only when shipped (ui_k_tab "
+           f"{cvar(tab_log, 'ui_k_tab')} / {cvar(stock_tab_log, 'ui_k_tab')})")
+    log += tab_log + stock_tab_log
 
     # optech2: a click on a key binding row (re-release look) starts binding, as enter
     bind_log, _ = run("bind-click", ["unbind k", "menu_keys", "menu_pointer 200 61", "presskey mouse1",
