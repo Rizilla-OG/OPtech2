@@ -100,3 +100,18 @@
 "cvar" "cl_loadpaused"
 "status" "a loaded game waits for a key"
 }
+{
+"type" "toggle"
+"label" "check for updates"
+"cvar" "cl_update_check"
+"status" "asks GitHub at start if a newer OpenTech2 is out (nothing else is sent)"
+"if" "curl"
+"gap" "8"
+}
+{
+"type" "toggle"
+"label" "tell me about previews"
+"cvar" "cl_update_previews"
+"status" "also tell me about preview releases, not only finished milestones"
+"if" "curl"
+}

@@ -941,6 +941,13 @@ GLimp_GetRefreshRate(void)
 /*
  * Detect current desktop mode
  */
+/* optech2: a web page in the browser (the update check's release page) */
+qboolean
+GLimp_OpenURL(const char *url)
+{
+	return SDL_OpenURL(url);
+}
+
 qboolean
 GLimp_GetDesktopMode(int *pwidth, int *pheight)
 {

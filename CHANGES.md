@@ -9,6 +9,13 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **Update check (Linux and Windows).** A few seconds after start, one request asks GitHub for OpenTech2's
+  releases (nothing else is sent; the user agent is just "OpenTech2"). When a newer release is out, the console
+  says so and the main menu shows "Update available", which opens its page (`update_open`). It never blocks
+  and doesn't run in builds made from source. `cl_update_check` turns it off and `cl_update_previews` picks
+  whether previews count (on in preview builds); both are in Options, game and HUD. Releases are ordered
+  m2-preview-7 < m2 < m3-preview-1 < m3, so an older full release never shows as an update.
+
 - **M3 threading design settled: the Doom 3 BFG split plus jobs.** Game, client and frontend on the main
   thread with the frontend's heavy work as jobs on every core, the backend on its own render thread. The site's
   "How it works" page and the roadmap say so.

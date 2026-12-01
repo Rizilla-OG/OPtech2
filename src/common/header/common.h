@@ -36,6 +36,9 @@
 /* optech2: engine name and own version */
 #define ENGINE_NAME "OpenTech2"
 #define OPTECH2_VERSION "0.3.0-dev"
+/* optech2: the release this build is (its GitHub tag); "" for a build from
+   source. The update check compares it with the newest release. */
+#define OPTECH2_RELEASE "m3-preview-1"
 #define BASEDIRNAME "baseq2"
 
 #ifndef YQ2OSTYPE

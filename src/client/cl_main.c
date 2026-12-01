@@ -1097,6 +1097,8 @@ CL_Frame(int packetdelta, int renderdelta, int timedelta, qboolean packetframe, 
 	{
 		CL_RunHTTPDownloads();
 	}
+
+	CL_Update_Frame(); /* optech2: the update check (curl/update.c) */
 #endif
 
 	// Update input stuff.
@@ -1236,6 +1238,7 @@ CL_Init(void)
 
 #ifdef USE_CURL
 	CL_InitHTTPDownloads();
+	CL_Update_Init(); /* optech2: the update check (curl/update.c) */
 #endif
 
 	cls.disable_screen = true; /* don't draw yet */
@@ -1262,6 +1265,7 @@ CL_Shutdown(void)
 	isdown = true;
 
 #ifdef USE_CURL
+	CL_Update_Shutdown(); /* optech2 */
 	CL_HTTP_Cleanup(true);
 #endif
 
