@@ -162,11 +162,11 @@ something unfinished; remove an entry in the commit that fixes it.
   3-4 at once (each with its own temporary HOME, build dir and gamescope) should bring a full `--data both` run
   from ~37 min to 10-15.
 
-- **Bug (riz, 2026-11-30): a gun's beam jumps off its muzzle now and then.** In riz's q2arpg clip (GL3, cel
-  shading on; ~/Videos/Desktop/OpenTech2 v0.3.0-dev ... 23-19-17-clipped.mp4, 0:28.6-0:29.2) the Fire SMG's orange
-  tracer starts at the muzzle in most frames but at 0:29.15 from the bottom centre of the screen. Find whether the
-  start is the engine's beam/trail drawing (vieworg + fixed offset vs the view weapon's moving muzzle) or q2arpg's
-  tracer origin; fix next after the site.
+- **A beam entity that moves isn't drawn.** An RF_BEAM entity whose origin changes every frame (a q2arpg tracer
+  sliding its back end towards the hit, tried 2026-11-30) never shows, though it spawns and stays linked; a still
+  beam draws fine. Stock maps' moving lasers may hit this too. Look at cl_entities.c's beam lerp
+  (LASERLERP_NSKIPS, prev/current origin) and how the beam is culled. (The tracer bug itself was q2arpg's: its
+  start beside the eye; fixed there with a barrel-tip start.)
 
 - **Cel shading extras (riz, 2026-11-30, later):** paper grain (`r_cel_paper`) and shadow hatching
   (`r_cel_hatching`), each its own on/off setting, on top of the hand-drawn line work.
