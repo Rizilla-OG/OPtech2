@@ -236,6 +236,15 @@ two frames in flight, dynamic uniform offsets, present-mode choice.
   90 s timeout. Likely harness noise, but nothing in the game calls abort
   there: check if it comes back.
 
+## Frame generation (noted 2026-12-01)
+
+- **Check driver-side frame generation on Vulkan.** riz has `afmf-linux` 1.3.1 (community AFMF-style Vulkan layer, from
+  Goverlay; turned on with `AFMF_ENABLE=1`) and `lsfg-vk` in ~/.local/share/vulkan/implicit_layer.d. Check that the
+  layer loads on his RX 6700-series (RDNA2; afmf-linux reportedly targets RDNA3/4), the game runs cleanly, and frame
+  pacing doesn't judder (present modes, `vid_maxfps` caps, Anti-Lag 2 together with it). The roadmap's "nothing that
+  breaks AMD Fluid Motion Frames" was by design, never tested; Windows AFMF (Adrenalin) needs a Windows AMD machine.
+- In-engine FSR 3 frame generation stays in M3.5 (needs motion vectors, TAA/FSR 2 first).
+
 ## Builds and releases
 
 - TrueType console text looks blocky in GL3 at small window sizes (800x600, con_textscale 0.8); Vulkan draws it smoothly since 2026-11-22. Check the GL renderers' font sampling.
