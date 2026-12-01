@@ -89,7 +89,7 @@ def run(home, run_dir, mod_dir, script, log_path):
     with open(log_path, "w") as log_file:
         subprocess.run(["stdbuf", "-oL", str(rr_game_check.CLIENT_BINARY),
                         "-datadir", str(rr_game_check.RERELEASE_DATA_DIR),
-                        "+set", "game", MOD_NAME, "+set", "vid_renderer", "soft",
+                        "+set", "game", MOD_NAME, "+set", "developer", "1", "+set", "vid_renderer", "soft",
                         # fixed 60 Hz clock: the delays land on the same tick however busy the
                         # machine is (a busy full suite once saved the player mid-move)
                         "+set", "fixedtime", "16667", "+set", "r_vsync", "0", "+set", "cl_maxfps", "60",

@@ -9,6 +9,8 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **q2arpg check runs with `developer 1`.** q2arpg's cheat commands now need it as well as cheats.
+
 - **Shield effect shaders (fx 8 shield, 9 shield break).** A hex-cell energy skin with a light sweeping up
   (the amount sets its strength: a hit's flash, a faint recharge shimmer), and a break where the cells crackle and
   blink out as the amount drops. Vulkan and GL3; `g_fx_test 8` or `g_fx_test 9,0.6` to try them.
