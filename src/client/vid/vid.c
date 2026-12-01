@@ -934,6 +934,16 @@ R_EndFrame(void)
 	}
 }
 
+/* optech2: see refexport_t LatencyMarker */
+void
+R_LatencyMarker(void)
+{
+	if (ref_active && re.LatencyMarker)
+	{
+		re.LatencyMarker();
+	}
+}
+
 qboolean
 R_IsVSyncActive(void)
 {

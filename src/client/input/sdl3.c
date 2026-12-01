@@ -971,6 +971,7 @@ IN_Update(void)
 			case SDL_EVENT_WINDOW_FOCUS_LOST:
 			{
 				Key_MarkAllUp();
+				frame_window_focused = false; /* optech2: background frame rate */
 
 				if (windowed_pauseonfocuslost->value != 1)
 				{
@@ -992,6 +993,7 @@ IN_Update(void)
 
 			case SDL_EVENT_WINDOW_FOCUS_GAINED:
 			{
+				frame_window_focused = true; /* optech2 */
 
 				if (windowed_pauseonfocuslost->value == 2)
 				{

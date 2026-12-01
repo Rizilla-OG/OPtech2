@@ -147,7 +147,7 @@ typedef enum {
 	RESTART_PARTIAL
 } ref_restart_t;
 
-#define API_VERSION 14 /* optech2: 9 added DrawFillColor, 10 DrawCharAdvance, 11 DrawStringScaledCol, 12 entity_t animation layer, 13 UITexture + DrawUITriangles, 14 DrawStringWidth */
+#define API_VERSION 15 /* optech2: 9 added DrawFillColor, 10 DrawCharAdvance, 11 DrawStringScaledCol, 12 entity_t animation layer, 13 UITexture + DrawUITriangles, 14 DrawStringWidth, 15 LatencyMarker */
 #define EXPORT
 #define IMPORT
 
@@ -191,6 +191,10 @@ typedef struct
 
 	// returns true if vsync is active, else false
 	qboolean (EXPORT *IsVSyncActive)(void);
+
+	/* optech2: the client is about to read input for a frame it will draw
+	   (Vulkan: AMD Anti-Lag 2 may hold the CPU here to cut latency); may be NULL */
+	void(EXPORT *LatencyMarker)(void);
 
 	// All data that will be used in a level should be
 	// registered before rendering any frames to prevent disk hits,

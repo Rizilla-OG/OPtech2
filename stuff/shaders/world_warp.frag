@@ -1,5 +1,6 @@
 #version 450
 #extension GL_ARB_separate_shader_objects : enable
+#extension GL_GOOGLE_include_directive : require
 
 // Underwater screen warp effect similar to what software renderer provides.
 // Pixel size to simulate lower screen resolutions is used to restore world to full screen size.
@@ -17,9 +18,33 @@ layout(push_constant) uniform PushConstant
 	layout(offset = 100) float refdefY;
 	layout(offset = 104) float refdefWidth;
 	layout(offset = 108) float refdefHeight;
+	layout(offset = 112) float upscaler; // optech2: 1 = AMD FSR 1 (EASU) when the world was drawn smaller
 } pc;
 
 layout(set = 0, binding = 0) uniform sampler2D sTexture;
+
+// optech2: AMD FidelityFX Super Resolution 1 (MIT licence, LICENSE-FidelityFX-FSR.txt), its edge adaptive
+// upscale. The world buffer has an unnormalized sampler (no gathers), so the 2x2 gathers read texels.
+#define A_GPU 1
+#define A_GLSL 1
+#include "ffx_a.h"
+#define FSR_EASU_F 1
+
+vec4 GatherChannel(vec2 p, int channel)
+{
+	// p is the centre of a 2x2 texel block in normalized coordinates
+	ivec2 size = textureSize(sTexture, 0);
+	ivec2 base = clamp(ivec2(floor(p * vec2(size) - 0.5)), ivec2(0), size - ivec2(2));
+	// textureGather order: (0,1) (1,1) (1,0) (0,0)
+	return vec4(texelFetch(sTexture, base + ivec2(0, 1), 0)[channel], texelFetch(sTexture, base + ivec2(1, 1), 0)[channel],
+		texelFetch(sTexture, base + ivec2(1, 0), 0)[channel], texelFetch(sTexture, base, 0)[channel]);
+}
+
+AF4 FsrEasuRF(AF2 p) { return GatherChannel(p, 0); }
+AF4 FsrEasuGF(AF2 p) { return GatherChannel(p, 1); }
+AF4 FsrEasuBF(AF2 p) { return GatherChannel(p, 2); }
+
+#include "ffx_fsr1.h"
 
 layout(location = 0) out vec4 fragmentColor;
 
@@ -45,6 +70,20 @@ void main()
 		vec2 distortion = vec2(sin(xShift) * sx, sin(yShift) * sy) * 0.00666;
 
 		uv += distortion;
+	}
+
+	// optech2: FSR 1 upscale of the smaller world image (not underwater: that warp moves every pixel)
+	if (pc.upscaler > 0.5 && pc.pixelSize > 1.0 && pc.time <= 0.0)
+	{
+		AU4 con0, con1, con2, con3;
+		AF3 color;
+		vec2 inputSize = vec2(textureSize(sTexture, 0));
+
+		FsrEasuCon(con0, con1, con2, con3, pc.scrWidth / pc.pixelSize, pc.scrHeight / pc.pixelSize,
+			inputSize.x, inputSize.y, pc.scrWidth, pc.scrHeight);
+		FsrEasuF(color, AU2(fragCoord), con0, con1, con2, con3);
+		fragmentColor = vec4(color, 1.0);
+		return;
 	}
 
 	uv /= pc.pixelSize;

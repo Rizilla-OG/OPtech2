@@ -62,7 +62,7 @@ function on_open()
 	menu.set("ui_v_uiscale", current_uiscale())
 	menu.set("ui_v_anisotropic", power_of_two(menu.value("r_anisotropic")))
 	menu.set("ui_v_msaa", power_of_two(menu.value("r_msaa_samples")))
-	menu.set("ui_v_vsync", menu.value("r_vsync") ~= 0 and 1 or 0)
+	menu.set("ui_v_vsync", menu.value("r_vsync")) -- optech2: off, on, adaptive, mailbox
 	gl1_before = { menu.cvar("gl1_intensity"), menu.cvar("gl1_minlight") }
 end
 

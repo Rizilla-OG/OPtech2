@@ -1725,7 +1725,11 @@ RE_RegisterSkin (const char *name)
 static qboolean
 RE_IsVsyncActive(void)
 {
-	if (r_vsync->value)
+	/* optech2: on and adaptive wait for the display (as Vulkan and GL3 count it);
+	   SDL's dummy video driver (headless tests) has no display to wait for */
+	const char *driver = SDL_GetCurrentVideoDriver();
+
+	if (((r_vsync->value == 1) || (r_vsync->value == 2)) && !(driver && !strcmp(driver, "dummy")))
 	{
 		return true;
 	}
@@ -1911,7 +1915,7 @@ RE_InitContext(void *win)
 	snprintf(title, sizeof(title), "OpenTech2 v%s - Soft Render", OPTECH2_VERSION);
 	SDL_SetWindowTitle(window, title);
 
-	if (r_vsync->value)
+	if (RE_IsVsyncActive()) /* optech2: not on SDL's dummy driver (it would sleep to fake a display) */
 	{
 #ifdef USE_SDL3
 		renderer = SDL_CreateRenderer(window, NULL);

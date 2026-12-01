@@ -87,6 +87,14 @@ static VkPresentModeKHR getSwapPresentMode(const VkPresentModeKHR *presentModes,
 		}
 	}
 
+	/* optech2: a waiting mode falls back to FIFO (always there), so vsync stays on */
+	if ((desiredMode == VK_PRESENT_MODE_FIFO_RELAXED_KHR) || (desiredMode == VK_PRESENT_MODE_FIFO_KHR))
+	{
+		vk_config.present_mode = presentModeString(VK_PRESENT_MODE_FIFO_KHR);
+		Com_Printf("...present mode %s not supported, using present mode: %s\n", presentModeString(desiredMode), vk_config.present_mode);
+		return VK_PRESENT_MODE_FIFO_KHR;
+	}
+
 	// preferred present mode not found - choose the next best thing
 	for (uint32_t i = 0; i < presentModesCount; ++i)
 	{
@@ -200,7 +208,13 @@ VkResult QVk_CreateSwapchain()
 	}
 
 	VkSurfaceFormatKHR swapSurfaceFormat = getSwapSurfaceFormat(surfaceFormats, formatCount);
-	VkPresentModeKHR swapPresentMode = getSwapPresentMode(presentModes, presentModesCount, r_vsync->value > 0 ? VK_PRESENT_MODE_FIFO_KHR : VK_PRESENT_MODE_MAILBOX_KHR);
+	/* optech2: r_vsync 0 off (immediate), 1 on (FIFO), 2 adaptive (relaxed FIFO),
+	   3 mailbox; it used to pick mailbox for "off" */
+	static const VkPresentModeKHR vsync_modes[] = {
+		VK_PRESENT_MODE_IMMEDIATE_KHR, VK_PRESENT_MODE_FIFO_KHR,
+		VK_PRESENT_MODE_FIFO_RELAXED_KHR, VK_PRESENT_MODE_MAILBOX_KHR};
+	const int vsync_index = ((r_vsync->value >= 0) && (r_vsync->value <= 3)) ? (int)r_vsync->value : 1;
+	VkPresentModeKHR swapPresentMode = getSwapPresentMode(presentModes, presentModesCount, vsync_modes[vsync_index]);
 	free(surfaceFormats);
 	free(presentModes);
 

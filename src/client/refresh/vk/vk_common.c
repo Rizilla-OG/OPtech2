@@ -2572,6 +2572,7 @@ QVk_EndFrame(qboolean force)
 		.pResults = NULL
 	};
 
+	QVk_AntiLag(true); /* optech2: Anti-Lag 2 present marker */
 	VkResult renderResult = vkQueuePresentKHR(vk_device.presentQueue, &presentInfo);
 
 	// for VK_OUT_OF_DATE_KHR and VK_SUBOPTIMAL_KHR it'd be fine to just rebuild the swapchain but let's take the easy way out and restart video system
@@ -3592,4 +3593,46 @@ QVk_ReleaseUITextures(void)
 		QVk_ReleaseTexture(&vk_uiTextures[i], true);
 		QVVKTEXTURE_CLEAR(vk_uiTextures[i]);
 	}
+}
+
+/* optech2: AMD Anti-Lag 2 (VK_AMD_anti_lag). The driver paces the CPU so input
+   is read as late as possible before the GPU needs the frame: called before
+   the client reads input (present false) and before the frame is presented
+   (present true), with the same frame number. vk_antilag 0 turns it off. */
+void
+QVk_AntiLag(qboolean present)
+{
+#ifdef VK_AMD_anti_lag
+	static uint64_t frame_index;
+	static cvar_t *vk_antilag;
+
+	if (!vk_device.antiLag || !vkAntiLagUpdateAMD)
+	{
+		return;
+	}
+
+	if (!vk_antilag)
+	{
+		vk_antilag = ri.Cvar_Get("vk_antilag", "1", CVAR_ARCHIVE);
+	}
+
+	VkAntiLagPresentationInfoAMD info = {
+		.sType = VK_STRUCTURE_TYPE_ANTI_LAG_PRESENTATION_INFO_AMD,
+		.stage = present ? VK_ANTI_LAG_STAGE_PRESENT_AMD : VK_ANTI_LAG_STAGE_INPUT_AMD,
+		.frameIndex = frame_index};
+	VkAntiLagDataAMD data = {
+		.sType = VK_STRUCTURE_TYPE_ANTI_LAG_DATA_AMD,
+		.mode = vk_antilag->value ? VK_ANTI_LAG_MODE_ON_AMD : VK_ANTI_LAG_MODE_OFF_AMD,
+		.maxFPS = 0,
+		.pPresentationInfo = &info};
+
+	vkAntiLagUpdateAMD(vk_device.logical, &data);
+
+	if (present)
+	{
+		frame_index++;
+	}
+#else
+	(void)present;
+#endif
 }

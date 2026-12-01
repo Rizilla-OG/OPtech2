@@ -122,7 +122,8 @@ void GL3_SetVsync(void)
 	// value is SDL compatible...
 	int vsync = 0;
 
-	if (r_vsync->value == 1)
+	/* optech2: 3 (mailbox, a Vulkan present mode) is plain vsync here */
+	if ((r_vsync->value == 1) || (r_vsync->value == 3))
 	{
 		vsync = 1;
 	}

@@ -9,6 +9,31 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-11-30
 
+- **Display options (M3), part one.**
+  - **A frame pacer:** the main loop sleeps until shortly before the next frame is due instead of spinning, so a
+    frame cap no longer keeps a CPU core at 100% (60 fps cap: 100% to about 20% of a core, same pacing).
+  - **Vertical sync modes** (`r_vsync`): 0 off (no waiting, may tear; Vulkan now uses immediate mode, it took
+    mailbox before), 1 on (the new default), 2 adaptive (tears only when a frame is late), 3 mailbox (Vulkan: no
+    tearing, no cap; plain vsync on OpenGL 3).
+  - **An automatic frame cap** (`vid_maxfps 0`, the new default): the refresh rate with vsync; with
+    `vid_vrr 1` (a FreeSync or G-Sync display) a few frames under it, so every frame stays in its range.
+    `vid_maxfps_background` (30) caps an unfocused window.
+  - **AMD Anti-Lag 2 on Vulkan** (`vk_antilag`, on where the driver has `VK_AMD_anti_lag`, RADV and AMD's own
+    on RDNA cards): the driver paces the CPU so input is read as late as possible; markers before input and
+    before present (renderer API 15 `LatencyMarker`).
+  - **Render scale with AMD FSR 1 on Vulkan:** `r_renderscale` (0.25 to 1) draws the 3D view smaller and
+    upscales it with FSR 1's edge adaptive upscaler (`r_upscaler 1`, the default; 0: nearest, pixelated);
+    `r_sharpen` (0 off to 1) adds FSR's contrast adaptive sharpening, at any scale. AMD's FidelityFX FSR 1
+    shader code (MIT licence) is in `stuff/shaders` with its licence. OpenGL 3 follows.
+  - The video menu has the vsync choice, "auto" max fps and a variable refresh toggle until its redesign.
+  - The software renderer doesn't ask SDL for vsync on its dummy driver (headless tests), which faked a 60 Hz
+    display and slowed them.
+
+- **Test windows stay hidden.** Checks that need a real OpenGL or Vulkan window run inside a headless
+  gamescope session when it is installed (`tests/hidden_display.py`): same rendering, nothing on the desktop.
+  `OPTECH2_SHOW_WINDOWS=1` shows them. The screenshot references are taken that way now (800x600, whatever the
+  desktop's scaling).
+
 - **Vulkan looks as bright as OpenGL 3.** Its `vk_intensity` default goes from 2 to 1.5 (OpenGL 3's
   `gl3_intensity`): measured on eight views of mgu2m1, Vulkan was 35% brighter, now within 2%. Vulkan's reference
   screenshots are updated.

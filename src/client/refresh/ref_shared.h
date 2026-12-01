@@ -621,6 +621,10 @@ extern cvar_t *r_zfix;
 extern cvar_t *r_validation;
 extern cvar_t *r_videos_unfiltered;
 extern cvar_t *r_vsync;
+/* optech2: render scale and upscaling (M3) */
+extern cvar_t *r_renderscale;
+extern cvar_t *r_upscaler;
+extern cvar_t *r_sharpen;
 extern cvar_t *vid_fullscreen;
 extern cvar_t *vid_gamma;
 extern cvar_t *viewsize;

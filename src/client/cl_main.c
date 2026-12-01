@@ -1100,6 +1100,13 @@ CL_Frame(int packetdelta, int renderdelta, int timedelta, qboolean packetframe, 
 	// Update input stuff.
 	if (packetframe || renderframe)
 	{
+		if (renderframe)
+		{
+			void R_LatencyMarker(void);
+
+			R_LatencyMarker(); /* optech2: Anti-Lag 2 */
+		}
+
 		CL_ReadPackets();
 		CL_UpdateWindowedMouse();
 		IN_Update();

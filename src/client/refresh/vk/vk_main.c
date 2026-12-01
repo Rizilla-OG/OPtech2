@@ -544,6 +544,34 @@ Vk_DrawParticles(int num_particles, const particle_t particles[])
 	vk_num3Ddraws++;
 }
 
+/* optech2: how many window pixels one world pixel covers: vk_pixel_size (the
+   retro look) and r_renderscale (draw smaller, upscale with FSR 1) together */
+static float
+R_PixelSize(void)
+{
+	const float pixel = (vk_pixel_size->value < 1.0f) ? 1.0f : vk_pixel_size->value;
+	float scale = r_renderscale->value;
+
+	scale = (scale < 0.25f) ? 0.25f : (scale > 1.0f) ? 1.0f
+													 : scale;
+	return pixel / scale;
+}
+
+/* optech2: r_sharpen (0 off .. 1 strongest) as FSR's RCAS sharpness in stops
+   (0 is the most, each stop halves it), negative when off */
+static float
+R_SharpenStops(void)
+{
+	const float sharpen = r_sharpen->value;
+
+	if (sharpen <= 0.0f)
+	{
+		return -1.0f;
+	}
+
+	return (sharpen >= 1.0f) ? 0.0f : (1.0f - sharpen) * 2.0f;
+}
+
 static void
 R_DrawParticles(void)
 {
@@ -571,7 +599,7 @@ R_DrawParticles(void)
 		} particleUbo;
 
 		// Particle size needs to be scaled down proportionally to vk_pixel_size.
-		const float divisor = (vk_pixel_size->value < 1.0f ? 1.0f : vk_pixel_size->value);
+		const float divisor = R_PixelSize();
 		particleUbo.particleSize = vk_particle_size->value / divisor;
 		particleUbo.particleScale = vid.width * ri.Cvar_Get("viewsize", "100", CVAR_ARCHIVE)->value / 102400;
 		particleUbo.minPointSize = vk_particle_min_size->value;
@@ -835,7 +863,7 @@ R_SetupVulkan(void)
 	// When rendering the world, reduce viewport size proportionally to vk_pixel_size.
 	if (vk_state.current_renderpass == RP_WORLD)
 	{
-		const float divisor = (vk_pixel_size->value < 1.0f ? 1.0f : vk_pixel_size->value);
+		const float divisor = R_PixelSize();
 		viewport.x /= divisor;
 		viewport.y /= divisor;
 		viewport.width /= divisor;
@@ -943,7 +971,7 @@ RE_RenderView(const refdef_t *fd)
 	// When rendering the world, scale down scissor proportionally to vk_pixel_size.
 	if (vk_state.current_renderpass == RP_WORLD)
 	{
-		const float divisor = (vk_pixel_size->value < 1.0f ? 1.0f : vk_pixel_size->value);
+		const float divisor = R_PixelSize();
 		scissor.offset.x = (int32_t)floorf(scissor.offset.x / divisor);
 		scissor.offset.y = (int32_t)floorf(scissor.offset.y / divisor);
 		scissor.extent.width = (uint32_t)ceilf(scissor.extent.width / divisor);
@@ -1033,18 +1061,20 @@ qboolean RE_EndWorldRenderpass(void)
 	//	* restore world view to the full screen size when vk_pixel_size is >1.0
 	QVk_BeginRenderpass(RP_WORLD_WARP);
 	float pushConsts[] =
-	{
-		underwaterTime,
-		viewsize->value / 100.0f,
-		vid.width,
-		vid.height,
-		vk_viewport.x,
-		vk_viewport.y,
-		(vk_pixel_size->value < 1.0f ? 1.0f : vk_pixel_size->value),
-		r_newrefdef.x,
-		r_newrefdef.y,
-		r_newrefdef.width,
-		r_newrefdef.height,
+		{
+			underwaterTime,
+			viewsize->value / 100.0f,
+			vid.width,
+			vid.height,
+			vk_viewport.x,
+			vk_viewport.y,
+			R_PixelSize(),
+			r_newrefdef.x,
+			r_newrefdef.y,
+			r_newrefdef.width,
+			r_newrefdef.height,
+			/* optech2: AMD FSR 1 for a world drawn smaller */
+			(r_upscaler->value && (R_PixelSize() > 1.0f)) ? 1.0f : 0.0f,
 	};
 	vkCmdPushConstants(vk_activeCmdbuffer, vk_worldWarpPipeline.layout,
 		VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(dummy), dummy);
@@ -1092,6 +1122,7 @@ R_SetVulkan2D(const VkViewport* viewport, const VkRect2D* scissor)
 			vid.height,
 			vk_viewport.x,
 			vk_viewport.y,
+			R_SharpenStops(), /* optech2: AMD contrast adaptive sharpening, negative: off */
 		};
 		vkCmdPushConstants(vk_activeCmdbuffer, vk_postprocessPipeline.layout,
 			VK_SHADER_STAGE_FRAGMENT_BIT, PUSH_CONSTANT_VERTEX_SIZE * sizeof(float), sizeof(pushConsts), pushConsts);
@@ -1411,8 +1442,8 @@ RE_BeginFrame(float camera_separation)
 		// with nothing to warp and nothing to upscale the warp pass is a
 		// plain full screen copy, so leave it out of the frame entirely
 		vk_skipWorldWarp = !world_warp_wanted &&
-			vk_pixel_size->value <= 1.0f &&
-			vk_viewport.x == 0.f && vk_viewport.y == 0.f;
+						   R_PixelSize() <= 1.0f &&
+						   vk_viewport.x == 0.f && vk_viewport.y == 0.f;
 
 		// and with no offscreen work left at all the world can go straight
 		// into the swapchain image, dropping the last full screen copy.
@@ -1421,9 +1452,10 @@ RE_BeginFrame(float camera_separation)
 		// which the swapchain images cannot reproduce, so it keeps the old
 		// path as well.
 		vk_worldDirectRender = vk_skipWorldWarp &&
-			vk_directrender->value &&
-			viewsize->value >= 100.0f &&
-			!QVk_WorldIsMultisampled();
+							   vk_directrender->value &&
+							   (R_SharpenStops() < 0.0f) && /* optech2: sharpening runs in the postprocess pass */
+							   viewsize->value >= 100.0f &&
+							   !QVk_WorldIsMultisampled();
 
 		QVk_BeginRenderpass(RP_WORLD);
 		vkCmdSetDepthBias(vk_activeCmdbuffer, 0.0f, 0.0f, 0.0f);
@@ -1680,10 +1712,18 @@ qboolean Vkimp_CreateSurface(SDL_Window *window)
 	return true;
 }
 
+/* optech2: the client reads input for the next frame now */
+static void
+RE_LatencyMarker(void)
+{
+	QVk_AntiLag(false);
+}
+
 static qboolean
 RE_IsVsyncActive(void)
 {
-	if (r_vsync->value)
+	/* optech2: on and adaptive wait for the display; off and mailbox don't */
+	if ((r_vsync->value == 1) || (r_vsync->value == 2))
 	{
 		return true;
 	}
@@ -1789,6 +1829,7 @@ GetRefAPI(refimport_t imp)
 
 	refexport.Init = RE_Init;
 	refexport.IsVSyncActive = RE_IsVsyncActive;
+	refexport.LatencyMarker = RE_LatencyMarker; /* optech2: Anti-Lag 2 */
 	refexport.Shutdown = RE_Shutdown;
 	refexport.InitContext = RE_InitContext;
 	refexport.GetDrawableSize = QVk_GetDrawableSize;

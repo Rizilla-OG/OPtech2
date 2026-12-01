@@ -21,8 +21,8 @@
 "type" "choice"
 "label" "max fps"
 "cvar" "vid_maxfps"
-"options" "30=30;60=60;75=75;120=120;144=144;165=165;240=240;300=300;500=500;1000=1000"
-"status" "frames drawn per second at most (vertical sync may hold it lower)"
+"options" "auto=0;30=30;60=60;75=75;120=120;144=144;165=165;240=240;300=300;500=500;1000=1000"
+"status" "frames per second at most; auto: the display's refresh rate (a few under it with variable refresh)"
 }
 {
 "type" "slider"
@@ -56,10 +56,18 @@
 "options" "no=0;native fullscreen=1;fullscreen window=2"
 }
 {
-"type" "toggle"
+"type" "choice"
 "label" "vertical sync"
 "alttext" "$m_vsync"
 "cvar" "ui_v_vsync"
+"options" "off=0;on=1;adaptive=2;mailbox=3"
+"status" "off: no waiting, may tear; adaptive: tears only when late; mailbox (Vulkan): no tearing, no cap"
+}
+{
+"type" "toggle"
+"label" "variable refresh"
+"cvar" "vid_vrr"
+"status" "your display has FreeSync or G-Sync: with max fps auto, stay a few frames under its refresh"
 }
 {
 "type" "choice"

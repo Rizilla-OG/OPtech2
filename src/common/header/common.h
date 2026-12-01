@@ -568,6 +568,10 @@ void Cmd_ForwardToServer(void);
 
 extern cvar_t *cvar_vars;
 
+/* optech2: false while the game window doesn't have the focus (set by the input
+   backend), so the frame rate can drop to vid_maxfps_background */
+extern qboolean frame_window_focused;
+
 cvar_t *Cvar_Get(const char *var_name, const char *var_value, int flags);
 
 /* creates the variable if it doesn't exist, or returns the existing one */

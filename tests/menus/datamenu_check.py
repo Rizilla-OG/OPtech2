@@ -409,7 +409,7 @@ def main():
     # optech2: the shipped video page: fov changes at once, vertical sync waits for apply, apply restarts
     video_log, _ = run("video", ["set r_vsync 0", "set fov 90", "menu_video"] + ["presskey downarrow"] * 4 + [
         "presskey rightarrow", "fov"] + ["presskey downarrow"] * 3 + ["presskey rightarrow", "r_vsync"] +
-        ["presskey downarrow"] * 5 + ["presskey enter", "#", "#", "#", "#", "#", "r_vsync"], mods=False)
+        ["presskey downarrow"] * 6 + ["presskey enter", "#", "#", "#", "#", "#", "r_vsync"], mods=False)  # optech2: + variable refresh
     vsync = re.findall(r'"r_vsync" is "([^"]*)"', video_log)
     report(cvar(video_log, "fov") == "91" and vsync == ["0", "1"] and video_log.count("as rendering backend") >= 2,
            f"video page: a slider changes at once, vsync waits for apply, apply restarts (fov "

@@ -277,23 +277,56 @@ static VkResult createLogicalDevice()
 		queueCreateInfo[numQueues++].queueFamilyIndex = vk_device.transferFamilyIndex;
 	}
 
-	const char *deviceExtensions[] = {
+	const char *deviceExtensions[4] = {
 		VK_KHR_SWAPCHAIN_EXTENSION_NAME,
 #if defined(VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME) && defined(__APPLE__)
 		VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME,
 #endif
 	};
+	uint32_t numExtensions = 1;
+	const void *featureChain = NULL;
+
+#if defined(VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME) && defined(__APPLE__)
+	numExtensions++;
+#endif
+
+	/* optech2: AMD Anti-Lag 2 where the driver has it (RADV and AMD's own
+	   drivers on RDNA cards); the vk_antilag cvar turns it on and off */
+	vk_device.antiLag = false;
+#ifdef VK_AMD_anti_lag
+	static VkPhysicalDeviceAntiLagFeaturesAMD antiLagFeatures = {
+		.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_ANTI_LAG_FEATURES_AMD};
+
+	if (vkGetPhysicalDeviceFeatures2 && (vk_device.properties.apiVersion >= VK_API_VERSION_1_1) &&
+		deviceExtensionsSupported(&vk_device.physical, VK_AMD_ANTI_LAG_EXTENSION_NAME))
+	{
+		VkPhysicalDeviceFeatures2 features2 = {
+			.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2,
+			.pNext = &antiLagFeatures};
+
+		antiLagFeatures.pNext = NULL;
+		vkGetPhysicalDeviceFeatures2(vk_device.physical, &features2);
+
+		if (antiLagFeatures.antiLag)
+		{
+			deviceExtensions[numExtensions++] = VK_AMD_ANTI_LAG_EXTENSION_NAME;
+			featureChain = &antiLagFeatures;
+			vk_device.antiLag = true;
+			Com_Printf("...AMD Anti-Lag 2 available (vk_antilag)\n");
+		}
+	}
+#endif
 
 	VkDeviceCreateInfo deviceCreateInfo = {
 		.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO,
+		.pNext = featureChain,
 		.pEnabledFeatures = &wantedDeviceFeatures,
 		.ppEnabledExtensionNames = deviceExtensions,
-		.enabledExtensionCount = sizeof(deviceExtensions) / sizeof(deviceExtensions[0]),
+		.enabledExtensionCount = numExtensions,
 		.enabledLayerCount = 0,
 		.ppEnabledLayerNames = NULL,
 		.queueCreateInfoCount = numQueues,
-		.pQueueCreateInfos = queueCreateInfo
-	};
+		.pQueueCreateInfos = queueCreateInfo};
 
 	return vkCreateDevice(vk_device.physical, &deviceCreateInfo, NULL, &vk_device.logical);
 }

@@ -44,6 +44,11 @@ cvar_t *busywait;
 cvar_t *cl_async;
 cvar_t *cl_timedemo;
 cvar_t *vid_maxfps;
+cvar_t *vid_vrr; /* optech2: the display is FreeSync / G-Sync (variable refresh) */
+cvar_t *vid_maxfps_background; /* optech2: frame rate while the window has no focus, 0: no limit */
+qboolean frame_window_focused = true;
+/* optech2: how long until the next render frame is due, for the pacer */
+static long long frame_render_wait_us;
 cvar_t *host_speeds;
 cvar_t *cl_perf; /* optech2: performance overlay (cl_stats.c) */
 cvar_t *log_stats;
@@ -192,8 +197,19 @@ Qcommon_Mainloop(void)
 #ifndef DEDICATED_ONLY
 		if (!cl_timedemo->value)
 		{
+			/* optech2: the frame pacer. While the next render frame is
+			   more than 2 ms away, sleep (at most 1 ms at a time: the
+			   local server steps on its own 1 ms clock); closer than
+			   that (a sleep can overshoot), spin for precision as before. The old loop spun all
+			   the time, burning a CPU core even with a frame cap. */
+			if (frame_render_wait_us > 2000)
+			{
+				long long nap = frame_render_wait_us - 1500;
+
+				Sys_Nanosleep((int)((nap > 1000 ? 1000 : nap) * 1000));
+			}
 			// Throttle the game a little bit.
-			if (busywait->value)
+			else if (busywait->value)
 			{
 				long long spintime = Sys_Microseconds();
 
@@ -402,7 +418,11 @@ Qcommon_Init(int argc, char **argv)
 	cl_async = Cvar_Get("cl_async", "1", CVAR_ARCHIVE);
 	cl_timedemo = Cvar_Get("timedemo", "0", 0);
 	dedicated = Cvar_Get("dedicated", "0", CVAR_NOSET);
-	vid_maxfps = Cvar_Get("vid_maxfps", "300", CVAR_ARCHIVE);
+	/* optech2: 0 = automatic (a few frames under the refresh rate on a variable
+	   refresh display, the refresh rate with vsync, else 300) */
+	vid_maxfps = Cvar_Get("vid_maxfps", "0", CVAR_ARCHIVE);
+	vid_vrr = Cvar_Get("vid_vrr", "0", CVAR_ARCHIVE);
+	vid_maxfps_background = Cvar_Get("vid_maxfps_background", "30", CVAR_ARCHIVE);
 	host_speeds = Cvar_Get("host_speeds", "0", 0);
 	cl_perf = Cvar_Get("cl_perf", "0", CVAR_ARCHIVE); /* optech2: performance overlay */
 	log_stats = Cvar_Get("log_stats", "0", 0);
@@ -601,7 +621,7 @@ Qcommon_Frame(int usec)
 	   frametime of the client is 1 millisecond. And of course we
 	   need to render something, the framerate can never be less
 	   then 1. Cap vid_maxfps between 1 and 999. */
-	if (vid_maxfps->value > 999 || vid_maxfps->value < 1)
+	if (vid_maxfps->value > 999 || vid_maxfps->value < 0)
 	{
 		Cvar_SetValue("vid_maxfps", 999);
 	}
@@ -612,7 +632,30 @@ Qcommon_Frame(int usec)
 	}
 
 	// Calculate target and renderframerate.
-	if (R_IsVSyncActive())
+	if (vid_maxfps->value == 0)
+	{
+		/* optech2: automatic frame rate. On a variable refresh display
+		   (FreeSync, G-Sync) a few frames under its refresh rate keeps
+		   every frame inside its range: no tearing, no vsync wait. With
+		   vsync the refresh rate, else the old default of 300. */
+		float refreshrate = GLimp_GetRefreshRate();
+
+		if (vid_vrr->value && (refreshrate > 30))
+		{
+			rfps = refreshrate - ((refreshrate > 100) ? 3 : 2);
+		}
+		else if (R_IsVSyncActive() && (refreshrate > 0)) /* a display with no refresh rate (headless) can't pace */
+		{
+			rfps = refreshrate * 1.2f; /* vsync throttles; start a bit early (see below) */
+		}
+		else
+		{
+			rfps = 300;
+		}
+
+		pfps = (cl_maxfps->value > rfps) ? rfps : cl_maxfps->value;
+	}
+	else if (R_IsVSyncActive() && (GLimp_GetRefreshRate() > 0)) /* optech2: headless displays report none */
 	{
 		float refreshrate = GLimp_GetRefreshRate();
 
@@ -645,6 +688,13 @@ Qcommon_Frame(int usec)
 		rfps = vid_maxfps->value;
 		// we can't have more packet frames than render frames, so limit pfps to rfps
 		pfps = (cl_maxfps->value > rfps) ? rfps : cl_maxfps->value;
+	}
+
+	/* optech2: an unfocused window doesn't need many frames */
+	if (!frame_window_focused && (vid_maxfps_background->value > 0) && (rfps > vid_maxfps_background->value))
+	{
+		rfps = vid_maxfps_background->value;
+		pfps = (pfps > rfps) ? rfps : pfps;
 	}
 
 	// cl_maxfps <= 0 means: automatically choose a packet framerate that should work
@@ -806,6 +856,9 @@ Qcommon_Frame(int usec)
 	if (renderframe) {
 		renderdelta = 0;
 	}
+
+	/* optech2: when the next render frame is due, for the pacer */
+	frame_render_wait_us = (cl_timedemo->value || (rfps <= 0)) ? 0 : (long long)(1000000.0f / rfps) - renderdelta;
 }
 #else
 static void

@@ -59,6 +59,7 @@ typedef struct
 	int presentFamilyIndex;
 	int transferFamilyIndex;
 	qboolean screenshotSupported;
+	qboolean antiLag; /* optech2: VK_AMD_anti_lag is on (AMD Anti-Lag 2) */
 } qvkdevice_t;
 
 // Vulkan swapchain
@@ -222,7 +223,7 @@ typedef enum
 #define PUSH_CONSTANT_VERTEX_SIZE 17
 // the last two floats are the world postprocess (see QVk_BindPipeline), they sit
 // past every shader's own fragment constants so a bind can never clobber them
-#define PUSH_CONSTANT_FRAGMENT_SIZE 11
+#define PUSH_CONSTANT_FRAGMENT_SIZE 13 /* optech2: was 11; + FSR upscaler, sharpening */
 #define PUSH_CONSTANT_FOG_INDEX 3
 #define PUSH_CONSTANT_POSTPROCESS_INDEX 1
 
@@ -359,6 +360,8 @@ int RE_UITexture(int texture, int width, int height, const byte *rgba);
 void RE_DrawUITriangles(int texture, const refui_vertex_t *vertices, int num_vertices, const unsigned short *indices,
 	int num_indices, int clip_x, int clip_y, int clip_w, int clip_h);
 void QVk_ReleaseUITextures(void);
+/* optech2: AMD Anti-Lag 2 markers: before reading input (false), before presenting (true) */
+void QVk_AntiLag(qboolean present);
 void		QVk_Draw2DCallsRender(void);
 void		QVk_DrawColorRect(float x, float y, float w, float h,
 				float r, float g, float b, float a, qvkrenderpasstype_t rpType);

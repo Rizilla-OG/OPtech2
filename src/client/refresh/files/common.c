@@ -66,6 +66,9 @@ cvar_t *r_ttffont;
 cvar_t *r_validation;
 cvar_t *r_videos_unfiltered;
 cvar_t *r_vsync;
+cvar_t *r_renderscale;
+cvar_t *r_upscaler;
+cvar_t *r_sharpen;
 cvar_t *vid_fullscreen;
 cvar_t *vid_gamma;
 cvar_t *viewsize;
@@ -251,7 +254,15 @@ R_InitCvar(void)
 	r_speeds = ri.Cvar_Get("r_speeds", "0", 0);
 	r_lightlevel = ri.Cvar_Get("r_lightlevel", "0", 0);
 	r_mode = ri.Cvar_Get("r_mode", "11", CVAR_ARCHIVE);
-	r_vsync = ri.Cvar_Get("r_vsync", "0", CVAR_ARCHIVE);
+	/* optech2: 0 off (tearing, lowest latency), 1 on, 2 adaptive (tears only when
+	   late), 3 mailbox (Vulkan: no tearing, not capped). On by default. */
+	r_vsync = ri.Cvar_Get("r_vsync", "1", CVAR_ARCHIVE);
+	/* optech2: the 3D view drawn at this fraction of the window (0.25 to 1), then
+	   upscaled: r_upscaler 0 nearest (pixelated), 1 AMD FSR 1. r_sharpen: AMD
+	   contrast adaptive sharpening, 0 off to 1 strongest. */
+	r_renderscale = ri.Cvar_Get("r_renderscale", "1", CVAR_ARCHIVE);
+	r_upscaler = ri.Cvar_Get("r_upscaler", "1", CVAR_ARCHIVE);
+	r_sharpen = ri.Cvar_Get("r_sharpen", "0", CVAR_ARCHIVE);
 	r_gunfov = ri.Cvar_Get("r_gunfov", "80", CVAR_ARCHIVE);
 	r_farsee = ri.Cvar_Get("r_farsee", "0", CVAR_LATCH | CVAR_ARCHIVE);
 	r_customwidth = ri.Cvar_Get("r_customwidth", "1024", CVAR_ARCHIVE);
