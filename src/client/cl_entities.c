@@ -333,6 +333,22 @@ CL_EntityFx(const entity_xstate_t *s1, entity_t *ent)
 		ent->alpha = 1.0f - ent->fx_amount * (1.0f - see_through);
 	}
 
+	/* shield and shield break: a bubble floating just off the body (drawn as
+	   a shell, which the renderers push out along the normals); the body
+	   itself stays plain */
+	if (((id == 8) || (id == 9)) &&
+		!(ent->flags & (RF_SHELL_RED | RF_SHELL_GREEN | RF_SHELL_BLUE | RF_SHELL_DOUBLE | RF_SHELL_HALF_DAM)))
+	{
+		entity_t bubble = *ent;
+
+		bubble.flags |= RF_SHELL_BLUE | RF_TRANSLUCENT;
+		bubble.alpha = 0.75f;
+		V_AddEntity(&bubble);
+
+		ent->fx = 0;
+		ent->fx_amount = 0.0f;
+	}
+
 	/* seen through walls: a faint glowing copy over the world (once: the copy
 	   itself goes in without this) */
 	if (packed & (1 << 16))

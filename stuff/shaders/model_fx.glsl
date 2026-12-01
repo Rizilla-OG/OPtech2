@@ -3,7 +3,7 @@
 // per entity with the "fx" net field; the engine passes:
 //   fx       id (1 frozen, 2 burning, 3 shock, 4 dissolve, 5 hologram, 6 ghost, 7 glow,
 //            8 shield, 9 shield break, 10 paint),
-//            amount 0 to 1, time in seconds
+//            amount 0 to 1, time in seconds, w 1 when drawn as a shell (the shield's floating bubble)
 //   fxColor  the effect's colour (the game's, or the effect's own)
 // worldPos is the fragment's position in the world, viewOrigin the camera's.
 // Quake's models carry no normals for this, so the surface's direction comes
@@ -140,12 +140,36 @@ vec3 ModelFx(vec3 color, vec3 worldPos, vec3 viewOrigin, vec4 fx, vec3 fxColor)
 		float edge = smoothstep(0.38, 0.48, FxHexEdge(cell.xy));
 		float sweep = smoothstep(0.85, 1.0, fract(time * 0.8 - worldPos.z * 0.015));
 
+		bool onShell = fx.w > 0.5;
+
 		if (id == 9)
 		{
 			float alive = step(1.0 - amount, FxHash(vec3(cell.zw * 7.0, 3.0)));
 			float flicker = step(0.4, FxHash(vec3(cell.zw * 13.0, floor(time * 24.0))));
 
+			if (onShell)
+			{
+				// the bubble comes apart: dead cells gone, the rest crackling
+				if (alive * flicker < 0.5)
+				{
+					discard;
+				}
+
+				return fxColor * (edge * 1.4 + 0.45);
+			}
+
 			return color + fxColor * (edge * 1.4 + 0.2) * alive * flicker + fxColor * rim * amount * 0.6;
+		}
+
+		if (onShell)
+		{
+			// a cage of hex edges floating off the body, solid toward its outline and in the sweep
+			if (edge < 0.5 && rim < 0.3 && sweep < 0.4)
+			{
+				discard;
+			}
+
+			return fxColor * (edge * 1.1 + rim * 0.8 + sweep * 0.5 + 0.25) * (0.4 + 0.6 * amount);
 		}
 
 		return color + fxColor * (edge * 1.3 + rim * 0.9 + sweep * 0.6 + 0.08) * amount;

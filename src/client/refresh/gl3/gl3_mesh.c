@@ -208,7 +208,8 @@ DrawAliasFrameLerp(dmdx_t *paliashdr, entity_t* entity, vec3_t shadelight,
 
 	if (entity->flags & RF_TRANSLUCENT)
 	{
-		alpha = entity->alpha * 0.666f;
+		/* optech2: the shield's bubble (fx 8/9) at its own alpha, as on Vulkan */
+		alpha = entity->alpha * (((entity->fx == 8) || (entity->fx == 9)) ? 1.0f : 0.666f);
 	}
 	else
 	{
@@ -513,9 +514,16 @@ GL3_DrawAliasModel(entity_t *currententity)
 	//glPushMatrix();
 	origModelMat = gl3state.uni3DData.transModelMat4;
 
-	/* optech2: the entity's effect shader (model_fx.glsl); the block goes up with the rotation */
-	gl3state.uni3DData.fx = HMM_Vec4((currententity->fx > 0) ? (float)currententity->fx : 0.0f,
-		currententity->fx_amount, r_newrefdef.time, 0.0f);
+	/* optech2: the entity's effect shader (model_fx.glsl); the block goes up with the rotation.
+	   On a shell only the shield's bubble (w 1: drawn as a shell) */
+	{
+		const qboolean shell = (currententity->flags & (RF_SHELL_RED | RF_SHELL_GREEN | RF_SHELL_BLUE |
+														   RF_SHELL_DOUBLE | RF_SHELL_HALF_DAM)) != 0;
+		const qboolean shield = (currententity->fx == 8) || (currententity->fx == 9);
+		const float effect = ((!shell || shield) && currententity->fx > 0) ? (float)currententity->fx : 0.0f;
+
+		gl3state.uni3DData.fx = HMM_Vec4(effect, currententity->fx_amount, r_newrefdef.time, shell ? 1.0f : 0.0f);
+	}
 	gl3state.uni3DData.fxColor = HMM_Vec4(currententity->fx_color[0], currententity->fx_color[1],
 		currententity->fx_color[2], 1.0f);
 	gl3state.uni3DData.fxViewOrigin = HMM_Vec4(gl3_origin[0], gl3_origin[1], gl3_origin[2], 1.0f);
