@@ -102,13 +102,49 @@ RE_InitParticleTexture(void)
 ==============================================================================
 */
 
+/* optech2: the "screenshot" command only queues a capture; the frame's end
+   takes it, after the frame is presented, so a screenshot is always of a
+   whole frame the renderer drew, whichever thread draws it */
+static qboolean screenshot_pending = false;
+static char screenshot_arguments[256];
+
+void
+Vk_ScreenShot_f(void)
+{
+	int argument_index;
+
+	screenshot_arguments[0] = '\0';
+	for (argument_index = 1; argument_index < ri.Cmd_Argc(); argument_index++)
+	{
+		Q_strlcat(screenshot_arguments, " ", sizeof(screenshot_arguments));
+		Q_strlcat(screenshot_arguments, ri.Cmd_Argv(argument_index), sizeof(screenshot_arguments));
+	}
+	screenshot_pending = true;
+}
+
+/* optech2: called at the end of a frame, after it is presented */
+void
+Vk_CapturePendingScreenShot(void)
+{
+	char capture_command[300];
+
+	if (!screenshot_pending)
+	{
+		return;
+	}
+	screenshot_pending = false;
+	/* a command, so the screenshot writer sees the original arguments */
+	Com_sprintf(capture_command, sizeof(capture_command), "vk_screenshot_capture%s\n", screenshot_arguments);
+	ri.Cmd_ExecuteText(EXEC_NOW, capture_command);
+}
+
 /*
 ==================
-Vk_ScreenShot_f
+Vk_ScreenShotCapture
 ==================
 */
 void
-Vk_ScreenShot_f(void)
+Vk_ScreenShotCapture(void)
 {
 	byte *buffer;
 	size_t i;

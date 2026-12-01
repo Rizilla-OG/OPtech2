@@ -342,6 +342,28 @@ typedef refexport_t(EXPORT *GetRefAPI_t)(refimport_t);
 
 // FIXME: #ifdef client/ref around this
 extern refexport_t re;
+
+/* optech2: the render command list (vid/cmdlist.c): the client's frame and
+   2D calls, played to the renderer at R_EndFrame */
+void RCmd_BeginFrame(float camera_separation);
+void RCmd_RenderFrame(const refdef_t *refdef);
+void RCmd_EndWorldRenderpass(void);
+void RCmd_SetPalette(const unsigned char *palette);
+void RCmd_SetFont(int face);
+void RCmd_FillColor(int x, int y, int w, int h, const float *rgba);
+void RCmd_StretchPic(int x, int y, int w, int h, const char *name);
+void RCmd_PicScaled(int x, int y, const char *pic, float factor, const float *color, const char *alttext);
+void RCmd_CharScaled(int x, int y, int num, float scale);
+void RCmd_StringScaled(int x, int y, float scale, qboolean alt, const float *color, const char *message);
+void RCmd_UITriangles(int texture, const refui_vertex_t *vertices, int num_vertices, const unsigned short *indices,
+	int num_indices, int clip_x, int clip_y, int clip_w, int clip_h);
+void RCmd_TileClear(int x, int y, int w, int h, const char *name);
+void RCmd_Fill(int x, int y, int w, int h, int c);
+void RCmd_FadeScreen(void);
+void RCmd_StretchRaw(int x, int y, int w, int h, int cols, int rows, const byte *data, int bits);
+void RCmd_Play(void);
+void RCmd_Clear(void);
+void RCmd_Shutdown(void);
 extern refimport_t ri;
 
 /*
@@ -354,7 +376,7 @@ struct image_s *R_RegisterSkin(const char *name);
 void R_SetSky(const char *name, float rotate, int autorotate, const vec3_t axis);
 void R_EndRegistration(void);
 struct image_s *Draw_FindPic(const char *name);
-void R_RenderFrame(refdef_t *fd);
+void R_RenderFrame(const refdef_t *fd);
 void Draw_GetPicSize(int *w, int *h, const char *name);
 
 void Draw_StretchPic(int x, int y, int w, int h, const char *name);

@@ -372,6 +372,7 @@ VID_ShutdownRenderer(void)
 	if (ref_active)
 	{
 		/* Shut down the renderer */
+		RCmd_Clear();
 		re.Shutdown();
 		GLimp_ShutdownGraphics();
 		Sys_FreeLibrary(reflib_handle);
@@ -636,6 +637,7 @@ void
 VID_Shutdown(void)
 {
 	VID_ShutdownRenderer();
+	RCmd_Shutdown();
 
 	VID_ImageDestroy();
 
@@ -697,11 +699,11 @@ R_EndRegistration(void)
 }
 
 void
-R_RenderFrame(refdef_t *fd)
+R_RenderFrame(const refdef_t *fd)
 {
 	if (ref_active)
 	{
-		re.RenderFrame(fd);
+		RCmd_RenderFrame(fd);
 	}
 }
 
@@ -761,7 +763,9 @@ Draw_SetFont(int face)
 {
 	if (ref_active && re.DrawSetFont)
 	{
+		/* optech2: now for text width questions, and in the list for drawing */
 		re.DrawSetFont(face);
+		RCmd_SetFont(face);
 	}
 }
 
@@ -771,7 +775,7 @@ Draw_FillColor(int x, int y, int w, int h, const float *rgba)
 {
 	if (ref_active && re.DrawFillColor)
 	{
-		re.DrawFillColor(x, y, w, h, rgba);
+		RCmd_FillColor(x, y, w, h, rgba);
 	}
 }
 
@@ -780,7 +784,7 @@ Draw_StretchPic(int x, int y, int w, int h, const char *name)
 {
 	if (ref_active)
 	{
-		re.DrawStretchPic(x, y, w, h, name);
+		RCmd_StretchPic(x, y, w, h, name);
 	}
 }
 
@@ -789,7 +793,7 @@ Draw_PicScaled(int x, int y, const char *pic, float factor)
 {
 	if (ref_active)
 	{
-		re.DrawPicScaled(x, y, pic, factor, NULL);
+		RCmd_PicScaled(x, y, pic, factor, NULL, NULL);
 	}
 }
 
@@ -798,7 +802,7 @@ Draw_PicScaledAltText(int x, int y, const char *pic, float factor, const char *a
 {
 	if (ref_active)
 	{
-		re.DrawPicScaled(x, y, pic, factor, alttext);
+		RCmd_PicScaled(x, y, pic, factor, NULL, alttext);
 	}
 }
 
@@ -808,14 +812,7 @@ Draw_PicScaledCol(int x, int y, const char *pic, float factor, const vec3_t colo
 {
 	if (ref_active)
 	{
-		if (re.DrawPicScaledCol)
-		{
-			re.DrawPicScaledCol(x, y, pic, factor, color, alttext);
-		}
-		else
-		{
-			re.DrawPicScaled(x, y, pic, factor, alttext);
-		}
+		RCmd_PicScaled(x, y, pic, factor, color, alttext);
 	}
 }
 
@@ -824,7 +821,7 @@ Draw_CharScaled(int x, int y, int num, float scale)
 {
 	if (ref_active)
 	{
-		re.DrawCharScaled(x, y, num, scale);
+		RCmd_CharScaled(x, y, num, scale);
 	}
 }
 
@@ -833,7 +830,7 @@ Draw_StringScaled(int x, int y, float scale, qboolean alt, const char *message)
 {
 	if (ref_active)
 	{
-		re.DrawStringScaled(x, y, scale, alt, message);
+		RCmd_StringScaled(x, y, scale, alt, NULL, message);
 	}
 }
 
@@ -856,7 +853,7 @@ R_DrawUITriangles(int texture, const refui_vertex_t *vertices, int num_vertices,
 {
 	if (R_HasUIDrawing())
 	{
-		re.DrawUITriangles(texture, vertices, num_vertices, indices, num_indices, clip_x, clip_y, clip_w, clip_h);
+		RCmd_UITriangles(texture, vertices, num_vertices, indices, num_indices, clip_x, clip_y, clip_w, clip_h);
 	}
 }
 
@@ -866,14 +863,7 @@ Draw_StringScaledCol(int x, int y, float scale, const vec3_t color, const char *
 {
 	if (ref_active)
 	{
-		if (re.DrawStringScaledCol)
-		{
-			re.DrawStringScaledCol(x, y, scale, color, message);
-		}
-		else
-		{
-			re.DrawStringScaled(x, y, scale, false, message);
-		}
+		RCmd_StringScaled(x, y, scale, false, color, message);
 	}
 }
 
@@ -882,7 +872,7 @@ Draw_TileClear(int x, int y, int w, int h, const char *name)
 {
 	if (ref_active)
 	{
-		re.DrawTileClear(x, y, w, h, name);
+		RCmd_TileClear(x, y, w, h, name);
 	}
 }
 
@@ -891,7 +881,7 @@ Draw_Fill(int x, int y, int w, int h, int c)
 {
 	if (ref_active)
 	{
-		re.DrawFill(x, y, w, h, c);
+		RCmd_Fill(x, y, w, h, c);
 	}
 }
 
@@ -900,7 +890,7 @@ Draw_FadeScreen(void)
 {
 	if (ref_active)
 	{
-		re.DrawFadeScreen();
+		RCmd_FadeScreen();
 	}
 }
 
@@ -909,7 +899,7 @@ Draw_StretchRaw(int x, int y, int w, int h, int cols, int rows, const byte *data
 {
 	if (ref_active)
 	{
-		re.DrawStretchRaw(x, y, w, h, cols, rows, data, bits);
+		RCmd_StretchRaw(x, y, w, h, cols, rows, data, bits);
 	}
 }
 
@@ -918,7 +908,7 @@ R_SetPalette(const unsigned char *palette)
 {
 	if (ref_active)
 	{
-		re.SetPalette(palette);
+		RCmd_SetPalette(palette);
 	}
 }
 
@@ -927,7 +917,7 @@ R_BeginFrame(float camera_separation)
 {
 	if (ref_active)
 	{
-		re.BeginFrame(camera_separation);
+		RCmd_BeginFrame(camera_separation);
 	}
 }
 
@@ -936,7 +926,10 @@ R_EndWorldRenderpass(void)
 {
 	if (ref_active)
 	{
-		return re.EndWorldRenderpass();
+		/* optech2: played in order with the frame; a renderer that can't
+		   start its 2D pass then draws nothing */
+		RCmd_EndWorldRenderpass();
+		return true;
 	}
 	return false;
 }
@@ -946,6 +939,8 @@ R_EndFrame(void)
 {
 	if (ref_active)
 	{
+		/* optech2: play the frame's command list, then end it */
+		RCmd_Play();
 		re.EndFrame();
 	}
 }

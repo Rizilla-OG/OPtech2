@@ -1261,6 +1261,7 @@ R_Register(void)
 	ri.Cmd_AddCommand("vk_mem", Vk_Mem_f);
 	ri.Cmd_AddCommand("imagelist", Vk_ImageList_f);
 	ri.Cmd_AddCommand("screenshot", Vk_ScreenShot_f);
+	ri.Cmd_AddCommand("vk_screenshot_capture", Vk_ScreenShotCapture);
 	ri.Cmd_AddCommand("modellist", Mod_Modellist_f);
 }
 
@@ -1405,6 +1406,7 @@ RE_Shutdown(void)
 {
 	ri.Cmd_RemoveCommand("modellist");
 	ri.Cmd_RemoveCommand("screenshot");
+	ri.Cmd_RemoveCommand("vk_screenshot_capture");
 	ri.Cmd_RemoveCommand("imagelist");
 	ri.Cmd_RemoveCommand("vk_strings");
 	ri.Cmd_RemoveCommand("vk_mem");
@@ -1530,6 +1532,7 @@ RE_EndFrame(void)
 	}
 
 	QVk_EndFrame(false);
+	Vk_CapturePendingScreenShot();
 
 	// world has not rendered yet
 	world_rendered = false;

@@ -136,6 +136,8 @@ extern qvksampler_t vk_current_sampler;
 extern qvksampler_t vk_current_lmap_sampler;
 
 void Vk_ScreenShot_f(void);
+void Vk_ScreenShotCapture(void);
+void Vk_CapturePendingScreenShot(void);
 void Vk_Strings_f(void);
 void Vk_Mem_f(void);
 

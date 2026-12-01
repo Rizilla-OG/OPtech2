@@ -606,6 +606,7 @@ set(Client-Source
 	${CLIENT_SRC_DIR}/sound/sdl.c
 	${CLIENT_SRC_DIR}/sound/sound.c
 	${CLIENT_SRC_DIR}/sound/wave.c
+	${CLIENT_SRC_DIR}/vid/cmdlist.c
 	${CLIENT_SRC_DIR}/vid/vid.c
 	${CLIENT_SRC_DIR}/editor/editor.cpp
 	${CLIENT_SRC_DIR}/editor/entity_defs.cpp

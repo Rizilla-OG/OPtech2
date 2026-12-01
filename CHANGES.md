@@ -9,6 +9,13 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **M3: everything the client draws goes through one command list.** The frame's start, the 3D view, the end
+  of the world pass, the palette, the font and every 2D draw (the console, the HUD, the menus, cinematic frames,
+  the editor's interface) are now written to a list with their own copies of the names, text, pixels and
+  triangles they use, and the list is played to the renderer in order when the frame ends. The client no longer
+  draws behind the renderer's back, and the list is what the coming render thread will take each frame.
+  Questions such as picture sizes and text widths, and texture uploads, still go straight to the renderer.
+  Vulkan screenshots are now taken at the end of the frame, after it is shown, as OpenGL 3's already were.
 - **M3: a shared frontend works out what each frame draws.** Once a frame, after the view is set up, one piece of
   shared code walks the world and lists its visible surfaces (opaque, translucent, sky, in the walk's order) and the
   entities that are drawn (scale fixed, models out of view culled, solid and translucent apart). Vulkan and OpenGL 3
