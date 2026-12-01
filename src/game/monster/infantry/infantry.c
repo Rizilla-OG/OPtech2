@@ -41,8 +41,8 @@ static int sound_sight;
 static int sound_search;
 static int sound_idle;
 
-static int  sound_step;
-static int  sound_step2;
+static int sound_step;
+static int sound_step2;
 
 mmove_t infantry_move_death1 = {0};
 mmove_t infantry_move_death2 = {0};
@@ -159,15 +159,13 @@ static mframe_t infantry_frames_fidget[] = {
 	{ai_stand, -2, NULL},
 	{ai_stand, -3, NULL},
 	{ai_stand, -3, infantry_footstep},
-	{ai_stand, -2, NULL}
-};
+	{ai_stand, -2, NULL}};
 
 static const mmove_t infantry_move_fidget_static = {
 	FRAME_stand01,
 	FRAME_stand49,
 	infantry_frames_fidget,
-	infantry_stand
-};
+	infantry_stand};
 
 void
 infantry_fidget(edict_t *self)
@@ -204,15 +202,13 @@ static mframe_t infantry_frames_walk[] = {
 	{ai_walk, 4, NULL},
 	{ai_walk, 4, NULL},
 	{ai_walk, 4, NULL},
-	{ai_walk, 5, NULL}
-};
+	{ai_walk, 5, NULL}};
 
 static const mmove_t infantry_move_walk_static = {
 	FRAME_walk03,
 	FRAME_walk14,
 	infantry_frames_walk,
-	NULL
-};
+	NULL};
 
 void
 infantry_walk(edict_t *self)
@@ -233,15 +229,13 @@ static mframe_t infantry_frames_run[] = {
 	{ai_run, 30, NULL},
 	{ai_run, 35, infantry_footstep},
 	{ai_run, 2, NULL},
-	{ai_run, 6, NULL}
-};
+	{ai_run, 6, NULL}};
 
 static const mmove_t infantry_move_run_static = {
 	FRAME_run01,
 	FRAME_run08,
 	infantry_frames_run,
-	NULL
-};
+	NULL};
 
 void
 infantry_run(edict_t *self)
@@ -273,15 +267,13 @@ static mframe_t infantry_frames_pain1[] = {
 	{ai_move, -1, NULL},
 	{ai_move, 1, NULL},
 	{ai_move, 6, NULL},
-	{ai_move, 2, infantry_footstep}
-};
+	{ai_move, 2, infantry_footstep}};
 
 static const mmove_t infantry_move_pain1_static = {
 	FRAME_pain101,
 	FRAME_pain110,
 	infantry_frames_pain1,
-	infantry_run
-};
+	infantry_run};
 
 static mframe_t infantry_frames_pain2[] = {
 	{ai_move, -3, NULL},
@@ -293,19 +285,17 @@ static mframe_t infantry_frames_pain2[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 2, NULL},
 	{ai_move, 5, NULL},
-	{ai_move, 2, infantry_footstep}
-};
+	{ai_move, 2, infantry_footstep}};
 
 static const mmove_t infantry_move_pain2_static = {
 	FRAME_pain201,
 	FRAME_pain210,
 	infantry_frames_pain2,
-	infantry_run
-};
+	infantry_run};
 
 void
 infantry_pain(edict_t *self, edict_t *other /* unused */,
-		float kick /* unused */, int damage)
+	float kick /* unused */, int damage)
 {
 	if (!self)
 	{
@@ -366,8 +356,7 @@ vec3_t aimangles[] = {
 	{15.0, 35.0, 0.0},
 	{40.0, 35.0, 0.0},
 	{70.0, 35.0, 0.0},
-	{90.0, 35.0, 0.0}
-};
+	{90.0, 35.0, 0.0}};
 
 static void
 InfantryMachineGun(edict_t *self)
@@ -403,7 +392,7 @@ InfantryMachineGun(edict_t *self)
 		}
 		AngleVectors(self->s.angles, forward, right, NULL);
 		M_ProjectFlashSource(self, monster_flash_offset[flash_number],
-				forward, right, start);
+			forward, right, start);
 
 		if (self->enemy && self->enemy->inuse)
 		{
@@ -426,15 +415,15 @@ InfantryMachineGun(edict_t *self)
 
 		AngleVectors(self->s.angles, forward, right, NULL);
 		M_ProjectFlashSource(self, monster_flash_offset[flash_number],
-				forward, right, start);
+			forward, right, start);
 
 		VectorSubtract(self->s.angles, aimangles[flash_number - MZ2_INFANTRY_MACHINEGUN_2], vec);
 		AngleVectors(vec, forward, NULL, NULL);
 	}
 
 	monster_fire_bullet(self, start, forward, 3, 4,
-			DEFAULT_BULLET_HSPREAD, DEFAULT_BULLET_VSPREAD,
-			flash_number);
+		DEFAULT_BULLET_HSPREAD, DEFAULT_BULLET_VSPREAD,
+		flash_number);
 }
 
 void
@@ -485,15 +474,13 @@ static mframe_t infantry_frames_death1[] = {
 	{ai_move, 9, NULL},
 	{ai_move, 5, NULL},
 	{ai_move, -3, NULL},
-	{ai_move, -3, NULL}
-};
+	{ai_move, -3, NULL}};
 
 static const mmove_t infantry_move_death1_static = {
 	FRAME_death101,
 	FRAME_death120,
 	infantry_frames_death1,
-	infantry_dead
-};
+	infantry_dead};
 
 /* Off with his head */
 static mframe_t infantry_frames_death2[] = {
@@ -521,15 +508,13 @@ static mframe_t infantry_frames_death2[] = {
 	{ai_move, -8, InfantryMachineGun},
 	{ai_move, -6, NULL},
 	{ai_move, 4, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t infantry_move_death2_static = {
 	FRAME_death201,
 	FRAME_death225,
 	infantry_frames_death2,
-	infantry_dead
-};
+	infantry_dead};
 
 static mframe_t infantry_frames_death3[] = {
 	{ai_move, 0, NULL},
@@ -540,20 +525,18 @@ static mframe_t infantry_frames_death3[] = {
 	{ai_move, -3, NULL},
 	{ai_move, -11, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t infantry_move_death3_static = {
 	FRAME_death301,
 	FRAME_death309,
 	infantry_frames_death3,
-	infantry_dead
-};
+	infantry_dead};
 
 void
 infantry_die(edict_t *self, edict_t *inflictor /* unused */,
-		edict_t *attacker /* unused */, int damage,
-		const vec3_t point /* unused */)
+	edict_t *attacker /* unused */, int damage,
+	const vec3_t point /* unused */)
 {
 	int n;
 
@@ -570,7 +553,7 @@ infantry_die(edict_t *self, edict_t *inflictor /* unused */,
 		for (n = 0; n < 2; n++)
 		{
 			ThrowGib(self, "models/objects/gibs/bone/tris.md2",
-					damage, GIB_ORGANIC);
+				damage, GIB_ORGANIC);
 		}
 
 		for (n = 0; n < 4; n++)
@@ -701,15 +684,13 @@ static mframe_t infantry_frames_jump[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, infantry_jump_wait_land},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t infantry_move_jump_static = {
 	FRAME_jump01,
 	FRAME_jump10,
 	infantry_frames_jump,
-	infantry_run
-};
+	infantry_run};
 
 static mframe_t infantry_frames_jump2[] = {
 	{ai_move, -8, NULL},
@@ -721,15 +702,13 @@ static mframe_t infantry_frames_jump2[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, infantry_jump_wait_land},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t infantry_move_jump2_static = {
 	FRAME_jump01,
 	FRAME_jump10,
 	infantry_frames_jump2,
-	infantry_run
-};
+	infantry_run};
 
 static void
 infantry_jump(edict_t *self)
@@ -835,15 +814,13 @@ static mframe_t infantry_frames_duck[] = {
 	{ai_move, -5, infantry_duck_hold},
 	{ai_move, 3, NULL},
 	{ai_move, 4, infantry_duck_up},
-	{ai_move, 0, infantry_footstep}
-};
+	{ai_move, 0, infantry_footstep}};
 
 static const mmove_t infantry_move_duck_static = {
 	FRAME_duck01,
 	FRAME_duck05,
 	infantry_frames_duck,
-	infantry_run
-};
+	infantry_run};
 
 void
 infantry_dodge(edict_t *self, edict_t *attacker, float eta /* unused */,
@@ -918,29 +895,28 @@ infantry_fire(edict_t *self)
 }
 
 static mframe_t infantry_frames_attack1[] = {
-	{ai_charge, -3, infantry_set_firetime},                  /* 101 */
-	{ai_charge, -2, NULL},                  /* 102 */
-	{ai_charge, -1, infantry_fire_prep},    /* 103 */
-	{ai_charge, 5, infantry_fire},			/* 104 */
-	{ai_charge, 1, NULL},                   /* 105 */
-	{ai_charge, -3, NULL},                  /* 106 */
-	{ai_charge, -2, NULL},                  /* 107 */
-	{ai_charge, 2, infantry_cock_gun},      /* 108 */
-	{ai_charge, 1, NULL},                   /* 109 */
-	{ai_charge, 1, NULL},                   /* 110 */
-	{ai_charge, -1, NULL},                  /* 111 */
-	{ai_charge, 0, NULL},                   /* 112 */
-	{ai_charge, -1, NULL},                  /* 113 */
-	{ai_charge, -1, NULL},                  /* 114 */
-	{ai_charge, 4, NULL}                    /* 115 */
+	{ai_charge, -3, infantry_set_firetime}, /* 101 */
+	{ai_charge, -2, NULL}, /* 102 */
+	{ai_charge, -1, infantry_fire_prep}, /* 103 */
+	{ai_charge, 5, infantry_fire}, /* 104 */
+	{ai_charge, 1, NULL}, /* 105 */
+	{ai_charge, -3, NULL}, /* 106 */
+	{ai_charge, -2, NULL}, /* 107 */
+	{ai_charge, 2, infantry_cock_gun}, /* 108 */
+	{ai_charge, 1, NULL}, /* 109 */
+	{ai_charge, 1, NULL}, /* 110 */
+	{ai_charge, -1, NULL}, /* 111 */
+	{ai_charge, 0, NULL}, /* 112 */
+	{ai_charge, -1, NULL}, /* 113 */
+	{ai_charge, -1, NULL}, /* 114 */
+	{ai_charge, 4, NULL} /* 115 */
 };
 
 static const mmove_t infantry_move_attack1_static = {
 	FRAME_attak101,
 	FRAME_attak115,
 	infantry_frames_attack1,
-	infantry_run
-};
+	infantry_run};
 
 static void
 infantry_swing(edict_t *self)
@@ -986,8 +962,7 @@ static const mmove_t infantry_move_attack2_static = {
 	FRAME_attak201,
 	FRAME_attak208,
 	infantry_frames_attack2,
-	infantry_run
-};
+	infantry_run};
 
 void
 infantry_duck(edict_t *self, float eta)

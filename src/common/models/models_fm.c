@@ -493,8 +493,7 @@ Mod_FlexRotationFromCovariance(const double s[9], quat_t q)
 		{sxx + syy + szz, syz - szy, szx - sxz, sxy - syx},
 		{syz - szy, sxx - syy - szz, sxy + syx, szx + sxz},
 		{szx - sxz, sxy + syx, -sxx + syy - szz, syz + szy},
-		{sxy - syx, szx + sxz, syz + szy, -sxx - syy + szz}
-	};
+		{sxy - syx, szx + sxz, syz + szy, -sxx - syy + szz}};
 	double v[4];
 
 	Mod_FlexMaxEigenvector4(n, v);
@@ -683,7 +682,7 @@ Mod_FlexBoneAllowed(const flex_model_t *model, const flex_fit_t *fit, int vertex
 	}
 
 	return bone < fit->fixed_count || !model->vertex_nodes[vertex] ||
-		((model->vertex_nodes[vertex] >> fit->nodes[bone]) & 1);
+		   ((model->vertex_nodes[vertex] >> fit->nodes[bone]) & 1);
 }
 
 /* drop empty generated bones, fm and mesh node bones stay as hierarchy anchors */
@@ -1036,7 +1035,7 @@ Mod_FlexStore(const flex_model_t *model, const flex_fit_t *fit, model_skin_t *sk
 	skin->num_weights = weight;
 
 	Com_DPrintf("%s: %d bones (%d fm, %d mesh nodes, %d generated), "
-		"%d weights, %d vertices blended\n",
+				"%d weights, %d vertices blended\n",
 		__func__, bones, fit->fixed_count, fit->base_count - fit->fixed_count,
 		bones - fit->base_count, weight, blended);
 }
@@ -1296,7 +1295,7 @@ Mod_LoadFlexSkin(const char *mod_name, const void *buffer, int modfilelen,
 	model.num_frames = num_frames;
 
 	if (!Mod_FlexLoadSkeleton(mod_name, buffer, modfilelen, inframesize,
-		num_mesh_nodes, &model))
+			num_mesh_nodes, &model))
 	{
 		Mod_FlexFreeModel(&model);
 		return false;

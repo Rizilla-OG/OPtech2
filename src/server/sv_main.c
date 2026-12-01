@@ -115,7 +115,7 @@ SV_StatusString(void)
 			int playerLength;
 
 			Com_sprintf(player, sizeof(player), "%i %i \"%s\"\n",
-					SV_GetPlayerStats(CL_EDICT(cl))[STAT_FRAGS], cl->ping, cl->name);
+				SV_GetPlayerStats(CL_EDICT(cl))[STAT_FRAGS], cl->ping, cl->name);
 			playerLength = (int)strlen(player);
 
 			if (statusLength + playerLength >= sizeof(status))
@@ -491,8 +491,7 @@ SV_Optimizations(void)
 		return 0;
 	}
 
-	cv = (svs.gamemode == GAMEMODE_SP) ?
-		sv_optimize_sp_loadtime : sv_optimize_mp_loadtime;
+	cv = (svs.gamemode == GAMEMODE_SP) ? sv_optimize_sp_loadtime : sv_optimize_mp_loadtime;
 
 	return cv ? ((int)cv->value & OPTIMIZE_MASK_ALL) : 0;
 }
@@ -625,9 +624,9 @@ Master_Heartbeat(void)
 		if (master_adr[i].port)
 		{
 			Com_Printf("Sending heartbeat to %s\n",
-					NET_AdrToString(master_adr[i]));
+				NET_AdrToString(master_adr[i]));
 			Netchan_OutOfBandPrint(NS_SERVER, master_adr[i],
-					"heartbeat\n%s", string);
+				"heartbeat\n%s", string);
 		}
 	}
 }
@@ -658,7 +657,7 @@ Master_Shutdown(void)
 			if (i > 0)
 			{
 				Com_Printf("Sending heartbeat to %s\n",
-						NET_AdrToString(master_adr[i]));
+					NET_AdrToString(master_adr[i]));
 			}
 
 			Netchan_OutOfBandPrint(NS_SERVER, master_adr[i], "shutdown");
@@ -830,7 +829,7 @@ SV_FinalMessage(const char *message, qboolean reconnect)
 		if (cl->state >= cs_connected)
 		{
 			Netchan_Transmit(&cl->netchan, net_message.cursize,
-					net_message.data);
+				net_message.data);
 		}
 	}
 
@@ -839,7 +838,7 @@ SV_FinalMessage(const char *message, qboolean reconnect)
 		if (cl->state >= cs_connected)
 		{
 			Netchan_Transmit(&cl->netchan, net_message.cursize,
-					net_message.data);
+				net_message.data);
 		}
 	}
 }

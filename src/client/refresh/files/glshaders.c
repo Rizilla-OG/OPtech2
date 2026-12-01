@@ -26,41 +26,57 @@
 
 #include "../ref_shared.h"
 
-const char*
+const char *
 glshader_version(int major_version, int minor_version)
 {
 	if (major_version == 2)
 	{
-		switch(minor_version)
+		switch (minor_version)
 		{
-			case 0: return "#version 110\n";
-			case 1: return "#version 120\n";
-			default: return "#version 120\n";
+			case 0:
+				return "#version 110\n";
+			case 1:
+				return "#version 120\n";
+			default:
+				return "#version 120\n";
 		}
 	}
 	else if (major_version == 3)
 	{
-		switch(minor_version)
+		switch (minor_version)
 		{
-			case 0: return "#version 130\n";
-			case 1: return "#version 140\n";
-			case 2: return "#version 150\n";
-			case 3: return "#version 330\n";
-			default: return "#version 330\n";
+			case 0:
+				return "#version 130\n";
+			case 1:
+				return "#version 140\n";
+			case 2:
+				return "#version 150\n";
+			case 3:
+				return "#version 330\n";
+			default:
+				return "#version 330\n";
 		}
 	}
 	else if (major_version == 4)
 	{
-		switch(minor_version)
+		switch (minor_version)
 		{
-			case 0: return "#version 400\n";
-			case 1: return "#version 410\n";
-			case 2: return "#version 420\n";
-			case 3: return "#version 430\n";
-			case 4: return "#version 440\n";
-			case 5: return "#version 450\n";
-			case 6: return "#version 460\n";
-			default: return "#version 460\n";
+			case 0:
+				return "#version 400\n";
+			case 1:
+				return "#version 410\n";
+			case 2:
+				return "#version 420\n";
+			case 3:
+				return "#version 430\n";
+			case 4:
+				return "#version 440\n";
+			case 5:
+				return "#version 450\n";
+			case 6:
+				return "#version 460\n";
+			default:
+				return "#version 460\n";
 		}
 	}
 

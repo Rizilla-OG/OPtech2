@@ -248,7 +248,8 @@ cinavdecode_init(cinavdecode_t *state, int max_width, int max_height)
 		}
 
 		ret = avcodec_parameters_to_context(codec_ctx, stream->codecpar);
-		if (ret < 0) {
+		if (ret < 0)
+		{
 			/* Set parameters to contex */
 			cinavdecode_close(state);
 			return NULL;
@@ -709,8 +710,7 @@ cinavdecode_parse_next(cinavdecode_t *state)
 			/* flush buffer if more than 1.5 second async in video stream */
 			break;
 		}
-	}
-	while (!next_frame_ready(state));
+	} while (!next_frame_ready(state));
 }
 
 /*
@@ -770,4 +770,3 @@ cinavdecode_next_frame(cinavdecode_t *state, uint8_t *video, uint8_t *audio)
 		return -1;
 	}
 }
-

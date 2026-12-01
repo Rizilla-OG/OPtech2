@@ -28,7 +28,7 @@
 #define __QVK_H__
 
 #ifdef _WIN32
-#  include <windows.h>
+#include <windows.h>
 #endif
 
 #include "local.h"
@@ -45,10 +45,10 @@
 typedef struct
 {
 	VkPhysicalDevice physical;
-	VkDevice		 logical;
+	VkDevice logical;
 	VkPhysicalDeviceMemoryProperties mem_properties;
 	VkPhysicalDeviceProperties properties;
-	VkPhysicalDeviceFeatures   features;
+	VkPhysicalDeviceFeatures features;
 #if defined(__APPLE__)
 	MVKPhysicalDeviceMetalFeatures metalFeatures;
 #endif
@@ -91,39 +91,40 @@ typedef struct
 {
 	ImageResource_t resource;
 
-	VkImageView   imageView;
+	VkImageView imageView;
 	VkSharingMode sharingMode;
 	VkSampleCountFlagBits sampleCount;
-	VkFormat  format;
+	VkFormat format;
 	VkDescriptorSet descriptorSet;
 	uint32_t mipLevels;
 	qboolean clampToEdge;
 } qvktexture_t;
 
-#define QVVKTEXTURE_INIT     { \
-	.resource = { \
-		.image = VK_NULL_HANDLE, \
-		.memory = VK_NULL_HANDLE, \
-		.size = 0, \
-	}, \
-	.imageView = VK_NULL_HANDLE, \
+#define QVVKTEXTURE_INIT {                   \
+	.resource = {                            \
+		.image = VK_NULL_HANDLE,             \
+		.memory = VK_NULL_HANDLE,            \
+		.size = 0,                           \
+	},                                       \
+	.imageView = VK_NULL_HANDLE,             \
 	.sharingMode = VK_SHARING_MODE_MAX_ENUM, \
-	.sampleCount = VK_SAMPLE_COUNT_1_BIT, \
-	.format = VK_FORMAT_R8G8B8A8_UNORM, \
-	.descriptorSet = VK_NULL_HANDLE, \
-	.mipLevels = 1, \
+	.sampleCount = VK_SAMPLE_COUNT_1_BIT,    \
+	.format = VK_FORMAT_R8G8B8A8_UNORM,      \
+	.descriptorSet = VK_NULL_HANDLE,         \
+	.mipLevels = 1,                          \
 }
 
-#define QVVKTEXTURE_CLEAR(i)     { \
-	(i).resource.image = VK_NULL_HANDLE; \
-	(i).resource.memory = VK_NULL_HANDLE; \
-	(i).resource.size = 0; \
-	(i).imageView = VK_NULL_HANDLE; \
-	(i).sharingMode = VK_SHARING_MODE_MAX_ENUM; \
-	(i).sampleCount = VK_SAMPLE_COUNT_1_BIT; \
-	(i).format = VK_FORMAT_R8G8B8A8_UNORM; \
-	(i).mipLevels = 1; \
-}
+#define QVVKTEXTURE_CLEAR(i)                        \
+	{                                               \
+		(i).resource.image = VK_NULL_HANDLE;        \
+		(i).resource.memory = VK_NULL_HANDLE;       \
+		(i).resource.size = 0;                      \
+		(i).imageView = VK_NULL_HANDLE;             \
+		(i).sharingMode = VK_SHARING_MODE_MAX_ENUM; \
+		(i).sampleCount = VK_SAMPLE_COUNT_1_BIT;    \
+		(i).format = VK_FORMAT_R8G8B8A8_UNORM;      \
+		(i).mipLevels = 1;                          \
+	}
 
 // Vulkan renderpass
 typedef struct
@@ -183,32 +184,30 @@ typedef struct
 	VkShaderModule module;
 } qvkshader_t;
 
-#define QVKPIPELINE_INIT { \
-	.layout = VK_NULL_HANDLE, \
-	.pl = VK_NULL_HANDLE, \
-	.flags = 0, \
-	.cullMode = VK_CULL_MODE_BACK_BIT, \
-	.topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST, \
-	.blendOpts = { \
-		.blendEnable = VK_FALSE, \
-		.srcColorBlendFactor = VK_BLEND_FACTOR_SRC_ALPHA, \
-		.dstColorBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA, \
-		.colorBlendOp = VK_BLEND_OP_ADD, \
-		.srcAlphaBlendFactor = VK_BLEND_FACTOR_SRC_ALPHA, \
-		.dstAlphaBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA, \
-		.alphaBlendOp = VK_BLEND_OP_ADD, \
-		.colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT \
-	}, \
-	.depthTestEnable = VK_TRUE, \
-	.depthWriteEnable = VK_TRUE, \
-	.depthBiasEnable = VK_FALSE \
-}
+#define QVKPIPELINE_INIT {                                                                                                            \
+	.layout = VK_NULL_HANDLE,                                                                                                         \
+	.pl = VK_NULL_HANDLE,                                                                                                             \
+	.flags = 0,                                                                                                                       \
+	.cullMode = VK_CULL_MODE_BACK_BIT,                                                                                                \
+	.topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST,                                                                                  \
+	.blendOpts = {                                                                                                                    \
+		.blendEnable = VK_FALSE,                                                                                                      \
+		.srcColorBlendFactor = VK_BLEND_FACTOR_SRC_ALPHA,                                                                             \
+		.dstColorBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA,                                                                   \
+		.colorBlendOp = VK_BLEND_OP_ADD,                                                                                              \
+		.srcAlphaBlendFactor = VK_BLEND_FACTOR_SRC_ALPHA,                                                                             \
+		.dstAlphaBlendFactor = VK_BLEND_FACTOR_ONE_MINUS_SRC_ALPHA,                                                                   \
+		.alphaBlendOp = VK_BLEND_OP_ADD,                                                                                              \
+		.colorWriteMask = VK_COLOR_COMPONENT_R_BIT | VK_COLOR_COMPONENT_G_BIT | VK_COLOR_COMPONENT_B_BIT | VK_COLOR_COMPONENT_A_BIT}, \
+	.depthTestEnable = VK_TRUE,                                                                                                       \
+	.depthWriteEnable = VK_TRUE,                                                                                                      \
+	.depthBiasEnable = VK_FALSE}
 
 // renderpass type
 typedef enum
 {
-	RP_WORLD = 0,      // renders game world to offscreen buffer
-	RP_UI = 1,         // render UI elements and game console
+	RP_WORLD = 0, // renders game world to offscreen buffer
+	RP_UI = 1, // render UI elements and game console
 	RP_WORLD_WARP = 2, // perform postprocessing on RP_WORLD (underwater screen warp)
 	RP_COUNT = 3
 } qvkrenderpasstype_t;
@@ -311,7 +310,7 @@ extern qboolean vk_skipWorldWarp;
 extern qboolean vk_worldDirectRender;
 
 /* is the world pass multisampled? direct rendering has no resolve target */
-qboolean	QVk_WorldIsMultisampled(void);
+qboolean QVk_WorldIsMultisampled(void);
 
 // function pointers
 extern PFN_vkCreateDebugUtilsMessengerEXT qvkCreateDebugUtilsMessengerEXT;
@@ -331,47 +330,47 @@ extern PFN_vkSetMoltenVKConfigurationMVK qvkSetMoltenVKConfigurationMVK;
 
 // The Interface Functions (tm)
 void QVk_SetWindow(SDL_Window *window);
-qboolean	QVk_Init(void);
-void		QVk_PostInit(void);
-void		QVk_GetDrawableSize(int *width, int *height);
-void		QVk_WaitAndShutdownAll(void);
-void		QVk_CreateValidationLayers(void);
-void		QVk_DestroyValidationLayers(void);
-qboolean	QVk_CreateDevice(int preferredDeviceIdx);
-VkResult	QVk_CreateSwapchain(void);
-VkFormat	QVk_FindDepthFormat(void);
-VkResult	QVk_CreateCommandPool(VkCommandPool *commandPool, uint32_t queueFamilyIndex);
-VkResult	QVk_CreateImageView(const VkImage *image, VkImageAspectFlags aspectFlags, VkImageView *imageView, VkFormat format, uint32_t mipLevels);
-VkResult	QVk_CreateImage(uint32_t width, uint32_t height, VkFormat format, VkImageTiling tiling, VkImageUsageFlags usage, qvktexture_t *texture);
-void		QVk_CreateDepthBuffer(VkSampleCountFlagBits sampleCount, qvktexture_t *depthBuffer);
-void		QVk_CreateColorBuffer(VkSampleCountFlagBits sampleCount, qvktexture_t *colorBuffer, int extraFlags);
-void		QVk_CreateTexture(qvktexture_t *texture, const byte *data, uint32_t width, uint32_t height, qvksampler_t samplerType, qboolean clampToEdge);
-void		QVk_ReleaseTexture(qvktexture_t *texture, qboolean tosync);
-void		QVk_UpdateTextureData(qvktexture_t *texture, const byte *data, uint32_t offset_x, uint32_t offset_y, uint32_t width, uint32_t height);
-VkSampler	QVk_UpdateTextureSampler(qvktexture_t *texture, qvksampler_t samplerType, qboolean clampToEdge);
-void		QVk_ReadPixels(uint8_t *dstBuffer, const VkOffset2D *offset, const VkExtent2D *extent);
-VkResult	QVk_BeginCommand(const VkCommandBuffer *commandBuffer);
-void		QVk_SubmitCommand(const VkCommandBuffer *commandBuffer, const VkQueue *queue);
-VkCommandBuffer	QVk_CreateCommandBuffer(const VkCommandPool *commandPool, VkCommandBufferLevel level);
-const char*	QVk_GetError(VkResult errorCode);
-VkResult	QVk_BeginFrame(const VkViewport* viewport, const VkRect2D* scissor);
-VkResult	QVk_EndFrame(qboolean force);
-void		QVk_BeginRenderpass(qvkrenderpasstype_t rpType);
-qboolean	QVk_RecreateSwapchain();
-void		QVk_FreeStagingBuffer(qvkstagingbuffer_t *buffer);
-void		QVk_FreeBuffer(qvkbuffer_t *buffer);
+qboolean QVk_Init(void);
+void QVk_PostInit(void);
+void QVk_GetDrawableSize(int *width, int *height);
+void QVk_WaitAndShutdownAll(void);
+void QVk_CreateValidationLayers(void);
+void QVk_DestroyValidationLayers(void);
+qboolean QVk_CreateDevice(int preferredDeviceIdx);
+VkResult QVk_CreateSwapchain(void);
+VkFormat QVk_FindDepthFormat(void);
+VkResult QVk_CreateCommandPool(VkCommandPool *commandPool, uint32_t queueFamilyIndex);
+VkResult QVk_CreateImageView(const VkImage *image, VkImageAspectFlags aspectFlags, VkImageView *imageView, VkFormat format, uint32_t mipLevels);
+VkResult QVk_CreateImage(uint32_t width, uint32_t height, VkFormat format, VkImageTiling tiling, VkImageUsageFlags usage, qvktexture_t *texture);
+void QVk_CreateDepthBuffer(VkSampleCountFlagBits sampleCount, qvktexture_t *depthBuffer);
+void QVk_CreateColorBuffer(VkSampleCountFlagBits sampleCount, qvktexture_t *colorBuffer, int extraFlags);
+void QVk_CreateTexture(qvktexture_t *texture, const byte *data, uint32_t width, uint32_t height, qvksampler_t samplerType, qboolean clampToEdge);
+void QVk_ReleaseTexture(qvktexture_t *texture, qboolean tosync);
+void QVk_UpdateTextureData(qvktexture_t *texture, const byte *data, uint32_t offset_x, uint32_t offset_y, uint32_t width, uint32_t height);
+VkSampler QVk_UpdateTextureSampler(qvktexture_t *texture, qvksampler_t samplerType, qboolean clampToEdge);
+void QVk_ReadPixels(uint8_t *dstBuffer, const VkOffset2D *offset, const VkExtent2D *extent);
+VkResult QVk_BeginCommand(const VkCommandBuffer *commandBuffer);
+void QVk_SubmitCommand(const VkCommandBuffer *commandBuffer, const VkQueue *queue);
+VkCommandBuffer QVk_CreateCommandBuffer(const VkCommandPool *commandPool, VkCommandBufferLevel level);
+const char *QVk_GetError(VkResult errorCode);
+VkResult QVk_BeginFrame(const VkViewport *viewport, const VkRect2D *scissor);
+VkResult QVk_EndFrame(qboolean force);
+void QVk_BeginRenderpass(qvkrenderpasstype_t rpType);
+qboolean QVk_RecreateSwapchain();
+void QVk_FreeStagingBuffer(qvkstagingbuffer_t *buffer);
+void QVk_FreeBuffer(qvkbuffer_t *buffer);
 void QVk_CreateStagedBuffer(const void *data, VkDeviceSize size, qvkbuffer_t *dstBuffer, qvkbufferopts_t bufferOpts); /* optech2 */
-VkResult	QVk_CreateStagingBuffer(VkDeviceSize size, qvkstagingbuffer_t *dstBuffer, VkMemoryPropertyFlags reqMemFlags, VkMemoryPropertyFlags prefMemFlags);
-VkResult	QVk_CreateUniformBuffer(VkDeviceSize size, qvkbuffer_t *dstBuffer, VkMemoryPropertyFlags reqMemFlags, VkMemoryPropertyFlags prefMemFlags);
-void		QVk_CreateVertexBuffer(const void *data, VkDeviceSize size, qvkbuffer_t *dstBuffer, VkMemoryPropertyFlags reqMemFlags, VkMemoryPropertyFlags prefMemFlags);
-void		QVk_CreateIndexBuffer(const void *data, VkDeviceSize size, qvkbuffer_t *dstBuffer, VkMemoryPropertyFlags reqMemFlags, VkMemoryPropertyFlags prefMemFlags);
-qvkshader_t	QVk_CreateShader(const uint32_t *shaderSrc, size_t shaderCodeSize, VkShaderStageFlagBits shaderStage);
-void		QVk_CreatePipeline(const VkDescriptorSetLayout *descriptorLayout, const uint32_t descLayoutCount, const VkPipelineVertexInputStateCreateInfo *vertexInputInfo, qvkpipeline_t *pipeline, const qvkrenderpass_t *renderpass, const qvkshader_t *shaders, uint32_t shaderCount);
-void		QVk_DestroyPipeline(qvkpipeline_t *pipeline);
-uint8_t*	QVk_GetVertexBuffer(VkDeviceSize size, VkBuffer *dstBuffer, VkDeviceSize *dstOffset);
-uint8_t*	QVk_GetUniformBuffer(VkDeviceSize size, uint32_t *dstOffset, VkDescriptorSet *dstUboDescriptorSet);
-uint8_t*	QVk_GetStagingBuffer(VkDeviceSize size, int alignment, VkCommandBuffer *cmdBuffer, VkBuffer *buffer, uint32_t *dstOffset);
-VkBuffer*	UpdateIndexBuffer(const uint16_t *data, VkDeviceSize bufferSize, VkDeviceSize *dstOffset);
+VkResult QVk_CreateStagingBuffer(VkDeviceSize size, qvkstagingbuffer_t *dstBuffer, VkMemoryPropertyFlags reqMemFlags, VkMemoryPropertyFlags prefMemFlags);
+VkResult QVk_CreateUniformBuffer(VkDeviceSize size, qvkbuffer_t *dstBuffer, VkMemoryPropertyFlags reqMemFlags, VkMemoryPropertyFlags prefMemFlags);
+void QVk_CreateVertexBuffer(const void *data, VkDeviceSize size, qvkbuffer_t *dstBuffer, VkMemoryPropertyFlags reqMemFlags, VkMemoryPropertyFlags prefMemFlags);
+void QVk_CreateIndexBuffer(const void *data, VkDeviceSize size, qvkbuffer_t *dstBuffer, VkMemoryPropertyFlags reqMemFlags, VkMemoryPropertyFlags prefMemFlags);
+qvkshader_t QVk_CreateShader(const uint32_t *shaderSrc, size_t shaderCodeSize, VkShaderStageFlagBits shaderStage);
+void QVk_CreatePipeline(const VkDescriptorSetLayout *descriptorLayout, const uint32_t descLayoutCount, const VkPipelineVertexInputStateCreateInfo *vertexInputInfo, qvkpipeline_t *pipeline, const qvkrenderpass_t *renderpass, const qvkshader_t *shaders, uint32_t shaderCount);
+void QVk_DestroyPipeline(qvkpipeline_t *pipeline);
+uint8_t *QVk_GetVertexBuffer(VkDeviceSize size, VkBuffer *dstBuffer, VkDeviceSize *dstOffset);
+uint8_t *QVk_GetUniformBuffer(VkDeviceSize size, uint32_t *dstOffset, VkDescriptorSet *dstUboDescriptorSet);
+uint8_t *QVk_GetStagingBuffer(VkDeviceSize size, int alignment, VkCommandBuffer *cmdBuffer, VkBuffer *buffer, uint32_t *dstOffset);
+VkBuffer *UpdateIndexBuffer(const uint16_t *data, VkDeviceSize bufferSize, VkDeviceSize *dstOffset);
 /* optech2: tool UI (the editor's Dear ImGui): textures and triangles */
 #define MAX_UI_TEXTURES 8
 int RE_UITexture(int texture, int width, int height, const byte *rgba);
@@ -383,23 +382,23 @@ void QVk_AntiLag(qboolean present);
 /* optech2: the world depth buffer for the cel outline pass (or a stand-in when it can't be read) */
 extern VkDescriptorSet vk_depthDescriptorSet;
 qboolean QVk_DepthReadable(void);
-void		QVk_Draw2DCallsRender(void);
-void		QVk_DrawColorRect(float x, float y, float w, float h,
-				float r, float g, float b, float a, qvkrenderpasstype_t rpType);
-void		QVk_DrawTexRect(float x, float y, float w, float h,
-				float u, float v, float us, float vs, const qvktexture_t *texture);
-void		QVk_DrawTexRectTinted(float x, float y, float w, float h,
-				float u, float v, float us, float vs,
-				float r, float g, float b, float a,
-				const qvktexture_t *texture);
-void		QVk_BindPipeline(qvkpipeline_t *pipeline);
-void		QVk_SubmitStagingBuffers(void);
-qboolean	QVk_CheckExtent(void);
+void QVk_Draw2DCallsRender(void);
+void QVk_DrawColorRect(float x, float y, float w, float h,
+	float r, float g, float b, float a, qvkrenderpasstype_t rpType);
+void QVk_DrawTexRect(float x, float y, float w, float h,
+	float u, float v, float us, float vs, const qvktexture_t *texture);
+void QVk_DrawTexRectTinted(float x, float y, float w, float h,
+	float u, float v, float us, float vs,
+	float r, float g, float b, float a,
+	const qvktexture_t *texture);
+void QVk_BindPipeline(qvkpipeline_t *pipeline);
+void QVk_SubmitStagingBuffers(void);
+qboolean QVk_CheckExtent(void);
 
 // debug label related functions
-void		QVk_DebugSetObjectName(uint64_t obj, VkObjectType objType, const char *objName);
-void		QVk_DebugSetObjectTag(uint64_t obj, VkObjectType objType, uint64_t tagName, size_t tagSize, const void *tagData);
-void		QVk_DebugLabelBegin(const VkCommandBuffer *cmdBuffer, const char *labelName, const float r, const float g, const float b);
-void		QVk_DebugLabelEnd(const VkCommandBuffer *cmdBuffer);
-void		QVk_DebugLabelInsert(const VkCommandBuffer *cmdBuffer, const char *labelName, const float r, const float g, const float b);
+void QVk_DebugSetObjectName(uint64_t obj, VkObjectType objType, const char *objName);
+void QVk_DebugSetObjectTag(uint64_t obj, VkObjectType objType, uint64_t tagName, size_t tagSize, const void *tagData);
+void QVk_DebugLabelBegin(const VkCommandBuffer *cmdBuffer, const char *labelName, const float r, const float g, const float b);
+void QVk_DebugLabelEnd(const VkCommandBuffer *cmdBuffer);
+void QVk_DebugLabelInsert(const VkCommandBuffer *cmdBuffer, const char *labelName, const float r, const float g, const float b);
 #endif

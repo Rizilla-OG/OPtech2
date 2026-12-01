@@ -24,21 +24,26 @@
 //
 // current entity info
 //
-vec3_t		modelorg;	// modelorg is the viewpoint reletive to
-				// the currently rendering entity
-vec3_t		r_entorigin;	// the currently rendering entity in world
-				// coordinates
+vec3_t modelorg; // modelorg is the viewpoint reletive to
+				 // the currently rendering entity
+vec3_t r_entorigin; // the currently rendering entity in world
+					// coordinates
 
-static float	entity_rotation[3][3];
+static float entity_rotation[3][3];
 
-typedef enum {touchessolid, drawnode, nodrawnode} solidstate_t;
+typedef enum
+{
+	touchessolid,
+	drawnode,
+	nodrawnode
+} solidstate_t;
 
-#define MAX_BMODEL_VERTS	500	// 6K
-#define MAX_BMODEL_EDGES	1000	// 12K
+#define MAX_BMODEL_VERTS 500 // 6K
+#define MAX_BMODEL_EDGES 1000 // 12K
 
-static int		numbverts, numbedges;
-static mvertex_t	bverts[MAX_BMODEL_VERTS];
-static bedge_t		bedges[MAX_BMODEL_EDGES];
+static int numbverts, numbedges;
+static mvertex_t bverts[MAX_BMODEL_VERTS];
+static bedge_t bedges[MAX_BMODEL_EDGES];
 
 //===========================================================================
 
@@ -50,7 +55,7 @@ R_EntityRotate
 static void
 R_EntityRotate(vec3_t vec)
 {
-	vec3_t	tvec;
+	vec3_t tvec;
 
 	VectorCopy(vec, tvec);
 	vec[0] = DotProduct(entity_rotation[0], tvec);
@@ -66,7 +71,7 @@ R_RotateBmodel
 void
 R_RotateBmodel(const entity_t *currententity)
 {
-	float	angle, s, c, temp1[3][3], temp2[3][3], temp3[3][3];
+	float angle, s, c, temp1[3][3], temp2[3][3], temp3[3][3];
 
 	// TODO: should use a look-up table
 	// TODO: should really be stored with the entity instead of being reconstructed
@@ -75,7 +80,7 @@ R_RotateBmodel(const entity_t *currententity)
 
 	// yaw
 	angle = currententity->angles[YAW];
-	angle = angle * M_PI*2 / 360;
+	angle = angle * M_PI * 2 / 360;
 	s = sin(angle);
 	c = cos(angle);
 
@@ -89,10 +94,9 @@ R_RotateBmodel(const entity_t *currententity)
 	temp1[2][1] = 0;
 	temp1[2][2] = 1;
 
-
 	// pitch
 	angle = currententity->angles[PITCH];
-	angle = angle * M_PI*2 / 360;
+	angle = angle * M_PI * 2 / 360;
 	s = sin(angle);
 	c = cos(angle);
 
@@ -110,7 +114,7 @@ R_RotateBmodel(const entity_t *currententity)
 
 	// roll
 	angle = currententity->angles[ROLL];
-	angle = angle * M_PI*2 / 360;
+	angle = angle * M_PI * 2 / 360;
 	s = sin(angle);
 	c = cos(angle);
 
@@ -147,12 +151,12 @@ Clip a bmodel poly down the world bsp tree
 static void
 R_RecursiveClipBPoly(entity_t *currententity, bedge_t *pedges, mnode_t *pnode, msurface_t *psurf)
 {
-	bedge_t		*psideedges[2], *pnextedge;
-	int		i, side, lastside;
+	bedge_t *psideedges[2], *pnextedge;
+	int i, side, lastside;
 	const cplane_t *splitplane;
 	cplane_t tplane;
-	mvertex_t	*pvert, *plastvert, *ptvert;
-	mvertex_t	*prevclipvert = NULL;
+	mvertex_t *pvert, *plastvert, *ptvert;
+	mvertex_t *prevclipvert = NULL;
 
 	psideedges[0] = psideedges[1] = NULL;
 
@@ -160,7 +164,7 @@ R_RecursiveClipBPoly(entity_t *currententity, bedge_t *pedges, mnode_t *pnode, m
 	// FIXME: cache these?
 	splitplane = pnode->plane;
 	tplane.dist = splitplane->dist -
-			DotProduct(r_entorigin, splitplane->normal);
+				  DotProduct(r_entorigin, splitplane->normal);
 	tplane.normal[0] = DotProduct(entity_rotation[0], splitplane->normal);
 	tplane.normal[1] = DotProduct(entity_rotation[1], splitplane->normal);
 	tplane.normal[2] = DotProduct(entity_rotation[2], splitplane->normal);
@@ -168,7 +172,7 @@ R_RecursiveClipBPoly(entity_t *currententity, bedge_t *pedges, mnode_t *pnode, m
 	// clip edges to BSP plane
 	for (; pedges; pedges = pnextedge)
 	{
-		float  dist, lastdist;
+		float dist, lastdist;
 		bedge_t *ptedge;
 
 		pnextedge = pedges->pnext;
@@ -191,7 +195,7 @@ R_RecursiveClipBPoly(entity_t *currententity, bedge_t *pedges, mnode_t *pnode, m
 
 		if (side != lastside)
 		{
-			float	frac;
+			float frac;
 
 			// clipped
 			if (numbverts >= MAX_BMODEL_VERTS)
@@ -201,14 +205,14 @@ R_RecursiveClipBPoly(entity_t *currententity, bedge_t *pedges, mnode_t *pnode, m
 			frac = lastdist / (lastdist - dist);
 			ptvert = &bverts[numbverts++];
 			ptvert->position[0] = plastvert->position[0] +
-					frac * (pvert->position[0] -
-					plastvert->position[0]);
+								  frac * (pvert->position[0] -
+											 plastvert->position[0]);
 			ptvert->position[1] = plastvert->position[1] +
-					frac * (pvert->position[1] -
-					plastvert->position[1]);
+								  frac * (pvert->position[1] -
+											 plastvert->position[1]);
 			ptvert->position[2] = plastvert->position[2] +
-					frac * (pvert->position[2] -
-					plastvert->position[2]);
+								  frac * (pvert->position[2] -
+											 plastvert->position[2]);
 
 			// split into two edges, one on each side, and remember entering
 			// and exiting points
@@ -268,7 +272,7 @@ R_RecursiveClipBPoly(entity_t *currententity, bedge_t *pedges, mnode_t *pnode, m
 	}
 
 	// draw or recurse further
-	for (i=0 ; i<2 ; i++)
+	for (i = 0; i < 2; i++)
 	{
 		if (psideedges[i])
 		{
@@ -297,7 +301,7 @@ R_RecursiveClipBPoly(entity_t *currententity, bedge_t *pedges, mnode_t *pnode, m
 				else
 				{
 					R_RecursiveClipBPoly(currententity, psideedges[i], pnode->children[i],
-									  psurf);
+						psurf);
 				}
 			}
 		}
@@ -314,10 +318,10 @@ Bmodel crosses multiple leafs
 void
 R_DrawSolidClippedSubmodelPolygons(entity_t *currententity, const model_t *currentmodel, mnode_t *topnode)
 {
-	int		i;
-	msurface_t	*psurf;
-	int		numsurfaces;
-	medge_t		*pedges;
+	int i;
+	msurface_t *psurf;
+	int numsurfaces;
+	medge_t *pedges;
 
 	// FIXME: use bounding-box-based frustum clipping info?
 	psurf = &currentmodel->surfaces[currentmodel->firstmodelsurface];
@@ -327,9 +331,9 @@ R_DrawSolidClippedSubmodelPolygons(entity_t *currententity, const model_t *curre
 	for (i = 0; i < numsurfaces; i++, psurf++)
 	{
 		const cplane_t *pplane;
-		bedge_t  *pbedge;
-		vec_t    dot;
-		int      j;
+		bedge_t *pbedge;
+		vec_t dot;
+		int j;
 
 		// find which side of the node we are on
 		pplane = psurf->plane;
@@ -337,7 +341,7 @@ R_DrawSolidClippedSubmodelPolygons(entity_t *currententity, const model_t *curre
 		dot = DotProduct(modelorg, pplane->normal) - pplane->dist;
 
 		// draw the polygon
-		if (( !(psurf->flags & SURF_PLANEBACK) && (dot < -BACKFACE_EPSILON)) ||
+		if ((!(psurf->flags & SURF_PLANEBACK) && (dot < -BACKFACE_EPSILON)) ||
 			((psurf->flags & SURF_PLANEBACK) && (dot > BACKFACE_EPSILON)))
 		{
 			continue;
@@ -355,13 +359,13 @@ R_DrawSolidClippedSubmodelPolygons(entity_t *currententity, const model_t *curre
 
 		for (j = 0; j < psurf->numedges; j++)
 		{
-			int	lindex;
+			int lindex;
 
-			lindex = currentmodel->surfedges[psurf->firstedge+j];
+			lindex = currentmodel->surfedges[psurf->firstedge + j];
 
 			if (lindex > 0)
 			{
-				medge_t  *pedge;
+				medge_t *pedge;
 
 				pedge = &pedges[lindex];
 				pbedge[j].v[0] = &r_pcurrentvertbase[pedge->v[0]];
@@ -369,7 +373,7 @@ R_DrawSolidClippedSubmodelPolygons(entity_t *currententity, const model_t *curre
 			}
 			else
 			{
-				medge_t  *pedge;
+				medge_t *pedge;
 
 				lindex = -lindex;
 				pedge = &pedges[lindex];
@@ -377,12 +381,12 @@ R_DrawSolidClippedSubmodelPolygons(entity_t *currententity, const model_t *curre
 				pbedge[j].v[1] = &r_pcurrentvertbase[pedge->v[0]];
 			}
 
-			pbedge[j].pnext = &pbedge[j+1];
+			pbedge[j].pnext = &pbedge[j + 1];
 		}
 
-		pbedge[j-1].pnext = NULL; // mark end of edges
+		pbedge[j - 1].pnext = NULL; // mark end of edges
 
-		if ( !( psurf->texinfo->flags & SURF_TRANSPARENT ))
+		if (!(psurf->texinfo->flags & SURF_TRANSPARENT))
 		{
 			R_RecursiveClipBPoly(currententity, pbedge, topnode, psurf);
 		}
@@ -392,7 +396,6 @@ R_DrawSolidClippedSubmodelPolygons(entity_t *currententity, const model_t *curre
 		}
 	}
 }
-
 
 /*
 ================

@@ -38,42 +38,41 @@
 
 typedef struct nav_item_s
 {
-	int			item;
-	float		weight;
-	edict_t		*ent;
-	int			node;
+	int item;
+	float weight;
+	edict_t *ent;
+	int node;
 
 } nav_item_t;
 
 typedef struct nav_ents_s
 {
-	edict_t		*ent;
-	int			node;
+	edict_t *ent;
+	int node;
 
 } nav_ents_t;
 
 typedef struct nav_path_s
 {
-	int		next;		//next node
-	int		cost;
-	int		moveTypes;	//type of movements required to run along this path (flags)
+	int next; // next node
+	int cost;
+	int moveTypes; // type of movements required to run along this path (flags)
 
 } nav_path_t;
 
-extern nav_plink_t pLinks[MAX_NODES];		// pLinks array
-extern nav_node_t nodes[MAX_NODES];		// nodes array
+extern nav_plink_t pLinks[MAX_NODES]; // pLinks array
+extern nav_node_t nodes[MAX_NODES]; // nodes array
 
 typedef struct
 {
-	qboolean	loaded;
-	int			num_nodes;			// total number of nodes
+	qboolean loaded;
+	int num_nodes; // total number of nodes
 
-	int			num_items;			// number of items known to navigation code
-	nav_item_t	items[MAX_EDICTS];	//keeps track of items related to nodes
+	int num_items; // number of items known to navigation code
+	nav_item_t items[MAX_EDICTS]; // keeps track of items related to nodes
 
-	int			num_ents;
-	nav_ents_t	ents[MAX_EDICTS];	//plats, etc
+	int num_ents;
+	nav_ents_t ents[MAX_EDICTS]; // plats, etc
 } ai_navigation_t;
 
-extern ai_navigation_t	nav;
-
+extern ai_navigation_t nav;

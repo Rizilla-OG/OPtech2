@@ -31,13 +31,14 @@
 #include "../header/local.h"
 #include "ai_local.h"
 
-//ACE
+// ACE
 
 //==========================================
 // AI_EnemyAdded
 // Add the Player to our list
 //==========================================
-void AI_EnemyAdded(edict_t *ent)
+void
+AI_EnemyAdded(edict_t *ent)
 {
 	if (num_AIEnemies < MAX_EDICTS)
 		AIEnemies[num_AIEnemies++] = ent;
@@ -109,7 +110,7 @@ AI_CanUseArmor(const gitem_t *item, edict_t *other)
 	// get info on new armor
 	newinfo = (gitem_armor_t *)item->info;
 
-	old_armor_index = ArmorIndex (other);
+	old_armor_index = ArmorIndex(other);
 
 	// handle armor shards specially
 	if (item->tag == ARMOR_SHARD)
@@ -159,10 +160,11 @@ AI_CanUseArmor(const gitem_t *item, edict_t *other)
 // AI_CanPick_Ammo
 // Check if we can use the Ammo
 //==========================================
-qboolean AI_CanPick_Ammo (edict_t *ent, const gitem_t *item)
+qboolean
+AI_CanPick_Ammo(edict_t *ent, const gitem_t *item)
 {
-	int			index;
-	int			max;
+	int index;
+	int max;
 
 	if (!ent->client)
 		return false;
@@ -200,11 +202,11 @@ AI_ItemIsReachable(edict_t *self, vec3_t goal)
 	trace_t trace;
 	vec3_t v;
 
-	VectorCopy(self->mins,v);
+	VectorCopy(self->mins, v);
 	v[2] += STEPSIZE;
 
-//	trap_Trace (&trace, self->s.origin, v, self->maxs, goal, self, MASK_NODESOLID);
-	trace = gi.trace ( self->s.origin, v, self->maxs, goal, self, MASK_NODESOLID );
+	//	trap_Trace (&trace, self->s.origin, v, self->maxs, goal, self, MASK_NODESOLID);
+	trace = gi.trace(self->s.origin, v, self->maxs, goal, self, MASK_NODESOLID);
 
 	// Yes we can see it
 	if (trace.fraction == 1.0)
@@ -225,36 +227,36 @@ AI_ItemWeight(edict_t *self, const edict_t *it)
 		return 0;
 	}
 
-	//IT_WEAPON
+	// IT_WEAPON
 	if (it->item->flags & IT_WEAPON)
 	{
 		return self->ai->status.inventoryWeights[ITEM_INDEX(it->item)];
 	}
 
-	//IT_AMMO
+	// IT_AMMO
 	if (it->item->flags & IT_AMMO)
 	{
 		return self->ai->status.inventoryWeights[ITEM_INDEX(it->item)];
 	}
 
-	//IT_ARMOR
+	// IT_ARMOR
 	if (it->item->flags & IT_ARMOR)
 	{
 		return self->ai->status.inventoryWeights[ITEM_INDEX(it->item)];
 	}
 
-	//IT_FLAG
+	// IT_FLAG
 	if (it->item->flags & IT_FLAG)
 	{
 		return self->ai->status.inventoryWeights[ITEM_INDEX(it->item)];
 	}
 
-	//IT_HEALTH
+	// IT_HEALTH
 	if (it->item->flags & IT_HEALTH)
 	{
 		float weight;
 
-		//CanPickup_Health
+		// CanPickup_Health
 		if (!(it->style & 1))
 		{
 			if (self->health >= self->max_health)
@@ -268,18 +270,18 @@ AI_ItemWeight(edict_t *self, const edict_t *it)
 			return 0;
 		}
 
-		//find the weight
+		// find the weight
 		weight = 0;
 		if (self->health < 100)
 		{
-			weight = ((100 - self->health) + it->count)*0.01;
+			weight = ((100 - self->health) + it->count) * 0.01;
 		}
-		else if (self->health <= 250 && it->count == 100)//mega
+		else if (self->health <= 250 && it->count == 100) // mega
 		{
 			weight = 8.0;
 		}
 
-		weight += (self->health < 25);//we just NEED IT!!!
+		weight += (self->health < 25); // we just NEED IT!!!
 
 		if (weight < 0.2)
 		{
@@ -289,26 +291,26 @@ AI_ItemWeight(edict_t *self, const edict_t *it)
 		return weight;
 	}
 
-	//IT_POWERUP
+	// IT_POWERUP
 	if (it->item->flags & IT_POWERUP)
 	{
 		return 0.7;
 	}
 
-	//IT_TECH
+	// IT_TECH
 	if (it->item->flags & IT_TECH)
 	{
 		return self->ai->status.inventoryWeights[ITEM_INDEX(it->item)];
 	}
 
-	//IT_STAY_COOP
+	// IT_STAY_COOP
 	if (it->item->flags & IT_STAY_COOP)
 	{
 		return 0;
 	}
 
-	//item didn't have a recognizable item flag
-//	if (AIDevel.debugMode)
-//		gi.cprintf(NULL, PRINT_HIGH, "(AI_ItemWeight) WARNING: Item with unhandled item flag:%s\n", it->classname);
+	// item didn't have a recognizable item flag
+	//	if (AIDevel.debugMode)
+	//		gi.cprintf(NULL, PRINT_HIGH, "(AI_ItemWeight) WARNING: Item with unhandled item flag:%s\n", it->classname);
 	return 0;
 }

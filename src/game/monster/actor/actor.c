@@ -29,72 +29,69 @@
 #define SPAWNFLAG_TARGET_ACTOR_HOLD 16
 #define SPAWNFLAG_TARGET_ACTOR_BRUTAL 32
 
-#define	MAX_ACTOR_NAMES		8
+#define MAX_ACTOR_NAMES 8
 static char *actor_names[MAX_ACTOR_NAMES] =
-{
-	"Hellrot",
-	"Tokay",
-	"Killme",
-	"Disruptor",
-	"Adrianator",
-	"Rambear",
-	"Titus",
-	"Bitterman"
-};
+	{
+		"Hellrot",
+		"Tokay",
+		"Killme",
+		"Disruptor",
+		"Adrianator",
+		"Rambear",
+		"Titus",
+		"Bitterman"};
 
-static mframe_t actor_frames_stand [] =
-{
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
+static mframe_t actor_frames_stand[] =
+	{
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
 
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
 
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
 
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL}
-};
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL}};
 
 mmove_t actor_move_stand = {
 	FRAME_stand101,
 	FRAME_stand140,
 	actor_frames_stand,
-	NULL
-};
+	NULL};
 
 void
 actor_stand(edict_t *self)
@@ -108,27 +105,24 @@ actor_stand(edict_t *self)
 	}
 }
 
-
-static mframe_t actor_frames_walk [] =
-{
-	{ai_walk, 0,  NULL},
-	{ai_walk, 6,  NULL},
-	{ai_walk, 10, NULL},
-	{ai_walk, 3,  NULL},
-	{ai_walk, 2,  NULL},
-	{ai_walk, 7,  NULL},
-	{ai_walk, 10, NULL},
-	{ai_walk, 1,  NULL},
-	{ai_walk, 4,  NULL},
-	{ai_walk, 0,  NULL},
-	{ai_walk, 0,  NULL}
-};
+static mframe_t actor_frames_walk[] =
+	{
+		{ai_walk, 0, NULL},
+		{ai_walk, 6, NULL},
+		{ai_walk, 10, NULL},
+		{ai_walk, 3, NULL},
+		{ai_walk, 2, NULL},
+		{ai_walk, 7, NULL},
+		{ai_walk, 10, NULL},
+		{ai_walk, 1, NULL},
+		{ai_walk, 4, NULL},
+		{ai_walk, 0, NULL},
+		{ai_walk, 0, NULL}};
 mmove_t actor_move_walk = {
 	FRAME_walk01,
 	FRAME_walk08,
 	actor_frames_walk,
-	NULL
-};
+	NULL};
 
 void
 actor_walk(edict_t *self)
@@ -136,29 +130,26 @@ actor_walk(edict_t *self)
 	self->monsterinfo.currentmove = &actor_move_walk;
 }
 
-
-static mframe_t actor_frames_run [] =
-{
-	{ai_run, 4,  NULL},
-	{ai_run, 15, NULL},
-	{ai_run, 15, NULL},
-	{ai_run, 8,  NULL},
-	{ai_run, 20, NULL},
-	{ai_run, 15, NULL},
-	{ai_run, 8,  NULL},
-	{ai_run, 17, NULL},
-	{ai_run, 12, NULL},
-	{ai_run, -2, NULL},
-	{ai_run, -2, NULL},
-	{ai_run, -1, NULL}
-};
+static mframe_t actor_frames_run[] =
+	{
+		{ai_run, 4, NULL},
+		{ai_run, 15, NULL},
+		{ai_run, 15, NULL},
+		{ai_run, 8, NULL},
+		{ai_run, 20, NULL},
+		{ai_run, 15, NULL},
+		{ai_run, 8, NULL},
+		{ai_run, 17, NULL},
+		{ai_run, 12, NULL},
+		{ai_run, -2, NULL},
+		{ai_run, -2, NULL},
+		{ai_run, -1, NULL}};
 
 mmove_t actor_move_run = {
 	FRAME_run02,
 	FRAME_run07,
 	actor_frames_run,
-	NULL
-};
+	NULL};
 
 void
 actor_run(edict_t *self)
@@ -185,110 +176,98 @@ actor_run(edict_t *self)
 	self->monsterinfo.currentmove = &actor_move_run;
 }
 
-
-static mframe_t actor_frames_pain1 [] =
-{
-	{ai_move, -5, NULL},
-	{ai_move, 4,  NULL},
-	{ai_move, 1,  NULL}
-};
+static mframe_t actor_frames_pain1[] =
+	{
+		{ai_move, -5, NULL},
+		{ai_move, 4, NULL},
+		{ai_move, 1, NULL}};
 mmove_t actor_move_pain1 = {
 	FRAME_pain101,
 	FRAME_pain103,
 	actor_frames_pain1,
-	actor_run
-};
+	actor_run};
 
-static mframe_t actor_frames_pain2 [] =
-{
-	{ai_move, -4, NULL},
-	{ai_move, 4,  NULL},
-	{ai_move, 0,  NULL}
-};
+static mframe_t actor_frames_pain2[] =
+	{
+		{ai_move, -4, NULL},
+		{ai_move, 4, NULL},
+		{ai_move, 0, NULL}};
 
 mmove_t actor_move_pain2 = {
 	FRAME_pain201,
 	FRAME_pain203,
 	actor_frames_pain2,
-	actor_run
-};
+	actor_run};
 
-static mframe_t actor_frames_pain3 [] =
-{
-	{ai_move, -1, NULL},
-	{ai_move, 1,  NULL},
-	{ai_move, 0,  NULL}
-};
+static mframe_t actor_frames_pain3[] =
+	{
+		{ai_move, -1, NULL},
+		{ai_move, 1, NULL},
+		{ai_move, 0, NULL}};
 mmove_t actor_move_pain3 = {
 	FRAME_pain301,
 	FRAME_pain303,
 	actor_frames_pain3,
-	actor_run
-};
+	actor_run};
 
-static mframe_t actor_frames_flipoff [] =
-{
-	{ai_turn, 0,  NULL},
-	{ai_turn, 0,  NULL},
-	{ai_turn, 0,  NULL},
-	{ai_turn, 0,  NULL},
-	{ai_turn, 0,  NULL},
-	{ai_turn, 0,  NULL},
-	{ai_turn, 0,  NULL},
-	{ai_turn, 0,  NULL},
-	{ai_turn, 0,  NULL},
-	{ai_turn, 0,  NULL},
-	{ai_turn, 0,  NULL},
-	{ai_turn, 0,  NULL},
-	{ai_turn, 0,  NULL},
-	{ai_turn, 0,  NULL}
-};
+static mframe_t actor_frames_flipoff[] =
+	{
+		{ai_turn, 0, NULL},
+		{ai_turn, 0, NULL},
+		{ai_turn, 0, NULL},
+		{ai_turn, 0, NULL},
+		{ai_turn, 0, NULL},
+		{ai_turn, 0, NULL},
+		{ai_turn, 0, NULL},
+		{ai_turn, 0, NULL},
+		{ai_turn, 0, NULL},
+		{ai_turn, 0, NULL},
+		{ai_turn, 0, NULL},
+		{ai_turn, 0, NULL},
+		{ai_turn, 0, NULL},
+		{ai_turn, 0, NULL}};
 mmove_t actor_move_flipoff = {
 	FRAME_flip01,
 	FRAME_flip14,
 	actor_frames_flipoff,
-	actor_run
-};
+	actor_run};
 
-static mframe_t actor_frames_taunt [] =
-{
-	{ai_turn, 0,  NULL},
-	{ai_turn, 0,  NULL},
-	{ai_turn, 0,  NULL},
-	{ai_turn, 0,  NULL},
-	{ai_turn, 0,  NULL},
-	{ai_turn, 0,  NULL},
-	{ai_turn, 0,  NULL},
-	{ai_turn, 0,  NULL},
-	{ai_turn, 0,  NULL},
-	{ai_turn, 0,  NULL},
-	{ai_turn, 0,  NULL},
-	{ai_turn, 0,  NULL},
-	{ai_turn, 0,  NULL},
-	{ai_turn, 0,  NULL},
-	{ai_turn, 0,  NULL},
-	{ai_turn, 0,  NULL},
-	{ai_turn, 0,  NULL}
-};
+static mframe_t actor_frames_taunt[] =
+	{
+		{ai_turn, 0, NULL},
+		{ai_turn, 0, NULL},
+		{ai_turn, 0, NULL},
+		{ai_turn, 0, NULL},
+		{ai_turn, 0, NULL},
+		{ai_turn, 0, NULL},
+		{ai_turn, 0, NULL},
+		{ai_turn, 0, NULL},
+		{ai_turn, 0, NULL},
+		{ai_turn, 0, NULL},
+		{ai_turn, 0, NULL},
+		{ai_turn, 0, NULL},
+		{ai_turn, 0, NULL},
+		{ai_turn, 0, NULL},
+		{ai_turn, 0, NULL},
+		{ai_turn, 0, NULL},
+		{ai_turn, 0, NULL}};
 mmove_t actor_move_taunt = {
 	FRAME_taunt01,
 	FRAME_taunt17,
 	actor_frames_taunt,
-	actor_run
-};
+	actor_run};
 
 static char *messages[] =
-{
-	"Watch it",
-	"#$@*&",
-	"Idiot",
-	"Check your targets"
-};
+	{
+		"Watch it",
+		"#$@*&",
+		"Idiot",
+		"Check your targets"};
 
 void
 actor_pain(edict_t *self, edict_t *other, float kick, int damage)
 {
-	int		n;
+	int n;
 
 	if (self->health < (self->max_health / 2))
 		self->s.skinnum = 1;
@@ -300,17 +279,17 @@ actor_pain(edict_t *self, edict_t *other, float kick, int damage)
 
 	if ((other->client) && (random() < 0.4))
 	{
-		vec3_t	v;
-		char	*name;
+		vec3_t v;
+		char *name;
 
-		VectorSubtract (other->s.origin, self->s.origin, v);
-		self->ideal_yaw = vectoyaw (v);
+		VectorSubtract(other->s.origin, self->s.origin, v);
+		self->ideal_yaw = vectoyaw(v);
 		if (random() < 0.5)
 			self->monsterinfo.currentmove = &actor_move_flipoff;
 		else
 			self->monsterinfo.currentmove = &actor_move_taunt;
-		name = actor_names[(self - g_edicts)%MAX_ACTOR_NAMES];
-		gi.cprintf (other, PRINT_CHAT, "%s: %s!\n", name, messages[randk() % 3]);
+		name = actor_names[(self - g_edicts) % MAX_ACTOR_NAMES];
+		gi.cprintf(other, PRINT_CHAT, "%s: %s!\n", name, messages[randk() % 3]);
 		return;
 	}
 
@@ -326,16 +305,16 @@ actor_pain(edict_t *self, edict_t *other, float kick, int damage)
 static void
 actorMachineGun(edict_t *self)
 {
-	vec3_t	start, target;
-	vec3_t	forward, right;
+	vec3_t start, target;
+	vec3_t forward, right;
 
 	AngleVectors(self->s.angles, forward, right, NULL);
-	G_ProjectSource (self->s.origin, monster_flash_offset[MZ2_ACTOR_MACHINEGUN_1], forward, right, start);
+	G_ProjectSource(self->s.origin, monster_flash_offset[MZ2_ACTOR_MACHINEGUN_1], forward, right, start);
 	if (self->enemy)
 	{
 		if (self->enemy->health > 0)
 		{
-			VectorMA (self->enemy->s.origin, -0.2, self->enemy->velocity, target);
+			VectorMA(self->enemy->s.origin, -0.2, self->enemy->velocity, target);
 			target[2] += self->enemy->viewheight;
 		}
 		else
@@ -343,14 +322,14 @@ actorMachineGun(edict_t *self)
 			VectorCopy(self->enemy->absmin, target);
 			target[2] += (self->enemy->size[2] / 2);
 		}
-		VectorSubtract (target, start, forward);
-		VectorNormalize (forward);
+		VectorSubtract(target, start, forward);
+		VectorNormalize(forward);
 	}
 	else
 	{
 		AngleVectors(self->s.angles, forward, NULL, NULL);
 	}
-	monster_fire_bullet (self, start, forward, 3, 4, DEFAULT_BULLET_HSPREAD, DEFAULT_BULLET_VSPREAD, MZ2_ACTOR_MACHINEGUN_1);
+	monster_fire_bullet(self, start, forward, 3, 4, DEFAULT_BULLET_HSPREAD, DEFAULT_BULLET_VSPREAD, MZ2_ACTOR_MACHINEGUN_1);
 }
 
 static void
@@ -361,50 +340,46 @@ actor_dead(edict_t *self)
 	monster_dynamic_dead(self);
 }
 
-static mframe_t actor_frames_death1 [] =
-{
-	{ai_move, 0,   NULL},
-	{ai_move, 0,   NULL},
-	{ai_move, -13, NULL},
-	{ai_move, 14,  NULL},
-	{ai_move, 3,   NULL},
-	{ai_move, -2,  NULL},
-	{ai_move, 1,   NULL}
-};
+static mframe_t actor_frames_death1[] =
+	{
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, -13, NULL},
+		{ai_move, 14, NULL},
+		{ai_move, 3, NULL},
+		{ai_move, -2, NULL},
+		{ai_move, 1, NULL}};
 mmove_t actor_move_death1 = {
 	FRAME_death101,
 	FRAME_death107,
 	actor_frames_death1,
-	actor_dead
-};
+	actor_dead};
 
-static mframe_t actor_frames_death2 [] =
-{
-	{ai_move, 0,   NULL},
-	{ai_move, 7,   NULL},
-	{ai_move, -6,  NULL},
-	{ai_move, -5,  NULL},
-	{ai_move, 1,   NULL},
-	{ai_move, 0,   NULL},
-	{ai_move, -1,  NULL},
-	{ai_move, -2,  NULL},
-	{ai_move, -1,  NULL},
-	{ai_move, -9,  NULL},
-	{ai_move, -13, NULL},
-	{ai_move, -13, NULL},
-	{ai_move, 0,   NULL}
-};
+static mframe_t actor_frames_death2[] =
+	{
+		{ai_move, 0, NULL},
+		{ai_move, 7, NULL},
+		{ai_move, -6, NULL},
+		{ai_move, -5, NULL},
+		{ai_move, 1, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, -1, NULL},
+		{ai_move, -2, NULL},
+		{ai_move, -1, NULL},
+		{ai_move, -9, NULL},
+		{ai_move, -13, NULL},
+		{ai_move, -13, NULL},
+		{ai_move, 0, NULL}};
 mmove_t actor_move_death2 = {
 	FRAME_death201,
 	FRAME_death213,
 	actor_frames_death2,
-	actor_dead
-};
+	actor_dead};
 
 void
 actor_die(edict_t *self, edict_t *inflictor, edict_t *attacker, int damage, const vec3_t point)
 {
-	int		n;
+	int n;
 
 	/* check for gib */
 	if (self->health <= -80)
@@ -447,7 +422,7 @@ actor_die(edict_t *self, edict_t *inflictor, edict_t *attacker, int damage, cons
 static void
 actor_fire(edict_t *self)
 {
-	actorMachineGun (self);
+	actorMachineGun(self);
 
 	if (level.time >= self->monsterinfo.pausetime)
 		self->monsterinfo.aiflags &= ~AI_HOLD_FRAME;
@@ -455,53 +430,49 @@ actor_fire(edict_t *self)
 		self->monsterinfo.aiflags |= AI_HOLD_FRAME;
 }
 
-static mframe_t actor_frames_attack [] =
-{
-	{ai_charge, -2,  actor_fire},
-	{ai_charge, -2,  NULL},
-	{ai_charge, 3,   NULL},
-	{ai_charge, 2,   NULL}
-};
+static mframe_t actor_frames_attack[] =
+	{
+		{ai_charge, -2, actor_fire},
+		{ai_charge, -2, NULL},
+		{ai_charge, 3, NULL},
+		{ai_charge, 2, NULL}};
 
 mmove_t actor_move_attack = {
 	FRAME_attak01,
 	FRAME_attak04,
 	actor_frames_attack,
-	actor_run
-};
+	actor_run};
 
 void
 actor_attack(edict_t *self)
 {
-	int		n;
+	int n;
 
 	self->monsterinfo.currentmove = &actor_move_attack;
 	n = (randk() & 15) + 3 + 7;
 	self->monsterinfo.pausetime = level.time + n * FRAMETIME;
 }
 
-
 void
 actor_use(edict_t *self, edict_t *other, edict_t *activator)
 {
-	vec3_t		v;
+	vec3_t v;
 
 	self->goalentity = self->movetarget = G_PickTarget(self->target);
 	if ((!self->movetarget) || (strcmp(self->movetarget->classname, "target_actor") != 0))
 	{
-		gi.dprintf ("%s has bad target %s at %s\n", self->classname, self->target, vtos(self->s.origin));
+		gi.dprintf("%s has bad target %s at %s\n", self->classname, self->target, vtos(self->s.origin));
 		self->target = NULL;
 		self->monsterinfo.pausetime = HOLD_FOREVER;
-		self->monsterinfo.stand (self);
+		self->monsterinfo.stand(self);
 		return;
 	}
 
-	VectorSubtract (self->goalentity->s.origin, self->s.origin, v);
+	VectorSubtract(self->goalentity->s.origin, self->s.origin, v);
 	self->ideal_yaw = self->s.angles[YAW] = vectoyaw(v);
-	self->monsterinfo.walk (self);
+	self->monsterinfo.walk(self);
 	self->target = NULL;
 }
-
 
 /*
  * QUAKED misc_actor (1 .5 0) (-16 -16 -24) (16 16 32)
@@ -537,7 +508,7 @@ SP_misc_actor(edict_t *self)
 
 	if (!self->health)
 	{
-		self->health = 100  * st.health_multiplier;
+		self->health = 100 * st.health_multiplier;
 	}
 
 	self->mass = 200;
@@ -559,12 +530,11 @@ SP_misc_actor(edict_t *self)
 	self->monsterinfo.currentmove = &actor_move_stand;
 	self->monsterinfo.scale = MODEL_SCALE;
 
-	walkmonster_start (self);
+	walkmonster_start(self);
 
 	// actors always start in a dormant state, they *must* be used to get going
 	self->use = actor_use;
 }
-
 
 /*QUAKED target_actor (.5 .3 0) (-8 -8 -8) (8 8 8) JUMP SHOOT ATTACK x HOLD BRUTAL
 JUMP			jump in set direction upon reaching this target
@@ -605,11 +575,11 @@ target_actor_touch(edict_t *self, edict_t *other, const cplane_t *plane, const c
 				continue;
 			}
 
-			gi.cprintf (ent, PRINT_CHAT, "%s: %s\n", actor_names[(other - g_edicts)%MAX_ACTOR_NAMES], self->message);
+			gi.cprintf(ent, PRINT_CHAT, "%s: %s\n", actor_names[(other - g_edicts) % MAX_ACTOR_NAMES], self->message);
 		}
 	}
 
-	if (self->spawnflags & SPAWNFLAG_TARGET_ACTOR_JUMP)		//jump
+	if (self->spawnflags & SPAWNFLAG_TARGET_ACTOR_JUMP) // jump
 	{
 		other->velocity[0] = self->movedir[0] * self->speed;
 		other->velocity[1] = self->movedir[1] * self->speed;
@@ -622,10 +592,10 @@ target_actor_touch(edict_t *self, edict_t *other, const cplane_t *plane, const c
 		}
 	}
 
-	if (self->spawnflags & SPAWNFLAG_TARGET_ACTOR_SHOOT)	//shoot
+	if (self->spawnflags & SPAWNFLAG_TARGET_ACTOR_SHOOT) // shoot
 	{
 	}
-	else if (self->spawnflags & SPAWNFLAG_TARGET_ACTOR_ATTACK)	//attack
+	else if (self->spawnflags & SPAWNFLAG_TARGET_ACTOR_ATTACK) // attack
 	{
 		other->enemy = G_PickTarget(self->pathtarget);
 		if (other->enemy)
@@ -636,11 +606,11 @@ target_actor_touch(edict_t *self, edict_t *other, const cplane_t *plane, const c
 			if (self->spawnflags & SPAWNFLAG_TARGET_ACTOR_HOLD)
 			{
 				other->monsterinfo.aiflags |= AI_STAND_GROUND;
-				actor_stand (other);
+				actor_stand(other);
 			}
 			else
 			{
-				actor_run (other);
+				actor_run(other);
 			}
 		}
 	}
@@ -651,7 +621,7 @@ target_actor_touch(edict_t *self, edict_t *other, const cplane_t *plane, const c
 
 		savetarget = self->target;
 		self->target = self->pathtarget;
-		G_UseTargets (self, other);
+		G_UseTargets(self, other);
 		self->target = savetarget;
 	}
 
@@ -663,13 +633,13 @@ target_actor_touch(edict_t *self, edict_t *other, const cplane_t *plane, const c
 	if (!other->movetarget && !other->enemy)
 	{
 		other->monsterinfo.pausetime = level.time + 100000000;
-		other->monsterinfo.stand (other);
+		other->monsterinfo.stand(other);
 	}
 	else if (other->movetarget == other->goalentity)
 	{
 		vec3_t v;
 
-		VectorSubtract (other->movetarget->s.origin, other->s.origin, v);
+		VectorSubtract(other->movetarget->s.origin, other->s.origin, v);
 		other->ideal_yaw = vectoyaw(v);
 	}
 }
@@ -679,7 +649,7 @@ SP_target_actor(edict_t *self)
 {
 	if (!self->targetname)
 	{
-		gi.dprintf ("%s with no targetname at %s\n",
+		gi.dprintf("%s with no targetname at %s\n",
 			self->classname, vtos(self->s.origin));
 	}
 
@@ -697,7 +667,7 @@ SP_target_actor(edict_t *self)
 			st.height = 200;
 		if (self->s.angles[YAW] == 0)
 			self->s.angles[YAW] = 360;
-		G_SetMovedir (self->s.angles, self->movedir);
+		G_SetMovedir(self->s.angles, self->movedir);
 		self->movedir[2] = st.height;
 	}
 

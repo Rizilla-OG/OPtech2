@@ -148,15 +148,13 @@ static mframe_t mutant_frames_stand[] = {
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL}, /* 50 */
 
-	{ai_stand, 0, NULL}
-};
+	{ai_stand, 0, NULL}};
 
 mmove_t mutant_move_stand = {
 	FRAME_stand101,
 	FRAME_stand151,
 	mutant_frames_stand,
-	NULL
-};
+	NULL};
 
 void
 mutant_stand(edict_t *self)
@@ -196,15 +194,13 @@ static mframe_t mutant_frames_idle[] = {
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL}
-};
+	{ai_stand, 0, NULL}};
 
 mmove_t mutant_move_idle = {
 	FRAME_stand152,
 	FRAME_stand164,
 	mutant_frames_idle,
-	mutant_stand
-};
+	mutant_stand};
 
 void
 mutant_idle(edict_t *self)
@@ -230,15 +226,13 @@ static mframe_t mutant_frames_walk[] = {
 	{ai_walk, 6, NULL},
 	{ai_walk, 16, NULL},
 	{ai_walk, 15, NULL},
-	{ai_walk, 6, NULL}
-};
+	{ai_walk, 6, NULL}};
 
 mmove_t mutant_move_walk = {
 	FRAME_walk05,
 	FRAME_walk16,
 	mutant_frames_walk,
-	NULL
-};
+	NULL};
 
 static void
 mutant_walk_loop(edict_t *self)
@@ -255,15 +249,13 @@ static mframe_t mutant_frames_start_walk[] = {
 	{ai_walk, 5, NULL},
 	{ai_walk, 5, NULL},
 	{ai_walk, -2, mutant_step},
-	{ai_walk, 1, NULL}
-};
+	{ai_walk, 1, NULL}};
 
 mmove_t mutant_move_start_walk = {
 	FRAME_walk01,
 	FRAME_walk04,
 	mutant_frames_start_walk,
-	mutant_walk_loop
-};
+	mutant_walk_loop};
 
 void
 mutant_walk(edict_t *self)
@@ -282,15 +274,13 @@ static mframe_t mutant_frames_run[] = {
 	{ai_run, 24, NULL},
 	{ai_run, 5, mutant_step},
 	{ai_run, 17, NULL},
-	{ai_run, 10, NULL}
-};
+	{ai_run, 10, NULL}};
 
 mmove_t mutant_move_run = {
 	FRAME_run03,
 	FRAME_run08,
 	mutant_frames_run,
-	NULL
-};
+	NULL};
 
 void
 mutant_run(edict_t *self)
@@ -368,7 +358,8 @@ mutant_check_refire(edict_t *self)
 	}
 
 	if (((skill->value == SKILL_HARDPLUS) &&
-		 (random() < 0.5)) || (ai_range(self, self->enemy) == RANGE_MELEE))
+			(random() < 0.5)) ||
+		(ai_range(self, self->enemy) == RANGE_MELEE))
 	{
 		self->monsterinfo.nextframe = FRAME_attack09;
 	}
@@ -381,15 +372,13 @@ static mframe_t mutant_frames_attack[] = {
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, mutant_hit_right},
-	{ai_charge, 0, mutant_check_refire}
-};
+	{ai_charge, 0, mutant_check_refire}};
 
 mmove_t mutant_move_attack = {
 	FRAME_attack09,
 	FRAME_attack15,
 	mutant_frames_attack,
-	mutant_run
-};
+	mutant_run};
 
 void
 mutant_melee(edict_t *self)
@@ -404,7 +393,7 @@ mutant_melee(edict_t *self)
 
 void
 mutant_jump_touch(edict_t *self, edict_t *other,
-		const cplane_t *plane /* unused */, const csurface_t *surf /* unused */)
+	const cplane_t *plane /* unused */, const csurface_t *surf /* unused */)
 {
 	if (!self || !other)
 	{
@@ -432,7 +421,7 @@ mutant_jump_touch(edict_t *self, edict_t *other,
 			VectorMA(self->s.origin, self->maxs[0], normal, point);
 			damage = 40 + 10 * random();
 			T_Damage(other, self, self, self->velocity, point,
-					normal, damage, damage, 0, MOD_UNKNOWN);
+				normal, damage, damage, 0, MOD_UNKNOWN);
 			self->style = 0;
 		}
 	}
@@ -509,15 +498,13 @@ static mframe_t mutant_frames_jump[] = {
 	{ai_charge, 15, mutant_check_landing},
 	{ai_charge, 0, NULL},
 	{ai_charge, 3, NULL},
-	{ai_charge, 0, NULL}
-};
+	{ai_charge, 0, NULL}};
 
 mmove_t mutant_move_jump = {
 	FRAME_attack01,
 	FRAME_attack08,
 	mutant_frames_jump,
-	mutant_run
-};
+	mutant_run};
 
 void
 mutant_jump(edict_t *self)
@@ -621,15 +608,13 @@ static mframe_t mutant_frames_pain1[] = {
 	{ai_move, -3, NULL},
 	{ai_move, -8, NULL},
 	{ai_move, 2, NULL},
-	{ai_move, 5, NULL}
-};
+	{ai_move, 5, NULL}};
 
 mmove_t mutant_move_pain1 = {
 	FRAME_pain101,
 	FRAME_pain105,
 	mutant_frames_pain1,
-	mutant_run
-};
+	mutant_run};
 
 static mframe_t mutant_frames_pain2[] = {
 	{ai_move, -24, NULL},
@@ -637,15 +622,13 @@ static mframe_t mutant_frames_pain2[] = {
 	{ai_move, 5, NULL},
 	{ai_move, -2, NULL},
 	{ai_move, 6, NULL},
-	{ai_move, 4, NULL}
-};
+	{ai_move, 4, NULL}};
 
 mmove_t mutant_move_pain2 = {
 	FRAME_pain201,
 	FRAME_pain206,
 	mutant_frames_pain2,
-	mutant_run
-};
+	mutant_run};
 
 static mframe_t mutant_frames_pain3[] = {
 	{ai_move, -22, NULL},
@@ -658,19 +641,17 @@ static mframe_t mutant_frames_pain3[] = {
 	{ai_move, 3, NULL},
 	{ai_move, 2, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 1, NULL}
-};
+	{ai_move, 1, NULL}};
 
 mmove_t mutant_move_pain3 = {
 	FRAME_pain301,
 	FRAME_pain311,
 	mutant_frames_pain3,
-	mutant_run
-};
+	mutant_run};
 
 void
 mutant_pain(edict_t *self, edict_t *other /* unused */,
-		float kick /* unused */, int damage /* unused */)
+	float kick /* unused */, int damage /* unused */)
 {
 	float r;
 
@@ -780,8 +761,7 @@ mmove_t mutant_move_death1 = {
 	FRAME_death101,
 	FRAME_death109,
 	mutant_frames_death1,
-	mutant_dead
-};
+	mutant_dead};
 
 static mframe_t mutant_frames_death2[] = {
 	{ai_move_slide_left, 0, NULL},
@@ -799,13 +779,12 @@ mmove_t mutant_move_death2 = {
 	FRAME_death201,
 	FRAME_death210,
 	mutant_frames_death2,
-	mutant_dead
-};
+	mutant_dead};
 
 void
 mutant_die(edict_t *self, edict_t *inflictor /* unused */,
-		edict_t *attacker /* unused */, int damage,
-		const vec3_t point /* unused */)
+	edict_t *attacker /* unused */, int damage,
+	const vec3_t point /* unused */)
 {
 	if (!self)
 	{
@@ -821,7 +800,7 @@ mutant_die(edict_t *self, edict_t *inflictor /* unused */,
 		for (n = 0; n < 2; n++)
 		{
 			ThrowGib(self, "models/objects/gibs/bone/tris.md2",
-					damage, GIB_ORGANIC);
+				damage, GIB_ORGANIC);
 		}
 
 		for (n = 0; n < 4; n++)
@@ -910,30 +889,26 @@ static mframe_t mutant_frames_jump_up[] = {
 	{ai_move, -8, mutant_jump_up},
 	{ai_move, 0, mutant_jump_wait_land},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t mutant_move_jump_up = {
 	FRAME_jump01,
 	FRAME_jump05,
 	mutant_frames_jump_up,
-	mutant_run
-};
+	mutant_run};
 
 static mframe_t mutant_frames_jump_down[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, mutant_jump_down},
 	{ai_move, 0, mutant_jump_wait_land},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t mutant_move_jump_down = {
 	FRAME_jump01,
 	FRAME_jump05,
 	mutant_frames_jump_down,
-	mutant_run
-};
+	mutant_run};
 
 static void
 mutant_jump_updown(edict_t *self)

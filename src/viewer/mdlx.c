@@ -40,13 +40,13 @@ show_frames(const dmdx_t *mod)
 	const byte *pframes;
 	int i;
 
-	pframes = (byte*)mod + mod->ofs_frames;
+	pframes = (byte *)mod + mod->ofs_frames;
 
 	for (i = 0; i < mod->num_frames; i++)
 	{
 		const daliasxframe_t *pframe;
 
-		pframe = (const daliasxframe_t*)(pframes + mod->framesize * i);
+		pframe = (const daliasxframe_t *)(pframes + mod->framesize * i);
 
 		printf("#define FRAME_%s\t%d\n", pframe->name, i);
 	}
@@ -58,7 +58,7 @@ init(const char *filename)
 	model_load(filename);
 	if (mem_mod)
 	{
-		GLfloat lightpos[] = { 5.0f, 10.0f, 0.0f, 1.0f };
+		GLfloat lightpos[] = {5.0f, 10.0f, 0.0f, 1.0f};
 
 		show_frames(mem_mod);
 
@@ -80,22 +80,22 @@ init(const char *filename)
 		R_Printf(PRINT_ALL, "Unknown model format? \"%s\"!\n", filename);
 	}
 
-	exit (EXIT_FAILURE);
+	exit(EXIT_FAILURE);
 }
 
 static void
-display ()
+display()
 {
 	static int n = 0; /* The current frame */
 	static float interp = 0.0;
 	static double curent_time = 0;
 	static double last_time = 0;
 
-	glClear (GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-	glLoadIdentity ();
+	glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+	glLoadIdentity();
 
 	last_time = curent_time;
-	curent_time = (double)glutGet (GLUT_ELAPSED_TIME) / 1000.0;
+	curent_time = (double)glutGet(GLUT_ELAPSED_TIME) / 1000.0;
 
 	/* Animate model from frames 0 to num_frames-1 */
 	interp += 10 * (curent_time - last_time);
@@ -106,15 +106,15 @@ display ()
 		0.0f, /* y */
 		zdist /* z */
 	);
-	glRotatef (xrotate, 1.0, 0.0, 0.0);
-	glRotatef (yrotate, 0.0, 1.0, 0.0);
-	glRotatef (zrotate, 0.0, 0.0, 1.0);
+	glRotatef(xrotate, 1.0, 0.0, 0.0);
+	glRotatef(yrotate, 0.0, 1.0, 0.0);
+	glRotatef(zrotate, 0.0, 0.0, 1.0);
 
 	/* Draw the model */
 	RenderFrameItp(n, interp, mem_mod);
 
-	glutSwapBuffers ();
-	glutPostRedisplay ();
+	glutSwapBuffers();
+	glutPostRedisplay();
 }
 
 int
@@ -129,13 +129,13 @@ main(int argc, char *argv[])
 	// quake swap prepere
 	Swap_Init();
 
-	glutInit (&argc, argv);
-	glutInitDisplayMode (GLUT_RGBA | GLUT_DOUBLE | GLUT_DEPTH);
-	glutInitWindowSize (640, 480);
-	glutCreateWindow ("MD2/MDL/MD5 Model");
+	glutInit(&argc, argv);
+	glutInitDisplayMode(GLUT_RGBA | GLUT_DOUBLE | GLUT_DEPTH);
+	glutInitWindowSize(640, 480);
+	glutCreateWindow("MD2/MDL/MD5 Model");
 
-	atexit (cleanup);
-	init (argv[1]);
+	atexit(cleanup);
+	init(argv[1]);
 
 	glutReshapeFunc(reshape);
 	glutDisplayFunc(display);
@@ -157,7 +157,7 @@ main(int argc, char *argv[])
 		}
 	}
 
-	glutMainLoop ();
+	glutMainLoop();
 
 	return 0;
 }

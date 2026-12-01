@@ -30,12 +30,14 @@
 #include "../../../common/header/common.h"
 
 // FIXME: Remove it, it's unused.
-typedef struct vrect_s {
-	int				x,y,width,height;
+typedef struct vrect_s
+{
+	int x, y, width, height;
 } vrect_t;
 
 // Hold the video state.
-typedef struct {
+typedef struct
+{
 	int height;
 	int width;
 } viddef_t;
@@ -45,14 +47,14 @@ extern viddef_t viddef;
 
 // Generic stuff.
 qboolean VID_HasRenderer(const char *renderer);
-void	VID_Init(void);
-void	VID_Shutdown(void);
-void	VID_CheckChanges(void);
-void	VID_ImageInit(void);
-void	VID_ImageDestroy(void);
+void VID_Init(void);
+void VID_Shutdown(void);
+void VID_CheckChanges(void);
+void VID_ImageInit(void);
+void VID_ImageDestroy(void);
 
-void	VID_MenuInit(void);
-void	VID_MenuDraw(void);
+void VID_MenuInit(void);
+void VID_MenuDraw(void);
 const char *VID_MenuKey(int);
 
 // Stuff provided by platform backend.

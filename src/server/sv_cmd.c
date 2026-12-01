@@ -274,20 +274,20 @@ SV_GameMap_f(void)
 			haveStar ? map + 1 : map);
 
 		fileHandle_t f = -1;
-		if(FS_FOpenFile(mapPath, &f, false) >= 0)
+		if (FS_FOpenFile(mapPath, &f, false) >= 0)
 		{
-			const char* realMapPath = FS_GetFilenameForHandle(f);
+			const char *realMapPath = FS_GetFilenameForHandle(f);
 			// now mapPath contains the fixed path
 			Q_strlcpy(mapPath, realMapPath, sizeof(mapPath));
 			FS_FCloseFile(f);
 
 			map = mapPath + 4; // skip "maps"
-			if(haveStar)
+			if (haveStar)
 				map[0] = '*'; // restore it (=> replace '/' by '*')
 			else
 				++map; // skip '/'
 
-			map[strlen(map)-4] = '\0'; // cut off ".bsp"
+			map[strlen(map) - 4] = '\0'; // cut off ".bsp"
 		}
 	}
 
@@ -349,7 +349,7 @@ SV_ListMaps_f(void)
 {
 	strlist_t userMapNames;
 	int i;
-	char* mapName, *lastsep;
+	char *mapName, *lastsep;
 
 	Com_Printf("\n");
 
@@ -624,7 +624,7 @@ SV_ServerRecord_f(void)
 
 	/* setup a buffer to catch all multicasts */
 	SZ_Init(&svs.demo_multicast, svs.demo_multicast_buf,
-			sizeof(svs.demo_multicast_buf));
+		sizeof(svs.demo_multicast_buf));
 
 	/* write a single giant fake message with all the startup info */
 	SZ_Init(&buf, buf_data, sizeof(buf_data));
@@ -637,7 +637,7 @@ SV_ServerRecord_f(void)
 	MSG_WriteLong(&buf, svs.spawncount);
 
 	/* 2 means server demo */
-	MSG_WriteByte(&buf, 2);   /* demos are always attract loops */
+	MSG_WriteByte(&buf, 2); /* demos are always attract loops */
 	/* optech2: our protocol carries the tick rate too (as SV_New_f writes it) */
 	if (IS_QIIRR_PROTOCOL(protocol) || (protocol == PROTOCOL_VERSION))
 	{
@@ -710,7 +710,7 @@ SV_KillServer_f(void)
 	}
 
 	SV_Shutdown("Server was killed.\n", false);
-	NET_Config(false);   /* close network sockets */
+	NET_Config(false); /* close network sockets */
 }
 
 /*
@@ -835,4 +835,3 @@ SV_InitOperatorCommands(void)
 
 	Cmd_AddCommand("sv", SV_ServerCommand_f);
 }
-

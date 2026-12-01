@@ -29,22 +29,20 @@ static int sound_idle2;
 static int sound_pain;
 static int sound_sight;
 
-static mframe_t wizard_frames_finish [] =
-{
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}
-};
+static mframe_t wizard_frames_finish[] =
+	{
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL}};
 
 /* decino: Quake plays this animation backwards, so we'll have to do some hacking */
 mmove_t wizard_move_finish = {
 	FRAME_magatt5,
 	FRAME_magatt1,
 	wizard_frames_finish,
-	monster_dynamic_run
-};
+	monster_dynamic_run};
 
 /* ->moveinfo.endfunc = wizard_finish_attack; */
 void
@@ -91,8 +89,8 @@ spit_touch(edict_t *self, edict_t *other, const cplane_t *plane, const csurface_
 static void
 spit_fire(edict_t *self, vec3_t start, vec3_t dir, int damage, int speed)
 {
-	edict_t	*spit;
-	trace_t	tr;
+	edict_t *spit;
+	trace_t tr;
 
 	if (!self)
 	{
@@ -109,7 +107,7 @@ spit_fire(edict_t *self, vec3_t start, vec3_t dir, int damage, int speed)
 	spit->movetype = MOVETYPE_FLYMISSILE;
 	spit->clipmask = MASK_SHOT;
 	spit->solid = SOLID_BBOX;
-	spit->s.effects |= (EF_BLASTER|EF_TRACKER);
+	spit->s.effects |= (EF_BLASTER | EF_TRACKER);
 	VectorClear(spit->mins);
 	VectorClear(spit->maxs);
 
@@ -122,7 +120,7 @@ spit_fire(edict_t *self, vec3_t start, vec3_t dir, int damage, int speed)
 	spit->classname = "spit";
 	gi.linkentity(spit);
 
-	tr = gi.trace (self->s.origin, NULL, NULL, spit->s.origin, spit, MASK_SHOT);
+	tr = gi.trace(self->s.origin, NULL, NULL, spit->s.origin, spit, MASK_SHOT);
 
 	if (tr.fraction < 1.0)
 	{
@@ -134,11 +132,11 @@ spit_fire(edict_t *self, vec3_t start, vec3_t dir, int damage, int speed)
 static void
 wizard_spit(edict_t *self)
 {
-	vec3_t	forward, right;
-	vec3_t	start;
-	vec3_t	dir;
-	vec3_t	vec;
-	vec3_t	offset = {0, 0, 30};
+	vec3_t forward, right;
+	vec3_t start;
+	vec3_t dir;
+	vec3_t vec;
+	vec3_t offset = {0, 0, 30};
 
 	AngleVectors(self->s.angles, forward, right, NULL);
 	M_ProjectFlashSource(self, offset, forward, right, start);
@@ -158,23 +156,21 @@ wizard_prespit(edict_t *self)
 }
 
 // Attack
-static mframe_t wizard_frames_attack [] =
-{
-	{ai_charge, 0, wizard_prespit},
-	{ai_charge, 0, wizard_spit},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
+static mframe_t wizard_frames_attack[] =
+	{
+		{ai_charge, 0, wizard_prespit},
+		{ai_charge, 0, wizard_spit},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
 
-	{ai_charge, 0, wizard_spit},
-	{ai_charge, 0, NULL}
-};
+		{ai_charge, 0, wizard_spit},
+		{ai_charge, 0, NULL}};
 
 mmove_t wizard_move_attack = {
 	FRAME_magatt1,
 	FRAME_magatt6,
 	wizard_frames_attack,
-	wizard_finish_attack
-};
+	wizard_finish_attack};
 
 void
 wizard_attack(edict_t *self)
@@ -185,7 +181,7 @@ wizard_attack(edict_t *self)
 // Pain
 void
 wizard_pain(edict_t *self, edict_t *other /* unused */,
-		float kick /* unused */, int damage)
+	float kick /* unused */, int damage)
 {
 	if (level.time < self->pain_debounce_time)
 	{
@@ -213,25 +209,23 @@ wizard_fling(edict_t *self)
 }
 
 // Death
-static mframe_t wizard_frames_death [] =
-{
-	{ai_move, 0, wizard_fling},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+static mframe_t wizard_frames_death[] =
+	{
+		{ai_move, 0, wizard_fling},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL}};
 
 mmove_t wizard_move_death = {
 	FRAME_death1,
 	FRAME_death8,
 	wizard_frames_death,
-	monster_dynamic_dead
-};
+	monster_dynamic_dead};
 
 void
 wizard_die(edict_t *self, edict_t *inflictor, edict_t *attacker, int damage, const vec3_t point)

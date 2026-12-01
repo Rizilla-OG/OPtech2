@@ -31,7 +31,7 @@
 #include "../header/local.h"
 #include "ai_local.h"
 
-//ACE
+// ACE
 
 //===========================================================
 //
@@ -39,19 +39,20 @@
 //
 //===========================================================
 
-ai_navigation_t	nav;
-nav_plink_t pLinks[MAX_NODES];		// pLinks array
-nav_node_t nodes[MAX_NODES];		// nodes array
+ai_navigation_t nav;
+nav_plink_t pLinks[MAX_NODES]; // pLinks array
+nav_node_t nodes[MAX_NODES]; // nodes array
 
 //==========================================
 // AI_DropNodeOriginToFloor
 //==========================================
-qboolean AI_DropNodeOriginToFloor( vec3_t origin, edict_t *passent )
+qboolean
+AI_DropNodeOriginToFloor(vec3_t origin, edict_t *passent)
 {
-	trace_t	trace;
+	trace_t trace;
 
-	//trap_Trace ( &trace, origin, tv(-15, -15, 0), tv(15, 15, 0), tv(origin[0], origin[1], world->mins[2]), NULL, MASK_NODESOLID );
-	trace = gi.trace( origin, tv(-15, -15, 0), tv(15, 15, 0), tv(origin[0], origin[1], origin[2]-2048), passent, MASK_NODESOLID );
+	// trap_Trace ( &trace, origin, tv(-15, -15, 0), tv(15, 15, 0), tv(origin[0], origin[1], world->mins[2]), NULL, MASK_NODESOLID );
+	trace = gi.trace(origin, tv(-15, -15, 0), tv(15, 15, 0), tv(origin[0], origin[1], origin[2] - 2048), passent, MASK_NODESOLID);
 	if (trace.startsolid)
 		return false;
 
@@ -66,55 +67,57 @@ qboolean AI_DropNodeOriginToFloor( vec3_t origin, edict_t *passent )
 // AI_FlagsForNode
 // check the world and set up node flags
 //==========================================
-int AI_FlagsForNode( vec3_t origin, edict_t *passent )
+int
+AI_FlagsForNode(vec3_t origin, edict_t *passent)
 {
-	trace_t	trace;
-	int		flagsmask = 0;
+	trace_t trace;
+	int flagsmask = 0;
 
-	//water
+	// water
 	if (gi.pointcontents(origin) & MASK_WATER)
 		flagsmask |= NODEFLAGS_WATER;
 
-	//floor
-	trace = gi.trace( origin, tv(-15,-15,0), tv(15,15,0), tv(origin[0], origin[1], origin[2] - AI_JUMPABLE_HEIGHT), passent, MASK_NODESOLID );
+	// floor
+	trace = gi.trace(origin, tv(-15, -15, 0), tv(15, 15, 0), tv(origin[0], origin[1], origin[2] - AI_JUMPABLE_HEIGHT), passent, MASK_NODESOLID);
 	if (trace.fraction < 1.0)
-		flagsmask &= ~NODEFLAGS_FLOAT;	//ok, it wasn't set, I know...
+		flagsmask &= ~NODEFLAGS_FLOAT; // ok, it wasn't set, I know...
 	else
 		flagsmask |= NODEFLAGS_FLOAT;
 
-	//ladder
-//	trace = gi.trace(origin, tv(-18, -18, -16), tv(18, 18, 16), origin, passent, MASK_ALL);
-//	if (trace.startsolid && trace.contents & CONTENTS_LADDER )
-//		flagsmask |= NODEFLAGS_LADDER;
+	// ladder
+	//	trace = gi.trace(origin, tv(-18, -18, -16), tv(18, 18, 16), origin, passent, MASK_ALL);
+	//	if (trace.startsolid && trace.contents & CONTENTS_LADDER )
+	//		flagsmask |= NODEFLAGS_LADDER;
 
 	return flagsmask;
 }
 
-//#define SHOW_JUMPAD_GUESS
+// #define SHOW_JUMPAD_GUESS
 #ifdef SHOW_JUMPAD_GUESS
 //==========================================
 // just a debug tool
 //==========================================
-void AI_JumpadGuess_ShowPoint( vec3_t origin, char *modelname )
+void
+AI_JumpadGuess_ShowPoint(vec3_t origin, char *modelname)
 {
-	edict_t	*ent;
+	edict_t *ent;
 
 	ent = G_Spawn();
-	VectorCopy ( origin, ent->s.origin);
-	VectorClear ( ent->movedir );
+	VectorCopy(origin, ent->s.origin);
+	VectorClear(ent->movedir);
 	ent->movetype = MOVETYPE_NONE;
 	ent->clipmask = MASK_WATER;
 	ent->solid = SOLID_NOT;
-//	ent->s.type = ET_GENERIC;
-//	ent->s.renderfx |= RF_NOSHADOW;
-	VectorClear ( ent->mins );
-	VectorClear ( ent->maxs );
-	ent->s.modelindex = gi.modelindex ( modelname );
+	//	ent->s.type = ET_GENERIC;
+	//	ent->s.renderfx |= RF_NOSHADOW;
+	VectorClear(ent->mins);
+	VectorClear(ent->maxs);
+	ent->s.modelindex = gi.modelindex(modelname);
 	ent->nextthink = level.time + 20000;
 	ent->think = G_FreeEdict;
 	ent->classname = "checkent";
 
-	gi.linkentity (ent);
+	gi.linkentity(ent);
 }
 #endif
 
@@ -126,44 +129,46 @@ void AI_JumpadGuess_ShowPoint( vec3_t origin, char *modelname )
 static qboolean
 AI_PredictJumpadDestity(edict_t *ent, vec3_t out)
 {
-	int		i;
+	int i;
 	edict_t *target;
-	trace_t	trace;
-	vec3_t	pad_origin, v1, v2;
-	float	htime, vtime, tmpfloat, player_factor;	//player movement guess
-	vec3_t	floor_target_origin, target_origin;
-	vec3_t	floor_dist_vec, floor_movedir;
+	trace_t trace;
+	vec3_t pad_origin, v1, v2;
+	float htime, vtime, tmpfloat, player_factor; // player movement guess
+	vec3_t floor_target_origin, target_origin;
+	vec3_t floor_dist_vec, floor_movedir;
 
-	VectorClear( out );
+	VectorClear(out);
 
-	if (!ent->target)	//jabot092
+	if (!ent->target) // jabot092
 	{
 		return false;
 	}
 
 	// get target entity
-	target = G_Find ( NULL, FOFS(targetname), ent->target );
+	target = G_Find(NULL, FOFS(targetname), ent->target);
 	if (!target)
 		return false;
 
 	// find pad origin
-	VectorCopy( ent->maxs, v1 );
-	VectorCopy( ent->mins, v2 );
+	VectorCopy(ent->maxs, v1);
+	VectorCopy(ent->mins, v2);
 	pad_origin[0] = (v1[0] - v2[0]) / 2 + v2[0];
 	pad_origin[1] = (v1[1] - v2[1]) / 2 + v2[1];
 	pad_origin[2] = ent->maxs[2];
 
-	//make a projection 'on floor' of target origin
-	VectorCopy( target->s.origin, target_origin );
-	VectorCopy( target->s.origin, floor_target_origin );
-	floor_target_origin[2] = pad_origin[2];	//put at pad's height
+	// make a projection 'on floor' of target origin
+	VectorCopy(target->s.origin, target_origin);
+	VectorCopy(target->s.origin, floor_target_origin);
+	floor_target_origin[2] = pad_origin[2]; // put at pad's height
 
-	//make a guess on how player movement will affect the trajectory
-	tmpfloat = AI_Distance( pad_origin, floor_target_origin );
-	htime = sqrt ((tmpfloat));
-	vtime = sqrt ((target->s.origin[2] - pad_origin[2]));
-	if (!vtime) return false;
-	htime *= 4;vtime *= 4;
+	// make a guess on how player movement will affect the trajectory
+	tmpfloat = AI_Distance(pad_origin, floor_target_origin);
+	htime = sqrt((tmpfloat));
+	vtime = sqrt((target->s.origin[2] - pad_origin[2]));
+	if (!vtime)
+		return false;
+	htime *= 4;
+	vtime *= 4;
 	if (htime > vtime)
 	{
 		htime = vtime;
@@ -172,58 +177,61 @@ AI_PredictJumpadDestity(edict_t *ent, vec3_t out)
 	player_factor = vtime - htime;
 
 	// find distance vector, on floor, from pad_origin to target origin.
-	for (i = 0; i < 3 ; i++)
+	for (i = 0; i < 3; i++)
 	{
 		floor_dist_vec[i] = floor_target_origin[i] - pad_origin[i];
 	}
 
 	// movement direction on floor
-	VectorCopy( floor_dist_vec, floor_movedir );
-	VectorNormalize( floor_movedir );
+	VectorCopy(floor_dist_vec, floor_movedir);
+	VectorNormalize(floor_movedir);
 
 	// move both target origin and target origin on floor by player movement factor.
-	VectorMA ( target_origin, player_factor, floor_movedir, target_origin);
-	VectorMA ( floor_target_origin, player_factor, floor_movedir, floor_target_origin);
+	VectorMA(target_origin, player_factor, floor_movedir, target_origin);
+	VectorMA(floor_target_origin, player_factor, floor_movedir, floor_target_origin);
 
 	// move target origin on floor by floor distance, and add another player factor step to it
-	VectorMA ( floor_target_origin, 1, floor_dist_vec, floor_target_origin);
-	VectorMA ( floor_target_origin, player_factor, floor_movedir, floor_target_origin);
+	VectorMA(floor_target_origin, 1, floor_dist_vec, floor_target_origin);
+	VectorMA(floor_target_origin, player_factor, floor_movedir, floor_target_origin);
 
 #ifdef SHOW_JUMPAD_GUESS
 	// this is our top of the curve point, and the original target
-	AI_JumpadGuess_ShowPoint( target_origin, "models/objects/grenade2/tris.md2" );
-	AI_JumpadGuess_ShowPoint( target->s.origin, "models/powerups/health/large_cross.md3" );
+	AI_JumpadGuess_ShowPoint(target_origin, "models/objects/grenade2/tris.md2");
+	AI_JumpadGuess_ShowPoint(target->s.origin, "models/powerups/health/large_cross.md3");
 #endif
 
-	//trace from target origin to endPoint.
-//	trap_Trace ( &trace, target_origin, tv(-15, -15, -8), tv(15, 15, 8), floor_target_origin, NULL, MASK_NODESOLID);
-	trace = gi.trace(  target_origin, tv(-15, -15, -8), tv(15, 15, 8), floor_target_origin, NULL, MASK_NODESOLID);
-	if ((trace.fraction == 1.0 && trace.startsolid) || (trace.allsolid && trace.startsolid)){
-//		Com_Printf("JUMPAD LAND: ERROR: trace was in solid.\n"); //started inside solid (target should never be inside solid, this is a mapper error)
+	// trace from target origin to endPoint.
+	//	trap_Trace ( &trace, target_origin, tv(-15, -15, -8), tv(15, 15, 8), floor_target_origin, NULL, MASK_NODESOLID);
+	trace = gi.trace(target_origin, tv(-15, -15, -8), tv(15, 15, 8), floor_target_origin, NULL, MASK_NODESOLID);
+	if ((trace.fraction == 1.0 && trace.startsolid) || (trace.allsolid && trace.startsolid))
+	{
+		//		Com_Printf("JUMPAD LAND: ERROR: trace was in solid.\n"); //started inside solid (target should never be inside solid, this is a mapper error)
 		return false;
-	} else if ( trace.fraction == 1.0 ) {
+	}
+	else if (trace.fraction == 1.0)
+	{
 
-		//didn't find solid. Extend Down (I have to improve this part)
-		vec3_t	target_origin2, extended_endpoint, extend_dist_vec;
+		// didn't find solid. Extend Down (I have to improve this part)
+		vec3_t target_origin2, extended_endpoint, extend_dist_vec;
 
-		VectorCopy( floor_target_origin, target_origin2 );
-		for ( i=0 ; i<3 ; i++ )
+		VectorCopy(floor_target_origin, target_origin2);
+		for (i = 0; i < 3; i++)
 			extend_dist_vec[i] = floor_target_origin[i] - target_origin[i];
 
-		VectorMA ( target_origin2, 1, extend_dist_vec, extended_endpoint);
-		//repeat tracing
-//		trap_Trace ( &trace, target_origin2, tv(-15, -15, -8), tv(15, 15, 8), extended_endpoint, NULL, MASK_NODESOLID);
-		trace = gi.trace(  target_origin2, tv(-15, -15, -8), tv(15, 15, 8), extended_endpoint, NULL, MASK_NODESOLID);
-		if ( trace.fraction == 1.0 )
-			return false;//still didn't find solid
+		VectorMA(target_origin2, 1, extend_dist_vec, extended_endpoint);
+		// repeat tracing
+		//		trap_Trace ( &trace, target_origin2, tv(-15, -15, -8), tv(15, 15, 8), extended_endpoint, NULL, MASK_NODESOLID);
+		trace = gi.trace(target_origin2, tv(-15, -15, -8), tv(15, 15, 8), extended_endpoint, NULL, MASK_NODESOLID);
+		if (trace.fraction == 1.0)
+			return false; // still didn't find solid
 	}
 
 #ifdef SHOW_JUMPAD_GUESS
 	// destiny found
-	AI_JumpadGuess_ShowPoint( trace.endpos, "models/objects/grenade2/tris.md2" );
+	AI_JumpadGuess_ShowPoint(trace.endpos, "models/objects/grenade2/tris.md2");
 #endif
 
-	VectorCopy ( trace.endpos, out );
+	VectorCopy(trace.endpos, out);
 	return true;
 }
 
@@ -235,8 +243,8 @@ AI_PredictJumpadDestity(edict_t *ent, vec3_t out)
 static int
 AI_AddNode_JumpPad(edict_t *ent)
 {
-	vec3_t	v1,v2;
-	vec3_t	out;
+	vec3_t v1, v2;
+	vec3_t out;
 
 	if ((nav.num_nodes + 1) >= MAX_NODES)
 	{
@@ -249,16 +257,16 @@ AI_AddNode_JumpPad(edict_t *ent)
 	}
 
 	// jumpad node
-	nodes[nav.num_nodes].flags = (NODEFLAGS_JUMPPAD|NODEFLAGS_SERVERLINK|NODEFLAGS_REACHATTOUCH);
+	nodes[nav.num_nodes].flags = (NODEFLAGS_JUMPPAD | NODEFLAGS_SERVERLINK | NODEFLAGS_REACHATTOUCH);
 
 	// find the origin
 	VectorCopy(ent->maxs, v1);
 	VectorCopy(ent->mins, v2);
 	nodes[nav.num_nodes].origin[0] = (v1[0] - v2[0]) / 2 + v2[0];
 	nodes[nav.num_nodes].origin[1] = (v1[1] - v2[1]) / 2 + v2[1];
-	nodes[nav.num_nodes].origin[2] = ent->maxs[2] + 16;	//raise it up a bit
+	nodes[nav.num_nodes].origin[2] = ent->maxs[2] + 16; // raise it up a bit
 
-	nodes[nav.num_nodes].flags |= AI_FlagsForNode( nodes[nav.num_nodes].origin, NULL );
+	nodes[nav.num_nodes].flags |= AI_FlagsForNode(nodes[nav.num_nodes].origin, NULL);
 
 	nav.num_nodes++;
 
@@ -266,10 +274,10 @@ AI_AddNode_JumpPad(edict_t *ent)
 	nodes[nav.num_nodes].flags = (NODEFLAGS_JUMPPAD_LAND | NODEFLAGS_SERVERLINK);
 	nodes[nav.num_nodes].origin[0] = out[0];
 	nodes[nav.num_nodes].origin[1] = out[1];
-	nodes[nav.num_nodes].origin[2] = out[2];	//raise it up a bit
-	AI_DropNodeOriginToFloor( nodes[nav.num_nodes].origin, NULL );
+	nodes[nav.num_nodes].origin[2] = out[2]; // raise it up a bit
+	AI_DropNodeOriginToFloor(nodes[nav.num_nodes].origin, NULL);
 
-	nodes[nav.num_nodes].flags |= AI_FlagsForNode( nodes[nav.num_nodes].origin, NULL);
+	nodes[nav.num_nodes].flags |= AI_FlagsForNode(nodes[nav.num_nodes].origin, NULL);
 
 	// link jumpad to dest
 	AI_AddLink(nav.num_nodes - 1, nav.num_nodes, LINK_JUMPPAD);
@@ -287,101 +295,100 @@ AI_AddNode_JumpPad(edict_t *ent)
 static int
 AI_AddNode_Door(edict_t *ent)
 {
-	edict_t		*other;
-	vec3_t		mins, maxs;
-	vec3_t		door_origin;
-	vec3_t		crossdir;
-	vec3_t		MOVEDIR_UP		= {0, 0, 1};
-	vec3_t		MOVEDIR_DOWN	= {0, 0, -1};
+	edict_t *other;
+	vec3_t mins, maxs;
+	vec3_t door_origin;
+	vec3_t crossdir;
+	vec3_t MOVEDIR_UP = {0, 0, 1};
+	vec3_t MOVEDIR_DOWN = {0, 0, -1};
 
 	if (ent->flags & FL_TEAMSLAVE)
-		return INVALID;		//only team master will drop the nodes
+		return INVALID; // only team master will drop the nodes
 
-	//make box formed by all team members boxes
-	VectorCopy (ent->absmin, mins);
-	VectorCopy (ent->absmax, maxs);
+	// make box formed by all team members boxes
+	VectorCopy(ent->absmin, mins);
+	VectorCopy(ent->absmax, maxs);
 
-	for (other = ent->teamchain ; other ; other=other->teamchain)
+	for (other = ent->teamchain; other; other = other->teamchain)
 	{
-		AddPointToBounds (other->absmin, mins, maxs);
-		AddPointToBounds (other->absmax, mins, maxs);
+		AddPointToBounds(other->absmin, mins, maxs);
+		AddPointToBounds(other->absmax, mins, maxs);
 	}
 
 	door_origin[0] = (maxs[0] - mins[0]) / 2 + mins[0];
 	door_origin[1] = (maxs[1] - mins[1]) / 2 + mins[1];
 	door_origin[2] = (maxs[2] - mins[2]) / 2 + mins[2];
 
-	//if it moves in y axis we don't know if it's walked to north or east, so
-	// we must try dropping nodes in both directions and check for solids
-	if (VectorCompare(MOVEDIR_UP, ent->movedir) || VectorCompare(MOVEDIR_DOWN, ent->movedir) )
+	// if it moves in y axis we don't know if it's walked to north or east, so
+	//  we must try dropping nodes in both directions and check for solids
+	if (VectorCompare(MOVEDIR_UP, ent->movedir) || VectorCompare(MOVEDIR_DOWN, ent->movedir))
 	{
-		//now find the crossing angle
-		AngleVectors( ent->s.angles, crossdir, NULL, NULL );
-		VectorNormalize( crossdir );
+		// now find the crossing angle
+		AngleVectors(ent->s.angles, crossdir, NULL, NULL);
+		VectorNormalize(crossdir);
 
-		//add node
+		// add node
 		nodes[nav.num_nodes].flags = 0;
-		VectorMA( door_origin, 32, crossdir, nodes[nav.num_nodes].origin);
+		VectorMA(door_origin, 32, crossdir, nodes[nav.num_nodes].origin);
 		if (AI_DropNodeOriginToFloor(nodes[nav.num_nodes].origin, NULL))
 		{
-			nodes[nav.num_nodes].flags |= AI_FlagsForNode( nodes[nav.num_nodes].origin, NULL );
+			nodes[nav.num_nodes].flags |= AI_FlagsForNode(nodes[nav.num_nodes].origin, NULL);
 #ifdef SHOW_JUMPAD_GUESS
-			AI_JumpadGuess_ShowPoint( nodes[nav.num_nodes].origin, "models/objects/grenade2/tris.md2" );
+			AI_JumpadGuess_ShowPoint(nodes[nav.num_nodes].origin, "models/objects/grenade2/tris.md2");
 #endif
 			nav.num_nodes++;
 		}
 
-		//add node 2
+		// add node 2
 		nodes[nav.num_nodes].flags = 0;
-		VectorMA( door_origin, -32, crossdir, nodes[nav.num_nodes].origin);
+		VectorMA(door_origin, -32, crossdir, nodes[nav.num_nodes].origin);
 		if (AI_DropNodeOriginToFloor(nodes[nav.num_nodes].origin, NULL))
 		{
-			nodes[nav.num_nodes].flags |= AI_FlagsForNode( nodes[nav.num_nodes].origin, NULL );
+			nodes[nav.num_nodes].flags |= AI_FlagsForNode(nodes[nav.num_nodes].origin, NULL);
 #ifdef SHOW_JUMPAD_GUESS
-			AI_JumpadGuess_ShowPoint( nodes[nav.num_nodes].origin, "models/objects/grenade2/tris.md2" );
+			AI_JumpadGuess_ShowPoint(nodes[nav.num_nodes].origin, "models/objects/grenade2/tris.md2");
 #endif
-			//add links in both directions
-			AI_AddLink( nav.num_nodes, nav.num_nodes-1, LINK_MOVE );
-			AI_AddLink( nav.num_nodes-1, nav.num_nodes, LINK_MOVE );
+			// add links in both directions
+			AI_AddLink(nav.num_nodes, nav.num_nodes - 1, LINK_MOVE);
+			AI_AddLink(nav.num_nodes - 1, nav.num_nodes, LINK_MOVE);
 
 			nav.num_nodes++;
 		}
-
 	}
 
-	//find the crossing angle
-	AngleVectors( ent->s.angles, NULL, crossdir, NULL ); //jabot092(2)
-	VectorNormalize( crossdir );
+	// find the crossing angle
+	AngleVectors(ent->s.angles, NULL, crossdir, NULL); // jabot092(2)
+	VectorNormalize(crossdir);
 
-	//add node
+	// add node
 	nodes[nav.num_nodes].flags = 0;
-	VectorMA( door_origin, 32, crossdir, nodes[nav.num_nodes].origin);
+	VectorMA(door_origin, 32, crossdir, nodes[nav.num_nodes].origin);
 	if (AI_DropNodeOriginToFloor(nodes[nav.num_nodes].origin, NULL))
 	{
-		nodes[nav.num_nodes].flags |= AI_FlagsForNode( nodes[nav.num_nodes].origin, NULL );
+		nodes[nav.num_nodes].flags |= AI_FlagsForNode(nodes[nav.num_nodes].origin, NULL);
 #ifdef SHOW_JUMPAD_GUESS
 		AI_JumpadGuess_ShowPoint(nodes[nav.num_nodes].origin, "models/objects/grenade2/tris.md2");
 #endif
 		nav.num_nodes++;
 	}
 
-	//add node 2
+	// add node 2
 	nodes[nav.num_nodes].flags = 0;
 	VectorMA(door_origin, -32, crossdir, nodes[nav.num_nodes].origin);
-	if (AI_DropNodeOriginToFloor( nodes[nav.num_nodes].origin, NULL))
+	if (AI_DropNodeOriginToFloor(nodes[nav.num_nodes].origin, NULL))
 	{
-		nodes[nav.num_nodes].flags |= AI_FlagsForNode( nodes[nav.num_nodes].origin, NULL );
+		nodes[nav.num_nodes].flags |= AI_FlagsForNode(nodes[nav.num_nodes].origin, NULL);
 #ifdef SHOW_JUMPAD_GUESS
-		AI_JumpadGuess_ShowPoint( nodes[nav.num_nodes].origin, "models/objects/grenade2/tris.md2" );
+		AI_JumpadGuess_ShowPoint(nodes[nav.num_nodes].origin, "models/objects/grenade2/tris.md2");
 #endif
-		//add links in both directions
-		AI_AddLink( nav.num_nodes, nav.num_nodes-1, LINK_MOVE );
-		AI_AddLink( nav.num_nodes-1, nav.num_nodes, LINK_MOVE );
+		// add links in both directions
+		AI_AddLink(nav.num_nodes, nav.num_nodes - 1, LINK_MOVE);
+		AI_AddLink(nav.num_nodes - 1, nav.num_nodes, LINK_MOVE);
 
 		nav.num_nodes++;
 	}
 
-	return nav.num_nodes-1;
+	return nav.num_nodes - 1;
 }
 
 //==========================================
@@ -391,8 +398,8 @@ AI_AddNode_Door(edict_t *ent)
 static int
 AI_AddNode_Platform(edict_t *ent)
 {
-	vec3_t		v1,v2;
-	float		plat_dist;
+	vec3_t v1, v2;
+	float plat_dist;
 
 	if ((nav.num_nodes + 1) >= MAX_NODES)
 	{
@@ -401,24 +408,24 @@ AI_AddNode_Platform(edict_t *ent)
 
 	if (ent->flags & FL_TEAMSLAVE)
 	{
-		return INVALID;		//only team master will drop the nodes
+		return INVALID; // only team master will drop the nodes
 	}
 
-	plat_dist = ent->pos1[2] - ent->pos2[2]; //jabot092(2)
+	plat_dist = ent->pos1[2] - ent->pos2[2]; // jabot092(2)
 
 	// Upper node
 	nodes[nav.num_nodes].flags = (NODEFLAGS_PLATFORM | NODEFLAGS_SERVERLINK | NODEFLAGS_FLOAT);
-	VectorCopy( ent->maxs, v1 );
-	VectorCopy( ent->mins, v2 );
+	VectorCopy(ent->maxs, v1);
+	VectorCopy(ent->mins, v2);
 	nodes[nav.num_nodes].origin[0] = (v1[0] - v2[0]) / 2 + v2[0];
 	nodes[nav.num_nodes].origin[1] = (v1[1] - v2[1]) / 2 + v2[1];
-	nodes[nav.num_nodes].origin[2] = ent->mins[2] + plat_dist + 16;//jabot092(2)
+	nodes[nav.num_nodes].origin[2] = ent->mins[2] + plat_dist + 16; // jabot092(2)
 #ifdef SHOW_JUMPAD_GUESS
-	AI_JumpadGuess_ShowPoint( nodes[nav.num_nodes].origin, "models/objects/grenade2/tris.md2" );
+	AI_JumpadGuess_ShowPoint(nodes[nav.num_nodes].origin, "models/objects/grenade2/tris.md2");
 #endif
-	nodes[nav.num_nodes].flags |= AI_FlagsForNode( nodes[nav.num_nodes].origin, NULL );
+	nodes[nav.num_nodes].flags |= AI_FlagsForNode(nodes[nav.num_nodes].origin, NULL);
 
-	//put into ents table
+	// put into ents table
 	nav.ents[nav.num_ents].ent = ent;
 	nav.ents[nav.num_ents].node = nav.num_nodes;
 	nav.num_ents++;
@@ -426,24 +433,24 @@ AI_AddNode_Platform(edict_t *ent)
 	nav.num_nodes++;
 
 	// Lower node
-	nodes[nav.num_nodes].flags = (NODEFLAGS_PLATFORM|NODEFLAGS_SERVERLINK|NODEFLAGS_FLOAT);
-	nodes[nav.num_nodes].origin[0] = nodes[nav.num_nodes-1].origin[0];
-	nodes[nav.num_nodes].origin[1] = nodes[nav.num_nodes-1].origin[1];
-	nodes[nav.num_nodes].origin[2] = ent->mins[2] + (AI_JUMPABLE_HEIGHT - 1); //jabot092(2)
+	nodes[nav.num_nodes].flags = (NODEFLAGS_PLATFORM | NODEFLAGS_SERVERLINK | NODEFLAGS_FLOAT);
+	nodes[nav.num_nodes].origin[0] = nodes[nav.num_nodes - 1].origin[0];
+	nodes[nav.num_nodes].origin[1] = nodes[nav.num_nodes - 1].origin[1];
+	nodes[nav.num_nodes].origin[2] = ent->mins[2] + (AI_JUMPABLE_HEIGHT - 1); // jabot092(2)
 #ifdef SHOW_JUMPAD_GUESS
-	AI_JumpadGuess_ShowPoint( nodes[nav.num_nodes].origin, "models/objects/grenade2/tris.md2" );
+	AI_JumpadGuess_ShowPoint(nodes[nav.num_nodes].origin, "models/objects/grenade2/tris.md2");
 #endif
-	nodes[nav.num_nodes].flags |= AI_FlagsForNode( nodes[nav.num_nodes].origin, NULL );
+	nodes[nav.num_nodes].flags |= AI_FlagsForNode(nodes[nav.num_nodes].origin, NULL);
 
-	//put into ents table
+	// put into ents table
 	nav.ents[nav.num_ents].ent = ent;
 	nav.ents[nav.num_ents].node = nav.num_nodes;
 	nav.num_ents++;
 
 	// link lower to upper
-	AI_AddLink( nav.num_nodes, nav.num_nodes-1, LINK_PLATFORM );
+	AI_AddLink(nav.num_nodes, nav.num_nodes - 1, LINK_PLATFORM);
 
-	//next
+	// next
 	nav.num_nodes++;
 	return nav.num_nodes - 1;
 }
@@ -456,8 +463,8 @@ AI_AddNode_Platform(edict_t *ent)
 static int
 AI_AddNode_Teleporter(edict_t *ent)
 {
-	vec3_t		v1,v2;
-	edict_t		*dest;
+	vec3_t v1, v2;
+	edict_t *dest;
 
 	if ((nav.num_nodes + 1) >= MAX_NODES)
 	{
@@ -471,13 +478,13 @@ AI_AddNode_Teleporter(edict_t *ent)
 	}
 
 	/* NODE_TELEPORTER_IN */
-	nodes[nav.num_nodes].flags = (NODEFLAGS_TELEPORTER_IN|NODEFLAGS_SERVERLINK);
+	nodes[nav.num_nodes].flags = (NODEFLAGS_TELEPORTER_IN | NODEFLAGS_SERVERLINK);
 
 	VectorCopy(ent->maxs, v1);
 	VectorCopy(ent->mins, v2);
 	nodes[nav.num_nodes].origin[0] = (v1[0] - v2[0]) / 2 + v2[0];
 	nodes[nav.num_nodes].origin[1] = (v1[1] - v2[1]) / 2 + v2[1];
-	nodes[nav.num_nodes].origin[2] = ent->mins[2]+32;
+	nodes[nav.num_nodes].origin[2] = ent->mins[2] + 32;
 
 	nodes[nav.num_nodes].flags |= AI_FlagsForNode(nodes[nav.num_nodes].origin, ent);
 
@@ -517,23 +524,23 @@ AI_AddNode_ItemNode(edict_t *ent)
 	}
 
 	VectorCopy(ent->s.origin, nodes[nav.num_nodes].origin);
-	if ( ent->spawnflags & 1 )
+	if (ent->spawnflags & 1)
 	{
 		/* floating items */
 		nodes[nav.num_nodes].flags |= NODEFLAGS_FLOAT;
 	}
 	else
 	{
-		if (!AI_DropNodeOriginToFloor( nodes[nav.num_nodes].origin, NULL))
+		if (!AI_DropNodeOriginToFloor(nodes[nav.num_nodes].origin, NULL))
 		{
-			return INVALID;	//spawned inside solid
+			return INVALID; // spawned inside solid
 		}
 	}
 
-	nodes[nav.num_nodes].flags |= AI_FlagsForNode( nodes[nav.num_nodes].origin, NULL );
+	nodes[nav.num_nodes].flags |= AI_FlagsForNode(nodes[nav.num_nodes].origin, NULL);
 
 	nav.num_nodes++;
-	return nav.num_nodes-1; // return the node added
+	return nav.num_nodes - 1; // return the node added
 }
 
 //==========================================
@@ -560,22 +567,22 @@ AI_CreateNodesForEntities(void)
 		}
 
 		/* platforms */
-		if (!strcmp(ent->classname,"func_plat"))
+		if (!strcmp(ent->classname, "func_plat"))
 		{
-			AI_AddNode_Platform( ent );
+			AI_AddNode_Platform(ent);
 		}
 		/* teleporters */
-		else if (!strcmp( ent->classname,"trigger_teleport"))
+		else if (!strcmp(ent->classname, "trigger_teleport"))
 		{
 			AI_AddNode_Teleporter(ent);
 		}
 		/* jump pads */
-		else if (!strcmp( ent->classname,"trigger_push"))
+		else if (!strcmp(ent->classname, "trigger_push"))
 		{
-			AI_AddNode_JumpPad( ent );
+			AI_AddNode_JumpPad(ent);
 		}
 		/* doors */
-		else if (!strcmp( ent->classname,"func_door"))
+		else if (!strcmp(ent->classname, "func_door"))
 		{
 			AI_AddNode_Door(ent);
 		}
@@ -583,11 +590,11 @@ AI_CreateNodesForEntities(void)
 
 	// game items (I want all them on top of the nodes array)
 	nav.num_items = 0;
-	memset( nav.items, 0, sizeof(nav_item_t) * MAX_EDICTS );
+	memset(nav.items, 0, sizeof(nav_item_t) * MAX_EDICTS);
 
 	for (ent = g_edicts; ent < &g_edicts[game.maxentities]; ent++)
 	{
-		int	item_index;
+		int item_index;
 
 		if (!ent->classname || !ent->item)
 		{
@@ -627,10 +634,10 @@ AI_CreateNodesForEntities(void)
 			}
 		}
 
-		//drop a new node
+		// drop a new node
 		if (node == INVALID)
 		{
-			node = AI_AddNode_ItemNode( ent );
+			node = AI_AddNode_ItemNode(ent);
 		}
 
 		if (node != INVALID)
@@ -656,11 +663,11 @@ AI_LoadPLKFile(char *mapname)
 
 	nav.num_nodes = 0;
 
-	Com_sprintf (filename, sizeof(filename), "%s/%s/%s.%s",
+	Com_sprintf(filename, sizeof(filename), "%s/%s/%s.%s",
 		gi.Gamedir(), AI_NODES_FOLDER, mapname, NAV_FILE_EXTENSION);
 
-	pIn = fopen( filename, "rb" );
-	if (pIn  == NULL)
+	pIn = fopen(filename, "rb");
+	if (pIn == NULL)
 	{
 		return false;
 	}
@@ -757,7 +764,7 @@ AI_IsPlatformLink(int n1, int n2)
 
 	if ((nodes[n1].flags & NODEFLAGS_PLATFORM) && (nodes[n2].flags & NODEFLAGS_PLATFORM))
 	{
-		//the link was added by it's dropping function or it's invalid
+		// the link was added by it's dropping function or it's invalid
 		return LINK_INVALID;
 	}
 
@@ -776,7 +783,7 @@ AI_IsPlatformLink(int n1, int n2)
 			}
 		}
 		// find the other node from that ent
-		for(i = 0; i < nav.num_ents; i++)
+		for (i = 0; i < nav.num_ents; i++)
 		{
 			if (nav.ents[i].node != n1 && nav.ents[i].ent == n1ent)
 			{
@@ -789,19 +796,18 @@ AI_IsPlatformLink(int n1, int n2)
 			return LINK_INVALID;
 		}
 
-		//find out if n1 is the upper or the lower plat node
+		// find out if n1 is the upper or the lower plat node
 		if (nodes[n1].origin[2] < nodes[othernode].origin[2])
 		{
-			//n1 is plat lower: it can't link TO anything but upper plat node
+			// n1 is plat lower: it can't link TO anything but upper plat node
 			return LINK_INVALID;
-
 		}
 		else
 		{
 			trace_t trace;
 
-			//n1 is plat upper: it can link to visibles at same height
-			trace = gi.trace( nodes[n1].origin, vec3_origin, vec3_origin, nodes[n2].origin, n1ent, MASK_NODESOLID );
+			// n1 is plat upper: it can link to visibles at same height
+			trace = gi.trace(nodes[n1].origin, vec3_origin, vec3_origin, nodes[n2].origin, n1ent, MASK_NODESOLID);
 			if (trace.fraction == 1.0 && !trace.startsolid)
 			{
 				float heightdiff;
@@ -822,7 +828,7 @@ AI_IsPlatformLink(int n1, int n2)
 		}
 	}
 
-	//only second is plat node
+	// only second is plat node
 	if (!(nodes[n1].flags & NODEFLAGS_PLATFORM) && (nodes[n2].flags & NODEFLAGS_PLATFORM))
 	{
 		edict_t *n2ent = NULL;
@@ -851,13 +857,13 @@ AI_IsPlatformLink(int n1, int n2)
 			return LINK_INVALID;
 		}
 
-		//find out if n2 is the upper or the lower plat node
+		// find out if n2 is the upper or the lower plat node
 		if (nodes[n2].origin[2] < nodes[othernode].origin[2])
 		{
-			trace_t	trace;
+			trace_t trace;
 
-			//n2 is plat lower: other's can link to it when visible and good height
-			trace = gi.trace( nodes[n1].origin, vec3_origin, vec3_origin, nodes[n2].origin, n2ent, MASK_NODESOLID );
+			// n2 is plat lower: other's can link to it when visible and good height
+			trace = gi.trace(nodes[n1].origin, vec3_origin, vec3_origin, nodes[n2].origin, n2ent, MASK_NODESOLID);
 			if (trace.fraction == 1.0 && !trace.startsolid)
 			{
 				float heightdiff;
@@ -875,10 +881,11 @@ AI_IsPlatformLink(int n1, int n2)
 
 				return LINK_INVALID;
 			}
+		}
+		else
+		{
 
-		} else {
-
-			//n2 is plat upper: others can't link to plat upper nodes
+			// n2 is plat upper: others can't link to plat upper nodes
 			return LINK_INVALID;
 		}
 	}
@@ -905,7 +912,7 @@ AI_IsJumpPadLink(int n1, int n2)
 		return LINK_INVALID;
 	}
 
-	return AI_GravityBoxToLink( n1, n2 );
+	return AI_GravityBoxToLink(n1, n2);
 }
 
 //==========================================
@@ -925,7 +932,7 @@ AI_IsTeleporterLink(int n1, int n2)
 		return LINK_INVALID;
 	}
 
-	//find out the link move type against the world
+	// find out the link move type against the world
 	return AI_GravityBoxToLink(n1, n2);
 }
 
@@ -938,7 +945,7 @@ AI_FindServerLinkType(int n1, int n2)
 {
 	if (AI_PlinkExists(n1, n2))
 	{
-		return LINK_INVALID;	//already saved
+		return LINK_INVALID; // already saved
 	}
 
 	if (nodes[n1].flags & NODEFLAGS_PLATFORM || nodes[n2].flags & NODEFLAGS_PLATFORM)
@@ -964,17 +971,17 @@ AI_FindServerLinkType(int n1, int n2)
 static int
 AI_LinkServerNodes(int start)
 {
-	int			n1;
-	int			count = 0;
-	float		pLinkRadius = NODE_DENSITY*1.2;
-	qboolean	ignoreHeight = true;
+	int n1;
+	int count = 0;
+	float pLinkRadius = NODE_DENSITY * 1.2;
+	qboolean ignoreHeight = true;
 
 	if (start >= nav.num_nodes)
 	{
 		return 0;
 	}
 
-	for (n1=start; n1<nav.num_nodes; n1++)
+	for (n1 = start; n1 < nav.num_nodes; n1++)
 	{
 		int n2;
 
@@ -1003,7 +1010,7 @@ AI_LinkServerNodes(int start)
 					count++;
 				}
 
-				if (AI_AddLink( n2, n1, AI_FindLinkType(n2, n1)))
+				if (AI_AddLink(n2, n1, AI_FindLinkType(n2, n1)))
 				{
 					count++;
 				}
@@ -1031,11 +1038,11 @@ AI_CleanNodesAndLinks(void)
 void
 AI_InitNavigationData(void)
 {
-	int	i;
+	int i;
 	int newlinks;
 	int newjumplinks;
 	int linkscount;
-	int	servernodesstart = 0;
+	int servernodesstart = 0;
 
 	AI_CleanNodesAndLinks();
 
@@ -1049,12 +1056,12 @@ AI_InitNavigationData(void)
 
 	servernodesstart = nav.num_nodes;
 
-	for (linkscount = 0, i = 0; i< nav.num_nodes; i++)
+	for (linkscount = 0, i = 0; i < nav.num_nodes; i++)
 	{
 		linkscount += pLinks[i].numLinks;
 	}
 
-	//create nodes for map entities
+	// create nodes for map entities
 	AI_CreateNodesForEntities();
 	newlinks = AI_LinkServerNodes(servernodesstart);
 	newjumplinks = AI_LinkCloseNodes_JumpPass(servernodesstart);

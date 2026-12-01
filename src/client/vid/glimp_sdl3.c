@@ -52,7 +52,7 @@ static int last_flags = 0;
 static int last_display = 0;
 static int last_position_x = SDL_WINDOWPOS_UNDEFINED;
 static int last_position_y = SDL_WINDOWPOS_UNDEFINED;
-static SDL_Window* window = NULL;
+static SDL_Window *window = NULL;
 static qboolean initSuccessful = false;
 static SDL_DisplayID *displays;
 static char **displayindices = NULL;
@@ -104,14 +104,14 @@ ClampDisplayIndexCvar(void)
 static void
 ClearDisplayIndices(void)
 {
-	if ( displayindices )
+	if (displayindices)
 	{
-		for ( int i = 0; i < num_displays; i++ )
+		for (int i = 0; i < num_displays; i++)
 		{
-			free( displayindices[ i ] );
+			free(displayindices[i]);
 		}
 
-		free( displayindices );
+		free(displayindices);
 		displayindices = NULL;
 	}
 
@@ -121,7 +121,7 @@ ClearDisplayIndices(void)
 static qboolean
 CreateSDLWindow(SDL_WindowFlags flags, int fullscreen, int w, int h)
 {
-	if (SDL_WINDOWPOS_ISUNDEFINED(last_position_x) || SDL_WINDOWPOS_ISUNDEFINED(last_position_y) || last_position_x < 0 ||last_position_y < 24)
+	if (SDL_WINDOWPOS_ISUNDEFINED(last_position_x) || SDL_WINDOWPOS_ISUNDEFINED(last_position_y) || last_position_x < 0 || last_position_y < 24)
 	{
 		last_position_x = last_position_y = SDL_WINDOWPOS_UNDEFINED_DISPLAY(displays[(int)vid_displayindex->value]);
 	}
@@ -170,7 +170,7 @@ CreateSDLWindow(SDL_WindowFlags flags, int fullscreen, int w, int h)
 		/* Set requested fullscreen mode. */
 		if (flags & SDL_WINDOW_FULLSCREEN)
 		{
-            /* SDLs behavior changed between SDL 2 and SDL 3: In SDL 2
+			/* SDLs behavior changed between SDL 2 and SDL 3: In SDL 2
 			   the fullscreen window could be set with whatever mode
 			   was requested. In SDL 3 the fullscreen window is always
 			   created at desktop resolution. If a fullscreen window
@@ -227,8 +227,7 @@ CreateSDLWindow(SDL_WindowFlags flags, int fullscreen, int w, int h)
 			}
 
 			Com_Printf("User requested %ix%i@%f, setting closest mode %ix%i@%f\n",
-					w, h, vid_rate->value, closestMode.w, closestMode.h , closestMode.refresh_rate);
-
+				w, h, vid_rate->value, closestMode.w, closestMode.h, closestMode.refresh_rate);
 
 			/* TODO SDL3: Same code is in InitGraphics(), refactor into
 			 * a function? */
@@ -282,7 +281,7 @@ GetFullscreenType()
 }
 
 static qboolean
-GetWindowSize(int* w, int* h)
+GetWindowSize(int *w, int *h)
 {
 	if (window == NULL || w == NULL || h == NULL)
 	{
@@ -332,9 +331,9 @@ PrintDisplayModes(void)
 
 	if (modes)
 	{
-        for (int i = 0; i < nummodes; ++i)
+		for (int i = 0; i < nummodes; ++i)
 		{
-            const SDL_DisplayMode *mode = modes[i];
+			const SDL_DisplayMode *mode = modes[i];
 			Com_Printf(" - Mode %2i: %ix%i@%.2f\n", i, mode->w, mode->h, mode->refresh_rate);
 		}
 
@@ -407,11 +406,13 @@ ShutdownGraphics(void)
 		}
 
 		/* or if current display isn't the desired default */
-		if (last_display != displays[(int)vid_displayindex->value]) {
+		if (last_display != displays[(int)vid_displayindex->value])
+		{
 			last_position_x = last_position_y = SDL_WINDOWPOS_UNDEFINED;
 			last_display = displays[(int)vid_displayindex->value];
 		}
-		else {
+		else
+		{
 			SDL_GetWindowPosition(window, &last_position_x, &last_position_y);
 		}
 
@@ -473,24 +474,24 @@ GLimp_Init(void)
 			}
 
 			// Generate display ID strings for the menu.
-			for ( int i = 0; i < num_displays; i++ )
+			for (int i = 0; i < num_displays; i++)
 			{
 				// There are a maximum of 10 digits in 32 bit int + 1 for the NULL terminator.
-				displayindices[ i ] = malloc(11 * sizeof( char ));
-				YQ2_COM_CHECK_OOM(displayindices[i], "malloc()", 11 * sizeof( char ))
+				displayindices[i] = malloc(11 * sizeof(char));
+				YQ2_COM_CHECK_OOM(displayindices[i], "malloc()", 11 * sizeof(char))
 				if (!displayindices[i])
 				{
 					/* unaware about YQ2_ATTR_NORETURN_FUNCPTR? */
 					return false;
 				}
 
-				Com_sprintf(displayindices[ i ], 11, "%d", i);
+				Com_sprintf(displayindices[i], 11, "%d", i);
 
 				Com_Printf(" - %d\n", displays[i]);
 			}
 
 			/* The last entry is NULL to indicate the list of strings ends. */
-			displayindices[ num_displays ] = 0;
+			displayindices[num_displays] = 0;
 		}
 
 		ClampDisplayIndexCvar();
@@ -571,8 +572,7 @@ GLimp_InitGraphics(int fullscreen, int *pwidth, int *pheight)
 	initialized rendering backend GLimp_InitGraphics() is also
 	called when recovering if creating GL context fails or the
 	one we got is unusable. */
-	if (initSuccessful && GetWindowSize(&curWidth, &curHeight)
-			&& (curWidth == width) && (curHeight == height))
+	if (initSuccessful && GetWindowSize(&curWidth, &curHeight) && (curWidth == width) && (curHeight == height))
 	{
 		/* If we want fullscreen, but aren't */
 		if (GetFullscreenType())
@@ -648,7 +648,7 @@ GLimp_InitGraphics(int fullscreen, int *pwidth, int *pheight)
 		window = NULL;
 	}
 
-	if(last_flags != -1 && (last_flags & SDL_WINDOW_OPENGL))
+	if (last_flags != -1 && (last_flags & SDL_WINDOW_OPENGL))
 	{
 		/* Reset SDL. */
 		SDL_GL_ResetAttributes();
@@ -682,7 +682,7 @@ GLimp_InitGraphics(int fullscreen, int *pwidth, int *pheight)
 	{
 		if (!CreateSDLWindow(flags, fullscreen, width, height))
 		{
-			if((flags & SDL_WINDOW_OPENGL) && gl_msaa_samples->value)
+			if ((flags & SDL_WINDOW_OPENGL) && gl_msaa_samples->value)
 			{
 				int msaa_samples = gl_msaa_samples->value;
 
@@ -693,9 +693,9 @@ GLimp_InitGraphics(int fullscreen, int *pwidth, int *pheight)
 
 				Com_Printf("SDL SetVideoMode failed: %s\n", SDL_GetError());
 				Com_Printf("Reverting to %s r_mode %i (%ix%i) with %dx MSAA.\n",
-					        (flags & fs_flag) ? "fullscreen" : "windowed",
-					        (int) Cvar_VariableValue("r_mode"), width, height,
-					        msaa_samples);
+					(flags & fs_flag) ? "fullscreen" : "windowed",
+					(int)Cvar_VariableValue("r_mode"), width, height,
+					msaa_samples);
 
 				/* Try to recover */
 				Cvar_SetValue("r_msaa_samples", msaa_samples);
@@ -763,7 +763,7 @@ GLimp_InitGraphics(int fullscreen, int *pwidth, int *pheight)
 
 		if (fullscreen == FULLSCREEN_EXCLUSIVE &&
 			(*pheight != mode->h ||
-			 *pwidth != mode->w))
+				*pwidth != mode->w))
 		{
 			int w;
 
@@ -795,8 +795,7 @@ GLimp_InitGraphics(int fullscreen, int *pwidth, int *pheight)
 		}
 	}
 
-
-    /* Initialize rendering context. */
+	/* Initialize rendering context. */
 	if (!re.InitContext(window))
 	{
 		/* InitContext() should have logged an error. */
@@ -820,7 +819,7 @@ GLimp_InitGraphics(int fullscreen, int *pwidth, int *pheight)
 		{
 			const cvar_t *r_mode = Cvar_Get("r_mode", "4", 0);
 
-			if (r_mode->value == -2 )
+			if (r_mode->value == -2)
 			{
 				re.GetDrawableSize(&viddef.width, &viddef.height);
 			}
@@ -875,12 +874,12 @@ GLimp_ShutdownGraphics(void)
 void
 GLimp_GrabInput(qboolean grab)
 {
-	if(window != NULL)
+	if (window != NULL)
 	{
 		SDL_SetWindowMouseGrab(window, grab ? true : false);
 	}
 
-	if(!SDL_SetWindowRelativeMouseMode(window, grab ? true : false))
+	if (!SDL_SetWindowRelativeMouseMode(window, grab ? true : false))
 	{
 		Com_Printf("WARNING: Setting Relative Mousemode failed, reason: %s\n", SDL_GetError());
 	}
@@ -894,7 +893,7 @@ GLimp_GetRefreshRate(void)
 {
 
 	if (vid_displayrefreshrate->value > -1 ||
-			vid_displayrefreshrate->modified)
+		vid_displayrefreshrate->modified)
 	{
 		glimp_refreshRate = vid_displayrefreshrate->value;
 		vid_displayrefreshrate->modified = false;
@@ -922,7 +921,6 @@ GLimp_GetRefreshRate(void)
 				   so add a fallback to the first display. */
 				curdisplay = SDL_GetPrimaryDisplay();
 			}
-
 		}
 
 		if ((mode = SDL_GetCurrentDisplayMode(curdisplay)) == NULL)
@@ -1004,10 +1002,10 @@ GLimp_GetDesktopMode(int *pwidth, int *pheight)
 	return true;
 }
 
-const char**
+const char **
 GLimp_GetDisplayIndices(void)
 {
-	return (const char**)displayindices;
+	return (const char **)displayindices;
 }
 
 int

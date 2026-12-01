@@ -39,8 +39,8 @@ static int sound_idle;
 static int sound_search;
 static int sound_sight;
 
-static int  sound_step;
-static int  sound_step2;
+static int sound_step;
+static int sound_step2;
 
 static void
 gladiator_footstep(edict_t *self)
@@ -64,7 +64,6 @@ gladiator_footstep(edict_t *self)
 		gi.sound(self, CHAN_BODY, sound_step2, 1, ATTN_NORM, 0);
 	}
 }
-
 
 void
 gladiator_idle(edict_t *self)
@@ -117,15 +116,13 @@ static mframe_t gladiator_frames_stand[] = {
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL}
-};
+	{ai_stand, 0, NULL}};
 
 mmove_t gladiator_move_stand = {
 	FRAME_stand1,
 	FRAME_stand7,
 	gladiator_frames_stand,
-	NULL
-};
+	NULL};
 
 void
 gladiator_stand(edict_t *self)
@@ -154,15 +151,13 @@ static mframe_t gladiator_frames_walk[] = {
 	{ai_walk, 2, gladiator_footstep},
 	{ai_walk, 2, NULL},
 	{ai_walk, 1, NULL},
-	{ai_walk, 8, NULL}
-};
+	{ai_walk, 8, NULL}};
 
 mmove_t gladiator_move_walk = {
 	FRAME_walk1,
 	FRAME_walk16,
 	gladiator_frames_walk,
-	NULL
-};
+	NULL};
 
 void
 gladiator_walk(edict_t *self)
@@ -181,15 +176,13 @@ static mframe_t gladiator_frames_run[] = {
 	{ai_run, 14, gladiator_footstep},
 	{ai_run, 21, NULL},
 	{ai_run, 12, NULL},
-	{ai_run, 13, gladiator_footstep}
-};
+	{ai_run, 13, gladiator_footstep}};
 
 mmove_t gladiator_move_run = {
 	FRAME_run1,
 	FRAME_run6,
 	gladiator_frames_run,
-	NULL
-};
+	NULL};
 
 void
 gladiator_run(edict_t *self)
@@ -248,15 +241,13 @@ static mframe_t gladiator_frames_attack_melee[] = {
 	{ai_charge, 0, GaldiatorMelee},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}
-};
+	{ai_charge, 0, NULL}};
 
 mmove_t gladiator_move_attack_melee = {
 	FRAME_melee1,
 	FRAME_melee17,
 	gladiator_frames_attack_melee,
-	gladiator_run
-};
+	gladiator_run};
 
 void
 gladiator_melee(edict_t *self)
@@ -283,7 +274,7 @@ GladiatorGun(edict_t *self)
 
 	AngleVectors(self->s.angles, forward, right, NULL);
 	M_ProjectFlashSource(self, monster_flash_offset[MZ2_GLADIATOR_RAILGUN_1],
-			forward, right, start);
+		forward, right, start);
 
 	/* calc direction to where we targted */
 	VectorSubtract(self->pos1, start, dir);
@@ -301,15 +292,13 @@ static mframe_t gladiator_frames_attack_gun[] = {
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}
-};
+	{ai_charge, 0, NULL}};
 
 mmove_t gladiator_move_attack_gun = {
 	FRAME_attack1,
 	FRAME_attack9,
 	gladiator_frames_attack_gun,
-	gladiator_run
-};
+	gladiator_run};
 
 void
 gladiator_attack(edict_t *self)
@@ -356,15 +345,13 @@ static mframe_t gladiator_frames_pain[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t gladiator_move_pain = {
 	FRAME_pain1,
 	FRAME_pain6,
 	gladiator_frames_pain,
-	gladiator_run
-};
+	gladiator_run};
 
 static mframe_t gladiator_frames_pain_air[] = {
 	{ai_move, 0, NULL},
@@ -373,19 +360,17 @@ static mframe_t gladiator_frames_pain_air[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t gladiator_move_pain_air = {
 	FRAME_painup1,
 	FRAME_painup7,
 	gladiator_frames_pain_air,
-	gladiator_run
-};
+	gladiator_run};
 
 void
 gladiator_pain(edict_t *self, edict_t *other /* unused */,
-		float kick /* unused */, int damage)
+	float kick /* unused */, int damage)
 {
 	if (!self)
 	{
@@ -470,20 +455,18 @@ static mframe_t gladiator_frames_death[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t gladiator_move_death = {
 	FRAME_death1,
 	FRAME_death22,
 	gladiator_frames_death,
-	gladiator_dead
-};
+	gladiator_dead};
 
 void
 gladiator_die(edict_t *self, edict_t *inflictor /* unused */,
-		edict_t *attacker /* unused */, int damage /*unused */,
-		const vec3_t point)
+	edict_t *attacker /* unused */, int damage /*unused */,
+	const vec3_t point)
 {
 	if (!self)
 	{
@@ -495,13 +478,12 @@ gladiator_die(edict_t *self, edict_t *inflictor /* unused */,
 	{
 		int n;
 
-		gi.sound(self, CHAN_VOICE, gi.soundindex(
-						"misc/udeath.wav"), 1, ATTN_NORM, 0);
+		gi.sound(self, CHAN_VOICE, gi.soundindex("misc/udeath.wav"), 1, ATTN_NORM, 0);
 
 		for (n = 0; n < 2; n++)
 		{
 			ThrowGib(self, "models/objects/gibs/bone/tris.md2",
-					damage, GIB_ORGANIC);
+				damage, GIB_ORGANIC);
 		}
 
 		for (n = 0; n < 4; n++)

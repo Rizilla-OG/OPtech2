@@ -35,11 +35,12 @@
 // AI_FindCost
 // Determine cost of moving from one node to another
 //==========================================
-int AI_FindCost(int from, int to, int movetypes)
+int
+AI_FindCost(int from, int to, int movetypes)
 {
-	astarpath_t	path;
+	astarpath_t path;
 
-	if (!AStar_GetPath( from, to, movetypes, &path))
+	if (!AStar_GetPath(from, to, movetypes, &path))
 		return -1;
 
 	return path.numNodes;
@@ -50,28 +51,28 @@ int AI_FindCost(int from, int to, int movetypes)
 // Find the closest node to the player within a certain range
 //==========================================
 int
-AI_FindClosestReachableNode( vec3_t origin, edict_t *passent, int range, int flagsmask )
+AI_FindClosestReachableNode(vec3_t origin, edict_t *passent, int range, int flagsmask)
 {
 	size_t i;
 	float closest = 99999;
 	int node = -1;
 	vec3_t v;
 	float rng;
-	vec3_t maxs,mins;
+	vec3_t maxs, mins;
 
-	VectorSet( mins, -15, -15, -15 );
-	VectorSet( maxs, 15, 15, 15 );
+	VectorSet(mins, -15, -15, -15);
+	VectorSet(maxs, 15, 15, 15);
 
 	// For Ladders, do not worry so much about reachability
 	if (flagsmask & NODEFLAGS_LADDER)
 	{
-		VectorCopy(vec3_origin,maxs);
-		VectorCopy(vec3_origin,mins);
+		VectorCopy(vec3_origin, maxs);
+		VectorCopy(vec3_origin, mins);
 	}
 
 	rng = (float)(range * range); // square range for distance comparison (eliminate sqrt)
 
-	for(i = 0; i < nav.num_nodes; i++)
+	for (i = 0; i < nav.num_nodes; i++)
 	{
 		if (flagsmask == NODE_ALL || nodes[i].flags & flagsmask)
 		{
@@ -79,14 +80,14 @@ AI_FindClosestReachableNode( vec3_t origin, edict_t *passent, int range, int fla
 
 			VectorSubtract(nodes[i].origin, origin, v);
 
-			dist = v[0]*v[0] + v[1]*v[1] + v[2]*v[2];
+			dist = v[0] * v[0] + v[1] * v[1] + v[2] * v[2];
 
 			if (dist < closest && dist < rng)
 			{
 				trace_t tr;
 
 				// make sure it is visible
-				tr = gi.trace( origin, mins, maxs, nodes[i].origin, passent, MASK_AISOLID);
+				tr = gi.trace(origin, mins, maxs, nodes[i].origin, passent, MASK_AISOLID);
 				if (tr.fraction == 1.0)
 				{
 					node = i;
@@ -102,20 +103,22 @@ AI_FindClosestReachableNode( vec3_t origin, edict_t *passent, int range, int fla
 // AI_SetGoal
 // set the goal //jabot092
 //==========================================
-void AI_SetGoal(edict_t *self, int goal_node)
+void
+AI_SetGoal(edict_t *self, int goal_node)
 {
-	int			node;
+	int node;
 
 	self->ai->goal_node = goal_node;
-	node = AI_FindClosestReachableNode( self->s.origin, self, NODE_DENSITY*3, NODE_ALL );
+	node = AI_FindClosestReachableNode(self->s.origin, self, NODE_DENSITY * 3, NODE_ALL);
 
-	if (node == -1) {
+	if (node == -1)
+	{
 		AI_SetUpMoveWander(self);
 		return;
 	}
 
 	//------- ASTAR -----------
-	if (!AStar_GetPath( node, goal_node, self->ai->pers.moveTypesMask, &self->ai->path))
+	if (!AStar_GetPath(node, goal_node, self->ai->pers.moveTypesMask, &self->ai->path))
 	{
 		AI_SetUpMoveWander(self);
 		return;
@@ -123,8 +126,8 @@ void AI_SetGoal(edict_t *self, int goal_node)
 	self->ai->current_node = self->ai->path.nodes[self->ai->path.numNodes];
 	//-------------------------
 
-//	if (AIDevel.debugChased && bot_showlrgoal->value)
-//		gi.cprintf(AIDevel.chaseguy, PRINT_HIGH, "%s: GOAL: new START NODE selected %d\n", self->ai->pers.netname, node);
+	//	if (AIDevel.debugChased && bot_showlrgoal->value)
+	//		gi.cprintf(AIDevel.chaseguy, PRINT_HIGH, "%s: GOAL: new START NODE selected %d\n", self->ai->pers.netname, node);
 
 	self->ai->next_node = self->ai->current_node; // make sure we get to the nearest node first
 	self->ai->node_timeout = 0;
@@ -180,7 +183,7 @@ AI_FollowPath(edict_t *self)
 	}
 
 	/* Are we there yet? */
-	VectorSubtract( self->s.origin, nodes[self->ai->next_node].origin, v );
+	VectorSubtract(self->s.origin, nodes[self->ai->next_node].origin, v);
 	dist = VectorLength(v);
 
 	/* special lower plat reached check */
@@ -193,9 +196,8 @@ AI_FollowPath(edict_t *self)
 	}
 
 	if ((dist < 32 &&
-		nodes[self->ai->next_node].flags != NODEFLAGS_JUMPPAD &&
-		nodes[self->ai->next_node].flags != NODEFLAGS_TELEPORTER_IN
-		) ||
+			nodes[self->ai->next_node].flags != NODEFLAGS_JUMPPAD &&
+			nodes[self->ai->next_node].flags != NODEFLAGS_TELEPORTER_IN) ||
 		(self->ai->status.jumpadReached && nodes[self->ai->next_node].flags & NODEFLAGS_JUMPPAD) ||
 		(self->ai->status.TeleportReached && nodes[self->ai->next_node].flags & NODEFLAGS_TELEPORTER_IN))
 	{
@@ -204,7 +206,7 @@ AI_FollowPath(edict_t *self)
 
 		if (self->ai->next_node == self->ai->goal_node)
 		{
-			//if (AIDevel.debugChased && bot_showlrgoal->value)
+			// if (AIDevel.debugChased && bot_showlrgoal->value)
 			//	gi.cprintf(AIDevel.chaseguy, PRINT_HIGH, "%s: GOAL REACHED!\n", self->ai->pers.netname);
 
 			// Pick a new goal
@@ -226,6 +228,6 @@ AI_FollowPath(edict_t *self)
 	}
 
 	// Set bot's movement vector
-	VectorSubtract( nodes[self->ai->next_node].origin, self->s.origin , self->ai->move_vector );
+	VectorSubtract(nodes[self->ai->next_node].origin, self->s.origin, self->ai->move_vector);
 	return true;
 }

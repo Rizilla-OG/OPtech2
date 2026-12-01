@@ -132,19 +132,32 @@ DynamicSpawnGibFromName(const char *gib_type)
 		gib_val = (int)strtol(gib_type, (char **)NULL, 10);
 		switch (gib_val)
 		{
-			case 0: return GIB_STONE;
-			case 1: return GIB_GREYSTONE;
-			case 2: return GIB_CLOTH;
-			case 3: return GIB_METALLIC;
-			case 4: return GIB_ORGANIC;
-			case 5: return GIB_POTTERY;
-			case 6: return GIB_GLASS;
-			case 7: return GIB_LEAF;
-			case 8: return GIB_WOOD;
-			case 9: return GIB_BROWNSTONE;
-			case 10: return GIB_NONE;
-			case 11: return GIB_INSECT;
-			default: return GIB_NONE;
+			case 0:
+				return GIB_STONE;
+			case 1:
+				return GIB_GREYSTONE;
+			case 2:
+				return GIB_CLOTH;
+			case 3:
+				return GIB_METALLIC;
+			case 4:
+				return GIB_ORGANIC;
+			case 5:
+				return GIB_POTTERY;
+			case 6:
+				return GIB_GLASS;
+			case 7:
+				return GIB_LEAF;
+			case 8:
+				return GIB_WOOD;
+			case 9:
+				return GIB_BROWNSTONE;
+			case 10:
+				return GIB_NONE;
+			case 11:
+				return GIB_INSECT;
+			default:
+				return GIB_NONE;
 		}
 	}
 
@@ -154,12 +167,12 @@ DynamicSpawnGibFromName(const char *gib_type)
 		return GIB_NONE;
 	}
 	else if (!strcmp(gib_type, "metal") ||
-		!strcmp(gib_type, "metallic"))
+			 !strcmp(gib_type, "metallic"))
 	{
 		return GIB_METALLIC;
 	}
 	else if (!strcmp(gib_type, "flesh") ||
-		!strcmp(gib_type, "organic"))
+			 !strcmp(gib_type, "organic"))
 	{
 		return GIB_ORGANIC;
 	}
@@ -219,7 +232,7 @@ DynamicSpawnUpdate(edict_t *self, dynamicentity_t *data)
 	if (semicolon)
 	{
 		*semicolon = 0;
-		semicolon ++;
+		semicolon++;
 	}
 
 	self->s.modelindex = gi.modelindex(curr);
@@ -232,7 +245,7 @@ DynamicSpawnUpdate(edict_t *self, dynamicentity_t *data)
 		if (semicolon)
 		{
 			*semicolon = 0;
-			semicolon ++;
+			semicolon++;
 		}
 		self->s.modelindex2 = gi.modelindex(curr);
 	}
@@ -245,7 +258,7 @@ DynamicSpawnUpdate(edict_t *self, dynamicentity_t *data)
 		if (semicolon)
 		{
 			*semicolon = 0;
-			semicolon ++;
+			semicolon++;
 		}
 		self->s.modelindex3 = gi.modelindex(curr);
 	}
@@ -278,11 +291,10 @@ DynamicSpawnUpdate(edict_t *self, dynamicentity_t *data)
 
 	self->rrs.alpha = 1.0;
 
-	self->monsterinfo.scale = (
-		data->scale[0] +
-		data->scale[1] +
-		data->scale[2]
-	) / 3;
+	self->monsterinfo.scale = (data->scale[0] +
+								  data->scale[1] +
+								  data->scale[2]) /
+							  3;
 
 	self->monsterinfo.run_dist = data->run_speed;
 	self->monsterinfo.walk_dist = data->walk_speed;
@@ -321,7 +333,7 @@ DynamicSpawnUpdate(edict_t *self, dynamicentity_t *data)
 
 void
 dynamicspawn_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	if (!self || !other)
 	{
@@ -347,7 +359,7 @@ dynamicspawn_think(edict_t *self)
 static void
 DynamicSpawn(edict_t *self, dynamicentity_t *data)
 {
-	const dmdxframegroup_t * frames;
+	const dmdxframegroup_t *frames;
 	int num;
 
 	/* All other properties could be updated in DynamicSpawnUpdate */
@@ -811,7 +823,7 @@ ED_ParseColorField(const char *value)
 	/* space means rgba as values */
 	if (strchr(value, ' '))
 	{
-		float v[4] = { 0, 0, 0, 1.0f };
+		float v[4] = {0, 0, 0, 1.0f};
 		qboolean is_float = true;
 		char *color_buffer, *tmp;
 		int i;
@@ -845,9 +857,9 @@ ED_ParseColorField(const char *value)
 		}
 
 		return ((byte)v[3]) |
-				(((byte)v[2]) << 8) |
-				(((byte)v[1]) << 16) |
-				(((byte)v[0]) << 24);
+			   (((byte)v[2]) << 8) |
+			   (((byte)v[1]) << 16) |
+			   (((byte)v[0]) << 24);
 	}
 
 	/* integral */
@@ -855,7 +867,7 @@ ED_ParseColorField(const char *value)
 }
 
 static void
-ED_ParseScaleField(vec_t *vec, const char *value, const char* name, const edict_t *ent)
+ED_ParseScaleField(vec_t *vec, const char *value, const char *name, const edict_t *ent)
 {
 	int count;
 
@@ -864,7 +876,7 @@ ED_ParseScaleField(vec_t *vec, const char *value, const char* name, const edict_
 	{
 		vec[2] = vec[1] = vec[0];
 	}
-	else if(count != 3)
+	else if (count != 3)
 	{
 		memset(vec, 0, sizeof(vec3_t));
 		gi.dprintf("%s: entity %d: incomplete '%s' field value '%s'\n",
@@ -1096,8 +1108,8 @@ G_FixTeams(void)
 				c2++;
 
 				for (j = 1, e2 = g_edicts + j;
-					 j < globals.num_edicts;
-					 j++, e2++)
+					j < globals.num_edicts;
+					j++, e2++)
 				{
 					if (e2 == e)
 					{
@@ -1206,11 +1218,11 @@ SpawnEntitiesCount(const char *entities)
 	/* little more space for dynamicly created monsters */
 	num_ent = 128;
 
-	while(*entities)
+	while (*entities)
 	{
 		if (*entities == '{')
 		{
-			num_ent ++;
+			num_ent++;
 		}
 
 		entities++;
@@ -1239,13 +1251,13 @@ G_InhibitEntity(edict_t *ent)
 
 		/* stuff marked !easy & !med & !hard are coop only, all levels */
 		if (!((ent->spawnflags & SPAWNFLAG_NOT_EASY) &&
-			  (ent->spawnflags & SPAWNFLAG_NOT_MEDIUM) &&
-			  (ent->spawnflags & SPAWNFLAG_NOT_HARD)))
+				(ent->spawnflags & SPAWNFLAG_NOT_MEDIUM) &&
+				(ent->spawnflags & SPAWNFLAG_NOT_HARD)))
 		{
 			if (((skill->value == SKILL_EASY) && (ent->spawnflags & SPAWNFLAG_NOT_EASY)) ||
 				((skill->value == SKILL_MEDIUM) && (ent->spawnflags & SPAWNFLAG_NOT_MEDIUM)) ||
 				(((skill->value == SKILL_HARD) || (skill->value == SKILL_HARDPLUS)) &&
-				  (ent->spawnflags & SPAWNFLAG_NOT_HARD)))
+					(ent->spawnflags & SPAWNFLAG_NOT_HARD)))
 			{
 				return true;
 			}
@@ -1257,15 +1269,13 @@ G_InhibitEntity(edict_t *ent)
 	}
 	else
 	{
-		if (Spawn_CheckCoop_MapHacks(ent) || (
-			((skill->value == SKILL_EASY) &&
-			 (ent->spawnflags & SPAWNFLAG_NOT_EASY)) ||
-			((skill->value == SKILL_MEDIUM) &&
-			 (ent->spawnflags & SPAWNFLAG_NOT_MEDIUM)) ||
-			(((skill->value == SKILL_HARD) ||
-			  (skill->value == SKILL_HARDPLUS)) &&
-			 (ent->spawnflags & SPAWNFLAG_NOT_HARD)))
-			)
+		if (Spawn_CheckCoop_MapHacks(ent) || (((skill->value == SKILL_EASY) &&
+												  (ent->spawnflags & SPAWNFLAG_NOT_EASY)) ||
+												 ((skill->value == SKILL_MEDIUM) &&
+													 (ent->spawnflags & SPAWNFLAG_NOT_MEDIUM)) ||
+												 (((skill->value == SKILL_HARD) ||
+													  (skill->value == SKILL_HARDPLUS)) &&
+													 (ent->spawnflags & SPAWNFLAG_NOT_HARD))))
 		{
 			return true;
 		}
@@ -1400,8 +1410,8 @@ SpawnEntities(const char *mapname, char *entities, const char *spawnpoint)
 
 			ent->spawnflags &=
 				~(SPAWNFLAG_NOT_EASY | SPAWNFLAG_NOT_MEDIUM |
-				  SPAWNFLAG_NOT_HARD | SPAWNFLAG_COOP_ONLY |
-				  SPAWNFLAG_NOT_COOP | SPAWNFLAG_NOT_DEATHMATCH);
+					SPAWNFLAG_NOT_HARD | SPAWNFLAG_COOP_ONLY |
+					SPAWNFLAG_NOT_COOP | SPAWNFLAG_NOT_DEATHMATCH);
 		}
 
 		ent->gravityVector[0] = 0.0;
@@ -1450,7 +1460,7 @@ SpawnEntities(const char *mapname, char *entities, const char *spawnpoint)
 		CTFSpawn();
 	}
 
-	AI_NewMap(); //JABot
+	AI_NewMap(); // JABot
 
 	/* setup server-side shadow lights */
 	setup_shadow_lights();
@@ -1528,13 +1538,13 @@ static char *single_statusbar =
 static char *dm_statusbar =
 	"yb	-24 "
 
-/* health */
+	/* health */
 	"xv	0 "
 	"hnum "
 	"xv	50 "
 	"pic 0 "
 
-/* ammo */
+	/* ammo */
 	"if 2 "
 	"	xv	100 "
 	"	anum "
@@ -1542,7 +1552,7 @@ static char *dm_statusbar =
 	"	pic 2 "
 	"endif "
 
-/* armor */
+	/* armor */
 	"if 4 "
 	"	xv	200 "
 	"	rnum "
@@ -1550,7 +1560,7 @@ static char *dm_statusbar =
 	"	pic 4 "
 	"endif "
 
-/* selected item */
+	/* selected item */
 	"if 6 "
 	"	xv	296 "
 	"	pic 6 "
@@ -1558,7 +1568,7 @@ static char *dm_statusbar =
 
 	"yb	-50 "
 
-/* picked up item */
+	/* picked up item */
 	"if 7 "
 	"	xv	0 "
 	"	pic 7 "
@@ -1568,7 +1578,7 @@ static char *dm_statusbar =
 	"	yb	-50 "
 	"endif "
 
-/* timer */
+	/* timer */
 	"if 9 "
 	"	xv	246 "
 	"	num	2	10 "
@@ -1576,45 +1586,44 @@ static char *dm_statusbar =
 	"	pic	9 "
 	"endif "
 
-/* help / weapon icon */
+	/* help / weapon icon */
 	"if 11 "
 	"	xv	148 "
 	"	pic	11 "
 	"endif "
 
-/* frags */
+	/* frags */
 	"xr	-50 "
 	"yt 2 "
 	"num 3 14 "
 
-/* spectator */
+	/* spectator */
 	"if 17 "
 	"xv 0 "
 	"yb -58 "
 	"string2 \"SPECTATOR MODE\" "
 	"endif "
 
-/* chase camera */
+	/* chase camera */
 	"if 16 "
 	"xv 0 "
 	"yb -68 "
 	"string \"Chasing\" "
 	"xv 64 "
 	"stat_string 16 "
-	"endif "
-;
+	"endif ";
 
 static char *roarke_statusbar =
 	"yb	-70 "
 
-/* health */
+	/* health */
 	"xl	3 "
 	"pic 0 "
 	"yb	-68 "
 	"xl	35 "
 	"hnum "
 
-/* draw ammo value */
+	/* draw ammo value */
 	"yb	-35 "
 	"xl	3 "
 	"pic 8 "
@@ -1625,7 +1634,7 @@ static char *roarke_statusbar =
 	"xr	-35 "
 	"pic 31 "
 
-/* selected item */
+	/* selected item */
 	"if 6 "
 	"	yt	45 "
 	"	xr	-70 "
@@ -1634,14 +1643,14 @@ static char *roarke_statusbar =
 	"	pic	6 "
 	"endif "
 
-/* chase camera */
+	/* chase camera */
 	"if 16 "
 	"	yb	-105 "
 	"	xr	-35 "
 	"	pic 16 "
 	"endif "
 
-/* ammo */
+	/* ammo */
 	"if 2 "
 	"	yb	-70 "
 	"	xr	-87 "
@@ -1651,7 +1660,7 @@ static char *roarke_statusbar =
 	"	pic 2 "
 	"endif "
 
-/* armor */
+	/* armor */
 	"if 4 "
 	"	yb	-35 "
 	"	xr	-87 "
@@ -1661,13 +1670,12 @@ static char *roarke_statusbar =
 	"	pic 4 "
 	"endif "
 
-/* selected item */
+	/* selected item */
 	"if 12 "
 	"	xv	145 "
 	"	yt 5 "
 	"	pic 12 "
-	"endif"
-;
+	"endif";
 
 /*
  * QUAKED worldspawn (0 0 0) ?
@@ -1731,7 +1739,7 @@ SP_worldspawn(edict_t *ent)
 	gi.configstring(CS_SKYROTATE, va("%f %d", st.skyrotate, st.skyautorotate));
 
 	gi.configstring(CS_SKYAXIS, va("%f %f %f",
-				st.skyaxis[0], st.skyaxis[1], st.skyaxis[2]));
+									st.skyaxis[0], st.skyaxis[1], st.skyaxis[2]));
 
 	if (st.music && st.music[0])
 	{
@@ -1863,44 +1871,44 @@ SP_worldspawn(edict_t *ent)
 
 	/* sexed models: THIS ORDER MUST MATCH THE DEFINES IN g_local.h
 	   you can add more. */
-	gi.modelindex("#w_blaster.md2");      /* WEAP_BLASTER */
-	gi.modelindex("#w_shotgun.md2");      /* WEAP_SHOTGUN */
-	gi.modelindex("#w_sshotgun.md2");     /* WEAP_SUPERSHOTGUN */
-	gi.modelindex("#w_machinegun.md2");   /* WEAP_MACHINEGUN */
-	gi.modelindex("#w_chaingun.md2");     /* WEAP_CHAINGUN */
-	gi.modelindex("#a_grenades.md2");     /* WEAP_GRENADES */
-	gi.modelindex("#w_glauncher.md2");    /* WEAP_GRENADELAUNCHER */
-	gi.modelindex("#w_rlauncher.md2");    /* WEAP_ROCKETLAUNCHER */
+	gi.modelindex("#w_blaster.md2"); /* WEAP_BLASTER */
+	gi.modelindex("#w_shotgun.md2"); /* WEAP_SHOTGUN */
+	gi.modelindex("#w_sshotgun.md2"); /* WEAP_SUPERSHOTGUN */
+	gi.modelindex("#w_machinegun.md2"); /* WEAP_MACHINEGUN */
+	gi.modelindex("#w_chaingun.md2"); /* WEAP_CHAINGUN */
+	gi.modelindex("#a_grenades.md2"); /* WEAP_GRENADES */
+	gi.modelindex("#w_glauncher.md2"); /* WEAP_GRENADELAUNCHER */
+	gi.modelindex("#w_rlauncher.md2"); /* WEAP_ROCKETLAUNCHER */
 	gi.modelindex("#w_hyperblaster.md2"); /* WEAP_HYPERBLASTER */
-	gi.modelindex("#w_railgun.md2");      /* WEAP_RAILGUN */
-	gi.modelindex("#w_bfg.md2");          /* WEAP_BFG */
-	gi.modelindex("#w_phalanx.md2");      /* WEAP_PHALANX */
-	gi.modelindex("#w_ripper.md2");       /* WEAP_BOOMER */
-	gi.modelindex("#w_disrupt.md2");      /* WEAP_DISRUPTOR */
-	gi.modelindex("#w_etfrifle.md2");     /* WEAP_ETFRIFLE */
-	gi.modelindex("#w_plasma.md2");       /* WEAP_PLASMA */
-	gi.modelindex("#w_plauncher.md2");    /* WEAP_PROXLAUNCH */
-	gi.modelindex("#w_chainfist.md2");    /* WEAP_CHAINFIST */
-	gi.modelindex("#w_grapple.md2");      /* WEAP_GRAPPLE */
-	gi.modelindex("#w_flareg.md2");       /* WEAP_FLAREGUN */
-	gi.modelindex("#w_disint.md2");       /* WEAP_BETA_DISRUPTOR */
+	gi.modelindex("#w_railgun.md2"); /* WEAP_RAILGUN */
+	gi.modelindex("#w_bfg.md2"); /* WEAP_BFG */
+	gi.modelindex("#w_phalanx.md2"); /* WEAP_PHALANX */
+	gi.modelindex("#w_ripper.md2"); /* WEAP_BOOMER */
+	gi.modelindex("#w_disrupt.md2"); /* WEAP_DISRUPTOR */
+	gi.modelindex("#w_etfrifle.md2"); /* WEAP_ETFRIFLE */
+	gi.modelindex("#w_plasma.md2"); /* WEAP_PLASMA */
+	gi.modelindex("#w_plauncher.md2"); /* WEAP_PROXLAUNCH */
+	gi.modelindex("#w_chainfist.md2"); /* WEAP_CHAINFIST */
+	gi.modelindex("#w_grapple.md2"); /* WEAP_GRAPPLE */
+	gi.modelindex("#w_flareg.md2"); /* WEAP_FLAREGUN */
+	gi.modelindex("#w_disint.md2"); /* WEAP_BETA_DISRUPTOR */
 
 	/* ------------------- */
 
-	gi.soundindex("player/gasp1.wav");      /* gasping for air */
-	gi.soundindex("player/gasp2.wav");      /* head breaking surface, not gasping */
+	gi.soundindex("player/gasp1.wav"); /* gasping for air */
+	gi.soundindex("player/gasp2.wav"); /* head breaking surface, not gasping */
 
-	gi.soundindex("player/watr_in.wav");    /* feet hitting water */
-	gi.soundindex("player/watr_out.wav");   /* feet leaving water */
+	gi.soundindex("player/watr_in.wav"); /* feet hitting water */
+	gi.soundindex("player/watr_out.wav"); /* feet leaving water */
 
-	gi.soundindex("player/watr_un.wav");    /* head going underwater */
+	gi.soundindex("player/watr_un.wav"); /* head going underwater */
 
 	gi.soundindex("player/u_breath1.wav");
 	gi.soundindex("player/u_breath2.wav");
 
-	gi.soundindex("items/pkup.wav");        /* bonus item pickup */
-	gi.soundindex("world/land.wav");        /* landing thud */
-	gi.soundindex("misc/h2ohit1.wav");      /* landing splash */
+	gi.soundindex("items/pkup.wav"); /* bonus item pickup */
+	gi.soundindex("world/land.wav"); /* landing thud */
+	gi.soundindex("misc/h2ohit1.wav"); /* landing splash */
 
 	gi.soundindex("items/damage.wav");
 	gi.soundindex("misc/ddamage1.wav");
@@ -2046,7 +2054,7 @@ DetermineBBox(const char *classname, vec3_t mins, vec3_t maxs)
 
 edict_t *
 CreateFlyMonster(vec3_t origin, vec3_t angles, vec3_t mins,
-		vec3_t maxs, const char *classname)
+	vec3_t maxs, const char *classname)
 {
 	if (!classname)
 	{
@@ -2069,7 +2077,7 @@ CreateFlyMonster(vec3_t origin, vec3_t angles, vec3_t mins,
 
 edict_t *
 CreateGroundMonster(vec3_t origin, vec3_t angles, vec3_t entMins,
-		vec3_t entMaxs, const char *classname, int height)
+	vec3_t entMaxs, const char *classname, int height)
 {
 	edict_t *newEnt;
 	vec3_t mins, maxs;
@@ -2080,8 +2088,7 @@ CreateGroundMonster(vec3_t origin, vec3_t angles, vec3_t entMins,
 	}
 
 	/* if they don't provide us a bounding box, figure it out */
-	if (!entMins || !entMaxs || VectorCompare(entMins,
-				vec3_origin) || VectorCompare(entMaxs, vec3_origin))
+	if (!entMins || !entMaxs || VectorCompare(entMins, vec3_origin) || VectorCompare(entMaxs, vec3_origin))
 	{
 		DetermineBBox(classname, mins, maxs);
 	}
@@ -2109,12 +2116,12 @@ CreateGroundMonster(vec3_t origin, vec3_t angles, vec3_t entMins,
 
 qboolean
 FindSpawnPoint(vec3_t startpoint, const vec3_t mins, const vec3_t maxs,
-		vec3_t spawnpoint, float maxMoveUp)
+	vec3_t spawnpoint, float maxMoveUp)
 {
 	trace_t tr;
 
 	tr = gi.trace(startpoint, mins, maxs, startpoint,
-			NULL, MASK_MONSTERSOLID | CONTENTS_PLAYERCLIP);
+		NULL, MASK_MONSTERSOLID | CONTENTS_PLAYERCLIP);
 
 	if ((tr.startsolid || tr.allsolid) || (tr.ent != world))
 	{
@@ -2170,7 +2177,7 @@ CheckSpawnPoint(const vec3_t origin, const vec3_t mins, const vec3_t maxs)
 
 qboolean
 CheckGroundSpawnPoint(const vec3_t origin, const vec3_t entMins, const vec3_t entMaxs,
-		float height, float gravity)
+	float height, float gravity)
 {
 	trace_t tr;
 	vec3_t start, stop;
@@ -2187,7 +2194,7 @@ CheckGroundSpawnPoint(const vec3_t origin, const vec3_t entMins, const vec3_t en
 	stop[2] = origin[2] + entMins[2] - height;
 
 	tr = gi.trace(origin, entMins, entMaxs, stop,
-			NULL, MASK_MONSTERSOLID | MASK_WATER);
+		NULL, MASK_MONSTERSOLID | MASK_WATER);
 
 	if ((tr.fraction < 1) && (tr.contents & MASK_MONSTERSOLID))
 	{
@@ -2230,7 +2237,7 @@ CheckGroundSpawnPoint(const vec3_t origin, const vec3_t entMins, const vec3_t en
 		start[2] = mins[2];
 
 		tr = gi.trace(start, vec3_origin, vec3_origin,
-				stop, NULL, MASK_MONSTERSOLID);
+			stop, NULL, MASK_MONSTERSOLID);
 
 		if (tr.fraction == 1.0)
 		{
@@ -2258,7 +2265,7 @@ CheckGroundSpawnPoint(const vec3_t origin, const vec3_t entMins, const vec3_t en
 				start[1] = stop[1] = y ? maxs[1] : mins[1];
 
 				tr = gi.trace(start, vec3_origin, vec3_origin,
-						stop, NULL, MASK_MONSTERSOLID);
+					stop, NULL, MASK_MONSTERSOLID);
 
 				if (gravity > 0)
 				{
@@ -2437,9 +2444,9 @@ widowlegs_think(edict_t *self)
 		ThrowSmallStuff(self, point);
 
 		ThrowWidowGibSized(self, "models/monsters/blackwidow/gib1/tris.md2",
-				80 + (int)(random() * 20.0), GIB_METALLIC, point, 0, true);
+			80 + (int)(random() * 20.0), GIB_METALLIC, point, 0, true);
 		ThrowWidowGibSized(self, "models/monsters/blackwidow/gib2/tris.md2",
-				80 + (int)(random() * 20.0), GIB_METALLIC, point, 0, true);
+			80 + (int)(random() * 20.0), GIB_METALLIC, point, 0, true);
 
 		VectorSet(offset, -1.04, -51.18, 7.04);
 		G_ProjectSource2(self->s.origin, offset, f, r, u, point);
@@ -2450,11 +2457,11 @@ widowlegs_think(edict_t *self)
 		ThrowSmallStuff(self, point);
 
 		ThrowWidowGibSized(self, "models/monsters/blackwidow/gib1/tris.md2",
-				80 + (int)(random() * 20.0), GIB_METALLIC, point, 0, true);
+			80 + (int)(random() * 20.0), GIB_METALLIC, point, 0, true);
 		ThrowWidowGibSized(self, "models/monsters/blackwidow/gib2/tris.md2",
-				80 + (int)(random() * 20.0), GIB_METALLIC, point, 0, true);
+			80 + (int)(random() * 20.0), GIB_METALLIC, point, 0, true);
 		ThrowWidowGibSized(self, "models/monsters/blackwidow/gib3/tris.md2",
-				80 + (int)(random() * 20.0), GIB_METALLIC, point, 0, true);
+			80 + (int)(random() * 20.0), GIB_METALLIC, point, 0, true);
 
 		G_FreeEdict(self);
 		return;
@@ -2589,8 +2596,8 @@ DynamicSort(const void *p1, const void *p2)
 {
 	const dynamicentity_t *ent1, *ent2;
 
-	ent1 = (dynamicentity_t*)p1;
-	ent2 = (dynamicentity_t*)p2;
+	ent1 = (dynamicentity_t *)p1;
+	ent2 = (dynamicentity_t *)p2;
 	return Q_stricmp(ent1->classname, ent2->classname);
 }
 
@@ -2665,7 +2672,7 @@ DynamicSpawnInit(void)
 			linesize = strcspn(curr, "\n\r");
 			if (*curr != '\n' && *curr != '\r' && *curr != ',')
 			{
-				ndynamicentities ++;
+				ndynamicentities++;
 			}
 
 			curr += linesize;
@@ -2693,7 +2700,7 @@ DynamicSpawnInit(void)
 			if (strncmp(curr, "//", 2) &&
 				*curr != '\n' && *curr != '\r' && *curr != ';')
 			{
-				ndynamicentities ++;
+				ndynamicentities++;
 			}
 			curr += linesize;
 			if (curr >= (buf_ent + len_ent))
@@ -2744,7 +2751,7 @@ DynamicSpawnInit(void)
 			linesize = strcspn(curr, "\n\r");
 			curr[linesize] = 0;
 
-			if (*curr &&  *curr != '\n' && *curr != '\r' && *curr != ',')
+			if (*curr && *curr != '\n' && *curr != '\r' && *curr != ',')
 			{
 				char *line, scale[MAX_QPATH];
 
@@ -2757,9 +2764,9 @@ DynamicSpawnInit(void)
 				line = DynamicIntParse(line, &dynamicentities[curr_pos].health, ',');
 				/*
 				 * Skipped:
-					 * basehealth
-					 * elasticity
-				*/
+				 * basehealth
+				 * elasticity
+				 */
 				line = DynamicSkipParse(line, 2, ',');
 				line = DynamicIntParse(line, &dynamicentities[curr_pos].mass, ',');
 				/* Skipped: angle speed */
@@ -2771,18 +2778,18 @@ DynamicSpawnInit(void)
 				DynamicFloatParse(scale, dynamicentities[curr_pos].scale, 3, ' ');
 				/*
 				 * Ignored fields:
-					* active distance
-					* attack distance
-					* jump attack distance
-					* upward velocity
-				*/
+				 * active distance
+				 * attack distance
+				 * jump attack distance
+				 * upward velocity
+				 */
 				line = DynamicSkipParse(line, 4, ',');
 				line = DynamicFloatParse(line, &dynamicentities[curr_pos].run_speed, 1, ',');
 				line = DynamicFloatParse(line, &dynamicentities[curr_pos].walk_speed, 1, ',');
 				/*
 				 * Ignored fields:
-					* attack speed
-					* fov
+				 * attack speed
+				 * fov
 				 */
 				line = DynamicSkipParse(line, 2, ',');
 				line = DynamicFloatParse(line, dynamicentities[curr_pos].damage_aim, 3, ',');
@@ -2790,37 +2797,37 @@ DynamicSpawnInit(void)
 				DynamicIntParse(line, &dynamicentities[curr_pos].damage_range, ',');
 				/*
 				 * Ignored fields:
-					* spread x
-					* spread z
-					* speed
-					* distance
-					* X weapon2Offset
-					* Y weapon2Offset
-					* Z weapon2Offset
-					* base damage
-					* random damage
-					* spread x
-					* spread z
-					* speed
-					* distance
-					* X weapon3Offset
-					* Y weapon3Offset
-					* Z weapon3Offset
-					* base damage
-					* random damage
-					* spread x
-					* spread z
-					* speed
-					* distance
-					* min attenuation
-					* max attenuation
+				 * spread x
+				 * spread z
+				 * speed
+				 * distance
+				 * X weapon2Offset
+				 * Y weapon2Offset
+				 * Z weapon2Offset
+				 * base damage
+				 * random damage
+				 * spread x
+				 * spread z
+				 * speed
+				 * distance
+				 * X weapon3Offset
+				 * Y weapon3Offset
+				 * Z weapon3Offset
+				 * base damage
+				 * random damage
+				 * spread x
+				 * spread z
+				 * speed
+				 * distance
+				 * min attenuation
+				 * max attenuation
 				 */
 
 				/* Fix path */
 				Q_replacebackslash(dynamicentities[curr_pos].model_path);
 
 				/* go to next row */
-				curr_pos ++;
+				curr_pos++;
 			}
 
 			curr += linesize;
@@ -2901,7 +2908,7 @@ DynamicSpawnInit(void)
 				Q_replacebackslash(dynamicentities[curr_pos].model_path);
 
 				/* go to next row */
-				curr_pos ++;
+				curr_pos++;
 			}
 			curr += linesize;
 			if (curr >= (buf_ent + len_ent))
@@ -3027,8 +3034,8 @@ StaticSort(const void *p1, const void *p2)
 {
 	const spawn_t *ent1, *ent2;
 
-	ent1 = (spawn_t*)p1;
-	ent2 = (spawn_t*)p2;
+	ent1 = (spawn_t *)p1;
+	ent2 = (spawn_t *)p2;
 	return Q_stricmp(ent1->name, ent2->name);
 }
 

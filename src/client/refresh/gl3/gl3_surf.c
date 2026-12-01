@@ -79,13 +79,13 @@ GL3_SurfInit(void)
 	GL3_BindVBO(gl3state.vboAlias);
 
 	glEnableVertexAttribArray(GL3_ATTRIB_POSITION);
-	qglVertexAttribPointer(GL3_ATTRIB_POSITION, 3, GL_FLOAT, GL_FALSE, 9*sizeof(GLfloat), 0);
+	qglVertexAttribPointer(GL3_ATTRIB_POSITION, 3, GL_FLOAT, GL_FALSE, 9 * sizeof(GLfloat), 0);
 
 	glEnableVertexAttribArray(GL3_ATTRIB_TEXCOORD);
-	qglVertexAttribPointer(GL3_ATTRIB_TEXCOORD, 2, GL_FLOAT, GL_FALSE, 9*sizeof(GLfloat), 3*sizeof(GLfloat));
+	qglVertexAttribPointer(GL3_ATTRIB_TEXCOORD, 2, GL_FLOAT, GL_FALSE, 9 * sizeof(GLfloat), 3 * sizeof(GLfloat));
 
 	glEnableVertexAttribArray(GL3_ATTRIB_COLOR);
-	qglVertexAttribPointer(GL3_ATTRIB_COLOR, 4, GL_FLOAT, GL_FALSE, 9*sizeof(GLfloat), 5*sizeof(GLfloat));
+	qglVertexAttribPointer(GL3_ATTRIB_COLOR, 4, GL_FLOAT, GL_FALSE, 9 * sizeof(GLfloat), 5 * sizeof(GLfloat));
 
 	glGenBuffers(1, &gl3state.eboAlias);
 
@@ -99,17 +99,18 @@ GL3_SurfInit(void)
 	GL3_BindVBO(gl3state.vboParticle);
 
 	glEnableVertexAttribArray(GL3_ATTRIB_POSITION);
-	qglVertexAttribPointer(GL3_ATTRIB_POSITION, 3, GL_FLOAT, GL_FALSE, 9*sizeof(GLfloat), 0);
+	qglVertexAttribPointer(GL3_ATTRIB_POSITION, 3, GL_FLOAT, GL_FALSE, 9 * sizeof(GLfloat), 0);
 
 	// TODO: maybe move point size and camera origin to UBO and calculate distance in vertex shader
 	glEnableVertexAttribArray(GL3_ATTRIB_TEXCOORD); // it's abused for (point_size, distance) here..
-	qglVertexAttribPointer(GL3_ATTRIB_TEXCOORD, 2, GL_FLOAT, GL_FALSE, 9*sizeof(GLfloat), 3*sizeof(GLfloat));
+	qglVertexAttribPointer(GL3_ATTRIB_TEXCOORD, 2, GL_FLOAT, GL_FALSE, 9 * sizeof(GLfloat), 3 * sizeof(GLfloat));
 
 	glEnableVertexAttribArray(GL3_ATTRIB_COLOR);
-	qglVertexAttribPointer(GL3_ATTRIB_COLOR, 4, GL_FLOAT, GL_FALSE, 9*sizeof(GLfloat), 5*sizeof(GLfloat));
+	qglVertexAttribPointer(GL3_ATTRIB_COLOR, 4, GL_FLOAT, GL_FALSE, 9 * sizeof(GLfloat), 5 * sizeof(GLfloat));
 }
 
-void GL3_SurfShutdown(void)
+void
+GL3_SurfShutdown(void)
 {
 	GL3_FreeStaticWorld(); /* optech2 (M3) */
 
@@ -137,10 +138,10 @@ SetLightFlags(msurface_t *surf)
 		memcpy(lightFlags, surf->dlightbits, sizeof(lightFlags));
 	}
 
-	mvtx_t* verts = surf->polys->verts;
+	mvtx_t *verts = surf->polys->verts;
 
 	int numVerts = surf->polys->numverts;
-	for (int i=0; i<numVerts; ++i)
+	for (int i = 0; i < numVerts; ++i)
 	{
 		memcpy(verts[i].lightFlags, lightFlags, sizeof(lightFlags));
 	}
@@ -149,10 +150,10 @@ SetLightFlags(msurface_t *surf)
 static void
 SetAllLightFlags(msurface_t *surf)
 {
-	mvtx_t* verts = surf->polys->verts;
+	mvtx_t *verts = surf->polys->verts;
 
 	int numVerts = surf->polys->numverts;
-	for (int i=0; i<numVerts; ++i)
+	for (int i = 0; i < numVerts; ++i)
 	{
 		memset(verts[i].lightFlags, 0xff, sizeof(verts[i].lightFlags));
 	}
@@ -544,7 +545,7 @@ DrawTextureChains(const entity_t *currententity)
 
 		c_visible_textures++;
 
-		for ( ; s; s = s->texturechain)
+		for (; s; s = s->texturechain)
 		{
 			if (!GL3_StaticSurface(s)) /* optech2 (M3): the static buffer has its own */
 			{
@@ -565,8 +566,7 @@ RenderLightmappedPoly(const entity_t *currententity, const msurface_t *surf, gl3
 {
 	const gl3image_t *image = R_TextureAnimation(currententity, surf->texinfo);
 
-	assert((surf->texinfo->flags & (SURF_SKY | SURF_TRANSPARENT | SURF_WARP)) == 0
-			&& "RenderLightMappedPoly mustn't be called with transparent, sky or warping surfaces!");
+	assert((surf->texinfo->flags & (SURF_SKY | SURF_TRANSPARENT | SURF_WARP)) == 0 && "RenderLightMappedPoly mustn't be called with transparent, sky or warping surfaces!");
 
 	// Any dynamic lights on this surface?
 	memcpy(drawCmd.styles, surf->styles, sizeof(surf->styles));
@@ -597,7 +597,7 @@ DrawInlineBModel(const entity_t *currententity, model_t *currentmodel, gl3drawCm
 
 	/* calculate dynamic lighting for bmodel */
 	R_PushDlights(&r_newrefdef, currentmodel->nodes + currentmodel->firstnode,
-			r_dlightframecount, currentmodel->surfaces);
+		r_dlightframecount, currentmodel->surfaces);
 
 	psurf = &currentmodel->surfaces[currentmodel->firstmodelsurface];
 
@@ -646,7 +646,6 @@ DrawInlineBModel(const entity_t *currententity, model_t *currentmodel, gl3drawCm
 			}
 		}
 	}
-
 }
 
 void

@@ -374,7 +374,7 @@ CL_AddPacketEntities(const frame_t *frame)
 	/* To distinguish baseq2, xatrix and rogue. */
 	if (game == NULL)
 	{
-		game = Cvar_Get("game",  "", CVAR_LATCH | CVAR_SERVERINFO);
+		game = Cvar_Get("game", "", CVAR_LATCH | CVAR_SERVERINFO);
 	}
 
 	/* bonus items rotate at a fixed rate */
@@ -394,7 +394,8 @@ CL_AddPacketEntities(const frame_t *frame)
 		centity_t *cent;
 
 		s1 = &cl_parse_entities[(frame->parse_entities +
-				pnum) & (MAX_PARSE_ENTITIES - 1)];
+									pnum) &
+								(MAX_PARSE_ENTITIES - 1)];
 
 		if ((s1->number < 0) || (s1->number >= cl_numentities))
 		{
@@ -765,7 +766,8 @@ CL_AddPacketEntities(const frame_t *frame)
 			}
 		}
 
-		if (rr_effects & EF_FLASHLIGHT) {
+		if (rr_effects & EF_FLASHLIGHT)
+		{
 			vec3_t forward, start, end, diff, pos;
 			vec3_t mins = {-1, -1, -1}, maxs = {1, 1, 1};
 			trace_t trace;
@@ -987,7 +989,7 @@ CL_AddPacketEntities(const frame_t *frame)
 
 			/* check for the defender sphere shell and make it translucent */
 			if (!Q_strcasecmp(cl.configstrings[CS_MODELS + (s1->modelindex2)],
-						"models/items/shell/tris.md2"))
+					"models/items/shell/tris.md2"))
 			{
 				ent.alpha = 0.32f;
 				ent.flags = RF_TRANSLUCENT;
@@ -1087,10 +1089,9 @@ CL_AddViewWeapon(const player_xstate_t *ps, const player_xstate_t *ops)
 	/* set up gun position */
 	for (i = 0; i < 3; i++)
 	{
-		gun.origin[i] = cl.refdef.vieworg[i] + ops->gunoffset[i]
-			+ cl.lerpfrac * (ps->gunoffset[i] - ops->gunoffset[i]);
+		gun.origin[i] = cl.refdef.vieworg[i] + ops->gunoffset[i] + cl.lerpfrac * (ps->gunoffset[i] - ops->gunoffset[i]);
 		gun.angles[i] = cl.refdef.viewangles[i] + LerpAngle(ops->gunangles[i],
-			ps->gunangles[i], cl.lerpfrac);
+													  ps->gunangles[i], cl.lerpfrac);
 	}
 
 	if (gun_frame)
@@ -1203,7 +1204,8 @@ CL_CalcViewValues(void)
 		ops = ps; /* don't interpolate */
 	}
 
-	if(cl_paused->value){
+	if (cl_paused->value)
+	{
 		lerp = 1.0f;
 	}
 	else
@@ -1222,9 +1224,7 @@ CL_CalcViewValues(void)
 
 		for (i = 0; i < 3; i++)
 		{
-			cl.refdef.vieworg[i] = cl.predicted_origin[i] + ops->viewoffset[i]
-				+ cl.lerpfrac * (ps->viewoffset[i] - ops->viewoffset[i])
-				- backlerp * cl.prediction_error[i];
+			cl.refdef.vieworg[i] = cl.predicted_origin[i] + ops->viewoffset[i] + cl.lerpfrac * (ps->viewoffset[i] - ops->viewoffset[i]) - backlerp * cl.prediction_error[i];
 		}
 
 		/* smooth out stair climbing */
@@ -1241,9 +1241,7 @@ CL_CalcViewValues(void)
 		for (i = 0; i < 3; i++)
 		{
 			cl.refdef.vieworg[i] = oldframe->origin[i] * 0.125 +
-				ops->viewoffset[i] + lerp * (frame->origin[i] * 0.125 +
-						ps->viewoffset[i] - (oldframe->origin[i] * 0.125 +
-							ops->viewoffset[i]));
+								   ops->viewoffset[i] + lerp * (frame->origin[i] * 0.125 + ps->viewoffset[i] - (oldframe->origin[i] * 0.125 + ops->viewoffset[i]));
 		}
 	}
 
@@ -1262,7 +1260,7 @@ CL_CalcViewValues(void)
 		for (i = 0; i < 3; i++)
 		{
 			cl.refdef.viewangles[i] = LerpAngle(ops->viewangles[i],
-					ps->viewangles[i], lerp);
+				ps->viewangles[i], lerp);
 		}
 	}
 
@@ -1271,7 +1269,7 @@ CL_CalcViewValues(void)
 		for (i = 0; i < 3; i++)
 		{
 			cl.refdef.viewangles[i] += LerpAngle(ops->kick_angles[i],
-					ps->kick_angles[i], lerp);
+				ps->kick_angles[i], lerp);
 		}
 	}
 

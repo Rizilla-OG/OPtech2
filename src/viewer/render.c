@@ -8,7 +8,8 @@ dmdx_t *mem_mod;
 
 refimport_t ri;
 
-void R_Printf(int level, const char* msg, ...)
+void
+R_Printf(int level, const char *msg, ...)
 {
 	va_list argptr;
 	va_start(argptr, msg);
@@ -17,7 +18,7 @@ void R_Printf(int level, const char* msg, ...)
 }
 
 void
-Com_Printf (const char *msg, ...)
+Com_Printf(const char *msg, ...)
 {
 	va_list argptr;
 	va_start(argptr, msg);
@@ -42,7 +43,7 @@ Sys_Error(const char *error, ...)
 	vprintf(error, argptr);
 	va_end(argptr);
 
-	exit (0);
+	exit(0);
 }
 
 void
@@ -53,7 +54,7 @@ Com_Error(int code, const char *fmt, ...)
 	vprintf(fmt, argptr);
 	va_end(argptr);
 
-	exit (0);
+	exit(0);
 }
 
 int
@@ -68,7 +69,7 @@ FS_LoadFile(const char *path, void **buffer)
 		return -1;
 	}
 
-	fseek (fp, 0, SEEK_END);
+	fseek(fp, 0, SEEK_END);
 	size = ftell(fp);
 	if (size <= 0)
 	{
@@ -122,17 +123,17 @@ model_load(const char *filename)
 	if (!fp_mesh)
 	{
 		R_Printf(PRINT_ALL, "Error: couldn't open \"%s\"!\n", filename);
-		exit (EXIT_FAILURE);
+		exit(EXIT_FAILURE);
 	}
 
-	fseek (fp_mesh, 0, SEEK_END);
+	fseek(fp_mesh, 0, SEEK_END);
 	mesh_size = ftell(fp_mesh);
 	if (mesh_size <= 0)
 	{
 		R_Printf(PRINT_ALL, "Error: empty file \"%s\"!\n", filename);
 
 		fclose(fp_mesh);
-		exit (EXIT_FAILURE);
+		exit(EXIT_FAILURE);
 	}
 
 	if (strstr(filename, ".md5mesh"))
@@ -146,7 +147,7 @@ model_load(const char *filename)
 		fp_anim = fopen(animfile, "rb");
 		if (fp_anim)
 		{
-			fseek (fp_anim, 0, SEEK_END);
+			fseek(fp_anim, 0, SEEK_END);
 			anim_size = ftell(fp_anim);
 		}
 		else

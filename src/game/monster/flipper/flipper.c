@@ -53,15 +53,13 @@ flipper_idle(edict_t *self)
 }
 
 static mframe_t flipper_frames_stand[] = {
-	{ai_stand, 0, NULL}
-};
+	{ai_stand, 0, NULL}};
 
 mmove_t flipper_move_stand = {
 	FRAME_flphor01,
 	FRAME_flphor01,
 	flipper_frames_stand,
-	NULL
-};
+	NULL};
 
 void
 flipper_stand(edict_t *self)
@@ -107,8 +105,7 @@ mmove_t flipper_move_run_loop = {
 	FRAME_flpver06,
 	FRAME_flpver29,
 	flipper_frames_run,
-	NULL
-};
+	NULL};
 
 static void
 flipper_run_loop(edict_t *self)
@@ -127,15 +124,13 @@ static mframe_t flipper_frames_run_start[] = {
 	{ai_run, 8, NULL},
 	{ai_run, 8, NULL},
 	{ai_run, 8, NULL},
-	{ai_run, 8, NULL}
-};
+	{ai_run, 8, NULL}};
 
 mmove_t flipper_move_run_start = {
 	FRAME_flpver01,
 	FRAME_flpver06,
 	flipper_frames_run_start,
-	flipper_run_loop
-};
+	flipper_run_loop};
 
 static void
 flipper_run(edict_t *self)
@@ -184,15 +179,13 @@ static mframe_t flipper_frames_walk[] = {
 	{ai_walk, 4, NULL},
 	{ai_walk, 4, NULL},
 	{ai_walk, 4, NULL},
-	{ai_walk, 4, NULL}
-};
+	{ai_walk, 4, NULL}};
 
 mmove_t flipper_move_walk = {
 	FRAME_flphor01,
 	FRAME_flphor24,
 	flipper_frames_walk,
-	NULL
-};
+	NULL};
 
 void
 flipper_walk(edict_t *self)
@@ -210,15 +203,13 @@ static mframe_t flipper_frames_start_run[] = {
 	{ai_run, 8, NULL},
 	{ai_run, 8, NULL},
 	{ai_run, 8, NULL},
-	{ai_run, 8, flipper_run}
-};
+	{ai_run, 8, flipper_run}};
 
 mmove_t flipper_move_start_run = {
 	FRAME_flphor01,
 	FRAME_flphor05,
 	flipper_frames_start_run,
-	NULL
-};
+	NULL};
 
 void
 flipper_start_run(edict_t *self)
@@ -236,30 +227,26 @@ static mframe_t flipper_frames_pain2[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t flipper_move_pain2 = {
 	FRAME_flppn101,
 	FRAME_flppn105,
 	flipper_frames_pain2,
-	flipper_run
-};
+	flipper_run};
 
 static mframe_t flipper_frames_pain1[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t flipper_move_pain1 = {
 	FRAME_flppn201,
 	FRAME_flppn205,
 	flipper_frames_pain1,
-	flipper_run
-};
+	flipper_run};
 
 static void
 flipper_bite(edict_t *self)
@@ -306,15 +293,13 @@ static mframe_t flipper_frames_attack[] = {
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, flipper_bite},
-	{ai_charge, 0, NULL}
-};
+	{ai_charge, 0, NULL}};
 
 mmove_t flipper_move_attack = {
 	FRAME_flpbit01,
 	FRAME_flpbit20,
 	flipper_frames_attack,
-	flipper_run
-};
+	flipper_run};
 
 void
 flipper_melee(edict_t *self)
@@ -329,7 +314,7 @@ flipper_melee(edict_t *self)
 
 void
 flipper_pain(edict_t *self, edict_t *other /* unused */,
-		float kick /* unused */, int damage)
+	float kick /* unused */, int damage)
 {
 	int n;
 
@@ -454,15 +439,13 @@ static mframe_t flipper_frames_death[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t flipper_move_death = {
 	FRAME_flpdth01,
 	FRAME_flpdth56,
 	flipper_frames_death,
-	flipper_dead
-};
+	flipper_dead};
 
 void
 flipper_sight(edict_t *self, edict_t *other /* unused */)
@@ -477,7 +460,7 @@ flipper_sight(edict_t *self, edict_t *other /* unused */)
 
 void
 flipper_die(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker /* unused */,
-		int damage, const vec3_t point /* unused */)
+	int damage, const vec3_t point /* unused */)
 {
 	if (!self)
 	{
@@ -490,12 +473,12 @@ flipper_die(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker /*
 		int n;
 
 		gi.sound(self, CHAN_VOICE, gi.soundindex("misc/udeath.wav"),
-				1, ATTN_NORM, 0);
+			1, ATTN_NORM, 0);
 
 		for (n = 0; n < 2; n++)
 		{
 			ThrowGib(self, "models/objects/gibs/bone/tris.md2",
-					damage, GIB_ORGANIC);
+				damage, GIB_ORGANIC);
 		}
 
 		for (n = 0; n < 2; n++)

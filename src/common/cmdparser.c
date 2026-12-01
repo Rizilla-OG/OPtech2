@@ -307,7 +307,7 @@ Cbuf_Execute(void)
 
 	Cmd_RunDelayedCommands(); /* optech2: not held up by "wait" */
 
-	if(cmd_wait > 0)
+	if (cmd_wait > 0)
 	{
 		// make sure that "wait" in scripts waits for ~16.66ms (1 frame at 60fps)
 		// regardless of framerate
@@ -476,7 +476,7 @@ Cbuf_AddLateCommands(void)
 
 			i++;
 
-			for (j = i; (text[j] != '+') && !(text[j] == '-' && text[j-1] == ' ') && (text[j] != 0); j++)
+			for (j = i; (text[j] != '+') && !(text[j] == '-' && text[j - 1] == ' ') && (text[j] != 0); j++)
 			{
 			}
 
@@ -523,7 +523,7 @@ Cmd_Exec_f(void)
 	Com_Printf("execing %s.\n", Cmd_Argv(1));
 
 	f[len] = '\n'; // make sure last line has a newline
-	f[len+1] = '\0';
+	f[len + 1] = '\0';
 
 	Cbuf_InsertText(f);
 
@@ -536,9 +536,10 @@ Cmd_Exec_f(void)
 static void
 Cmd_Vstr_f(void)
 {
-	const char	*v;
+	const char *v;
 
-	if (Cmd_Argc() != 2) {
+	if (Cmd_Argc() != 2)
+	{
 		Com_Printf("vstr <variablename> : execute a variable command\n");
 		return;
 	}
@@ -720,7 +721,7 @@ Cmd_MacroExpandString(char *text)
 		if (len >= MAX_STRING_CHARS)
 		{
 			Com_Printf("Expanded line exceeded %i chars, discarded.\n",
-					MAX_STRING_CHARS);
+				MAX_STRING_CHARS);
 			return NULL;
 		}
 
@@ -808,7 +809,7 @@ Cmd_TokenizeString(char *text, qboolean macroExpand)
 			/* strip off any trailing whitespace */
 			l = strlen(cmd_args) - 1;
 
-			for ( ; l >= 0; l--)
+			for (; l >= 0; l--)
 			{
 				if ((unsigned char)cmd_args[l] <= ' ') /* optech2: UTF-8 bytes are text */
 				{
@@ -1106,8 +1107,8 @@ Cmd_CompleteMapCommand(const char *partial)
 		nbMatches = 0;
 		memset(retval, 0, sizeof(retval));
 
-		pmatch = malloc(mapNames.num * sizeof(char*));
-		YQ2_COM_CHECK_OOM(pmatch, "malloc()", (mapNames.num + 1) * sizeof(char*))
+		pmatch = malloc(mapNames.num * sizeof(char *));
+		YQ2_COM_CHECK_OOM(pmatch, "malloc()", (mapNames.num + 1) * sizeof(char *))
 		if (!pmatch)
 		{
 			/* unaware about YQ2_ATTR_NORETURN_FUNCPTR? */
@@ -1173,7 +1174,7 @@ Cmd_CompleteMapCommand(const char *partial)
 				Com_Printf("%s\n", pmatch[j]);
 			}
 
-			//partial complete
+			// partial complete
 			for (j = 0; j < pmatchlen; j++)
 			{
 				size_t k;
@@ -1260,7 +1261,7 @@ Cmd_ExecuteString(char *text)
 		return; /* no tokens */
 	}
 
-	if(Cmd_Argc() > 1 && Q_strcasecmp(cmd_argv[0], "exec") == 0 && Q_strcasecmp(cmd_argv[1], "yq2.cfg") == 0)
+	if (Cmd_Argc() > 1 && Q_strcasecmp(cmd_argv[0], "exec") == 0 && Q_strcasecmp(cmd_argv[1], "yq2.cfg") == 0)
 	{
 		/* exec yq2.cfg is done directly after exec default.cfg, see Qcommon_Init() */
 		doneWithDefaultCfg = true;

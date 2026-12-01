@@ -30,23 +30,21 @@ static int sound_sight;
 static int sound_search;
 
 // Run
-static mframe_t demon_frames_run [] =
-{
-	{ai_run, 20, NULL},
-	{ai_run, 15, NULL},
-	{ai_run, 36, NULL},
-	{ai_run, 20, NULL},
+static mframe_t demon_frames_run[] =
+	{
+		{ai_run, 20, NULL},
+		{ai_run, 15, NULL},
+		{ai_run, 36, NULL},
+		{ai_run, 20, NULL},
 
-	{ai_run, 15, NULL},
-	{ai_run, 36, NULL}
-};
+		{ai_run, 15, NULL},
+		{ai_run, 36, NULL}};
 
 mmove_t demon_move_run = {
 	FRAME_run1,
 	FRAME_run6,
 	demon_frames_run,
-	NULL
-};
+	NULL};
 
 void
 demon_run(edict_t *self)
@@ -57,8 +55,8 @@ demon_run(edict_t *self)
 static qboolean
 check_demon_jump(edict_t *self)
 {
-	vec3_t	dir;
-	float	distance;
+	vec3_t dir;
+	float distance;
 
 	if (!self->enemy)
 		return false;
@@ -91,7 +89,7 @@ demon_jump_touch(edict_t *self, edict_t *other, const cplane_t *plane, const csu
 	{
 		if (VectorLength(self->velocity) > 400)
 		{
-			int	damage = 40 + 10 * random();
+			int damage = 40 + 10 * random();
 
 			T_Damage(other, self, self, vec3_origin, other->s.origin, vec3_origin, damage, 0, 0, 0);
 		}
@@ -132,30 +130,28 @@ demon_roar(edict_t *self)
 }
 
 // Attack
-static mframe_t demon_frames_jump [] =
-{
-	{ai_charge, 0, demon_roar},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, demon_jump},
+static mframe_t demon_frames_jump[] =
+	{
+		{ai_charge, 0, demon_roar},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, demon_jump},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL}};
 
 mmove_t demon_move_jump = {
 	FRAME_leap1,
 	FRAME_leap12,
 	demon_frames_jump,
-	demon_run
-};
+	demon_run};
 
 void
 demon_attack(edict_t *self)
@@ -186,34 +182,32 @@ demon_melee_step(edict_t *self)
 }
 
 // Melee
-static mframe_t demon_frames_melee [] =
-{
-	{ai_charge, 4, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 1, NULL},
+static mframe_t demon_frames_melee[] =
+	{
+		{ai_charge, 4, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 1, NULL},
 
-	{ai_charge, 14, demon_melee_step},
-	{ai_charge, 1, NULL},
-	{ai_charge, 6, NULL},
-	{ai_charge, 8, NULL},
+		{ai_charge, 14, demon_melee_step},
+		{ai_charge, 1, NULL},
+		{ai_charge, 6, NULL},
+		{ai_charge, 8, NULL},
 
-	{ai_charge, 4, NULL},
-	{ai_charge, 2, NULL},
-	{ai_charge, 12, demon_melee_step},
-	{ai_charge, 5, NULL},
+		{ai_charge, 4, NULL},
+		{ai_charge, 2, NULL},
+		{ai_charge, 12, demon_melee_step},
+		{ai_charge, 5, NULL},
 
-	{ai_charge, 8, NULL},
-	{ai_charge, 4, NULL},
-	{ai_charge, 4, NULL}
-};
+		{ai_charge, 8, NULL},
+		{ai_charge, 4, NULL},
+		{ai_charge, 4, NULL}};
 
 mmove_t demon_move_melee = {
 	FRAME_attacka1,
 	FRAME_attacka15,
 	demon_frames_melee,
-	demon_run
-};
+	demon_run};
 
 void
 demon_melee(edict_t *self)
@@ -262,27 +256,25 @@ demon_dead(edict_t *self)
 }
 
 // Death
-static mframe_t demon_frames_die [] =
-{
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+static mframe_t demon_frames_die[] =
+	{
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL}
-};
+		{ai_move, 0, NULL}};
 
 mmove_t demon_move_die = {
 	FRAME_death1,
 	FRAME_death9,
 	demon_frames_die,
-	demon_dead
-};
+	demon_dead};
 
 void
 demon_die(edict_t *self, edict_t *inflictor, edict_t *attacker, int damage, const vec3_t point)

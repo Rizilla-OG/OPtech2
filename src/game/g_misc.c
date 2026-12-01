@@ -153,7 +153,7 @@ gib_think(edict_t *self)
 
 void
 gib_touch(edict_t *self, edict_t *other /* unused */, const cplane_t *plane,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	if (!self)
 	{
@@ -171,8 +171,7 @@ gib_touch(edict_t *self, edict_t *other /* unused */, const cplane_t *plane,
 	{
 		vec3_t normal_angles, right;
 
-		gi.sound(self, CHAN_VOICE, gi.soundindex(
-						"misc/fhit3.wav"), 1, ATTN_NORM, 0);
+		gi.sound(self, CHAN_VOICE, gi.soundindex("misc/fhit3.wav"), 1, ATTN_NORM, 0);
 
 		vectoangles(plane->normal, normal_angles);
 		AngleVectors(normal_angles, NULL, right, NULL);
@@ -189,7 +188,7 @@ gib_touch(edict_t *self, edict_t *other /* unused */, const cplane_t *plane,
 
 void
 gib_die(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker /* unused */,
-		int damage /* unused */, const vec3_t point /* unused */)
+	int damage /* unused */, const vec3_t point /* unused */)
 {
 	if (!self)
 	{
@@ -556,7 +555,7 @@ ThrowClientHead(edict_t *self, int damage)
 
 void
 debris_die(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker /* unused */,
-		int damage /* unused */, const vec3_t point /* unused */)
+	int damage /* unused */, const vec3_t point /* unused */)
 {
 	if (!self)
 	{
@@ -630,7 +629,7 @@ BecomeExplosion1(edict_t *self)
 	{
 		CTFResetFlag(CTF_TEAM1); /* this will free self! */
 		gi.bprintf(PRINT_HIGH, "The %s flag has returned!\n",
-				CTFTeamName(CTF_TEAM1));
+			CTFTeamName(CTF_TEAM1));
 		return;
 	}
 
@@ -638,7 +637,7 @@ BecomeExplosion1(edict_t *self)
 	{
 		CTFResetFlag(CTF_TEAM2); /* this will free self! */
 		gi.bprintf(PRINT_HIGH, "The %s flag has returned!\n",
-				CTFTeamName(CTF_TEAM2));
+			CTFTeamName(CTF_TEAM2));
 		return;
 	}
 
@@ -684,7 +683,7 @@ BecomeExplosion2(edict_t *self)
  */
 void
 path_corner_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	vec3_t v;
 	edict_t *next;
@@ -773,7 +772,7 @@ SP_path_corner(edict_t *self)
 	if (!self->targetname)
 	{
 		gi.dprintf("path_corner with no targetname at %s\n",
-				vtos(self->s.origin));
+			vtos(self->s.origin));
 		G_FreeEdict(self);
 		return;
 	}
@@ -797,7 +796,7 @@ SP_path_corner(edict_t *self)
  */
 void
 point_combat_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	edict_t *activator;
 
@@ -826,9 +825,9 @@ point_combat_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unuse
 		else
 		{
 			gi.dprintf("%s at %s target %s does not exist\n",
-					self->classname,
-					vtos(self->s.origin),
-					self->target);
+				self->classname,
+				vtos(self->s.origin),
+				self->target);
 
 			other->movetarget = self;
 		}
@@ -1073,7 +1072,7 @@ SP_light(edict_t *self)
 
 	/* no targeted lights in deathmatch, because they cause global messages */
 	if ((!self->targetname ||
-		(deathmatch->value && !(self->spawnflags & SPAWNFLAG_LIGHT_ALLOW_IN_DM))) &&
+			(deathmatch->value && !(self->spawnflags & SPAWNFLAG_LIGHT_ALLOW_IN_DM))) &&
 		st.sl_radius == 0)
 	{
 		G_FreeEdict(self);
@@ -1161,18 +1160,18 @@ setup_shadow_lights(void)
 		}
 
 		gi.configstring(CS_SHADOWLIGHTS + i, va("%d;%d;%.3f;%d;%.3f;%.3f;%.3f;%d;%.3f;%.3f;%.3f;%.3f",
-			self->s.number,
-			(int)shadowlightinfo[i].shadowlight.lighttype,
-			shadowlightinfo[i].shadowlight.radius,
-			shadowlightinfo[i].shadowlight.resolution,
-			shadowlightinfo[i].shadowlight.intensity,
-			shadowlightinfo[i].shadowlight.fade_start,
-			shadowlightinfo[i].shadowlight.fade_end,
-			shadowlightinfo[i].shadowlight.lightstyle,
-			shadowlightinfo[i].shadowlight.coneangle,
-			shadowlightinfo[i].shadowlight.conedirection[0],
-			shadowlightinfo[i].shadowlight.conedirection[1],
-			shadowlightinfo[i].shadowlight.conedirection[2]));
+												 self->s.number,
+												 (int)shadowlightinfo[i].shadowlight.lighttype,
+												 shadowlightinfo[i].shadowlight.radius,
+												 shadowlightinfo[i].shadowlight.resolution,
+												 shadowlightinfo[i].shadowlight.intensity,
+												 shadowlightinfo[i].shadowlight.fade_start,
+												 shadowlightinfo[i].shadowlight.fade_end,
+												 shadowlightinfo[i].shadowlight.lightstyle,
+												 shadowlightinfo[i].shadowlight.coneangle,
+												 shadowlightinfo[i].shadowlight.conedirection[0],
+												 shadowlightinfo[i].shadowlight.conedirection[1],
+												 shadowlightinfo[i].shadowlight.conedirection[2]));
 	}
 }
 
@@ -1254,7 +1253,6 @@ SP_dynamic_light(edict_t *self)
 	}
 }
 
-
 /* ===================================================== */
 
 /*
@@ -1323,7 +1321,7 @@ SP_func_wall(edict_t *self)
 
 	/* just a wall */
 	if ((self->spawnflags & (SPAWNFLAG_WALL_TRIGGER_SPAWN | SPAWNFLAG_WALL_TOGGLE |
-			SPAWNFLAG_WALL_START_ON)) == 0)
+								SPAWNFLAG_WALL_START_ON)) == 0)
 	{
 		self->solid = SOLID_BSP;
 		gi.linkentity(self);
@@ -1420,7 +1418,7 @@ SP_func_animation(edict_t *self)
 
 void
 func_object_touch(edict_t *self, edict_t *other, const cplane_t *plane,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	/* only squash thing we fall on top of */
 
@@ -1441,7 +1439,7 @@ func_object_touch(edict_t *self, edict_t *other, const cplane_t *plane,
 	}
 
 	T_Damage(other, self, self, vec3_origin, self->s.origin,
-			vec3_origin, self->dmg, 1, 0, MOD_CRUSH);
+		vec3_origin, self->dmg, 1, 0, MOD_CRUSH);
 }
 
 void
@@ -1545,7 +1543,7 @@ SP_func_object(edict_t *self)
  */
 void
 func_explosive_explode(edict_t *self, edict_t *inflictor, edict_t *attacker,
-		int damage /* unused */, const vec3_t point /* unused */)
+	int damage /* unused */, const vec3_t point /* unused */)
 {
 	vec3_t origin;
 	vec3_t chunkorigin;
@@ -1569,7 +1567,7 @@ func_explosive_explode(edict_t *self, edict_t *inflictor, edict_t *attacker,
 	if (self->dmg)
 	{
 		T_RadiusDamage(self, attacker, self->dmg, NULL,
-				self->dmg + 40, MOD_EXPLOSIVE);
+			self->dmg + 40, MOD_EXPLOSIVE);
 	}
 
 	VectorSubtract(self->s.origin, inflictor->s.origin, self->velocity);
@@ -1809,7 +1807,7 @@ barrel_explode(edict_t *self)
 	}
 
 	T_RadiusDamage(self, self->activator, self->dmg, NULL,
-			self->dmg + 40, MOD_BARREL);
+		self->dmg + 40, MOD_BARREL);
 	VectorCopy(self->s.origin, save);
 	VectorMA(self->absmin, 0.5, self->size, self->s.origin);
 
@@ -1888,7 +1886,7 @@ barrel_explode(edict_t *self)
 
 void
 barrel_delay(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker,
-		int damage /* unused */, const vec3_t point /* unused */)
+	int damage /* unused */, const vec3_t point /* unused */)
 {
 	if (!self || !attacker)
 	{
@@ -2133,9 +2131,10 @@ misc_blackhole_think(edict_t *self)
 	}
 }
 
-void misc_blackhole_transparent (edict_t *ent)
+void
+misc_blackhole_transparent(edict_t *ent)
 {
-	ent->s.renderfx = RF_TRANSLUCENT|RF_NOSHADOW;
+	ent->s.renderfx = RF_TRANSLUCENT | RF_NOSHADOW;
 	ent->prethink = NULL;
 	gi.linkentity(ent);
 }
@@ -2315,8 +2314,7 @@ commander_body_think(edict_t *self)
 
 	if (self->s.frame == 22)
 	{
-		gi.sound(self, CHAN_BODY, gi.soundindex(
-						"tank/thud.wav"), 1, ATTN_NORM, 0);
+		gi.sound(self, CHAN_BODY, gi.soundindex("tank/thud.wav"), 1, ATTN_NORM, 0);
 	}
 }
 
@@ -2347,7 +2345,7 @@ commander_body_drop(edict_t *self)
 
 void
 commander_body_die(edict_t *self, edict_t *inflictor /* unused */,
-		edict_t *attacker /* unused */, int damage, const vec3_t point /* unused */)
+	edict_t *attacker /* unused */, int damage, const vec3_t point /* unused */)
 {
 	if (!self)
 	{
@@ -2461,7 +2459,7 @@ SP_misc_banner(edict_t *ent)
  */
 void
 misc_deadsoldier_die(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker /* unused */,
-		int damage, const vec3_t point /* unused */)
+	int damage, const vec3_t point /* unused */)
 {
 	int n;
 
@@ -2475,8 +2473,7 @@ misc_deadsoldier_die(edict_t *self, edict_t *inflictor /* unused */, edict_t *at
 		return;
 	}
 
-	gi.sound(self, CHAN_BODY, gi.soundindex(
-		"misc/udeath.wav"), 1, ATTN_NORM, 0);
+	gi.sound(self, CHAN_BODY, gi.soundindex("misc/udeath.wav"), 1, ATTN_NORM, 0);
 
 	for (n = 0; n < 4; n++)
 	{
@@ -2602,7 +2599,7 @@ SP_misc_viper(edict_t *ent)
 	ent->use = misc_viper_use;
 	ent->svflags |= SVF_NOCLIENT;
 	ent->moveinfo.accel = ent->moveinfo.decel = ent->moveinfo.speed =
-													ent->speed;
+		ent->speed;
 
 	gi.linkentity(ent);
 }
@@ -2677,7 +2674,7 @@ SP_misc_bigviper(edict_t *ent)
  */
 void
 misc_viper_bomb_touch(edict_t *self, edict_t *other /* unused */, const cplane_t *plane /* unused */,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	if (!self)
 	{
@@ -2867,7 +2864,7 @@ SP_misc_strogg_ship(edict_t *ent)
 	if (!ent->target)
 	{
 		gi.dprintf("%s without a target at %s\n", ent->classname,
-				vtos(ent->absmin));
+			vtos(ent->absmin));
 		G_FreeEdict(ent);
 		return;
 	}
@@ -2908,7 +2905,7 @@ SP_misc_transport(edict_t *ent)
 	if (!ent->target)
 	{
 		gi.dprintf("%s without a target at %s\n", ent->classname,
-				vtos(ent->absmin));
+			vtos(ent->absmin));
 		G_FreeEdict(ent);
 		return;
 	}
@@ -3314,7 +3311,9 @@ static qboolean
 ent_is_target_string(const edict_t *e)
 {
 	return (e && e->inuse &&
-		e->classname && strcmp(e->classname, "target_string") == 0) ? true : false;
+			   e->classname && strcmp(e->classname, "target_string") == 0)
+			   ? true
+			   : false;
 }
 
 static qboolean
@@ -3350,7 +3349,7 @@ func_clock_think(edict_t *self)
 	{
 		*str = '\0';
 
-		if (self->spawnflags & (FUNC_CLOCK_SF_UP|FUNC_CLOCK_SF_DOWN))
+		if (self->spawnflags & (FUNC_CLOCK_SF_UP | FUNC_CLOCK_SF_DOWN))
 		{
 			func_clock_format_counter(self->style, self->health, str, sizeof(str));
 		}
@@ -3444,7 +3443,7 @@ SP_func_clock(edict_t *self)
 	if (!self->target)
 	{
 		gi.dprintf("%s with no target at %s\n", self->classname,
-				vtos(self->s.origin));
+			vtos(self->s.origin));
 
 		G_FreeEdict(self);
 		return;
@@ -3454,7 +3453,7 @@ SP_func_clock(edict_t *self)
 		(self->count <= 0))
 	{
 		gi.dprintf("%s with no count at %s\n", self->classname,
-				vtos(self->s.origin));
+			vtos(self->s.origin));
 
 		G_FreeEdict(self);
 		return;
@@ -3487,7 +3486,7 @@ SP_func_clock(edict_t *self)
 
 void
 teleporter_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	edict_t *dest;
 	int i;
@@ -3527,7 +3526,7 @@ teleporter_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused 
 
 	/* clear the velocity and hold them in place briefly */
 	VectorClear(other->velocity);
-	other->client->ps.pmove.pm_time = 160 >> 3;       /* hold time */
+	other->client->ps.pmove.pm_time = 160 >> 3; /* hold time */
 	other->client->ps.pmove.pm_flags |= PMF_TIME_TELEPORT;
 
 	/* draw the teleport splash at source and on the player */
@@ -3546,7 +3545,7 @@ teleporter_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused 
 	for (i = 0; i < 3; i++)
 	{
 		other->client->ps.pmove.delta_angles[i] = ANGLE2SHORT(
-				dest->s.angles[i] - other->client->resp.cmd_angles[i]);
+			dest->s.angles[i] - other->client->resp.cmd_angles[i]);
 	}
 
 	VectorClear(other->s.angles);
@@ -3684,7 +3683,7 @@ use_nuke(edict_t *self, edict_t *other, edict_t *activator)
 		return;
 	}
 
-	for ( ; from < &g_edicts[globals.num_edicts]; from++)
+	for (; from < &g_edicts[globals.num_edicts]; from++)
 	{
 		if (from == self)
 		{
@@ -3694,7 +3693,7 @@ use_nuke(edict_t *self, edict_t *other, edict_t *activator)
 		if (from->client)
 		{
 			T_Damage(from, self, self, vec3_origin, from->s.origin,
-					vec3_origin, 100000, 1, 0, MOD_TRAP);
+				vec3_origin, 100000, 1, 0, MOD_TRAP);
 		}
 		else if (from->svflags & SVF_MONSTER)
 		{
@@ -3770,7 +3769,7 @@ misc_flare_use(edict_t *self, edict_t *other, edict_t *activator)
 }
 
 void
-SP_misc_flare(edict_t* ent)
+SP_misc_flare(edict_t *ent)
 {
 	int i;
 
@@ -3913,7 +3912,7 @@ misc_hologram_infinity_think(edict_t *self)
  */
 void
 misc_hologram_infinity_use(edict_t *self, edict_t *other /* unused */,
-		edict_t *activator /* unused */)
+	edict_t *activator /* unused */)
 {
 	self->s.modelindex = gi.modelindex("models/objects/holo/tris.md2");
 
@@ -3937,7 +3936,7 @@ misc_hologram_infinity_use(edict_t *self, edict_t *other /* unused */,
 void
 SP_misc_hologram(edict_t *ent)
 {
-	const dmdxframegroup_t * frames;
+	const dmdxframegroup_t *frames;
 	int num, modelindex;
 
 	ent->solid = SOLID_NOT;
@@ -4090,7 +4089,7 @@ SP_misc_text_caption(edict_t *self)
 
 void
 misc_rain_touch(edict_t *self, edict_t *other, const cplane_t *plane,
-		const csurface_t *surf)
+	const csurface_t *surf)
 {
 	G_FreeEdict(self);
 }
@@ -4201,7 +4200,7 @@ SP_misc_rain(edict_t *self)
 /* Drip sound effect thinker */
 void
 misc_drip_touch(edict_t *self, edict_t *other, const cplane_t *plane,
-		const csurface_t *surf)
+	const csurface_t *surf)
 {
 	if (!self->s.skinnum)
 	{
@@ -4300,7 +4299,7 @@ SP_misc_drip(edict_t *self)
 
 void
 fire_fly_touch(edict_t *self, edict_t *other /* unused */, const cplane_t *plane,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	if (self->spawnflags & SPAWNFLAG_LAVABALL_NO_EXPLODE)
 	{
@@ -4361,14 +4360,14 @@ SP_misc_lavaball(edict_t *self)
 }
 
 void
-SP_info_landmark(edict_t* self)
+SP_info_landmark(edict_t *self)
 {
 	VectorCopy(self->s.origin, self->absmin);
 	VectorCopy(self->s.origin, self->absmax);
 }
 
 void
-misc_player_mannequin_use(edict_t * self, edict_t * other, edict_t * activator)
+misc_player_mannequin_use(edict_t *self, edict_t *other, edict_t *activator)
 {
 	int firstframe, lastframe;
 	const char *animname = NULL;
@@ -4376,7 +4375,7 @@ misc_player_mannequin_use(edict_t * self, edict_t * other, edict_t * activator)
 	self->monsterinfo.aiflags |= AI_TARGET_ANGER;
 	self->enemy = activator;
 
-	switch ( self->count )
+	switch (self->count)
 	{
 		case GESTURE_FLIP_OFF:
 			animname = "flipoff";
@@ -4415,7 +4414,7 @@ misc_player_mannequin_use(edict_t * self, edict_t * other, edict_t * activator)
 }
 
 void
-misc_player_mannequin_think(edict_t * self)
+misc_player_mannequin_think(edict_t *self)
 {
 	if (self->last_sound_time <= level.time)
 	{
@@ -4460,7 +4459,7 @@ misc_player_mannequin_think(edict_t * self)
 }
 
 static void
-SetupMannequinModel(edict_t * self, int modelType, const char *weapon, const char *skin)
+SetupMannequinModel(edict_t *self, int modelType, const char *weapon, const char *skin)
 {
 	const char *model_name = NULL;
 	const char *default_skin = NULL;
@@ -4468,36 +4467,36 @@ SetupMannequinModel(edict_t * self, int modelType, const char *weapon, const cha
 	switch (modelType)
 	{
 		case 1:
-			{
-				self->s.skinnum = (MAX_CLIENTS - 1);
-				model_name = "female";
-				default_skin = "venus";
-				break;
-			}
+		{
+			self->s.skinnum = (MAX_CLIENTS - 1);
+			model_name = "female";
+			default_skin = "venus";
+			break;
+		}
 
 		case 2:
-			{
-				self->s.skinnum = (MAX_CLIENTS - 2);
-				model_name = "male";
-				default_skin = "rampage";
-				break;
-			}
+		{
+			self->s.skinnum = (MAX_CLIENTS - 2);
+			model_name = "male";
+			default_skin = "rampage";
+			break;
+		}
 
 		case 3:
-			{
-				self->s.skinnum = (MAX_CLIENTS - 3);
-				model_name = "cyborg";
-				default_skin = "oni911";
-				break;
-			}
+		{
+			self->s.skinnum = (MAX_CLIENTS - 3);
+			model_name = "cyborg";
+			default_skin = "oni911";
+			break;
+		}
 
 		default:
-			{
-				self->s.skinnum = (MAX_CLIENTS - 1);
-				model_name = "female";
-				default_skin = "venus";
-				break;
-			}
+		{
+			self->s.skinnum = (MAX_CLIENTS - 1);
+			model_name = "female";
+			default_skin = "venus";
+			break;
+		}
 	}
 
 	if (model_name)
@@ -4544,7 +4543,7 @@ SetupMannequinModel(edict_t * self, int modelType, const char *weapon, const cha
  * "radius"		- How much to scale the model in-game
  */
 void
-SP_misc_player_mannequin(edict_t * self)
+SP_misc_player_mannequin(edict_t *self)
 {
 	self->movetype = MOVETYPE_NONE;
 	self->solid = SOLID_BBOX;
@@ -4619,7 +4618,8 @@ misc_model_animate(edict_t *self)
  * ANIMATE (optech2) loop "count" frames from "frame",
  *         "wait" seconds per frame (default 0.1)
  */
-void SP_misc_model(edict_t *ent)
+void
+SP_misc_model(edict_t *ent)
 {
 	gi.setmodel(ent, ent->model);
 
@@ -4645,7 +4645,7 @@ void SP_misc_model(edict_t *ent)
  */
 void
 touch_npc_timeminder(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	gi.AddCommandString("menu_savegame\n");
 }

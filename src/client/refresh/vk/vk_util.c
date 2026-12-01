@@ -31,11 +31,12 @@ Returns number of bits set to 1 in (v).
 On specific platforms and compilers you can use instrinsics like:
 
 Visual Studio:
-    return __popcnt(v);
+	return __popcnt(v);
 GCC, Clang:
-    return static_cast<uint32_t>(__builtin_popcount(v));
+	return static_cast<uint32_t>(__builtin_popcount(v));
 */
-static inline uint32_t count_bits_set(uint32_t v)
+static inline uint32_t
+count_bits_set(uint32_t v)
 {
 #if defined(__GNUC__)
 	return __builtin_popcount(v);
@@ -60,9 +61,9 @@ static inline uint32_t count_bits_set(uint32_t v)
  */
 static uint32_t
 get_memory_type(uint32_t mem_req_type_bits,
-								  VkMemoryPropertyFlags mem_prop,
-								  VkMemoryPropertyFlags mem_pref,
-								  VkMemoryPropertyFlags mem_skip)
+	VkMemoryPropertyFlags mem_prop,
+	VkMemoryPropertyFlags mem_pref,
+	VkMemoryPropertyFlags mem_skip)
 {
 	uint32_t mem_type_index = VK_MAX_MEMORY_TYPES;
 	int max_cost = -1;
@@ -75,17 +76,18 @@ get_memory_type(uint32_t mem_req_type_bits,
 		mem_skip |= VK_MEMORY_PROPERTY_LAZILY_ALLOCATED_BIT;
 	}
 
-	for(uint32_t i = 0; i < VK_MAX_MEMORY_TYPES; i++) {
-		if(mem_req_type_bits & (1 << i)) {
+	for (uint32_t i = 0; i < VK_MAX_MEMORY_TYPES; i++)
+	{
+		if (mem_req_type_bits & (1 << i))
+		{
 			VkMemoryPropertyFlags propertyFlags;
 
 			// cache flags
 			propertyFlags = vk_device.mem_properties.memoryTypes[i].propertyFlags;
 			// This memory type contains mem_prop and no mem_skip
-			if(
+			if (
 				(propertyFlags & mem_prop) == mem_prop &&
-				!(propertyFlags & mem_skip)
-			)
+				!(propertyFlags & mem_skip))
 			{
 				int curr_cost;
 
@@ -93,7 +95,7 @@ get_memory_type(uint32_t mem_req_type_bits,
 				// not present in this memory type.
 				curr_cost = count_bits_set(propertyFlags & mem_pref);
 				// Remember memory type with upper cost as has more prefered bits.
-				if(curr_cost > max_cost)
+				if (curr_cost > max_cost)
 				{
 					mem_type_index = i;
 					max_cost = curr_cost;
@@ -104,7 +106,8 @@ get_memory_type(uint32_t mem_req_type_bits,
 	return mem_type_index;
 }
 
-typedef struct MemoryResource_s {
+typedef struct MemoryResource_s
+{
 	// type of memory
 	uint32_t memory_type;
 	// offset step
@@ -145,9 +148,11 @@ memory_type_print(VkMemoryPropertyFlags mem_prop)
 		return;
 	}
 
-#define MPSTR(r, prop) \
-	if((prop & VK_MEMORY_PROPERTY_ ##r) != 0) \
-		{ Com_Printf(" %s", "VK_MEMORY_PROPERTY_"#r); }; \
+#define MPSTR(r, prop)                               \
+	if ((prop & VK_MEMORY_PROPERTY_##r) != 0)        \
+	{                                                \
+		Com_Printf(" %s", "VK_MEMORY_PROPERTY_" #r); \
+	};
 
 	MPSTR(DEVICE_LOCAL_BIT, mem_prop);
 	MPSTR(HOST_VISIBLE_BIT, mem_prop);
@@ -169,7 +174,7 @@ vulkan_memory_types_show(void)
 {
 	Com_Printf("\nMemory blocks:");
 
-	for(uint32_t i = 0; i < VK_MAX_MEMORY_TYPES; i++)
+	for (uint32_t i = 0; i < VK_MAX_MEMORY_TYPES; i++)
 	{
 		if (vk_device.mem_properties.memoryTypes[i].propertyFlags)
 		{
@@ -199,7 +204,7 @@ vulkan_memory_free_unused(void)
 {
 	int pos_global;
 
-	for (pos_global = 0; pos_global < used_memory_size; pos_global ++)
+	for (pos_global = 0; pos_global < used_memory_size; pos_global++)
 	{
 		VkDeviceMemory memory = used_memory[pos_global].memory;
 		if (memory != VK_NULL_HANDLE && !used_memory[pos_global].used)
@@ -226,7 +231,6 @@ vulkan_memory_free_unused(void)
 					memset(&used_memory[pos_local], 0, sizeof(MemoryResource_t));
 				}
 			}
-
 		}
 	}
 }
@@ -235,7 +239,7 @@ void
 vulkan_memory_delete(void)
 {
 	int pos_global;
-	for (pos_global = 0; pos_global < used_memory_size; pos_global ++)
+	for (pos_global = 0; pos_global < used_memory_size; pos_global++)
 	{
 		VkDeviceMemory memory = used_memory[pos_global].memory;
 		if (memory != VK_NULL_HANDLE)
@@ -261,10 +265,10 @@ vulkan_memory_delete(void)
 
 static VkResult
 memory_block_min(VkDeviceSize size,
-		uint32_t memory_type,
-		VkDeviceSize alignment,
-		VkBool32 suballocate,
-		int* block_pos)
+	uint32_t memory_type,
+	VkDeviceSize alignment,
+	VkBool32 suballocate,
+	int *block_pos)
 {
 	int pos;
 	VkDeviceSize min_size = memory_block_threshold;
@@ -278,7 +282,7 @@ memory_block_min(VkDeviceSize size,
 	}
 
 	// search minimal posible size
-	for (pos = 0; pos < used_memory_size; pos ++)
+	for (pos = 0; pos < used_memory_size; pos++)
 	{
 		if (used_memory[pos].memory_type == memory_type &&
 			used_memory[pos].suballocate == suballocate &&
@@ -305,7 +309,7 @@ memory_block_empty(int *block_pos)
 	MemoryResource_t *memory;
 
 	// search empty memory
-	for (pos = *block_pos; pos < used_memory_size; pos ++)
+	for (pos = *block_pos; pos < used_memory_size; pos++)
 	{
 		if (used_memory[pos].memory == VK_NULL_HANDLE)
 		{
@@ -335,10 +339,10 @@ memory_block_empty(int *block_pos)
 
 static VkResult
 memory_block_allocate(VkDeviceSize size,
-		uint32_t memory_type,
-		VkDeviceSize alignment,
-		VkBool32 suballocate,
-		int *block_pos)
+	uint32_t memory_type,
+	VkDeviceSize alignment,
+	VkBool32 suballocate,
+	int *block_pos)
 {
 	int pos = 0;
 	if (memory_block_empty(&pos) == VK_SUCCESS)
@@ -372,8 +376,7 @@ memory_block_allocate(VkDeviceSize size,
 		VkMemoryAllocateInfo mem_alloc_info = {
 			.sType = VK_STRUCTURE_TYPE_MEMORY_ALLOCATE_INFO,
 			.allocationSize = size,
-			.memoryTypeIndex = memory_type
-		};
+			.memoryTypeIndex = memory_type};
 
 		result = vkAllocateMemory(vk_device.logical, &mem_alloc_info, NULL, &memory);
 		if (result == VK_SUCCESS)
@@ -400,11 +403,11 @@ memory_block_allocate(VkDeviceSize size,
 
 static VkResult
 memory_create(VkDeviceSize size,
-		uint32_t memory_type,
-		VkBool32 suballocate,
-		VkDeviceSize alignment,
-		VkDeviceMemory *memory,
-		VkDeviceSize *offset)
+	uint32_t memory_type,
+	VkBool32 suballocate,
+	VkDeviceSize alignment,
+	VkDeviceMemory *memory,
+	VkDeviceSize *offset)
 {
 	int pos = -1;
 	VkResult result;
@@ -455,7 +458,7 @@ static void
 memory_destroy(VkDeviceMemory memory, VkDeviceSize offset)
 {
 	int pos;
-	for (pos = 0; pos < used_memory_size; pos ++)
+	for (pos = 0; pos < used_memory_size; pos++)
 	{
 		if (used_memory[pos].memory == memory && used_memory[pos].offset == offset)
 		{
@@ -468,13 +471,13 @@ memory_destroy(VkDeviceMemory memory, VkDeviceSize offset)
 }
 
 static VkResult
-memory_create_by_property(VkMemoryRequirements* mem_reqs,
-		VkMemoryPropertyFlags mem_properties,
-		VkMemoryPropertyFlags mem_preferences,
-		VkMemoryPropertyFlags mem_skip,
-		VkDeviceMemory *memory,
-		VkDeviceSize *offset,
-		VkMemoryPropertyFlags *flags)
+memory_create_by_property(VkMemoryRequirements *mem_reqs,
+	VkMemoryPropertyFlags mem_properties,
+	VkMemoryPropertyFlags mem_preferences,
+	VkMemoryPropertyFlags mem_skip,
+	VkDeviceMemory *memory,
+	VkDeviceSize *offset,
+	VkMemoryPropertyFlags *flags)
 {
 	VkMemoryPropertyFlags host_visible;
 	uint32_t memory_index;
@@ -510,7 +513,7 @@ memory_create_by_property(VkMemoryRequirements* mem_reqs,
 
 	/* get selected memory properties */
 	mem_properties = vk_device.mem_properties.memoryTypes[memory_index].propertyFlags &
-		(mem_properties | mem_preferences);
+					 (mem_properties | mem_preferences);
 
 	host_visible = mem_properties & VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT;
 
@@ -527,10 +530,10 @@ memory_create_by_property(VkMemoryRequirements* mem_reqs,
 
 VkResult
 buffer_create(BufferResource_t *buf,
-		VkBufferCreateInfo buf_create_info,
-		VkMemoryPropertyFlags mem_properties,
-		VkMemoryPropertyFlags mem_preferences,
-		VkMemoryPropertyFlags mem_skip)
+	VkBufferCreateInfo buf_create_info,
+	VkMemoryPropertyFlags mem_properties,
+	VkMemoryPropertyFlags mem_preferences,
+	VkMemoryPropertyFlags mem_skip)
 {
 	assert(buf_create_info.size > 0);
 	assert(buf);
@@ -540,7 +543,8 @@ buffer_create(BufferResource_t *buf,
 	buf->is_mapped = VK_FALSE;
 
 	result = vkCreateBuffer(vk_device.logical, &buf_create_info, NULL, &buf->buffer);
-	if(result != VK_SUCCESS) {
+	if (result != VK_SUCCESS)
+	{
 		Com_Printf("%s:%d: VkResult verification: %s\n",
 			__func__, __LINE__, QVk_GetError(result));
 		goto fail_buffer;
@@ -552,7 +556,8 @@ buffer_create(BufferResource_t *buf,
 
 	result = memory_create_by_property(&mem_reqs, mem_properties, mem_preferences,
 		mem_skip, &buf->memory, &buf->offset, &buf->flags);
-	if(result != VK_SUCCESS) {
+	if (result != VK_SUCCESS)
+	{
 		Com_Printf("%s:%d: VkResult verification: %s\n",
 			__func__, __LINE__, QVk_GetError(result));
 		goto fail_mem_alloc;
@@ -561,7 +566,8 @@ buffer_create(BufferResource_t *buf,
 	assert(buf->memory != VK_NULL_HANDLE);
 
 	result = vkBindBufferMemory(vk_device.logical, buf->buffer, buf->memory, buf->offset);
-	if(result != VK_SUCCESS) {
+	if (result != VK_SUCCESS)
+	{
 		Com_Printf("%s:%d: VkResult verification: %s\n",
 			__func__, __LINE__, QVk_GetError(result));
 		goto fail_bind_buf_memory;
@@ -576,22 +582,23 @@ fail_mem_alloc:
 fail_buffer:
 	buf->buffer = VK_NULL_HANDLE;
 	buf->memory = VK_NULL_HANDLE;
-	buf->size   = 0;
+	buf->size = 0;
 	return result;
 }
 
 VkResult
 image_create(ImageResource_t *img,
-		VkImageCreateInfo img_create_info,
-		VkMemoryPropertyFlags mem_properties,
-		VkMemoryPropertyFlags mem_preferences,
-		VkMemoryPropertyFlags mem_skip)
+	VkImageCreateInfo img_create_info,
+	VkMemoryPropertyFlags mem_properties,
+	VkMemoryPropertyFlags mem_preferences,
+	VkMemoryPropertyFlags mem_skip)
 {
 	assert(img);
 	VkResult result = VK_SUCCESS;
 
 	result = vkCreateImage(vk_device.logical, &img_create_info, NULL, &img->image);
-	if(result != VK_SUCCESS) {
+	if (result != VK_SUCCESS)
+	{
 		Com_Printf("%s:%d: VkResult verification: %s\n",
 			__func__, __LINE__, QVk_GetError(result));
 		goto fail_buffer;
@@ -604,7 +611,8 @@ image_create(ImageResource_t *img,
 
 	result = memory_create_by_property(&mem_reqs, mem_properties, mem_preferences,
 		mem_skip, &img->memory, &img->offset, NULL);
-	if(result != VK_SUCCESS) {
+	if (result != VK_SUCCESS)
+	{
 		Com_Printf("%s:%d: VkResult verification: %s\n",
 			__func__, __LINE__, QVk_GetError(result));
 		goto fail_mem_alloc;
@@ -613,7 +621,8 @@ image_create(ImageResource_t *img,
 	assert(img->memory != VK_NULL_HANDLE);
 
 	result = vkBindImageMemory(vk_device.logical, img->image, img->memory, img->offset);
-	if(result != VK_SUCCESS) {
+	if (result != VK_SUCCESS)
+	{
 		Com_Printf("%s:%d: VkResult verification: %s\n",
 			__func__, __LINE__, QVk_GetError(result));
 		goto fail_bind_buf_memory;
@@ -628,7 +637,7 @@ fail_mem_alloc:
 fail_buffer:
 	img->image = VK_NULL_HANDLE;
 	img->memory = VK_NULL_HANDLE;
-	img->size   = 0;
+	img->size = 0;
 	return result;
 }
 
@@ -638,14 +647,14 @@ buffer_destroy(BufferResource_t *buf)
 	assert(!buf->is_mapped);
 
 	// buffer should be destroed before bound memory
-	if(buf->buffer != VK_NULL_HANDLE)
+	if (buf->buffer != VK_NULL_HANDLE)
 	{
 		vkDestroyBuffer(vk_device.logical, buf->buffer, NULL);
 		buf->buffer = VK_NULL_HANDLE;
 	}
 
 	// buffer desroed, we can free up memory
-	if(buf->memory != VK_NULL_HANDLE)
+	if (buf->memory != VK_NULL_HANDLE)
 	{
 		memory_destroy(buf->memory, buf->offset);
 		buf->memory = VK_NULL_HANDLE;
@@ -660,14 +669,14 @@ VkResult
 image_destroy(ImageResource_t *img)
 {
 	// image should be destroed before bound memory
-	if(img->image != VK_NULL_HANDLE)
+	if (img->image != VK_NULL_HANDLE)
 	{
 		vkDestroyImage(vk_device.logical, img->image, NULL);
 		img->image = VK_NULL_HANDLE;
 	}
 
 	// image destroed, we can free up memory
-	if(img->memory != VK_NULL_HANDLE)
+	if (img->memory != VK_NULL_HANDLE)
 	{
 		memory_destroy(img->memory, img->offset);
 		img->memory = VK_NULL_HANDLE;
@@ -689,12 +698,10 @@ buffer_flush(const BufferResource_t *buf)
 		return result;
 	}
 
-	VkMappedMemoryRange ranges[1] = {{
-		.sType = VK_STRUCTURE_TYPE_MAPPED_MEMORY_RANGE,
+	VkMappedMemoryRange ranges[1] = {{.sType = VK_STRUCTURE_TYPE_MAPPED_MEMORY_RANGE,
 		.memory = buf->memory,
 		.offset = buf->offset,
-		.size = buf->size
-	}};
+		.size = buf->size}};
 	result = vkFlushMappedMemoryRanges(vk_device.logical, 1, ranges);
 	return result;
 }
@@ -710,15 +717,12 @@ buffer_invalidate(const BufferResource_t *buf)
 		return result;
 	}
 
-	VkMappedMemoryRange ranges[1] = {{
-		.sType = VK_STRUCTURE_TYPE_MAPPED_MEMORY_RANGE,
+	VkMappedMemoryRange ranges[1] = {{.sType = VK_STRUCTURE_TYPE_MAPPED_MEMORY_RANGE,
 		.memory = buf->memory,
 		.offset = buf->offset,
-		.size = buf->size
-	}};
+		.size = buf->size}};
 	result = vkInvalidateMappedMemoryRanges(vk_device.logical, 1, ranges);
 	return result;
-
 }
 
 void *
@@ -731,7 +735,7 @@ buffer_map(BufferResource_t *buf)
 	assert(buf->memory != VK_NULL_HANDLE);
 	assert(buf->size > 0);
 	VK_VERIFY(vkMapMemory(vk_device.logical, buf->memory,
-		buf->offset/*offset*/, buf->size, 0 /*flags*/, &ret));
+		buf->offset /*offset*/, buf->size, 0 /*flags*/, &ret));
 	return ret;
 }
 

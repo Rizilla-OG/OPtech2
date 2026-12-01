@@ -45,7 +45,7 @@ Mod_LoadSprite_BK(const char *mod_name, const void *buffer, int modfilelen)
 	if (modfilelen < (int)sizeof(*sprin))
 	{
 		Com_Printf("%s: %s has incorrect header size (%i should be " YQ2_COM_PRIdS ")\n",
-				__func__, mod_name, modfilelen, sizeof(*sprin));
+			__func__, mod_name, modfilelen, sizeof(*sprin));
 		return NULL;
 	}
 
@@ -55,14 +55,14 @@ Mod_LoadSprite_BK(const char *mod_name, const void *buffer, int modfilelen)
 	if (header.version != SPRITE_VERSION)
 	{
 		Com_Printf("%s has wrong version number (%i should be %i)\n",
-				mod_name, header.version, SPRITE_VERSION);
+			mod_name, header.version, SPRITE_VERSION);
 		return NULL;
 	}
 
 	if (header.numframes < 1)
 	{
 		Com_Printf("%s has wrong number of frames %d\n",
-				mod_name, header.numframes);
+			mod_name, header.numframes);
 		return NULL;
 	}
 
@@ -71,7 +71,7 @@ Mod_LoadSprite_BK(const char *mod_name, const void *buffer, int modfilelen)
 	if (size > modfilelen)
 	{
 		Com_Printf("%s has wrong size %d > %d\n",
-				mod_name, size, modfilelen);
+			mod_name, size, modfilelen);
 		return NULL;
 	}
 
@@ -86,7 +86,7 @@ Mod_LoadSprite_BK(const char *mod_name, const void *buffer, int modfilelen)
 		if (strcmp(ext, "m8"))
 		{
 			Com_Printf("%s has incorrect tile file %s\n",
-					mod_name, sprin->frames[i].name);
+				mod_name, sprin->frames[i].name);
 			return NULL;
 		}
 	}
@@ -100,7 +100,7 @@ Mod_LoadSprite_BK(const char *mod_name, const void *buffer, int modfilelen)
 	sprout->numframes = 1;
 
 	Com_DPrintf("%s: %s has %dx%d size\n",
-			__func__, mod_name, header.width, header.height);
+		__func__, mod_name, header.width, header.height);
 
 	sprout->frames[0].width = header.width;
 	sprout->frames[0].height = header.height;
@@ -137,7 +137,7 @@ Mod_LoadSprite_SP2(const char *mod_name, const void *buffer, int modfilelen)
 	if (modfilelen < sizeof(sprin))
 	{
 		Com_Printf("%s: %s has incorrect header size (%i should be " YQ2_COM_PRIdS ")\n",
-				__func__, mod_name, modfilelen, sizeof(sprin));
+			__func__, mod_name, modfilelen, sizeof(sprin));
 		return NULL;
 	}
 
@@ -146,14 +146,14 @@ Mod_LoadSprite_SP2(const char *mod_name, const void *buffer, int modfilelen)
 	if (header.version != SPRITE_VERSION)
 	{
 		Com_Printf("%s has wrong version number (%i should be %i)\n",
-				mod_name, header.version, SPRITE_VERSION);
+			mod_name, header.version, SPRITE_VERSION);
 		return NULL;
 	}
 
 	if (header.numframes < 1)
 	{
 		Com_Printf("%s has wrong number of frames %d\n",
-				mod_name, header.numframes);
+			mod_name, header.numframes);
 		return NULL;
 	}
 
@@ -162,7 +162,7 @@ Mod_LoadSprite_SP2(const char *mod_name, const void *buffer, int modfilelen)
 	if (size > modfilelen)
 	{
 		Com_Printf("%s has wrong size %d > %d\n",
-				mod_name, size, modfilelen);
+			mod_name, size, modfilelen);
 		return NULL;
 	}
 
@@ -214,7 +214,7 @@ Mod_LoadSprite_SPR(const char *mod_name, const void *buffer, int modfilelen)
 	if (modfilelen < sizeof(pinsprite))
 	{
 		Com_Printf("%s: %s has incorrect header size (%i should be " YQ2_COM_PRIdS ")\n",
-				__func__, mod_name, modfilelen, sizeof(pinsprite));
+			__func__, mod_name, modfilelen, sizeof(pinsprite));
 		return NULL;
 	}
 
@@ -224,7 +224,7 @@ Mod_LoadSprite_SPR(const char *mod_name, const void *buffer, int modfilelen)
 	if (pinsprite.version != IDQ1SPRITE_VERSION)
 	{
 		Com_Printf("%s: %s has wrong version number (%i should be %i)\n",
-				__func__, mod_name, pinsprite.version, ALIAS_VERSION);
+			__func__, mod_name, pinsprite.version, ALIAS_VERSION);
 		return NULL;
 	}
 
@@ -236,7 +236,7 @@ Mod_LoadSprite_SPR(const char *mod_name, const void *buffer, int modfilelen)
 	sprout->version = SPRITE_VERSION;
 	sprout->numframes = pinsprite.nframes;
 
-	curr_pos = (byte*)buffer + sizeof(dq1sprite_t);
+	curr_pos = (byte *)buffer + sizeof(dq1sprite_t);
 	for (i = 0; i < pinsprite.nframes; i++)
 	{
 		int skin_type;
@@ -259,9 +259,7 @@ Mod_LoadSprite_SPR(const char *mod_name, const void *buffer, int modfilelen)
 		sprout->frames[i].width = LittleLong(((int *)curr_pos)[3]);
 		sprout->frames[i].height = LittleLong(((int *)curr_pos)[4]);
 
-		curr_pos += sizeof(int) * 5 + (
-			sprout->frames[i].width * sprout->frames[i].height
-		);
+		curr_pos += sizeof(int) * 5 + (sprout->frames[i].width * sprout->frames[i].height);
 
 		if (curr_pos > ((byte *)buffer + modfilelen))
 		{

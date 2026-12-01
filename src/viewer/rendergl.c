@@ -16,22 +16,22 @@ upload_texture(GLubyte *pixels, int width, int height)
 	}
 
 	/* Generate OpenGL texture */
-	glGenTextures (1, &id);
-	glBindTexture (GL_TEXTURE_2D, id);
+	glGenTextures(1, &id);
+	glBindTexture(GL_TEXTURE_2D, id);
 
-	glTexParameteri (GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
-	glTexParameteri (GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
-	glTexParameteri (GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
-	glTexParameteri (GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
 
 	glTexParameteri(GL_TEXTURE_2D, GL_GENERATE_MIPMAP, GL_FALSE);
 	glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, width,
-			height, 0, GL_RGBA, GL_UNSIGNED_BYTE,
-			pixels);
+		height, 0, GL_RGBA, GL_UNSIGNED_BYTE,
+		pixels);
 
 	skins[skin_count] = id;
 
-	skin_count ++;
+	skin_count++;
 }
 
 /* Palette */
@@ -44,7 +44,7 @@ SCR_LoadImageWithPalette(const char *filename, byte **pic, byte **palette,
 	int *width, int *height, int *bitsPerPixel);
 
 byte *
-image_load(const char* name, int *w, int *h, int *b)
+image_load(const char *name, int *w, int *h, int *b)
 {
 	int bytesPerPixel, i;
 	byte *pic = NULL, *pic_decoded, *palette = NULL;
@@ -134,7 +134,7 @@ RenderPacket(float interp, mem_glcmd_t *packet,
 	pvert2 = &pframe2->verts[packet->index];
 
 	/* Pass texture coordinates to OpenGL */
-	glTexCoord2f (packet->s, packet->t);
+	glTexCoord2f(packet->s, packet->t);
 
 	/* Interpolate normals */
 	for (i = 0; i < 3; i++)
@@ -147,7 +147,7 @@ RenderPacket(float interp, mem_glcmd_t *packet,
 	norm[1] = n_curr[1] + interp * (n_next[1] - n_curr[1]);
 	norm[2] = n_curr[2] + interp * (n_next[2] - n_curr[2]);
 
-	glNormal3fv (norm);
+	glNormal3fv(norm);
 
 	/* Interpolate vertices */
 	v_curr[0] = pframe1->scale[0] * pvert1->v[0] + pframe1->translate[0];
@@ -191,15 +191,15 @@ RenderPacketWithFrame(const dmdx_t *mod, int n, float interp, int *pglcmds)
 			const daliasxframe_t *pframe1, *pframe2;
 			const byte *pframes;
 
-			pframes = (byte*)mod + mod->ofs_frames;
+			pframes = (byte *)mod + mod->ofs_frames;
 			packet = (mem_glcmd_t *)pglcmds;
-			pframe1 = (const daliasxframe_t*)(pframes + mod->framesize * n);
-			pframe2 = (const daliasxframe_t*)(pframes + mod->framesize * ((n + 1) % num_frames));
+			pframe1 = (const daliasxframe_t *)(pframes + mod->framesize * n);
+			pframe2 = (const daliasxframe_t *)(pframes + mod->framesize * ((n + 1) % num_frames));
 
 			RenderPacket(interp, packet, pframe1, pframe2);
 		}
 
-		glEnd ();
+		glEnd();
 	}
 }
 
@@ -241,7 +241,7 @@ RenderFrameItp(int n, float interp, const dmdx_t *mod)
 	irender %= 2;
 
 	num_mesh_nodes = mod->num_meshes;
-	mesh_nodes = (dmdxmesh_t *)((char*)mod + mod->ofs_meshes);
+	mesh_nodes = (dmdxmesh_t *)((char *)mod + mod->ofs_meshes);
 
 	imesh = (imesh + num_mesh_nodes + 1) % (num_mesh_nodes + 1);
 	for (i = 0; i < num_mesh_nodes; i++)
@@ -253,7 +253,7 @@ RenderFrameItp(int n, float interp, const dmdx_t *mod)
 			{
 				int *pglcmds;
 
-				pglcmds = (int*)((byte*)mod + mod->ofs_glcmds);
+				pglcmds = (int *)((byte *)mod + mod->ofs_glcmds);
 
 				/* pglcmds points at the start of the command list */
 				RenderPacketWithFrame(mod, n, interp,
@@ -268,9 +268,9 @@ RenderFrameItp(int n, float interp, const dmdx_t *mod)
 				const byte *pframes;
 				int k, tri_max;
 
-				pframes = (byte*)mod + mod->ofs_frames;
-				pframe1 = (const daliasxframe_t*)(pframes + mod->framesize * n);
-				pframe2 = (const daliasxframe_t*)(pframes + mod->framesize * ((n + 1) % mod->num_frames));
+				pframes = (byte *)mod + mod->ofs_frames;
+				pframe1 = (const daliasxframe_t *)(pframes + mod->framesize * n);
+				pframe2 = (const daliasxframe_t *)(pframes + mod->framesize * ((n + 1) % mod->num_frames));
 				ptri = (dtriangle_t *)((byte *)mod + mod->ofs_tris);
 				pstverts = (dstvert_t *)((byte *)mod + mod->ofs_st);
 
@@ -293,7 +293,7 @@ RenderFrameItp(int n, float interp, const dmdx_t *mod)
 						RenderPacket(interp, &packet, pframe1, pframe2);
 					}
 
-					glEnd ();
+					glEnd();
 				}
 			}
 		}
@@ -322,7 +322,7 @@ Animate(int start, int end, int *frame, float *interp)
 	}
 }
 
-struct image_s*
+struct image_s *
 find_image(const char *name, imagetype_t type)
 {
 	int w, h, b;
@@ -340,7 +340,7 @@ find_image(const char *name, imagetype_t type)
 	}
 	else
 	{
-		R_Printf(PRINT_ALL, "upload %s %dx%d %d\n",name, w, h, b);
+		R_Printf(PRINT_ALL, "upload %s %dx%d %d\n", name, w, h, b);
 		upload_texture(data, w, h);
 		free(data);
 	}
@@ -413,9 +413,8 @@ keyboard(unsigned char key, int x, int y)
 			zdist += 5;
 			break;
 
-
 		case 'q':
-			exit (0);
+			exit(0);
 			break;
 	}
 
@@ -428,16 +427,17 @@ keyboard(unsigned char key, int x, int y)
 /*
  * https://nehe.gamedev.net/article/replacement_for_gluperspective/21002/
  */
-void perspectiveGL( GLdouble fovY, GLdouble aspect, GLdouble zNear, GLdouble zFar )
+void
+perspectiveGL(GLdouble fovY, GLdouble aspect, GLdouble zNear, GLdouble zFar)
 {
 	const GLdouble pi = 3.1415926535897932384626433832795;
 	GLdouble fW, fH;
 
-	//fH = tan( (fovY / 2) / 180 * pi ) * zNear;
-	fH = tan( fovY / 360 * pi ) * zNear;
+	// fH = tan( (fovY / 2) / 180 * pi ) * zNear;
+	fH = tan(fovY / 360 * pi) * zNear;
 	fW = fH * aspect;
 
-	glFrustum( -fW, fW, -fH, fH, zNear, zFar );
+	glFrustum(-fW, fW, -fH, fH, zNear, zFar);
 }
 
 void
@@ -448,12 +448,12 @@ reshape(int w, int h)
 		h = 1;
 	}
 
-	glViewport (0, 0, (GLsizei)w, (GLsizei)h);
+	glViewport(0, 0, (GLsizei)w, (GLsizei)h);
 
-	glMatrixMode (GL_PROJECTION);
-	glLoadIdentity ();
-	perspectiveGL(45.0, w/(GLdouble)h, 0.1, 10000.0);
+	glMatrixMode(GL_PROJECTION);
+	glLoadIdentity();
+	perspectiveGL(45.0, w / (GLdouble)h, 0.1, 10000.0);
 
-	glMatrixMode (GL_MODELVIEW);
-	glLoadIdentity ();
+	glMatrixMode(GL_MODELVIEW);
+	glLoadIdentity();
 }

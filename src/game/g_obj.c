@@ -32,10 +32,10 @@
  * EXPLODE: could explode
  * STOPMOVE: can't be moved
  */
-#define OBJ_NODAMAGE   1
+#define OBJ_NODAMAGE 1
 #define OBJ_WITHEFFECT 2
-#define OBJ_EXPLODE    4
-#define OBJ_STOPMOVE   8
+#define OBJ_EXPLODE 4
+#define OBJ_STOPMOVE 8
 
 void
 destructible_die(edict_t *self, edict_t *inflictor, edict_t *attacker, int damage,
@@ -260,7 +260,8 @@ SP_quake_light_flame(edict_t *self)
 void
 SP_object_flame1(edict_t *self)
 {
-	switch (self->sounds) {
+	switch (self->sounds)
+	{
 		case 1:
 			self->s.sound = gi.soundindex("objects/fire/torchburn.wav");
 			break;
@@ -1593,7 +1594,8 @@ SP_object_big_fire(edict_t *self)
 
 	self->s.frame = 0;
 
-	switch (self->sounds) {
+	switch (self->sounds)
+	{
 		case 1:
 			self->s.sound = gi.soundindex("objects/fire/torchburn.wav");
 			break;
@@ -1621,7 +1623,8 @@ SP_object_campfire(edict_t *self)
 
 	self->s.frame = 0;
 
-	switch (self->sounds) {
+	switch (self->sounds)
+	{
 		case 1:
 			self->s.sound = gi.soundindex("objects/fire/campfire.wav");
 			break;

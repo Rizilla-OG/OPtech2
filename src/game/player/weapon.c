@@ -146,10 +146,10 @@ P_DamageModifier(const edict_t *ent)
 
 void
 P_ProjectSource(const edict_t *ent, const vec3_t distance,
-		vec3_t forward, const vec3_t right, vec3_t result)
+	vec3_t forward, const vec3_t right, vec3_t result)
 {
 	const gclient_t *client = ent->client;
-	const float *point  = ent->s.origin;
+	const float *point = ent->s.origin;
 	vec3_t _distance;
 
 	if (!client)
@@ -177,7 +177,7 @@ P_ProjectSource(const edict_t *ent, const vec3_t distance,
 		VectorSet(start, ent->s.origin[0], ent->s.origin[1], ent->s.origin[2] + ent->viewheight);
 		VectorMA(start, 8192, forward, end);
 
-		trace_t	tr = gi.trace(start, NULL, NULL, end, ent, MASK_SHOT);
+		trace_t tr = gi.trace(start, NULL, NULL, end, ent, MASK_SHOT);
 		if (tr.fraction < 1)
 		{
 			VectorSubtract(tr.endpos, result, forward);
@@ -188,7 +188,7 @@ P_ProjectSource(const edict_t *ent, const vec3_t distance,
 
 static void
 P_ProjectSource2(const edict_t *ent, const vec3_t point, const vec3_t distance,
-		vec3_t forward, const vec3_t right, const vec3_t up, vec3_t result)
+	vec3_t forward, const vec3_t right, const vec3_t up, vec3_t result)
 {
 	const gclient_t *client = ent->client;
 	vec3_t _distance;
@@ -218,7 +218,7 @@ P_ProjectSource2(const edict_t *ent, const vec3_t point, const vec3_t distance,
 		VectorSet(start, ent->s.origin[0], ent->s.origin[1], ent->s.origin[2] + ent->viewheight);
 		VectorMA(start, 8192, forward, end);
 
-		trace_t	tr = gi.trace(start, NULL, NULL, end, ent, MASK_SHOT);
+		trace_t tr = gi.trace(start, NULL, NULL, end, ent, MASK_SHOT);
 		if (tr.fraction < 1)
 		{
 			VectorSubtract(tr.endpos, result, forward);
@@ -455,7 +455,7 @@ Pickup_Weapon(edict_t *ent, edict_t *other)
 		other->client->pers.inventory[index])
 	{
 		if (!(ent->spawnflags & (DROPPED_ITEM | DROPPED_PLAYER_ITEM)) &&
-				(!coop_pickup_weapons->value || (ent->flags & FL_COOP_TAKEN)))
+			(!coop_pickup_weapons->value || (ent->flags & FL_COOP_TAKEN)))
 		{
 			return false; /* leave the weapon for others to pickup */
 		}
@@ -515,7 +515,7 @@ Pickup_Weapon(edict_t *ent, edict_t *other)
 	if ((other->client->pers.weapon != ent->item) &&
 		(other->client->pers.inventory[index] == 1) &&
 		(!deathmatch->value ||
-		 (other->client->pers.weapon == FindItem("blaster"))))
+			(other->client->pers.weapon == FindItem("blaster"))))
 	{
 		other->client->newweapon = ent->item;
 	}
@@ -876,14 +876,14 @@ Use_Weapon(edict_t *ent, const gitem_t *item)
 		if (!ent->client->pers.inventory[ammo_index])
 		{
 			gi.cprintf(ent, PRINT_HIGH, "No %s for %s.\n",
-					ammo_item->pickup_name, item->pickup_name);
+				ammo_item->pickup_name, item->pickup_name);
 			return;
 		}
 
 		if (ent->client->pers.inventory[ammo_index] < item->quantity)
 		{
 			gi.cprintf(ent, PRINT_HIGH, "Not enough %s for %s.\n",
-					ammo_item->pickup_name, item->pickup_name);
+				ammo_item->pickup_name, item->pickup_name);
 			return;
 		}
 	}
@@ -967,7 +967,7 @@ Use_Weapon2(edict_t *ent, const gitem_t *item)
 		if (!ent->client->pers.inventory[ammo_index] && !g_select_empty->value)
 		{
 			gi.cprintf(ent, PRINT_HIGH, "No %s for %s.\n",
-					ammo_item->pickup_name, item->pickup_name);
+				ammo_item->pickup_name, item->pickup_name);
 			return;
 		}
 	}
@@ -995,7 +995,7 @@ Drop_Weapon(edict_t *ent, const gitem_t *item)
 
 	/* see if we're already using it */
 	if (((item == ent->client->pers.weapon) ||
-		 (item == ent->client->newweapon)) &&
+			(item == ent->client->newweapon)) &&
 		(ent->client->pers.inventory[index] == 1))
 	{
 		gi.cprintf(ent, PRINT_HIGH, "Can't drop current weapon\n");
@@ -1059,7 +1059,7 @@ PlayerApplyAttack(edict_t *ent)
 	{
 		P_SetAnimGroup(ent, "attack", FRAME_attack1, FRAME_attack8, 0);
 	}
-	ent->s.frame --;
+	ent->s.frame--;
 }
 
 /*
@@ -1068,13 +1068,12 @@ PlayerApplyAttack(edict_t *ent)
  */
 static void
 Weapon_Generic2(edict_t *ent, int FRAME_ACTIVATE_LAST, int FRAME_FIRE_LAST,
-		int FRAME_IDLE_LAST, int FRAME_DEACTIVATE_LAST, const int *pause_frames,
-		const int *fire_frames, void (*fire)(edict_t *ent))
+	int FRAME_IDLE_LAST, int FRAME_DEACTIVATE_LAST, const int *pause_frames,
+	const int *fire_frames, void (*fire)(edict_t *ent))
 {
 	int n;
-	const unsigned short int change_speed = (g_swap_speed->value > 1)?
-		(g_swap_speed->value < USHRT_MAX)? (unsigned short int)g_swap_speed->value : 1
-		: 1;
+	const unsigned short int change_speed = (g_swap_speed->value > 1) ? (g_swap_speed->value < USHRT_MAX) ? (unsigned short int)g_swap_speed->value : 1
+																	  : 1;
 
 	if (!ent || !fire_frames || !fire)
 	{
@@ -1093,12 +1092,11 @@ Weapon_Generic2(edict_t *ent, int FRAME_ACTIVATE_LAST, int FRAME_FIRE_LAST,
 			ChangeWeapon(ent);
 			return;
 		}
-		else if ( (FRAME_DEACTIVATE_LAST - FRAME_DEACTIVATE_FIRST) >= (4 * change_speed) )
+		else if ((FRAME_DEACTIVATE_LAST - FRAME_DEACTIVATE_FIRST) >= (4 * change_speed))
 		{
 			unsigned short int remainder = FRAME_DEACTIVATE_LAST - ent->client->ps.gunframe;
 			// "if (remainder == 4)" at change_speed == 1
-			if ( ( remainder <= (4 * change_speed) )
-				&& ( remainder > (3 * change_speed) ) )
+			if ((remainder <= (4 * change_speed)) && (remainder > (3 * change_speed)))
 			{
 				Change_Weap_Animation(ent);
 			}
@@ -1126,7 +1124,7 @@ Weapon_Generic2(edict_t *ent, int FRAME_ACTIVATE_LAST, int FRAME_FIRE_LAST,
 		ent->client->weaponstate = WEAPON_DROPPING;
 		ent->client->ps.gunframe = FRAME_DEACTIVATE_FIRST;
 
-		if ( (FRAME_DEACTIVATE_LAST - FRAME_DEACTIVATE_FIRST) < (4 * change_speed) )
+		if ((FRAME_DEACTIVATE_LAST - FRAME_DEACTIVATE_FIRST) < (4 * change_speed))
 		{
 			Change_Weap_Animation(ent);
 		}
@@ -1137,13 +1135,14 @@ Weapon_Generic2(edict_t *ent, int FRAME_ACTIVATE_LAST, int FRAME_FIRE_LAST,
 	if (ent->client->weaponstate == WEAPON_READY)
 	{
 		if (((ent->client->latched_buttons |
-			  ent->client->buttons) & BUTTON_ATTACK))
+				 ent->client->buttons) &
+				BUTTON_ATTACK))
 		{
 			ent->client->latched_buttons &= ~BUTTON_ATTACK;
 
 			if ((!ent->client->ammo_index) ||
 				(ent->client->pers.inventory[ent->client->ammo_index] >=
-				 ent->client->pers.weapon->quantity))
+					ent->client->pers.weapon->quantity))
 			{
 				ent->client->ps.gunframe = FRAME_FIRE_FIRST;
 				ent->client->weaponstate = WEAPON_FIRING;
@@ -1155,8 +1154,7 @@ Weapon_Generic2(edict_t *ent, int FRAME_ACTIVATE_LAST, int FRAME_FIRE_LAST,
 			{
 				if (level.time >= ent->pain_debounce_time)
 				{
-					gi.sound(ent, CHAN_VOICE, gi.soundindex(
-								"weapons/noammo.wav"), 1, ATTN_NORM, 0);
+					gi.sound(ent, CHAN_VOICE, gi.soundindex("weapons/noammo.wav"), 1, ATTN_NORM, 0);
 					ent->pain_debounce_time = level.time + 1;
 				}
 
@@ -1200,13 +1198,11 @@ Weapon_Generic2(edict_t *ent, int FRAME_ACTIVATE_LAST, int FRAME_FIRE_LAST,
 				{
 					if (ent->client->quad_framenum > level.framenum)
 					{
-						gi.sound(ent, CHAN_ITEM, gi.soundindex(
-									"items/damage3.wav"), 1, ATTN_NORM, 0);
+						gi.sound(ent, CHAN_ITEM, gi.soundindex("items/damage3.wav"), 1, ATTN_NORM, 0);
 					}
 					else if (ent->client->double_framenum > level.framenum)
 					{
-						gi.sound(ent, CHAN_ITEM, gi.soundindex(
-									"misc/ddamage3.wav"), 1, ATTN_NORM, 0);
+						gi.sound(ent, CHAN_ITEM, gi.soundindex("misc/ddamage3.wav"), 1, ATTN_NORM, 0);
 					}
 				}
 
@@ -1231,14 +1227,14 @@ Weapon_Generic2(edict_t *ent, int FRAME_ACTIVATE_LAST, int FRAME_FIRE_LAST,
 
 void
 Weapon_Generic(edict_t *ent, int FRAME_ACTIVATE_LAST, int FRAME_FIRE_LAST,
-		int FRAME_IDLE_LAST, int FRAME_DEACTIVATE_LAST, const int *pause_frames,
-		const int *fire_frames, void (*fire)(edict_t *ent))
+	int FRAME_IDLE_LAST, int FRAME_DEACTIVATE_LAST, const int *pause_frames,
+	const int *fire_frames, void (*fire)(edict_t *ent))
 {
 	int oldstate = ent->client->weaponstate;
 
 	Weapon_Generic2(ent, FRAME_ACTIVATE_LAST, FRAME_FIRE_LAST,
-			FRAME_IDLE_LAST, FRAME_DEACTIVATE_LAST, pause_frames,
-			fire_frames, fire);
+		FRAME_IDLE_LAST, FRAME_DEACTIVATE_LAST, pause_frames,
+		fire_frames, fire);
 
 	/* run the weapon frame again if hasted */
 	if ((Q_stricmp(ent->client->pers.weapon->pickup_name, "Grapple") == 0) &&
@@ -1248,13 +1244,13 @@ Weapon_Generic(edict_t *ent, int FRAME_ACTIVATE_LAST, int FRAME_FIRE_LAST,
 	}
 
 	if ((CTFApplyHaste(ent) ||
-		 ((Q_stricmp(ent->client->pers.weapon->pickup_name, "Grapple") == 0) &&
-		  (ent->client->weaponstate != WEAPON_FIRING))) &&
+			((Q_stricmp(ent->client->pers.weapon->pickup_name, "Grapple") == 0) &&
+				(ent->client->weaponstate != WEAPON_FIRING))) &&
 		(oldstate == ent->client->weaponstate))
 	{
 		Weapon_Generic2(ent, FRAME_ACTIVATE_LAST, FRAME_FIRE_LAST,
-				FRAME_IDLE_LAST, FRAME_DEACTIVATE_LAST, pause_frames,
-				fire_frames, fire);
+			FRAME_IDLE_LAST, FRAME_DEACTIVATE_LAST, pause_frames,
+			fire_frames, fire);
 	}
 }
 
@@ -1296,7 +1292,7 @@ Weapon_PredictFramesGeneric(edict_t *ent, const dmdxframegroup_t *frames,
 	}
 
 	Weapon_Generic(ent, last_active, last_pow, last_idle, last_putway,
-			pause_frames, fire_frames, fire);
+		pause_frames, fire_frames, fire);
 }
 
 /*
@@ -1332,13 +1328,11 @@ weapon_grenade_fire(edict_t *ent, qboolean held)
 
 		if (damage_multiplier >= 4)
 		{
-			gi.sound(ent, CHAN_ITEM, gi.soundindex(
-					"items/damage3.wav"), 1, ATTN_NORM, 0);
+			gi.sound(ent, CHAN_ITEM, gi.soundindex("items/damage3.wav"), 1, ATTN_NORM, 0);
 		}
 		else if (damage_multiplier == 2)
 		{
-			gi.sound(ent, CHAN_ITEM, gi.soundindex(
-					"misc/ddamage3.wav"), 1, ATTN_NORM, 0);
+			gi.sound(ent, CHAN_ITEM, gi.soundindex("misc/ddamage3.wav"), 1, ATTN_NORM, 0);
 		}
 	}
 
@@ -1361,11 +1355,11 @@ weapon_grenade_fire(edict_t *ent, qboolean held)
 	}
 
 	P_ProjectSource2(ent, ent->s.origin, offset,
-			forward, right, up, start);
+		forward, right, up, start);
 
 	timer = ent->client->grenade_time - level.time;
 	speed = GRENADE_MINSPEED + (GRENADE_TIMER - timer) *
-		((GRENADE_MAXSPEED - GRENADE_MINSPEED) / GRENADE_TIMER);
+								   ((GRENADE_MAXSPEED - GRENADE_MINSPEED) / GRENADE_TIMER);
 
 	if (speed > GRENADE_MAXSPEED)
 	{
@@ -1431,8 +1425,8 @@ weapon_grenade_fire(edict_t *ent, qboolean held)
 
 static void
 Throw_Generic(edict_t *ent, int FRAME_FIRE_LAST, int FRAME_IDLE_LAST, int FRAME_THROW_SOUND,
-		int FRAME_THROW_HOLD, int FRAME_THROW_FIRE, const int *pause_frames, int EXPLODE,
-		void (*fire)(edict_t *ent, qboolean held))
+	int FRAME_THROW_HOLD, int FRAME_THROW_FIRE, const int *pause_frames, int EXPLODE,
+	void (*fire)(edict_t *ent, qboolean held))
 {
 	if (!ent || !pause_frames || !fire)
 	{
@@ -1455,7 +1449,8 @@ Throw_Generic(edict_t *ent, int FRAME_FIRE_LAST, int FRAME_IDLE_LAST, int FRAME_
 	if (ent->client->weaponstate == WEAPON_READY)
 	{
 		if (((ent->client->latched_buttons |
-			  ent->client->buttons) & BUTTON_ATTACK))
+				 ent->client->buttons) &
+				BUTTON_ATTACK))
 		{
 			ent->client->latched_buttons &= ~BUTTON_ATTACK;
 
@@ -1470,8 +1465,7 @@ Throw_Generic(edict_t *ent, int FRAME_FIRE_LAST, int FRAME_IDLE_LAST, int FRAME_
 			{
 				if (level.time >= ent->pain_debounce_time)
 				{
-					gi.sound(ent, CHAN_VOICE, gi.soundindex(
-								"weapons/noammo.wav"), 1, ATTN_NORM, 0);
+					gi.sound(ent, CHAN_VOICE, gi.soundindex("weapons/noammo.wav"), 1, ATTN_NORM, 0);
 					ent->pain_debounce_time = level.time + 1;
 				}
 
@@ -1511,8 +1505,7 @@ Throw_Generic(edict_t *ent, int FRAME_FIRE_LAST, int FRAME_IDLE_LAST, int FRAME_
 	{
 		if (ent->client->ps.gunframe == FRAME_THROW_SOUND)
 		{
-			gi.sound(ent, CHAN_WEAPON, gi.soundindex(
-							"weapons/hgrena1b.wav"), 1, ATTN_NORM, 0);
+			gi.sound(ent, CHAN_WEAPON, gi.soundindex("weapons/hgrena1b.wav"), 1, ATTN_NORM, 0);
 		}
 
 		if (ent->client->ps.gunframe == FRAME_THROW_HOLD)
@@ -1591,7 +1584,7 @@ Weapon_Grenade(edict_t *ent)
 	}
 
 	Throw_Generic(ent, 15, 48, 5, 11, 12, pause_frames,
-			GRENADE_TIMER, weapon_grenade_fire);
+		GRENADE_TIMER, weapon_grenade_fire);
 }
 
 void
@@ -1730,12 +1723,12 @@ Weapon_GrenadeLauncher(edict_t *ent)
 	}
 
 	Weapon_Generic(ent, 5, 16, 59, 64, pause_frames,
-			fire_frames, weapon_grenadelauncher_fire);
+		fire_frames, weapon_grenadelauncher_fire);
 
 	if (is_quadfire)
 	{
 		Weapon_Generic(ent, 5, 16, 59, 64, pause_frames,
-				fire_frames, weapon_grenadelauncher_fire);
+			fire_frames, weapon_grenadelauncher_fire);
 	}
 }
 
@@ -1751,7 +1744,7 @@ Weapon_ProxLauncher(edict_t *ent)
 	}
 
 	Weapon_Generic(ent, 5, 16, 59, 64, pause_frames,
-			fire_frames, weapon_grenadelauncher_fire);
+		fire_frames, weapon_grenadelauncher_fire);
 }
 
 /*
@@ -1844,12 +1837,12 @@ Weapon_RocketLauncher(edict_t *ent)
 	}
 
 	Weapon_Generic(ent, 4, 12, 50, 54, pause_frames,
-			fire_frames, Weapon_RocketLauncher_Fire);
+		fire_frames, Weapon_RocketLauncher_Fire);
 
 	if (is_quadfire)
 	{
 		Weapon_Generic(ent, 4, 12, 50, 54, pause_frames,
-				fire_frames, Weapon_RocketLauncher_Fire);
+			fire_frames, Weapon_RocketLauncher_Fire);
 	}
 }
 
@@ -1863,7 +1856,7 @@ Weapon_RocketLauncher(edict_t *ent)
 
 static void
 Blaster_Fire(edict_t *ent, vec3_t g_offset, int damage,
-		qboolean hyper, int effect)
+	qboolean hyper, int effect)
 {
 	vec3_t forward, right;
 	vec3_t start;
@@ -1982,12 +1975,12 @@ Weapon_Blaster(edict_t *ent)
 		static const int fire_frames[] = {5, 0};
 
 		Weapon_Generic(ent, 4, 8, 52, 55, pause_frames,
-				fire_frames, Weapon_Blaster_Fire);
+			fire_frames, Weapon_Blaster_Fire);
 
 		if (is_quadfire)
 		{
 			Weapon_Generic(ent, 4, 8, 52, 55, pause_frames,
-					fire_frames, Weapon_Blaster_Fire);
+				fire_frames, Weapon_Blaster_Fire);
 		}
 	}
 	else
@@ -2055,8 +2048,7 @@ Weapon_HyperBlaster_Fire(edict_t *ent)
 		{
 			if (level.time >= ent->pain_debounce_time)
 			{
-				gi.sound(ent, CHAN_VOICE, gi.soundindex(
-							"weapons/noammo.wav"), 1, ATTN_NORM, 0);
+				gi.sound(ent, CHAN_VOICE, gi.soundindex("weapons/noammo.wav"), 1, ATTN_NORM, 0);
 				ent->pain_debounce_time = level.time + 1;
 			}
 
@@ -2111,8 +2103,7 @@ Weapon_HyperBlaster_Fire(edict_t *ent)
 
 	if (ent->client->ps.gunframe == 12)
 	{
-		gi.sound(ent, CHAN_AUTO, gi.soundindex(
-						"weapons/hyprbd1a.wav"), 1, ATTN_NORM, 0);
+		gi.sound(ent, CHAN_AUTO, gi.soundindex("weapons/hyprbd1a.wav"), 1, ATTN_NORM, 0);
 		ent->client->weapon_sound = 0;
 	}
 }
@@ -2129,12 +2120,12 @@ Weapon_HyperBlaster(edict_t *ent)
 	}
 
 	Weapon_Generic(ent, 5, 20, 49, 53, pause_frames,
-			fire_frames, Weapon_HyperBlaster_Fire);
+		fire_frames, Weapon_HyperBlaster_Fire);
 
 	if (is_quadfire)
 	{
 		Weapon_Generic(ent, 5, 20, 49, 53, pause_frames,
-				fire_frames, Weapon_HyperBlaster_Fire);
+			fire_frames, Weapon_HyperBlaster_Fire);
 	}
 }
 
@@ -2184,8 +2175,7 @@ Machinegun_Fire(edict_t *ent)
 
 		if (level.time >= ent->pain_debounce_time)
 		{
-			gi.sound(ent, CHAN_VOICE, gi.soundindex(
-						"weapons/noammo.wav"), 1, ATTN_NORM, 0);
+			gi.sound(ent, CHAN_VOICE, gi.soundindex("weapons/noammo.wav"), 1, ATTN_NORM, 0);
 			ent->pain_debounce_time = level.time + 1;
 		}
 
@@ -2225,7 +2215,7 @@ Machinegun_Fire(edict_t *ent)
 	/* get start / end positions */
 	if ((ent->client->use) && (ent->client->oldplayer))
 	{
-		VectorAdd (ent->client->oldplayer->s.angles, ent->client->kick_angles, angles);
+		VectorAdd(ent->client->oldplayer->s.angles, ent->client->kick_angles, angles);
 	}
 	else
 	{
@@ -2281,12 +2271,12 @@ Weapon_Machinegun(edict_t *ent)
 	}
 
 	Weapon_Generic(ent, 3, 5, 45, 49, pause_frames,
-			fire_frames, Machinegun_Fire);
+		fire_frames, Machinegun_Fire);
 
 	if (is_quadfire)
 	{
 		Weapon_Generic(ent, 3, 5, 45, 49, pause_frames,
-				fire_frames, Machinegun_Fire);
+			fire_frames, Machinegun_Fire);
 	}
 }
 
@@ -2317,8 +2307,7 @@ Chaingun_Fire(edict_t *ent)
 
 	if (ent->client->ps.gunframe == 5)
 	{
-		gi.sound(ent, CHAN_AUTO, gi.soundindex(
-					"weapons/chngnu1a.wav"), 1, ATTN_IDLE, 0);
+		gi.sound(ent, CHAN_AUTO, gi.soundindex("weapons/chngnu1a.wav"), 1, ATTN_IDLE, 0);
 	}
 
 	if ((ent->client->ps.gunframe == 14) &&
@@ -2342,8 +2331,7 @@ Chaingun_Fire(edict_t *ent)
 	if (ent->client->ps.gunframe == 22)
 	{
 		ent->client->weapon_sound = 0;
-		gi.sound(ent, CHAN_AUTO, gi.soundindex(
-					"weapons/chngnd1a.wav"), 1, ATTN_IDLE, 0);
+		gi.sound(ent, CHAN_AUTO, gi.soundindex("weapons/chngnd1a.wav"), 1, ATTN_IDLE, 0);
 	}
 	else
 	{
@@ -2382,8 +2370,7 @@ Chaingun_Fire(edict_t *ent)
 	{
 		if (level.time >= ent->pain_debounce_time)
 		{
-			gi.sound(ent, CHAN_VOICE, gi.soundindex(
-							"weapons/noammo.wav"), 1, ATTN_NORM, 0);
+			gi.sound(ent, CHAN_VOICE, gi.soundindex("weapons/noammo.wav"), 1, ATTN_NORM, 0);
 			ent->pain_debounce_time = level.time + 1;
 		}
 
@@ -2424,7 +2411,7 @@ Chaingun_Fire(edict_t *ent)
 		u = crandom() * 4;
 		VectorSet(offset, 0, r, u + ent->viewheight - 8);
 		P_ProjectSource(ent, offset,
-				forward, right, start);
+			forward, right, start);
 
 		fire_bullet(ent, start, forward, damage, kick,
 			WDef(ent, WDEF_SPREAD_H, DEFAULT_BULLET_HSPREAD), WDef(ent, WDEF_SPREAD_V, DEFAULT_BULLET_VSPREAD),
@@ -2478,7 +2465,7 @@ Weapon_Chaingun(edict_t *ent)
 	if (is_quadfire)
 	{
 		Weapon_Generic(ent, 4, 31, 61, 64, pause_frames,
-				fire_frames, Chaingun_Fire);
+			fire_frames, Chaingun_Fire);
 	}
 }
 
@@ -2588,12 +2575,12 @@ Weapon_Shotgun(edict_t *ent)
 	}
 
 	Weapon_Generic(ent, 7, 18, 36, 39, pause_frames,
-			fire_frames, weapon_shotgun_fire);
+		fire_frames, weapon_shotgun_fire);
 
 	if (is_quadfire)
 	{
 		Weapon_Generic(ent, 7, 18, 36, 39, pause_frames,
-				fire_frames, weapon_shotgun_fire);
+			fire_frames, weapon_shotgun_fire);
 	}
 }
 
@@ -2733,12 +2720,12 @@ Weapon_SuperShotgun(edict_t *ent)
 	}
 
 	Weapon_Generic(ent, 6, 17, 57, 61, pause_frames,
-			fire_frames, weapon_supershotgun_fire);
+		fire_frames, weapon_supershotgun_fire);
 
 	if (is_quadfire)
 	{
 		Weapon_Generic(ent, 6, 17, 57, 61, pause_frames,
-				fire_frames, weapon_supershotgun_fire);
+			fire_frames, weapon_supershotgun_fire);
 	}
 }
 
@@ -2848,12 +2835,12 @@ Weapon_Railgun(edict_t *ent)
 	}
 
 	Weapon_Generic(ent, 3, 18, 56, 61, pause_frames,
-			fire_frames, weapon_railgun_fire);
+		fire_frames, weapon_railgun_fire);
 
 	if (is_quadfire)
 	{
 		Weapon_Generic(ent, 3, 18, 56, 61, pause_frames,
-				fire_frames, weapon_railgun_fire);
+			fire_frames, weapon_railgun_fire);
 	}
 }
 
@@ -2998,12 +2985,12 @@ Weapon_BFG(edict_t *ent)
 	}
 
 	Weapon_Generic(ent, 8, 32, 55, 58, pause_frames,
-			fire_frames, weapon_bfg_fire);
+		fire_frames, weapon_bfg_fire);
 
 	if (is_quadfire)
 	{
 		Weapon_Generic(ent, 8, 32, 55, 58, pause_frames,
-				fire_frames, weapon_bfg_fire);
+			fire_frames, weapon_bfg_fire);
 	}
 }
 
@@ -3012,8 +2999,8 @@ Weapon_BFG(edict_t *ent)
 void
 Weapon_Beta_Disintegrator(edict_t *ent)
 {
-	static const int pause_frames[] = { 30, 37, 45, 0 };
-	static const int fire_frames[] = { 17, 0 };
+	static const int pause_frames[] = {30, 37, 45, 0};
+	static const int fire_frames[] = {17, 0};
 
 	Weapon_Generic(ent, 16, 23, 46, 50, pause_frames, fire_frames, weapon_bfg_fire);
 }
@@ -3056,7 +3043,7 @@ weapon_chainfist_fire(edict_t *ent)
 	P_ProjectSource(ent, offset, forward, right, start);
 
 	fire_player_melee(ent, start, forward, CHAINFIST_REACH, damage,
-			100, 1, MOD_CHAINFIST);
+		100, 1, MOD_CHAINFIST);
 
 	PlayerNoise(ent, start, PNOISE_WEAPON);
 
@@ -3136,7 +3123,7 @@ Weapon_ChainFist(edict_t *ent)
 	}
 
 	Weapon_Generic(ent, 4, 32, 57, 60, pause_frames,
-			fire_frames, weapon_chainfist_fire);
+		fire_frames, weapon_chainfist_fire);
 
 	if ((ent->client->buttons) & BUTTON_ATTACK)
 	{
@@ -3278,7 +3265,7 @@ Weapon_Disintegrator(edict_t *ent)
 	static const int fire_frames[] = {5, 0};
 
 	Weapon_Generic(ent, 4, 9, 29, 34, pause_frames,
-			fire_frames, weapon_tracker_fire);
+		fire_frames, weapon_tracker_fire);
 }
 
 /*
@@ -3383,7 +3370,7 @@ Weapon_ETF_Rifle(edict_t *ent)
 	}
 
 	Weapon_Generic(ent, 4, 7, 37, 41, pause_frames,
-			fire_frames, weapon_etf_rifle_fire);
+		fire_frames, weapon_etf_rifle_fire);
 
 	if ((ent->client->ps.gunframe == 8) &&
 		(ent->client->buttons & BUTTON_ATTACK))
@@ -3428,7 +3415,7 @@ Heatbeam_Fire(edict_t *ent)
 	if (deathmatch->value)
 	{
 		damage = HEATBEAM_DM_DMG;
-		kick = 75;	/* really knock 'em around in deathmatch */
+		kick = 75; /* really knock 'em around in deathmatch */
 	}
 	else
 	{
@@ -3587,12 +3574,12 @@ Weapon_Ionripper(edict_t *ent)
 	}
 
 	Weapon_Generic(ent, 4, 6, 36, 39, pause_frames,
-			fire_frames, weapon_ionripper_fire);
+		fire_frames, weapon_ionripper_fire);
 
 	if (is_quadfire)
 	{
 		Weapon_Generic(ent, 4, 6, 36, 39, pause_frames,
-				fire_frames, weapon_ionripper_fire);
+			fire_frames, weapon_ionripper_fire);
 	}
 }
 
@@ -3643,7 +3630,7 @@ weapon_phalanx_fire(edict_t *ent)
 		damage_radius = 120;
 
 		fire_plasma(ent, start, forward, damage, 725,
-				damage_radius, radius_damage);
+			damage_radius, radius_damage);
 
 		/* send muzzle flash */
 		gi.WriteByte(svc_muzzleflash);
@@ -3660,7 +3647,7 @@ weapon_phalanx_fire(edict_t *ent)
 		v[ROLL] = ent->client->v_angle[ROLL];
 		AngleVectors(v, forward, right, up);
 		fire_plasma(ent, start, forward, damage, 725,
-				damage_radius, radius_damage);
+			damage_radius, radius_damage);
 
 		/* send muzzle flash */
 		gi.WriteByte(svc_muzzleflash);
@@ -3686,12 +3673,12 @@ Weapon_Phalanx(edict_t *ent)
 	}
 
 	Weapon_Generic(ent, 5, 20, 58, 63, pause_frames,
-			fire_frames, weapon_phalanx_fire);
+		fire_frames, weapon_phalanx_fire);
 
 	if (is_quadfire)
 	{
 		Weapon_Generic(ent, 5, 20, 58, 63, pause_frames,
-				fire_frames, weapon_phalanx_fire);
+			fire_frames, weapon_phalanx_fire);
 	}
 }
 
@@ -3726,7 +3713,7 @@ weapon_trap_fire(edict_t *ent, qboolean held)
 
 	timer = ent->client->grenade_time - level.time;
 	speed = GRENADE_MINSPEED + (GRENADE_TIMER - timer) *
-		((GRENADE_MAXSPEED - GRENADE_MINSPEED) / GRENADE_TIMER);
+								   ((GRENADE_MAXSPEED - GRENADE_MINSPEED) / GRENADE_TIMER);
 	fire_trap(ent, start, forward, damage, speed, timer, radius, held);
 
 	G_RemoveAmmo(ent);
@@ -3757,7 +3744,8 @@ Weapon_Trap(edict_t *ent)
 	if (ent->client->weaponstate == WEAPON_READY)
 	{
 		if (((ent->client->latched_buttons |
-			  ent->client->buttons) & BUTTON_ATTACK))
+				 ent->client->buttons) &
+				BUTTON_ATTACK))
 		{
 			ent->client->latched_buttons &= ~BUTTON_ATTACK;
 
@@ -3773,7 +3761,7 @@ Weapon_Trap(edict_t *ent)
 				if (level.time >= ent->pain_debounce_time)
 				{
 					gi.sound(ent, CHAN_VOICE, gi.soundindex("weapons/noammo.wav"),
-							1, ATTN_NORM, 0);
+						1, ATTN_NORM, 0);
 					ent->pain_debounce_time = level.time + 1;
 				}
 
@@ -3807,7 +3795,7 @@ Weapon_Trap(edict_t *ent)
 		if (ent->client->ps.gunframe == 5)
 		{
 			gi.sound(ent, CHAN_WEAPON, gi.soundindex("weapons/trapcock.wav"),
-					1, ATTN_NORM, 0);
+				1, ATTN_NORM, 0);
 		}
 
 		if (ent->client->ps.gunframe == 11)
@@ -3906,7 +3894,7 @@ weapon_flaregun_fire(edict_t *ent)
 	}
 
 	gi.sound(ent, CHAN_RELIABLE + CHAN_WEAPON,
-			gi.soundindex("weapons/grapple/grfire.wav"), volume, ATTN_NORM, 0);
+		gi.soundindex("weapons/grapple/grfire.wav"), volume, ATTN_NORM, 0);
 
 	/* Bump the gunframe */
 	ent->client->ps.gunframe++;
@@ -3935,8 +3923,8 @@ Weapon_FlareGun(edict_t *ent)
 	 * idle   14..49
 	 * putway 50..53
 	 */
-	static const int pause_frames[] = { 14, 23, 50, 0 };
-	static const int fire_frames[] = { 9, 0 };
+	static const int pause_frames[] = {14, 23, 50, 0};
+	static const int fire_frames[] = {9, 0};
 
 	/* Check the top of p_weapon.c for definition of Weapon_Generic */
 	Weapon_Generic(ent, 8, 13, 49, 53, pause_frames,
@@ -3959,8 +3947,7 @@ Weapon_Has_Ammo(edict_t *ent)
 	{
 		if (level.time >= ent->pain_debounce_time)
 		{
-			gi.sound(ent, CHAN_VOICE, gi.soundindex(
-						"weapons/noammo.wav"), 1, ATTN_NORM, 0);
+			gi.sound(ent, CHAN_VOICE, gi.soundindex("weapons/noammo.wav"), 1, ATTN_NORM, 0);
 			ent->pain_debounce_time = level.time + 1;
 		}
 
@@ -3977,11 +3964,11 @@ static void
 Weapon_Deatomizer_Fire(edict_t *ent)
 {
 	int damage;
-	vec3_t	offset;
-	vec3_t	start;
-	vec3_t	forward;
-	vec3_t	right;
-	float	volume;
+	vec3_t offset;
+	vec3_t start;
+	vec3_t forward;
+	vec3_t right;
+	float volume;
 
 	if (!Weapon_Has_Ammo(ent))
 	{
@@ -4045,7 +4032,7 @@ Weapon_Deatomizer_Fire(edict_t *ent)
 
 static void
 Weapon_Plasma_Fire(edict_t *ent, vec3_t g_offset, int damage,
-		int plasma_mode)
+	int plasma_mode)
 {
 	vec3_t offset, start, forward, right;
 
@@ -4268,7 +4255,7 @@ Weapon_ProximityMines_Fire(edict_t *ent)
 
 	timer = ent->client->grenade_time - level.time;
 	speed = GRENADE_MINSPEED + (GRENADE_TIMER - timer) *
-		((GRENADE_MAXSPEED - GRENADE_MINSPEED) / GRENADE_TIMER);
+								   ((GRENADE_MAXSPEED - GRENADE_MINSPEED) / GRENADE_TIMER);
 	fire_proximity_mine(ent, start, forward, speed);
 
 	ent->client->pers.inventory[ent->client->ammo_index]--;
@@ -4355,7 +4342,7 @@ Weapon_ProximityMines(edict_t *ent)
 		}
 
 		if (!ent->client->grenade_blew_up &&
-		    level.time >= ent->client->grenade_time)
+			level.time >= ent->client->grenade_time)
 		{
 			ent->client->weapon_sound = 0;
 			Weapon_ProximityMines_Fire(ent);
@@ -4389,7 +4376,7 @@ Weapon_ProximityMines(edict_t *ent)
 	}
 
 	if ((ent->client->ps.gunframe == 15) &&
-	    (level.time < ent->client->grenade_time))
+		(level.time < ent->client->grenade_time))
 	{
 		return;
 	}
@@ -4479,7 +4466,7 @@ Weapon_DynamicWeapon(edict_t *ent)
 		static const int fire_frames[] = {5, 0};
 
 		Weapon_Generic(ent, 4, 8, 52, 55, pause_frames,
-				fire_frames, Weapon_Pistol_Fire);
+			fire_frames, Weapon_Pistol_Fire);
 	}
 	else if (!strcmp(ent->client->pers.weapon->classname, "weapon_goop"))
 	{
@@ -4487,7 +4474,7 @@ Weapon_DynamicWeapon(edict_t *ent)
 		static const int fire_frames[] = {6, 0};
 
 		Weapon_Generic(ent, 4, 11, 51, 55, pause_frames,
-				fire_frames, weapon_grenadelauncher_fire);
+			fire_frames, weapon_grenadelauncher_fire);
 	}
 	else if (!strcmp(ent->client->pers.weapon->classname, "weapon_rifle"))
 	{
@@ -4495,7 +4482,7 @@ Weapon_DynamicWeapon(edict_t *ent)
 		static const int fire_frames[] = {7, 8, 9, 10, 11, 12, 13, 0};
 
 		Weapon_Generic(ent, 6, 20, 60, 67, pause_frames,
-				fire_frames, Machinegun_Fire);
+			fire_frames, Machinegun_Fire);
 	}
 	else if (!strcmp(ent->client->pers.weapon->classname, "weapon_6bshot"))
 	{
@@ -4503,7 +4490,7 @@ Weapon_DynamicWeapon(edict_t *ent)
 		static const int fire_frames[] = {6, 9, 12, 15, 18, 21, 0};
 
 		Weapon_Generic(ent, 4, 46, 84, 88, pause_frames,
-				fire_frames, weapon_shotgun_fire);
+			fire_frames, weapon_shotgun_fire);
 	}
 	else if (!strcmp(ent->client->pers.weapon->classname, "weapon_biggun"))
 	{
@@ -4511,7 +4498,7 @@ Weapon_DynamicWeapon(edict_t *ent)
 		static const int fire_frames[] = {4, 0};
 
 		Weapon_Generic(ent, 3, 19, 57, 62, pause_frames,
-				fire_frames, weapon_railgun_fire);
+			fire_frames, weapon_railgun_fire);
 	}
 	else if (!strcmp(ent->client->pers.weapon->classname, "weapon_blaze"))
 	{
@@ -4521,11 +4508,10 @@ Weapon_DynamicWeapon(edict_t *ent)
 			16, 17, 18, 19, 20, 21, 22, 23,
 			24, 25, 26, 27, 28, 29, 30, 31,
 			32, 33, 34, 35, 36, 37, 38, 39,
-			40, 41, 42, 43, 0
-		};
+			40, 41, 42, 43, 0};
 
 		Weapon_Generic(ent, 7, 48, 79, 84, pause_frames,
-				fire_frames, Weapon_HyperBlaster_Fire);
+			fire_frames, Weapon_HyperBlaster_Fire);
 	}
 	/* Oblivion mod */
 	else if (!strcmp(ent->client->pers.weapon->classname, "weapon_deatomizer"))
@@ -4534,7 +4520,7 @@ Weapon_DynamicWeapon(edict_t *ent)
 		static const int fire_frames[] = {12, 0};
 
 		Weapon_Generic(ent, 11, 21, 43, 49, pause_frames,
-				fire_frames, Weapon_Deatomizer_Fire);
+			fire_frames, Weapon_Deatomizer_Fire);
 	}
 	else if (!strcmp(ent->client->pers.weapon->classname, "weapon_hellfury"))
 	{
@@ -4542,7 +4528,7 @@ Weapon_DynamicWeapon(edict_t *ent)
 		static const int fire_frames[] = {15, 16, 17, 18, 0};
 
 		Weapon_Generic(ent, 14, 27, 40, 48, pause_frames,
-				fire_frames, Weapon_Hellfury_Fire);
+			fire_frames, Weapon_Hellfury_Fire);
 	}
 	else if (!strcmp(ent->client->pers.weapon->classname, "weapon_plasma_pistol"))
 	{
@@ -4550,7 +4536,7 @@ Weapon_DynamicWeapon(edict_t *ent)
 		static const int fire_frames[] = {7, 0};
 
 		Weapon_Generic(ent, 6, 11, 32, 40, pause_frames,
-				fire_frames, Weapon_PlasmaPistol_Fire);
+			fire_frames, Weapon_PlasmaPistol_Fire);
 	}
 	else if (!strcmp(ent->client->pers.weapon->classname, "weapon_plasma_rifle"))
 	{
@@ -4558,7 +4544,7 @@ Weapon_DynamicWeapon(edict_t *ent)
 		static const int fire_frames[] = {9, 0};
 
 		Weapon_Generic(ent, 7, 10, 24, 32, pause_frames,
-				fire_frames, Weapon_PlasmaRifle_Fire);
+			fire_frames, Weapon_PlasmaRifle_Fire);
 	}
 	else if (!strcmp(ent->client->pers.weapon->classname, "weapon_remote_detonator"))
 	{

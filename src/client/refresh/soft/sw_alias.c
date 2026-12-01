@@ -27,30 +27,29 @@
 #include <stdint.h>
 #include "header/local.h"
 
-#define LIGHT_MIN	5	// lowest light value we'll allow, to avoid the
-				//  need for inner-loop light clamping
+#define LIGHT_MIN 5 // lowest light value we'll allow, to avoid the
+//  need for inner-loop light clamping
 
-int				r_amodels_drawn;
+int r_amodels_drawn;
 
-affinetridesc_t	r_affinetridesc;
+affinetridesc_t r_affinetridesc;
 
-static vec3_t	r_plightvec;
-static vec3_t	r_lerp_move;
+static vec3_t r_plightvec;
+static vec3_t r_lerp_move;
 
-static light3_t	r_ambientlight;
-int		r_aliasblendcolor;
-static vec3_t		r_shadelight;
+static light3_t r_ambientlight;
+int r_aliasblendcolor;
+static vec3_t r_shadelight;
 
-
-static daliasxframe_t	*r_thisframe, *r_lastframe;
-static dmdx_t	*s_pmdl;
+static daliasxframe_t *r_thisframe, *r_lastframe;
+static dmdx_t *s_pmdl;
 
 static vec4_t aliastransform[3];
 static vec4_t aliasworldtransform[3];
 static vec4_t aliasoldworldtransform[3];
 
-static float	s_ziscale;
-static vec3_t	s_alias_forward, s_alias_right, s_alias_up;
+static float s_ziscale;
+static vec3_t s_alias_forward, s_alias_right, s_alias_up;
 
 /*
 ================
@@ -60,8 +59,8 @@ R_AliasProjectAndClipTestFinalVert
 void
 R_AliasProjectAndClipTestFinalVert(finalvert_t *fv)
 {
-	float	zi;
-	float	x, y, z;
+	float zi;
+	float x, y, z;
 
 	// project points
 	x = fv->xyz[0];
@@ -109,7 +108,7 @@ R_AliasTransformFinalVerts(int numpoints, finalvert_t *fv, dxtrivertx_t *newv, f
 	for (i = 0; i < numpoints; i++, fv++, newv++, lerp += 4)
 	{
 		vec3_t plightnormal;
-		float	lightcos;
+		float lightcos;
 		int n;
 
 		for (n = 0; n < 3; n++)
@@ -128,9 +127,9 @@ R_AliasTransformFinalVerts(int numpoints, finalvert_t *fv, dxtrivertx_t *newv, f
 
 		if (lightcos < 0)
 		{
-			int		j;
+			int j;
 
-			for (j=0; j<3; j++)
+			for (j = 0; j < 3; j++)
 			{
 				int temp;
 
@@ -167,21 +166,21 @@ R_AliasTransformFinalVerts(int numpoints, finalvert_t *fv, dxtrivertx_t *newv, f
 static void
 R_AliasPrepareMeshPoints(const entity_t *currententity, const dstvert_t *pstverts, finalvert_t *verts, const dtriangle_t *ptri, const dtriangle_t *ptri_end)
 {
-	if ( ( currententity->flags & RF_WEAPONMODEL ) && ( r_lefthand->value == 1.0F ) )
+	if ((currententity->flags & RF_WEAPONMODEL) && (r_lefthand->value == 1.0F))
 	{
-		while(ptri < ptri_end)
+		while (ptri < ptri_end)
 		{
-			finalvert_t	*pfv[3];
+			finalvert_t *pfv[3];
 
 			pfv[0] = &verts[ptri->index_xyz[0]];
 			pfv[1] = &verts[ptri->index_xyz[1]];
 			pfv[2] = &verts[ptri->index_xyz[2]];
 
-			if ( pfv[0]->flags & pfv[1]->flags & pfv[2]->flags )
+			if (pfv[0]->flags & pfv[1]->flags & pfv[2]->flags)
 			{
 				ptri++;
 
-				continue;	/* completely clipped */
+				continue; /* completely clipped */
 			}
 
 			/* insert s/t coordinates */
@@ -194,7 +193,7 @@ R_AliasPrepareMeshPoints(const entity_t *currententity, const dstvert_t *pstvert
 			pfv[2]->cv.s = pstverts[ptri->index_st[2]].s << SHIFT16XYZ;
 			pfv[2]->cv.t = pstverts[ptri->index_st[2]].t << SHIFT16XYZ;
 
-			if ( ! (pfv[0]->flags | pfv[1]->flags | pfv[2]->flags) )
+			if (!(pfv[0]->flags | pfv[1]->flags | pfv[2]->flags))
 			{
 				/* totally unclipped */
 				R_DrawTriangle(currententity, pfv[2], pfv[1], pfv[0]);
@@ -209,19 +208,19 @@ R_AliasPrepareMeshPoints(const entity_t *currententity, const dstvert_t *pstvert
 	}
 	else
 	{
-		while(ptri < ptri_end)
+		while (ptri < ptri_end)
 		{
-			finalvert_t	*pfv[3];
+			finalvert_t *pfv[3];
 
 			pfv[0] = &verts[ptri->index_xyz[0]];
 			pfv[1] = &verts[ptri->index_xyz[1]];
 			pfv[2] = &verts[ptri->index_xyz[2]];
 
-			if ( pfv[0]->flags & pfv[1]->flags & pfv[2]->flags )
+			if (pfv[0]->flags & pfv[1]->flags & pfv[2]->flags)
 			{
 				ptri++;
 
-				continue;	/* completely clipped */
+				continue; /* completely clipped */
 			}
 
 			/* insert s/t coordinates */
@@ -234,13 +233,13 @@ R_AliasPrepareMeshPoints(const entity_t *currententity, const dstvert_t *pstvert
 			pfv[2]->cv.s = pstverts[ptri->index_st[2]].s << SHIFT16XYZ;
 			pfv[2]->cv.t = pstverts[ptri->index_st[2]].t << SHIFT16XYZ;
 
-			if ( ! (pfv[0]->flags | pfv[1]->flags | pfv[2]->flags) )
+			if (!(pfv[0]->flags | pfv[1]->flags | pfv[2]->flags))
 			{
 				/* totally unclipped */
 				R_DrawTriangle(currententity, pfv[0], pfv[1], pfv[2]);
 			}
 			else
-			{	/* partially clipped */
+			{ /* partially clipped */
 				R_AliasClipTriangle(currententity, pfv[0], pfv[1], pfv[2]);
 			}
 
@@ -279,8 +278,8 @@ R_AliasPreparePoints(const entity_t *currententity, finalvert_t *verts, const fi
 	/* buffer for scalled vert from frame */
 	s_lerped = R_VertBufferRealloc(s_pmdl->num_xyz);
 	colorOnly = 0 != (currententity->flags &
-		(RF_SHELL_RED | RF_SHELL_GREEN | RF_SHELL_BLUE | RF_SHELL_DOUBLE |
-		 RF_SHELL_HALF_DAM));
+						 (RF_SHELL_RED | RF_SHELL_GREEN | RF_SHELL_BLUE | RF_SHELL_DOUBLE |
+							 RF_SHELL_HALF_DAM));
 
 	R_LerpVerts(s_pmdl, currententity->frame, currententity->oldframe,
 		frontlerp, backlerp, (float *)s_lerped, r_lerp_move, currententity->scale,
@@ -288,8 +287,8 @@ R_AliasPreparePoints(const entity_t *currententity, finalvert_t *verts, const fi
 		colorOnly ? ((currententity->flags & RF_WEAPONMODEL) ? 2 : 1) : 0, currententity);
 
 	R_AliasTransformFinalVerts(s_pmdl->num_xyz,
-		verts,	/* destination for transformed verts */
-		r_thisframe->verts,	/* verts from this frame */
+		verts, /* destination for transformed verts */
+		r_thisframe->verts, /* verts from this frame */
 		s_lerped[0]);
 
 	// clip and draw all triangles
@@ -297,7 +296,7 @@ R_AliasPreparePoints(const entity_t *currententity, finalvert_t *verts, const fi
 	pstverts = (dstvert_t *)((byte *)s_pmdl + s_pmdl->ofs_st);
 
 	num_mesh_nodes = s_pmdl->num_meshes;
-	mesh_nodes = (dmdxmesh_t *)((char*)s_pmdl + s_pmdl->ofs_meshes);
+	mesh_nodes = (dmdxmesh_t *)((char *)s_pmdl + s_pmdl->ofs_meshes);
 
 	for (i = 0; i < num_mesh_nodes; i++)
 	{
@@ -316,7 +315,6 @@ R_AliasPreparePoints(const entity_t *currententity, finalvert_t *verts, const fi
 	}
 }
 
-
 /*
 ================
 R_AliasSetUpTransform
@@ -325,34 +323,34 @@ R_AliasSetUpTransform
 static void
 R_AliasSetUpTransform(const entity_t *currententity)
 {
-	int				i;
-	static float	viewmatrix[3][4];
+	int i;
+	static float viewmatrix[3][4];
 
 	// TODO: should really be stored with the entity instead of being reconstructed
 	// TODO: should use a look-up table
 	// TODO: could cache lazily, stored in the entity
 	//
 	// AngleVectors never change angles, we can convert from const
-	AngleVectors((float *)currententity->angles, s_alias_forward, s_alias_right, s_alias_up );
+	AngleVectors((float *)currententity->angles, s_alias_forward, s_alias_right, s_alias_up);
 
 	// TODO: can do this with simple matrix rearrangement
-	memset( aliasworldtransform, 0, sizeof( aliasworldtransform ) );
-	memset( aliasoldworldtransform, 0, sizeof( aliasworldtransform ) );
+	memset(aliasworldtransform, 0, sizeof(aliasworldtransform));
+	memset(aliasoldworldtransform, 0, sizeof(aliasworldtransform));
 
-	for (i=0 ; i<3 ; i++)
+	for (i = 0; i < 3; i++)
 	{
-		aliasoldworldtransform[i][0] = aliasworldtransform[i][0] =  s_alias_forward[i];
+		aliasoldworldtransform[i][0] = aliasworldtransform[i][0] = s_alias_forward[i];
 		aliasoldworldtransform[i][1] = aliasworldtransform[i][1] = -s_alias_right[i];
-		aliasoldworldtransform[i][2] = aliasworldtransform[i][2] =  s_alias_up[i];
+		aliasoldworldtransform[i][2] = aliasworldtransform[i][2] = s_alias_up[i];
 	}
 
-	aliasworldtransform[0][3] = currententity->origin[0]-r_origin[0];
-	aliasworldtransform[1][3] = currententity->origin[1]-r_origin[1];
-	aliasworldtransform[2][3] = currententity->origin[2]-r_origin[2];
+	aliasworldtransform[0][3] = currententity->origin[0] - r_origin[0];
+	aliasworldtransform[1][3] = currententity->origin[1] - r_origin[1];
+	aliasworldtransform[2][3] = currententity->origin[2] - r_origin[2];
 
-	aliasoldworldtransform[0][3] = currententity->oldorigin[0]-r_origin[0];
-	aliasoldworldtransform[1][3] = currententity->oldorigin[1]-r_origin[1];
-	aliasoldworldtransform[2][3] = currententity->oldorigin[2]-r_origin[2];
+	aliasoldworldtransform[0][3] = currententity->oldorigin[0] - r_origin[0];
+	aliasoldworldtransform[1][3] = currententity->oldorigin[1] - r_origin[1];
+	aliasoldworldtransform[2][3] = currententity->oldorigin[2] - r_origin[2];
 
 	// FIXME: can do more efficiently than full concatenation
 	// memcpy( rotationmatrix, t2matrix, sizeof( rotationmatrix ) );
@@ -362,10 +360,10 @@ R_AliasSetUpTransform(const entity_t *currententity)
 	// TODO: should be global, set when vright, etc., set
 	VectorCopy(vright, viewmatrix[0]);
 	VectorCopy(vup, viewmatrix[1]);
-	VectorInverse (viewmatrix[1]);
+	VectorInverse(viewmatrix[1]);
 	VectorCopy(vpn, viewmatrix[2]);
 
-	if ( currententity->flags & RF_WEAPONMODEL )
+	if (currententity->flags & RF_WEAPONMODEL)
 	{
 		viewmatrix[0][3] = 0;
 		viewmatrix[1][3] = 0;
@@ -380,7 +378,7 @@ R_AliasSetUpTransform(const entity_t *currententity)
 
 	// memcpy( aliasworldtransform, rotationmatrix, sizeof( aliastransform ) );
 
-	R_ConcatTransforms (viewmatrix, aliasworldtransform, aliastransform);
+	R_ConcatTransforms(viewmatrix, aliasworldtransform, aliastransform);
 
 	aliasworldtransform[0][3] = currententity->origin[0];
 	aliasworldtransform[1][3] = currententity->origin[1];
@@ -439,7 +437,6 @@ R_AliasSetupSkin(const entity_t *currententity, const model_t *currentmodel)
 
 	return true;
 }
-
 
 /*
 ================
@@ -502,11 +499,10 @@ R_AliasSetupLighting(const entity_t *currententity)
 	}
 
 	// rotate the lighting vector into the model's frame of reference
-	r_plightvec[0] =  DotProduct( lightvec, s_alias_forward );
-	r_plightvec[1] = -DotProduct( lightvec, s_alias_right );
-	r_plightvec[2] =  DotProduct( lightvec, s_alias_up );
+	r_plightvec[0] = DotProduct(lightvec, s_alias_forward);
+	r_plightvec[1] = -DotProduct(lightvec, s_alias_right);
+	r_plightvec[2] = DotProduct(lightvec, s_alias_up);
 }
-
 
 /*
 =================
@@ -520,24 +516,22 @@ R_AliasSetupFrames(const entity_t *currententity, const model_t *currentmodel, d
 	int thisframe = currententity->frame;
 	int lastframe = currententity->oldframe;
 
-	if ( ( thisframe >= pmdl->num_frames ) || ( thisframe < 0 ) )
+	if ((thisframe >= pmdl->num_frames) || (thisframe < 0))
 	{
 		Com_Printf("%s %s: no such thisframe %d\n",
 			__func__, currentmodel->name, thisframe);
 		thisframe = 0;
 	}
-	if ( ( lastframe >= pmdl->num_frames ) || ( lastframe < 0 ) )
+	if ((lastframe >= pmdl->num_frames) || (lastframe < 0))
 	{
 		Com_Printf("%s %s: no such lastframe %d\n",
 			__func__, currentmodel->name, lastframe);
 		lastframe = 0;
 	}
 
-	r_thisframe = (daliasxframe_t *)((byte *)pmdl + pmdl->ofs_frames
-		+ thisframe * pmdl->framesize);
+	r_thisframe = (daliasxframe_t *)((byte *)pmdl + pmdl->ofs_frames + thisframe * pmdl->framesize);
 
-	r_lastframe = (daliasxframe_t *)((byte *)pmdl + pmdl->ofs_frames
-		+ lastframe * pmdl->framesize);
+	r_lastframe = (daliasxframe_t *)((byte *)pmdl + pmdl->ofs_frames + lastframe * pmdl->framesize);
 }
 
 /*
@@ -553,7 +547,7 @@ R_AliasSetUpLerpData(entity_t *currententity, dmdx_t *pmdl)
 	/*
 	** convert entity's angles into discrete vectors for R, U, and F
 	*/
-	AngleVectors (currententity->angles, vectors[0], vectors[1], vectors[2]);
+	AngleVectors(currententity->angles, vectors[0], vectors[1], vectors[2]);
 
 	/*
 	** translation is the vector from last position to this position
@@ -563,9 +557,9 @@ R_AliasSetUpLerpData(entity_t *currententity, dmdx_t *pmdl)
 	/*
 	** move should be the delta back to the previous frame * backlerp
 	*/
-	r_lerp_move[0] =  DotProduct(translation, vectors[0]);	// forward
-	r_lerp_move[1] = -DotProduct(translation, vectors[1]);	// left
-	r_lerp_move[2] =  DotProduct(translation, vectors[2]);	// up
+	r_lerp_move[0] = DotProduct(translation, vectors[0]); // forward
+	r_lerp_move[1] = -DotProduct(translation, vectors[1]); // left
+	r_lerp_move[2] = DotProduct(translation, vectors[2]); // up
 
 	VectorScale(r_lerp_move, currententity->backlerp, r_lerp_move);
 }
@@ -592,7 +586,7 @@ R_DrawAliasModel(entity_t *currententity, const model_t *currentmodel)
 
 	s_pmdl = (dmdx_t *)currentmodel->extradata;
 
-	if ( r_lerpmodels->value == 0 )
+	if (r_lerpmodels->value == 0)
 	{
 		currententity->backlerp = 0;
 	}
@@ -614,7 +608,7 @@ R_DrawAliasModel(entity_t *currententity, const model_t *currentmodel)
 			aliasyscale = aliasxscale;
 		}
 
-		if ( r_lefthand->value == 1.0F )
+		if (r_lefthand->value == 1.0F)
 			aliasxscale = -aliasxscale;
 	}
 
@@ -643,44 +637,44 @@ R_DrawAliasModel(entity_t *currententity, const model_t *currentmodel)
 	*/
 	// added double damage shell
 	// reordered to handle blending
-	if ( currententity->flags & ( RF_SHELL_RED | RF_SHELL_GREEN | RF_SHELL_BLUE | RF_SHELL_DOUBLE | RF_SHELL_HALF_DAM) )
+	if (currententity->flags & (RF_SHELL_RED | RF_SHELL_GREEN | RF_SHELL_BLUE | RF_SHELL_DOUBLE | RF_SHELL_HALF_DAM))
 	{
-		int		color;
+		int color;
 
 		// added double
-		color = currententity->flags & ( RF_SHELL_RED | RF_SHELL_GREEN | RF_SHELL_BLUE | RF_SHELL_DOUBLE | RF_SHELL_HALF_DAM);
+		color = currententity->flags & (RF_SHELL_RED | RF_SHELL_GREEN | RF_SHELL_BLUE | RF_SHELL_DOUBLE | RF_SHELL_HALF_DAM);
 
 		// reordered, new shells after old shells (so they get overriden)
-		if ( color == RF_SHELL_RED )
+		if (color == RF_SHELL_RED)
 			r_aliasblendcolor = SHELL_RED_COLOR;
-		else if ( color == RF_SHELL_GREEN )
+		else if (color == RF_SHELL_GREEN)
 			r_aliasblendcolor = SHELL_GREEN_COLOR;
-		else if ( color == RF_SHELL_BLUE )
+		else if (color == RF_SHELL_BLUE)
 			r_aliasblendcolor = SHELL_BLUE_COLOR;
-		else if ( color == (RF_SHELL_RED | RF_SHELL_GREEN) )
+		else if (color == (RF_SHELL_RED | RF_SHELL_GREEN))
 			r_aliasblendcolor = SHELL_RG_COLOR;
-		else if ( color == (RF_SHELL_RED | RF_SHELL_BLUE) )
+		else if (color == (RF_SHELL_RED | RF_SHELL_BLUE))
 			r_aliasblendcolor = SHELL_RB_COLOR;
-		else if ( color == (RF_SHELL_BLUE | RF_SHELL_GREEN) )
+		else if (color == (RF_SHELL_BLUE | RF_SHELL_GREEN))
 			r_aliasblendcolor = SHELL_BG_COLOR;
 		// added this .. it's yellowish
-		else if ( color == (RF_SHELL_DOUBLE) )
+		else if (color == (RF_SHELL_DOUBLE))
 			r_aliasblendcolor = SHELL_DOUBLE_COLOR;
-		else if ( color == (RF_SHELL_HALF_DAM) )
+		else if (color == (RF_SHELL_HALF_DAM))
 			r_aliasblendcolor = SHELL_HALF_DAM_COLOR;
 		else
 			r_aliasblendcolor = SHELL_WHITE_COLOR;
 
-		if ( currententity->alpha > 0.33 )
+		if (currententity->alpha > 0.33)
 			d_pdrawspans = R_PolysetDrawSpansConstant8_66;
 		else
 			d_pdrawspans = R_PolysetDrawSpansConstant8_33;
 	}
-	else if ( currententity->flags & RF_TRANSLUCENT )
+	else if (currententity->flags & RF_TRANSLUCENT)
 	{
-		if ( currententity->alpha > 0.66 )
+		if (currententity->alpha > 0.66)
 			d_pdrawspans = R_PolysetDrawSpans8_Opaque;
-		else if ( currententity->alpha > 0.33 )
+		else if (currententity->alpha > 0.33)
 			d_pdrawspans = R_PolysetDrawSpans8_66;
 		else
 			d_pdrawspans = R_PolysetDrawSpans8_33;
@@ -702,7 +696,7 @@ R_DrawAliasModel(entity_t *currententity, const model_t *currentmodel)
 
 	R_AliasPreparePoints(currententity, finalverts, finalverts_max);
 
-	if ( currententity->flags & RF_WEAPONMODEL )
+	if (currententity->flags & RF_WEAPONMODEL)
 	{
 		aliasxscale = oldAliasxscale;
 		aliasyscale = oldAliasyscale;

@@ -9,6 +9,10 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **All our C and C++ code is in one style.** The whole tree (Yamagi's code and ours, not the bundled libraries)
+  went through `.clang-format` once: mostly the indent of wrapped lines and spacing in macros, about 5% of lines.
+  No code changed; both renderers draw the same frames to the pixel. `git blame` skips this commit through
+  `.git-blame-ignore-revs`.
 - **Dynamic lights keep the world on the GPU (OpenGL 3 too).** As on Vulkan: the lightmap shader works out which
   lights reach a surface (in front of it, within the light's reach of its plane, as the CPU marked them), so a
   surface lit by a rocket or a muzzle flash stays in the static world buffer instead of going back to the per-frame

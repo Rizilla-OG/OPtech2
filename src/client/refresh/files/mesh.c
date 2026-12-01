@@ -282,7 +282,7 @@ BoneSlerp(const vec4_t qa, const vec4_t qb, float t, vec4_t out)
 	vec4_t q;
 	int i;
 
-	cosom = qa[0]*qb[0] + qa[1]*qb[1] + qa[2]*qb[2] + qa[3]*qb[3];
+	cosom = qa[0] * qb[0] + qa[1] * qb[1] + qa[2] * qb[2] + qa[3] * qb[3];
 
 	if (cosom < 0.0f)
 	{
@@ -348,7 +348,7 @@ R_SkeletalVerts_Worker(size_t start, size_t end, void *user)
 	for (i = start; i < end; i++, lerp += 4)
 	{
 		const dmdx_vertex_t *bind = &mesh_verteces[i];
-		vec3_t result = { 0.0f, 0.0f, 0.0f };
+		vec3_t result = {0.0f, 0.0f, 0.0f};
 		int k, count = bind->count;
 
 		if (bind->start < 0 || count < 0 || bind->start > num_weights - count)
@@ -729,11 +729,9 @@ R_LerpVerts(const dmdx_t *paliashdr, int frame, int oldframe, float frontlerp,
 
 		VectorCopy(base_move, move);
 
-		framep = (daliasxframe_t *)((byte *)paliashdr + paliashdr->ofs_frames
-								+ frame * paliashdr->framesize);
+		framep = (daliasxframe_t *)((byte *)paliashdr + paliashdr->ofs_frames + frame * paliashdr->framesize);
 
-		oldframep = (daliasxframe_t *)((byte *)paliashdr + paliashdr->ofs_frames
-								+ oldframe * paliashdr->framesize);
+		oldframep = (daliasxframe_t *)((byte *)paliashdr + paliashdr->ofs_frames + oldframe * paliashdr->framesize);
 
 		for (i = 0; i < 3; i++)
 		{
@@ -772,27 +770,27 @@ R_GenStripIndexes(unsigned short *data, unsigned from, unsigned to)
 	{
 		/* add two triangles at once, because the vertex order is different
 		 * for odd vs even triangles */
-		*data =  i - 2;
-		data ++;
-		*data =  i - 1;
-		data ++;
-		*data =  i;
-		data ++;
+		*data = i - 2;
+		data++;
+		*data = i - 1;
+		data++;
+		*data = i;
+		data++;
 		*data = i + 1;
-		data ++;
-		*data =  i;
-		data ++;
-		*data =  i - 1;
-		data ++;
+		data++;
+		*data = i;
+		data++;
+		*data = i - 1;
+		data++;
 	}
 
 	if (i < to + 2)
 	{
 		/* add remaining triangle, if any */
-		*data =  i - 2;
-		data ++;
-		*data =  i - 1;
-		data ++;
-		*data =  i;
+		*data = i - 2;
+		data++;
+		*data = i - 1;
+		data++;
+		*data = i;
 	}
 }

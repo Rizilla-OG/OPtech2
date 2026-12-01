@@ -29,11 +29,12 @@
 
 #include "../files/DG_dynarr.h"
 
-typedef struct gl3_shadowinfo_s {
-	vec3_t    lightspot;
-	vec3_t    shadevector;
-	dmdx_t*   paliashdr;
-	entity_t* entity;
+typedef struct gl3_shadowinfo_s
+{
+	vec3_t lightspot;
+	vec3_t shadevector;
+	dmdx_t *paliashdr;
+	entity_t *entity;
 } gl3_shadowinfo_t;
 
 DA_TYPEDEF(gl3_shadowinfo_t, ShadowInfoArray_t);
@@ -57,7 +58,7 @@ GL3_ShutdownMeshes(void)
 }
 
 static void
-DrawAliasFrameLerpCommands(dmdx_t *paliashdr, entity_t* entity, vec3_t shadelight,
+DrawAliasFrameLerpCommands(dmdx_t *paliashdr, entity_t *entity, vec3_t shadelight,
 	int *order, const int *order_end, float alpha, qboolean colorOnly,
 	dxtrivertx_t *verts, vec4_t *s_lerped, const float *shadevector)
 {
@@ -75,7 +76,7 @@ DrawAliasFrameLerpCommands(dmdx_t *paliashdr, entity_t* entity, vec3_t shadeligh
 	while (1)
 	{
 		GLushort nextVtxIdx = da_count(vtxBuf);
-		GLushort* add;
+		GLushort *add;
 		GLenum type;
 		int count;
 
@@ -98,20 +99,20 @@ DrawAliasFrameLerpCommands(dmdx_t *paliashdr, entity_t* entity, vec3_t shadeligh
 			type = GL_TRIANGLE_STRIP;
 		}
 
-		gl3_alias_vtx_t* buf = da_addn_uninit(vtxBuf, count);
+		gl3_alias_vtx_t *buf = da_addn_uninit(vtxBuf, count);
 
 		if (colorOnly)
 		{
 			int i;
-			for (i=0; i<count; ++i)
+			for (i = 0; i < count; ++i)
 			{
 				int j = 0;
 				int index_xyz;
-				gl3_alias_vtx_t* cur = &buf[i];
+				gl3_alias_vtx_t *cur = &buf[i];
 				index_xyz = order[2];
 				order += 3;
 
-				for (j=0; j<3; ++j)
+				for (j = 0; j < 3; ++j)
 				{
 					cur->pos[j] = s_lerped[index_xyz][j];
 					cur->color[j] = shadelight[j];
@@ -124,7 +125,7 @@ DrawAliasFrameLerpCommands(dmdx_t *paliashdr, entity_t* entity, vec3_t shadeligh
 			int i;
 			for (i = 0; i < count; ++i)
 			{
-				gl3_alias_vtx_t* cur = &buf[i];
+				gl3_alias_vtx_t *cur = &buf[i];
 				int index_xyz, n, j = 0;
 				vec3_t normal;
 				float l;
@@ -147,7 +148,7 @@ DrawAliasFrameLerpCommands(dmdx_t *paliashdr, entity_t* entity, vec3_t shadeligh
 				/* shadevector is set above according to rotation (around Z axis I think) */
 				l = DotProduct(normal, shadevector) + 1;
 
-				for (j=0; j<3; ++j)
+				for (j = 0; j < 3; ++j)
 				{
 					cur->pos[j] = s_lerped[index_xyz][j];
 					cur->color[j] = l * shadelight[j];
@@ -172,9 +173,9 @@ DrawAliasFrameLerpCommands(dmdx_t *paliashdr, entity_t* entity, vec3_t shadeligh
 	GL3_BindVAO(gl3state.vaoAlias);
 	GL3_BindVBO(gl3state.vboAlias);
 
-	glBufferData(GL_ARRAY_BUFFER, da_count(vtxBuf)*sizeof(gl3_alias_vtx_t), vtxBuf.p, GL_STREAM_DRAW);
+	glBufferData(GL_ARRAY_BUFFER, da_count(vtxBuf) * sizeof(gl3_alias_vtx_t), vtxBuf.p, GL_STREAM_DRAW);
 	GL3_BindEBO(gl3state.eboAlias);
-	glBufferData(GL_ELEMENT_ARRAY_BUFFER, da_count(idxBuf)*sizeof(GLushort), idxBuf.p, GL_STREAM_DRAW);
+	glBufferData(GL_ELEMENT_ARRAY_BUFFER, da_count(idxBuf) * sizeof(GLushort), idxBuf.p, GL_STREAM_DRAW);
 	glDrawElements(GL_TRIANGLES, da_count(idxBuf), GL_UNSIGNED_SHORT, NULL);
 }
 
@@ -182,7 +183,7 @@ DrawAliasFrameLerpCommands(dmdx_t *paliashdr, entity_t* entity, vec3_t shadeligh
  * Interpolates between two frames and origins
  */
 static void
-DrawAliasFrameLerp(dmdx_t *paliashdr, entity_t* entity, vec3_t shadelight,
+DrawAliasFrameLerp(dmdx_t *paliashdr, entity_t *entity, vec3_t shadelight,
 	const float *shadevector)
 {
 	daliasxframe_t *frame;
@@ -198,11 +199,10 @@ DrawAliasFrameLerp(dmdx_t *paliashdr, entity_t* entity, vec3_t shadelight,
 
 	// draw without texture? used for quad damage effect etc, I think
 	qboolean colorOnly = 0 != (entity->flags &
-			(RF_SHELL_RED | RF_SHELL_GREEN | RF_SHELL_BLUE | RF_SHELL_DOUBLE |
-			 RF_SHELL_HALF_DAM));
+								  (RF_SHELL_RED | RF_SHELL_GREEN | RF_SHELL_BLUE | RF_SHELL_DOUBLE |
+									  RF_SHELL_HALF_DAM));
 
-	frame = (daliasxframe_t *)((byte *)paliashdr + paliashdr->ofs_frames
-							  + entity->frame * paliashdr->framesize);
+	frame = (daliasxframe_t *)((byte *)paliashdr + paliashdr->ofs_frames + entity->frame * paliashdr->framesize);
 
 	order = (int *)((byte *)paliashdr + paliashdr->ofs_glcmds);
 
@@ -218,7 +218,7 @@ DrawAliasFrameLerp(dmdx_t *paliashdr, entity_t* entity, vec3_t shadelight,
 
 	if (gl3_colorlight->value == 0.0f)
 	{
-		float avg = 0.333333f * (shadelight[0]+shadelight[1]+shadelight[2]);
+		float avg = 0.333333f * (shadelight[0] + shadelight[1] + shadelight[2]);
 		shadelight[0] = shadelight[1] = shadelight[2] = avg;
 	}
 
@@ -259,7 +259,7 @@ DrawAliasFrameLerp(dmdx_t *paliashdr, entity_t* entity, vec3_t shadelight,
 	YQ2_STATIC_ASSERT(sizeof(gl3_alias_vtx_t) == 9 * sizeof(GLfloat), "invalid gl3_alias_vtx_t size");
 
 	num_mesh_nodes = paliashdr->num_meshes;
-	mesh_nodes = (dmdxmesh_t *)((char*)paliashdr + paliashdr->ofs_meshes);
+	mesh_nodes = (dmdxmesh_t *)((char *)paliashdr + paliashdr->ofs_meshes);
 
 	for (i = 0; i < num_mesh_nodes; i++)
 	{
@@ -271,7 +271,7 @@ DrawAliasFrameLerp(dmdx_t *paliashdr, entity_t* entity, vec3_t shadelight,
 		DrawAliasFrameLerpCommands(paliashdr, entity, shadelight,
 			order + mesh_nodes[i].ofs_glcmds,
 			order + Q_min(paliashdr->num_glcmds,
-				mesh_nodes[i].ofs_glcmds + mesh_nodes[i].num_glcmds),
+						mesh_nodes[i].ofs_glcmds + mesh_nodes[i].num_glcmds),
 			alpha, colorOnly, frame->verts, s_lerped, shadevector);
 	}
 
@@ -296,7 +296,7 @@ DrawAliasShadowCommands(int *order, const int *order_end, const float *shadevect
 	{
 		GLushort nextVtxIdx = da_count(vtxBuf);
 		int i, j, count;
-		GLushort* add;
+		GLushort *add;
 		GLenum type;
 
 		/* get the vertex count and primitive type */
@@ -318,9 +318,9 @@ DrawAliasShadowCommands(int *order, const int *order_end, const float *shadevect
 			type = GL_TRIANGLE_STRIP;
 		}
 
-		gl3_alias_vtx_t* buf = da_addn_uninit(vtxBuf, count);
+		gl3_alias_vtx_t *buf = da_addn_uninit(vtxBuf, count);
 
-		for (i=0; i<count; ++i)
+		for (i = 0; i < count; ++i)
 		{
 			vec3_t point;
 
@@ -333,7 +333,8 @@ DrawAliasShadowCommands(int *order, const int *order_end, const float *shadevect
 
 			VectorCopy(point, buf[i].pos);
 
-			for (j=0; j<4; ++j)  buf[i].color[j] = color[j];
+			for (j = 0; j < 4; ++j)
+				buf[i].color[j] = color[j];
 
 			order += 3;
 		}
@@ -354,14 +355,14 @@ DrawAliasShadowCommands(int *order, const int *order_end, const float *shadevect
 	GL3_BindVAO(gl3state.vaoAlias);
 	GL3_BindVBO(gl3state.vboAlias);
 
-	glBufferData(GL_ARRAY_BUFFER, da_count(vtxBuf)*sizeof(gl3_alias_vtx_t), vtxBuf.p, GL_STREAM_DRAW);
+	glBufferData(GL_ARRAY_BUFFER, da_count(vtxBuf) * sizeof(gl3_alias_vtx_t), vtxBuf.p, GL_STREAM_DRAW);
 	GL3_BindEBO(gl3state.eboAlias);
-	glBufferData(GL_ELEMENT_ARRAY_BUFFER, da_count(idxBuf)*sizeof(GLushort), idxBuf.p, GL_STREAM_DRAW);
+	glBufferData(GL_ELEMENT_ARRAY_BUFFER, da_count(idxBuf) * sizeof(GLushort), idxBuf.p, GL_STREAM_DRAW);
 	glDrawElements(GL_TRIANGLES, da_count(idxBuf), GL_UNSIGNED_SHORT, NULL);
 }
 
 static void
-DrawAliasShadow(gl3_shadowinfo_t* shadowInfo)
+DrawAliasShadow(gl3_shadowinfo_t *shadowInfo)
 {
 	int *order, i;
 	float height = 0, lheight;
@@ -369,8 +370,8 @@ DrawAliasShadow(gl3_shadowinfo_t* shadowInfo)
 	dmdxmesh_t *mesh_nodes;
 	vec4_t *s_lerped;
 
-	dmdx_t* paliashdr = shadowInfo->paliashdr;
-	entity_t* entity = shadowInfo->entity;
+	dmdx_t *paliashdr = shadowInfo->paliashdr;
+	entity_t *entity = shadowInfo->entity;
 
 	vec3_t shadevector;
 	VectorCopy(shadowInfo->shadevector, shadevector);
@@ -405,14 +406,14 @@ DrawAliasShadow(gl3_shadowinfo_t* shadowInfo)
 	height = -lheight + 0.1f;
 
 	num_mesh_nodes = paliashdr->num_meshes;
-	mesh_nodes = (dmdxmesh_t *)((char*)paliashdr + paliashdr->ofs_meshes);
+	mesh_nodes = (dmdxmesh_t *)((char *)paliashdr + paliashdr->ofs_meshes);
 
 	for (i = 0; i < num_mesh_nodes; i++)
 	{
 		DrawAliasShadowCommands(
 			order + mesh_nodes[i].ofs_glcmds,
 			order + Q_min(paliashdr->num_glcmds,
-				mesh_nodes[i].ofs_glcmds + mesh_nodes[i].num_glcmds),
+						mesh_nodes[i].ofs_glcmds + mesh_nodes[i].num_glcmds),
 			shadevector, height, lheight, s_lerped);
 	}
 
@@ -452,7 +453,7 @@ GL3_DrawAliasModel(entity_t *currententity)
 		}
 	}
 
-	model_t* model = currententity->model;
+	model_t *model = currententity->model;
 	paliashdr = (dmdx_t *)model->extradata;
 
 	if (r_worldmodel)
@@ -497,8 +498,7 @@ GL3_DrawAliasModel(entity_t *currententity)
 		origProjViewMat = gl3state.uni3DData.transProjViewMat4;
 
 		// render weapon with a different FOV (r_gunfov) so it's not distorted at high view FOV
-		hmm_mat4 projMat = GL3_SetPerspective( (r_gunfov->value < 0)?
-				r_newrefdef.fov_y : r_gunfov->value );
+		hmm_mat4 projMat = GL3_SetPerspective((r_gunfov->value < 0) ? r_newrefdef.fov_y : r_gunfov->value);
 
 		if (r_lefthand->value == 1.0F)
 		{
@@ -508,17 +508,17 @@ GL3_DrawAliasModel(entity_t *currententity)
 			// of projection matrix
 			for (j = 0; j < 4; ++j)
 			{
-				projMat.Elements[0][j] = - projMat.Elements[0][j];
+				projMat.Elements[0][j] = -projMat.Elements[0][j];
 			}
 
-			//GL3_UpdateUBO3D(); Note: GL3_RotateForEntity() will call this,no need to do it twice before drawing
+			// GL3_UpdateUBO3D(); Note: GL3_RotateForEntity() will call this,no need to do it twice before drawing
 
 			glCullFace(GL_BACK);
 		}
 		gl3state.uni3DData.transProjViewMat4 = HMM_MultiplyMat4(projMat, gl3state.viewMat3D);
 	}
 
-	//glPushMatrix();
+	// glPushMatrix();
 	origModelMat = gl3state.uni3DData.transModelMat4;
 
 	/* optech2: the entity's effect shader (model_fx.glsl); the block goes up with the rotation.
@@ -573,7 +573,7 @@ GL3_DrawAliasModel(entity_t *currententity)
 		(currententity->frame < 0))
 	{
 		Com_DPrintf("%s %s: no such frame %d\n",
-				__func__, model->name, currententity->frame);
+			__func__, model->name, currententity->frame);
 		currententity->frame = 0;
 		currententity->oldframe = 0;
 	}
@@ -582,7 +582,7 @@ GL3_DrawAliasModel(entity_t *currententity)
 		(currententity->oldframe < 0))
 	{
 		Com_DPrintf("%s %s: no such oldframe %d\n",
-				__func__, model->name, currententity->oldframe);
+			__func__, model->name, currententity->oldframe);
 		currententity->frame = 0;
 		currententity->oldframe = 0;
 	}
@@ -598,7 +598,7 @@ GL3_DrawAliasModel(entity_t *currententity)
 		}
 	}
 
-	//glPopMatrix();
+	// glPopMatrix();
 	gl3state.uni3DData.transModelMat4 = origModelMat;
 	gl3state.uni3DData.fx = HMM_Vec4(0.0f, 0.0f, 0.0f, 0.0f); /* optech2: no effect on what's drawn next */
 	GL3_UpdateUBO3D();
@@ -649,7 +649,7 @@ GL3_DrawAliasShadows(void)
 		return;
 	}
 
-	//glPushMatrix();
+	// glPushMatrix();
 	hmm_mat4 oldMat = gl3state.uni3DData.transModelMat4;
 
 	glEnable(GL_BLEND);
@@ -662,14 +662,14 @@ GL3_DrawAliasShadows(void)
 		glStencilOp(GL_KEEP, GL_KEEP, GL_INCR);
 	}
 
-	for (size_t i=0; i<numShadowModels; ++i)
+	for (size_t i = 0; i < numShadowModels; ++i)
 	{
-		gl3_shadowinfo_t* si = &shadowModels.p[i]; // XXX da_getptr(shadowModels, i);
-		entity_t* e = si->entity;
+		gl3_shadowinfo_t *si = &shadowModels.p[i]; // XXX da_getptr(shadowModels, i);
+		entity_t *e = si->entity;
 
 		/* don't rotate shadows on ungodly axes */
-		//glTranslatef(e->origin[0], e->origin[1], e->origin[2]);
-		//glRotatef(e->angles[1], 0, 0, 1);
+		// glTranslatef(e->origin[0], e->origin[1], e->origin[2]);
+		// glRotatef(e->angles[1], 0, 0, 1);
 		hmm_mat4 rotTransMat = HMM_Rotate(e->angles[1], HMM_Vec3(0, 0, 1));
 		VectorCopy(e->origin, rotTransMat.Elements[3]);
 		gl3state.uni3DData.transModelMat4 = HMM_MultiplyMat4(oldMat, rotTransMat);
@@ -685,7 +685,7 @@ GL3_DrawAliasShadows(void)
 
 	glDisable(GL_BLEND);
 
-	//glPopMatrix();
+	// glPopMatrix();
 	gl3state.uni3DData.transModelMat4 = oldMat;
 	GL3_UpdateUBO3D();
 }

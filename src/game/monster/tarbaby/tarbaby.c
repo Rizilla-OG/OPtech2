@@ -35,17 +35,15 @@ tarbaby_unbounce(edict_t *self)
 }
 
 // Stand
-static mframe_t tarbaby_frames_stand [] =
-{
-	{ai_stand, 0, tarbaby_unbounce}
-};
+static mframe_t tarbaby_frames_stand[] =
+	{
+		{ai_stand, 0, tarbaby_unbounce}};
 
 mmove_t tarbaby_move_stand = {
 	FRAME_walk1,
 	FRAME_walk1,
 	tarbaby_frames_stand,
-	NULL
-};
+	NULL};
 
 void
 tarbaby_stand(edict_t *self)
@@ -54,47 +52,45 @@ tarbaby_stand(edict_t *self)
 }
 
 // Run
-static mframe_t tarbaby_frames_run [] =
-{
-	{ai_run, 0, NULL},
-	{ai_run, 0, NULL},
-	{ai_run, 0, NULL},
-	{ai_run, 0, NULL},
+static mframe_t tarbaby_frames_run[] =
+	{
+		{ai_run, 0, NULL},
+		{ai_run, 0, NULL},
+		{ai_run, 0, NULL},
+		{ai_run, 0, NULL},
 
-	{ai_run, 0, NULL},
-	{ai_run, 0, NULL},
-	{ai_run, 0, NULL},
-	{ai_run, 0, NULL},
+		{ai_run, 0, NULL},
+		{ai_run, 0, NULL},
+		{ai_run, 0, NULL},
+		{ai_run, 0, NULL},
 
-	{ai_run, 0, NULL},
-	{ai_run, 0, NULL},
-	{ai_run, 2, NULL},
-	{ai_run, 2, NULL},
+		{ai_run, 0, NULL},
+		{ai_run, 0, NULL},
+		{ai_run, 2, NULL},
+		{ai_run, 2, NULL},
 
-	{ai_run, 2, NULL},
-	{ai_run, 2, NULL},
-	{ai_run, 2, NULL},
-	{ai_run, 2, NULL},
+		{ai_run, 2, NULL},
+		{ai_run, 2, NULL},
+		{ai_run, 2, NULL},
+		{ai_run, 2, NULL},
 
-	{ai_run, 2, NULL},
-	{ai_run, 2, NULL},
-	{ai_run, 2, NULL},
-	{ai_run, 2, NULL},
+		{ai_run, 2, NULL},
+		{ai_run, 2, NULL},
+		{ai_run, 2, NULL},
+		{ai_run, 2, NULL},
 
-	{ai_run, 2, NULL},
-	{ai_run, 2, NULL},
-	{ai_run, 2, NULL},
-	{ai_run, 2, NULL},
+		{ai_run, 2, NULL},
+		{ai_run, 2, NULL},
+		{ai_run, 2, NULL},
+		{ai_run, 2, NULL},
 
-	{ai_run, 2, NULL}
-};
+		{ai_run, 2, NULL}};
 
 mmove_t tarbaby_move_run = {
 	FRAME_run1,
 	FRAME_run25,
 	tarbaby_frames_run,
-	NULL
-};
+	NULL};
 
 void
 tarbaby_run(edict_t *self)
@@ -116,7 +112,7 @@ tarbaby_touch(edict_t *self, edict_t *other, const cplane_t *plane, const csurfa
 	{
 		if (VectorLength(self->velocity) > 400)
 		{
-			int	damage = 10 + 10 * random();
+			int damage = 10 + 10 * random();
 
 			T_Damage(other, self, self, vec3_origin, other->s.origin, vec3_origin, damage, 0, 0, 0);
 			gi.sound(self, CHAN_WEAPON, sound_hit, 1, ATTN_NORM, 0);
@@ -153,20 +149,18 @@ tarbaby_jump_step(edict_t *self)
 }
 
 // Fly
-static mframe_t tarbaby_frames_fly [] =
-{
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+static mframe_t tarbaby_frames_fly[] =
+	{
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL}};
 
 mmove_t tarbaby_move_fly = {
 	FRAME_fly1,
 	FRAME_fly4,
 	tarbaby_frames_fly,
-	tarbaby_rejump
-};
+	tarbaby_rejump};
 
 static void
 tarbaby_fly(edict_t *self)
@@ -175,23 +169,21 @@ tarbaby_fly(edict_t *self)
 }
 
 // Jump
-static mframe_t tarbaby_frames_jump [] =
-{
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
+static mframe_t tarbaby_frames_jump[] =
+	{
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
 
-	{ai_charge, 0, tarbaby_jump_step},
-	{ai_charge, 0, NULL}
-};
+		{ai_charge, 0, tarbaby_jump_step},
+		{ai_charge, 0, NULL}};
 
 mmove_t tarbaby_move_jump = {
 	FRAME_jump1,
 	FRAME_jump6,
 	tarbaby_frames_jump,
-	tarbaby_fly
-};
+	tarbaby_fly};
 
 static void
 tarbaby_rejump(edict_t *self)

@@ -31,24 +31,22 @@ static int sound_melee2;
 void knight_attack(edict_t *self);
 
 // Run
-static mframe_t knight_frames_run [] =
-{
-	{ai_run, 16, NULL},
-	{ai_run, 20, NULL},
-	{ai_run, 13, NULL},
-	{ai_run, 7, NULL},
+static mframe_t knight_frames_run[] =
+	{
+		{ai_run, 16, NULL},
+		{ai_run, 20, NULL},
+		{ai_run, 13, NULL},
+		{ai_run, 7, NULL},
 
-	{ai_run, 16, NULL},
-	{ai_run, 20, NULL},
-	{ai_run, 14, NULL},
-	{ai_run, 6, knight_attack}
-};
+		{ai_run, 16, NULL},
+		{ai_run, 20, NULL},
+		{ai_run, 14, NULL},
+		{ai_run, 6, knight_attack}};
 mmove_t knight_move_run = {
 	FRAME_runb1,
 	FRAME_runb8,
 	knight_frames_run,
-	NULL
-};
+	NULL};
 
 void
 knight_run(edict_t *self)
@@ -70,28 +68,26 @@ knight_attack_swing(edict_t *self)
 }
 
 // Attack
-static mframe_t knight_frames_attack [] =
-{
-	{ai_charge, 16, knight_attack_swing},
-	{ai_charge, 20, NULL},
-	{ai_charge, 13, NULL},
-	{ai_charge, 7, NULL},
+static mframe_t knight_frames_attack[] =
+	{
+		{ai_charge, 16, knight_attack_swing},
+		{ai_charge, 20, NULL},
+		{ai_charge, 13, NULL},
+		{ai_charge, 7, NULL},
 
-	{ai_charge, 16, monster_dynamic_damage},
-	{ai_charge, 20, monster_dynamic_damage},
-	{ai_charge, 14, monster_dynamic_damage},
-	{ai_charge, 6, monster_dynamic_damage},
+		{ai_charge, 16, monster_dynamic_damage},
+		{ai_charge, 20, monster_dynamic_damage},
+		{ai_charge, 14, monster_dynamic_damage},
+		{ai_charge, 6, monster_dynamic_damage},
 
-	{ai_charge, 14, monster_dynamic_damage},
-	{ai_charge, 10, NULL},
-	{ai_charge, 7, NULL}
-};
+		{ai_charge, 14, monster_dynamic_damage},
+		{ai_charge, 10, NULL},
+		{ai_charge, 7, NULL}};
 mmove_t knight_move_attack = {
 	FRAME_runattack1,
 	FRAME_runattack11,
 	knight_frames_attack,
-	knight_run
-};
+	knight_run};
 
 void
 knight_attack(edict_t *self)
@@ -113,28 +109,26 @@ knight_melee_swing(edict_t *self)
 }
 
 // Melee
-static mframe_t knight_frames_melee [] =
-{
-	{ai_charge, 0, knight_melee_swing},
-	{ai_charge, 7, NULL},
-	{ai_charge, 4, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
+static mframe_t knight_frames_melee[] =
+	{
+		{ai_charge, 0, knight_melee_swing},
+		{ai_charge, 7, NULL},
+		{ai_charge, 4, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
 
-	{ai_charge, 4, monster_dynamic_damage},
-	{ai_charge, 4, monster_dynamic_damage},
-	{ai_charge, 1, monster_dynamic_damage},
-	{ai_charge, 3, NULL},
+		{ai_charge, 4, monster_dynamic_damage},
+		{ai_charge, 4, monster_dynamic_damage},
+		{ai_charge, 1, monster_dynamic_damage},
+		{ai_charge, 3, NULL},
 
-	{ai_charge, 1, NULL},
-	{ai_charge, 5, NULL}
-};
+		{ai_charge, 1, NULL},
+		{ai_charge, 5, NULL}};
 mmove_t knight_move_melee = {
 	FRAME_attackb1,
 	FRAME_attackb11,
 	knight_frames_melee,
-	knight_run
-};
+	knight_run};
 
 void
 knight_melee(edict_t *self)
@@ -143,32 +137,30 @@ knight_melee(edict_t *self)
 }
 
 // Pain (2)
-static mframe_t knight_frames_pain2 [] =
-{
-	{ai_move, 0, NULL},
-	{ai_move, 3, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+static mframe_t knight_frames_pain2[] =
+	{
+		{ai_move, 0, NULL},
+		{ai_move, 3, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 2, NULL},
-	{ai_move, 4, NULL},
-	{ai_move, 2, NULL},
-	{ai_move, 5, NULL},
+		{ai_move, 2, NULL},
+		{ai_move, 4, NULL},
+		{ai_move, 2, NULL},
+		{ai_move, 5, NULL},
 
-	{ai_move, 5, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+		{ai_move, 5, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL}};
 mmove_t knight_move_pain2 = {
 	FRAME_painb1,
 	FRAME_painb11,
 	knight_frames_pain2,
-	knight_run
-};
+	knight_run};
 
 void
 knight_pain(edict_t *self, edict_t *other /* unused */,
-		float kick /* unused */, int damage)
+	float kick /* unused */, int damage)
 {
 	// decino: No pain animations in Nightmare mode
 	if (skill->value == SKILL_HARDPLUS)
@@ -196,51 +188,47 @@ knight_dead(edict_t *self)
 }
 
 // Death (1)
-static mframe_t knight_frames_die1 [] =
-{
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+static mframe_t knight_frames_die1[] =
+	{
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL}};
 mmove_t knight_move_die1 = {
 	FRAME_death1,
 	FRAME_death10,
 	knight_frames_die1,
-	knight_dead
-};
+	knight_dead};
 
 // Death (2)
-static mframe_t knight_frames_die2 [] =
-{
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+static mframe_t knight_frames_die2[] =
+	{
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL}};
 mmove_t knight_move_die2 = {
 	FRAME_deathb1,
 	FRAME_deathb11,
 	knight_frames_die2,
-	knight_dead
-};
+	knight_dead};
 
 void
 knight_die(edict_t *self, edict_t *inflictor, edict_t *attacker, int damage, const vec3_t point)

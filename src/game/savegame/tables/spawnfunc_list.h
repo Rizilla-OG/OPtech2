@@ -433,4 +433,6 @@
 	{"weapon_boomer", SP_xatrix_item},
 	{"weapon_phalanx", SP_xatrix_item},
 	{"worldspawn", SP_worldspawn},
-{NULL, NULL}
+{
+	NULL, NULL
+}

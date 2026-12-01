@@ -139,19 +139,19 @@ R_SetFrustum(vec3_t vup, vec3_t vpn, vec3_t vright, vec3_t r_origin,
 
 	/* rotate VPN right by FOV_X/2 degrees */
 	RotatePointAroundVector(frustum[0].normal, vup, vpn,
-			-(90 - fov_x / 2));
+		-(90 - fov_x / 2));
 	/* rotate VPN left by FOV_X/2 degrees */
 	RotatePointAroundVector(frustum[1].normal,
-			vup, vpn, 90 - fov_x / 2);
+		vup, vpn, 90 - fov_x / 2);
 	/* rotate VPN up by FOV_X/2 degrees */
 	RotatePointAroundVector(frustum[2].normal,
-			vright, vpn, 90 - fov_y / 2);
+		vright, vpn, 90 - fov_y / 2);
 	/* rotate VPN down by FOV_X/2 degrees */
 	RotatePointAroundVector(frustum[3].normal, vright, vpn,
-			-(90 - fov_y / 2));
+		-(90 - fov_y / 2));
 
 #if defined(__GNUC__)
-#       pragma GCC unroll 4
+#pragma GCC unroll 4
 #endif
 	for (i = 0; i < 4; i++)
 	{
@@ -340,7 +340,7 @@ R_SubdivideSurface(const int *surfedges, mvertex_t *vertexes, medge_t *edges,
 
 	for (i = 0; i < fa->numedges; i++)
 	{
-		int	lindex;
+		int lindex;
 
 		lindex = surfedges[fa->firstedge + i];
 
@@ -436,8 +436,8 @@ R_MarkLeaves(const model_t *r_worldmodel)
 	}
 
 	for (i = 0, leaf = r_worldmodel->leafs;
-		 i < r_worldmodel->numleafs;
-		 i++, leaf++)
+		i < r_worldmodel->numleafs;
+		i++, leaf++)
 	{
 		int cluster;
 
@@ -461,8 +461,7 @@ R_MarkLeaves(const model_t *r_worldmodel)
 
 				node->visframe = r_visframecount;
 				node = node->parent;
-			}
-			while (node);
+			} while (node);
 		}
 	}
 
@@ -538,10 +537,10 @@ R_CullAliasMeshModel(dmdx_t *paliashdr, int frame, int oldframe, vec3_t e_angles
 	vec3_t angles;
 
 	pframe = (daliasxframe_t *)((byte *)paliashdr + paliashdr->ofs_frames +
-			frame * paliashdr->framesize);
+								frame * paliashdr->framesize);
 
 	poldframe = (daliasxframe_t *)((byte *)paliashdr + paliashdr->ofs_frames +
-			oldframe * paliashdr->framesize);
+								   oldframe * paliashdr->framesize);
 
 	/* compute axially aligned mins and maxs */
 	if (pframe == poldframe)
@@ -671,21 +670,21 @@ R_CullAliasModel(const model_t *currentmodel, vec3_t bbox[8], entity_t *e)
 	if (!paliashdr)
 	{
 		Com_Printf("%s %s: Model is not fully loaded\n",
-				__func__, currentmodel->name);
+			__func__, currentmodel->name);
 		return true;
 	}
 
 	if ((e->frame >= paliashdr->num_frames) || (e->frame < 0))
 	{
 		Com_DPrintf("%s %s: no such frame %d\n",
-				__func__, currentmodel->name, e->frame);
+			__func__, currentmodel->name, e->frame);
 		e->frame = 0;
 	}
 
 	if ((e->oldframe >= paliashdr->num_frames) || (e->oldframe < 0))
 	{
 		Com_DPrintf("%s %s: no such oldframe %d\n",
-				__func__, currentmodel->name, e->oldframe);
+			__func__, currentmodel->name, e->oldframe);
 		e->oldframe = 0;
 	}
 
@@ -829,14 +828,14 @@ R_RecursiveWorldNode(entity_t *currententity, mnode_t *node, int clipflags,
 	{
 		int i;
 
-		for (i = 0; i < 4 ; i++)
+		for (i = 0; i < 4; i++)
 		{
 			const int *pindex;
 			float d;
 
-			if (!(clipflags & (1<<i)))
+			if (!(clipflags & (1 << i)))
 			{
-				continue;	/* don't need to clip against it */
+				continue; /* don't need to clip against it */
 			}
 
 			// generate accept and reject points
@@ -855,16 +854,16 @@ R_RecursiveWorldNode(entity_t *currententity, mnode_t *node, int clipflags,
 				return;
 			}
 
-			acceptpt[0] = node->minmaxs[pindex[3+0]];
-			acceptpt[1] = node->minmaxs[pindex[3+1]];
-			acceptpt[2] = node->minmaxs[pindex[3+2]];
+			acceptpt[0] = node->minmaxs[pindex[3 + 0]];
+			acceptpt[1] = node->minmaxs[pindex[3 + 1]];
+			acceptpt[2] = node->minmaxs[pindex[3 + 2]];
 
 			d = DotProduct(acceptpt, view_clipplanes[i].normal);
 			d -= view_clipplanes[i].dist;
 
 			if (d >= 0)
 			{
-				clipflags &= ~(1<<i);	/* node is entirely on screen */
+				clipflags &= ~(1 << i); /* node is entirely on screen */
 			}
 		}
 	}
@@ -879,7 +878,7 @@ R_RecursiveWorldNode(entity_t *currententity, mnode_t *node, int clipflags,
 		/* check for door connected areas */
 		if (!R_AreaVisible(r_newrefdef.areabits, pleaf))
 		{
-			return;	/* not visible */
+			return; /* not visible */
 		}
 
 		mark = pleaf->firstmarksurface;
@@ -891,12 +890,11 @@ R_RecursiveWorldNode(entity_t *currententity, mnode_t *node, int clipflags,
 			{
 				(*mark)->visframe = r_framecount;
 				mark++;
-			}
-			while (--c);
+			} while (--c);
 		}
 
 		pleaf->key = r_currentkey;
-		r_currentkey++;	/* all bmodels in a leaf share the same key */
+		r_currentkey++; /* all bmodels in a leaf share the same key */
 		return;
 	}
 
@@ -943,8 +941,8 @@ R_RecursiveWorldNode(entity_t *currententity, mnode_t *node, int clipflags,
 
 	/* draw stuff */
 	for (c = node->numsurfaces,
-		 surf = model->surfaces + node->firstsurface;
-		 c; c--, surf++)
+		surf = model->surfaces + node->firstsurface;
+		c; c--, surf++)
 	{
 		if (surf->visframe != r_framecount)
 		{

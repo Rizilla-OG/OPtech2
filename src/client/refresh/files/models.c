@@ -54,16 +54,16 @@ Mod_LoadLimits(const char *mod_name, void *extradata, modtype_t type)
 		if (pheader->skinheight > MAX_LBM_WIDTH)
 		{
 			Com_Printf("%s: model %s has a skin taller %d than %d\n",
-					__func__, mod_name, pheader->skinheight, MAX_LBM_WIDTH);
+				__func__, mod_name, pheader->skinheight, MAX_LBM_WIDTH);
 		}
 
 		if (pheader->skinwidth > MAX_LBM_WIDTH)
 		{
 			Com_Printf("%s: model %s has a skin wider %d than %d\n",
-					__func__, mod_name, pheader->skinwidth, MAX_LBM_WIDTH);
+				__func__, mod_name, pheader->skinwidth, MAX_LBM_WIDTH);
 		}
 
-		mesh_nodes = (dmdxmesh_t *)((char*)pheader + pheader->ofs_meshes);
+		mesh_nodes = (dmdxmesh_t *)((char *)pheader + pheader->ofs_meshes);
 		for (i = 0; i < pheader->num_meshes; i++)
 		{
 			Com_DPrintf("%s: model %s mesh #%d: %d commands, %d tris\n",
@@ -167,8 +167,12 @@ Mod_LoadModel(const char *mod_name, const void *buffer, int modfilelen,
 
 		switch (ident)
 		{
-			case IDALIASHEADER: *type = mod_alias; break;
-			case IDSPRITEHEADER: *type = mod_sprite; break;
+			case IDALIASHEADER:
+				*type = mod_alias;
+				break;
+			case IDSPRITEHEADER:
+				*type = mod_sprite;
+				break;
 		}
 
 		Mod_AllocateSkins(mod_name, skins, numskins, extradata, *type);
@@ -197,8 +201,8 @@ Mod_ReLoadSkins(const char *name, struct image_s **skins, findimage_t find_image
 {
 	if (type == mod_sprite)
 	{
-		dsprite_t	*sprout;
-		int	i;
+		dsprite_t *sprout;
+		int i;
 
 		sprout = (dsprite_t *)extradata;
 		for (i = 0; i < sprout->numframes; i++)
@@ -247,7 +251,7 @@ Mod_ReLoadSkins(const char *name, struct image_s **skins, findimage_t find_image
 			}
 		}
 
-		return  pheader->num_frames;
+		return pheader->num_frames;
 	}
 
 	/* Unknow format, no images associated with it */
@@ -283,9 +287,10 @@ Mod_ClusterPVS(int cluster, const model_t *model)
 	}
 
 	Mod_DecompressVis((byte *)model->vis +
-			model->vis->bitofs[cluster][DVIS_PVS], mod_novis,
-			(byte *)model->vis + model->numvisibility,
-			(model->numclusters + 7) >> 3);
+						  model->vis->bitofs[cluster][DVIS_PVS],
+		mod_novis,
+		(byte *)model->vis + model->numvisibility,
+		(model->numclusters + 7) >> 3);
 	return mod_novis;
 }
 

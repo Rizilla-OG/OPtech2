@@ -77,7 +77,10 @@ GL3_EmitWaterPolys(msurface_t *fa, gl3drawCmd_t drawCmd)
 // ########### below: Sky-specific stuff ##########
 
 #define ON_EPSILON 0.1 /* point on plane side epsilon */
-enum { MAX_CLIP_VERTS = 64 };
+enum
+{
+	MAX_CLIP_VERTS = 64
+};
 
 static float skyrotate;
 static int skyautorotate;
@@ -94,8 +97,8 @@ static float sky_min, sky_max;
 void
 GL3_SetSky(const char *name, float rotate, int autorotate, const vec3_t axis)
 {
-	char	skyname[MAX_QPATH];
-	int		i;
+	char skyname[MAX_QPATH];
+	int i;
 
 	Q_strlcpy(skyname, name, sizeof(skyname));
 	skyrotate = rotate;
@@ -104,7 +107,7 @@ GL3_SetSky(const char *name, float rotate, int autorotate, const vec3_t axis)
 
 	for (i = 0; i < 6; i++)
 	{
-		gl3image_t	*image;
+		gl3image_t *image;
 
 		image = (gl3image_t *)GetSkyImage(skyname, suf[i],
 			r_palettedtextures->value, (findimage_t)GL3_FindImage);
@@ -141,11 +144,11 @@ GL3_DrawSkyBox(void)
 	int i;
 
 	if (skyrotate)
-	{   /* check for no sky at all */
+	{ /* check for no sky at all */
 		for (i = 0; i < 6; i++)
 		{
 			if ((skymins[0][i] < skymaxs[0][i]) &&
-			    (skymins[1][i] < skymaxs[1][i]))
+				(skymins[1][i] < skymaxs[1][i]))
 			{
 				break;
 			}
@@ -169,7 +172,7 @@ GL3_DrawSkyBox(void)
 		// glRotatef(r_newrefdef.time * skyrotate, skyaxis[0], skyaxis[1], skyaxis[2]);
 		hmm_vec3 rotAxis = HMM_Vec3(skyaxis[0], skyaxis[1], skyaxis[2]);
 		modMVmat = HMM_MultiplyMat4(modMVmat, HMM_Rotate(
-			(skyautorotate ? r_newrefdef.time : 1.f) * skyrotate, rotAxis));
+												  (skyautorotate ? r_newrefdef.time : 1.f) * skyrotate, rotAxis));
 	}
 
 	GL3_SetDrawCmdTransMatrix(&drawCmd, modMVmat);
@@ -192,20 +195,20 @@ GL3_DrawSkyBox(void)
 		}
 
 		if ((skymins[0][i] >= skymaxs[0][i]) ||
-		    (skymins[1][i] >= skymaxs[1][i]))
+			(skymins[1][i] >= skymaxs[1][i]))
 		{
 			continue;
 		}
 
 		drawCmd.texnum = sky_images[skytexorder[i]]->texnum;
 
-		R_MakeSkyVec( skymins [ 0 ] [ i ], skymins [ 1 ] [ i ], i, &skyVertices[0],
+		R_MakeSkyVec(skymins[0][i], skymins[1][i], i, &skyVertices[0],
 			r_worldmodel, sky_min, sky_max);
-		R_MakeSkyVec( skymins [ 0 ] [ i ], skymaxs [ 1 ] [ i ], i, &skyVertices[1],
+		R_MakeSkyVec(skymins[0][i], skymaxs[1][i], i, &skyVertices[1],
 			r_worldmodel, sky_min, sky_max);
-		R_MakeSkyVec( skymaxs [ 0 ] [ i ], skymaxs [ 1 ] [ i ], i, &skyVertices[2],
+		R_MakeSkyVec(skymaxs[0][i], skymaxs[1][i], i, &skyVertices[2],
 			r_worldmodel, sky_min, sky_max);
-		R_MakeSkyVec( skymaxs [ 0 ] [ i ], skymins [ 1 ] [ i ], i, &skyVertices[3],
+		R_MakeSkyVec(skymaxs[0][i], skymins[1][i], i, &skyVertices[3],
 			r_worldmodel, sky_min, sky_max);
 
 		GL3_Add3DdrawCmdToBatch(skyVertices, 4, GL_TRIANGLE_FAN, drawCmd);

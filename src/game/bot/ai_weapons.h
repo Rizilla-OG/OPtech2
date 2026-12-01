@@ -50,13 +50,13 @@ enum
 
 typedef struct
 {
-	int		aimType;
+	int aimType;
 
-	float	RangeWeight[AIWEAP_RANGES];
+	float RangeWeight[AIWEAP_RANGES];
 
-	gitem_t	*weaponItem;
-	gitem_t	*ammoItem;
+	gitem_t *weaponItem;
+	gitem_t *ammoItem;
 
 } ai_weapon_t;
 
-extern ai_weapon_t		AIWeapons[WEAP_TOTAL];
+extern ai_weapon_t AIWeapons[WEAP_TOTAL];

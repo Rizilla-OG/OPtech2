@@ -112,7 +112,7 @@ fire_hit(edict_t *self, vec3_t aim, int damage, int kick)
 
 	/* do the damage */
 	T_Damage(tr.ent, self, self, dir, point, vec3_origin, damage,
-			kick / 2, DAMAGE_NO_KNOCKBACK, MOD_HIT);
+		kick / 2, DAMAGE_NO_KNOCKBACK, MOD_HIT);
 
 	if (!(tr.ent->svflags & SVF_MONSTER) && (!tr.ent->client))
 	{
@@ -139,7 +139,7 @@ fire_hit(edict_t *self, vec3_t aim, int damage, int kick)
  */
 static void
 fire_lead(edict_t *self, vec3_t start, vec3_t aimdir, int damage, int kick,
-		int te_impact, int hspread, int vspread, int mod)
+	int te_impact, int hspread, int vspread, int mod)
 {
 	trace_t tr;
 	vec3_t dir;
@@ -247,7 +247,7 @@ fire_lead(edict_t *self, vec3_t start, vec3_t aimdir, int damage, int kick,
 			if (tr.ent->takedamage)
 			{
 				T_Damage(tr.ent, self, self, aimdir, tr.endpos, tr.plane.normal,
-						damage, kick, DAMAGE_BULLET, mod);
+					damage, kick, DAMAGE_BULLET, mod);
 			}
 			else
 			{
@@ -304,7 +304,7 @@ fire_lead(edict_t *self, vec3_t start, vec3_t aimdir, int damage, int kick,
  */
 void
 fire_bullet(edict_t *self, vec3_t start, vec3_t aimdir, int damage,
-		int kick, int hspread, int vspread, int mod)
+	int kick, int hspread, int vspread, int mod)
 {
 	if (!self)
 	{
@@ -312,7 +312,7 @@ fire_bullet(edict_t *self, vec3_t start, vec3_t aimdir, int damage,
 	}
 
 	fire_lead(self, start, aimdir, damage, kick, TE_GUNSHOT, hspread,
-			vspread, mod);
+		vspread, mod);
 }
 
 /*
@@ -321,7 +321,7 @@ fire_bullet(edict_t *self, vec3_t start, vec3_t aimdir, int damage,
  */
 void
 fire_shotgun(edict_t *self, vec3_t start, vec3_t aimdir, int damage,
-		int kick, int hspread, int vspread, int count, int mod)
+	int kick, int hspread, int vspread, int count, int mod)
 {
 	int i;
 
@@ -333,7 +333,7 @@ fire_shotgun(edict_t *self, vec3_t start, vec3_t aimdir, int damage,
 	for (i = 0; i < count; i++)
 	{
 		fire_lead(self, start, aimdir, damage, kick, TE_SHOTGUN,
-				hspread, vspread, mod);
+			hspread, vspread, mod);
 	}
 }
 
@@ -528,7 +528,7 @@ blaster_touch(edict_t *self, edict_t *other, const cplane_t *plane, const csurfa
 		}
 
 		T_Damage(other, self, self->owner, self->velocity, self->s.origin,
-				normal, self->dmg, 1, DAMAGE_ENERGY, mod);
+			normal, self->dmg, 1, DAMAGE_ENERGY, mod);
 	}
 	else
 	{
@@ -544,7 +544,7 @@ blaster_touch(edict_t *self, edict_t *other, const cplane_t *plane, const csurfa
 
 void
 fire_blaster(edict_t *self, const vec3_t start, const vec3_t aimdir, int damage,
-		int speed, int effect, qboolean hyper)
+	int speed, int effect, qboolean hyper)
 {
 	vec3_t forward;
 	edict_t *bolt;
@@ -608,7 +608,7 @@ fire_blaster(edict_t *self, const vec3_t start, const vec3_t aimdir, int damage,
 
 void
 fire_blueblaster(edict_t *self, const vec3_t start, const vec3_t aimdir, int damage,
-		int speed, int effect)
+	int speed, int effect)
 {
 	vec3_t forward;
 	edict_t *bolt;
@@ -695,7 +695,7 @@ Grenade_Explode(edict_t *ent)
 		}
 
 		T_Damage(ent->enemy, ent, ent->owner, dir, ent->s.origin, vec3_origin,
-				(int)points, (int)points, DAMAGE_RADIUS, mod);
+			(int)points, (int)points, DAMAGE_RADIUS, mod);
 	}
 
 	if (ent->spawnflags & SPAWNFLAG_GRENADE_HELD)
@@ -771,19 +771,16 @@ Grenade_Touch(edict_t *ent, edict_t *other, const cplane_t *plane /* unused */, 
 		{
 			if (random() > 0.5)
 			{
-				gi.sound(ent, CHAN_VOICE, gi.soundindex(
-								"weapons/hgrenb1a.wav"), 1, ATTN_NORM, 0);
+				gi.sound(ent, CHAN_VOICE, gi.soundindex("weapons/hgrenb1a.wav"), 1, ATTN_NORM, 0);
 			}
 			else
 			{
-				gi.sound(ent, CHAN_VOICE, gi.soundindex(
-								"weapons/hgrenb2a.wav"), 1, ATTN_NORM, 0);
+				gi.sound(ent, CHAN_VOICE, gi.soundindex("weapons/hgrenb2a.wav"), 1, ATTN_NORM, 0);
 			}
 		}
 		else
 		{
-			gi.sound(ent, CHAN_VOICE, gi.soundindex(
-							"weapons/grenlb1b.wav"), 1, ATTN_NORM, 0);
+			gi.sound(ent, CHAN_VOICE, gi.soundindex("weapons/grenlb1b.wav"), 1, ATTN_NORM, 0);
 		}
 
 		return;
@@ -795,7 +792,7 @@ Grenade_Touch(edict_t *ent, edict_t *other, const cplane_t *plane /* unused */, 
 
 void
 fire_grenade(edict_t *self, vec3_t start, vec3_t aimdir, int damage, int speed,
-		float timer, float damage_radius, qboolean monster)
+	float timer, float damage_radius, qboolean monster)
 {
 	edict_t *grenade;
 	vec3_t dir;
@@ -844,7 +841,7 @@ fire_grenade(edict_t *self, vec3_t start, vec3_t aimdir, int damage, int speed,
 
 void
 fire_grenade2(edict_t *self, vec3_t start, vec3_t aimdir, int damage,
-		int speed, float timer, float damage_radius, qboolean held)
+	int speed, float timer, float damage_radius, qboolean held)
 {
 	edict_t *grenade;
 	vec3_t dir;
@@ -906,8 +903,7 @@ fire_grenade2(edict_t *self, vec3_t start, vec3_t aimdir, int damage,
 	}
 	else
 	{
-		gi.sound(self, CHAN_WEAPON, gi.soundindex(
-						"weapons/hgrent1a.wav"), 1, ATTN_NORM, 0);
+		gi.sound(self, CHAN_WEAPON, gi.soundindex("weapons/hgrent1a.wav"), 1, ATTN_NORM, 0);
 		gi.linkentity(grenade);
 	}
 }
@@ -949,7 +945,7 @@ rocket_touch(edict_t *ent, edict_t *other, const cplane_t *plane, const csurface
 		get_normal_vector(plane, normal);
 
 		T_Damage(other, ent, ent->owner, ent->velocity, ent->s.origin,
-				normal, ent->dmg, 0, 0, MOD_ROCKET);
+			normal, ent->dmg, 0, 0, MOD_ROCKET);
 	}
 	else
 	{
@@ -957,7 +953,7 @@ rocket_touch(edict_t *ent, edict_t *other, const cplane_t *plane, const csurface
 		if (!deathmatch->value && !coop->value)
 		{
 			if ((surf) && !(surf->flags &
-				  (SURF_WARP | SURF_TRANSPARENT | SURF_FLOWING)))
+							  (SURF_WARP | SURF_TRANSPARENT | SURF_FLOWING)))
 			{
 				int n;
 
@@ -966,14 +962,14 @@ rocket_touch(edict_t *ent, edict_t *other, const cplane_t *plane, const csurface
 				while (n--)
 				{
 					ThrowDebris(ent, "models/objects/debris2/tris.md2",
-							2, ent->s.origin);
+						2, ent->s.origin);
 				}
 			}
 		}
 	}
 
 	T_RadiusDamage(ent, ent->owner, ent->radius_dmg, other, ent->dmg_radius,
-			MOD_R_SPLASH);
+		MOD_R_SPLASH);
 
 	gi.WriteByte(svc_temp_entity);
 
@@ -994,7 +990,7 @@ rocket_touch(edict_t *ent, edict_t *other, const cplane_t *plane, const csurface
 
 void
 fire_rocket(edict_t *self, vec3_t start, vec3_t dir, int damage,
-		int speed, float damage_radius, int radius_damage)
+	int speed, float damage_radius, int radius_damage)
 {
 	edict_t *rocket;
 
@@ -1079,7 +1075,7 @@ fire_rail(edict_t *self, vec3_t start, vec3_t aimdir, int damage, int kick)
 			if ((tr.ent != self) && (tr.ent->takedamage))
 			{
 				T_Damage(tr.ent, self, self, aimdir, tr.endpos, tr.plane.normal,
-						damage, kick, 0, MOD_RAILGUN);
+					damage, kick, 0, MOD_RAILGUN);
 			}
 			else
 			{
@@ -1168,7 +1164,7 @@ bfg_explode(edict_t *self)
 			gi.WritePosition(ent->s.origin);
 			gi.multicast(ent->s.origin, MULTICAST_PHS);
 			T_Damage(ent, self, self->owner, self->velocity, ent->s.origin,
-					vec3_origin, (int)points, 0, DAMAGE_ENERGY, MOD_BFG_EFFECT);
+				vec3_origin, (int)points, 0, DAMAGE_ENERGY, MOD_BFG_EFFECT);
 		}
 	}
 
@@ -1214,13 +1210,12 @@ bfg_touch(edict_t *self, edict_t *other, const cplane_t *plane, const csurface_t
 		get_normal_vector(plane, normal);
 
 		T_Damage(other, self, self->owner, self->velocity, self->s.origin,
-				normal, 200, 0, 0, MOD_BFG_BLAST);
+			normal, 200, 0, 0, MOD_BFG_BLAST);
 	}
 
 	T_RadiusDamage(self, self->owner, 200, other, 100, MOD_BFG_BLAST);
 
-	gi.sound(self, CHAN_VOICE, gi.soundindex(
-					"weapons/bfg__x1b.wav"), 1, ATTN_NORM, 0);
+	gi.sound(self, CHAN_VOICE, gi.soundindex("weapons/bfg__x1b.wav"), 1, ATTN_NORM, 0);
 
 	self->solid = SOLID_NOT;
 	self->touch = NULL;
@@ -1321,7 +1316,7 @@ bfg_think(edict_t *self)
 		while (1)
 		{
 			tr = gi.trace(start, NULL, NULL, end, ignore,
-					CONTENTS_SOLID | CONTENTS_MONSTER | CONTENTS_DEADMONSTER);
+				CONTENTS_SOLID | CONTENTS_MONSTER | CONTENTS_DEADMONSTER);
 
 			if (!tr.ent)
 			{
@@ -1333,7 +1328,7 @@ bfg_think(edict_t *self)
 				(tr.ent != self->owner))
 			{
 				T_Damage(tr.ent, self, self->owner, dir, tr.endpos, vec3_origin,
-						dmg, 1, DAMAGE_ENERGY, MOD_BFG_LASER);
+					dmg, 1, DAMAGE_ENERGY, MOD_BFG_LASER);
 			}
 
 			/* if we hit something that's not a monster or player we're done */
@@ -1366,7 +1361,7 @@ bfg_think(edict_t *self)
 
 void
 fire_bfg(edict_t *self, vec3_t start, vec3_t dir, int damage,
-		int speed, float damage_radius)
+	int speed, float damage_radius)
 {
 	edict_t *bfg;
 
@@ -1458,7 +1453,7 @@ ionripper_touch(edict_t *self, edict_t *other, const cplane_t *plane, const csur
 		get_normal_vector(plane, normal);
 
 		T_Damage(other, self, self->owner, self->velocity, self->s.origin,
-				normal, self->dmg, 1, DAMAGE_ENERGY, MOD_RIPPER);
+			normal, self->dmg, 1, DAMAGE_ENERGY, MOD_RIPPER);
 
 		G_FreeEdict(self);
 	}
@@ -1466,7 +1461,7 @@ ionripper_touch(edict_t *self, edict_t *other, const cplane_t *plane, const csur
 
 void
 fire_ionripper(edict_t *self, vec3_t start, vec3_t dir, int damage,
-		int speed, int effect)
+	int speed, int effect)
 {
 	edict_t *ion;
 	trace_t tr;
@@ -1581,7 +1576,7 @@ heat_think(edict_t *self)
 
 void
 fire_heat(edict_t *self, vec3_t start, vec3_t dir, int damage, int speed,
-		float damage_radius, int radius_damage)
+	float damage_radius, int radius_damage)
 {
 	edict_t *heat;
 
@@ -1656,11 +1651,11 @@ plasma_touch(edict_t *ent, edict_t *other, const cplane_t *plane, const csurface
 		get_normal_vector(plane, normal);
 
 		T_Damage(other, ent, ent->owner, ent->velocity, ent->s.origin,
-				normal, ent->dmg, 0, 0, MOD_PHALANX);
+			normal, ent->dmg, 0, 0, MOD_PHALANX);
 	}
 
 	T_RadiusDamage(ent, ent->owner, ent->radius_dmg, other,
-			ent->dmg_radius, MOD_PHALANX);
+		ent->dmg_radius, MOD_PHALANX);
 
 	gi.WriteByte(svc_temp_entity);
 
@@ -1681,7 +1676,7 @@ plasma_touch(edict_t *ent, edict_t *other, const cplane_t *plane, const csurface
 
 void
 fire_plasma(edict_t *self, vec3_t start, vec3_t dir, int damage,
-		int speed, float damage_radius, int radius_damage)
+	int speed, float damage_radius, int radius_damage)
 {
 	edict_t *plasma;
 
@@ -1758,7 +1753,7 @@ Trap_Think(edict_t *ent)
 			if (ent->wait == 64)
 			{
 				gi.sound(ent, CHAN_VOICE, gi.soundindex("weapons/trapdown.wav"),
-						1, ATTN_IDLE, 0);
+					1, ATTN_IDLE, 0);
 			}
 
 			ent->wait -= 2;
@@ -1927,15 +1922,14 @@ Trap_Think(edict_t *ent)
 			VectorScale(forward, 256, best->velocity);
 		}
 
-		gi.sound(ent, CHAN_VOICE, gi.soundindex(
-						"weapons/trapsuck.wav"), 1, ATTN_IDLE, 0);
+		gi.sound(ent, CHAN_VOICE, gi.soundindex("weapons/trapsuck.wav"), 1, ATTN_IDLE, 0);
 
 		if (len < 32)
 		{
 			if (best->mass < 400)
 			{
 				T_Damage(best, ent, ent->owner, vec3_origin, best->s.origin,
-						vec3_origin, 100000, 1, 0, MOD_TRAP);
+					vec3_origin, 100000, 1, 0, MOD_TRAP);
 				ent->enemy = best;
 				ent->wait = 64;
 				VectorCopy(ent->s.origin, ent->s.old_origin);
@@ -1964,7 +1958,7 @@ Trap_Think(edict_t *ent)
 
 void
 fire_trap(edict_t *self, vec3_t start, vec3_t aimdir, int damage,
-		int speed, float timer, float damage_radius, qboolean held)
+	int speed, float timer, float damage_radius, qboolean held)
 {
 	edict_t *trap;
 	vec3_t dir;
@@ -2141,11 +2135,11 @@ fire_flaregun(edict_t *self, vec3_t start, vec3_t aimdir, int damage,
 void
 deatom_think(edict_t *self)
 {
-	vec3_t	target_dir;
-	vec3_t	perp;
-	vec3_t	new_dir;
-	float	dot;
-	float	scale;
+	vec3_t target_dir;
+	vec3_t perp;
+	vec3_t new_dir;
+	float dot;
+	float scale;
 
 	self->s.frame = (self->s.frame + 2) % 15;
 
@@ -2240,15 +2234,15 @@ deatom_touch(edict_t *self, edict_t *other, const cplane_t *plane, const csurfac
 void
 fire_deatom(edict_t *self, const vec3_t start, vec3_t aimdir, int damage, int speed)
 {
-	edict_t	*deatom;
-	edict_t	*ent;
-	edict_t	*best_ent;
-	trace_t	tr;
-	vec3_t	dir_to_ent;
-	float	best_dot;
-	float	best_dist;
-	float	dot;
-	float	dist;
+	edict_t *deatom;
+	edict_t *ent;
+	edict_t *best_ent;
+	trace_t tr;
+	vec3_t dir_to_ent;
+	float best_dot;
+	float best_dist;
+	float dot;
+	float dist;
 
 	VectorNormalize(aimdir);
 
@@ -2379,7 +2373,7 @@ plasma_bolt_touch(edict_t *self, edict_t *other, const cplane_t *plane, const cs
 	if (other->takedamage)
 	{
 		T_Damage(other, self, self->owner, self->velocity, self->s.origin,
-				normal, self->dmg, 1, 0, rifle_mode ? MOD_PLASMA_RIFLE : MOD_PLASMA_PISTOL);
+			normal, self->dmg, 1, 0, rifle_mode ? MOD_PLASMA_RIFLE : MOD_PLASMA_PISTOL);
 	}
 	else
 	{
@@ -2424,9 +2418,7 @@ fire_plasma_bolt(edict_t *self, const vec3_t start, const vec3_t aimdir, int dam
 	VectorClear(bolt->mins);
 	VectorClear(bolt->maxs);
 
-	bolt->s.modelindex = gi.modelindex(plasma_type ?
-		"models/objects/plasma/tris.md2" :
-		"models/objects/pistolplasma/tris.md2");
+	bolt->s.modelindex = gi.modelindex(plasma_type ? "models/objects/plasma/tris.md2" : "models/objects/pistolplasma/tris.md2");
 	bolt->s.sound = gi.soundindex("misc/lasfly.wav");
 	bolt->owner = self;
 	bolt->touch = plasma_bolt_touch;
@@ -2476,7 +2468,7 @@ hellfury_think(edict_t *self)
 
 void
 fire_hellfury_projectile(edict_t *self, const vec3_t start, const vec3_t aimdir, int damage,
-		int speed, float damage_radius, int radius_damage)
+	int speed, float damage_radius, int radius_damage)
 {
 	vec3_t dir, right, up;
 	edict_t *rocket;
@@ -2498,7 +2490,7 @@ fire_hellfury_projectile(edict_t *self, const vec3_t start, const vec3_t aimdir,
 	VectorCopy(dir, rocket->movedir);
 	VectorScale(right, 0.1f, rocket->pos1);
 	VectorScale(up, 0.1f, rocket->pos2);
-	rocket->speed = (float) speed;
+	rocket->speed = (float)speed;
 	VectorScale(dir, speed, rocket->velocity);
 	rocket->movetype = MOVETYPE_FLYMISSILE;
 	rocket->clipmask = MASK_SHOT;
@@ -2527,7 +2519,7 @@ fire_hellfury_projectile(edict_t *self, const vec3_t start, const vec3_t aimdir,
 /* Oblivion Detpak */
 void
 detpack_die(edict_t *self, edict_t *inflictor, edict_t *attacker,
-			int damage, const vec3_t point)
+	int damage, const vec3_t point)
 {
 	if (damage < 70)
 	{
@@ -2655,10 +2647,10 @@ detpack_enforce_limit(edict_t *charge)
 
 edict_t *
 fire_detpack(edict_t *self, vec3_t start, vec3_t aimdir, int damage,
-			float damage_radius, float speed, float timer)
+	float damage_radius, float speed, float timer)
 {
 	vec3_t angles, dir, forward, right, up;
-	edict_t	*charge;
+	edict_t *charge;
 
 	vectoangles(aimdir, angles);
 	AngleVectors(angles, forward, right, up);
@@ -2870,7 +2862,7 @@ proximity_mine_laser_start(edict_t *self)
 void
 proximity_mine_think(edict_t *self)
 {
-	edict_t	*ent;
+	edict_t *ent;
 
 	ent = NULL;
 	while ((ent = findradius(ent, self->s.origin, 100.0f)) != NULL)
@@ -2890,7 +2882,7 @@ proximity_mine_think(edict_t *self)
 
 void
 proximity_mine_die(edict_t *self, edict_t *inflictor,
-			       edict_t *attacker, int damage, const vec3_t point)
+	edict_t *attacker, int damage, const vec3_t point)
 {
 	if (self->think == proximity_mine_think)
 	{
@@ -2901,7 +2893,7 @@ proximity_mine_die(edict_t *self, edict_t *inflictor,
 
 void
 proximity_mine_touch(edict_t *self, edict_t *other, const cplane_t *plane,
-				 const csurface_t *surf)
+	const csurface_t *surf)
 {
 	gi.sound(self, CHAN_VOICE, gi.soundindex("weapons/hgrenb1a.wav"), 1,
 		ATTN_NORM, 0);

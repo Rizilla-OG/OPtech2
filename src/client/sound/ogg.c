@@ -41,31 +41,36 @@
 #define STB_VORBIS_NO_PUSHDATA_API
 #include "header/stb_vorbis.h"
 
-static cvar_t *ogg_pausewithgame;       /* Pause music when the game is paused */
-static cvar_t *ogg_enabled;       /* Backend is enabled */
-static cvar_t *ogg_shuffle;       /* Shuffle playback */
-static cvar_t *ogg_ignoretrack0;  /* Toggle track 0 playing */
-static cvar_t *ogg_volume;        /* Music volume. */
-static int ogg_curfile;           /* Index of currently played file. */
-static int ogg_numbufs;           /* Number of buffers for OpenAL */
-static int ogg_numsamples;        /* Number of sambles read from the current file */
-static int ogg_mapcdtrack;        /* Index of current map cdtrack */
-static ogg_status_t ogg_status;   /* Status indicator. */
-static stb_vorbis *ogg_file;      /* Ogg Vorbis file. */
-static qboolean ogg_started;      /* Initialization flag. */
-static qboolean ogg_mutemusic;    /* Mute music */
+static cvar_t *ogg_pausewithgame; /* Pause music when the game is paused */
+static cvar_t *ogg_enabled; /* Backend is enabled */
+static cvar_t *ogg_shuffle; /* Shuffle playback */
+static cvar_t *ogg_ignoretrack0; /* Toggle track 0 playing */
+static cvar_t *ogg_volume; /* Music volume. */
+static int ogg_curfile; /* Index of currently played file. */
+static int ogg_numbufs; /* Number of buffers for OpenAL */
+static int ogg_numsamples; /* Number of sambles read from the current file */
+static int ogg_mapcdtrack; /* Index of current map cdtrack */
+static ogg_status_t ogg_status; /* Status indicator. */
+static stb_vorbis *ogg_file; /* Ogg Vorbis file. */
+static qboolean ogg_started; /* Initialization flag. */
+static qboolean ogg_mutemusic; /* Mute music */
 
-enum { MAX_NUM_OGGTRACKS = 128 };
-static char* ogg_tracks[MAX_NUM_OGGTRACKS];
+enum
+{
+	MAX_NUM_OGGTRACKS = 128
+};
+static char *ogg_tracks[MAX_NUM_OGGTRACKS];
 static int ogg_maxfileindex;
 
-enum GameType {
+enum GameType
+{
 	other, // incl. baseq2
 	xatrix,
 	rogue
 };
 
-static struct {
+static struct
+{
 	qboolean saved;
 	int curfile;
 	int numsamples;
@@ -86,41 +91,52 @@ OGG_TogglePlayback(void);
  *   from the main game (baseq2) and the rogue addon.
  *   See below how the CD track is mapped to GOG track numbers
  */
-static int getMappedGOGtrack(int track, enum GameType gameType)
+static int
+getMappedGOGtrack(int track, enum GameType gameType)
 {
-	if(track <= 0)
+	if (track <= 0)
 	{
 		return 0;
 	}
 
-	if(track == 1)
+	if (track == 1)
 	{
 		return 0; // 1 is illegal (=> data track on CD), 0 means "no track"
 	}
 
-	if(gameType == other)
+	if (gameType == other)
 	{
 		return track;
 	}
 
-	if(gameType == rogue)
+	if (gameType == rogue)
 	{
 		return track + 10;
 	}
 
 	// apparently it's xatrix => map the track to the corresponding TrackXX.ogg from GOG
-	switch(track)
+	switch (track)
 	{
-		case  2: return 9;  // baseq2 9
-		case  3: return 13; // rogue  3
-		case  4: return 14; // rogue  4
-		case  5: return 7;  // baseq2 7
-		case  6: return 16; // rogue  6
-		case  7: return 2;  // baseq2 2
-		case  8: return 15; // rogue  5
-		case  9: return 3;  // baseq2 3
-		case 10: return 4;  // baseq2 4
-		case 11: return 18; // rogue  8
+		case 2:
+			return 9; // baseq2 9
+		case 3:
+			return 13; // rogue  3
+		case 4:
+			return 14; // rogue  4
+		case 5:
+			return 7; // baseq2 7
+		case 6:
+			return 16; // rogue  6
+		case 7:
+			return 2; // baseq2 2
+		case 8:
+			return 15; // rogue  5
+		case 9:
+			return 3; // baseq2 3
+		case 10:
+			return 4; // baseq2 4
+		case 11:
+			return 18; // rogue  8
 		default:
 			return track;
 	}
@@ -132,7 +148,7 @@ static int getMappedGOGtrack(int track, enum GameType gameType)
 void
 OGG_InitTrackList(void)
 {
-	for (int i=0; i<MAX_NUM_OGGTRACKS; ++i)
+	for (int i = 0; i < MAX_NUM_OGGTRACKS; ++i)
 	{
 		if (ogg_tracks[i] != NULL)
 		{
@@ -143,9 +159,9 @@ OGG_InitTrackList(void)
 
 	ogg_maxfileindex = 0;
 
-	const char* potMusicDirs[3] = {0};
+	const char *potMusicDirs[3] = {0};
 	char gameMusicDir[MAX_QPATH] = {0}; // e.g. "xatrix/music"
-	const cvar_t* gameCvar = Cvar_Get("game", "", CVAR_LATCH | CVAR_SERVERINFO);
+	const cvar_t *gameCvar = Cvar_Get("game", "", CVAR_LATCH | CVAR_SERVERINFO);
 
 	if (gameCvar->string[0] == '\0' || strcmp(BASEDIRNAME, gameCvar->string) == 0)
 	{
@@ -176,19 +192,19 @@ OGG_InitTrackList(void)
 
 	for (int potMusicDirIdx = 0; potMusicDirIdx < ARRLEN(potMusicDirs); ++potMusicDirIdx)
 	{
-		const char* musicDir = potMusicDirs[potMusicDirIdx];
+		const char *musicDir = potMusicDirs[potMusicDirIdx];
 
 		if (musicDir == NULL)
 		{
 			break;
 		}
 
-		for (const char* rawPath = FS_GetNextRawPath(NULL); rawPath != NULL; rawPath = FS_GetNextRawPath(rawPath))
+		for (const char *rawPath = FS_GetNextRawPath(NULL); rawPath != NULL; rawPath = FS_GetNextRawPath(rawPath))
 		{
 			char fullMusicPath[MAX_OSPATH] = {0};
 			snprintf(fullMusicPath, MAX_OSPATH, "%s/%s", rawPath, musicDir);
 
-			if(!Sys_IsDir(fullMusicPath))
+			if (!Sys_IsDir(fullMusicPath))
 			{
 				continue;
 			}
@@ -198,18 +214,18 @@ OGG_InitTrackList(void)
 			/* the simple case (like before: $mod/music/02.ogg - 11.ogg or whatever) */
 			Com_sprintf(testFileName, MAX_OSPATH, "%s02.ogg", fullMusicPath);
 
-			if(Sys_IsFile(testFileName))
+			if (Sys_IsFile(testFileName))
 			{
 				int i;
 
 				ogg_tracks[2] = strdup(testFileName);
 
-				for(i = 3; i < MAX_NUM_OGGTRACKS; ++i)
+				for (i = 3; i < MAX_NUM_OGGTRACKS; ++i)
 				{
 					Com_sprintf(testFileName, MAX_OSPATH, "%s%02i.ogg",
 						fullMusicPath, i);
 
-					if(Sys_IsFile(testFileName))
+					if (Sys_IsFile(testFileName))
 					{
 						ogg_tracks[i] = strdup(testFileName);
 						ogg_maxfileindex = i;
@@ -223,18 +239,18 @@ OGG_InitTrackList(void)
 			Com_sprintf(testFileName, MAX_OSPATH, "%sTrack%02i.ogg",
 				fullMusicPath, getMappedGOGtrack(8, gameType));
 
-			if(Sys_IsFile(testFileName))
+			if (Sys_IsFile(testFileName))
 			{
 				int i;
 
-				for(i = 2; i < MAX_NUM_OGGTRACKS; ++i)
+				for (i = 2; i < MAX_NUM_OGGTRACKS; ++i)
 				{
 					int gogTrack = getMappedGOGtrack(i, gameType);
 
 					Com_sprintf(testFileName, MAX_OSPATH, "%sTrack%02i.ogg",
 						fullMusicPath, gogTrack);
 
-					if(Sys_IsFile(testFileName))
+					if (Sys_IsFile(testFileName))
 					{
 						ogg_tracks[i] = strdup(testFileName);
 						ogg_maxfileindex = i;
@@ -248,18 +264,18 @@ OGG_InitTrackList(void)
 			Com_sprintf(testFileName, MAX_OSPATH, "%strack%02i.ogg",
 				fullMusicPath, getMappedGOGtrack(8, gameType));
 
-			if(Sys_IsFile(testFileName))
+			if (Sys_IsFile(testFileName))
 			{
 				int i;
 
-				for(i = 2; i < MAX_NUM_OGGTRACKS; ++i)
+				for (i = 2; i < MAX_NUM_OGGTRACKS; ++i)
 				{
 					int gogTrack = getMappedGOGtrack(i, gameType);
 
 					Com_sprintf(testFileName, MAX_OSPATH, "%strack%02i.ogg",
 						fullMusicPath, gogTrack);
 
-					if(Sys_IsFile(testFileName))
+					if (Sys_IsFile(testFileName))
 					{
 						ogg_tracks[i] = strdup(testFileName);
 						ogg_maxfileindex = i;
@@ -335,7 +351,7 @@ OGG_Stream(void)
 	if (ogg_pausewithgame->modified)
 	{
 		if ((ogg_pausewithgame->value == 0 && ogg_status == PAUSE) ||
-		    (ogg_pausewithgame->value == 1 && ogg_status == PLAY))
+			(ogg_pausewithgame->value == 1 && ogg_status == PLAY))
 		{
 			OGG_TogglePlayback();
 		}
@@ -393,7 +409,7 @@ OGG_Stream(void)
 		// If fullscreen console, clear the map cdtrack.
 		if (cls.state == ca_disconnected)
 		{
-			ogg_mapcdtrack = 0;			// Track 0 means "stop music".
+			ogg_mapcdtrack = 0; // Track 0 means "stop music".
 		}
 
 		// Ogg playback has stopped and shuffle was modified, play the map cdtrack.
@@ -427,7 +443,7 @@ OGG_PlayTrack(const char *track, qboolean cdtrack, qboolean immediate)
 	while (1)
 	{
 		int res = 0;
-		FILE* f;
+		FILE *f;
 
 		path = FS_NextPath(path);
 
@@ -474,7 +490,7 @@ OGG_PlayTrack(const char *track, qboolean cdtrack, qboolean immediate)
 	// Track 0 means "stop music".
 	if (trackNo == 0)
 	{
-		if(ogg_ignoretrack0->value == 0)
+		if (ogg_ignoretrack0->value == 0)
 		{
 			OGG_Stop();
 			return;
@@ -495,7 +511,7 @@ OGG_PlayTrack(const char *track, qboolean cdtrack, qboolean immediate)
 		}
 	}
 
-	if (cdtrack == true)			// the map cdtrack.
+	if (cdtrack == true) // the map cdtrack.
 	{
 		ogg_mapcdtrack = trackNo;
 	}
@@ -507,7 +523,7 @@ OGG_PlayTrack(const char *track, qboolean cdtrack, qboolean immediate)
 	// a playtrack or no tracks have been played, apply shuffle parameters to the next
 	// track.
 	if ((immediate == false && (cls.state == ca_connecting || cls.state == ca_connected)) ||
-		 immediate == true || ogg_curfile == -1)
+		immediate == true || ogg_curfile == -1)
 	{
 		curtrack = trackNo;
 		playback = 0;
@@ -522,24 +538,27 @@ OGG_PlayTrack(const char *track, qboolean cdtrack, qboolean immediate)
 	// These must match those in menu.c - Options_MenuInit().
 	switch (playback)
 	{
-	case 0:			// default
-	{
-		newtrack = curtrack;
-	} break;
-	case 1:			// play once
-	{
-		return;
-	};
-	case 2:			// sequential
-	{
-		newtrack = (curtrack + 1) % (ogg_maxfileindex + 1) != 0 ? (curtrack + 1) : 2;
-	} break;
-	case 3:			// random
-	{
-		newtrack = (randk() % (ogg_maxfileindex - 1) + 2);
-		newtrack = (newtrack == curtrack) ? newtrack + 1 : newtrack;
-		newtrack = (newtrack > ogg_maxfileindex) ? 2 : newtrack;
-	} break;
+		case 0: // default
+		{
+			newtrack = curtrack;
+		}
+		break;
+		case 1: // play once
+		{
+			return;
+		};
+		case 2: // sequential
+		{
+			newtrack = (curtrack + 1) % (ogg_maxfileindex + 1) != 0 ? (curtrack + 1) : 2;
+		}
+		break;
+		case 3: // random
+		{
+			newtrack = (randk() % (ogg_maxfileindex - 1) + 2);
+			newtrack = (newtrack == curtrack) ? newtrack + 1 : newtrack;
+			newtrack = (newtrack > ogg_maxfileindex) ? 2 : newtrack;
+		}
+		break;
 	}
 
 	trackNo = newtrack;
@@ -583,7 +602,7 @@ OGG_PlayTrack(const char *track, qboolean cdtrack, qboolean immediate)
 	}
 
 	/* Open ogg vorbis file. */
-	FILE* f = Q_fopen(ogg_tracks[trackNo], "rb");
+	FILE *f = Q_fopen(ogg_tracks[trackNo], "rb");
 
 	if (f == NULL)
 	{
@@ -625,7 +644,7 @@ OGG_Info(void)
 
 	for (int i = 2; i <= ogg_maxfileindex; i++)
 	{
-		if(ogg_tracks[i])
+		if (ogg_tracks[i])
 		{
 			Com_Printf(" - %02d %s\n", i, ogg_tracks[i]);
 		}
@@ -635,18 +654,18 @@ OGG_Info(void)
 		}
 	}
 
-	Com_Printf("Total: %d Ogg/Vorbis files.\n", ogg_maxfileindex+1);
+	Com_Printf("Total: %d Ogg/Vorbis files.\n", ogg_maxfileindex + 1);
 
 	switch (ogg_status)
 	{
 		case PLAY:
 			Com_Printf("State: Playing file %d (%s) at %i samples.\n",
-			           ogg_curfile, ogg_tracks[ogg_curfile], stb_vorbis_get_sample_offset(ogg_file));
+				ogg_curfile, ogg_tracks[ogg_curfile], stb_vorbis_get_sample_offset(ogg_file));
 			break;
 
 		case PAUSE:
 			Com_Printf("State: Paused file %d (%s) at %i samples.\n",
-			           ogg_curfile, ogg_tracks[ogg_curfile], stb_vorbis_get_sample_offset(ogg_file));
+				ogg_curfile, ogg_tracks[ogg_curfile], stb_vorbis_get_sample_offset(ogg_file));
 			break;
 
 		case STOP:
@@ -743,7 +762,7 @@ OGG_Cmd(void)
 	}
 	else if (Q_stricmp(Cmd_Argv(1), "mute") == 0)
 	{
-	    ogg_mutemusic = !ogg_mutemusic;
+		ogg_mutemusic = !ogg_mutemusic;
 	}
 	else if (Q_stricmp(Cmd_Argv(1), "play") == 0)
 	{
@@ -875,9 +894,9 @@ OGG_Shutdown(void)
 	OGG_Stop();
 
 	// Free file list.
-	for(int i=0; i<MAX_NUM_OGGTRACKS; ++i)
+	for (int i = 0; i < MAX_NUM_OGGTRACKS; ++i)
 	{
-		if(ogg_tracks[i] != NULL)
+		if (ogg_tracks[i] != NULL)
 		{
 			free(ogg_tracks[i]);
 			ogg_tracks[i] = NULL;
@@ -894,10 +913,10 @@ OGG_Shutdown(void)
 void
 OGG_LoadAsWav(const char *filename, wavinfo_t *info, void **buffer)
 {
-	void * temp_buffer = NULL;
+	void *temp_buffer = NULL;
 	int size = FS_LoadFile(filename, &temp_buffer);
 	short *final_buffer = NULL;
-	stb_vorbis * ogg2wav_file = NULL;
+	stb_vorbis *ogg2wav_file = NULL;
 	int res = 0;
 
 	if (!temp_buffer)
@@ -959,7 +978,6 @@ OGG_LoadAsWav(const char *filename, wavinfo_t *info, void **buffer)
 			Z_Free(final_buffer);
 			final_buffer = NULL;
 		}
-
 	}
 
 	if (ogg2wav_file)

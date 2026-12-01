@@ -48,8 +48,8 @@ typedef struct
  */
 typedef struct
 {
-	const char* prefix;
-	const char* name;
+	const char *prefix;
+	const char *name;
 } namesconvert_t;
 
 void PrepareFrameVertex(dmdx_vert_t *vertexArray, int num_verts,
@@ -60,7 +60,7 @@ void Mod_ConvertNormalMDL(byte in_normal, signed char *normal);
 int Mod_LoadCmdCompress(const dstvert_t *texcoords, dtriangle_t *triangles,
 	int num_tris, int *commands, int skinwidth, int skinheight);
 void Mod_LoadCmdGenerate(dmdx_t *pheader);
-void Mod_LoadFixImages(const char* mod_name, dmdx_t *pheader, qboolean internal);
+void Mod_LoadFixImages(const char *mod_name, dmdx_t *pheader, qboolean internal);
 void Mod_LoadAnimGroupList(dmdx_t *pheader, qboolean sequence);
 void Mod_LoadModel_AnimGroupNamesFix(dmdx_t *pheader, const namesconvert_t *names);
 dmdx_t *Mod_LoadAllocate(const char *mod_name, dmdx_t *dmdxheader, void **extradata);

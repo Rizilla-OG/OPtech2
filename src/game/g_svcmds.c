@@ -86,8 +86,10 @@ StringToFilter(char *s, ipfilter_t *f)
 {
 	char num[128];
 	int i;
-	YQ2_ALIGNAS_TYPE(unsigned) byte b[4];
-	YQ2_ALIGNAS_TYPE(unsigned) byte m[4];
+	YQ2_ALIGNAS_TYPE(unsigned)
+	byte b[4];
+	YQ2_ALIGNAS_TYPE(unsigned)
+	byte m[4];
 
 	if (!s || !f)
 	{
@@ -145,7 +147,8 @@ SV_FilterPacket(const char *from)
 {
 	int i;
 	unsigned in;
-	YQ2_ALIGNAS_TYPE(unsigned) byte m[4];
+	YQ2_ALIGNAS_TYPE(unsigned)
+	byte m[4];
 	const char *p;
 
 	if (!from)
@@ -264,7 +267,8 @@ static void
 SVCmd_ListIP_f(void)
 {
 	int i;
-	YQ2_ALIGNAS_TYPE(unsigned) byte b[4];
+	YQ2_ALIGNAS_TYPE(unsigned)
+	byte b[4];
 
 	gi.cprintf(NULL, PRINT_HIGH, "Filter list:\n");
 
@@ -273,7 +277,7 @@ SVCmd_ListIP_f(void)
 		/* PVS NOTE: maybe use memcpy instead? */
 		*(unsigned *)b = ipfilters[i].compare;
 		gi.cprintf(NULL, PRINT_HIGH, "%3i.%3i.%3i.%3i\n",
-				b[0], b[1], b[2], b[3]);
+			b[0], b[1], b[2], b[3]);
 	}
 }
 
@@ -282,7 +286,8 @@ SVCmd_WriteIP_f(void)
 {
 	FILE *f;
 	char name[MAX_OSPATH];
-	YQ2_ALIGNAS_TYPE(unsigned) byte b[4];
+	YQ2_ALIGNAS_TYPE(unsigned)
+	byte b[4];
 	int i;
 
 	if (!*g_game->string)
@@ -368,7 +373,7 @@ ServerCommand(void)
 	{
 		AITools_InitMakenodes();
 	}
-	else if (!Q_stricmp (cmd, "savenodes"))
+	else if (!Q_stricmp(cmd, "savenodes"))
 	{
 		AITools_SaveNodes();
 	}

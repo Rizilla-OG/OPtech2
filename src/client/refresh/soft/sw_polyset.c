@@ -25,61 +25,62 @@
 #include "header/local.h"
 #include <limits.h>
 
-typedef struct {
-	int	numleftedges;
-	compactvert_t	*pleftedgevert0;
-	compactvert_t	*pleftedgevert1;
-	compactvert_t	*pleftedgevert2;
-	int	numrightedges;
-	compactvert_t	*prightedgevert0;
-	compactvert_t	*prightedgevert1;
-	compactvert_t	*prightedgevert2;
+typedef struct
+{
+	int numleftedges;
+	compactvert_t *pleftedgevert0;
+	compactvert_t *pleftedgevert1;
+	compactvert_t *pleftedgevert2;
+	int numrightedges;
+	compactvert_t *prightedgevert0;
+	compactvert_t *prightedgevert1;
+	compactvert_t *prightedgevert2;
 } edgetable;
 
-static int	ubasestep, errorterm, erroradjustup, erroradjustdown;
+static int ubasestep, errorterm, erroradjustup, erroradjustdown;
 
 static compactvert_t r_p0, r_p1, r_p2;
 
-static int	d_xdenom;
+static int d_xdenom;
 
 static edgetable *pedgetable;
 
 static edgetable edgetables[12] = {
 	{1, &r_p0, &r_p2, &r_p2, 2, &r_p0, &r_p1, &r_p2},
 	{2, &r_p1, &r_p0, &r_p2, 1, &r_p1, &r_p2, &r_p2},
-	{1, &r_p0, &r_p2, &r_p2, 1, &r_p1, &r_p2, &r_p2},	// flat top
+	{1, &r_p0, &r_p2, &r_p2, 1, &r_p1, &r_p2, &r_p2}, // flat top
 	{1, &r_p1, &r_p0, &r_p0, 2, &r_p1, &r_p2, &r_p0},
 	{2, &r_p0, &r_p2, &r_p1, 1, &r_p0, &r_p1, &r_p1},
 	{1, &r_p2, &r_p1, &r_p1, 1, &r_p2, &r_p0, &r_p0},
 	{1, &r_p2, &r_p1, &r_p1, 2, &r_p2, &r_p0, &r_p1},
 	{2, &r_p2, &r_p1, &r_p0, 1, &r_p2, &r_p0, &r_p0},
 	{1, &r_p1, &r_p0, &r_p0, 1, &r_p1, &r_p2, &r_p2},
-	{1, &r_p2, &r_p1, &r_p1, 1, &r_p0, &r_p1, &r_p1},	// flat top
-	{1, &r_p1, &r_p0, &r_p0, 1, &r_p2, &r_p0, &r_p0},	// flat top
+	{1, &r_p2, &r_p1, &r_p1, 1, &r_p0, &r_p1, &r_p1}, // flat top
+	{1, &r_p1, &r_p0, &r_p0, 1, &r_p2, &r_p0, &r_p0}, // flat top
 	{1, &r_p0, &r_p2, &r_p2, 1, &r_p0, &r_p1, &r_p1},
 };
 
 // FIXME: some of these can become statics
-static int	a_sstepxfrac, a_tstepxfrac, a_ststepxwhole;
-static int	r_sstepx, r_tstepx, r_sstepy, r_tstepy;
-static light3_t	r_lstepx, r_lstepy;
-static zvalue_t	r_zistepx, r_zistepy;
-static int	d_aspancount;
+static int a_sstepxfrac, a_tstepxfrac, a_ststepxwhole;
+static int r_sstepx, r_tstepx, r_sstepy, r_tstepy;
+static light3_t r_lstepx, r_lstepy;
+static zvalue_t r_zistepx, r_zistepy;
+static int d_aspancount;
 
-static spanpackage_t	*d_pedgespanpackage;
+static spanpackage_t *d_pedgespanpackage;
 
-spanpackage_t	*triangle_spans, *triangles_max;
+spanpackage_t *triangle_spans, *triangles_max;
 
-static int	d_sfrac, d_tfrac;
+static int d_sfrac, d_tfrac;
 static light3_t d_light;
-static zvalue_t	d_zi;
-static int	d_ptexextrastep, d_sfracextrastep;
-static int	d_tfracextrastep, d_ptexbasestep;
-static light3_t	d_lightbasestep, d_lightextrastep;
-static int	d_sfracbasestep, d_tfracbasestep;
-static zvalue_t	d_ziextrastep, d_zibasestep;
+static zvalue_t d_zi;
+static int d_ptexextrastep, d_sfracextrastep;
+static int d_tfracextrastep, d_ptexbasestep;
+static light3_t d_lightbasestep, d_lightextrastep;
+static int d_sfracbasestep, d_tfracbasestep;
+static zvalue_t d_ziextrastep, d_zibasestep;
 
-void	(*d_pdrawspans)(const entity_t *currententity, const spanpackage_t *pspanpackage);
+void (*d_pdrawspans)(const entity_t *currententity, const spanpackage_t *pspanpackage);
 
 static void R_PolysetSetEdgeTable(void);
 static void R_RasterizeAliasPolySmooth(const entity_t *currententity);
@@ -87,45 +88,45 @@ static void R_RasterizeAliasPolySmooth(const entity_t *currententity);
 // ======================
 // 64 65 66 67 68 69 70 71   72 73 74 75 76 77 78 79
 static const byte irtable[256] = {
-	79, 78, 77, 76, 75, 74, 73, 72,		// black/white
+	79, 78, 77, 76, 75, 74, 73, 72, // black/white
 	71, 70, 69, 68, 67, 66, 65, 64,
-	64, 65, 66, 67, 68, 69, 70, 71,		// dark taupe
+	64, 65, 66, 67, 68, 69, 70, 71, // dark taupe
 	72, 73, 74, 75, 76, 77, 78, 79,
 
-	64, 65, 66, 67, 68, 69, 70, 71,		// slate grey
+	64, 65, 66, 67, 68, 69, 70, 71, // slate grey
 	72, 73, 74, 75, 76, 77, 78, 79,
-	208, 208, 208, 208, 208, 208, 208, 208,	// unused?'
-	64, 66, 68, 70, 72, 74, 76, 78,		// dark yellow
+	208, 208, 208, 208, 208, 208, 208, 208, // unused?'
+	64, 66, 68, 70, 72, 74, 76, 78, // dark yellow
 
-	64, 65, 66, 67, 68, 69, 70, 71,		// dark red
+	64, 65, 66, 67, 68, 69, 70, 71, // dark red
 	72, 73, 74, 75, 76, 77, 78, 79,
-	64, 65, 66, 67, 68, 69, 70, 71,		// grey/tan
+	64, 65, 66, 67, 68, 69, 70, 71, // grey/tan
 	72, 73, 74, 75, 76, 77, 78, 79,
 
-	64, 66, 68, 70, 72, 74, 76, 78,		// chocolate
-	68, 67, 66, 65, 64, 65, 66, 67,		// mauve / teal
+	64, 66, 68, 70, 72, 74, 76, 78, // chocolate
+	68, 67, 66, 65, 64, 65, 66, 67, // mauve / teal
 	68, 69, 70, 71, 72, 73, 74, 75,
 	76, 76, 77, 77, 78, 78, 79, 79,
 
-	64, 65, 66, 67, 68, 69, 70, 71,		// more mauve
+	64, 65, 66, 67, 68, 69, 70, 71, // more mauve
 	72, 73, 74, 75, 76, 77, 78, 79,
-	64, 65, 66, 67, 68, 69, 70, 71,		// olive
-	72, 73, 74, 75, 76, 77, 78, 79,
-
-	64, 65, 66, 67, 68, 69, 70, 71,		// maroon
-	72, 73, 74, 75, 76, 77, 78, 79,
-	64, 65, 66, 67, 68, 69, 70, 71,		// sky blue
+	64, 65, 66, 67, 68, 69, 70, 71, // olive
 	72, 73, 74, 75, 76, 77, 78, 79,
 
-	64, 65, 66, 67, 68, 69, 70, 71,		// olive again
+	64, 65, 66, 67, 68, 69, 70, 71, // maroon
 	72, 73, 74, 75, 76, 77, 78, 79,
-	64, 65, 66, 67, 68, 69, 70, 71,		// nuclear green
-	64, 65, 66, 67, 68, 69, 70, 71,		// bright yellow
+	64, 65, 66, 67, 68, 69, 70, 71, // sky blue
+	72, 73, 74, 75, 76, 77, 78, 79,
 
-	64, 65, 66, 67, 68, 69, 70, 71,		// fire colors
+	64, 65, 66, 67, 68, 69, 70, 71, // olive again
 	72, 73, 74, 75, 76, 77, 78, 79,
-	208, 208, 64, 64, 70, 71, 72, 64,		// mishmash1
-	66, 68, 70, 64, 65, 66, 67, 68};		// mishmash2
+	64, 65, 66, 67, 68, 69, 70, 71, // nuclear green
+	64, 65, 66, 67, 68, 69, 70, 71, // bright yellow
+
+	64, 65, 66, 67, 68, 69, 70, 71, // fire colors
+	72, 73, 74, 75, 76, 77, 78, 79,
+	208, 208, 64, 64, 70, 71, 72, 64, // mishmash1
+	66, 68, 70, 64, 65, 66, 67, 68}; // mishmash2
 
 // ======================
 
@@ -148,24 +149,24 @@ R_DrawTriangle(const entity_t *currententity, const finalvert_t *a, const finalv
 	dv0_ab = a->cv.u - b->cv.u;
 	dv1_ab = a->cv.v - b->cv.v;
 
-	if ( !( dv0_ab | dv1_ab ) )
+	if (!(dv0_ab | dv1_ab))
 		return;
 
 	dv0_ac = a->cv.u - c->cv.u;
 	dv1_ac = a->cv.v - c->cv.v;
 
-	if ( !( dv0_ac | dv1_ac ) )
+	if (!(dv0_ac | dv1_ac))
 		return;
 
-	d_xdenom = ( dv0_ac * dv1_ab ) - ( dv0_ab * dv1_ac );
+	d_xdenom = (dv0_ac * dv1_ab) - (dv0_ab * dv1_ac);
 
-	if ( d_xdenom < 0 )
+	if (d_xdenom < 0)
 	{
 		memcpy(&r_p0, &a->cv, sizeof(compactvert_t));
 		memcpy(&r_p1, &b->cv, sizeof(compactvert_t));
 		memcpy(&r_p2, &c->cv, sizeof(compactvert_t));
 
-		R_PolysetSetEdgeTable ();
+		R_PolysetSetEdgeTable();
 		R_RasterizeAliasPolySmooth(currententity);
 	}
 }
@@ -200,9 +201,9 @@ R_PolysetScanLeftEdge_C(int height, pixel_t *d_ptex, int u, int v)
 	do
 	{
 		R_PushEdgesSpan(u, v, d_aspancount,
-				d_ptex, d_sfrac, d_tfrac, d_light, d_zi);
+			d_ptex, d_sfrac, d_tfrac, d_light, d_zi);
 
-		v ++;
+		v++;
 		u += ubasestep;
 		d_aspancount += ubasestep;
 
@@ -212,8 +213,8 @@ R_PolysetScanLeftEdge_C(int height, pixel_t *d_ptex, int u, int v)
 			int i;
 
 			// addtional step for compensate error
-			u ++;
-			d_aspancount ++;
+			u++;
+			d_aspancount++;
 
 			d_ptex += d_ptexextrastep;
 			d_sfrac += d_sfracextrastep;
@@ -227,7 +228,7 @@ R_PolysetScanLeftEdge_C(int height, pixel_t *d_ptex, int u, int v)
 				d_tfrac &= 0xFFFF;
 			}
 
-			for (i=0; i<3; i++)
+			for (i = 0; i < 3; i++)
 				d_light[i] += d_lightextrastep[i];
 
 			d_zi += d_ziextrastep;
@@ -248,7 +249,7 @@ R_PolysetScanLeftEdge_C(int height, pixel_t *d_ptex, int u, int v)
 				d_tfrac &= 0xFFFF;
 			}
 
-			for (i=0; i<3; i++)
+			for (i = 0; i < 3; i++)
 				d_light[i] += d_lightbasestep[i];
 
 			d_zi += d_zibasestep;
@@ -276,9 +277,11 @@ FloorDivMod(int numer, int denom, int *quo, int *rem)
 	q = numer / denom;
 	r = numer - q * denom;
 
-	if (-1/2 || 1/-2 || -1/-2) {
+	if (-1 / 2 || 1 / -2 || -1 / -2)
+	{
 		// long live C89
-		if (r < 0 && r < denom) {
+		if (r < 0 && r < denom)
+		{
 			q += 1;
 			r -= denom;
 		}
@@ -312,7 +315,7 @@ FloorDivMod(int numer, int denom, int *quo, int *rem)
 	}
 #else
 	float num = numer, den = denom;
-	float	x;
+	float x;
 
 	if (numer >= 0)
 	{
@@ -347,7 +350,7 @@ R_PolysetSetUpForLineScan
 */
 static void
 R_PolysetSetUpForLineScan(fixed8_t startvertu, fixed8_t startvertv,
-		fixed8_t endvertu, fixed8_t endvertv)
+	fixed8_t endvertu, fixed8_t endvertv)
 {
 	int tm, tn;
 
@@ -357,7 +360,7 @@ R_PolysetSetUpForLineScan(fixed8_t startvertu, fixed8_t startvertv,
 	errorterm = -1;
 	erroradjustdown = tn;
 
-	FloorDivMod (tm, tn, &ubasestep, &erroradjustup);
+	FloorDivMod(tm, tn, &ubasestep, &erroradjustup);
 }
 
 /*
@@ -366,10 +369,10 @@ R_PolysetCalcGradients
 ================
 */
 static void
-R_PolysetCalcGradients (int skinwidth)
+R_PolysetCalcGradients(int skinwidth)
 {
-	float	xstepdenominv, ystepdenominv, t0, t1;
-	float	p01_minus_p21, p11_minus_p21, p00_minus_p20, p10_minus_p20;
+	float xstepdenominv, ystepdenominv, t0, t1;
+	float p01_minus_p21, p11_minus_p21, p00_minus_p20, p10_minus_p20;
 	int i;
 
 	p00_minus_p20 = r_p0.u - r_p2.u;
@@ -384,7 +387,7 @@ R_PolysetCalcGradients (int skinwidth)
 	// ceil () for light so positive steps are exaggerated, negative steps
 	// diminished,  pushing us away from underflow toward overflow. Underflow is
 	// very visible, overflow is very unlikely, because of ambient lighting
-	for (i=0; i<3; i++)
+	for (i = 0; i < 3; i++)
 	{
 		t0 = r_p0.l[i] - r_p2.l[i];
 		t1 = r_p1.l[i] - r_p2.l[i];
@@ -397,30 +400,29 @@ R_PolysetCalcGradients (int skinwidth)
 	t0 = r_p0.s - r_p2.s;
 	t1 = r_p1.s - r_p2.s;
 	r_sstepx = (int)((t1 * p01_minus_p21 - t0 * p11_minus_p21) *
-			xstepdenominv);
-	r_sstepy = (int)((t1 * p00_minus_p20 - t0* p10_minus_p20) *
-			ystepdenominv);
+					 xstepdenominv);
+	r_sstepy = (int)((t1 * p00_minus_p20 - t0 * p10_minus_p20) *
+					 ystepdenominv);
 
 	t0 = r_p0.t - r_p2.t;
 	t1 = r_p1.t - r_p2.t;
 	r_tstepx = (int)((t1 * p01_minus_p21 - t0 * p11_minus_p21) *
-			xstepdenominv);
+					 xstepdenominv);
 	r_tstepy = (int)((t1 * p00_minus_p20 - t0 * p10_minus_p20) *
-			ystepdenominv);
+					 ystepdenominv);
 
 	t0 = r_p0.zi - r_p2.zi;
 	t1 = r_p1.zi - r_p2.zi;
 	r_zistepx = (int)((t1 * p01_minus_p21 - t0 * p11_minus_p21) *
-			xstepdenominv);
+					  xstepdenominv);
 	r_zistepy = (int)((t1 * p00_minus_p20 - t0 * p10_minus_p20) *
-			ystepdenominv);
+					  ystepdenominv);
 
 	a_sstepxfrac = r_sstepx & 0xFFFF;
 	a_tstepxfrac = r_tstepx & 0xFFFF;
 
 	a_ststepxwhole = skinwidth * (r_tstepx >> SHIFT16XYZ) + (r_sstepx >> SHIFT16XYZ);
 }
-
 
 /*
 ================
@@ -442,7 +444,7 @@ R_PolysetDrawSpans8_33(const entity_t *currententity, const spanpackage_t *pspan
 		if (errorterm >= 0)
 		{
 			// addtional step for compensate error
-			d_aspancount ++;
+			d_aspancount++;
 			errorterm -= erroradjustdown;
 		}
 
@@ -472,12 +474,12 @@ R_PolysetDrawSpans8_33(const entity_t *currententity, const spanpackage_t *pspan
 				{
 					int temp = R_ApplyLight(*lptex, llight);
 
-					*lpdest = vid_alphamap[temp + *lpdest*256];
+					*lpdest = vid_alphamap[temp + *lpdest * 256];
 				}
 				lpdest++;
 				lzi += r_zistepx;
 				lpz++;
-				for (i=0; i<3; i++)
+				for (i = 0; i < 3; i++)
 					llight[i] += r_lstepx[i];
 				lptex += a_ststepxwhole;
 				lsfrac += a_sstepxfrac;
@@ -511,7 +513,7 @@ R_PolysetDrawSpansConstant8_33(const entity_t *currententity, const spanpackage_
 		if (errorterm >= 0)
 		{
 			// addtional step for compensate error
-			d_aspancount ++;
+			d_aspancount++;
 			errorterm -= erroradjustdown;
 		}
 
@@ -531,7 +533,7 @@ R_PolysetDrawSpansConstant8_33(const entity_t *currententity, const spanpackage_
 			{
 				if ((lzi >> SHIFT16XYZ) >= *lpz)
 				{
-					*lpdest = vid_alphamap[r_aliasblendcolor + *lpdest*256];
+					*lpdest = vid_alphamap[r_aliasblendcolor + *lpdest * 256];
 				}
 				lpdest++;
 				lzi += r_zistepx;
@@ -558,7 +560,7 @@ R_PolysetDrawSpans8_66(const entity_t *currententity, const spanpackage_t *pspan
 		if (errorterm >= 0)
 		{
 			// addtional step for compensate error
-			d_aspancount ++;
+			d_aspancount++;
 			errorterm -= erroradjustdown;
 		}
 
@@ -587,14 +589,14 @@ R_PolysetDrawSpans8_66(const entity_t *currententity, const spanpackage_t *pspan
 				{
 					int temp = R_ApplyLight(*lptex, llight);
 
-					*lpdest = vid_alphamap[temp*256 + *lpdest];
+					*lpdest = vid_alphamap[temp * 256 + *lpdest];
 					*lpz = lzi >> SHIFT16XYZ;
 					zdamaged = true;
 				}
 				lpdest++;
 				lzi += r_zistepx;
 				lpz++;
-				for (i=0; i<3; i++)
+				for (i = 0; i < 3; i++)
 					llight[i] += r_lstepx[i];
 				lptex += a_ststepxwhole;
 				lsfrac += a_sstepxfrac;
@@ -637,17 +639,17 @@ R_PolysetDrawSpansConstant8_66(const entity_t *currententity, const spanpackage_
 		if (errorterm >= 0)
 		{
 			// addtional step for compensate error
-			d_aspancount ++;
+			d_aspancount++;
 			errorterm -= erroradjustdown;
 		}
 
 		if (lcount > 0)
 		{
 			const zvalue_t *lpz;
-			pixel_t		*lpdest;
-			zvalue_t	lzi;
-			int	pos_shift = (pspanpackage->v * vid_buffer_width) + pspanpackage->u;
-			qboolean	zdamaged = false;
+			pixel_t *lpdest;
+			zvalue_t lzi;
+			int pos_shift = (pspanpackage->v * vid_buffer_width) + pspanpackage->u;
+			qboolean zdamaged = false;
 
 			lpdest = d_viewbuffer + pos_shift;
 			lpz = d_pzbuffer + pos_shift;
@@ -657,7 +659,7 @@ R_PolysetDrawSpansConstant8_66(const entity_t *currententity, const spanpackage_
 			{
 				if ((lzi >> SHIFT16XYZ) >= *lpz)
 				{
-					*lpdest = vid_alphamap[r_aliasblendcolor*256 + *lpdest];
+					*lpdest = vid_alphamap[r_aliasblendcolor * 256 + *lpdest];
 					zdamaged = true;
 				}
 				lpdest++;
@@ -680,7 +682,7 @@ R_PolysetDrawSpansConstant8_66(const entity_t *currententity, const spanpackage_
 }
 
 void
-R_PolysetDrawSpans8_Opaque (const entity_t *currententity, const spanpackage_t *pspanpackage)
+R_PolysetDrawSpans8_Opaque(const entity_t *currententity, const spanpackage_t *pspanpackage)
 {
 	do
 	{
@@ -693,20 +695,20 @@ R_PolysetDrawSpans8_Opaque (const entity_t *currententity, const spanpackage_t *
 		if (errorterm >= 0)
 		{
 			// addtional step for compensate error
-			d_aspancount ++;
+			d_aspancount++;
 			errorterm -= erroradjustdown;
 		}
 
 		if (lcount > 0)
 		{
-			int		lsfrac, ltfrac;
-			pixel_t		*lpdest;
-			pixel_t		*lptex;
-			light3_t	llight;
-			zvalue_t	lzi;
-			zvalue_t	*lpz;
-			int		pos_shift = (pspanpackage->v * vid_buffer_width) + pspanpackage->u;
-			qboolean	zdamaged = false;
+			int lsfrac, ltfrac;
+			pixel_t *lpdest;
+			pixel_t *lptex;
+			light3_t llight;
+			zvalue_t lzi;
+			zvalue_t *lpz;
+			int pos_shift = (pspanpackage->v * vid_buffer_width) + pspanpackage->u;
+			qboolean zdamaged = false;
 
 			lpdest = d_viewbuffer + pos_shift;
 			lpz = d_pzbuffer + pos_shift;
@@ -774,10 +776,10 @@ R_PolysetDrawSpans8_Opaque (const entity_t *currententity, const spanpackage_t *
 
 static void
 R_ProcessLeftEdge(const compactvert_t *plefttop, const compactvert_t *prighttop,
-		const compactvert_t *pleftbottom)
+	const compactvert_t *pleftbottom)
 {
 	light3_t working_lstepx;
-	pixel_t	*d_ptex;
+	pixel_t *d_ptex;
 	int u, v;
 	int s, t;
 	int height;
@@ -803,12 +805,12 @@ R_ProcessLeftEdge(const compactvert_t *plefttop, const compactvert_t *prighttop,
 	{
 		// skip calculations needed for 2+ spans
 		R_PushEdgesSpan(u, v, d_aspancount,
-				d_ptex, d_sfrac, d_tfrac, d_light, d_zi);
+			d_ptex, d_sfrac, d_tfrac, d_light, d_zi);
 		return;
 	}
 
 	R_PolysetSetUpForLineScan(plefttop->u, plefttop->v,
-				  pleftbottom->u, pleftbottom->v);
+		pleftbottom->u, pleftbottom->v);
 
 	// for negative steps in x along left edge, bias toward overflow rather than
 	// underflow (sort of turning the floor () we did in the gradient calcs into
@@ -823,7 +825,7 @@ R_ProcessLeftEdge(const compactvert_t *plefttop, const compactvert_t *prighttop,
 	s = r_sstepy + r_sstepx * ubasestep;
 	t = r_tstepy + r_tstepx * ubasestep;
 	d_ptexbasestep = (s >> SHIFT16XYZ) +
-			 (t >> SHIFT16XYZ) * r_affinetridesc.skinwidth;
+					 (t >> SHIFT16XYZ) * r_affinetridesc.skinwidth;
 	d_sfracbasestep = s & 0xFFFF;
 	d_tfracbasestep = t & 0xFFFF;
 
@@ -838,7 +840,7 @@ R_ProcessLeftEdge(const compactvert_t *plefttop, const compactvert_t *prighttop,
 	s += r_sstepx;
 	t += r_tstepx;
 	d_ptexextrastep = (s >> SHIFT16XYZ) +
-			  (t >> SHIFT16XYZ) * r_affinetridesc.skinwidth;
+					  (t >> SHIFT16XYZ) * r_affinetridesc.skinwidth;
 	d_sfracextrastep = s & 0xFFFF;
 	d_tfracextrastep = t & 0xFFFF;
 
@@ -868,7 +870,7 @@ R_RasterizeAliasPolySmooth(const entity_t *currententity)
 
 	// set the s, t, and light gradients, which are consistent across
 	// the triangle because being a triangle, things are affine
-	R_PolysetCalcGradients (r_affinetridesc.skinwidth);
+	R_PolysetCalcGradients(r_affinetridesc.skinwidth);
 
 	plefttop = pedgetable->pleftedgevert0;
 	prighttop = pedgetable->prightedgevert0;
@@ -919,8 +921,8 @@ R_RasterizeAliasPolySmooth(const entity_t *currententity)
 	pstart->count = INT_MIN;
 
 	R_PolysetSetUpForLineScan(prighttop->u, prighttop->v,
-				  prightbottom->u, prightbottom->v);
-	(*d_pdrawspans) (currententity, triangle_spans);
+		prightbottom->u, prightbottom->v);
+	(*d_pdrawspans)(currententity, triangle_spans);
 
 	// 4. scan out the bottom part of the right edge, if it exists
 	if (pedgetable->numrightedges == 2)
@@ -941,8 +943,8 @@ R_RasterizeAliasPolySmooth(const entity_t *currententity)
 		triangle_spans[rightheight].count = INT_MIN;
 
 		R_PolysetSetUpForLineScan(prighttop->u, prighttop->v,
-					  prightbottom->u, prightbottom->v);
-		(*d_pdrawspans) (currententity, pstart);
+			prightbottom->u, prightbottom->v);
+		(*d_pdrawspans)(currententity, pstart);
 	}
 }
 
@@ -954,10 +956,10 @@ R_PolysetSetEdgeTable
 static void
 R_PolysetSetEdgeTable(void)
 {
-	int			edgetableindex;
+	int edgetableindex;
 
-	edgetableindex = 0;	// assume the vertices are already in
-				//  top to bottom order
+	edgetableindex = 0; // assume the vertices are already in
+						//  top to bottom order
 
 	//
 	// determine which edges are right & left, and the order in which

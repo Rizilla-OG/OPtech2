@@ -31,8 +31,7 @@ void
 Quat_normalize(quat_t q)
 {
 	/* compute magnitude of the quaternion */
-	float mag = sqrtf((q[0] * q[0]) + (q[1] * q[1])
-		+ (q[2] * q[2]) + (q[3] * q[3]));
+	float mag = sqrtf((q[0] * q[0]) + (q[1] * q[1]) + (q[2] * q[2]) + (q[3] * q[3]));
 
 	/* check for bogus length, to protect against divide by zero */
 	if (mag > 0.0f)
@@ -50,10 +49,10 @@ Quat_normalize(quat_t q)
 static void
 Quat_multVec(const quat_t q, const vec3_t v, quat_t out)
 {
-	out[3] = - (q[0] * v[0]) - (q[1] * v[1]) - (q[2] * v[2]);
-	out[0] =   (q[3] * v[0]) + (q[1] * v[2]) - (q[2] * v[1]);
-	out[1] =   (q[3] * v[1]) + (q[2] * v[0]) - (q[0] * v[2]);
-	out[2] =   (q[3] * v[2]) + (q[0] * v[1]) - (q[1] * v[0]);
+	out[3] = -(q[0] * v[0]) - (q[1] * v[1]) - (q[2] * v[2]);
+	out[0] = (q[3] * v[0]) + (q[1] * v[2]) - (q[2] * v[1]);
+	out[1] = (q[3] * v[1]) + (q[2] * v[0]) - (q[0] * v[2]);
+	out[2] = (q[3] * v[2]) + (q[0] * v[1]) - (q[1] * v[0]);
 }
 
 void
@@ -61,8 +60,10 @@ Quat_rotatePoint(const quat_t q, const vec3_t in, vec3_t out)
 {
 	quat_t tmp, inv, final;
 
-	inv[0] = -q[0]; inv[1] = -q[1];
-	inv[2] = -q[2]; inv[3] =  q[3];
+	inv[0] = -q[0];
+	inv[1] = -q[1];
+	inv[2] = -q[2];
+	inv[3] = q[3];
 
 	Quat_normalize(inv);
 

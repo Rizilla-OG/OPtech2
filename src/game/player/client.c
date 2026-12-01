@@ -190,14 +190,14 @@ SP_CreateUnnamedSpawn(edict_t *self)
 		return;
 	}
 
-	CreateUnnamedSpawnpoint(self, "mine1",  "mintro");
-	CreateUnnamedSpawnpoint(self, "mine2",  "mine1");
-	CreateUnnamedSpawnpoint(self, "mine3",  "mine2a");
-	CreateUnnamedSpawnpoint(self, "mine4",  "mine3");
+	CreateUnnamedSpawnpoint(self, "mine1", "mintro");
+	CreateUnnamedSpawnpoint(self, "mine2", "mine1");
+	CreateUnnamedSpawnpoint(self, "mine3", "mine2a");
+	CreateUnnamedSpawnpoint(self, "mine4", "mine3");
 	CreateUnnamedSpawnpoint(self, "power2", "power1");
 	CreateUnnamedSpawnpoint(self, "waste1", "power2");
 	CreateUnnamedSpawnpoint(self, "waste2", "waste1");
-	CreateUnnamedSpawnpoint(self, "city2",  "city2NL");
+	CreateUnnamedSpawnpoint(self, "city2", "city2NL");
 }
 
 /*
@@ -349,7 +349,7 @@ SP_info_player_intermission(edict_t *self)
 
 void
 player_pain(edict_t *self /* unused */, edict_t *other /* unused */,
-		float kick /* unused */, int damage /* unused */)
+	float kick /* unused */, int damage /* unused */)
 {
 	/* Player pain is handled at the end
 	 * of the frame in P_DamageFeedback.
@@ -421,7 +421,7 @@ IsNeutral(const edict_t *ent)
 
 static void
 ClientObituary(edict_t *self, const edict_t *inflictor /* unused */,
-		edict_t *attacker)
+	edict_t *attacker)
 {
 	if (!self || !attacker || !inflictor)
 	{
@@ -574,8 +574,8 @@ ClientObituary(edict_t *self, const edict_t *inflictor /* unused */,
 		if (message)
 		{
 			gi.bprintf(PRINT_MEDIUM, "%s %s.\n",
-					self->client->pers.netname,
-					message);
+				self->client->pers.netname,
+				message);
 
 			if (deathmatch->value)
 			{
@@ -744,9 +744,9 @@ ClientObituary(edict_t *self, const edict_t *inflictor /* unused */,
 			if (message)
 			{
 				gi.bprintf(PRINT_MEDIUM, "%s %s %s%s\n",
-						self->client->pers.netname,
-						message, attacker->client->pers.netname,
-						message2);
+					self->client->pers.netname,
+					message, attacker->client->pers.netname,
+					message2);
 
 				if (gamerules && gamerules->value)
 				{
@@ -881,8 +881,9 @@ TossClientWeapon(edict_t *self)
 
 		drop->touch = Touch_Item;
 		drop->nextthink = level.time +
-						(self->client->quad_framenum -
-						   level.framenum) * FRAMETIME;
+						  (self->client->quad_framenum -
+							  level.framenum) *
+							  FRAMETIME;
 		drop->think = G_FreeEdict;
 	}
 
@@ -895,7 +896,8 @@ TossClientWeapon(edict_t *self)
 
 		drop->touch = Touch_Item;
 		drop->nextthink = level.time + (self->client->quadfire_framenum -
-						   level.framenum) * FRAMETIME;
+										   level.framenum) *
+										   FRAMETIME;
 		drop->think = G_FreeEdict;
 	}
 }
@@ -935,7 +937,7 @@ LookAtKiller(edict_t *self, edict_t *inflictor, edict_t *attacker)
 
 void
 player_die(edict_t *self, edict_t *inflictor, edict_t *attacker,
-		int damage, const vec3_t point /* unused */)
+	int damage, const vec3_t point /* unused */)
 {
 	int n;
 
@@ -1133,13 +1135,13 @@ player_die(edict_t *self, edict_t *inflictor, edict_t *attacker,
 			}
 
 			P_SetAnimGroup(self, action, firstframe, lastframe, group);
-			self->s.frame --;
+			self->s.frame--;
 
 			/* sound is played at end of server frame */
 			if (!self->sounds)
 			{
 				self->sounds = gi.soundindex(va("*death%i.wav",
-								(randk() % 4) + 1));
+					(randk() % 4) + 1));
 			}
 		}
 	}
@@ -1263,7 +1265,7 @@ Player_GiveStartItems(edict_t *ent, const char *ptr)
 		ptr = buffer_end;
 		if (*ptr == ';')
 		{
-			ptr ++;
+			ptr++;
 		}
 	}
 }
@@ -1516,7 +1518,7 @@ SelectRandomDeathmatchSpawnPoint(void)
 	spot1 = spot2 = NULL;
 
 	while ((spot = G_Find(spot, FOFS(classname),
-					"info_player_deathmatch")) != NULL)
+				"info_player_deathmatch")) != NULL)
 	{
 		float range;
 
@@ -1569,8 +1571,7 @@ SelectRandomDeathmatchSpawnPoint(void)
 		{
 			selection++;
 		}
-	}
-	while (selection--);
+	} while (selection--);
 
 	return spot;
 }
@@ -1587,7 +1588,7 @@ SelectFarthestDeathmatchSpawnPoint(void)
 	bestdistance = 0;
 
 	while ((spot = G_Find(spot, FOFS(classname),
-					"info_player_deathmatch")) != NULL)
+				"info_player_deathmatch")) != NULL)
 	{
 		float bestplayerdistance;
 
@@ -1848,21 +1849,21 @@ SP_GetSpawnPoint(void)
 }
 
 static void
-TryLandmarkSpawn(const edict_t* ent, vec3_t origin, vec3_t angles)
+TryLandmarkSpawn(const edict_t *ent, vec3_t origin, vec3_t angles)
 {
 	static const vec3_t mins = PLAYER_MINS;
 	static const vec3_t maxs = PLAYER_MAXS;
 
 	if (ent->client->landmark_name && ent->client->landmark_name[0])
 	{
-		const edict_t* landmark = G_PickTarget(ent->client->landmark_name);
+		const edict_t *landmark = G_PickTarget(ent->client->landmark_name);
 
 		if (landmark)
 		{
 			gi.dprintf("%s: TODO %s landmark at %s, going back?\n",
-					__func__,
-					ent->client->landmark_name,
-					vtos(landmark->s.origin));
+				__func__,
+				ent->client->landmark_name,
+				vtos(landmark->s.origin));
 		}
 	}
 
@@ -1996,8 +1997,8 @@ InitBodyQue(void)
 
 void
 body_die(edict_t *self, edict_t *inflictor /* unused */,
-		edict_t *attacker /* unused */, int damage,
-		const vec3_t point /* unused */)
+	edict_t *attacker /* unused */, int damage,
+	const vec3_t point /* unused */)
 {
 	if (!self)
 	{
@@ -2008,8 +2009,7 @@ body_die(edict_t *self, edict_t *inflictor /* unused */,
 	{
 		int n;
 
-		gi.sound(self, CHAN_BODY, gi.soundindex(
-						"misc/udeath.wav"), 1, ATTN_NORM, 0);
+		gi.sound(self, CHAN_BODY, gi.soundindex("misc/udeath.wav"), 1, ATTN_NORM, 0);
 
 		for (n = 0; n < 4; n++)
 		{
@@ -2376,24 +2376,25 @@ respawn(edict_t *self)
 
 	if (self->client->oldplayer)
 	{
-			G_FreeEdict(self->client->oldplayer);
+		G_FreeEdict(self->client->oldplayer);
 	}
 	self->client->oldplayer = NULL;
 
 	if (self->client->chasecam)
 	{
-			G_FreeEdict(self->client->chasecam);
+		G_FreeEdict(self->client->chasecam);
 	}
 	self->client->chasecam = NULL;
 
 	if (deathmatch->value || coop->value)
 	{
-//JABot[start]
-		if (self->ai && self->ai->is_bot){
-			BOT_Respawn (self);
+		// JABot[start]
+		if (self->ai && self->ai->is_bot)
+		{
+			BOT_Respawn(self);
 			return;
 		}
-//JABot[end]
+		// JABot[end]
 
 		/* spectator's don't leave bodies */
 		if (self->movetype != MOVETYPE_NOCLIP)
@@ -2534,12 +2535,12 @@ spectator_respawn(edict_t *ent)
 	if (ent->client->pers.spectator)
 	{
 		gi.bprintf(PRINT_HIGH, "%s has moved to the sidelines\n",
-				ent->client->pers.netname);
+			ent->client->pers.netname);
 	}
 	else
 	{
 		gi.bprintf(PRINT_HIGH, "%s joined the game\n",
-				ent->client->pers.netname);
+			ent->client->pers.netname);
 	}
 }
 
@@ -2564,7 +2565,7 @@ ForceFogTransition(edict_t *ent, qboolean instant)
 		memset(hf, 0, sizeof(*hf));
 	}
 	else if (!memcmp(ent->client->fog, ent->client->pers.wanted_fog, sizeof(ent->client->pers.wanted_fog)) &&
-		!memcmp(hf, wanted_hf, sizeof(*wanted_hf)))
+			 !memcmp(hf, wanted_hf, sizeof(*wanted_hf)))
 	{
 		/* sanity check; if we're not changing the values, don't bother */
 		return;
@@ -2955,14 +2956,14 @@ PutClientInServer(edict_t *ent)
 
 	ent->s.frame = 0;
 	VectorCopy(spawn_origin, ent->s.origin);
-	ent->s.origin[2] += 1;  /* make sure off ground */
+	ent->s.origin[2] += 1; /* make sure off ground */
 	VectorCopy(ent->s.origin, ent->s.old_origin);
 
 	/* set the delta angle */
 	for (i = 0; i < 3; i++)
 	{
 		client->ps.pmove.delta_angles[i] = ANGLE2SHORT(
-				spawn_angles[i] - client->resp.cmd_angles[i]);
+			spawn_angles[i] - client->resp.cmd_angles[i]);
 	}
 
 	ent->s.angles[PITCH] = 0;
@@ -2971,12 +2972,12 @@ PutClientInServer(edict_t *ent)
 	VectorCopy(ent->s.angles, client->ps.viewangles);
 	VectorCopy(ent->s.angles, client->v_angle);
 
-	//JABot[start]
+	// JABot[start]
 	if (ent->ai && ent->ai->is_bot)
 	{
 		return;
 	}
-	//JABot[end]
+	// JABot[end]
 
 	// [Paril-KEX] set up world fog & send it instantly
 	memset(ent->client->pers.wanted_fog, 0, sizeof(ent->client->pers.wanted_fog));
@@ -3121,7 +3122,7 @@ ClientBeginDeathmatch(edict_t *ent)
 		gi.multicast(ent->s.origin, MULTICAST_PVS);
 	}
 
-	//JABot[start]
+	// JABot[start]
 	AI_EnemyAdded(ent);
 	//[end]
 
@@ -3164,7 +3165,7 @@ ClientBegin(edict_t *ent)
 		for (i = 0; i < 3; i++)
 		{
 			ent->client->ps.pmove.delta_angles[i] = ANGLE2SHORT(
-					ent->client->ps.viewangles[i]);
+				ent->client->ps.viewangles[i]);
 		}
 
 		/* Send fog one more time */
@@ -3196,7 +3197,7 @@ ClientBegin(edict_t *ent)
 			gi.multicast(ent->s.origin, MULTICAST_PVS);
 
 			gi.bprintf(PRINT_HIGH, "%s entered the game\n",
-					ent->client->pers.netname);
+				ent->client->pers.netname);
 		}
 	}
 
@@ -3261,7 +3262,7 @@ ClientUserinfoChanged(edict_t *ent, char *userinfo)
 	else
 	{
 		gi.configstring(CS_PLAYERSKINS + playernum,
-				va("%s\\%s", ent->client->pers.netname, s));
+			va("%s\\%s", ent->client->pers.netname, s));
 	}
 
 	/* set player name field (used in id_state view) */
@@ -3339,7 +3340,7 @@ ClientConnect(edict_t *ent, char *userinfo)
 			strcmp(spectator_password->string, value))
 		{
 			Info_SetValueForKey(userinfo, "rejmsg",
-					"Spectator password required or incorrect.");
+				"Spectator password required or incorrect.");
 			return false;
 		}
 
@@ -3355,7 +3356,7 @@ ClientConnect(edict_t *ent, char *userinfo)
 		if (numspec >= maxspectators->value)
 		{
 			Info_SetValueForKey(userinfo, "rejmsg",
-					"Server spectator limit is full.");
+				"Server spectator limit is full.");
 			return false;
 		}
 	}
@@ -3368,7 +3369,7 @@ ClientConnect(edict_t *ent, char *userinfo)
 			strcmp(password->string, value))
 		{
 			Info_SetValueForKey(userinfo, "rejmsg",
-					"Password required or incorrect.");
+				"Password required or incorrect.");
 			return false;
 		}
 	}
@@ -3477,8 +3478,8 @@ ClientDisconnect(edict_t *ent)
 	playernum = ent - g_edicts - 1;
 	gi.configstring(CS_PLAYERSKINS + playernum, "");
 
-	//JABot[start]
-	AI_EnemyRemoved (ent);
+	// JABot[start]
+	AI_EnemyRemoved(ent);
 	//[end]
 }
 
@@ -3578,7 +3579,7 @@ ClientThink(edict_t *ent, usercmd_t *ucmd)
 			int i;
 
 			// set angles
-			for (i = 0 ; i < 3; i++)
+			for (i = 0; i < 3; i++)
 			{
 				ent->client->ps.pmove.delta_angles[i] = ANGLE2SHORT(
 					ent->client->oldplayer->s.angles[i] - ent->client->resp.cmd_angles[i]);
@@ -3673,8 +3674,7 @@ ClientThink(edict_t *ent, usercmd_t *ucmd)
 		if (ent->groundentity && !pm.groundentity && (pm.cmd.upmove >= 10) &&
 			(pm.waterlevel == WATER_NONE))
 		{
-			gi.sound(ent, CHAN_VOICE, gi.soundindex(
-							"*jump1.wav"), 1, ATTN_NORM, 0);
+			gi.sound(ent, CHAN_VOICE, gi.soundindex("*jump1.wav"), 1, ATTN_NORM, 0);
 			PlayerNoise(ent, ent->s.origin, PNOISE_SELF);
 		}
 
@@ -3760,8 +3760,7 @@ ClientThink(edict_t *ent, usercmd_t *ucmd)
 	ent->light_level = ucmd->lightlevel;
 
 	/* fire weapon from final position if needed */
-	if (client->latched_buttons & BUTTON_ATTACK
-		&& (ent->movetype != MOVETYPE_NOCLIP))
+	if (client->latched_buttons & BUTTON_ATTACK && (ent->movetype != MOVETYPE_NOCLIP))
 	{
 		if (client->resp.spectator)
 		{
@@ -3934,7 +3933,7 @@ ClientBeginServerFrame(edict_t *ent)
 
 			if ((client->latched_buttons & buttonMask) ||
 				(deathmatch->value &&
-				 ((int)dmflags->value & DF_FORCE_RESPAWN)) ||
+					((int)dmflags->value & DF_FORCE_RESPAWN)) ||
 				CTFMatchOn())
 			{
 				respawn(ent);

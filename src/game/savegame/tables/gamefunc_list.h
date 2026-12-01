@@ -108,9 +108,10 @@ static const fnlist_entry_t fnentries_die[] =
 		{"zombie_die", (byte *)zombie_die},
 };
 static const functionList_t fnlist_die =
-{
-	"die",
-	fnentries_die, ARREND(fnentries_die),
+	{
+		"die",
+		fnentries_die,
+		ARREND(fnentries_die),
 };
 
 static const fnlist_entry_t fnentries_pain[] =
@@ -175,21 +176,23 @@ static const fnlist_entry_t fnentries_pain[] =
 		{"zombie_pain", (byte *)zombie_pain},
 };
 static const functionList_t fnlist_pain =
-{
-	"pain",
-	fnentries_pain, ARREND(fnentries_pain),
+	{
+		"pain",
+		fnentries_pain,
+		ARREND(fnentries_pain),
 };
 
 static const fnlist_entry_t fnentries_prethink[] =
-{
-	{"ChasecamTrack", (byte *)ChasecamTrack},
-	{"misc_blackhole_transparent", (byte *)misc_blackhole_transparent},
-	{"misc_viper_bomb_prethink", (byte *)misc_viper_bomb_prethink},
+	{
+		{"ChasecamTrack", (byte *)ChasecamTrack},
+		{"misc_blackhole_transparent", (byte *)misc_blackhole_transparent},
+		{"misc_viper_bomb_prethink", (byte *)misc_viper_bomb_prethink},
 };
 static const functionList_t fnlist_prethink =
-{
-	"prethink",
-	fnentries_prethink, ARREND(fnentries_prethink),
+	{
+		"prethink",
+		fnentries_prethink,
+		ARREND(fnentries_prethink),
 };
 
 static const fnlist_entry_t fnentries_think[] =
@@ -383,9 +386,10 @@ static const fnlist_entry_t fnentries_think[] =
 		{"widowlegs_think", (byte *)widowlegs_think},
 };
 static const functionList_t fnlist_think =
-{
-	"think",
-	fnentries_think, ARREND(fnentries_think),
+	{
+		"think",
+		fnentries_think,
+		ARREND(fnentries_think),
 };
 
 static const fnlist_entry_t fnentries_touch[] =
@@ -474,9 +478,10 @@ static const fnlist_entry_t fnentries_touch[] =
 		{"zombie_touch", (byte *)zombie_touch},
 };
 static const functionList_t fnlist_touch =
-{
-	"touch",
-	fnentries_touch, ARREND(fnentries_touch),
+	{
+		"touch",
+		fnentries_touch,
+		ARREND(fnentries_touch),
 };
 
 static const fnlist_entry_t fnentries_use[] =
@@ -588,27 +593,29 @@ static const fnlist_entry_t fnentries_use[] =
 		{"use_target_story", (byte *)use_target_story},
 };
 static const functionList_t fnlist_use =
-{
-	"use",
-	fnentries_use, ARREND(fnentries_use),
+	{
+		"use",
+		fnentries_use,
+		ARREND(fnentries_use),
 };
 
 static const fnlist_entry_t fnentries_blocked[] =
-{
-	{"door_blocked", (byte *)door_blocked},
-	{"door_secret_blocked", (byte *)door_secret_blocked},
-	{"plat2_blocked", (byte *)plat2_blocked},
-	{"plat_blocked", (byte *)plat_blocked},
-	{"rotating_blocked", (byte *)rotating_blocked},
-	{"secret_blocked", (byte *)secret_blocked},
-	{"smart_water_blocked", (byte *)smart_water_blocked},
-	{"train_blocked", (byte *)train_blocked},
-	{"turret_blocked", (byte *)turret_blocked},
+	{
+		{"door_blocked", (byte *)door_blocked},
+		{"door_secret_blocked", (byte *)door_secret_blocked},
+		{"plat2_blocked", (byte *)plat2_blocked},
+		{"plat_blocked", (byte *)plat_blocked},
+		{"rotating_blocked", (byte *)rotating_blocked},
+		{"secret_blocked", (byte *)secret_blocked},
+		{"smart_water_blocked", (byte *)smart_water_blocked},
+		{"train_blocked", (byte *)train_blocked},
+		{"turret_blocked", (byte *)turret_blocked},
 };
 static const functionList_t fnlist_blocked =
-{
-	"blocked",
-	fnentries_blocked, ARREND(fnentries_blocked),
+	{
+		"blocked",
+		fnentries_blocked,
+		ARREND(fnentries_blocked),
 };
 
 static const fnlist_entry_t fnentries_mi_stand[] =
@@ -657,9 +664,10 @@ static const fnlist_entry_t fnentries_mi_stand[] =
 		{"widow_stand", (byte *)widow_stand},
 };
 static const functionList_t fnlist_mi_stand =
-{
-	"mi_stand",
-	fnentries_mi_stand, ARREND(fnentries_mi_stand),
+	{
+		"mi_stand",
+		fnentries_mi_stand,
+		ARREND(fnentries_mi_stand),
 };
 
 static const fnlist_entry_t fnentries_mi_walk[] =
@@ -714,9 +722,10 @@ static const fnlist_entry_t fnentries_mi_walk[] =
 		{"widow_walk", (byte *)widow_walk},
 };
 static const functionList_t fnlist_mi_walk =
-{
-	"mi_walk",
-	fnentries_mi_walk, ARREND(fnentries_mi_walk),
+	{
+		"mi_walk",
+		fnentries_mi_walk,
+		ARREND(fnentries_mi_walk),
 };
 
 static const fnlist_entry_t fnentries_mi_run[] =
@@ -773,43 +782,45 @@ static const fnlist_entry_t fnentries_mi_run[] =
 		{"zombie_run", (byte *)zombie_run},
 };
 static const functionList_t fnlist_mi_run =
-{
-	"mi_run",
-	fnentries_mi_run, ARREND(fnentries_mi_run),
+	{
+		"mi_run",
+		fnentries_mi_run,
+		ARREND(fnentries_mi_run),
 };
 
 static const fnlist_entry_t fnentries_mi_melee[] =
-{
-	{"badass_attack", (byte *)badass_attack},
-	{"berserk_melee", (byte *)berserk_melee},
-	{"brain_melee", (byte *)brain_melee},
-	{"chick_melee", (byte *)chick_melee},
-	{"cyborg_melee", (byte *)cyborg_melee},
-	{"demon_melee", (byte *)demon_melee},
-	{"dog_melee", (byte *)dog_melee},
-	{"flipper_melee", (byte *)flipper_melee},
-	{"floater_melee", (byte *)floater_melee},
-	{"flyer_melee", (byte *)flyer_melee},
-	{"gekk_melee", (byte *)gekk_melee},
-	{"gladb_melee", (byte *)gladb_melee},
-	{"gladiator_melee", (byte *)gladiator_melee},
-	{"hknight_melee", (byte *)hknight_melee},
-	{"kigrax_melee", (byte *)kigrax_melee},
-	{"knight_melee", (byte *)knight_melee},
-	{"monster_dynamic_melee", (byte *)monster_dynamic_melee},
-	{"mutant_melee", (byte *)mutant_melee},
-	{"ogre_melee", (byte *)ogre_melee},
-	{"rotfish_melee", (byte *)rotfish_melee},
-	{"shambler_melee", (byte *)shambler_melee},
-	{"spider_melee", (byte *)spider_melee},
-	{"stalker_attack_melee", (byte *)stalker_attack_melee},
-	{"widow2_melee", (byte *)widow2_melee},
-	{"widow_melee", (byte *)widow_melee},
+	{
+		{"badass_attack", (byte *)badass_attack},
+		{"berserk_melee", (byte *)berserk_melee},
+		{"brain_melee", (byte *)brain_melee},
+		{"chick_melee", (byte *)chick_melee},
+		{"cyborg_melee", (byte *)cyborg_melee},
+		{"demon_melee", (byte *)demon_melee},
+		{"dog_melee", (byte *)dog_melee},
+		{"flipper_melee", (byte *)flipper_melee},
+		{"floater_melee", (byte *)floater_melee},
+		{"flyer_melee", (byte *)flyer_melee},
+		{"gekk_melee", (byte *)gekk_melee},
+		{"gladb_melee", (byte *)gladb_melee},
+		{"gladiator_melee", (byte *)gladiator_melee},
+		{"hknight_melee", (byte *)hknight_melee},
+		{"kigrax_melee", (byte *)kigrax_melee},
+		{"knight_melee", (byte *)knight_melee},
+		{"monster_dynamic_melee", (byte *)monster_dynamic_melee},
+		{"mutant_melee", (byte *)mutant_melee},
+		{"ogre_melee", (byte *)ogre_melee},
+		{"rotfish_melee", (byte *)rotfish_melee},
+		{"shambler_melee", (byte *)shambler_melee},
+		{"spider_melee", (byte *)spider_melee},
+		{"stalker_attack_melee", (byte *)stalker_attack_melee},
+		{"widow2_melee", (byte *)widow2_melee},
+		{"widow_melee", (byte *)widow_melee},
 };
 static const functionList_t fnlist_mi_melee =
-{
-	"mi_melee",
-	fnentries_mi_melee, ARREND(fnentries_mi_melee),
+	{
+		"mi_melee",
+		fnentries_mi_melee,
+		ARREND(fnentries_mi_melee),
 };
 
 static const fnlist_entry_t fnentries_mi_attack[] =
@@ -864,80 +875,84 @@ static const fnlist_entry_t fnentries_mi_attack[] =
 		{"zombie_attack", (byte *)zombie_attack},
 };
 static const functionList_t fnlist_mi_attack =
-{
-	"mi_attack",
-	fnentries_mi_attack, ARREND(fnentries_mi_attack),
+	{
+		"mi_attack",
+		fnentries_mi_attack,
+		ARREND(fnentries_mi_attack),
 };
 
 static const fnlist_entry_t fnentries_mi_checkattack[] =
-{
-	{"Boss2_CheckAttack", (byte *)Boss2_CheckAttack},
-	{"Carrier_CheckAttack", (byte *)Carrier_CheckAttack},
-	{"Jorg_CheckAttack", (byte *)Jorg_CheckAttack},
-	{"M_CheckAttack", (byte *)M_CheckAttack},
-	{"Makron_CheckAttack", (byte *)Makron_CheckAttack},
-	{"Widow2_CheckAttack", (byte *)Widow2_CheckAttack},
-	{"Widow_CheckAttack", (byte *)Widow_CheckAttack},
-	{"cyborg_checkattack", (byte *)cyborg_checkattack},
-	{"gekk_checkattack", (byte *)gekk_checkattack},
-	{"medic_checkattack", (byte *)medic_checkattack},
-	{"mutant_checkattack", (byte *)mutant_checkattack},
-	{"parasite_checkattack", (byte *)parasite_checkattack},
-	{"spider_checkattack", (byte *)spider_checkattack},
-	{"turret_checkattack", (byte *)turret_checkattack},
+	{
+		{"Boss2_CheckAttack", (byte *)Boss2_CheckAttack},
+		{"Carrier_CheckAttack", (byte *)Carrier_CheckAttack},
+		{"Jorg_CheckAttack", (byte *)Jorg_CheckAttack},
+		{"M_CheckAttack", (byte *)M_CheckAttack},
+		{"Makron_CheckAttack", (byte *)Makron_CheckAttack},
+		{"Widow2_CheckAttack", (byte *)Widow2_CheckAttack},
+		{"Widow_CheckAttack", (byte *)Widow_CheckAttack},
+		{"cyborg_checkattack", (byte *)cyborg_checkattack},
+		{"gekk_checkattack", (byte *)gekk_checkattack},
+		{"medic_checkattack", (byte *)medic_checkattack},
+		{"mutant_checkattack", (byte *)mutant_checkattack},
+		{"parasite_checkattack", (byte *)parasite_checkattack},
+		{"spider_checkattack", (byte *)spider_checkattack},
+		{"turret_checkattack", (byte *)turret_checkattack},
 };
 static const functionList_t fnlist_mi_checkattack =
-{
-	"mi_checkattack",
-	fnentries_mi_checkattack, ARREND(fnentries_mi_checkattack),
+	{
+		"mi_checkattack",
+		fnentries_mi_checkattack,
+		ARREND(fnentries_mi_checkattack),
 };
 
 static const fnlist_entry_t fnentries_mi_dodge[] =
-{
-	{"M_MonsterDodge", (byte *)M_MonsterDodge},
-	{"brain_dodge", (byte *)brain_dodge},
-	{"chick_dodge", (byte *)chick_dodge},
-	{"gekk_dodge", (byte *)gekk_dodge},
-	{"gunner_dodge", (byte *)gunner_dodge},
-	{"infantry_dodge", (byte *)infantry_dodge},
-	{"medic_dodge", (byte *)medic_dodge},
-	{"monster_dynamic_dodge", (byte *)monster_dynamic_dodge},
-	{"soldier_dodge", (byte *)soldier_dodge},
-	{"soldierh_dodge", (byte *)soldierh_dodge},
-	{"stalker_dodge", (byte *)stalker_dodge},
+	{
+		{"M_MonsterDodge", (byte *)M_MonsterDodge},
+		{"brain_dodge", (byte *)brain_dodge},
+		{"chick_dodge", (byte *)chick_dodge},
+		{"gekk_dodge", (byte *)gekk_dodge},
+		{"gunner_dodge", (byte *)gunner_dodge},
+		{"infantry_dodge", (byte *)infantry_dodge},
+		{"medic_dodge", (byte *)medic_dodge},
+		{"monster_dynamic_dodge", (byte *)monster_dynamic_dodge},
+		{"soldier_dodge", (byte *)soldier_dodge},
+		{"soldierh_dodge", (byte *)soldierh_dodge},
+		{"stalker_dodge", (byte *)stalker_dodge},
 };
 static const functionList_t fnlist_mi_dodge =
-{
-	"mi_dodge",
-	fnentries_mi_dodge, ARREND(fnentries_mi_dodge),
+	{
+		"mi_dodge",
+		fnentries_mi_dodge,
+		ARREND(fnentries_mi_dodge),
 };
 
 static const fnlist_entry_t fnentries_mi_idle[] =
-{
-	{"badass_idle", (byte *)badass_idle},
-	{"brain_idle", (byte *)brain_idle},
-	{"cyborg_idle", (byte *)cyborg_idle},
-	{"flipper_idle", (byte *)flipper_idle},
-	{"floater_idle", (byte *)floater_idle},
-	{"flyer_idle", (byte *)flyer_idle},
-	{"gekk_idle", (byte *)gekk_idle},
-	{"gladb_idle", (byte *)gladb_idle},
-	{"gladiator_idle", (byte *)gladiator_idle},
-	{"infantry_fidget", (byte *)infantry_fidget},
-	{"kigrax_stand", (byte *)kigrax_stand},
-	{"medic_idle", (byte *)medic_idle},
-	{"monster_dynamic_idle", (byte *)monster_dynamic_idle},
-	{"mutant_idle", (byte *)mutant_idle},
-	{"parasite_idle", (byte *)parasite_idle},
-	{"shambler_idle", (byte *)shambler_idle},
-	{"spider_idle", (byte *)spider_idle},
-	{"stalker_idle", (byte *)stalker_idle},
-	{"tank_idle", (byte *)tank_idle},
+	{
+		{"badass_idle", (byte *)badass_idle},
+		{"brain_idle", (byte *)brain_idle},
+		{"cyborg_idle", (byte *)cyborg_idle},
+		{"flipper_idle", (byte *)flipper_idle},
+		{"floater_idle", (byte *)floater_idle},
+		{"flyer_idle", (byte *)flyer_idle},
+		{"gekk_idle", (byte *)gekk_idle},
+		{"gladb_idle", (byte *)gladb_idle},
+		{"gladiator_idle", (byte *)gladiator_idle},
+		{"infantry_fidget", (byte *)infantry_fidget},
+		{"kigrax_stand", (byte *)kigrax_stand},
+		{"medic_idle", (byte *)medic_idle},
+		{"monster_dynamic_idle", (byte *)monster_dynamic_idle},
+		{"mutant_idle", (byte *)mutant_idle},
+		{"parasite_idle", (byte *)parasite_idle},
+		{"shambler_idle", (byte *)shambler_idle},
+		{"spider_idle", (byte *)spider_idle},
+		{"stalker_idle", (byte *)stalker_idle},
+		{"tank_idle", (byte *)tank_idle},
 };
 static const functionList_t fnlist_mi_idle =
-{
-	"mi_idle",
-	fnentries_mi_idle, ARREND(fnentries_mi_idle),
+	{
+		"mi_idle",
+		fnentries_mi_idle,
+		ARREND(fnentries_mi_idle),
 };
 
 static const fnlist_entry_t fnentries_mi_search[] =
@@ -978,9 +993,10 @@ static const fnlist_entry_t fnentries_mi_search[] =
 		{"zombie_search", (byte *)zombie_search},
 };
 static const functionList_t fnlist_mi_search =
-{
-	"mi_search",
-	fnentries_mi_search, ARREND(fnentries_mi_search),
+	{
+		"mi_search",
+		fnentries_mi_search,
+		ARREND(fnentries_mi_search),
 };
 
 static const fnlist_entry_t fnentries_mi_sight[] =
@@ -1027,9 +1043,10 @@ static const fnlist_entry_t fnentries_mi_sight[] =
 		{"zombie_sight", (byte *)zombie_sight},
 };
 static const functionList_t fnlist_mi_sight =
-{
-	"mi_sight",
-	fnentries_mi_sight, ARREND(fnentries_mi_sight),
+	{
+		"mi_sight",
+		fnentries_mi_sight,
+		ARREND(fnentries_mi_sight),
 };
 
 static const fnlist_entry_t fnentries_mi_blocked[] =
@@ -1052,9 +1069,10 @@ static const fnlist_entry_t fnentries_mi_blocked[] =
 		{"widow_blocked", (byte *)widow_blocked},
 };
 static const functionList_t fnlist_mi_blocked =
-{
-	"mi_blocked",
-	fnentries_mi_blocked, ARREND(fnentries_mi_blocked),
+	{
+		"mi_blocked",
+		fnentries_mi_blocked,
+		ARREND(fnentries_mi_blocked),
 };
 
 static const fnlist_entry_t fnentries_mi_duck[] =
@@ -1068,19 +1086,21 @@ static const fnlist_entry_t fnentries_mi_duck[] =
 		{"soldier_duck", (byte *)soldier_duck},
 };
 static const functionList_t fnlist_mi_duck =
-{
-	"mi_duck",
-	fnentries_mi_duck, ARREND(fnentries_mi_duck),
+	{
+		"mi_duck",
+		fnentries_mi_duck,
+		ARREND(fnentries_mi_duck),
 };
 
 static const fnlist_entry_t fnentries_mi_unduck[] =
-{
-	{"monster_duck_up", (byte *)monster_duck_up},
+	{
+		{"monster_duck_up", (byte *)monster_duck_up},
 };
 static const functionList_t fnlist_mi_unduck =
-{
-	"mi_unduck",
-	fnentries_mi_unduck, ARREND(fnentries_mi_unduck),
+	{
+		"mi_unduck",
+		fnentries_mi_unduck,
+		ARREND(fnentries_mi_unduck),
 };
 
 static const fnlist_entry_t fnentries_mi_sidestep[] =
@@ -1094,37 +1114,38 @@ static const fnlist_entry_t fnentries_mi_sidestep[] =
 		{"soldier_sidestep", (byte *)soldier_sidestep},
 };
 static const functionList_t fnlist_mi_sidestep =
-{
-	"mi_sidestep",
-	fnentries_mi_sidestep, ARREND(fnentries_mi_sidestep),
+	{
+		"mi_sidestep",
+		fnentries_mi_sidestep,
+		ARREND(fnentries_mi_sidestep),
 };
 
 static const fnlist_entry_t fnentries_mv_end[] =
-{
-	{"button_done", (byte *)button_done},
-	{"button_wait", (byte *)button_wait},
-	{"door_hit_bottom", (byte *)door_hit_bottom},
-	{"door_hit_top", (byte *)door_hit_top},
-	{"door_secret_done", (byte *)door_secret_done},
-	{"door_secret_move1", (byte *)door_secret_move1},
-	{"door_secret_move3", (byte *)door_secret_move3},
-	{"door_secret_move5", (byte *)door_secret_move5},
-	{"fd_secret_done", (byte *)fd_secret_done},
-	{"fd_secret_move1", (byte *)fd_secret_move1},
-	{"fd_secret_move3", (byte *)fd_secret_move3},
-	{"fd_secret_move5", (byte *)fd_secret_move5},
-	{"fd_secret_move6", (byte *)fd_secret_move6},
-	{"plat_go_up", (byte *)plat_go_up},
-	{"plat_hit_bottom", (byte *)plat_hit_bottom},
-	{"plat_hit_top", (byte *)plat_hit_top},
-	{"rotate_train_wait", (byte *)rotate_train_wait},
-	{"train_wait", (byte *)train_wait},
-	{"turret_wake", (byte *)turret_wake},
-	{"wizard_finish_attack", (byte *)wizard_finish_attack},
+	{
+		{"button_done", (byte *)button_done},
+		{"button_wait", (byte *)button_wait},
+		{"door_hit_bottom", (byte *)door_hit_bottom},
+		{"door_hit_top", (byte *)door_hit_top},
+		{"door_secret_done", (byte *)door_secret_done},
+		{"door_secret_move1", (byte *)door_secret_move1},
+		{"door_secret_move3", (byte *)door_secret_move3},
+		{"door_secret_move5", (byte *)door_secret_move5},
+		{"fd_secret_done", (byte *)fd_secret_done},
+		{"fd_secret_move1", (byte *)fd_secret_move1},
+		{"fd_secret_move3", (byte *)fd_secret_move3},
+		{"fd_secret_move5", (byte *)fd_secret_move5},
+		{"fd_secret_move6", (byte *)fd_secret_move6},
+		{"plat_go_up", (byte *)plat_go_up},
+		{"plat_hit_bottom", (byte *)plat_hit_bottom},
+		{"plat_hit_top", (byte *)plat_hit_top},
+		{"rotate_train_wait", (byte *)rotate_train_wait},
+		{"train_wait", (byte *)train_wait},
+		{"turret_wake", (byte *)turret_wake},
+		{"wizard_finish_attack", (byte *)wizard_finish_attack},
 };
 static const functionList_t fnlist_mv_end =
-{
-	"mv_end",
-	fnentries_mv_end, ARREND(fnentries_mv_end),
+	{
+		"mv_end",
+		fnentries_mv_end,
+		ARREND(fnentries_mv_end),
 };
-

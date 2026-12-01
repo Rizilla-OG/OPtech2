@@ -271,4 +271,4 @@
 #define FRAME_nohead12 248
 #define FRAME_nohead13 249
 
-#define MODEL_SCALE		1.000000
+#define MODEL_SCALE 1.000000

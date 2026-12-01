@@ -85,8 +85,8 @@ static menuaction_s s_apply_action;
 typedef enum
 {
 	ref_custom,
-	ref_gl1,	// encompasses gl1 and gles1
-	ref_gl3,	// encompasses gl3 and gles3
+	ref_gl1, // encompasses gl1 and gles1
+	ref_gl3, // encompasses gl3 and gles3
 	ref_gl4,
 	ref_vk,
 	ref_soft
@@ -118,7 +118,7 @@ Renderer_FillRenderdef(void)
 		if (VID_HasRenderer(fulllist[idx].cvarstr))
 		{
 			numrenderer++;
-			rendererlist[numrenderer].boxstr  = fulllist[idx].boxstr;
+			rendererlist[numrenderer].boxstr = fulllist[idx].boxstr;
 			rendererlist[numrenderer].cvarstr = fulllist[idx].cvarstr;
 		}
 		++idx;
@@ -155,40 +155,39 @@ typedef struct
 
 // Sorted by string.
 static mode modes[] = {
-	{ 0, "[320 240   ]" },
-	{ 1, "[400 300   ]" },
-	{ 2, "[512 384   ]" },
-	{ 3, "[640 400   ]" },
-	{ 4, "[640 480   ]" },
-	{ 5, "[800 500   ]" },
-	{ 6, "[800 600   ]" },
-	{ 7, "[960 720   ]" },
-	{ 8, "[1024 480  ]" },
-	{ 9, "[1024 640  ]" },
-	{ 10, "[1024 768  ]" },
-	{ 11, "[1152 768  ]" },
-	{ 12, "[1152 864  ]" },
-	{ 13, "[1280 800  ]" },
-	{ 14, "[1280 720  ]" },
-	{ 15, "[1280 960  ]" },
-	{ 16, "[1280 1024 ]" },
-	{ 17, "[1366 768  ]" },
-	{ 18, "[1440 900  ]" },
-	{ 32, "[1600 900  ]" },
-	{ 19, "[1600 1200 ]" },
-	{ 20, "[1680 1050 ]" },
-	{ 21, "[1920 1080 ]" },
-	{ 22, "[1920 1200 ]" },
-	{ 23, "[2048 1536 ]" },
-	{ 24, "[2560 1080 ]" },
-	{ 25, "[2560 1440 ]" },
-	{ 26, "[2560 1600 ]" },
-	{ 27, "[3440 1440 ]" },
-	{ 28, "[3840 1600 ]" },
-	{ 29, "[3840 2160 ]" },
-	{ 30, "[4096 2160 ]" },
-	{ 31, "[5120 2880 ]" }
-};
+	{0, "[320 240   ]"},
+	{1, "[400 300   ]"},
+	{2, "[512 384   ]"},
+	{3, "[640 400   ]"},
+	{4, "[640 480   ]"},
+	{5, "[800 500   ]"},
+	{6, "[800 600   ]"},
+	{7, "[960 720   ]"},
+	{8, "[1024 480  ]"},
+	{9, "[1024 640  ]"},
+	{10, "[1024 768  ]"},
+	{11, "[1152 768  ]"},
+	{12, "[1152 864  ]"},
+	{13, "[1280 800  ]"},
+	{14, "[1280 720  ]"},
+	{15, "[1280 960  ]"},
+	{16, "[1280 1024 ]"},
+	{17, "[1366 768  ]"},
+	{18, "[1440 900  ]"},
+	{32, "[1600 900  ]"},
+	{19, "[1600 1200 ]"},
+	{20, "[1680 1050 ]"},
+	{21, "[1920 1080 ]"},
+	{22, "[1920 1200 ]"},
+	{23, "[2048 1536 ]"},
+	{24, "[2560 1080 ]"},
+	{25, "[2560 1440 ]"},
+	{26, "[2560 1600 ]"},
+	{27, "[3440 1440 ]"},
+	{28, "[3840 1600 ]"},
+	{29, "[3840 2160 ]"},
+	{30, "[4096 2160 ]"},
+	{31, "[5120 2880 ]"}};
 
 #define NUMMODES ARRLEN(modes)
 
@@ -221,8 +220,7 @@ GetCustomValue(const menulist_s *list)
 		do
 		{
 			i++;
-		}
-		while (list->itemnames[i]);
+		} while (list->itemnames[i]);
 		i--;
 	}
 
@@ -236,7 +234,7 @@ ResetDefaults(void *unused)
 }
 
 #define CUSTOM_MODE_NAME "[Custom    ]"
-#define AUTO_MODE_NAME   "[Auto      ]"
+#define AUTO_MODE_NAME "[Auto      ]"
 
 static renderer_type
 CurrentRendererByCvar(void)
@@ -248,15 +246,14 @@ CurrentRendererByCvar(void)
 	} rtype_by_cvar;
 
 	static const rtype_by_cvar rlist[] = {
-		{"gl1"  , ref_gl1 },
-		{"gles1", ref_gl1 },
-		{"gl3"  , ref_gl3 },
-		{"gles3", ref_gl3 },
-		{"gl4"  , ref_gl4 },
-		{"vk"   , ref_vk  },
-		{"soft" , ref_soft},
-		{NULL , ref_custom}
-	};
+		{"gl1", ref_gl1},
+		{"gles1", ref_gl1},
+		{"gl3", ref_gl3},
+		{"gles3", ref_gl3},
+		{"gl4", ref_gl4},
+		{"vk", ref_vk},
+		{"soft", ref_soft},
+		{NULL, ref_custom}};
 
 	int i = 0;
 	while (rlist[i].cvarstr)
@@ -272,16 +269,16 @@ CurrentRendererByCvar(void)
 
 // See filter_names in VID_MenuInit()
 static const char *gl_filter_list[] = {
-	"GL_NEAREST",	// pixelated
-	"GL_LINEAR",	// linear
-	"GL_LINEAR_MIPMAP_NEAREST",	// standard
-	"GL_LINEAR_MIPMAP_LINEAR"	// trilinear
+	"GL_NEAREST", // pixelated
+	"GL_LINEAR", // linear
+	"GL_LINEAR_MIPMAP_NEAREST", // standard
+	"GL_LINEAR_MIPMAP_LINEAR" // trilinear
 };
 
 static const int gl_filter_list_len = ARRLEN(gl_filter_list);
 
 static void
-ApplyFilter(void* unused)
+ApplyFilter(void *unused)
 {
 	switch (CurrentRendererByCvar())
 	{
@@ -296,7 +293,7 @@ ApplyFilter(void* unused)
 			Cvar_SetValue("sw_texture_filtering", s_filter_list.curvalue);
 			break;
 		default:
-			break;	// avoid compiler warning
+			break; // avoid compiler warning
 	}
 }
 
@@ -439,7 +436,7 @@ RestartNeededSDL3Msg(void *unused)
 #ifdef USE_SDL3
 		Q_stricmp(vid_renderer->string, "gl1") == 0 ||
 #endif
-		Q_stricmp(vid_renderer->string, "gles1") == 0 )
+		Q_stricmp(vid_renderer->string, "gles1") == 0)
 	{
 		Menu_SetStatusBar(&s_opengl_menu, "apply required");
 	}
@@ -458,7 +455,7 @@ VID_MenuInit(void)
 
 	// Renderer selection box.
 	// MAXRENDERERS + Custom + NULL.
-	static const char *renderers[MAXRENDERERS + 2] = { NULL };
+	static const char *renderers[MAXRENDERERS + 2] = {NULL};
 	Renderer_FillRenderdef();
 
 	for (int i = 0; i < numrenderer; i++)
@@ -491,27 +488,23 @@ VID_MenuInit(void)
 		"5x",
 		"6x",
 		"custom",
-		NULL
-	};
+		NULL};
 
 	static const char *onoff_names[] = {
 		"off",
 		"on",
-		NULL
-	};
+		NULL};
 
 	static const char *yesno_names[] = {
 		"no",
 		"yes",
-		NULL
-	};
+		NULL};
 
 	static const char *fullscreen_names[] = {
 		"no",
 		"native fullscreen",
 		"fullscreen window",
-		NULL
-	};
+		NULL};
 
 	static const char *pow2_names[] = {
 		"off",
@@ -519,8 +512,7 @@ VID_MenuInit(void)
 		"4x",
 		"8x",
 		"16x",
-		NULL
-	};
+		NULL};
 
 	// This must match 'gl_filter_list' values (except "custom")
 	static const char *filter_names[] = {
@@ -529,8 +521,7 @@ VID_MenuInit(void)
 		"standard",
 		"trilinear",
 		"custom",
-		NULL
-	};
+		NULL};
 
 	if (!r_mode)
 	{
@@ -788,8 +779,8 @@ VID_MenuInit(void)
 		s_uiscale_list.curvalue = 0;
 	}
 	else if (r_hudscale->value > 0 &&
-			r_hudscale->value < GetCustomValue(&s_uiscale_list) &&
-			r_hudscale->value == (int)r_hudscale->value)
+			 r_hudscale->value < GetCustomValue(&s_uiscale_list) &&
+			 r_hudscale->value == (int)r_hudscale->value)
 	{
 		s_uiscale_list.curvalue = r_hudscale->value;
 	}
@@ -826,7 +817,7 @@ VID_MenuInit(void)
 		{
 			s_af_list.curvalue++;
 		} while (pow2_names[s_af_list.curvalue] &&
-				pow(2, s_af_list.curvalue) <= gl_anisotropic->value);
+				 pow(2, s_af_list.curvalue) <= gl_anisotropic->value);
 		s_af_list.curvalue--;
 	}
 
@@ -842,7 +833,7 @@ VID_MenuInit(void)
 		{
 			s_msaa_list.curvalue++;
 		} while (pow2_names[s_msaa_list.curvalue] &&
-				pow(2, s_msaa_list.curvalue) <= gl_msaa_samples->value);
+				 pow(2, s_msaa_list.curvalue) <= gl_msaa_samples->value);
 		s_msaa_list.curvalue--;
 	}
 
@@ -852,7 +843,7 @@ VID_MenuInit(void)
 	s_filter_list.generic.callback = ApplyFilter;
 	s_filter_list.generic.x = 0;
 
-	const char* filter = NULL;
+	const char *filter = NULL;
 	int mode = 0;
 
 	switch (current_renderer)
@@ -863,7 +854,7 @@ VID_MenuInit(void)
 			s_filter_list.itemnames = filter_names;
 
 			filter = Cvar_VariableString("gl_texturemode");
-			mode = gl_filter_list_len;	// "custom" by default
+			mode = gl_filter_list_len; // "custom" by default
 
 			for (int i = 0; i < gl_filter_list_len; i++)
 			{
@@ -970,7 +961,7 @@ M_Menu_Video_f(void)
 
 	VID_MenuInit();
 	s_opengl_menu.draw = Default_MenuDraw;
-	s_opengl_menu.key  = Default_MenuKey;
+	s_opengl_menu.key = Default_MenuKey;
 
 	M_PushMenu(&s_opengl_menu);
 }

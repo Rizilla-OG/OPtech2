@@ -35,37 +35,35 @@ static void zombie_get_up_attempt(edict_t *self);
 
 /* Run */
 static mframe_t zombie_frames_run[] =
-{
-	{ai_run, 1, NULL},
-	{ai_run, 1, NULL},
-	{ai_run, 0, NULL},
-	{ai_run, 1, NULL},
+	{
+		{ai_run, 1, NULL},
+		{ai_run, 1, NULL},
+		{ai_run, 0, NULL},
+		{ai_run, 1, NULL},
 
-	{ai_run, 2, NULL},
-	{ai_run, 3, NULL},
-	{ai_run, 4, NULL},
-	{ai_run, 4, NULL},
+		{ai_run, 2, NULL},
+		{ai_run, 3, NULL},
+		{ai_run, 4, NULL},
+		{ai_run, 4, NULL},
 
-	{ai_run, 2, NULL},
-	{ai_run, 0, NULL},
-	{ai_run, 0, NULL},
-	{ai_run, 0, NULL},
+		{ai_run, 2, NULL},
+		{ai_run, 0, NULL},
+		{ai_run, 0, NULL},
+		{ai_run, 0, NULL},
 
-	{ai_run, 2, NULL},
-	{ai_run, 4, NULL},
-	{ai_run, 6, NULL},
-	{ai_run, 7, NULL},
+		{ai_run, 2, NULL},
+		{ai_run, 4, NULL},
+		{ai_run, 6, NULL},
+		{ai_run, 7, NULL},
 
-	{ai_run, 3, NULL},
-	{ai_run, 8, NULL}
-};
+		{ai_run, 3, NULL},
+		{ai_run, 8, NULL}};
 
 mmove_t zombie_move_run = {
 	FRAME_run1,
 	FRAME_run18,
 	zombie_frames_run,
-	NULL
-};
+	NULL};
 
 void
 zombie_run(edict_t *self)
@@ -118,9 +116,9 @@ zombie_gib_touch(edict_t *self, edict_t *other, const cplane_t *plane, const csu
 static void
 fire_zombie_gib(edict_t *self, vec3_t start, vec3_t aimdir, int damage, int speed)
 {
-	edict_t	*gib;
-	vec3_t	dir;
-	vec3_t	forward, right, up;
+	edict_t *gib;
+	vec3_t dir;
+	vec3_t forward, right, up;
 
 	if (!self)
 	{
@@ -157,9 +155,9 @@ fire_zombie_gib(edict_t *self, vec3_t start, vec3_t aimdir, int damage, int spee
 static void
 zombie_fire_gib_step(edict_t *self)
 {
-	vec3_t	start;
-	vec3_t	forward, right;
-	vec3_t	aim;
+	vec3_t start;
+	vec3_t forward, right;
+	vec3_t aim;
 	vec3_t offset = {16, 0, 8};
 
 	AngleVectors(self->s.angles, forward, right, NULL);
@@ -170,87 +168,82 @@ zombie_fire_gib_step(edict_t *self)
 }
 
 /* Attack (1) */
-static mframe_t zombie_frames_attack1 [] =
-{
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
+static mframe_t zombie_frames_attack1[] =
+	{
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
 
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
 
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
 
-	{ai_charge, 0, zombie_fire_gib_step}
-};
+		{ai_charge, 0, zombie_fire_gib_step}};
 
 mmove_t zombie_move_attack1 = {
 	FRAME_atta1,
 	FRAME_atta13,
 	zombie_frames_attack1,
-	zombie_run
-};
+	zombie_run};
 
 /* Attack (2) */
-static mframe_t zombie_frames_attack2 [] =
-{
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
+static mframe_t zombie_frames_attack2[] =
+	{
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
 
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
 
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
 
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, zombie_fire_gib_step}
-};
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, zombie_fire_gib_step}};
 
 mmove_t zombie_move_attack2 = {
 	FRAME_attb1,
 	FRAME_attb14,
 	zombie_frames_attack2,
-	zombie_run
-};
+	zombie_run};
 
 /* Attack (3) */
-static mframe_t zombie_frames_attack3 [] =
-{
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
+static mframe_t zombie_frames_attack3[] =
+	{
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
 
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
 
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, zombie_fire_gib_step},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, zombie_fire_gib_step},
 };
 
 mmove_t zombie_move_attack3 = {
 	FRAME_attc1,
 	FRAME_attc12,
 	zombie_frames_attack3,
-	zombie_run
-};
+	zombie_run};
 
 /* Attack */
 void
@@ -272,39 +265,37 @@ zombie_attack(edict_t *self)
 	}
 }
 
-static mframe_t zombie_frames_get_up [] =
-{
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+static mframe_t zombie_frames_get_up[] =
+	{
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL}};
 
 mmove_t zombie_move_get_up = {
 	FRAME_paine12,
 	FRAME_paine30,
 	zombie_frames_get_up,
-	zombie_run
-};
+	zombie_run};
 
 static void
 zombie_pain1(edict_t *self)
@@ -347,17 +338,15 @@ zombie_start_fall(edict_t *self)
 }
 
 /* Down */
-static mframe_t zombie_frames_get_up_attempt [] =
-{
-	{ai_move, 0, zombie_get_up_attempt}
-};
+static mframe_t zombie_frames_get_up_attempt[] =
+	{
+		{ai_move, 0, zombie_get_up_attempt}};
 
 mmove_t zombie_move_get_up_attempt = {
 	FRAME_paine12,
 	FRAME_paine12,
 	zombie_frames_get_up_attempt,
-	NULL
-};
+	NULL};
 
 static void
 zombie_get_up_attempt(edict_t *self)
@@ -388,163 +377,153 @@ zombie_down(edict_t *self)
 }
 
 /* Pain (1) */
-static mframe_t zombie_frames_pain1 [] =
-{
-	{ai_move, 0, zombie_pain1},
-	{ai_move, 3, NULL},
-	{ai_move, 1, NULL},
-	{ai_move, 1, NULL},
+static mframe_t zombie_frames_pain1[] =
+	{
+		{ai_move, 0, zombie_pain1},
+		{ai_move, 3, NULL},
+		{ai_move, 1, NULL},
+		{ai_move, 1, NULL},
 
-	{ai_move, 3, NULL},
-	{ai_move, 1, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 3, NULL},
+		{ai_move, 1, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL}};
 
 mmove_t zombie_move_pain1 = {
 	FRAME_paina1,
 	FRAME_paina12,
 	zombie_frames_pain1,
-	zombie_run
-};
+	zombie_run};
 
 /* Pain (2) */
-static mframe_t zombie_frames_pain2 [] =
-{
-	{ai_move, 0, zombie_pain2},
-	{ai_move, 2, NULL},
-	{ai_move, 8, NULL},
-	{ai_move, 6, NULL},
+static mframe_t zombie_frames_pain2[] =
+	{
+		{ai_move, 0, zombie_pain2},
+		{ai_move, 2, NULL},
+		{ai_move, 8, NULL},
+		{ai_move, 6, NULL},
 
-	{ai_move, 2, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 2, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, zombie_hit_floor},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 0, zombie_hit_floor},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 1, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+		{ai_move, 0, NULL},
+		{ai_move, 1, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL}};
 
 mmove_t zombie_move_pain2 = {
 	FRAME_painb1,
 	FRAME_painb28,
 	zombie_frames_pain2,
-	zombie_run
-};
+	zombie_run};
 
 /* Pain (3) */
-static mframe_t zombie_frames_pain3 [] =
-{
-	{ai_move, 0, zombie_pain2},
-	{ai_move, 0, NULL},
-	{ai_move, 3, NULL},
-	{ai_move, 1, NULL},
+static mframe_t zombie_frames_pain3[] =
+	{
+		{ai_move, 0, zombie_pain2},
+		{ai_move, 0, NULL},
+		{ai_move, 3, NULL},
+		{ai_move, 1, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 1, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 1, NULL},
 
-	{ai_move, 1, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 1, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL}};
 
 mmove_t zombie_move_pain3 = {
 	FRAME_painc1,
 	FRAME_painc18,
 	zombie_frames_pain3,
-	zombie_run
-};
+	zombie_run};
 
 /* Pain (4) */
-static mframe_t zombie_frames_pain4 [] =
-{
-	{ai_move, 0, zombie_pain1},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+static mframe_t zombie_frames_pain4[] =
+	{
+		{ai_move, 0, zombie_pain1},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 1, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 1, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL}
-};
+		{ai_move, 0, NULL}};
 
 mmove_t zombie_move_pain4 = {
 	FRAME_paind1,
 	FRAME_paind13,
 	zombie_frames_pain4,
-	zombie_run
-};
+	zombie_run};
 
 /* Pain (5) */
-static mframe_t zombie_frames_fall_start [] =
-{
-	{ai_move, 0, zombie_start_fall},
-	{ai_move, -8, NULL},
-	{ai_move, -5, NULL},
-	{ai_move, -3, NULL},
+static mframe_t zombie_frames_fall_start[] =
+	{
+		{ai_move, 0, zombie_start_fall},
+		{ai_move, -8, NULL},
+		{ai_move, -5, NULL},
+		{ai_move, -3, NULL},
 
-	{ai_move, -1, NULL},
-	{ai_move, -2, NULL},
-	{ai_move, -1, NULL},
-	{ai_move, -1, NULL},
+		{ai_move, -1, NULL},
+		{ai_move, -2, NULL},
+		{ai_move, -1, NULL},
+		{ai_move, -1, NULL},
 
-	{ai_move, -2, NULL},
-	{ai_move, 0, zombie_hit_floor},
-	{ai_move, 0, zombie_down}
-};
+		{ai_move, -2, NULL},
+		{ai_move, 0, zombie_hit_floor},
+		{ai_move, 0, zombie_down}};
 
 mmove_t zombie_move_fall_start = {
 	FRAME_paine1,
 	FRAME_paine11,
 	zombie_frames_fall_start,
-	zombie_get_up_attempt
-};
+	zombie_get_up_attempt};
 
 /* Pain */
 void
@@ -579,8 +558,7 @@ zombie_pain(edict_t *self, edict_t *other, float kick, int damage)
 		(self->monsterinfo.currentmove == &zombie_move_pain1) ||
 		(self->monsterinfo.currentmove == &zombie_move_pain2) ||
 		(self->monsterinfo.currentmove == &zombie_move_pain3) ||
-		(self->monsterinfo.currentmove == &zombie_move_pain4)
-	)
+		(self->monsterinfo.currentmove == &zombie_move_pain4))
 	{
 		self->pain_debounce_time = level.time + 3;
 		return;
@@ -598,11 +576,11 @@ zombie_pain(edict_t *self, edict_t *other, float kick, int damage)
 	{
 		self->monsterinfo.currentmove = &zombie_move_pain1;
 	}
-	else if (r <  0.5)
+	else if (r < 0.5)
 	{
 		self->monsterinfo.currentmove = &zombie_move_pain2;
 	}
-	else if (r <  0.75)
+	else if (r < 0.75)
 	{
 		self->monsterinfo.currentmove = &zombie_move_pain3;
 	}

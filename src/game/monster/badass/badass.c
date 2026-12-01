@@ -38,32 +38,21 @@ typedef struct
 } badass_gib_def_t;
 
 static const badass_gib_def_t badass_gib_defs[] = {
-	{
-		"models/monsters/badass/gib_torso.md2",
+	{"models/monsters/badass/gib_torso.md2",
 		{-17.0f, -15.0f, -50.0f},
-		{ 41.0f,  22.0f, -29.0f}
-	},
-	{
-		"models/monsters/badass/gib_lleg.md2",
-		{-35.0f,   1.0f, -46.0f},
-		{ 47.0f,  53.0f, -22.0f}
-	},
-	{
-		"models/monsters/badass/gib_rleg.md2",
+		{41.0f, 22.0f, -29.0f}},
+	{"models/monsters/badass/gib_lleg.md2",
+		{-35.0f, 1.0f, -46.0f},
+		{47.0f, 53.0f, -22.0f}},
+	{"models/monsters/badass/gib_rleg.md2",
 		{-34.0f, -51.0f, -44.0f},
-		{ 48.0f,  -1.0f, -21.0f}
-	},
-	{
-		"models/monsters/badass/gib_larm.md2",
+		{48.0f, -1.0f, -21.0f}},
+	{"models/monsters/badass/gib_larm.md2",
 		{-29.0f, -12.0f, -33.0f},
-		{ 31.0f,  53.0f, -12.0f}
-	},
-	{
-		"models/monsters/badass/gib_rarm.md2",
+		{31.0f, 53.0f, -12.0f}},
+	{"models/monsters/badass/gib_rarm.md2",
 		{-34.0f, -51.0f, -42.0f},
-		{ 26.0f, -30.0f, -21.0f}
-	}
-};
+		{26.0f, -30.0f, -21.0f}}};
 
 static int sound_pain;
 static int sound_death;
@@ -71,9 +60,8 @@ static int sound_step;
 static int sound_sight;
 
 static vec3_t badass_rocket_offsets[2] = {
-	{18.0f,  40.0f, 0.0f},
-	{18.0f, -40.0f, 0.0f}
-};
+	{18.0f, 40.0f, 0.0f},
+	{18.0f, -40.0f, 0.0f}};
 
 void badass_idle(edict_t *self);
 void badass_run(edict_t *self);
@@ -88,14 +76,12 @@ static void badass_step(edict_t *self);
 static void badass_thud(edict_t *self);
 
 static mframe_t badass_frames_idle_closed[] = {
-	{ai_stand, 0.0f, NULL}
-};
+	{ai_stand, 0.0f, NULL}};
 mmove_t badass_move_idle_closed = {
 	FRAME_activate1,
 	FRAME_activate1,
 	badass_frames_idle_closed,
-	NULL
-};
+	NULL};
 
 static mframe_t badass_frames_walk[] = {
 	{ai_walk, 7.0f, NULL},
@@ -111,14 +97,12 @@ static mframe_t badass_frames_walk[] = {
 	{ai_walk, 7.0f, NULL},
 	{ai_walk, 7.0f, NULL},
 	{ai_walk, 7.0f, NULL},
-	{ai_walk, 7.0f, badass_step}
-};
+	{ai_walk, 7.0f, badass_step}};
 mmove_t badass_move_walk = {
 	FRAME_walk1,
 	FRAME_walk14,
 	badass_frames_walk,
-	NULL
-};
+	NULL};
 
 static mframe_t badass_frames_run[] = {
 	{ai_run, 14.0f, NULL},
@@ -128,27 +112,23 @@ static mframe_t badass_frames_run[] = {
 	{ai_run, 14.0f, NULL},
 	{ai_run, 15.0f, NULL},
 	{ai_run, 21.0f, NULL},
-	{ai_run, 24.0f, badass_step}
-};
+	{ai_run, 24.0f, badass_step}};
 mmove_t badass_move_run = {
 	FRAME_run1,
 	FRAME_run8,
 	badass_frames_run,
-	NULL
-};
+	NULL};
 
 static mframe_t badass_frames_attack[] = {
 	{ai_charge, -5.0f, badass_rocket_right},
 	{ai_charge, 0.0f, NULL},
 	{ai_charge, -5.0f, badass_rocket_left},
-	{ai_charge, 0.0f, NULL}
-};
+	{ai_charge, 0.0f, NULL}};
 mmove_t badass_move_attack = {
 	FRAME_attack1,
 	FRAME_attack4,
 	badass_frames_attack,
-	badass_attack_loop
-};
+	badass_attack_loop};
 
 static mframe_t badass_frames_pain[] = {
 	{ai_move, 8.0f, NULL},
@@ -160,14 +140,12 @@ static mframe_t badass_frames_pain[] = {
 	{ai_move, -16.0f, NULL},
 	{ai_move, -16.0f, NULL},
 	{ai_move, -8.0f, NULL},
-	{ai_move, 0.0f, NULL}
-};
+	{ai_move, 0.0f, NULL}};
 mmove_t badass_move_pain = {
 	FRAME_pain1,
 	FRAME_pain10,
 	badass_frames_pain,
-	badass_run
-};
+	badass_run};
 
 static mframe_t badass_frames_death[] = {
 	{ai_move, -8.0f, badass_gib_explosion},
@@ -189,14 +167,12 @@ static mframe_t badass_frames_death[] = {
 	{ai_move, 0.0f, badass_gib_explosion},
 	{ai_move, 0.0f, badass_thud},
 	{ai_move, 0.0f, NULL},
-	{ai_move, 0.0f, badass_thud}
-};
+	{ai_move, 0.0f, badass_thud}};
 mmove_t badass_move_death = {
 	FRAME_death1,
 	FRAME_death20,
 	badass_frames_death,
-	badass_dead
-};
+	badass_dead};
 
 void
 badass_sight(edict_t *self, edict_t *other)
@@ -396,32 +372,32 @@ badass_die_gibs(edict_t *self)
 
 		switch (i)
 		{
-		case 0:
-			VectorScale(forward, crandk() * -100.0f, gib->velocity);
-			VectorMA(gib->velocity, 300.0f, up, gib->velocity);
-			break;
+			case 0:
+				VectorScale(forward, crandk() * -100.0f, gib->velocity);
+				VectorMA(gib->velocity, 300.0f, up, gib->velocity);
+				break;
 
-		case 1:
-			VectorMA(gib->velocity, 200.0f, up, gib->velocity);
-			VectorMA(gib->velocity, -200.0f, right, gib->velocity);
-			break;
+			case 1:
+				VectorMA(gib->velocity, 200.0f, up, gib->velocity);
+				VectorMA(gib->velocity, -200.0f, right, gib->velocity);
+				break;
 
-		case 2:
-			VectorMA(gib->velocity, 200.0f, up, gib->velocity);
-			VectorMA(gib->velocity, 200.0f, right, gib->velocity);
-			break;
+			case 2:
+				VectorMA(gib->velocity, 200.0f, up, gib->velocity);
+				VectorMA(gib->velocity, 200.0f, right, gib->velocity);
+				break;
 
-		case 3:
-			VectorScale(forward, -200.0f, gib->velocity);
-			VectorMA(gib->velocity, crandk() * 275.0f + 50.0f, up, gib->velocity);
-			VectorMA(gib->velocity, -100.0f, right, gib->velocity);
-			break;
+			case 3:
+				VectorScale(forward, -200.0f, gib->velocity);
+				VectorMA(gib->velocity, crandk() * 275.0f + 50.0f, up, gib->velocity);
+				VectorMA(gib->velocity, -100.0f, right, gib->velocity);
+				break;
 
-		case 4:
-			VectorScale(forward, -200.0f, gib->velocity);
-			VectorMA(gib->velocity, crandk() * 300.0f, up, gib->velocity);
-			VectorMA(gib->velocity, 50.0f, right, gib->velocity);
-			break;
+			case 4:
+				VectorScale(forward, -200.0f, gib->velocity);
+				VectorMA(gib->velocity, crandk() * 300.0f, up, gib->velocity);
+				VectorMA(gib->velocity, 50.0f, right, gib->velocity);
+				break;
 		}
 
 		gi.linkentity(gib);

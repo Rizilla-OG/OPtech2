@@ -40,4 +40,4 @@
 #define FRAME_fire5 17
 #define FRAME_base1 18
 
-#define MODEL_SCALE		1.000000
+#define MODEL_SCALE 1.000000

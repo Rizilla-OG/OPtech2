@@ -51,9 +51,9 @@ static qboolean httpSecondChance = true;
    r1q2-style URLs. If we encountered errors we reset the complete
    precacher state and retry with HTTP and q2pro-style URLs. If we
    still got errors we're falling back to UDP. So:
-     - 0: Virgin state, r1q2-style URLs.
-     - 1: Second iteration, q2pro-style URL.
-     - 3: Third iteration, UDP downloads. */
+	 - 0: Virgin state, r1q2-style URLs.
+	 - 1: Second iteration, q2pro-style URL.
+	 - 3: Third iteration, UDP downloads. */
 static unsigned int precacherIteration;
 
 /* Another quirk: Don't restart texture downloading from the beginning,
@@ -177,7 +177,6 @@ CL_RequestNextDownload(void)
 		assert(1 && "Recursed from UDP fallback case");
 	}
 
-
 	if (cls.state != ca_connected)
 	{
 		return;
@@ -241,7 +240,7 @@ CL_RequestNextDownload(void)
 					int filesize; /* optech2: FS_LoadFile returns int, -1 on failure */
 
 					filesize = FS_LoadFile(cl.configstrings[precache_check],
-							(void **)&precache_model);
+						(void **)&precache_model);
 
 					if (!precache_model || filesize <= 0)
 					{
@@ -281,8 +280,8 @@ CL_RequestNextDownload(void)
 				while (precache_model_skin - 1 < LittleLong(pheader->num_skins))
 				{
 					if (!CL_CheckOrDownloadFile((char *)precache_model +
-								LittleLong(pheader->ofs_skins) +
-								(precache_model_skin - 1) * MAX_SKINNAME))
+												LittleLong(pheader->ofs_skins) +
+												(precache_model_skin - 1) * MAX_SKINNAME))
 					{
 						precache_model_skin++;
 						return; /* started a download */
@@ -328,7 +327,7 @@ CL_RequestNextDownload(void)
 				}
 
 				Com_sprintf(fn, sizeof(fn), "sound/%s",
-						cl.configstrings[precache_check++]);
+					cl.configstrings[precache_check++]);
 
 				if (!CL_CheckOrDownloadFile(fn))
 				{
@@ -493,7 +492,6 @@ CL_RequestNextDownload(void)
 		return;
 	}
 
-
 	if (dlquirks.error)
 	{
 		dlquirks.error = false;
@@ -517,7 +515,7 @@ CL_RequestNextDownload(void)
 	if (map_checksum != (int)strtol(cl.configstrings[CS_MAPCHECKSUM], (char **)NULL, 10))
 	{
 		Com_Error(ERR_DROP, "Local map version differs from server: %i != '%s'\n",
-				map_checksum, cl.configstrings[CS_MAPCHECKSUM]);
+			map_checksum, cl.configstrings[CS_MAPCHECKSUM]);
 		return;
 	}
 
@@ -540,12 +538,12 @@ CL_RequestNextDownload(void)
 				if (n & 1)
 				{
 					Com_sprintf(fn, sizeof(fn), "env/%s%s.pcx",
-							cl.configstrings[CS_SKY], env_suf[n / 2]);
+						cl.configstrings[CS_SKY], env_suf[n / 2]);
 				}
 				else
 				{
 					Com_sprintf(fn, sizeof(fn), "env/%s%s.tga",
-							cl.configstrings[CS_SKY], env_suf[n / 2]);
+						cl.configstrings[CS_SKY], env_suf[n / 2]);
 				}
 
 				if (!CL_CheckOrDownloadFile(fn))
@@ -961,4 +959,3 @@ CL_ParseDownload(void)
 		CL_RequestNextDownload();
 	}
 }
-

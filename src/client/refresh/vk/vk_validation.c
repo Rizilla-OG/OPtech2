@@ -24,44 +24,50 @@
 static VkDebugUtilsMessengerEXT validationMessenger = VK_NULL_HANDLE;
 
 // layer message to string
-static const char* msgToString(VkDebugUtilsMessageTypeFlagsEXT type)
+static const char *
+msgToString(VkDebugUtilsMessageTypeFlagsEXT type)
 {
 	int g = (type & VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT) != 0 ? 1 : 0;
 	int p = (type & VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT) != 0 ? 1 : 0;
 	int v = (type & VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT) != 0 ? 1 : 0;
 
-	if (g) return "";
-	if (p && !v) return "(performance)";
-	if (p &&  v) return "(performance and validation)";
-	if (v) return "(validation)";
+	if (g)
+		return "";
+	if (p && !v)
+		return "(performance)";
+	if (p && v)
+		return "(performance and validation)";
+	if (v)
+		return "(validation)";
 
 	return "?";
 }
 
 // validation layer callback function (VK_EXT_debug_utils)
-static VKAPI_ATTR VkBool32 VKAPI_CALL debugUtilsCallback(VkDebugUtilsMessageSeverityFlagBitsEXT msgSeverity,
-														 VkDebugUtilsMessageTypeFlagsEXT msgType,
-														 const VkDebugUtilsMessengerCallbackDataEXT *callbackData,
-														 void* userData)
+static VKAPI_ATTR VkBool32 VKAPI_CALL
+debugUtilsCallback(VkDebugUtilsMessageSeverityFlagBitsEXT msgSeverity,
+	VkDebugUtilsMessageTypeFlagsEXT msgType,
+	const VkDebugUtilsMessengerCallbackDataEXT *callbackData,
+	void *userData)
 {
 	switch (msgSeverity)
 	{
-	case VK_DEBUG_UTILS_MESSAGE_SEVERITY_INFO_BIT_EXT:
-		Com_Printf("%s VK_INFO: %s %s\n",
-			__func__, callbackData->pMessage, msgToString(msgType));
-		break;
-	case VK_DEBUG_UTILS_MESSAGE_SEVERITY_VERBOSE_BIT_EXT:
-		Com_Printf("%s VK_VERBOSE: %s %s\n",
-			__func__, callbackData->pMessage, msgToString(msgType));
-		break;
-	case VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT:
-		Com_Printf("%s VK_WARNING: %s %s\n",
-			__func__, callbackData->pMessage, msgToString(msgType));
-		break;
-	default:
-		Com_Printf("%s VK_ERROR: %s %s\n",
-			__func__, callbackData->pMessage, msgToString(msgType));
-		assert(!"Vulkan error occured!");
+		case VK_DEBUG_UTILS_MESSAGE_SEVERITY_INFO_BIT_EXT:
+			Com_Printf("%s VK_INFO: %s %s\n",
+				__func__, callbackData->pMessage, msgToString(msgType));
+			break;
+		case VK_DEBUG_UTILS_MESSAGE_SEVERITY_VERBOSE_BIT_EXT:
+			Com_Printf("%s VK_VERBOSE: %s %s\n",
+				__func__, callbackData->pMessage, msgToString(msgType));
+			break;
+		case VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT:
+			Com_Printf("%s VK_WARNING: %s %s\n",
+				__func__, callbackData->pMessage, msgToString(msgType));
+			break;
+		default:
+			Com_Printf("%s VK_ERROR: %s %s\n",
+				__func__, callbackData->pMessage, msgToString(msgType));
+			assert(!"Vulkan error occured!");
 	}
 	return VK_FALSE;
 }
@@ -74,7 +80,7 @@ debugCallbackReport(VkDebugReportFlagsEXT flags,
 	VkDebugReportObjectTypeEXT objType,
 	uint64_t obj, size_t location, int32_t code,
 	const char *layerPrefix, const char *msg,
-	void* userData)
+	void *userData)
 {
 	switch (flags)
 	{
@@ -102,35 +108,34 @@ debugCallbackReport(VkDebugReportFlagsEXT flags,
 	return VK_FALSE;
 }
 
-void QVk_CreateValidationLayers()
+void
+QVk_CreateValidationLayers()
 {
 	VkDebugUtilsMessengerCreateInfoEXT callbackInfo = {
 		.sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_MESSENGER_CREATE_INFO_EXT,
 		.pNext = NULL,
 		.flags = 0,
-		.messageSeverity =  VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT |
-							VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT,
-		.messageType =  VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT |
-				VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT |
-						VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT,
+		.messageSeverity = VK_DEBUG_UTILS_MESSAGE_SEVERITY_WARNING_BIT_EXT |
+						   VK_DEBUG_UTILS_MESSAGE_SEVERITY_ERROR_BIT_EXT,
+		.messageType = VK_DEBUG_UTILS_MESSAGE_TYPE_GENERAL_BIT_EXT |
+					   VK_DEBUG_UTILS_MESSAGE_TYPE_VALIDATION_BIT_EXT |
+					   VK_DEBUG_UTILS_MESSAGE_TYPE_PERFORMANCE_BIT_EXT,
 		.pfnUserCallback = debugUtilsCallback,
-		.pUserData = NULL
-	};
+		.pUserData = NULL};
 
 	VkDebugReportCallbackCreateInfoEXT callbackReport = {
 		.sType = VK_STRUCTURE_TYPE_DEBUG_REPORT_CALLBACK_CREATE_INFO_EXT,
 		.pNext = NULL,
 		.flags = VK_DEBUG_REPORT_ERROR_BIT_EXT | VK_DEBUG_REPORT_WARNING_BIT_EXT |
-			VK_DEBUG_REPORT_DEBUG_BIT_EXT | VK_DEBUG_REPORT_INFORMATION_BIT_EXT |
-			VK_DEBUG_REPORT_PERFORMANCE_WARNING_BIT_EXT,
+				 VK_DEBUG_REPORT_DEBUG_BIT_EXT | VK_DEBUG_REPORT_INFORMATION_BIT_EXT |
+				 VK_DEBUG_REPORT_PERFORMANCE_WARNING_BIT_EXT,
 		.pfnCallback = debugCallbackReport,
-		.pUserData = NULL
-	};
+		.pUserData = NULL};
 
 	if (r_validation->value > 1)
 	{
 		callbackInfo.messageSeverity |= VK_DEBUG_UTILS_MESSAGE_SEVERITY_INFO_BIT_EXT |
-			VK_DEBUG_UTILS_MESSAGE_SEVERITY_VERBOSE_BIT_EXT;
+										VK_DEBUG_UTILS_MESSAGE_SEVERITY_VERBOSE_BIT_EXT;
 	}
 
 	if (qvkCreateDebugUtilsMessengerEXT)
@@ -145,7 +150,8 @@ void QVk_CreateValidationLayers()
 	}
 }
 
-void QVk_DestroyValidationLayers()
+void
+QVk_DestroyValidationLayers()
 {
 	if (validationMessenger != VK_NULL_HANDLE && qvkDestroyDebugUtilsMessengerEXT)
 	{

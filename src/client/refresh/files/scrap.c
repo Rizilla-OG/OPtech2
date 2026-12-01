@@ -59,7 +59,7 @@ CommonAllocBlock(int *allocated, size_t alloc_width, size_t alloc_height,
 		}
 
 		if (j == w)
-		{   /* this is a valid spot */
+		{ /* this is a valid spot */
 			*x = i;
 			*y = best = best2;
 		}
@@ -84,17 +84,17 @@ Scrap_AllocBlock(unsigned w, unsigned h, int *x, int *y, const unsigned *pic,
 	int scrap_offset)
 {
 	int texnum;
-	w += 2;	// add an empty border to all sides
+	w += 2; // add an empty border to all sides
 	h += 2;
 
 	for (texnum = scrap_offset; texnum < MAX_SCRAPS; texnum++)
 	{
 		if (CommonAllocBlock(scrap_allocated[texnum], SCRAP_WIDTH, SCRAP_HEIGHT,
-			w, h, x, y))
+				w, h, x, y))
 		{
 			size_t k, i;
 
-			(*x)++;	// jump the border
+			(*x)++; // jump the border
 			(*y)++;
 
 			scrap_dirty[texnum] = true;
@@ -137,4 +137,3 @@ Scrap_Init(void)
 	/* transparent */
 	memset(scrap_texels, 0, sizeof(scrap_texels));
 }
-

@@ -68,7 +68,7 @@ Mod_NumberLeafs(mleaf_t *leafs, mnode_t *node, int *r_leaftovis, int *r_vistolea
 
 		r_leaftovis[leafnum] = *numvisleafs;
 		r_vistoleaf[*numvisleafs] = leafnum;
-		(*numvisleafs) ++;
+		(*numvisleafs)++;
 		return;
 	}
 
@@ -92,7 +92,7 @@ Mod_LoadQNodes(const char *name, cplane_t *planes, int numplanes, mleaf_t *leafs
 	if (l->filelen % sizeof(*in))
 	{
 		Com_Error(ERR_DROP, "%s: funny lump size in %s",
-				__func__, name);
+			__func__, name);
 		return;
 	}
 
@@ -142,10 +142,10 @@ Mod_LoadQNodes(const char *name, cplane_t *planes, int numplanes, mleaf_t *leafs
 		}
 
 		planenum = LittleLong(in->planenum) & 0xFFFFFFFF;
-		if (planenum  < 0 || planenum >= numplanes)
+		if (planenum < 0 || planenum >= numplanes)
 		{
 			Com_Error(ERR_DROP, "%s: Incorrect %d < %d planenum.",
-					__func__, planenum, numplanes);
+				__func__, planenum, numplanes);
 			return;
 		}
 		out->plane = planes + planenum;
@@ -165,7 +165,7 @@ Mod_LoadQNodes(const char *name, cplane_t *planes, int numplanes, mleaf_t *leafs
 				if (leafnum >= *numnodes)
 				{
 					Com_Error(ERR_DROP, "%s: Incorrect %d nodenum as leaf.",
-							__func__, leafnum);
+						__func__, leafnum);
 					return;
 				}
 
@@ -177,7 +177,7 @@ Mod_LoadQNodes(const char *name, cplane_t *planes, int numplanes, mleaf_t *leafs
 				if (leafnum >= numleafs)
 				{
 					Com_Error(ERR_DROP, "%s: Incorrect %d leafnum.",
-							__func__, leafnum);
+						__func__, leafnum);
 					return;
 				}
 
@@ -202,7 +202,7 @@ Mod_LoadQBSPNodes(const char *name, cplane_t *planes, int numplanes, mleaf_t *le
 		free(r_leaftovis);
 		free(r_vistoleaf);
 		Com_Error(ERR_DROP, "%s: Can't allocate %d leaf temporary buf.",
-				__func__, numleafs);
+			__func__, numleafs);
 		return;
 	}
 
@@ -229,16 +229,16 @@ static void
 Mod_LoadVertexes(const char *name, mvertex_t **vertexes, int *numvertexes,
 	const byte *mod_base, const lump_t *l)
 {
-	dvertex_t	*in;
-	mvertex_t	*out;
-	int	i, count;
+	dvertex_t *in;
+	mvertex_t *out;
+	int i, count;
 
 	in = (void *)(mod_base + l->fileofs);
 
 	if (l->filelen % sizeof(*in))
 	{
 		Com_Error(ERR_DROP, "%s: funny lump size in %s",
-				__func__, name);
+			__func__, name);
 		return;
 	}
 
@@ -331,7 +331,7 @@ Mod_CalcSurfaceExtents(const int *surfedges, int numsurfedges, mvertex_t *vertex
 		if ((s->firstedge + i) >= numsurfedges)
 		{
 			Com_Error(ERR_DROP, "%s: incorect edge value %d > %d",
-					__func__, (s->firstedge + i), numsurfedges);
+				__func__, (s->firstedge + i), numsurfedges);
 			return;
 		}
 
@@ -398,7 +398,7 @@ Mod_LoadTexinfoQ2(const char *name, mtexinfo_t **texinfo, int *numtexinfo,
 	if (l->filelen % sizeof(*in))
 	{
 		Com_Error(ERR_DROP, "%s: funny lump size in %s",
-				__func__, name);
+			__func__, name);
 		return;
 	}
 
@@ -409,7 +409,7 @@ Mod_LoadTexinfoQ2(const char *name, mtexinfo_t **texinfo, int *numtexinfo,
 	*texinfo = out;
 	*numtexinfo = count;
 
-	for ( i=0 ; i<count ; i++, in++, out++)
+	for (i = 0; i < count; i++, in++, out++)
 	{
 		struct image_s *image;
 		int j, next;
@@ -498,13 +498,13 @@ Mod_LoadQBSPEdges(const char *name, medge_t **edges, int *numedges,
 {
 	dqedge_t *in;
 	medge_t *out;
-	int 	i, count;
+	int i, count;
 
 	in = (void *)(mod_base + l->fileofs);
 	if (l->filelen % sizeof(*in))
 	{
 		Com_Error(ERR_DROP, "%s: funny lump size in %s",
-				__func__, name);
+			__func__, name);
 		return;
 	}
 
@@ -539,12 +539,12 @@ Mod_LoadSurfedges(const char *name, int **surfedges, int *numsurfedges,
 	if (l->filelen % sizeof(*in))
 	{
 		Com_Error(ERR_DROP, "%s: funny lump size in %s",
-				__func__, name);
+			__func__, name);
 		return;
 	}
 
 	count = l->filelen / sizeof(*in);
-	out = Hunk_Alloc((count + EXTRA_LUMP_SURFEDGES) * sizeof(*out));	// extra for skybox
+	out = Hunk_Alloc((count + EXTRA_LUMP_SURFEDGES) * sizeof(*out)); // extra for skybox
 
 	*surfedges = out;
 	*numsurfedges = count;
@@ -599,13 +599,14 @@ Mod_LoadBSPXFindLump(const bspx_header_t *bspx_header, const char *lumpname,
 	bspx_lump_t *lump;
 	int i, numlumps;
 
-	if (!bspx_header) {
+	if (!bspx_header)
+	{
 		return NULL;
 	}
 
 	numlumps = LittleLong(bspx_header->numlumps);
 
-	lump = (bspx_lump_t*)(bspx_header + 1);
+	lump = (bspx_lump_t *)(bspx_header + 1);
 	for (i = 0; i < numlumps; i++, lump++)
 	{
 		if (!strncmp(lump->lumpname, lumpname, sizeof(lump->lumpname)))
@@ -631,7 +632,7 @@ Mod_LoadBSPX(int filesize, const byte *mod_base)
 	bspx_lump_t *lump;
 
 	/* find end of last lump */
-	header = (dheader_t*)mod_base;
+	header = (dheader_t *)mod_base;
 	xofs = 0;
 
 	for (i = 0; i < HEADER_LUMPS; i++)
@@ -645,7 +646,7 @@ Mod_LoadBSPX(int filesize, const byte *mod_base)
 		return NULL;
 	}
 
-	xheader = (bspx_header_t*)(mod_base + xofs);
+	xheader = (bspx_header_t *)(mod_base + xofs);
 	if (LittleLong(xheader->ident) != BSPXHEADER)
 	{
 		Com_Printf("%s: Incorrect header ident.\n", __func__);
@@ -661,7 +662,7 @@ Mod_LoadBSPX(int filesize, const byte *mod_base)
 	}
 
 	// byte-swap and check sanity
-	lump = (bspx_lump_t*)(xheader + 1); // lumps immediately follow the header
+	lump = (bspx_lump_t *)(xheader + 1); // lumps immediately follow the header
 	for (i = 0; i < numlumps; i++, lump++)
 	{
 		int fileofs, filelen;
@@ -680,7 +681,7 @@ Mod_LoadBSPX(int filesize, const byte *mod_base)
 
 /* Extension to support lightmaps that aren't tied to texture scale. */
 int
-Mod_LoadBSPXDecoupledLM(const dlminfo_t* lminfos, int surfnum, msurface_t *out)
+Mod_LoadBSPXDecoupledLM(const dlminfo_t *lminfos, int surfnum, msurface_t *out)
 {
 	int lmwidth, lmheight, i;
 	const dlminfo_t *lminfo;
@@ -739,7 +740,7 @@ Mod_LoadQBSPMarksurfaces(const char *name, msurface_t ***marksurfaces, unsigned 
 	if (l->filelen % sizeof(*in))
 	{
 		Com_Error(ERR_DROP, "%s: funny lump size in %s",
-				__func__, name);
+			__func__, name);
 		return;
 	}
 
@@ -757,7 +758,7 @@ Mod_LoadQBSPMarksurfaces(const char *name, msurface_t ***marksurfaces, unsigned 
 		if (j >= numsurfaces)
 		{
 			Com_Error(ERR_DROP, "%s: bad surface number",
-					__func__);
+				__func__);
 			return;
 		}
 
@@ -779,7 +780,7 @@ Mod_LoadQBSPLeafs(const char *name, mleaf_t **leafs, int *numleafs,
 	if (l->filelen % sizeof(*in))
 	{
 		Com_Error(ERR_DROP, "%s: funny lump size in %s",
-				__func__, name);
+			__func__, name);
 		return;
 	}
 
@@ -823,7 +824,8 @@ Mod_LoadQBSPLeafs(const char *name, mleaf_t **leafs, int *numleafs,
 }
 
 /* Need to clean */
-struct rctx_s {
+struct rctx_s
+{
 	const byte *data;
 	int ofs, size;
 };
@@ -845,16 +847,20 @@ static int
 Mod_LoadBSPXReadInt(struct rctx_s *ctx)
 {
 	int r = (int)Mod_LoadBSPXReadByte(ctx) << 0;
-		r|= (int)Mod_LoadBSPXReadByte(ctx) << 8;
-		r|= (int)Mod_LoadBSPXReadByte(ctx) << 16;
-		r|= (int)Mod_LoadBSPXReadByte(ctx) << 24;
+	r |= (int)Mod_LoadBSPXReadByte(ctx) << 8;
+	r |= (int)Mod_LoadBSPXReadByte(ctx) << 16;
+	r |= (int)Mod_LoadBSPXReadByte(ctx) << 24;
 	return r;
 }
 
 static float
 Mod_LoadBSPXReadFloat(struct rctx_s *ctx)
 {
-	union {float f; int i;} u;
+	union
+	{
+		float f;
+		int i;
+	} u;
 	u.i = Mod_LoadBSPXReadInt(ctx);
 	return u.f;
 }
@@ -891,7 +897,7 @@ Mod_LoadBSPXLightGrid(const bspx_header_t *bspx_header, const byte *mod_base)
 		mins[j] = Mod_LoadBSPXReadFloat(&ctx);
 	}
 
-	numstyles = Mod_LoadBSPXReadByte(&ctx);	//urgh, misaligned the entire thing
+	numstyles = Mod_LoadBSPXReadByte(&ctx); // urgh, misaligned the entire thing
 	rootnode = Mod_LoadBSPXReadInt(&ctx);
 	numnodes = Mod_LoadBSPXReadInt(&ctx);
 	nodestart = ctx.ofs;
@@ -908,7 +914,7 @@ Mod_LoadBSPXLightGrid(const bspx_header_t *bspx_header, const byte *mod_base)
 
 		j = lsz[0] * lsz[1] * lsz[2];
 		leafsamps += j;
-		while (j --> 0)
+		while (j-- > 0)
 		{
 			// this loop is annonying, memcpy dreams...
 			s = Mod_LoadBSPXReadByte(&ctx);
@@ -918,17 +924,16 @@ Mod_LoadBSPXLightGrid(const bspx_header_t *bspx_header, const byte *mod_base)
 		}
 	}
 
-	grid = Hunk_Alloc(sizeof(*grid) + sizeof(*grid->leafs)*numleafs +
-		sizeof(*grid->nodes)*numnodes + sizeof(struct bspxlgsamp_s)*leafsamps);
-	memset(grid, 0xcc, sizeof(*grid) + sizeof(*grid->leafs)*numleafs +
-		sizeof(*grid->nodes)*numnodes + sizeof(struct bspxlgsamp_s)*leafsamps);
-	grid->leafs = (void*)(grid+1);
-	grid->nodes = (void*)(grid->leafs + numleafs);
-	samp = (void*)(grid->nodes+numnodes);
+	grid = Hunk_Alloc(sizeof(*grid) + sizeof(*grid->leafs) * numleafs +
+					  sizeof(*grid->nodes) * numnodes + sizeof(struct bspxlgsamp_s) * leafsamps);
+	memset(grid, 0xcc, sizeof(*grid) + sizeof(*grid->leafs) * numleafs + sizeof(*grid->nodes) * numnodes + sizeof(struct bspxlgsamp_s) * leafsamps);
+	grid->leafs = (void *)(grid + 1);
+	grid->nodes = (void *)(grid->leafs + numleafs);
+	samp = (void *)(grid->nodes + numnodes);
 
 	for (j = 0; j < 3; j++)
 	{
-		grid->gridscale[j] = 1 / step[j];	//prefer it as a multiply
+		grid->gridscale[j] = 1 / step[j]; // prefer it as a multiply
 	}
 
 	VectorCopy(mins, grid->mins);
@@ -938,7 +943,7 @@ Mod_LoadBSPXLightGrid(const bspx_header_t *bspx_header, const byte *mod_base)
 	grid->rootnode = rootnode;
 	(void)numstyles;
 
-	//rewind to the nodes. *sigh*
+	// rewind to the nodes. *sigh*
 	ctx.ofs = nodestart;
 	for (i = 0; i < numnodes; i++)
 	{
@@ -969,7 +974,7 @@ Mod_LoadBSPXLightGrid(const bspx_header_t *bspx_header, const byte *mod_base)
 		grid->leafs[i].rgbvalues = samp;
 
 		j = grid->leafs[i].size[0] * grid->leafs[i].size[1] * grid->leafs[i].size[2];
-		while (j --> 0)
+		while (j-- > 0)
 		{
 			s = Mod_LoadBSPXReadByte(&ctx);
 			if (s == 0xff)
@@ -997,8 +1002,8 @@ Mod_LoadBSPXLightGrid(const bspx_header_t *bspx_header, const byte *mod_base)
 				{
 					samp->map[k].style = (byte)~0u;
 					samp->map[k].rgb[0] =
-					samp->map[k].rgb[1] =
-					samp->map[k].rgb[2] = 0;
+						samp->map[k].rgb[1] =
+							samp->map[k].rgb[2] = 0;
 				}
 			}
 			samp++;
@@ -1079,7 +1084,7 @@ Mod_LoadSubmodels(model_t *loadmodel, const byte *mod_base, const lump_t *l)
 	if (l->filelen % sizeof(*in))
 	{
 		Com_Error(ERR_DROP, "%s: funny lump size in %s",
-				__func__, loadmodel->name);
+			__func__, loadmodel->name);
 		return;
 	}
 
@@ -1102,7 +1107,7 @@ Mod_LoadSubmodels(model_t *loadmodel, const byte *mod_base, const lump_t *l)
 			memmove(out, loadmodel->submodels, sizeof(*out));
 		}
 
-		Com_sprintf (out->name, sizeof(out->name), "*%d", i);
+		Com_sprintf(out->name, sizeof(out->name), "*%d", i);
 
 		for (j = 0; j < 3; j++)
 		{
@@ -1122,7 +1127,7 @@ Mod_LoadSubmodels(model_t *loadmodel, const byte *mod_base, const lump_t *l)
 		if (out->firstnode >= loadmodel->numnodes)
 		{
 			Com_Error(ERR_DROP, "%s: Inline model %i has bad firstnode",
-					__func__, i);
+				__func__, i);
 			return;
 		}
 	}
@@ -1161,8 +1166,8 @@ Mod_LoadSectionsAfterFaces(const byte *mod_base, model_t *mod)
 static int
 calcTexinfoAndQFacesSize(const byte *mod_base, const lump_t *fl, const lump_t *tl)
 {
-	dqface_t* face_in = (void *)(mod_base + fl->fileofs);
-	const xtexinfo_t* texinfo_in = (void *)(mod_base + tl->fileofs);
+	dqface_t *face_in = (void *)(mod_base + fl->fileofs);
+	const xtexinfo_t *texinfo_in = (void *)(mod_base + tl->fileofs);
 
 	if (fl->filelen % sizeof(*face_in) || tl->filelen % sizeof(*texinfo_in))
 	{

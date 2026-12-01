@@ -75,7 +75,7 @@ SV_TestEntityPosition(edict_t *ent)
 	}
 
 	trace = gi.trace(ent->s.origin, ent->mins, ent->maxs,
-			ent->s.origin, ent, mask);
+		ent->s.origin, ent, mask);
 
 	if (trace.startsolid)
 	{
@@ -559,7 +559,7 @@ retry:
 	*/
 	if (trace.startsolid && (mask & ~MASK_SOLID))
 	{
-		trace = gi.trace (start, ent->mins, ent->maxs, end, ent, MASK_SOLID);
+		trace = gi.trace(start, ent->mins, ent->maxs, end, ent, MASK_SOLID);
 	}
 
 	VectorCopy(trace.endpos, ent->s.origin);
@@ -575,7 +575,7 @@ retry:
 		   may slide to unreachable locations, monsters may
 		   get stuck, etc. */
 		if (((strncmp(ent->classname, "monster_", 8) == 0) && ent->health < 1) ||
-				(strcmp(ent->classname, "debris") == 0) || (ent->s.effects & EF_GIB))
+			(strcmp(ent->classname, "debris") == 0) || (ent->s.effects & EF_GIB))
 		{
 			VectorAdd(ent->s.origin, trace.plane.normal, ent->s.origin);
 		}
@@ -868,9 +868,9 @@ SV_Push(edict_t *pusher, vec3_t move, vec3_t amove)
 			   likey  caused by a too high float
 			   precision. -_-  */
 			if (((pusher->s.number == 285) &&
-				 (Q_strcasecmp(level.mapname, "xcompnd2") == 0)) ||
+					(Q_strcasecmp(level.mapname, "xcompnd2") == 0)) ||
 				((pusher->s.number == 520) &&
-				 (Q_strcasecmp(level.mapname, "xsewer2") == 0)))
+					(Q_strcasecmp(level.mapname, "xsewer2") == 0)))
 			{
 				org2[2] = DotProduct(org, up) + 2;
 			}
@@ -1455,8 +1455,7 @@ SV_Physics_Toss(edict_t *ent)
 
 	/* add gravity */
 	if ((ent->movetype != MOVETYPE_FLY) &&
-		(ent->movetype != MOVETYPE_FLYMISSILE)
-		&& (ent->movetype != MOVETYPE_WALLBOUNCE))
+		(ent->movetype != MOVETYPE_FLYMISSILE) && (ent->movetype != MOVETYPE_WALLBOUNCE))
 	{
 		SV_AddGravity(ent);
 	}
@@ -1526,7 +1525,7 @@ SV_Physics_Toss(edict_t *ent)
 	}
 
 	/* Don't do the sounds for the camera */
-	if (Q_stricmp(ent->classname,"chasecam"))
+	if (Q_stricmp(ent->classname, "chasecam"))
 	{
 		if (!wasinwater && isinwater)
 		{
@@ -1534,13 +1533,13 @@ SV_Physics_Toss(edict_t *ent)
 			if (level.framenum > 3)
 			{
 				gi.positioned_sound(old_origin, g_edicts, CHAN_AUTO,
-						gi.soundindex("misc/h2ohit1.wav"), 1, 1, 0);
+					gi.soundindex("misc/h2ohit1.wav"), 1, 1, 0);
 			}
 		}
 		else if (wasinwater && !isinwater)
 		{
 			gi.positioned_sound(ent->s.origin, g_edicts, CHAN_AUTO,
-					gi.soundindex("misc/h2ohit1.wav"), 1, 1, 0);
+				gi.soundindex("misc/h2ohit1.wav"), 1, 1, 0);
 		}
 	}
 
@@ -1642,8 +1641,8 @@ SV_Physics_Step(edict_t *ent)
 	}
 
 	/* add gravity except:
-	    - flying monsters
-	    - swimming monsters who are in the water */
+		- flying monsters
+		- swimming monsters who are in the water */
 	if (!wasonground)
 	{
 		if (!(ent->flags & FL_FLY))
@@ -1937,7 +1936,7 @@ G_RunEntity(edict_t *ent)
 
 	switch ((int)ent->movetype)
 	{
-		//JABot[start]
+		// JABot[start]
 		case MOVETYPE_WALK:
 			SV_RunThink(ent);
 			break;
@@ -1983,7 +1982,7 @@ G_RunEntity(edict_t *ent)
 		trace_t trace;
 
 		trace = gi.trace(ent->s.origin, ent->mins, ent->maxs,
-				previous_origin, ent, MASK_MONSTERSOLID);
+			previous_origin, ent, MASK_MONSTERSOLID);
 
 		if (trace.allsolid || trace.startsolid)
 		{
@@ -2025,7 +2024,7 @@ SV_Physics_NewToss(edict_t *ent)
 	VectorCopy(ent->s.origin, move);
 	move[2] -= 0.25;
 	trace = gi.trace(ent->s.origin, ent->mins, ent->maxs,
-			move, ent, ent->clipmask);
+		move, ent, ent->clipmask);
 
 	if (ent->groundentity && ent->groundentity->inuse)
 	{

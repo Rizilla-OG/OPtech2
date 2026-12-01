@@ -27,16 +27,16 @@
 
 #include "header/local.h"
 
-cvar_t	*sw_mipcap;
-cvar_t	*sw_mipscale;
+cvar_t *sw_mipcap;
+cvar_t *sw_mipscale;
 
-int		d_minmip;
-float		d_scalemip[NUM_MIPS-1];
+int d_minmip;
+float d_scalemip[NUM_MIPS - 1];
 
-static const float	basemip[NUM_MIPS-1] = {1.0, 0.5*0.8, 0.25*0.8};
-int	d_vrectx, d_vrecty, d_vrectright_particle, d_vrectbottom_particle;
-float	xcenter, ycenter;
-int	d_pix_min, d_pix_max, d_pix_mul;
+static const float basemip[NUM_MIPS - 1] = {1.0, 0.5 * 0.8, 0.25 * 0.8};
+int d_vrectx, d_vrecty, d_vrectright_particle, d_vrectbottom_particle;
+float xcenter, ycenter;
+int d_pix_min, d_pix_max, d_pix_mul;
 
 /*
 ================
@@ -46,7 +46,7 @@ D_ViewChanged
 static void
 D_ViewChanged(void)
 {
-	scale_for_mip = sqrt(xscale*xscale + yscale*yscale);
+	scale_for_mip = sqrt(xscale * xscale + yscale * yscale);
 
 	d_pix_min = r_refdef.vrect.height / 240;
 	if (d_pix_min < 1)
@@ -62,19 +62,19 @@ D_ViewChanged(void)
 	d_vrecty = r_refdef.vrect.y;
 	d_vrectright_particle = r_refdef.vrectright - d_pix_max;
 	d_vrectbottom_particle =
-			r_refdef.vrectbottom - d_pix_max;
+		r_refdef.vrectbottom - d_pix_max;
 
 	/*
 	** clear Z-buffer and color-buffers if we're doing the gallery
 	*/
-	if ( r_newrefdef.rdflags & RDF_NOWORLDMODEL )
+	if (r_newrefdef.rdflags & RDF_NOWORLDMODEL)
 	{
 		memset(d_pzbuffer, 0xff, (size_t)vid_buffer_width * vid_buffer_height * sizeof(zvalue_t));
-		RE_Draw_Fill( r_newrefdef.x, r_newrefdef.y, r_newrefdef.width, r_newrefdef.height,( int ) sw_clearcolor->value & 0xff );
+		RE_Draw_Fill(r_newrefdef.x, r_newrefdef.y, r_newrefdef.width, r_newrefdef.height, (int)sw_clearcolor->value & 0xff);
 	}
 }
 
-const char*
+const char *
 R_GetSpeedString(void)
 {
 	static char stbuf[256] = {0};
@@ -102,7 +102,7 @@ R_PrintDSpeeds
 void
 R_PrintDSpeeds(void)
 {
-	int	ms, dp_time, r_time2, rw_time, db_time, se_time, de_time, da_time;
+	int ms, dp_time, r_time2, rw_time, db_time, se_time, de_time, da_time;
 
 	r_time2 = SDL_GetTicks();
 
@@ -115,9 +115,8 @@ R_PrintDSpeeds(void)
 	ms = (r_time2 - r_time1);
 
 	Com_Printf("%3i %2ip %2iw %2ib %2is %2ie %2ia\n",
-				ms, dp_time, rw_time, db_time, se_time, de_time, da_time);
+		ms, dp_time, rw_time, db_time, se_time, de_time, da_time);
 }
-
 
 /*
 =============
@@ -138,9 +137,9 @@ TransformVector
 void
 TransformVector(const vec3_t in, vec3_t out)
 {
-	out[0] = DotProduct(in,vright);
-	out[1] = DotProduct(in,vup);
-	out[2] = DotProduct(in,vpn);
+	out[0] = DotProduct(in, vright);
+	out[1] = DotProduct(in, vup);
+	out[2] = DotProduct(in, vpn);
 }
 
 /*
@@ -164,11 +163,11 @@ R_ViewChanged(const vrect_t *vr)
 
 	r_refdef.fvrectx = (float)r_refdef.vrect.x;
 	r_refdef.fvrectx_adj = (float)r_refdef.vrect.x - 0.5;
-	r_refdef.vrect_x_adj_shift20 = (r_refdef.vrect.x<<shift_size) + (1<<(shift_size-1)) - 1;
+	r_refdef.vrect_x_adj_shift20 = (r_refdef.vrect.x << shift_size) + (1 << (shift_size - 1)) - 1;
 	r_refdef.fvrecty = (float)r_refdef.vrect.y;
 	r_refdef.fvrecty_adj = (float)r_refdef.vrect.y - 0.5;
 	r_refdef.vrectright = r_refdef.vrect.x + r_refdef.vrect.width;
-	r_refdef.vrectright_adj_shift20 = (r_refdef.vrectright<<shift_size) + (1<<(shift_size-1)) - 1;
+	r_refdef.vrectright_adj_shift20 = (r_refdef.vrectright << shift_size) + (1 << (shift_size - 1)) - 1;
 	r_refdef.fvrectright = (float)r_refdef.vrectright;
 	r_refdef.fvrectright_adj = (float)r_refdef.vrectright - 0.5;
 	r_refdef.vrectrightedge = (float)r_refdef.vrectright - 0.99;
@@ -181,9 +180,9 @@ R_ViewChanged(const vrect_t *vr)
 	r_refdef.aliasvrect.width = (int)(r_refdef.vrect.width * r_aliasuvscale);
 	r_refdef.aliasvrect.height = (int)(r_refdef.vrect.height * r_aliasuvscale);
 	r_refdef.aliasvrectright = r_refdef.aliasvrect.x +
-			r_refdef.aliasvrect.width;
+							   r_refdef.aliasvrect.width;
 	r_refdef.aliasvrectbottom = r_refdef.aliasvrect.y +
-			r_refdef.aliasvrect.height;
+								r_refdef.aliasvrect.height;
 
 	// values for perspective projection
 	// if math were exact, the values would range from 0.5 to to range+0.5
@@ -192,10 +191,10 @@ R_ViewChanged(const vrect_t *vr)
 	// but will definately render in the [range] row and column, so adjust the
 	// buffer origin to get an exact edge to edge fill
 	xcenter = ((float)r_refdef.vrect.width * XCENTERING) +
-			r_refdef.vrect.x - 0.5;
+			  r_refdef.vrect.x - 0.5;
 	aliasxcenter = xcenter * r_aliasuvscale;
 	ycenter = ((float)r_refdef.vrect.height * YCENTERING) +
-			r_refdef.vrect.y - 0.5;
+			  r_refdef.vrect.y - 0.5;
 	aliasycenter = ycenter * r_aliasuvscale;
 
 	horizontalFieldOfView = 2 * tan((float)r_newrefdef.fov_x / 360 * M_PI);
@@ -222,13 +221,13 @@ R_SetupFrame
 void
 R_SetupFrame(void)
 {
-	int			i;
-	vrect_t		vrect;
+	int i;
+	vrect_t vrect;
 
 	if (r_fullbright->modified)
 	{
 		r_fullbright->modified = false;
-		D_FlushCaches ();	// so all lighting changes
+		D_FlushCaches(); // so all lighting changes
 	}
 
 	r_framecount++;
@@ -241,7 +240,7 @@ R_SetupFrame(void)
 
 	R_SetClusters(r_worldmodel, r_origin);
 
-	if (sw_waterwarp->value && (r_newrefdef.rdflags & RDF_UNDERWATER) )
+	if (sw_waterwarp->value && (r_newrefdef.rdflags & RDF_UNDERWATER))
 	{
 		r_dowarp = true;
 	}
@@ -270,7 +269,7 @@ R_SetupFrame(void)
 		d_viewbuffer = vid_buffer;
 	}
 
-	R_ViewChanged (&vrect);
+	R_ViewChanged(&vrect);
 
 	// start off with just the four screen edge clip planes
 	R_TransformFrustum(modelorg, vright, vup, vpn);
@@ -290,6 +289,6 @@ R_SetupFrame(void)
 	d_minmip = sw_mipcap->value;
 	d_minmip = Q_clamp(d_minmip, 0, 3);
 
-	for (i=0 ; i<(NUM_MIPS-1) ; i++)
+	for (i = 0; i < (NUM_MIPS - 1); i++)
 		d_scalemip[i] = basemip[i] * sw_mipscale->value;
 }

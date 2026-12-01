@@ -82,7 +82,7 @@ blocked_checkplat(edict_t *self, float dist)
 		pt2[2] -= 384;
 
 		trace = gi.trace(pt1, vec3_origin, vec3_origin, pt2,
-				self, MASK_MONSTERSOLID);
+			self, MASK_MONSTERSOLID);
 
 		if ((trace.fraction < 1) && !trace.allsolid && !trace.startsolid)
 		{
@@ -99,9 +99,9 @@ blocked_checkplat(edict_t *self, float dist)
 		if (playerPosition == 1)
 		{
 			if (((self->groundentity == plat) &&
-				 (plat->moveinfo.state == STATE_BOTTOM)) ||
+					(plat->moveinfo.state == STATE_BOTTOM)) ||
 				((self->groundentity != plat) &&
-				 (plat->moveinfo.state == STATE_TOP)))
+					(plat->moveinfo.state == STATE_TOP)))
 			{
 				plat->use(plat, self, self);
 				return true;
@@ -110,9 +110,9 @@ blocked_checkplat(edict_t *self, float dist)
 		else if (playerPosition == -1)
 		{
 			if (((self->groundentity == plat) &&
-				 (plat->moveinfo.state == STATE_TOP)) ||
+					(plat->moveinfo.state == STATE_TOP)) ||
 				((self->groundentity != plat) &&
-				 (plat->moveinfo.state == STATE_BOTTOM)))
+					(plat->moveinfo.state == STATE_BOTTOM)))
 			{
 				plat->use(plat, self, self);
 				return true;
@@ -275,7 +275,7 @@ blocked_checkjump(edict_t *self, float dist, float maxDown, float maxUp)
 		/* check to make sure we can even get to the spot we're going to "fall" from */
 		VectorMA(self->s.origin, 48, forward, pt1);
 		trace = gi.trace(self->s.origin, self->mins, self->maxs, pt1,
-				self, MASK_MONSTERSOLID);
+			self, MASK_MONSTERSOLID);
 
 		if (trace.fraction < 1)
 		{
@@ -286,12 +286,13 @@ blocked_checkjump(edict_t *self, float dist, float maxDown, float maxUp)
 		pt2[2] = self->absmin[2] - maxDown - 1;
 
 		trace = gi.trace(pt1, vec3_origin, vec3_origin, pt2, self,
-				MASK_MONSTERSOLID | MASK_WATER);
+			MASK_MONSTERSOLID | MASK_WATER);
 
 		if ((trace.fraction < 1) && !trace.allsolid && !trace.startsolid)
 		{
 			if (((self->absmin[2] - trace.endpos[2]) >=
-				 24) && (trace.contents & MASK_SOLID))
+					24) &&
+				(trace.contents & MASK_SOLID))
 			{
 				if ((self->enemy->absmin[2] - trace.endpos[2]) > 32)
 				{
@@ -314,7 +315,7 @@ blocked_checkjump(edict_t *self, float dist, float maxDown, float maxUp)
 		pt1[2] = self->absmax[2] + maxUp;
 
 		trace = gi.trace(pt1, vec3_origin, vec3_origin, pt2, self,
-				MASK_MONSTERSOLID | MASK_WATER);
+			MASK_MONSTERSOLID | MASK_WATER);
 
 		if ((trace.fraction < 1) && !trace.allsolid && !trace.startsolid)
 		{
@@ -657,9 +658,9 @@ monsterlost_checkhint(edict_t *self)
 	}
 
 	/* at this point we should have:
-	    - monster_pathchain - a list of "monster valid" hint_path nodes linked
+		- monster_pathchain - a list of "monster valid" hint_path nodes linked
 							  together by monster_hint_chain
-	    - target_pathcain   - a list of "target valid" hint_path nodes linked
+		- target_pathcain   - a list of "target valid" hint_path nodes linked
 							  together by target_hint_chain. these are filtered
 							  such that only nodes which are on the same chain
 							  as "monster valid" nodes
@@ -768,7 +769,7 @@ monsterlost_checkhint(edict_t *self)
 
 void
 hint_path_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	edict_t *e;
 	edict_t *next = NULL;
@@ -916,7 +917,7 @@ InitHintPaths(void)
 				if (e->targetname) /* this is a bad end, ignore it */
 				{
 					gi.dprintf("Hint path at %s marked as endpoint with both target (%s) and targetname (%s)\n",
-							vtos(e->s.origin), e->target, e->targetname);
+						vtos(e->s.origin), e->target, e->targetname);
 				}
 				else
 				{
@@ -944,7 +945,7 @@ InitHintPaths(void)
 		if (G_Find(e, field, current->target))
 		{
 			gi.dprintf("\nForked hint path at %s detected for chain %d, target %s\n",
-					vtos(current->s.origin), num_hint_paths, current->target);
+				vtos(current->s.origin), num_hint_paths, current->target);
 			hint_path_start[i]->hint_chain = NULL;
 			continue;
 		}
@@ -954,7 +955,7 @@ InitHintPaths(void)
 			if (e->hint_chain)
 			{
 				gi.dprintf("\nCircular hint path at %s detected for chain %d, targetname %s\n",
-						vtos(e->s.origin), num_hint_paths, e->targetname);
+					vtos(e->s.origin), num_hint_paths, e->targetname);
 				hint_path_start[i]->hint_chain = NULL;
 				break;
 			}
@@ -973,7 +974,7 @@ InitHintPaths(void)
 			if (G_Find(e, field, current->target))
 			{
 				gi.dprintf("\nForked hint path at %s detected for chain %d, target %s\n",
-						vtos(current->s.origin), num_hint_paths, current->target);
+					vtos(current->s.origin), num_hint_paths, current->target);
 				hint_path_start[i]->hint_chain = NULL;
 				break;
 			}
@@ -1037,7 +1038,7 @@ face_wall(edict_t *self)
 	AngleVectors(self->s.angles, forward, NULL, NULL);
 	VectorMA(self->s.origin, 64, forward, pt);
 	tr = gi.trace(self->s.origin, vec3_origin, vec3_origin,
-			pt, self, MASK_MONSTERSOLID);
+		pt, self, MASK_MONSTERSOLID);
 
 	if ((tr.fraction < 1) && !tr.allsolid && !tr.startsolid)
 	{
@@ -1191,7 +1192,7 @@ MarkTeslaArea(const edict_t *self, edict_t *tesla)
 	else
 	{
 		VectorSet(mins, -TESLA_DAMAGE_RADIUS, -TESLA_DAMAGE_RADIUS,
-				tesla->mins[2]);
+			tesla->mins[2]);
 		VectorSet(maxs, TESLA_DAMAGE_RADIUS, TESLA_DAMAGE_RADIUS, TESLA_DAMAGE_RADIUS);
 
 		area = SpawnBadArea(mins, maxs, 30, tesla);
@@ -1208,7 +1209,7 @@ MarkTeslaArea(const edict_t *self, edict_t *tesla)
 
 void
 PredictAim(edict_t *target, vec3_t start, float bolt_speed, qboolean eye_height,
-		float offset, vec3_t aimdir, vec3_t aimpoint)
+	float offset, vec3_t aimdir, vec3_t aimpoint)
 {
 	vec3_t dir, vec;
 	float dist, time;
@@ -1280,8 +1281,7 @@ drawbbox(edict_t *self)
 		{1, 2, 4},
 		{1, 2, 7},
 		{1, 4, 5},
-		{2, 4, 7}
-	};
+		{2, 4, 7}};
 
 	if (!self)
 	{
@@ -1875,8 +1875,8 @@ qboolean
 blind_rocket_ok(edict_t *self, vec3_t start, vec3_t right, vec3_t target, float ofs,
 	vec3_t dir)
 {
-	trace_t	tr;
-	vec3_t	vec;
+	trace_t tr;
+	vec3_t vec;
 
 	if (!self)
 	{

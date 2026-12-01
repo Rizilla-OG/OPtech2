@@ -44,7 +44,7 @@ UpdateChaseCam(edict_t *ent)
 
 	/* is our chase target gone? */
 	if (ent->client->chase_target && (!ent->client->chase_target->inuse ||
-		ent->client->chase_target->client->resp.spectator))
+										 ent->client->chase_target->client->resp.spectator))
 	{
 		const edict_t *old = ent->client->chase_target;
 		ChaseNext(ent);
@@ -125,7 +125,7 @@ UpdateChaseCam(edict_t *ent)
 	for (i = 0; i < 3; i++)
 	{
 		ent->client->ps.pmove.delta_angles[i] = ANGLE2SHORT(
-				targ->client->v_angle[i] - ent->client->resp.cmd_angles[i]);
+			targ->client->v_angle[i] - ent->client->resp.cmd_angles[i]);
 	}
 
 	if (targ->deadflag)
@@ -145,14 +145,15 @@ UpdateChaseCam(edict_t *ent)
 	gi.linkentity(ent);
 
 	if ((!ent->client->showscores && !ent->client->menu &&
-		 !ent->client->showinventory && !ent->client->showhelp &&
-		 !(level.framenum & 31)) || ent->client->update_chase)
+			!ent->client->showinventory && !ent->client->showhelp &&
+			!(level.framenum & 31)) ||
+		ent->client->update_chase)
 	{
 		char s[1024];
 
 		ent->client->update_chase = false;
 		sprintf(s, "xv 0 yb -68 string2 \"Chasing %s\"",
-				targ->client->pers.netname);
+			targ->client->pers.netname);
 		gi.WriteByte(svc_layout);
 		gi.WriteString(s);
 		gi.unicast(ent, false);
@@ -202,8 +203,7 @@ ChaseNext(edict_t *ent)
 		{
 			break;
 		}
-	}
-	while (e != ent->client->chase_target);
+	} while (e != ent->client->chase_target);
 
 	ent->client->chase_target = e;
 	ent->client->update_chase = true;

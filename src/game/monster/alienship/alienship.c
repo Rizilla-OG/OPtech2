@@ -23,7 +23,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 /*
  * QUAKED monster_alienship1 (1 .5 0) (-34 -25 -13) (45 43 41) Ambush Trigger_Spawn Sight
-*/
+ */
 void
 SP_monster_alienship1(edict_t *self)
 {

@@ -32,12 +32,14 @@
 static const WCHAR WRAPPED_EXE[] = L"yquake2.exe";
 
 // the struct and OnGetWindowByProcess taken from https://stackoverflow.com/a/17166455
-typedef struct {
+typedef struct
+{
 	DWORD pid;
 	HWND hwnd;
 } WINDOWPROCESSINFO;
 
-static BOOL CALLBACK OnGetWindowByProcess(HWND hwnd, LPARAM lParam)
+static BOOL CALLBACK
+OnGetWindowByProcess(HWND hwnd, LPARAM lParam)
 {
 	WINDOWPROCESSINFO *infoPtr = (WINDOWPROCESSINFO *)lParam;
 	DWORD check = 0;
@@ -51,24 +53,31 @@ static BOOL CALLBACK OnGetWindowByProcess(HWND hwnd, LPARAM lParam)
 	return br;
 }
 
-int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow)
+int WINAPI
+WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine, int nCmdShow)
 {
-	WCHAR* cmdLine = GetCommandLineW();
+	WCHAR *cmdLine = GetCommandLineW();
 	WCHAR exePath[2048];
-	WCHAR* lastBackSlash = exePath;
-	int maxLenSafe = sizeof(exePath)/sizeof(WCHAR) - wcslen(WRAPPED_EXE);
+	WCHAR *lastBackSlash = exePath;
+	int maxLenSafe = sizeof(exePath) / sizeof(WCHAR) - wcslen(WRAPPED_EXE);
 
 	// get full path to this executable..
 	DWORD len = GetModuleFileNameW(NULL, exePath, maxLenSafe);
-	if(len <= 0 || len == maxLenSafe) {
+	if (len <= 0 || len == maxLenSafe)
+	{
 		// an error occured, clear exe path
 		exePath[0] = 0;
-	} else {
+	}
+	else
+	{
 		// .. cut off executable name (after last backslash in path)
 		lastBackSlash = wcsrchr(exePath, L'\\');
-		if(lastBackSlash != NULL) {
+		if (lastBackSlash != NULL)
+		{
 			lastBackSlash[1] = 0;
-		} else {
+		}
+		else
+		{
 			// if there was no backslash, fall back to using only the wrapped exe name
 			// (appended to empty exePath buffer)
 			lastBackSlash = exePath;
@@ -89,15 +98,15 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR lpCmdLine
 		si.cb = sizeof(si);
 
 		ret = CreateProcessW(exePath, cmdLine,
-		                     NULL,  // process security attributes
-		                     NULL,  // thread security attributes
-		                     FALSE, // don't inherit handles
-		                     0,     // no creation flag
-		                     NULL,  // environment block - no changes, use ours
-		                     NULL,  // don't change CWD
-		                     &si, &pi);
+			NULL, // process security attributes
+			NULL, // thread security attributes
+			FALSE, // don't inherit handles
+			0, // no creation flag
+			NULL, // environment block - no changes, use ours
+			NULL, // don't change CWD
+			&si, &pi);
 
-		if(!ret)
+		if (!ret)
 		{
 			fprintf(stderr, "Couldn't CreateProcess() (%ld).\n", GetLastError());
 			return 1;

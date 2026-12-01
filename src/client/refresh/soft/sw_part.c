@@ -22,10 +22,10 @@
 #include "header/local.h"
 
 static vec3_t r_pright, r_pup, r_ppn;
-extern cvar_t	*sw_custom_particles;
+extern cvar_t *sw_custom_particles;
 
-#define PARTICLE_33     0
-#define PARTICLE_66     1
+#define PARTICLE_33 0
+#define PARTICLE_66 1
 #define PARTICLE_OPAQUE 2
 
 /*
@@ -44,14 +44,14 @@ extern cvar_t	*sw_custom_particles;
 static void
 R_DrawParticle(const particle_t *pparticle, int level)
 {
-	vec3_t		local, transformed;
-	float		zi;
-	byte		*pdest;
-	zvalue_t	*pz;
-	int		color = R_ConvertRGBColor(pparticle->color);
-	int		i, pix, count, u, v;
-	zvalue_t	izi;
-	int 		custom_particle = (int)sw_custom_particles->value;
+	vec3_t local, transformed;
+	float zi;
+	byte *pdest;
+	zvalue_t *pz;
+	int color = R_ConvertRGBColor(pparticle->color);
+	int i, pix, count, u, v;
+	zvalue_t izi;
+	int custom_particle = (int)sw_custom_particles->value;
 
 	/*
 	** transform the particle
@@ -116,52 +116,53 @@ R_DrawParticle(const particle_t *pparticle, int level)
 
 	if (custom_particle == 0)
 	{
-		switch (level) {
-		case PARTICLE_33 :
-			for ( ; count ; count--, pz += vid_buffer_width, pdest += vid_buffer_width)
-			{
-				//FIXME--do it in blocks of 8?
-				for (i=0 ; i<pix ; i++)
-				{
-					if (pz[i] <= izi)
-					{
-						pz[i]	= izi;
-						pdest[i] = vid_alphamap[color + ((int)pdest[i]<<8)];
-					}
-				}
-			}
-			break;
-
-		case PARTICLE_66 :
+		switch (level)
 		{
-			int color_part = (color<<8);
-			for ( ; count ; count--, pz += vid_buffer_width, pdest += vid_buffer_width)
-			{
-				for (i=0 ; i<pix ; i++)
+			case PARTICLE_33:
+				for (; count; count--, pz += vid_buffer_width, pdest += vid_buffer_width)
 				{
-					if (pz[i] <= izi)
+					// FIXME--do it in blocks of 8?
+					for (i = 0; i < pix; i++)
 					{
-						pz[i]	= izi;
-						pdest[i] = vid_alphamap[color_part + (int)pdest[i]];
+						if (pz[i] <= izi)
+						{
+							pz[i] = izi;
+							pdest[i] = vid_alphamap[color + ((int)pdest[i] << 8)];
+						}
 					}
 				}
-			}
-			break;
-		}
+				break;
 
-		default:  //100
-			for ( ; count ; count--, pz += vid_buffer_width, pdest += vid_buffer_width)
+			case PARTICLE_66:
 			{
-				for (i=0 ; i<pix ; i++)
+				int color_part = (color << 8);
+				for (; count; count--, pz += vid_buffer_width, pdest += vid_buffer_width)
 				{
-					if (pz[i] <= izi)
+					for (i = 0; i < pix; i++)
 					{
-						pz[i]	= izi;
-						pdest[i] = color;
+						if (pz[i] <= izi)
+						{
+							pz[i] = izi;
+							pdest[i] = vid_alphamap[color_part + (int)pdest[i]];
+						}
 					}
 				}
+				break;
 			}
-			break;
+
+			default: // 100
+				for (; count; count--, pz += vid_buffer_width, pdest += vid_buffer_width)
+				{
+					for (i = 0; i < pix; i++)
+					{
+						if (pz[i] <= izi)
+						{
+							pz[i] = izi;
+							pdest[i] = color;
+						}
+					}
+				}
+				break;
 		}
 	}
 	else
@@ -170,55 +171,56 @@ R_DrawParticle(const particle_t *pparticle, int level)
 		min_int = pix / 2;
 		max_int = (pix * 2) - min_int;
 
-		switch (level) {
-		case PARTICLE_33 :
-			for ( ; count ; count--, pz += vid_buffer_width, pdest += vid_buffer_width)
-			{
-				//FIXME--do it in blocks of 8?
-				for (i=0 ; i<pix ; i++)
-				{
-					int pos = i + count;
-					if (pos >= min_int && pos <= max_int && pz[i] <= izi)
-					{
-						pz[i]	= izi;
-						pdest[i] = vid_alphamap[color + ((int)pdest[i]<<8)];
-					}
-				}
-			}
-			break;
-
-		case PARTICLE_66 :
+		switch (level)
 		{
-			int color_part = (color<<8);
-			for ( ; count ; count--, pz += vid_buffer_width, pdest += vid_buffer_width)
-			{
-				for (i=0 ; i<pix ; i++)
+			case PARTICLE_33:
+				for (; count; count--, pz += vid_buffer_width, pdest += vid_buffer_width)
 				{
-					int pos = i + count;
-					if (pos >= min_int && pos <= max_int && pz[i] <= izi)
+					// FIXME--do it in blocks of 8?
+					for (i = 0; i < pix; i++)
 					{
-						pz[i]	= izi;
-						pdest[i] = vid_alphamap[color_part + (int)pdest[i]];
+						int pos = i + count;
+						if (pos >= min_int && pos <= max_int && pz[i] <= izi)
+						{
+							pz[i] = izi;
+							pdest[i] = vid_alphamap[color + ((int)pdest[i] << 8)];
+						}
 					}
 				}
-			}
-			break;
-		}
+				break;
 
-		default:  //100
-			for ( ; count ; count--, pz += vid_buffer_width, pdest += vid_buffer_width)
+			case PARTICLE_66:
 			{
-				for (i=0 ; i<pix ; i++)
+				int color_part = (color << 8);
+				for (; count; count--, pz += vid_buffer_width, pdest += vid_buffer_width)
 				{
-					int pos = i + count;
-					if (pos >= min_int && pos <= max_int && pz[i] <= izi)
+					for (i = 0; i < pix; i++)
 					{
-						pz[i]	= izi;
-						pdest[i] = color;
+						int pos = i + count;
+						if (pos >= min_int && pos <= max_int && pz[i] <= izi)
+						{
+							pz[i] = izi;
+							pdest[i] = vid_alphamap[color_part + (int)pdest[i]];
+						}
 					}
 				}
+				break;
 			}
-			break;
+
+			default: // 100
+				for (; count; count--, pz += vid_buffer_width, pdest += vid_buffer_width)
+				{
+					for (i = 0; i < pix; i++)
+					{
+						int pos = i + count;
+						if (pos >= min_int && pos <= max_int && pz[i] <= izi)
+						{
+							pz[i] = izi;
+							pdest[i] = color;
+						}
+					}
+				}
+				break;
 		}
 	}
 }
@@ -235,19 +237,19 @@ void
 R_DrawParticles(void)
 {
 	particle_t *p;
-	int         i;
+	int i;
 
-	VectorScale( vright, xscaleshrink, r_pright );
-	VectorScale( vup, yscaleshrink, r_pup );
-	VectorCopy( vpn, r_ppn );
+	VectorScale(vright, xscaleshrink, r_pright);
+	VectorScale(vup, yscaleshrink, r_pup);
+	VectorCopy(vpn, r_ppn);
 
-	for (p=r_newrefdef.particles, i=0 ; i<r_newrefdef.num_particles ; i++,p++)
+	for (p = r_newrefdef.particles, i = 0; i < r_newrefdef.num_particles; i++, p++)
 	{
 		int level;
 
-		if ( p->alpha > 0.66 )
+		if (p->alpha > 0.66)
 			level = PARTICLE_OPAQUE;
-		else if ( p->alpha > 0.33 )
+		else if (p->alpha > 0.33)
 			level = PARTICLE_66;
 		else
 			level = PARTICLE_33;

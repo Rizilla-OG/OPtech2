@@ -44,79 +44,79 @@ typedef int qboolean;
 typedef unsigned char byte;
 
 #ifndef NULL
- #define NULL ((void *)0)
+#define NULL ((void *)0)
 #endif
 
 // stuff to align variables/arrays and for noreturn
 #if defined(__STDC_VERSION__) && __STDC_VERSION__ >= 201112L // C11 or newer
-	#define YQ2_ALIGNAS_SIZE(SIZE)  _Alignas(SIZE)
-	#define YQ2_ALIGNAS_TYPE(TYPE)  _Alignas(TYPE)
-	// must be used as prefix (YQ2_ATTR_NORETURN void bla();)!
-	#define YQ2_ATTR_NORETURN       _Noreturn
-	#define YQ2_STATIC_ASSERT(C, M) _Static_assert((C), M)
-  #if defined(__GNUC__)
-	#define YQ2_ATTR_MALLOC         __attribute__ ((__malloc__))
-	#define YQ2_ATTR_INLINE         __attribute__((always_inline)) inline
-	#define YQ2_ATTR_RETURNS_NONNULL __attribute__ ((returns_nonnull))
-  #elif defined(_MSC_VER)
-	#define YQ2_ATTR_MALLOC         __declspec(restrict)
-	#define YQ2_ATTR_INLINE         __forceinline
-	#define YQ2_ATTR_RETURNS_NONNULL
-  #else
-	// no equivalent per see
-	#define YQ2_ATTR_MALLOC
-	#define YQ2_ATTR_INLINE         inline
-	#define YQ2_ATTR_RETURNS_NONNULL
-  #endif
-#elif defined(__GNUC__) // GCC and clang should support this attribute
-	#define YQ2_ALIGNAS_SIZE(SIZE)  __attribute__(( __aligned__(SIZE) ))
-	#define YQ2_ALIGNAS_TYPE(TYPE)  __attribute__(( __aligned__(__alignof__(TYPE)) ))
-	// must be used as prefix (YQ2_ATTR_NORETURN void bla();)!
-	#define YQ2_ATTR_NORETURN       __attribute__ ((noreturn))
-	#define YQ2_ATTR_RETURNS_NONNULL __attribute__ ((returns_nonnull))
-	#define YQ2_ATTR_MALLOC         __attribute__ ((__malloc__))
-	#define YQ2_ATTR_INLINE         __attribute__((always_inline)) inline
-	// GCC supports this extension since 4.6
-	#define YQ2_STATIC_ASSERT(C, M) _Static_assert((C), M)
+#define YQ2_ALIGNAS_SIZE(SIZE) _Alignas(SIZE)
+#define YQ2_ALIGNAS_TYPE(TYPE) _Alignas(TYPE)
+// must be used as prefix (YQ2_ATTR_NORETURN void bla();)!
+#define YQ2_ATTR_NORETURN _Noreturn
+#define YQ2_STATIC_ASSERT(C, M) _Static_assert((C), M)
+#if defined(__GNUC__)
+#define YQ2_ATTR_MALLOC __attribute__((__malloc__))
+#define YQ2_ATTR_INLINE __attribute__((always_inline)) inline
+#define YQ2_ATTR_RETURNS_NONNULL __attribute__((returns_nonnull))
 #elif defined(_MSC_VER)
-	// Note: We prefer VS2019 16.8 or newer in C11 mode (/std:c11),
-	//       then the __STDC_VERSION__ >= 201112L case above is used
-
-	#define YQ2_ALIGNAS_SIZE(SIZE)  __declspec(align(SIZE))
-	// FIXME: for some reason, the following line doesn't work
-	//#define YQ2_ALIGNAS_TYPE( TYPE )  __declspec(align(__alignof(TYPE)))
-
-  #ifdef _WIN64 // (hopefully) good enough workaround
-	#define YQ2_ALIGNAS_TYPE(TYPE)  __declspec(align(8))
-  #else // 32bit
-	#define YQ2_ALIGNAS_TYPE(TYPE)  __declspec(align(4))
-  #endif // _WIN64
-
-	// must be used as prefix (YQ2_ATTR_NORETURN void bla();)!
-	#define YQ2_ATTR_NORETURN       __declspec(noreturn)
-	#define YQ2_ATTR_RETURNS_NONNULL
-	#define YQ2_ATTR_MALLOC         __declspec(restrict)
-	#define YQ2_ATTR_INLINE         __forceinline
-	#define YQ2_STATIC_ASSERT(C, M) assert((C) && M)
+#define YQ2_ATTR_MALLOC __declspec(restrict)
+#define YQ2_ATTR_INLINE __forceinline
+#define YQ2_ATTR_RETURNS_NONNULL
 #else
-	#warning "Please add a case for your compiler here to align correctly"
-	#define YQ2_ALIGNAS_SIZE(SIZE)
-	#define YQ2_ALIGNAS_TYPE(TYPE)
-	#define YQ2_ATTR_NORETURN
-	#define YQ2_ATTR_RETURNS_NONNULL
-	#define YQ2_ATTR_MALLOC
-	#define YQ2_ATTR_INLINE         inline
-	#define YQ2_STATIC_ASSERT(C, M) assert((C) && M)
+// no equivalent per see
+#define YQ2_ATTR_MALLOC
+#define YQ2_ATTR_INLINE inline
+#define YQ2_ATTR_RETURNS_NONNULL
+#endif
+#elif defined(__GNUC__) // GCC and clang should support this attribute
+#define YQ2_ALIGNAS_SIZE(SIZE) __attribute__((__aligned__(SIZE)))
+#define YQ2_ALIGNAS_TYPE(TYPE) __attribute__((__aligned__(__alignof__(TYPE))))
+// must be used as prefix (YQ2_ATTR_NORETURN void bla();)!
+#define YQ2_ATTR_NORETURN __attribute__((noreturn))
+#define YQ2_ATTR_RETURNS_NONNULL __attribute__((returns_nonnull))
+#define YQ2_ATTR_MALLOC __attribute__((__malloc__))
+#define YQ2_ATTR_INLINE __attribute__((always_inline)) inline
+// GCC supports this extension since 4.6
+#define YQ2_STATIC_ASSERT(C, M) _Static_assert((C), M)
+#elif defined(_MSC_VER)
+// Note: We prefer VS2019 16.8 or newer in C11 mode (/std:c11),
+//       then the __STDC_VERSION__ >= 201112L case above is used
+
+#define YQ2_ALIGNAS_SIZE(SIZE) __declspec(align(SIZE))
+// FIXME: for some reason, the following line doesn't work
+// #define YQ2_ALIGNAS_TYPE( TYPE )  __declspec(align(__alignof(TYPE)))
+
+#ifdef _WIN64 // (hopefully) good enough workaround
+#define YQ2_ALIGNAS_TYPE(TYPE) __declspec(align(8))
+#else // 32bit
+#define YQ2_ALIGNAS_TYPE(TYPE) __declspec(align(4))
+#endif // _WIN64
+
+// must be used as prefix (YQ2_ATTR_NORETURN void bla();)!
+#define YQ2_ATTR_NORETURN __declspec(noreturn)
+#define YQ2_ATTR_RETURNS_NONNULL
+#define YQ2_ATTR_MALLOC __declspec(restrict)
+#define YQ2_ATTR_INLINE __forceinline
+#define YQ2_STATIC_ASSERT(C, M) assert((C) && M)
+#else
+#warning "Please add a case for your compiler here to align correctly"
+#define YQ2_ALIGNAS_SIZE(SIZE)
+#define YQ2_ALIGNAS_TYPE(TYPE)
+#define YQ2_ATTR_NORETURN
+#define YQ2_ATTR_RETURNS_NONNULL
+#define YQ2_ATTR_MALLOC
+#define YQ2_ATTR_INLINE inline
+#define YQ2_STATIC_ASSERT(C, M) assert((C) && M)
 #endif
 
 #if defined(__GNUC__)
-	/* ISO C11 _Noreturn can't be attached to function pointers, so
-	 * use the gcc/clang-specific version for function pointers, even
-	 * in C11 mode. MSVC __declspec(noreturn) seems to have the same
-	 * restriction as _Noreturn so can't be used here either. */
-	#define YQ2_ATTR_NORETURN_FUNCPTR  __attribute__ ((noreturn))
+/* ISO C11 _Noreturn can't be attached to function pointers, so
+ * use the gcc/clang-specific version for function pointers, even
+ * in C11 mode. MSVC __declspec(noreturn) seems to have the same
+ * restriction as _Noreturn so can't be used here either. */
+#define YQ2_ATTR_NORETURN_FUNCPTR __attribute__((noreturn))
 #else
-	#define YQ2_ATTR_NORETURN_FUNCPTR  /* nothing */
+#define YQ2_ATTR_NORETURN_FUNCPTR /* nothing */
 #endif
 
 /* Calculate length of a static array
@@ -130,21 +130,22 @@ typedef unsigned char byte;
 #define ARREND(a) &a[ARRLEN(a)]
 
 /* angle indexes */
-#define PITCH 0                     /* up / down */
-#define YAW 1                       /* left / right */
-#define ROLL 2                      /* fall over */
+#define PITCH 0 /* up / down */
+#define YAW 1 /* left / right */
+#define ROLL 2 /* fall over */
 
 #define Q_min(a, b) (((a) < (b)) ? (a) : (b))
 #define Q_max(a, b) (((a) > (b)) ? (a) : (b))
-#define Q_clamp(x, l, u) ((l) > (x) ? (l) : (x) > (u) ? (u) : (x))
+#define Q_clamp(x, l, u) ((l) > (x) ? (l) : (x) > (u) ? (u) \
+													  : (x))
 #define Q_lerp(a, b, t) ((a) + (t) * ((b) - (a)))
 #define Q_signf(x) ((x) < 0.0f ? -1.0f : 1.0f)
 
-#define MAX_STRING_CHARS 2048       /* max length of a string passed to Cmd_TokenizeString */
-#define MAX_STRING_TOKENS 80        /* max tokens resulting from Cmd_TokenizeString */
-#define MAX_TOKEN_CHARS 1024        /* max length of an individual token */
+#define MAX_STRING_CHARS 2048 /* max length of a string passed to Cmd_TokenizeString */
+#define MAX_STRING_TOKENS 80 /* max tokens resulting from Cmd_TokenizeString */
+#define MAX_TOKEN_CHARS 1024 /* max length of an individual token */
 
-#define MAX_QPATH 64                /* max length of a quake game pathname */
+#define MAX_QPATH 64 /* max length of a quake game pathname */
 
 /*
  * DG: For some stupid reason, SV_WriteServerFile() and SV_ReadeServerFile() used
@@ -159,53 +160,53 @@ typedef unsigned char byte;
  */
 
 #ifdef _WIN32
- #define MAX_OSPATH 256             /* max length of a filesystem pathname (same as MAX_PATH) */
- #define LATCH_CVAR_SAVELENGTH 256
+#define MAX_OSPATH 256 /* max length of a filesystem pathname (same as MAX_PATH) */
+#define LATCH_CVAR_SAVELENGTH 256
 
- // by default dlls don't export any functions, use this to
- // make a function visible (for GetGameAPI(), GetRefAPI() and similar)
- #define Q2_DLL_EXPORTED  __declspec(dllexport)
+// by default dlls don't export any functions, use this to
+// make a function visible (for GetGameAPI(), GetRefAPI() and similar)
+#define Q2_DLL_EXPORTED __declspec(dllexport)
 
 #else // not Win32 (Linux, BSD, Mac, ..)
 
- #define MAX_OSPATH 4096            /* max length of a filesystem pathname */
- #define LATCH_CVAR_SAVELENGTH 128
+#define MAX_OSPATH 4096 /* max length of a filesystem pathname */
+#define LATCH_CVAR_SAVELENGTH 128
 
- // by default our .so/.dylibs don't export any functions, use this to
- // make a function visible (for GetGameAPI(), GetRefAPI() and similar)
- #define Q2_DLL_EXPORTED  __attribute__((__visibility__("default")))
+// by default our .so/.dylibs don't export any functions, use this to
+// make a function visible (for GetGameAPI(), GetRefAPI() and similar)
+#define Q2_DLL_EXPORTED __attribute__((__visibility__("default")))
 #endif
 
 #ifdef _MSC_VER
- #define PRINTF_ATTR(FMT, VARGS)
+#define PRINTF_ATTR(FMT, VARGS)
 #else // at least GCC/mingw and clang support this
- #define PRINTF_ATTR(FMT, VARGS) __attribute__((format(printf, FMT , VARGS )))
+#define PRINTF_ATTR(FMT, VARGS) __attribute__((format(printf, FMT, VARGS)))
 #endif
 
 /* per-level limits */
-#define MAX_CLIENTS 256             /* absolute limit */
+#define MAX_CLIENTS 256 /* absolute limit */
 #define MAX_EDICTS 8192 /* optech2: was 2048; entity numbers go as 16 bit (U_NUMBER16) */
 #define MAX_LIGHTSTYLES 256
-#define MAX_MODELS 1024             /* these are sent over the net as bytes */
-#define MAX_SOUNDS 1024             /* so they cannot be blindly increased */
+#define MAX_MODELS 1024 /* these are sent over the net as bytes */
+#define MAX_SOUNDS 1024 /* so they cannot be blindly increased */
 #define MAX_IMAGES 2048 /* optech2: was 256 (HUD pics, icons); changes the configstring layout */
 #define MAX_ITEMS 512
-#define MAX_GENERAL (MAX_CLIENTS * 2)       /* general config strings */
+#define MAX_GENERAL (MAX_CLIENTS * 2) /* general config strings */
 #define MAX_SHADOW_LIGHTS 256
 #define CUSTOM_PLAYER_MODEL (MAX_MODELS - 1)
 
 /* game print flags */
-#define PRINT_LOW 0                 /* pickup messages */
-#define PRINT_MEDIUM 1              /* death messages */
-#define PRINT_HIGH 2                /* critical messages */
-#define PRINT_CHAT 3                /* chat messages */
+#define PRINT_LOW 0 /* pickup messages */
+#define PRINT_MEDIUM 1 /* death messages */
+#define PRINT_HIGH 2 /* critical messages */
+#define PRINT_CHAT 3 /* chat messages */
 
-#define ERR_FATAL 0                 /* exit the entire game with a popup window */
-#define ERR_DROP 1                  /* print to console and disconnect from game */
-#define ERR_DISCONNECT 2            /* don't kill server */
+#define ERR_FATAL 0 /* exit the entire game with a popup window */
+#define ERR_DROP 1 /* print to console and disconnect from game */
+#define ERR_DISCONNECT 2 /* don't kill server */
 
 #define PRINT_ALL 0
-#define PRINT_DEVELOPER 1           /* only print when "developer 1" */
+#define PRINT_DEVELOPER 1 /* only print when "developer 1" */
 #define PRINT_ALERT 2
 
 /* destination class for gi.multicast() */
@@ -240,7 +241,7 @@ typedef int fixed8_t;
 typedef int fixed16_t;
 
 #ifndef M_PI
- #define M_PI 3.14159265358979323846 /* matches value in gcc v2 math.h */
+#define M_PI 3.14159265358979323846 /* matches value in gcc v2 math.h */
 #endif
 
 struct cplane_s;
@@ -255,12 +256,10 @@ extern vec3_t vec3_origin;
 #define Q_ftol(f) (long)(f)
 
 #define DotProduct(x, y) (x[0] * y[0] + x[1] * y[1] + x[2] * y[2])
-#define VectorSubtract(a, b, c)	\
-	(c[0] = a[0] - b[0], c[1] = a[1] - b[1], c[2] =	\
-	 a[2] - b[2])
+#define VectorSubtract(a, b, c) \
+	(c[0] = a[0] - b[0], c[1] = a[1] - b[1], c[2] = a[2] - b[2])
 #define VectorAdd(a, b, c) \
-	(c[0] = a[0] + b[0], c[1] = a[1] + b[1], c[2] =	\
-	 a[2] + b[2])
+	(c[0] = a[0] + b[0], c[1] = a[1] + b[1], c[2] = a[2] + b[2])
 #define VectorCopy(a, b) (b[0] = a[0], b[1] = a[1], b[2] = a[2])
 #define VectorClear(a) (a[0] = a[1] = a[2] = 0)
 #define VectorNegate(a, b) (b[0] = -a[0], b[1] = -a[1], b[2] = -a[2])
@@ -307,28 +306,20 @@ float Q_fabs(float f);
 float LerpAngle(float a2, float a1, float frac);
 int BoxOnPlaneSide2(const vec3_t emins, const vec3_t emaxs, const struct cplane_s *p);
 
-#define BOX_ON_PLANE_SIDE(emins, emaxs, p) \
-	(((p)->type < 3) ? \
-	 ( \
-		 ((p)->dist <= (emins)[(p)->type]) ? \
-		 1 \
-		 : \
-		 ( \
-			 ((p)->dist >= (emaxs)[(p)->type]) ? \
-			 2 \
-			 : \
-			 3 \
-		 ) \
-	 ) \
-	 : \
-	 BoxOnPlaneSide((emins), (emaxs), (p)))
+#define BOX_ON_PLANE_SIDE(emins, emaxs, p)                                                                 \
+	(((p)->type < 3) ? (                                                                                   \
+						   ((p)->dist <= (emins)[(p)->type]) ? 1                                           \
+															 : (                                           \
+																   ((p)->dist >= (emaxs)[(p)->type]) ? 2   \
+																									 : 3)) \
+					 : BoxOnPlaneSide((emins), (emaxs), (p)))
 
 void ProjectPointOnPlane(vec3_t dst, const vec3_t p, const vec3_t normal);
 void PerpendicularVector(vec3_t dst, const vec3_t src);
 void RotatePointAroundVector(vec3_t dst,
-		const vec3_t dir,
-		const vec3_t point,
-		float degrees);
+	const vec3_t dir,
+	const vec3_t point,
+	float degrees);
 
 /* ============================================= */
 
@@ -445,7 +436,7 @@ int64_t BigLongLong(int64_t l);
 int64_t LittleLongLong(int64_t l);
 
 void Swap_Init(void);
-char *va(const char *format, ...)  PRINTF_ATTR(1, 2);
+char *va(const char *format, ...) PRINTF_ATTR(1, 2);
 
 /* ============================================= */
 
@@ -517,14 +508,14 @@ void Com_Printf(const char *msg, ...);
  */
 
 #ifndef CVAR
- #define CVAR
+#define CVAR
 
- #define CVAR_ARCHIVE 1     /* set to cause it to be saved to vars.rc */
- #define CVAR_USERINFO 2    /* added to userinfo  when changed */
- #define CVAR_SERVERINFO 4  /* added to serverinfo when changed */
- #define CVAR_NOSET 8       /* don't allow change from console at all, */
-							/* but can be set from the command line */
- #define CVAR_LATCH 16      /* save changes until server restart */
+#define CVAR_ARCHIVE 1 /* set to cause it to be saved to vars.rc */
+#define CVAR_USERINFO 2 /* added to userinfo  when changed */
+#define CVAR_SERVERINFO 4 /* added to serverinfo when changed */
+#define CVAR_NOSET 8 /* don't allow change from console at all, */
+/* but can be set from the command line */
+#define CVAR_LATCH 16 /* save changes until server restart */
 
 /* nothing outside the Cvar_*() functions should modify these fields! */
 typedef struct cvar_s
@@ -560,8 +551,8 @@ typedef struct cvar_s
  */
 
 /* lower bits are stronger, and will eat weaker brushes completely */
-#define CONTENTS_SOLID 1                /* an eye is never valid in a solid */
-#define CONTENTS_WINDOW 2               /* translucent, but not watery */
+#define CONTENTS_SOLID 1 /* an eye is never valid in a solid */
+#define CONTENTS_WINDOW 2 /* translucent, but not watery */
 #define CONTENTS_AUX 4
 #define CONTENTS_LAVA 8
 #define CONTENTS_SLIME 16
@@ -583,26 +574,26 @@ typedef struct cvar_s
 #define CONTENTS_CURRENT_UP 0x400000
 #define CONTENTS_CURRENT_DOWN 0x800000
 
-#define CONTENTS_ORIGIN 0x1000000           /* removed before bsping an entity */
+#define CONTENTS_ORIGIN 0x1000000 /* removed before bsping an entity */
 
-#define CONTENTS_MONSTER 0x2000000          /* should never be on a brush, only in game */
+#define CONTENTS_MONSTER 0x2000000 /* should never be on a brush, only in game */
 #define CONTENTS_DEADMONSTER 0x4000000
-#define CONTENTS_DETAIL 0x8000000           /* brushes to be added after vis leafs */
-#define CONTENTS_TRANSLUCENT 0x10000000     /* auto set if any surface has trans */
+#define CONTENTS_DETAIL 0x8000000 /* brushes to be added after vis leafs */
+#define CONTENTS_TRANSLUCENT 0x10000000 /* auto set if any surface has trans */
 #define CONTENTS_LADDER 0x20000000
 
-#define SURF_LIGHT 0x1          /* value will hold the light strength */
+#define SURF_LIGHT 0x1 /* value will hold the light strength */
 
-#define SURF_SLICK 0x2          /* effects game physics */
+#define SURF_SLICK 0x2 /* effects game physics */
 
-#define SURF_SKY 0x4            /* don't draw, but add to skybox */
-#define SURF_WARP 0x8           /* turbulent water warp */
+#define SURF_SKY 0x4 /* don't draw, but add to skybox */
+#define SURF_WARP 0x8 /* turbulent water warp */
 #define SURF_TRANS33 0x10
 #define SURF_TRANS66 0x20
-#define SURF_FLOWING 0x40       /* scroll towards angle */
-#define SURF_NODRAW 0x80        /* don't bother referencing the texture */
+#define SURF_FLOWING 0x40 /* scroll towards angle */
+#define SURF_NODRAW 0x80 /* don't bother referencing the texture */
 #define SURF_ALPHATEST 0x02000000 /* KMQUAKE2 Alpha test flag */
-#define SURF_N64_UV 0x10000000    /* ReRelease Stretches texture UVs. */
+#define SURF_N64_UV 0x10000000 /* ReRelease Stretches texture UVs. */
 #define SURF_N64_SCROLL_X 0x20000000 /* ReRelease Texture scroll X-axis. */
 #define SURF_N64_SCROLL_Y 0x40000000 /* ReRelease Texture scroll Y-axis. */
 #define SURF_N64_SCROLL_FLIP 0x80000000 /* ReRelease Flip direction of texture scroll. */
@@ -614,23 +605,23 @@ typedef struct cvar_s
 /* content masks */
 #define MASK_ALL (-1)
 #define MASK_SOLID (CONTENTS_SOLID | CONTENTS_WINDOW)
-#define MASK_PLAYERSOLID \
-	(CONTENTS_SOLID | CONTENTS_PLAYERCLIP |	\
-	 CONTENTS_WINDOW | CONTENTS_MONSTER)
+#define MASK_PLAYERSOLID                    \
+	(CONTENTS_SOLID | CONTENTS_PLAYERCLIP | \
+		CONTENTS_WINDOW | CONTENTS_MONSTER)
 #define MASK_DEADSOLID (CONTENTS_SOLID | CONTENTS_PLAYERCLIP | CONTENTS_WINDOW)
-#define MASK_MONSTERSOLID \
+#define MASK_MONSTERSOLID                    \
 	(CONTENTS_SOLID | CONTENTS_MONSTERCLIP | \
-	 CONTENTS_WINDOW | CONTENTS_MONSTER)
+		CONTENTS_WINDOW | CONTENTS_MONSTER)
 #define MASK_WATER (CONTENTS_WATER | CONTENTS_LAVA | CONTENTS_SLIME)
 #define MASK_OPAQUE (CONTENTS_SOLID | CONTENTS_SLIME | CONTENTS_LAVA)
-#define MASK_SHOT \
+#define MASK_SHOT                                          \
 	(CONTENTS_SOLID | CONTENTS_MONSTER | CONTENTS_WINDOW | \
-	 CONTENTS_DEADMONSTER)
-#define MASK_CURRENT \
-	(CONTENTS_CURRENT_0 | CONTENTS_CURRENT_90 |	\
-	 CONTENTS_CURRENT_180 | CONTENTS_CURRENT_270 | \
-	 CONTENTS_CURRENT_UP | \
-	 CONTENTS_CURRENT_DOWN)
+		CONTENTS_DEADMONSTER)
+#define MASK_CURRENT                                  \
+	(CONTENTS_CURRENT_0 | CONTENTS_CURRENT_90 |       \
+		CONTENTS_CURRENT_180 | CONTENTS_CURRENT_270 | \
+		CONTENTS_CURRENT_UP |                         \
+		CONTENTS_CURRENT_DOWN)
 
 /* gi.BoxEdicts() can return a list of either solid or trigger entities */
 #define AREA_SOLID 1
@@ -670,7 +661,7 @@ typedef struct csurface_s
 	char material[16]; /* Material properties */
 } csurface_t;
 
-typedef struct mapsurface_s  /* used internally due to name len probs */
+typedef struct mapsurface_s /* used internally due to name len probs */
 {
 	csurface_t c;
 	char rname[32];
@@ -679,14 +670,14 @@ typedef struct mapsurface_s  /* used internally due to name len probs */
 /* a trace is returned when a box is swept through the world */
 typedef struct
 {
-	qboolean allsolid;      /* if true, plane is not valid */
-	qboolean startsolid;    /* if true, the initial point was in a solid area */
-	float fraction;         /* time completed, 1.0 = didn't hit anything */
-	vec3_t endpos;          /* final position */
-	cplane_t plane;         /* surface normal at impact */
-	csurface_t *surface;    /* surface hit */
-	int contents;           /* contents on other side of surface hit */
-	struct edict_s *ent;    /* not set by CM_*() functions */
+	qboolean allsolid; /* if true, plane is not valid */
+	qboolean startsolid; /* if true, the initial point was in a solid area */
+	float fraction; /* time completed, 1.0 = didn't hit anything */
+	vec3_t endpos; /* final position */
+	cplane_t plane; /* surface normal at impact */
+	csurface_t *surface; /* surface hit */
+	int contents; /* contents on other side of surface hit */
+	struct edict_s *ent; /* not set by CM_*() functions */
 } trace_t;
 
 /* pmove_state_t is the information necessary for client side movement */
@@ -706,10 +697,10 @@ typedef enum
 #define PMF_DUCKED 1
 #define PMF_JUMP_HELD 2
 #define PMF_ON_GROUND 4
-#define PMF_TIME_WATERJUMP 8    /* pm_time is waterjump */
-#define PMF_TIME_LAND 16        /* pm_time is time before rejump */
-#define PMF_TIME_TELEPORT 32    /* pm_time is non-moving time */
-#define PMF_NO_PREDICTION 64    /* temporarily disables prediction (used for grappling hook) */
+#define PMF_TIME_WATERJUMP 8 /* pm_time is waterjump */
+#define PMF_TIME_LAND 16 /* pm_time is time before rejump */
+#define PMF_TIME_TELEPORT 32 /* pm_time is non-moving time */
+#define PMF_NO_PREDICTION 64 /* temporarily disables prediction (used for grappling hook) */
 
 /* this structure needs to be communicated bit-accurate/
  * from the server to the client to guarantee that
@@ -720,13 +711,13 @@ typedef struct
 {
 	pmtype_t pm_type;
 
-	short origin[3];            /* 12.3 */
-	short velocity[3];          /* 12.3 */
-	byte pm_flags;              /* ducked, jump_held, etc */
-	byte pm_time;               /* each unit = 8 ms */
+	short origin[3]; /* 12.3 */
+	short velocity[3]; /* 12.3 */
+	byte pm_flags; /* ducked, jump_held, etc */
+	byte pm_time; /* each unit = 8 ms */
 	short gravity;
-	short delta_angles[3];      /* add to command angles to get view direction
-								 * changed by spawns, rotating objects, and teleporters */
+	short delta_angles[3]; /* add to command angles to get view direction
+							* changed by spawns, rotating objects, and teleporters */
 } pmove_state_t;
 
 /* button bits */
@@ -741,8 +732,8 @@ typedef struct usercmd_s
 	byte buttons;
 	short angles[3];
 	short forwardmove, sidemove, upmove;
-	byte impulse;           /* remove? */
-	byte lightlevel;        /* light level the player is standing on */
+	byte impulse; /* remove? */
+	byte lightlevel; /* light level the player is standing on */
 } usercmd_t;
 
 /* waterlevel values */
@@ -759,16 +750,16 @@ typedef struct
 
 	/* command (in) */
 	usercmd_t cmd;
-	qboolean snapinitial;           /* if s has been changed outside pmove */
+	qboolean snapinitial; /* if s has been changed outside pmove */
 
 	/* results (out) */
 	int numtouch;
 	struct edict_s *touchents[MAXTOUCH];
 
-	vec3_t viewangles;              /* clamped */
+	vec3_t viewangles; /* clamped */
 	float viewheight;
 
-	vec3_t mins, maxs;              /* bounding box size */
+	vec3_t mins, maxs; /* bounding box size */
 
 	struct edict_s *groundentity;
 	int watertype;
@@ -790,24 +781,24 @@ void PmoveEx(pmove_t *pmove, int *origin);
  * frame animations)  that happen constantly on the given entity.
  * An entity that has effects will be sent to the client even if
  * it has a zero index model. */
-#define EF_ROTATE 0x00000001                /* rotate (bonus items) */
-#define EF_GIB 0x00000002                   /* leave a trail */
-#define EF_BOB 0x00000004                   /* ReRelease BoB effect */
-#define EF_BLASTER 0x00000008               /* redlight + trail */
-#define EF_ROCKET 0x00000010                /* redlight + trail */
+#define EF_ROTATE 0x00000001 /* rotate (bonus items) */
+#define EF_GIB 0x00000002 /* leave a trail */
+#define EF_BOB 0x00000004 /* ReRelease BoB effect */
+#define EF_BLASTER 0x00000008 /* redlight + trail */
+#define EF_ROCKET 0x00000010 /* redlight + trail */
 #define EF_GRENADE 0x00000020
 #define EF_HYPERBLASTER 0x00000040
 #define EF_BFG 0x00000080
 #define EF_COLOR_SHELL 0x00000100
 #define EF_POWERSCREEN 0x00000200
-#define EF_ANIM01 0x00000400                /* automatically cycle between frames 0 and 1 at 2 hz */
-#define EF_ANIM23 0x00000800                /* automatically cycle between frames 2 and 3 at 2 hz */
-#define EF_ANIM_ALL 0x00001000              /* automatically cycle through all frames at 2hz */
-#define EF_ANIM_ALLFAST 0x00002000          /* automatically cycle through all frames at 10hz */
+#define EF_ANIM01 0x00000400 /* automatically cycle between frames 0 and 1 at 2 hz */
+#define EF_ANIM23 0x00000800 /* automatically cycle between frames 2 and 3 at 2 hz */
+#define EF_ANIM_ALL 0x00001000 /* automatically cycle through all frames at 2hz */
+#define EF_ANIM_ALLFAST 0x00002000 /* automatically cycle through all frames at 10hz */
 #define EF_FLIES 0x00004000
 #define EF_QUAD 0x00008000
 #define EF_PENT 0x00010000
-#define EF_TELEPORTER 0x00020000            /* particle fountain */
+#define EF_TELEPORTER 0x00020000 /* particle fountain */
 #define EF_FLAG1 0x00040000
 #define EF_FLAG2 0x00080000
 #define EF_IONRIPPER 0x00100000
@@ -825,27 +816,27 @@ void PmoveEx(pmove_t *pmove, int *origin);
 
 /* entity_state_t->rr_effects
  * ReRelease flags, values are different to quake 2 RR code */
-#define EF_HOLOGRAM 0x00000001           /* N64 hologram */
-#define EF_FLASHLIGHT 0x00000002         /* project flashlight, only for players */
-#define EF_TELEPORTER2 0x00000004        /* [Paril-KEX] n64 teleporter */
+#define EF_HOLOGRAM 0x00000001 /* N64 hologram */
+#define EF_FLASHLIGHT 0x00000002 /* project flashlight, only for players */
+#define EF_TELEPORTER2 0x00000004 /* [Paril-KEX] n64 teleporter */
 
 /* entity_state_t->renderfx flags */
-#define RF_MINLIGHT 1               /* allways have some light (viewmodel) */
-#define RF_VIEWERMODEL 2            /* don't draw through eyes, only mirrors */
-#define RF_WEAPONMODEL 4            /* only draw through eyes */
-#define RF_FULLBRIGHT 8             /* allways draw full intensity */
-#define RF_DEPTHHACK 16             /* for view weapon Z crunching */
+#define RF_MINLIGHT 1 /* allways have some light (viewmodel) */
+#define RF_VIEWERMODEL 2 /* don't draw through eyes, only mirrors */
+#define RF_WEAPONMODEL 4 /* only draw through eyes */
+#define RF_FULLBRIGHT 8 /* allways draw full intensity */
+#define RF_DEPTHHACK 16 /* for view weapon Z crunching */
 #define RF_TRANSLUCENT 32
 #define RF_FRAMELERP 64
 #define RF_BEAM 128
-#define RF_CUSTOMSKIN 256           /* skin is an index in image_precache */
-#define RF_GLOW 512                 /* pulse lighting for bonus items */
+#define RF_CUSTOMSKIN 256 /* skin is an index in image_precache */
+#define RF_GLOW 512 /* pulse lighting for bonus items */
 #define RF_SHELL_RED 1024
 #define RF_SHELL_GREEN 2048
 #define RF_SHELL_BLUE 4096
-#define RF_NOSHADOW 8192        /* don't draw a shadow */
-#define RF_IR_VISIBLE 0x00008000            /* 32768 */
-#define RF_SHELL_DOUBLE 0x00010000          /* 65536 */
+#define RF_NOSHADOW 8192 /* don't draw a shadow */
+#define RF_IR_VISIBLE 0x00008000 /* 32768 */
+#define RF_SHELL_DOUBLE 0x00010000 /* 65536 */
 #define RF_SHELL_HALF_DAM 0x00020000
 #define RF_USE_DISGUISE 0x00040000
 
@@ -857,8 +848,8 @@ void PmoveEx(pmove_t *pmove, int *origin);
 #define RF_FLARE_LOCK_ANGLE RF_MINLIGHT
 
 /* player_state_t->refdef flags */
-#define RDF_UNDERWATER 1            /* warp the screen as apropriate */
-#define RDF_NOWORLDMODEL 2          /* used for player configuration screen */
+#define RDF_UNDERWATER 1 /* warp the screen as apropriate */
+#define RDF_NOWORLDMODEL 2 /* used for player configuration screen */
 #define RDF_IRGOGGLES 4
 #define RDF_UVGOGGLES 8
 
@@ -884,7 +875,7 @@ void PmoveEx(pmove_t *pmove, int *origin);
 #define MZ_PHALANX 18
 #define MZ_BFG2 19
 #define MZ_PHALANX2 20
-#define MZ_SILENCED 128             /* bit flag ORed with one of the above numbers */
+#define MZ_SILENCED 128 /* bit flag ORed with one of the above numbers */
 #define MZ_ETF_RIFLE 30
 #define MZ_UNUSED 31
 #define MZ_PROX 31
@@ -1234,7 +1225,7 @@ typedef enum
 	TE_MEDIC_CABLE_ATTACK,
 	TE_BFG_EXPLOSION,
 	TE_BFG_BIGEXPLOSION,
-	TE_BOSSTPORT,           /* used as '22' in a map, so DON'T RENUMBER!!! */
+	TE_BOSSTPORT, /* used as '22' in a map, so DON'T RENUMBER!!! */
 	TE_BFG_LASER,
 	TE_GRAPPLE_CABLE,
 	TE_WELDING_SPARKS,
@@ -1301,14 +1292,14 @@ typedef enum
 #define CHAN_ITEM 3
 #define CHAN_BODY 4
 /* modifier flags */
-#define CHAN_NO_PHS_ADD 8           /* send to all clients, not just ones in PHS (ATTN 0 will also do this) */
-#define CHAN_RELIABLE 16            /* send by reliable message, not datagram */
+#define CHAN_NO_PHS_ADD 8 /* send to all clients, not just ones in PHS (ATTN 0 will also do this) */
+#define CHAN_RELIABLE 16 /* send by reliable message, not datagram */
 
 /* sound attenuation values */
-#define ATTN_NONE 0                 /* full volume the entire level */
+#define ATTN_NONE 0 /* full volume the entire level */
 #define ATTN_NORM 1
 #define ATTN_IDLE 2
-#define ATTN_STATIC 3               /* diminish very rapidly with distance */
+#define ATTN_STATIC 3 /* diminish very rapidly with distance */
 
 /* player_state->stats[] indexes */
 #define STAT_HEALTH_ICON 0
@@ -1326,7 +1317,7 @@ typedef enum
 #define STAT_SELECTED_ITEM 12
 #define STAT_LAYOUTS 13
 #define STAT_FRAGS 14
-#define STAT_FLASHES 15                 /* cleared each frame, 1 = health, 2 = armor */
+#define STAT_FLASHES 15 /* cleared each frame, 1 = health, 2 = armor */
 #define STAT_CHASE 16
 #define STAT_SPECTATOR 17
 #define STAT_RADAR_ICON 18
@@ -1339,32 +1330,32 @@ typedef enum
 
 typedef enum
 {
-	LAYOUTS_LAYOUT = 0x01,          /* svc_layout is active; escape remapped to putaway */
-	LAYOUTS_INVENTORY = 0x02,       /* inventory is active; escape remapped to putaway */
-	LAYOUTS_HIDE_HUD = 0x04,        /* hide entire hud, for cameras, etc */
-	LAYOUTS_INTERMISSION = 0x08,    /* intermission is being drawn; collapse splitscreen into 1 view */
-	LAYOUTS_HELP = 0x10,            /* help is active; escape remapped to putaway */
-	LAYOUTS_HIDE_CROSSHAIR = 0x20,  /* hide crosshair only */
+	LAYOUTS_LAYOUT = 0x01, /* svc_layout is active; escape remapped to putaway */
+	LAYOUTS_INVENTORY = 0x02, /* inventory is active; escape remapped to putaway */
+	LAYOUTS_HIDE_HUD = 0x04, /* hide entire hud, for cameras, etc */
+	LAYOUTS_INTERMISSION = 0x08, /* intermission is being drawn; collapse splitscreen into 1 view */
+	LAYOUTS_HELP = 0x10, /* help is active; escape remapped to putaway */
+	LAYOUTS_HIDE_CROSSHAIR = 0x20, /* hide crosshair only */
 } layout_flags_t;
 
 /* dmflags->value flags */
-#define DF_NO_HEALTH 0x00000001         /* 1 */
-#define DF_NO_ITEMS 0x00000002          /* 2 */
-#define DF_WEAPONS_STAY 0x00000004      /* 4 */
-#define DF_NO_FALLING 0x00000008        /* 8 */
-#define DF_INSTANT_ITEMS 0x00000010     /* 16 */
-#define DF_SAME_LEVEL 0x00000020        /* 32 */
-#define DF_SKINTEAMS 0x00000040         /* 64 */
-#define DF_MODELTEAMS 0x00000080        /* 128 */
-#define DF_NO_FRIENDLY_FIRE 0x00000100  /* 256 */
-#define DF_SPAWN_FARTHEST 0x00000200    /* 512 */
-#define DF_FORCE_RESPAWN 0x00000400     /* 1024 */
-#define DF_NO_ARMOR 0x00000800          /* 2048 */
-#define DF_ALLOW_EXIT 0x00001000        /* 4096 */
-#define DF_INFINITE_AMMO 0x00002000     /* 8192 */
-#define DF_QUAD_DROP 0x00004000         /* 16384 */
-#define DF_FIXED_FOV 0x00008000         /* 32768 */
-#define DF_QUADFIRE_DROP 0x00010000     /* 65536 */
+#define DF_NO_HEALTH 0x00000001 /* 1 */
+#define DF_NO_ITEMS 0x00000002 /* 2 */
+#define DF_WEAPONS_STAY 0x00000004 /* 4 */
+#define DF_NO_FALLING 0x00000008 /* 8 */
+#define DF_INSTANT_ITEMS 0x00000010 /* 16 */
+#define DF_SAME_LEVEL 0x00000020 /* 32 */
+#define DF_SKINTEAMS 0x00000040 /* 64 */
+#define DF_MODELTEAMS 0x00000080 /* 128 */
+#define DF_NO_FRIENDLY_FIRE 0x00000100 /* 256 */
+#define DF_SPAWN_FARTHEST 0x00000200 /* 512 */
+#define DF_FORCE_RESPAWN 0x00000400 /* 1024 */
+#define DF_NO_ARMOR 0x00000800 /* 2048 */
+#define DF_ALLOW_EXIT 0x00001000 /* 4096 */
+#define DF_INFINITE_AMMO 0x00002000 /* 8192 */
+#define DF_QUAD_DROP 0x00004000 /* 16384 */
+#define DF_FIXED_FOV 0x00008000 /* 32768 */
+#define DF_QUADFIRE_DROP 0x00010000 /* 65536 */
 #define DF_NO_MINES 0x00020000
 #define DF_NO_STACK_DOUBLE 0x00040000
 #define DF_NO_NUKES 0x00080000
@@ -1389,17 +1380,17 @@ typedef enum
 #define CS_NAME 0
 #define CS_CDTRACK 1
 #define CS_SKY 2
-#define CS_SKYAXIS 3                /* %f %f %f format */
+#define CS_SKYAXIS 3 /* %f %f %f format */
 #define CS_SKYROTATE 4
-#define CS_STATUSBAR 5              /* display program string */
+#define CS_STATUSBAR 5 /* display program string */
 #define CS_STATUSBAR_END 29
 #define CS_STATUSBAR_SPACE(i) ((CS_STATUSBAR_END - (i)) * MAX_QPATH)
 
-#define CS_AIRACCEL 29              /* air acceleration control */
+#define CS_AIRACCEL 29 /* air acceleration control */
 #define CS_MAXCLIENTS 30
-#define CS_MAPCHECKSUM 31           /* for catching cheater maps */
-#define CS_STORY 32                 /* maps story */
-#define CS_SKIP 33                  /* Skip config string */
+#define CS_MAPCHECKSUM 31 /* for catching cheater maps */
+#define CS_STORY 32 /* maps story */
+#define CS_SKIP 33 /* Skip config string */
 
 #define CS_MODELS 34
 #define CS_SOUNDS (CS_MODELS + MAX_MODELS)
@@ -1445,24 +1436,24 @@ typedef enum
  * need to render in some way */
 typedef struct entity_state_s
 {
-	int number;             /* edict index */
+	int number; /* edict index */
 
 	vec3_t origin;
 	vec3_t angles;
-	vec3_t old_origin;      /* for lerping */
+	vec3_t old_origin; /* for lerping */
 	int modelindex;
-	int modelindex2, modelindex3, modelindex4;      /* weapons, CTF flags, etc */
+	int modelindex2, modelindex3, modelindex4; /* weapons, CTF flags, etc */
 	int frame;
 	int skinnum;
 	unsigned int effects;
 	int renderfx;
-	int solid;              /* for client side prediction, 8*(bits 0-4) is x/y radius */
-							/* 8*(bits 5-9) is z down distance, 8(bits10-15) is z up */
-							/* gi.linkentity sets this properly */
-	int sound;              /* for looping sounds, to guarantee shutoff */
-	int event;              /* impulse events -- muzzle flashes, footsteps, etc */
-							/* events only go out for a single frame, they */
-							/* are automatically cleared each frame */
+	int solid; /* for client side prediction, 8*(bits 0-4) is x/y radius */
+	/* 8*(bits 5-9) is z down distance, 8(bits10-15) is z up */
+	/* gi.linkentity sets this properly */
+	int sound; /* for looping sounds, to guarantee shutoff */
+	int event; /* impulse events -- muzzle flashes, footsteps, etc */
+	/* events only go out for a single frame, they */
+	/* are automatically cleared each frame */
 } entity_state_t;
 
 /* optech2: most fields a game library can add to the entity state */
@@ -1481,24 +1472,24 @@ typedef struct entity_rrstate_s
 typedef struct entity_xstate_s
 {
 	/* keep it insync with entity_state_t */
-	int number;             /* edict index */
+	int number; /* edict index */
 
 	vec3_t origin;
 	vec3_t angles;
-	vec3_t old_origin;      /* for lerping */
+	vec3_t old_origin; /* for lerping */
 	int modelindex;
-	int modelindex2, modelindex3, modelindex4;      /* weapons, CTF flags, etc */
+	int modelindex2, modelindex3, modelindex4; /* weapons, CTF flags, etc */
 	int frame;
 	int skinnum;
 	unsigned int effects;
 	int renderfx;
-	int solid;              /* for client side prediction, 8*(bits 0-4) is x/y radius */
-							/* 8*(bits 5-9) is z down distance, 8(bits10-15) is z up */
-							/* gi.linkentity sets this properly */
-	int sound;              /* for looping sounds, to guarantee shutoff */
-	int event;              /* impulse events -- muzzle flashes, footsteps, etc */
-							/* events only go out for a single frame, they */
-							/* are automatically cleared each frame */
+	int solid; /* for client side prediction, 8*(bits 0-4) is x/y radius */
+	/* 8*(bits 5-9) is z down distance, 8(bits10-15) is z up */
+	/* gi.linkentity sets this properly */
+	int sound; /* for looping sounds, to guarantee shutoff */
+	int event; /* impulse events -- muzzle flashes, footsteps, etc */
+	/* events only go out for a single frame, they */
+	/* are automatically cleared each frame */
 
 	/* New protocol fields, sync with entity_rrstate_t */
 	vec3_t scale; /* model scale */
@@ -1518,9 +1509,9 @@ typedef struct entity_xstate_s
 
 typedef struct
 {
-	char name[16];  /* frame group name from grabbing */
-	int ofs;        /* first frame in group */
-	int num;        /* number of frames */
+	char name[16]; /* frame group name from grabbing */
+	int ofs; /* first frame in group */
+	int num; /* number of frames */
 	vec3_t mins;
 	vec3_t maxs;
 } dmdxframegroup_t;
@@ -1533,45 +1524,45 @@ typedef struct
  * frame rates */
 typedef struct
 {
-	pmove_state_t pmove;        /* for prediction */
+	pmove_state_t pmove; /* for prediction */
 
-	vec3_t viewangles;          /* for fixed views */
-	vec3_t viewoffset;          /* add to pmovestate->origin */
-	vec3_t kick_angles;         /* add to view direction to get render angles */
-								/* set by weapon kicks, pain effects, etc */
+	vec3_t viewangles; /* for fixed views */
+	vec3_t viewoffset; /* add to pmovestate->origin */
+	vec3_t kick_angles; /* add to view direction to get render angles */
+	/* set by weapon kicks, pain effects, etc */
 
 	vec3_t gunangles;
 	vec3_t gunoffset;
 	int gunindex;
 	int gunframe;
 
-	float blend[4];             /* rgba full screen effect */
-	float fov;                  /* horizontal field of view */
-	int rdflags;                /* refdef flags */
+	float blend[4]; /* rgba full screen effect */
+	float fov; /* horizontal field of view */
+	int rdflags; /* refdef flags */
 
-	short stats[MAX_STATS];     /* fast status bar updates */
+	short stats[MAX_STATS]; /* fast status bar updates */
 } player_state_t;
 
 typedef struct
 {
 	/* keep it insync with entity_state_t */
-	pmove_state_t pmove;        /* for prediction */
+	pmove_state_t pmove; /* for prediction */
 
-	vec3_t viewangles;          /* for fixed views */
-	vec3_t viewoffset;          /* add to pmovestate->origin */
-	vec3_t kick_angles;         /* add to view direction to get render angles */
-								/* set by weapon kicks, pain effects, etc */
+	vec3_t viewangles; /* for fixed views */
+	vec3_t viewoffset; /* add to pmovestate->origin */
+	vec3_t kick_angles; /* add to view direction to get render angles */
+	/* set by weapon kicks, pain effects, etc */
 
 	vec3_t gunangles;
 	vec3_t gunoffset;
 	int gunindex;
 	int gunframe;
 
-	float blend[4];             /* rgba full screen effect */
-	float fov;                  /* horizontal field of view */
-	int rdflags;                /* refdef flags */
+	float blend[4]; /* rgba full screen effect */
+	float fov; /* horizontal field of view */
+	int rdflags; /* refdef flags */
 
-	short stats[MAX_XSTATS];     /* fast status bar updates */
+	short stats[MAX_XSTATS]; /* fast status bar updates */
 
 	/* optech2: the re-release movement state, from servers running a
 	   re-release game library (engine only, not in any game API) */
@@ -1588,46 +1579,46 @@ typedef struct
 /* Fog */
 
 /* Bit flag definitions */
-#define FOGBIT_DENSITY              (1 << 0)
-#define FOGBIT_R                    (1 << 1)
-#define FOGBIT_G                    (1 << 2)
-#define FOGBIT_B                    (1 << 3)
-#define FOGBIT_TIME                 (1 << 4)
+#define FOGBIT_DENSITY (1 << 0)
+#define FOGBIT_R (1 << 1)
+#define FOGBIT_G (1 << 2)
+#define FOGBIT_B (1 << 3)
+#define FOGBIT_TIME (1 << 4)
 
-#define FOGBIT_HEIGHTFOG_FALLOFF    (1 << 5)
-#define FOGBIT_HEIGHTFOG_DENSITY    (1 << 6)
-#define FOGBIT_MORE_BITS            (1 << 7)
-#define FOGBIT_HEIGHTFOG_START_R    (1 << 8)
-#define FOGBIT_HEIGHTFOG_START_G    (1 << 9)
-#define FOGBIT_HEIGHTFOG_START_B    (1 << 10)
+#define FOGBIT_HEIGHTFOG_FALLOFF (1 << 5)
+#define FOGBIT_HEIGHTFOG_DENSITY (1 << 6)
+#define FOGBIT_MORE_BITS (1 << 7)
+#define FOGBIT_HEIGHTFOG_START_R (1 << 8)
+#define FOGBIT_HEIGHTFOG_START_G (1 << 9)
+#define FOGBIT_HEIGHTFOG_START_B (1 << 10)
 #define FOGBIT_HEIGHTFOG_START_DIST (1 << 11)
-#define FOGBIT_HEIGHTFOG_END_R      (1 << 12)
-#define FOGBIT_HEIGHTFOG_END_G      (1 << 13)
-#define FOGBIT_HEIGHTFOG_END_B      (1 << 14)
-#define FOGBIT_HEIGHTFOG_END_DIST   (1 << 15)
+#define FOGBIT_HEIGHTFOG_END_R (1 << 12)
+#define FOGBIT_HEIGHTFOG_END_G (1 << 13)
+#define FOGBIT_HEIGHTFOG_END_B (1 << 14)
+#define FOGBIT_HEIGHTFOG_END_DIST (1 << 15)
 
 /* Data structure for svc_fog */
 typedef struct
 {
 	/* Global fog */
-	float density;      // FOGBIT_DENSITY
-	byte skyfactor;     // FOGBIT_DENSITY
-	byte red;           // FOGBIT_R
-	byte green;         // FOGBIT_G
-	byte blue;          // FOGBIT_B
-	unsigned short time;         // FOGBIT_TIME
+	float density; // FOGBIT_DENSITY
+	byte skyfactor; // FOGBIT_DENSITY
+	byte red; // FOGBIT_R
+	byte green; // FOGBIT_G
+	byte blue; // FOGBIT_B
+	unsigned short time; // FOGBIT_TIME
 
 	/* Height fog */
-	float hf_falloff;   // FOGBIT_HEIGHTFOG_FALLOFF
-	float hf_density;   // FOGBIT_HEIGHTFOG_DENSITY
-	byte hf_start_r;    // FOGBIT_MORE_BITS | FOGBIT_HEIGHTFOG_START_R
-	byte hf_start_g;    // FOGBIT_MORE_BITS | FOGBIT_HEIGHTFOG_START_G
-	byte hf_start_b;    // FOGBIT_MORE_BITS | FOGBIT_HEIGHTFOG_START_B
-	int hf_start_dist;  // FOGBIT_MORE_BITS | FOGBIT_HEIGHTFOG_START_DIST
-	byte hf_end_r;      // FOGBIT_MORE_BITS | FOGBIT_HEIGHTFOG_END_R
-	byte hf_end_g;      // FOGBIT_MORE_BITS | FOGBIT_HEIGHTFOG_END_G
-	byte hf_end_b;      // FOGBIT_MORE_BITS | FOGBIT_HEIGHTFOG_END_B
-	int hf_end_dist;    // FOGBIT_MORE_BITS | FOGBIT_HEIGHTFOG_END_DIST
+	float hf_falloff; // FOGBIT_HEIGHTFOG_FALLOFF
+	float hf_density; // FOGBIT_HEIGHTFOG_DENSITY
+	byte hf_start_r; // FOGBIT_MORE_BITS | FOGBIT_HEIGHTFOG_START_R
+	byte hf_start_g; // FOGBIT_MORE_BITS | FOGBIT_HEIGHTFOG_START_G
+	byte hf_start_b; // FOGBIT_MORE_BITS | FOGBIT_HEIGHTFOG_START_B
+	int hf_start_dist; // FOGBIT_MORE_BITS | FOGBIT_HEIGHTFOG_START_DIST
+	byte hf_end_r; // FOGBIT_MORE_BITS | FOGBIT_HEIGHTFOG_END_R
+	byte hf_end_g; // FOGBIT_MORE_BITS | FOGBIT_HEIGHTFOG_END_G
+	byte hf_end_b; // FOGBIT_MORE_BITS | FOGBIT_HEIGHTFOG_END_B
+	int hf_end_dist; // FOGBIT_MORE_BITS | FOGBIT_HEIGHTFOG_END_DIST
 } svc_fog_data_t;
 
 size_t verify_fread(void *, size_t, size_t, FILE *);
@@ -1651,7 +1642,7 @@ unsigned int NextPow2gt(unsigned int i);
 
 /* Bitlist
  * API for using arrays of bits with maximum space efficiency
-*/
+ */
 
 /* number of bits per array index */
 typedef char bitlist_t;
@@ -1659,7 +1650,7 @@ typedef char bitlist_t;
 
 /* calculate length of array given number of bits n
  * Example: bitlist_t mybits[BITLIST_SIZE(512)];
-*/
+ */
 #define BITLIST_SIZE(n) (1 + (((n) - 1) / BITLIST_BPU))
 
 /* Set bit i to 1 or clear it to 0 */
@@ -1678,7 +1669,7 @@ void *Q_realloc0(void *ptr, size_t prev_n, size_t new_n);
  *
  *   similar to stringlist_t but uses malloc instead of Z_Malloc
  *   (switch entirely to stringlist_t?)
-*/
+ */
 
 typedef struct
 {
@@ -1717,7 +1708,7 @@ void StrList_Compress(strlist_t *sl);
 
 /* StrList_Find
  *   Search the list for s given the specified eq function
-  *  If eq is NULL, strcmp is used by default
+ *  If eq is NULL, strcmp is used by default
  *   Returns the index of the string if found
  *   Returns total number of items if not found
  */

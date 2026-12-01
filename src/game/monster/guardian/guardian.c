@@ -79,15 +79,13 @@ static mframe_t guardian_frames_walk[] = {
 	{ai_walk, 8, NULL},
 	{ai_walk, 8, NULL},
 	{ai_walk, 8, guardian_footstep},
-	{ai_walk, 8, NULL}
-};
+	{ai_walk, 8, NULL}};
 
 mmove_t guardian_move_walk = {
 	FRAME_walk1,
 	FRAME_walk19,
 	guardian_frames_walk,
-	NULL
-};
+	NULL};
 
 void
 guardian_walk(edict_t *self)
@@ -123,15 +121,13 @@ static mframe_t guardian_frames_run[] = {
 	{ai_run, 8, NULL},
 	{ai_run, 8, NULL},
 	{ai_run, 8, guardian_footstep},
-	{ai_run, 8, NULL}
-};
+	{ai_run, 8, NULL}};
 
 mmove_t guardian_move_run = {
 	FRAME_walk1,
 	FRAME_walk19,
 	guardian_frames_run,
-	NULL
-};
+	NULL};
 
 void
 guardian_run(edict_t *self)
@@ -156,7 +152,7 @@ guardian_run(edict_t *self)
 
 void
 guardian_pain(edict_t *self, edict_t *other /* other */,
-		float kick /* other */, int damage)
+	float kick /* other */, int damage)
 {
 	if (!self)
 	{
@@ -212,15 +208,13 @@ guardian_pain(edict_t *self, edict_t *other /* other */,
 static mframe_t guardian_frames_atk1_out[] = {
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}
-};
+	{ai_charge, 0, NULL}};
 
 mmove_t guardian_atk1_out = {
 	FRAME_atk1_out1,
 	FRAME_atk1_out3,
 	guardian_frames_atk1_out,
-	guardian_run
-};
+	guardian_run};
 
 static void
 guardian_atk1_finish(edict_t *self)
@@ -292,15 +286,13 @@ static mframe_t guardian_frames_atk1_spin[] = {
 	{ai_charge, 0, guardian_fire_blaster},
 	{ai_charge, 0},
 	{ai_charge, 0},
-	{ai_charge, 0}
-};
+	{ai_charge, 0}};
 
 mmove_t guardian_move_atk1_spin = {
 	FRAME_atk1_spin1,
 	FRAME_atk1_spin15,
 	guardian_frames_atk1_spin,
-	guardian_atk1_finish
-};
+	guardian_atk1_finish};
 
 static void
 guardian_atk1(edict_t *self)
@@ -311,21 +303,19 @@ guardian_atk1(edict_t *self)
 	}
 
 	self->monsterinfo.currentmove = &guardian_move_atk1_spin;
-	self->timestamp = level.time + 0.650f + (randk() % 10 ) / 10.f * 1.5f;
+	self->timestamp = level.time + 0.650f + (randk() % 10) / 10.f * 1.5f;
 }
 
 static mframe_t guardian_frames_atk1_in[] = {
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}
-};
+	{ai_charge, 0, NULL}};
 
 mmove_t guardian_move_atk1_in = {
 	FRAME_atk1_in1,
 	FRAME_atk1_in3,
 	guardian_frames_atk1_in,
-	guardian_atk1
-};
+	guardian_atk1};
 
 static mframe_t guardian_frames_atk2_out[] = {
 	{ai_charge, 0, NULL},
@@ -334,15 +324,13 @@ static mframe_t guardian_frames_atk2_out[] = {
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, guardian_footstep},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}
-};
+	{ai_charge, 0, NULL}};
 
 mmove_t guardian_move_atk2_out = {
 	FRAME_atk2_out1,
 	FRAME_atk2_out7,
 	guardian_frames_atk2_out,
-	guardian_run
-};
+	guardian_run};
 
 static void
 guardian_atk2_out(edict_t *self)
@@ -359,8 +347,7 @@ static int sound_laser;
 
 static vec3_t laser_positions[] = {
 	{125.0f, -70.f, 60.f},
-	{112.0f, -62.f, 60.f}
-};
+	{112.0f, -62.f, 60.f}};
 
 static void
 guardian_laser_fire(edict_t *self)
@@ -413,15 +400,13 @@ static mframe_t guardian_frames_atk2_fire[] = {
 	{ai_charge, 0, guardian_laser_fire},
 	{ai_charge, 0, guardian_laser_fire},
 	{ai_charge, 0, guardian_laser_fire},
-	{ai_charge, 0, guardian_laser_fire}
-};
+	{ai_charge, 0, guardian_laser_fire}};
 
 mmove_t guardian_move_atk2_fire = {
 	FRAME_atk2_fire1,
 	FRAME_atk2_fire4,
 	guardian_frames_atk2_fire,
-	guardian_atk2_out
-};
+	guardian_atk2_out};
 
 static void
 guardian_atk2(edict_t *self)
@@ -446,15 +431,13 @@ static mframe_t guardian_frames_atk2_in[] = {
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}
-};
+	{ai_charge, 0, NULL}};
 
 mmove_t guardian_move_atk2_in = {
 	FRAME_atk2_in1,
 	FRAME_atk2_in12,
 	guardian_frames_atk2_in,
-	guardian_atk2
-};
+	guardian_atk2};
 
 static void
 guardian_kick(edict_t *self)
@@ -464,28 +447,26 @@ guardian_kick(edict_t *self)
 }
 
 static mframe_t guardian_frames_kick[] =
-{
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, guardian_footstep},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, guardian_kick},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, guardian_footstep},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}
-};
+	{
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, guardian_footstep},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, guardian_kick},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, guardian_footstep},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL}};
 
 mmove_t guardian_move_kick = {
 	FRAME_kick_in1,
 	FRAME_kick_in13,
 	guardian_frames_kick,
-	guardian_run
-};
+	guardian_run};
 
 void
 guardian_attack(edict_t *self)
@@ -546,8 +527,7 @@ static const char *gibs[] = {
 	"models/monsters/guardian/gib4.md2",
 	"models/monsters/guardian/gib5.md2",
 	"models/monsters/guardian/gib6.md2",
-	"models/monsters/guardian/gib7.md2"
-};
+	"models/monsters/guardian/gib7.md2"};
 
 static void
 guardian_dead(edict_t *self)
@@ -606,19 +586,17 @@ static mframe_t guardian_frames_death1[FRAME_death26 - FRAME_death1 + 1] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t guardian_move_death = {
 	FRAME_death1,
 	FRAME_death26,
 	guardian_frames_death1,
-	guardian_dead
-};
+	guardian_dead};
 
 void
 guardian_die(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker /* unused */,
-		int damage, const vec3_t point /* unused */)
+	int damage, const vec3_t point /* unused */)
 {
 	if (!self)
 	{
@@ -660,7 +638,7 @@ SP_monster_guardian(edict_t *self)
 	sound_spin_loop = gi.soundindex("weapons/hyprbl1a.wav");
 	sound_laser = gi.soundindex("weapons/laser2.wav");
 
-	for(i = 0; i < ARRLEN(gibs); i++)
+	for (i = 0; i < ARRLEN(gibs); i++)
 	{
 		gi.modelindex(gibs[i]);
 	}

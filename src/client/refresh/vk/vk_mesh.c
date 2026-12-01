@@ -27,32 +27,33 @@
 
 #include "header/local.h"
 
-enum {
+enum
+{
 	TRIANGLE_STRIP = 0,
 	TRIANGLE_FAN = 1
 } pipelineIdx;
 
-typedef struct {
+typedef struct
+{
 	vec3_t vertex;
 	float color[4];
 	float texCoord[2];
 } modelvert;
 
-mvtx_t 	*verts_buffer = NULL;
-static	modelvert	*vertList = NULL;
-static	vec3_t	*shadowverts = NULL;
-uint16_t	*vertIdxData = NULL;
+mvtx_t *verts_buffer = NULL;
+static modelvert *vertList = NULL;
+static vec3_t *shadowverts = NULL;
+uint16_t *vertIdxData = NULL;
 
-static	int	verts_count = 0;
-static	int	index_count = 0;
+static int verts_count = 0;
+static int index_count = 0;
 
 // correction matrix with "hacked depth" for models with RF_DEPTHHACK flag set
 static float r_vulkan_correction_dh[16] = {
-	1.f,  0.f, 0.f, 0.f,
+	1.f, 0.f, 0.f, 0.f,
 	0.f, -1.f, 0.f, 0.f,
-	0.f,  0.f, .3f, 0.f,
-	0.f,  0.f, .3f, 1.f
-};
+	0.f, 0.f, .3f, 0.f,
+	0.f, 0.f, .3f, 1.f};
 
 int
 Mesh_IndexesRealloc(int count)
@@ -68,7 +69,7 @@ Mesh_IndexesRealloc(int count)
 
 	ptr = realloc(vertIdxData, index_count * sizeof(uint16_t));
 	YQ2_COM_CHECK_OOM(ptr, "realloc()",
-					index_count * sizeof(uint16_t))
+		index_count * sizeof(uint16_t))
 	if (!ptr)
 	{
 		return -1;
@@ -92,7 +93,7 @@ Mesh_VertsRealloc(int count)
 
 	ptr = realloc(shadowverts, verts_count * sizeof(vec3_t));
 	YQ2_COM_CHECK_OOM(ptr, "realloc()",
-					verts_count * sizeof(vec3_t))
+		verts_count * sizeof(vec3_t))
 	if (!ptr)
 	{
 		return -1;
@@ -101,7 +102,7 @@ Mesh_VertsRealloc(int count)
 
 	ptr = realloc(verts_buffer, verts_count * sizeof(mvtx_t));
 	YQ2_COM_CHECK_OOM(ptr, "realloc()",
-					verts_count * sizeof(mvtx_t))
+		verts_count * sizeof(mvtx_t))
 	if (!ptr)
 	{
 		return -1;
@@ -110,7 +111,7 @@ Mesh_VertsRealloc(int count)
 
 	ptr = realloc(vertList, verts_count * sizeof(modelvert));
 	YQ2_COM_CHECK_OOM(ptr, "realloc()",
-					verts_count * sizeof(modelvert))
+		verts_count * sizeof(modelvert))
 	if (!ptr)
 	{
 		return -1;
@@ -248,10 +249,9 @@ Vk_DrawAliasFrameLerpCommands(int *order, const int *order_end, float alpha,
 				vertList[*vertIdx].vertex[0] = s_lerped[index_xyz][0];
 				vertList[*vertIdx].vertex[1] = s_lerped[index_xyz][1];
 				vertList[*vertIdx].vertex[2] = s_lerped[index_xyz][2];
-				(*vertIdx) ++;
+				(*vertIdx)++;
 				order += 3;
-			}
-			while (--count);
+			} while (--count);
 		}
 		else
 		{
@@ -272,7 +272,7 @@ Vk_DrawAliasFrameLerpCommands(int *order, const int *order_end, float alpha,
 				vertList[*vertIdx].texCoord[1] = Q_ReadFloat(order + 1);
 
 				/* unpack normal */
-				for(i = 0; i < 3; i++)
+				for (i = 0; i < 3; i++)
 				{
 					normal[i] = r_byteNormalScale[(unsigned char)verts[index_xyz].normal[i]];
 				}
@@ -296,10 +296,9 @@ Vk_DrawAliasFrameLerpCommands(int *order, const int *order_end, float alpha,
 				vertList[*vertIdx].vertex[0] = s_lerped[index_xyz][0];
 				vertList[*vertIdx].vertex[1] = s_lerped[index_xyz][1];
 				vertList[*vertIdx].vertex[2] = s_lerped[index_xyz][2];
-				(*vertIdx) ++;
+				(*vertIdx)++;
 				order += 3;
-			}
-			while (--count);
+			} while (--count);
 		}
 
 		if (Mesh_IndexesRealloc(*index_pos + (vertexCount - 2) * 3))
@@ -353,11 +352,10 @@ Vk_DrawAliasFrameLerp(entity_t *currententity, dmdx_t *paliashdr, float backlerp
 	VkDeviceSize vboOffset, vaoSize;
 	VkBuffer vbo;
 	qboolean colorOnly = 0 != (currententity->flags &
-			(RF_SHELL_RED | RF_SHELL_GREEN | RF_SHELL_BLUE | RF_SHELL_DOUBLE |
-			 RF_SHELL_HALF_DAM));
+								  (RF_SHELL_RED | RF_SHELL_GREEN | RF_SHELL_BLUE | RF_SHELL_DOUBLE |
+									  RF_SHELL_HALF_DAM));
 
-	frame = (daliasxframe_t *)((byte *)paliashdr + paliashdr->ofs_frames
-							  + currententity->frame * paliashdr->framesize);
+	frame = (daliasxframe_t *)((byte *)paliashdr + paliashdr->ofs_frames + currententity->frame * paliashdr->framesize);
 
 	order = (int *)((byte *)paliashdr + paliashdr->ofs_glcmds);
 
@@ -391,11 +389,11 @@ Vk_DrawAliasFrameLerp(entity_t *currententity, dmdx_t *paliashdr, float backlerp
 	int pidx = (r_newrefdef.rdflags & RDF_NOWORLDMODEL) ? RP_UI : RP_WORLD;
 	// non-depth write alias models don't occur with RF_WEAPONMODEL set, so no need for additional left-handed pipelines
 	qvkpipeline_t pipelines[2][2] = {
-		{ vk_drawModelPipelineFan[pidx], vk_drawLefthandModelPipelineFan },
-		{ vk_drawNoDepthModelPipelineFan, vk_drawLefthandModelPipelineFan } };
+		{vk_drawModelPipelineFan[pidx], vk_drawLefthandModelPipelineFan},
+		{vk_drawNoDepthModelPipelineFan, vk_drawLefthandModelPipelineFan}};
 
 	num_mesh_nodes = paliashdr->num_meshes;
-	mesh_nodes = (dmdxmesh_t *)((char*)paliashdr + paliashdr->ofs_meshes);
+	mesh_nodes = (dmdxmesh_t *)((char *)paliashdr + paliashdr->ofs_meshes);
 
 	if (Mesh_VertsRealloc(Q_max(paliashdr->num_xyz, paliashdr->num_tris * 3)))
 	{
@@ -412,7 +410,7 @@ Vk_DrawAliasFrameLerp(entity_t *currententity, dmdx_t *paliashdr, float backlerp
 		Vk_DrawAliasFrameLerpCommands(
 			order + mesh_nodes[i].ofs_glcmds,
 			order + Q_min(paliashdr->num_glcmds,
-				mesh_nodes[i].ofs_glcmds + mesh_nodes[i].num_glcmds),
+						mesh_nodes[i].ofs_glcmds + mesh_nodes[i].num_glcmds),
 			alpha, frame->verts, s_lerped, shadelight, shadevector,
 			currententity->flags & (RF_SHELL_RED | RF_SHELL_GREEN | RF_SHELL_BLUE),
 			&vertIdx, &firstVertex, index_pos);
@@ -492,10 +490,9 @@ Vk_DrawAliasShadow(int *order, const int *order_end, float height, float lheight
 			shadowverts[*vertIdx][1] = point[1];
 			shadowverts[*vertIdx][2] = point[2];
 
-			(*vertIdx) ++;
+			(*vertIdx)++;
 			order += 3;
-		}
-		while (--count);
+		} while (--count);
 	}
 }
 
@@ -507,7 +504,8 @@ R_DrawAliasModel(entity_t *currententity, const model_t *currentmodel)
 	vec3_t shadevector, shadelight;
 	dmdx_t *paliashdr;
 	vec4_t *s_lerped;
-	struct {
+	struct
+	{
 		float model[16];
 		int textured;
 		int pad[3]; /* optech2: std140: the vec4s below start on 16 bytes */
@@ -592,7 +590,7 @@ R_DrawAliasModel(entity_t *currententity, const model_t *currentmodel)
 			VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(r_viewproj_matrix), r_viewproj_matrix);
 	}
 
-	if ( ( currententity->flags & RF_WEAPONMODEL ) && ( r_lefthand->value == 1.0F ) )
+	if ((currententity->flags & RF_WEAPONMODEL) && (r_lefthand->value == 1.0F))
 	{
 		Mat_Scale(r_viewproj_matrix, -1.f, 1.f, 1.f);
 		vkCmdPushConstants(vk_activeCmdbuffer, vk_drawTexQuadPipeline[vk_state.current_renderpass].layout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(r_viewproj_matrix), r_viewproj_matrix);
@@ -603,9 +601,9 @@ R_DrawAliasModel(entity_t *currententity, const model_t *currentmodel)
 	s_lerped = R_VertBufferRealloc(paliashdr->num_xyz);
 
 	Mat_Identity(meshUbo.model);
-	currententity->angles[PITCH] = -currententity->angles[PITCH];	// sigh.
+	currententity->angles[PITCH] = -currententity->angles[PITCH]; // sigh.
 	R_RotateForEntity(currententity, meshUbo.model);
-	currententity->angles[PITCH] = -currententity->angles[PITCH];	// sigh.
+	currententity->angles[PITCH] = -currententity->angles[PITCH]; // sigh.
 
 	/* prepare ubo */
 	if (currententity->flags &
@@ -648,7 +646,7 @@ R_DrawAliasModel(entity_t *currententity, const model_t *currentmodel)
 		// select skin
 		if (currententity->skin)
 		{
-			skin = currententity->skin;	// custom player skin
+			skin = currententity->skin; // custom player skin
 		}
 		else
 		{
@@ -665,12 +663,11 @@ R_DrawAliasModel(entity_t *currententity, const model_t *currentmodel)
 
 		if (!skin)
 		{
-			skin = r_notexture;	// fallback...
+			skin = r_notexture; // fallback...
 		}
 
 		// draw it
-		if ( (currententity->frame >= paliashdr->num_frames)
-			|| (currententity->frame < 0) )
+		if ((currententity->frame >= paliashdr->num_frames) || (currententity->frame < 0))
 		{
 			Com_Printf("%s %s: no such frame %d\n",
 				__func__, currentmodel->name, currententity->frame);
@@ -678,8 +675,7 @@ R_DrawAliasModel(entity_t *currententity, const model_t *currentmodel)
 			currententity->oldframe = 0;
 		}
 
-		if ( (currententity->oldframe >= paliashdr->num_frames)
-			|| (currententity->oldframe < 0))
+		if ((currententity->oldframe >= paliashdr->num_frames) || (currententity->oldframe < 0))
 		{
 			Com_Printf("%s %s: no such oldframe %d\n",
 				__func__, currentmodel->name, currententity->oldframe);
@@ -687,7 +683,7 @@ R_DrawAliasModel(entity_t *currententity, const model_t *currentmodel)
 			currententity->oldframe = 0;
 		}
 
-		if ( !r_lerpmodels->value )
+		if (!r_lerpmodels->value)
 		{
 			currententity->backlerp = 0;
 		}
@@ -704,7 +700,7 @@ R_DrawAliasModel(entity_t *currententity, const model_t *currentmodel)
 		}
 	}
 
-	if ( ( currententity->flags & RF_WEAPONMODEL ) && ( r_lefthand->value == 1.0F ) )
+	if ((currententity->flags & RF_WEAPONMODEL) && (r_lefthand->value == 1.0F))
 	{
 		Mat_Scale(r_viewproj_matrix, -1.f, 1.f, 1.f);
 		vkCmdPushConstants(vk_activeCmdbuffer, vk_drawTexQuadPipeline[vk_state.current_renderpass].layout, VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(r_viewproj_matrix), r_viewproj_matrix);
@@ -740,7 +736,7 @@ R_DrawAliasModel(entity_t *currententity, const model_t *currentmodel)
 		order = (int *)((byte *)paliashdr + paliashdr->ofs_glcmds);
 
 		num_mesh_nodes = paliashdr->num_meshes;
-		mesh_nodes = (dmdxmesh_t *)((char*)paliashdr + paliashdr->ofs_meshes);
+		mesh_nodes = (dmdxmesh_t *)((char *)paliashdr + paliashdr->ofs_meshes);
 
 		lheight = currententity->origin[2] - lightspot[2];
 		height = -lheight + 1.0;
@@ -750,7 +746,7 @@ R_DrawAliasModel(entity_t *currententity, const model_t *currentmodel)
 			Vk_DrawAliasShadow(
 				order + mesh_nodes[m].ofs_glcmds,
 				order + Q_min(paliashdr->num_glcmds,
-					mesh_nodes[m].ofs_glcmds + mesh_nodes[m].num_glcmds),
+							mesh_nodes[m].ofs_glcmds + mesh_nodes[m].num_glcmds),
 				height, lheight, s_lerped, shadevector,
 				&vertIdx);
 		}

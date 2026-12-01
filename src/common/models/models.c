@@ -64,16 +64,16 @@ Mod_LoadCmdList(const char *mod_name, dmdx_t *pheader, const int *pincmd)
 	int *poutcmd;
 	int i;
 
-	poutcmd = (int *)((char*)pheader + pheader->ofs_glcmds);
+	poutcmd = (int *)((char *)pheader + pheader->ofs_glcmds);
 	for (i = 0; i < pheader->num_glcmds; i++)
 	{
 		poutcmd[i] = LittleLong(pincmd[i]);
 	}
 
-	if (poutcmd[pheader->num_glcmds-1] != 0)
+	if (poutcmd[pheader->num_glcmds - 1] != 0)
 	{
 		Com_Printf("%s: Entity %s has possible last element issues with %d verts.\n",
-			__func__, mod_name, poutcmd[pheader->num_glcmds-1]);
+			__func__, mod_name, poutcmd[pheader->num_glcmds - 1]);
 	}
 }
 
@@ -102,7 +102,7 @@ Mod_LoadFrames_VertA(dxtrivertx_t *vert, const short *in)
 {
 	int k;
 
-	for (k=0; k < 3; k++)
+	for (k = 0; k < 3; k++)
 	{
 		vert->v[k] = LittleShort(in[k]);
 	}
@@ -129,9 +129,8 @@ Mod_LoadFrames_MD2(const char *mod_name, dmdx_t *pheader, byte *src,
 		daliasxframe_t *poutframe;
 		int j;
 
-		pinframe = (daliasframe_t *) (src + i * inframesize);
-		poutframe = (daliasxframe_t *) ((byte *)pheader
-			+ pheader->ofs_frames + i * pheader->framesize);
+		pinframe = (daliasframe_t *)(src + i * inframesize);
+		poutframe = (daliasxframe_t *)((byte *)pheader + pheader->ofs_frames + i * pheader->framesize);
 
 		memcpy(poutframe->name, pinframe->name, sizeof(poutframe->name));
 		for (j = 0; j < 3; j++)
@@ -150,7 +149,7 @@ Mod_LoadFrames_MD2(const char *mod_name, dmdx_t *pheader, byte *src,
 		}
 
 		/* verts are all 8 bit, so no swapping needed */
-		for (j=0; j < pheader->num_xyz; j ++)
+		for (j = 0; j < pheader->num_xyz; j++)
 		{
 			Mod_LoadFrames_VertMD2(poutframe->verts + j, pinframe->verts[j].v);
 
@@ -198,9 +197,8 @@ Mod_LoadFrames_MD2A(dmdx_t *pheader, byte *src, size_t inframesize,
 		byte *inverts;
 		int j;
 
-		pinframe = (daliasframe_t *) (src + i * inframesize);
-		poutframe = (daliasxframe_t *) ((byte *)pheader
-			+ pheader->ofs_frames + i * pheader->framesize);
+		pinframe = (daliasframe_t *)(src + i * inframesize);
+		poutframe = (daliasxframe_t *)((byte *)pheader + pheader->ofs_frames + i * pheader->framesize);
 
 		memcpy(poutframe->name, pinframe->name, sizeof(poutframe->name));
 		for (j = 0; j < 3; j++)
@@ -210,8 +208,8 @@ Mod_LoadFrames_MD2A(dmdx_t *pheader, byte *src, size_t inframesize,
 			poutframe->translate[j] += translate[j];
 		}
 
-		inverts = (byte*)pinframe->verts;
-		switch(resolution)
+		inverts = (byte *)pinframe->verts;
+		switch (resolution)
 		{
 			case 0:
 				/* Code will multiply vertex values by 255 */
@@ -221,7 +219,7 @@ Mod_LoadFrames_MD2A(dmdx_t *pheader, byte *src, size_t inframesize,
 				}
 
 				/* verts are all 8 bit, so no swapping needed */
-				for (j=0; j < pheader->num_xyz; j ++)
+				for (j = 0; j < pheader->num_xyz; j++)
 				{
 					Mod_LoadFrames_VertMD2(poutframe->verts + j, inverts);
 					/* 3 bytes vert + 2 bytes */
@@ -239,7 +237,7 @@ Mod_LoadFrames_MD2A(dmdx_t *pheader, byte *src, size_t inframesize,
 				poutframe->scale[2] *= (0x7FF / (float)0xFFFF);
 
 				/* verts are 32 bit and swap are inside vonvert code*/
-				for (j=0; j < pheader->num_xyz; j ++)
+				for (j = 0; j < pheader->num_xyz; j++)
 				{
 					short tmp;
 
@@ -261,9 +259,9 @@ Mod_LoadFrames_MD2A(dmdx_t *pheader, byte *src, size_t inframesize,
 
 			case 2:
 				/* verts are all short, swapped inside func */
-				for (j=0; j < pheader->num_xyz; j ++)
+				for (j = 0; j < pheader->num_xyz; j++)
 				{
-					Mod_LoadFrames_VertA(poutframe->verts + j, (short*)inverts);
+					Mod_LoadFrames_VertA(poutframe->verts + j, (short *)inverts);
 					/* 6 bytes vert + 2 bytes */
 					inverts += 8;
 					/* norm convert logic is unknown */
@@ -292,7 +290,7 @@ Mod_LoadMD2TriangleList(dmdx_t *pheader, const dtriangle_t *pintri)
 	dtriangle_t *pouttri;
 	int i;
 
-	pouttri = (dtriangle_t *) ((byte *)pheader + pheader->ofs_tris);
+	pouttri = (dtriangle_t *)((byte *)pheader + pheader->ofs_tris);
 
 	for (i = 0; i < pheader->num_tris; i++)
 	{
@@ -324,9 +322,9 @@ Mod_LoadMDXTriangleList(const char *mod_name, dmdx_t *pheader, const dtriangle_t
 	dstvert_t *stvert;
 	int m, *mesh_ids;
 
-	pouttriofs = pouttri = (dtriangle_t *) ((char *)pheader + pheader->ofs_tris);
+	pouttriofs = pouttri = (dtriangle_t *)((char *)pheader + pheader->ofs_tris);
 	mesh_nodes = (dmdxmesh_t *)((char *)pheader + pheader->ofs_meshes);
-	pouttri = (dtriangle_t *) ((byte *)pheader + pheader->ofs_tris);
+	pouttri = (dtriangle_t *)((byte *)pheader + pheader->ofs_tris);
 	stvert = (dstvert_t *)((byte *)pheader + pheader->ofs_st);
 	mesh_ids = (int *)calloc(pheader->num_xyz, sizeof(int));
 	if (!mesh_ids)
@@ -376,8 +374,7 @@ Mod_LoadMDXTriangleList(const char *mod_name, dmdx_t *pheader, const dtriangle_t
 			stvert[index_xyz].s = LittleFloat(st[0]) * pheader->skinwidth;
 			stvert[index_xyz].t = LittleFloat(st[1]) * pheader->skinheight;
 			glcmds += 3;
-		}
-		while (--count);
+		} while (--count);
 	}
 
 	for (m = 0; m < pheader->num_meshes; m++)
@@ -446,7 +443,7 @@ Mod_LoadDKMTriangleList(dmdx_t *pheader, const dkmtriangle_t *pintri)
 	int m;
 
 	mesh_nodes = (dmdxmesh_t *)((char *)pheader + pheader->ofs_meshes);
-	pouttriofs = pouttri = (dtriangle_t *) ((char *)pheader + pheader->ofs_tris);
+	pouttriofs = pouttri = (dtriangle_t *)((char *)pheader + pheader->ofs_tris);
 
 	for (m = 0; m < pheader->num_meshes; m++)
 	{
@@ -492,8 +489,8 @@ Mod_LoadDKMAnimGroupList(dmdx_t *pheader, const byte *iframegroup)
 	{
 		memcpy(pframegroup[i].name, iframegroup, 16);
 		iframegroup += 16;
-		pframegroup[i].ofs = LittleLong(((int*)iframegroup)[0]);
-		pframegroup[i].num = LittleLong(((int*)iframegroup)[1]) + 1;
+		pframegroup[i].ofs = LittleLong(((int *)iframegroup)[0]);
+		pframegroup[i].num = LittleLong(((int *)iframegroup)[1]) + 1;
 		pframegroup[i].num -= pframegroup[i].ofs;
 		iframegroup += 8;
 
@@ -517,7 +514,7 @@ Mod_LoadFrames_DKM2(dmdx_t *pheader, const byte *src, size_t inframesize, vec3_t
 
 	outframesize = sizeof(daliasxframe_t) + (pheader->num_xyz - 1) * sizeof(dxtrivertx_t);
 
-	for (i = 0; i < pheader->num_frames; i ++)
+	for (i = 0; i < pheader->num_frames; i++)
 	{
 		daliasxframe_t *poutframe;
 		daliasframe_t *pinframe;
@@ -526,8 +523,7 @@ Mod_LoadFrames_DKM2(dmdx_t *pheader, const byte *src, size_t inframesize, vec3_t
 		int j;
 
 		pinframe = (daliasframe_t *)(src + i * inframesize);
-		poutframe = (daliasxframe_t *)((byte *)pheader
-			+ pheader->ofs_frames + i * outframesize);
+		poutframe = (daliasxframe_t *)((byte *)pheader + pheader->ofs_frames + i * outframesize);
 
 		memcpy(poutframe->name, pinframe->name, sizeof(poutframe->name));
 		for (j = 0; j < 3; j++)
@@ -545,13 +541,13 @@ Mod_LoadFrames_DKM2(dmdx_t *pheader, const byte *src, size_t inframesize, vec3_t
 		outverts = poutframe->verts;
 
 		/* dkm vert version 2 has unalligned by int size struct */
-		for(j = 0; j < pheader->num_xyz; j++)
+		for (j = 0; j < pheader->num_xyz; j++)
 		{
 			Mod_LoadFrames_VertDKM2(outverts + j, *((int *)inverts));
 			inverts += sizeof(int);
 			/* norm convert logic is unknown */
 			memset(outverts[j].normal, 0, sizeof(outverts[j].normal));
-			inverts ++;
+			inverts++;
 		}
 	}
 }
@@ -564,7 +560,7 @@ Mod_LoadFixNormals(dmdx_t *pheader)
 	vec3_t *normals;
 	dtriangle_t *pouttri;
 
-	pouttri = (dtriangle_t *) ((byte *)pheader + pheader->ofs_tris);
+	pouttri = (dtriangle_t *)((byte *)pheader + pheader->ofs_tris);
 	outframesize = sizeof(daliasxframe_t) + (pheader->num_xyz - 1) * sizeof(dxtrivertx_t);
 	normals = calloc(pheader->num_xyz, sizeof(vec3_t));
 	if (!normals)
@@ -573,23 +569,22 @@ Mod_LoadFixNormals(dmdx_t *pheader)
 		return;
 	}
 
-	for (i = 0; i < pheader->num_frames; i ++)
+	for (i = 0; i < pheader->num_frames; i++)
 	{
 		daliasxframe_t *poutframe;
 		dxtrivertx_t *outverts;
 		int t;
 
-		poutframe = (daliasxframe_t *)((byte *)pheader
-			+ pheader->ofs_frames + i * outframesize);
+		poutframe = (daliasxframe_t *)((byte *)pheader + pheader->ofs_frames + i * outframesize);
 		outverts = poutframe->verts;
 
-		for(t = 0; t < pheader->num_tris; t ++)
+		for (t = 0; t < pheader->num_tris; t++)
 		{
 			vec3_t v[3], d1, d2, norm;
 			int j;
 
 			/* get verts */
-			for (j = 0; j < 3; j ++)
+			for (j = 0; j < 3; j++)
 			{
 				dxtrivertx_t *dv;
 				int k;
@@ -627,7 +622,7 @@ Mod_LoadFixNormals(dmdx_t *pheader)
 		}
 
 		/* save normals */
-		for(t = 0; t < pheader->num_xyz; t++)
+		for (t = 0; t < pheader->num_xyz; t++)
 		{
 			int j;
 
@@ -635,7 +630,7 @@ Mod_LoadFixNormals(dmdx_t *pheader)
 			/* FIXME: QSS does not have such invert */
 			VectorInverse(normals[t]);
 
-			for (j = 0; j < 3; j ++)
+			for (j = 0; j < 3; j++)
 			{
 				poutframe->verts[t].normal[j] = normals[t][j] * 127;
 			}
@@ -646,7 +641,7 @@ Mod_LoadFixNormals(dmdx_t *pheader)
 
 static const namesconvert_t flex_names[] = {
 	/* replace frame group started with atack* to attack */
-	{"atack",  "attack"},
+	{"atack", "attack"},
 	/* replace frame group started with elf:attck* to attack */
 	{"attck", "attack"},
 	/* replace frame group started with elf:runatk* to attack */
@@ -665,16 +660,15 @@ static const namesconvert_t flex_names[] = {
 	{"rolla", "crwalk"},
 	/* replace frame group started with 4swim to swim */
 	{"4swim", "swim"},
-	{NULL, NULL}
-};
+	{NULL, NULL}};
 
 static const namesconvert_t quake2_names[] = {
 	/* classic base2 */
-	{"actvat",  "activate"},
+	{"actvat", "activate"},
 	{"runs", "runs"}, /* run and shoot should be left without changes */
 	/* oblivion */
-	{"attak",  "attack"},
-	{"attack",  "attack"},
+	{"attak", "attack"},
+	{"attack", "attack"},
 	{"stand", "stand"},
 	{"melee", "melee"},
 	{"pain", "pain"},
@@ -686,8 +680,7 @@ static const namesconvert_t quake2_names[] = {
 	{"powa", "pow"},
 	{"powb", "pow"},
 	{"shoot", "shoot"},
-	{NULL, NULL}
-};
+	{NULL, NULL}};
 
 static const namesconvert_t dkm_names[] = {
 	{"atak", "attack"},
@@ -701,8 +694,7 @@ static const namesconvert_t dkm_names[] = {
 	{"amba", "idle"},
 	/* hack for protopod, looks as can't move, and should be attack */
 	{"hatcha", "run"},
-	{NULL, NULL}
-};
+	{NULL, NULL}};
 
 static const namesconvert_t anox_names[] = {
 	{"amb", "idle"}, /* ambient */
@@ -710,8 +702,7 @@ static const namesconvert_t anox_names[] = {
 	{"die", "death"},
 	{"run", "run"},
 	{"walk", "walk"},
-	{NULL, NULL}
-};
+	{NULL, NULL}};
 
 static const namesconvert_t kingpin_names[] = {
 	{"walk", "walk"},
@@ -736,8 +727,7 @@ static const namesconvert_t kingpin_names[] = {
 	{"stand_crouch", "crstnd"},
 	{"stand", "stand"},
 	{"walk", "walk"},
-	{NULL, NULL}
-};
+	{NULL, NULL}};
 
 void
 Mod_LoadModel_AnimGroupNamesFix(dmdx_t *pheader, const namesconvert_t *names)
@@ -764,8 +754,7 @@ Mod_LoadModel_AnimGroupNamesFix(dmdx_t *pheader, const namesconvert_t *names)
 			}
 
 			curr++;
-		}
-		while (curr->prefix);
+		} while (curr->prefix);
 	}
 }
 
@@ -778,7 +767,7 @@ static void *
 Mod_LoadModel_MD3(const char *mod_name, const void *buffer, int modfilelen)
 {
 	int framesize, num_xyz = 0, num_tris = 0, num_glcmds = 0, num_skins = 0,
-		meshofs = 0;
+				   meshofs = 0;
 	dmdx_t dmdxheader, *pheader;
 	md3_header_t pinmodel;
 	void *extradata;
@@ -792,7 +781,7 @@ Mod_LoadModel_MD3(const char *mod_name, const void *buffer, int modfilelen)
 	if (modfilelen < sizeof(pinmodel))
 	{
 		Com_Printf("%s: %s has incorrect header size (%i should be " YQ2_COM_PRIdS ")\n",
-				__func__, mod_name, modfilelen, sizeof(pinmodel));
+			__func__, mod_name, modfilelen, sizeof(pinmodel));
 		return NULL;
 	}
 
@@ -802,28 +791,28 @@ Mod_LoadModel_MD3(const char *mod_name, const void *buffer, int modfilelen)
 	if (pinmodel.version != ID3_VERSION)
 	{
 		Com_Printf("%s: %s has wrong version number (%i should be %i)\n",
-				__func__, mod_name, pinmodel.version, ID3_VERSION);
+			__func__, mod_name, pinmodel.version, ID3_VERSION);
 		return NULL;
 	}
 
 	if (pinmodel.ofs_end < 0 || pinmodel.ofs_end > modfilelen)
 	{
 		Com_Printf("%s: model %s file size(%d) too small, should be %d\n",
-				__func__, mod_name, modfilelen, pinmodel.ofs_end);
+			__func__, mod_name, modfilelen, pinmodel.ofs_end);
 		return NULL;
 	}
 
 	if (pinmodel.num_meshes < 0)
 	{
 		Com_Printf("%s: model %s file has incorrect meshes count %d\n",
-				__func__, mod_name, pinmodel.num_meshes);
+			__func__, mod_name, pinmodel.num_meshes);
 		return NULL;
 	}
 
 	if (pinmodel.num_frames < 0)
 	{
 		Com_Printf("%s: model %s file has incorrect frames count %d\n",
-				__func__, mod_name, pinmodel.num_frames);
+			__func__, mod_name, pinmodel.num_frames);
 		return NULL;
 	}
 
@@ -831,7 +820,7 @@ Mod_LoadModel_MD3(const char *mod_name, const void *buffer, int modfilelen)
 
 	for (i = 0; i < pinmodel.num_meshes; i++)
 	{
-		const md3_mesh_t *md3_mesh = (md3_mesh_t*)((byte*)buffer + meshofs);
+		const md3_mesh_t *md3_mesh = (md3_mesh_t *)((byte *)buffer + meshofs);
 
 		num_xyz += LittleLong(md3_mesh->num_xyz);
 		num_tris += LittleLong(md3_mesh->num_tris);
@@ -840,7 +829,7 @@ Mod_LoadModel_MD3(const char *mod_name, const void *buffer, int modfilelen)
 		if (pinmodel.num_frames != LittleLong(md3_mesh->num_frames))
 		{
 			Com_Printf("%s: model %s broken mesh %d\n",
-					__func__, mod_name, i);
+				__func__, mod_name, i);
 			return NULL;
 		}
 
@@ -869,8 +858,8 @@ Mod_LoadModel_MD3(const char *mod_name, const void *buffer, int modfilelen)
 	pheader = Mod_LoadAllocate(mod_name, &dmdxheader, &extradata);
 
 	mesh_nodes = (dmdxmesh_t *)((byte *)pheader + pheader->ofs_meshes);
-	tris = (dtriangle_t*)((byte *)pheader + pheader->ofs_tris);
-	st = (dstvert_t*)((byte *)pheader + pheader->ofs_st);
+	tris = (dtriangle_t *)((byte *)pheader + pheader->ofs_tris);
+	st = (dstvert_t *)((byte *)pheader + pheader->ofs_st);
 	vertx = malloc((size_t)pinmodel.num_frames * pheader->num_xyz * sizeof(dmdx_vert_t));
 	if (!vertx)
 	{
@@ -892,13 +881,13 @@ Mod_LoadModel_MD3(const char *mod_name, const void *buffer, int modfilelen)
 		const int *p;
 		int j;
 
-		md3_mesh = (md3_mesh_t*)((byte*)buffer + meshofs);
+		md3_mesh = (md3_mesh_t *)((byte *)buffer + meshofs);
 		fst = (const byte *)buffer + meshofs + LittleLong(md3_mesh->ofs_st);
 
 		/* load shaders */
 		for (j = 0; j < LittleLong(md3_mesh->num_shaders); j++)
 		{
-			const md3_shader_t *md3_shader = (md3_shader_t*)((byte*)buffer + meshofs + LittleLong(md3_mesh->ofs_shaders)) + j;
+			const md3_shader_t *md3_shader = (md3_shader_t *)((byte *)buffer + meshofs + LittleLong(md3_mesh->ofs_shaders)) + j;
 
 			memcpy(skin, md3_shader->name, Q_min(sizeof(md3_shader->name), MAX_SKINNAME));
 			skin += MAX_SKINNAME;
@@ -911,7 +900,7 @@ Mod_LoadModel_MD3(const char *mod_name, const void *buffer, int modfilelen)
 		}
 
 		/* load triangles */
-		p = (const int*)((byte*)buffer + meshofs + LittleLong(md3_mesh->ofs_tris));
+		p = (const int *)((byte *)buffer + meshofs + LittleLong(md3_mesh->ofs_tris));
 
 		mesh_nodes[i].ofs_tris = num_tris;
 		mesh_nodes[i].num_tris = LittleLong(md3_mesh->num_tris);
@@ -931,9 +920,9 @@ Mod_LoadModel_MD3(const char *mod_name, const void *buffer, int modfilelen)
 			}
 		}
 
-		md3_vertex = (md3_vertex_t*)((byte*)buffer + meshofs + LittleLong(md3_mesh->ofs_verts));
+		md3_vertex = (md3_vertex_t *)((byte *)buffer + meshofs + LittleLong(md3_mesh->ofs_verts));
 
-		for (j = 0; j < pinmodel.num_frames; j ++)
+		for (j = 0; j < pinmodel.num_frames; j++)
 		{
 			int k, vert_pos;
 
@@ -964,12 +953,11 @@ Mod_LoadModel_MD3(const char *mod_name, const void *buffer, int modfilelen)
 		num_tris += LittleLong(md3_mesh->num_tris);
 	}
 
-	byte *inframe = (unsigned char*)buffer + pinmodel.ofs_frames;
-	for (i = 0; i < pheader->num_frames; i ++)
+	byte *inframe = (unsigned char *)buffer + pinmodel.ofs_frames;
+	for (i = 0; i < pheader->num_frames; i++)
 	{
-		daliasxframe_t *frame = (daliasxframe_t *)(
-			(byte *)pheader + pheader->ofs_frames + i * pheader->framesize);
-		const md3_frameinfo_t *md3_frameinfo = (md3_frameinfo_t*)inframe;
+		daliasxframe_t *frame = (daliasxframe_t *)((byte *)pheader + pheader->ofs_frames + i * pheader->framesize);
+		const md3_frameinfo_t *md3_frameinfo = (md3_frameinfo_t *)inframe;
 
 		if (md3_frameinfo->name[0])
 		{
@@ -1019,7 +1007,7 @@ Mod_LoadModel_MD2A(const char *mod_name, const void *buffer, int modfilelen)
 	if (modfilelen < sizeof(pinmodel))
 	{
 		Com_Printf("%s: %s has incorrect header size (%i should be " YQ2_COM_PRIdS ")\n",
-				__func__, mod_name, modfilelen, sizeof(pinmodel));
+			__func__, mod_name, modfilelen, sizeof(pinmodel));
 		return NULL;
 	}
 
@@ -1030,67 +1018,67 @@ Mod_LoadModel_MD2A(const char *mod_name, const void *buffer, int modfilelen)
 		pinmodel.version != ALIAS_ANACHRONOX_VERSION_OLD)
 	{
 		Com_Printf("%s: %s has wrong version number (%i should be %i)\n",
-				__func__, mod_name, pinmodel.version, ALIAS_ANACHRONOX_VERSION);
+			__func__, mod_name, pinmodel.version, ALIAS_ANACHRONOX_VERSION);
 		return NULL;
 	}
 
 	if (pinmodel.ofs_end < 0 || pinmodel.ofs_end > modfilelen)
 	{
 		Com_Printf("%s: model %s file size(%d) too small, should be %d\n",
-				__func__, mod_name, modfilelen, pinmodel.ofs_end);
+			__func__, mod_name, modfilelen, pinmodel.ofs_end);
 		return NULL;
 	}
 
 	if (pinmodel.num_skins < 0)
 	{
 		Com_Printf("%s: model %s file has incorrect skins count %d\n",
-				__func__, mod_name, pinmodel.num_skins);
+			__func__, mod_name, pinmodel.num_skins);
 		return NULL;
 	}
 
 	if (pinmodel.resolution < 0 || pinmodel.resolution > 2)
 	{
 		Com_Printf("%s: model %s file has incorrect vert type %d\n",
-				__func__, mod_name, pinmodel.resolution);
+			__func__, mod_name, pinmodel.resolution);
 		return NULL;
 	}
 
 	if (pinmodel.num_xyz <= 0)
 	{
 		Com_Printf("%s: model %s has no vertices\n",
-				__func__, mod_name);
+			__func__, mod_name);
 		return NULL;
 	}
 
 	if (pinmodel.num_xyz > MAX_VERTS)
 	{
 		Com_Printf("%s: model %s has too many vertices\n",
-				__func__, mod_name);
+			__func__, mod_name);
 	}
 
 	if (pinmodel.num_st <= 0)
 	{
 		Com_Printf("%s: model %s has no st vertices\n",
-				__func__, mod_name);
+			__func__, mod_name);
 		return NULL;
 	}
 
 	if (pinmodel.num_tris <= 0)
 	{
 		Com_Printf("%s: model %s has no triangles\n",
-				__func__, mod_name);
+			__func__, mod_name);
 		return NULL;
 	}
 
 	if (pinmodel.num_frames <= 0)
 	{
 		Com_Printf("%s: model %s has no frames\n",
-				__func__, mod_name);
+			__func__, mod_name);
 		return NULL;
 	}
 
 	framesize = sizeof(daliasxframe_t) +
-		(pinmodel.num_xyz - 1) * sizeof(dxtrivertx_t);
+				(pinmodel.num_xyz - 1) * sizeof(dxtrivertx_t);
 
 	/* Copy values as we have mostly same data format */
 	memset(&dmdxheader, 0, sizeof(dmdxheader));
@@ -1173,7 +1161,7 @@ Mod_LoadModel_MD2(const char *mod_name, const void *buffer, int modfilelen)
 	if (modfilelen < sizeof(pinmodel))
 	{
 		Com_Printf("%s: %s has incorrect header size (%i should be " YQ2_COM_PRIdS ")\n",
-				__func__, mod_name, modfilelen, sizeof(pinmodel));
+			__func__, mod_name, modfilelen, sizeof(pinmodel));
 		return NULL;
 	}
 
@@ -1183,34 +1171,33 @@ Mod_LoadModel_MD2(const char *mod_name, const void *buffer, int modfilelen)
 	if (pinmodel.version != ALIAS_VERSION)
 	{
 		Com_Printf("%s: %s has wrong version number (%i should be %i)\n",
-				__func__, mod_name, pinmodel.version, ALIAS_VERSION);
+			__func__, mod_name, pinmodel.version, ALIAS_VERSION);
 		return NULL;
 	}
 
 	if (pinmodel.ofs_end < 0 || pinmodel.ofs_end > modfilelen)
 	{
 		Com_Printf("%s: model %s file size(%d) too small, should be %d\n",
-				__func__, mod_name, modfilelen, pinmodel.ofs_end);
+			__func__, mod_name, modfilelen, pinmodel.ofs_end);
 		return NULL;
 	}
 
 	if (pinmodel.num_skins < 0)
 	{
 		Com_Printf("%s: model %s file has incorrect skins count %d\n",
-				__func__, mod_name, pinmodel.num_skins);
+			__func__, mod_name, pinmodel.num_skins);
 		return NULL;
 	}
 
-	if (pinmodel.framesize != (
-		sizeof(daliasframe_t) + (pinmodel.num_xyz - 1) * sizeof(dtrivertx_t)))
+	if (pinmodel.framesize != (sizeof(daliasframe_t) + (pinmodel.num_xyz - 1) * sizeof(dtrivertx_t)))
 	{
 		Com_Printf("%s: model %s has incorrect framesize\n",
-				__func__, mod_name);
+			__func__, mod_name);
 		return NULL;
 	}
 
 	framesize = sizeof(daliasxframe_t) +
-		(pinmodel.num_xyz - 1) * sizeof(dxtrivertx_t);
+				(pinmodel.num_xyz - 1) * sizeof(dxtrivertx_t);
 
 	/* copy back all values */
 	memset(&dmdxheader, 0, sizeof(dmdxheader));
@@ -1239,34 +1226,34 @@ Mod_LoadModel_MD2(const char *mod_name, const void *buffer, int modfilelen)
 	if (pheader->num_xyz <= 0)
 	{
 		Com_Printf("%s: model %s has no vertices\n",
-				__func__, mod_name);
+			__func__, mod_name);
 		return NULL;
 	}
 
 	if (pheader->num_xyz > MAX_VERTS)
 	{
 		Com_Printf("%s: model %s has too many vertices\n",
-				__func__, mod_name);
+			__func__, mod_name);
 	}
 
 	if (pheader->num_st <= 0)
 	{
 		Com_Printf("%s: model %s has no st vertices\n",
-				__func__, mod_name);
+			__func__, mod_name);
 		return NULL;
 	}
 
 	if (pheader->num_tris <= 0)
 	{
 		Com_Printf("%s: model %s has no triangles\n",
-				__func__, mod_name);
+			__func__, mod_name);
 		return NULL;
 	}
 
 	if (pheader->num_frames <= 0)
 	{
 		Com_Printf("%s: model %s has no frames\n",
-				__func__, mod_name);
+			__func__, mod_name);
 		return NULL;
 	}
 
@@ -1335,9 +1322,9 @@ Mod_LoadModel_FlexSection(const void *in_buffer, size_t modfilelen, const char *
 		memcpy(blockname, src, sizeof(blockname));
 
 		src += sizeof(blockname);
-		version = *(int*)src;
+		version = *(int *)src;
 		src += sizeof(version);
-		size = *(int*)src;
+		size = *(int *)src;
 		src += sizeof(size);
 		modfilelen = modfilelen - sizeof(blockname) - sizeof(version) - sizeof(size);
 
@@ -1385,7 +1372,7 @@ Mod_LoadModel_FlexSkins(dmdx_t *pheader, const void *buffer, int modfilelen)
 				__func__);
 			return false;
 		}
-		memcpy((char*) pheader + pheader->ofs_skins, src, size);
+		memcpy((char *)pheader + pheader->ofs_skins, src, size);
 	}
 
 	return true;
@@ -1445,7 +1432,7 @@ Mod_LoadModel_FlexTris(dmdx_t *pheader, const void *buffer, int modfilelen)
 			return false;
 		}
 
-		Mod_LoadMD2TriangleList(pheader, (dtriangle_t *) src);
+		Mod_LoadMD2TriangleList(pheader, (dtriangle_t *)src);
 	}
 
 	return true;
@@ -1472,7 +1459,7 @@ Mod_LoadModel_FlexFrames(const char *mod_name, size_t inframesize, dmdx_t *phead
 		}
 
 		if (size < (pheader->num_frames *
-			(sizeof(daliasframe_t) + (pheader->num_xyz - 1) * sizeof(dtrivertx_t))))
+					   (sizeof(daliasframe_t) + (pheader->num_xyz - 1) * sizeof(dtrivertx_t))))
 		{
 			Com_Printf("%s: Invalid frames size\n",
 				__func__);
@@ -1488,7 +1475,7 @@ Mod_LoadModel_FlexFrames(const char *mod_name, size_t inframesize, dmdx_t *phead
 }
 
 static qboolean
-Mod_LoadModel_FlexGLCmd(const char * mod_name, dmdx_t *pheader, const void *buffer, int modfilelen)
+Mod_LoadModel_FlexGLCmd(const char *mod_name, dmdx_t *pheader, const void *buffer, int modfilelen)
 {
 	const char *src = NULL;
 	size_t size;
@@ -1552,7 +1539,7 @@ Mod_LoadModel_FlexMeshNodes(dmdx_t *pheader, const void *buffer, int modfilelen)
 			const char *in_mesh = src;
 			int i;
 
-			mesh_nodes = (dmdxmesh_t *)((char*)pheader + sizeof(*pheader));
+			mesh_nodes = (dmdxmesh_t *)((char *)pheader + sizeof(*pheader));
 			for (i = 0; i < num_mesh_nodes; i++)
 			{
 				int j, min = 256 * 8, max = 0;
@@ -1567,7 +1554,7 @@ Mod_LoadModel_FlexMeshNodes(dmdx_t *pheader, const void *buffer, int modfilelen)
 
 							v = in_mesh[j] & 0xFF;
 
-							for (k = 0; k < 8; k ++)
+							for (k = 0; k < 8; k++)
 							{
 								if ((v & 1))
 								{
@@ -1592,7 +1579,7 @@ Mod_LoadModel_FlexMeshNodes(dmdx_t *pheader, const void *buffer, int modfilelen)
 
 						while (v)
 						{
-							max ++;
+							max++;
 							v >>= 1;
 						}
 					}
@@ -1659,16 +1646,15 @@ Mod_LoadModel_Flex(const char *mod_name, const void *buffer, int modfilelen)
 
 		inframesize = LittleLong(header->framesize);
 		/* has same frame structure */
-		if (inframesize < (
-			sizeof(daliasframe_t) + (LittleLong(header->num_xyz) - 1) * sizeof(dtrivertx_t)))
+		if (inframesize < (sizeof(daliasframe_t) + (LittleLong(header->num_xyz) - 1) * sizeof(dtrivertx_t)))
 		{
 			Com_Printf("%s: model %s has incorrect framesize\n",
-					__func__, mod_name);
+				__func__, mod_name);
 			return NULL;
 		}
 
 		framesize = sizeof(daliasxframe_t) +
-			(LittleLong(header->num_xyz) - 1) * sizeof(dxtrivertx_t);
+					(LittleLong(header->num_xyz) - 1) * sizeof(dxtrivertx_t);
 
 		/* copy back all values */
 		memset(&dmdxheader, 0, sizeof(dmdxheader));
@@ -1688,41 +1674,41 @@ Mod_LoadModel_Flex(const char *mod_name, const void *buffer, int modfilelen)
 		if (dmdxheader.num_xyz <= 0)
 		{
 			Com_Printf("%s: model %s has no vertices\n",
-					__func__, mod_name);
+				__func__, mod_name);
 			return NULL;
 		}
 
 		if (dmdxheader.num_xyz > MAX_VERTS)
 		{
 			Com_Printf("%s: model %s has too many vertices\n",
-					__func__, mod_name);
+				__func__, mod_name);
 		}
 
 		if (dmdxheader.num_st <= 0)
 		{
 			Com_Printf("%s: model %s has no st vertices\n",
-					__func__, mod_name);
+				__func__, mod_name);
 			return NULL;
 		}
 
 		if (dmdxheader.num_tris <= 0)
 		{
 			Com_Printf("%s: model %s has no triangles\n",
-					__func__, mod_name);
+				__func__, mod_name);
 			return NULL;
 		}
 
 		if (dmdxheader.num_frames <= 0)
 		{
 			Com_Printf("%s: model %s has no frames\n",
-					__func__, mod_name);
+				__func__, mod_name);
 			return NULL;
 		}
 	}
 
 	if (!Mod_LoadFlexSkin(mod_name, buffer, modfilelen,
-		dmdxheader.num_xyz, dmdxheader.num_frames, dmdxheader.num_meshes,
-		inframesize, &skin))
+			dmdxheader.num_xyz, dmdxheader.num_frames, dmdxheader.num_meshes,
+			inframesize, &skin))
 	{
 		return NULL;
 	}
@@ -1775,7 +1761,7 @@ Mod_LoadModel_DKM(const char *mod_name, const void *buffer, int modfilelen)
 	if (sizeof(dkm_header_t) > modfilelen)
 	{
 		Com_Printf("%s: model %s file size(%d) too small\n",
-				__func__, mod_name, modfilelen);
+			__func__, mod_name, modfilelen);
 	}
 
 	/* byte swap the header fields and sanity check */
@@ -1785,35 +1771,33 @@ Mod_LoadModel_DKM(const char *mod_name, const void *buffer, int modfilelen)
 	if (header.version != DKM1_VERSION && header.version != DKM2_VERSION)
 	{
 		Com_Printf("%s: %s has wrong version number (%i should be %i)\n",
-				__func__, mod_name, header.version, DKM2_VERSION);
+			__func__, mod_name, header.version, DKM2_VERSION);
 		return NULL;
 	}
 
 	if (header.ofs_end < 0 || header.ofs_end > modfilelen)
 	{
 		Com_Printf("%s: model %s file size(%d) too small, should be %d\n",
-				__func__, mod_name, modfilelen, header.ofs_end);
+			__func__, mod_name, modfilelen, header.ofs_end);
 		return NULL;
 	}
 
 	if (header.version != DKM2_VERSION)
 	{
 		/* has same frame structure */
-		if (header.framesize < (
-			sizeof(daliasframe_t) + (header.num_xyz - 1) * sizeof(dtrivertx_t)))
+		if (header.framesize < (sizeof(daliasframe_t) + (header.num_xyz - 1) * sizeof(dtrivertx_t)))
 		{
 			Com_Printf("%s: model %s has incorrect framesize\n",
-					__func__, mod_name);
+				__func__, mod_name);
 			return NULL;
 		}
 	}
 	else
 	{
-		if (header.framesize < (
-			sizeof(daliasframe_t) + (header.num_xyz - 1) * (sizeof(int) + sizeof(byte))))
+		if (header.framesize < (sizeof(daliasframe_t) + (header.num_xyz - 1) * (sizeof(int) + sizeof(byte))))
 		{
 			Com_Printf("%s: model %s has incorrect framesize\n",
-					__func__, mod_name);
+				__func__, mod_name);
 			return NULL;
 		}
 	}
@@ -1837,7 +1821,7 @@ Mod_LoadModel_DKM(const char *mod_name, const void *buffer, int modfilelen)
 
 	pheader = Mod_LoadAllocate(mod_name, &dmdxheader, &extradata);
 
-	memcpy((byte*)pheader + pheader->ofs_skins, (byte *)buffer + header.ofs_skins,
+	memcpy((byte *)pheader + pheader->ofs_skins, (byte *)buffer + header.ofs_skins,
 		pheader->num_skins * MAX_SKINNAME);
 	Mod_LoadSTvertList(pheader,
 		(dstvert_t *)((byte *)buffer + header.ofs_st));
@@ -1876,7 +1860,7 @@ Mod_LoadModel_MDX(const char *mod_name, const void *buffer, int modfilelen)
 	if (sizeof(mdx_header_t) > modfilelen)
 	{
 		Com_Printf("%s: model %s file size(%d) too small\n",
-				__func__, mod_name, modfilelen);
+			__func__, mod_name, modfilelen);
 	}
 
 	/* byte swap the header fields and sanity check */
@@ -1886,23 +1870,22 @@ Mod_LoadModel_MDX(const char *mod_name, const void *buffer, int modfilelen)
 	if (header.version != MDX_VERSION)
 	{
 		Com_Printf("%s: %s has wrong version number (%i should be %i)\n",
-				__func__, mod_name, header.version, MDX_VERSION);
+			__func__, mod_name, header.version, MDX_VERSION);
 		return NULL;
 	}
 
 	if (header.ofs_end < 0 || header.ofs_end > modfilelen)
 	{
 		Com_Printf("%s: model %s file size(%d) too small, should be %d\n",
-				__func__, mod_name, modfilelen, header.ofs_end);
+			__func__, mod_name, modfilelen, header.ofs_end);
 		return NULL;
 	}
 
 	/* has same frame structure */
-	if (header.framesize < (
-		sizeof(daliasframe_t) + (header.num_xyz - 1) * sizeof(dtrivertx_t)))
+	if (header.framesize < (sizeof(daliasframe_t) + (header.num_xyz - 1) * sizeof(dtrivertx_t)))
 	{
 		Com_Printf("%s: model %s has incorrect framesize\n",
-				__func__, mod_name);
+			__func__, mod_name);
 		return NULL;
 	}
 
@@ -1925,11 +1908,11 @@ Mod_LoadModel_MDX(const char *mod_name, const void *buffer, int modfilelen)
 
 	pheader = Mod_LoadAllocate(mod_name, &dmdxheader, &extradata);
 
-	memcpy((byte*)pheader + pheader->ofs_skins, (byte *)buffer + header.ofs_skins,
+	memcpy((byte *)pheader + pheader->ofs_skins, (byte *)buffer + header.ofs_skins,
 		pheader->num_skins * MAX_SKINNAME);
 	Mod_LoadMDXTriangleList(mod_name, pheader,
 		(dtriangle_t *)((byte *)buffer + header.ofs_tris),
-		(int*)((byte *)buffer + header.ofs_glcmds),
+		(int *)((byte *)buffer + header.ofs_glcmds),
 		header.num_glcmds);
 	Mod_LoadFrames_MD2(mod_name, pheader, (byte *)buffer + header.ofs_frames,
 		header.framesize, translate);
@@ -2412,7 +2395,6 @@ Mod_LoadModel_OBJ(const char *mod_name, const void *buffer, int modfilelen)
 	return extradata;
 }
 
-
 /*
 =================
 Mod_LoadModelFile
@@ -2456,22 +2438,22 @@ Mod_LoadModelFile(const char *mod_name, const void *buffer, int modfilelen)
 			break;
 
 		case IDALIASHEADER:
-			{
-				/* next short after file type */
-				short version;
+		{
+			/* next short after file type */
+			short version;
 
-				version = LittleShort(((short*)buffer)[2]);
-				if (version == ALIAS_ANACHRONOX_VERSION ||
-					version == ALIAS_ANACHRONOX_VERSION_OLD)
-				{
-					extradata = Mod_LoadModel_MD2A(mod_name, buffer, modfilelen);
-				}
-				else
-				{
-					extradata = Mod_LoadModel_MD2(mod_name, buffer, modfilelen);
-				}
+			version = LittleShort(((short *)buffer)[2]);
+			if (version == ALIAS_ANACHRONOX_VERSION ||
+				version == ALIAS_ANACHRONOX_VERSION_OLD)
+			{
+				extradata = Mod_LoadModel_MD2A(mod_name, buffer, modfilelen);
 			}
-			break;
+			else
+			{
+				extradata = Mod_LoadModel_MD2(mod_name, buffer, modfilelen);
+			}
+		}
+		break;
 
 		case IDMDLHEADER:
 			extradata = Mod_LoadModel_MDL(mod_name, buffer, modfilelen);

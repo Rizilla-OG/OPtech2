@@ -58,7 +58,7 @@ SZ_GetSpace(sizebuf_t *buf, int length)
 		if (length > buf->maxsize)
 		{
 			Com_Error(ERR_FATAL, "%s: %i is > full buffer size",
-					__func__, length);
+				__func__, length);
 			return NULL;
 		}
 
@@ -76,7 +76,7 @@ SZ_GetSpace(sizebuf_t *buf, int length)
 void
 SZ_Write(sizebuf_t *buf, const void *data, int length)
 {
-	if(length > 0)
+	if (length > 0)
 		memcpy(SZ_GetSpace(buf, length), data, length);
 }
 
@@ -103,4 +103,3 @@ SZ_Print(sizebuf_t *buf, const char *data)
 		memcpy((byte *)SZ_GetSpace(buf, len), data, len);
 	}
 }
-

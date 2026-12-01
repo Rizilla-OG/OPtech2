@@ -122,7 +122,7 @@ target_steam_start(edict_t *self)
 		if (!ent)
 		{
 			gi.dprintf("%s at %s: %s is a bad target\n", self->classname,
-					vtos(self->s.origin), self->target);
+				vtos(self->s.origin), self->target);
 		}
 
 		self->enemy = ent;
@@ -288,7 +288,7 @@ target_killplayers_use(edict_t *self, edict_t *other /* unused */, edict_t *acti
 
 		/* nail it */
 		T_Damage(player, self, self, vec3_origin, self->s.origin, vec3_origin,
-				100000, 0, DAMAGE_NO_PROTECTION, MOD_TELEFRAG);
+			100000, 0, DAMAGE_NO_PROTECTION, MOD_TELEFRAG);
 	}
 
 	/* kill any visible monsters */
@@ -321,7 +321,7 @@ target_killplayers_use(edict_t *self, edict_t *other /* unused */, edict_t *acti
 			if (visible(player, ent))
 			{
 				T_Damage(ent, self, self, vec3_origin, ent->s.origin, vec3_origin,
-						ent->health, 0, DAMAGE_NO_PROTECTION, MOD_TELEFRAG);
+					ent->health, 0, DAMAGE_NO_PROTECTION, MOD_TELEFRAG);
 				break;
 			}
 		}

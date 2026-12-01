@@ -53,12 +53,12 @@ typedef struct
 typedef struct
 {
 	char *netname;
-	int skillLevel;         // Affects AIM and fire rate
-	int moveTypesMask;      // bot can perform these moves, to check against required moves for a given path
+	int skillLevel; // Affects AIM and fire rate
+	int moveTypesMask; // bot can perform these moves, to check against required moves for a given path
 
 	float inventoryWeights[MAX_ITEMS];
 
-	//class based functions
+	// class based functions
 	void (*UpdateStatus)(edict_t *ent);
 	void (*RunFrame)(edict_t *ent);
 	void (*bloquedTimeout)(edict_t *ent);
@@ -67,13 +67,13 @@ typedef struct
 
 typedef struct
 {
-	ai_pers_t pers;          /* persistant definition (class?) */
-	ai_status_t status;      /* player (bot, NPC) status for AI frame */
+	ai_pers_t pers; /* persistant definition (class?) */
+	ai_status_t status; /* player (bot, NPC) status for AI frame */
 
-	qboolean is_bot;         /* used for fakeclient classname determination */
+	qboolean is_bot; /* used for fakeclient classname determination */
 
 	/* NPC state */
-	int state;              /* Bot State (WANDER, MOVE, etc) */
+	int state; /* Bot State (WANDER, MOVE, etc) */
 	float state_combat_timeout;
 
 	/* movement */
@@ -100,8 +100,8 @@ typedef struct
 /* ai_main.c */
 void AI_Init(void);
 void AI_NewMap(void);
-void G_FreeAI( edict_t *ent );
-void G_SpawnAI( edict_t *ent );
+void G_FreeAI(edict_t *ent);
+void G_SpawnAI(edict_t *ent);
 
 /* ai_items.c */
 void AI_EnemyAdded(edict_t *ent);

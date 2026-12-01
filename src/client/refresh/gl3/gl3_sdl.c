@@ -35,14 +35,15 @@
 #include <SDL2/SDL.h>
 #endif
 
-static SDL_Window* window = NULL;
+static SDL_Window *window = NULL;
 static SDL_GLContext context = NULL;
 static qboolean vsyncActive = false;
 qboolean IsHighDPIaware = false;
 
 // --------
 
-enum {
+enum
+{
 	// Not all GL.h header know about GL_DEBUG_SEVERITY_NOTIFICATION_*.
 	// DG: yes, it's the same value in GLES3.2
 	QGL_DEBUG_SEVERITY_NOTIFICATION = 0x826B
@@ -55,24 +56,31 @@ static void APIENTRY
 DebugCallback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei length,
 	const GLchar *message, const void *userParam)
 {
-	const char* sourceStr = "Source: Unknown";
-	const char* typeStr = "Type: Unknown";
-	const char* severityStr = "Severity: Unknown";
+	const char *sourceStr = "Source: Unknown";
+	const char *typeStr = "Type: Unknown";
+	const char *severityStr = "Severity: Unknown";
 
 	switch (severity)
 	{
-  #define SVRCASE(X, STR)  case GL_DEBUG_SEVERITY_ ## X ## _ARB : severityStr = STR; break;
+#define SVRCASE(X, STR)               \
+	case GL_DEBUG_SEVERITY_##X##_ARB: \
+		severityStr = STR;            \
+		break;
 
-		case QGL_DEBUG_SEVERITY_NOTIFICATION: return;
-		SVRCASE(HIGH, "Severity: High")
-		SVRCASE(MEDIUM, "Severity: Medium")
-		SVRCASE(LOW, "Severity: Low")
+		case QGL_DEBUG_SEVERITY_NOTIFICATION:
+			return;
+			SVRCASE(HIGH, "Severity: High")
+			SVRCASE(MEDIUM, "Severity: Medium")
+			SVRCASE(LOW, "Severity: Low")
 #undef SVRCASE
 	}
 
 	switch (source)
 	{
-  #define SRCCASE(X)  case GL_DEBUG_SOURCE_ ## X ## _ARB: sourceStr = "Source: " #X; break;
+#define SRCCASE(X)                  \
+	case GL_DEBUG_SOURCE_##X##_ARB: \
+		sourceStr = "Source: " #X;  \
+		break;
 		SRCCASE(API);
 		SRCCASE(WINDOW_SYSTEM);
 		SRCCASE(SHADER_COMPILER);
@@ -82,9 +90,12 @@ DebugCallback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei le
 #undef SRCCASE
 	}
 
-	switch(type)
+	switch (type)
 	{
-  #define TYPECASE(X)  case GL_DEBUG_TYPE_ ## X ## _ARB: typeStr = "Type: " #X; break;
+#define TYPECASE(X)               \
+	case GL_DEBUG_TYPE_##X##_ARB: \
+		typeStr = "Type: " #X;    \
+		break;
 		TYPECASE(ERROR);
 		TYPECASE(DEPRECATED_BEHAVIOR);
 		TYPECASE(UNDEFINED_BEHAVIOR);
@@ -100,7 +111,8 @@ DebugCallback(GLenum source, GLenum type, GLuint id, GLenum severity, GLsizei le
 
 // ---------
 
-void GL3_SwapWindow(void)
+void
+GL3_SwapWindow(void)
 {
 	SDL_GL_SwapWindow(window);
 }
@@ -108,7 +120,8 @@ void GL3_SwapWindow(void)
 /*
  * Returns whether the vsync is enabled.
  */
-qboolean GL3_IsVsyncActive(void)
+qboolean
+GL3_IsVsyncActive(void)
 {
 	return vsyncActive;
 }
@@ -116,7 +129,8 @@ qboolean GL3_IsVsyncActive(void)
 /*
  * Enables or disables the vsync.
  */
-void GL3_SetVsync(void)
+void
+GL3_SetVsync(void)
 {
 	// Make sure that the user given
 	// value is SDL compatible...
@@ -168,7 +182,8 @@ void GL3_SetVsync(void)
  * creation by GLimp_InitGraphics(). In case of error -1
  * is returned.
  */
-int GL3_PrepareForWindow(void)
+int
+GL3_PrepareForWindow(void)
 {
 	// Mkay, let's try to load the libGL,
 	const char *libgl;
@@ -278,7 +293,7 @@ int GL3_PrepareForWindow(void)
 		{
 			Com_Printf("MSAA is unsupported: %s\n", SDL_GetError());
 
-			ri.Cvar_SetValue ("r_msaa_samples", 0);
+			ri.Cvar_SetValue("r_msaa_samples", 0);
 
 			SDL_GL_SetAttribute(SDL_GL_MULTISAMPLEBUFFERS, 0);
 			SDL_GL_SetAttribute(SDL_GL_MULTISAMPLESAMPLES, 0);
@@ -310,7 +325,8 @@ int GL3_PrepareForWindow(void)
  * Initializes the OpenGL context. Returns true at
  * success and false at failure.
  */
-int GL3_InitContext(void* win)
+int
+GL3_InitContext(void *win)
 {
 	// Coders are stupid.
 	if (win == NULL)
@@ -391,9 +407,8 @@ int GL3_InitContext(void* win)
 		else
 		{
 			Com_Printf("%s(): Warning: glad only got GL version %d.%d.\n"
-				"Some functionality could be broken.\n",
+					   "Some functionality could be broken.\n",
 				__func__, GLVersion.major, GLVersion.minor);
-
 		}
 	}
 	else
@@ -436,7 +451,8 @@ int GL3_InitContext(void* win)
 /*
  * Fills the actual size of the drawable into width and height.
  */
-void GL3_GetDrawableSize(int* width, int* height)
+void
+GL3_GetDrawableSize(int *width, int *height)
 {
 #ifdef USE_SDL3
 	SDL_GetWindowSizeInPixels(window, width, height);
@@ -448,7 +464,8 @@ void GL3_GetDrawableSize(int* width, int* height)
 /*
  * Shuts the GL context down.
  */
-void GL3_ShutdownContext()
+void
+GL3_ShutdownContext()
 {
 	if (window)
 	{
@@ -469,7 +486,8 @@ void GL3_ShutdownContext()
  * here to not polute gl3_main.c with the SDL
  * headers.
  */
-int GL3_GetSDLVersion()
+int
+GL3_GetSDLVersion()
 {
 #ifdef USE_SDL3
 	int version = SDL_GetVersion();

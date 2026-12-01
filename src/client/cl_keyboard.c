@@ -68,10 +68,10 @@ keyname_t keynames[] = {
 	{"ENTER", K_ENTER},
 	{"ESCAPE", K_ESCAPE},
 	{"SPACE", K_SPACE},
-	{"SEMICOLON", ';'},   /* because a raw semicolon separates commands */
+	{"SEMICOLON", ';'}, /* because a raw semicolon separates commands */
 	{"DOUBLEQUOTE", '"'}, /* because "" has special meaning in configs */
-	{"QUOTE", '\'' },     /* just to be sure */
-	{"DOLLAR", '$'},      /* $ is used in macros => can occur in configs */
+	{"QUOTE", '\''}, /* just to be sure */
+	{"DOLLAR", '$'}, /* $ is used in macros => can occur in configs */
 	{"BACKSPACE", K_BACKSPACE},
 
 	{"COMMAND", K_COMMAND},
@@ -149,8 +149,8 @@ keyname_t keynames[] = {
 	{"MENU", K_MENU},
 	{"UNDO", K_UNDO},
 
-	// entries for the mapped scancodes, see comment above K_SC_A in keyboard.h
-#define MY_SC_ENTRY(X) { #X , K_ ## X }
+// entries for the mapped scancodes, see comment above K_SC_A in keyboard.h
+#define MY_SC_ENTRY(X) {#X, K_##X}
 
 	// { "SC_A", K_SC_A },
 	MY_SC_ENTRY(SC_A),
@@ -208,147 +208,144 @@ keyname_t keynames[] = {
 
 #undef MY_SC_ENTRY
 
-	{NULL, 0}
-};
+	{NULL, 0}};
 
 static char *gamepadbtns[] =
-{
-	// It is imperative that this list of buttons follow EXACTLY the order they
-	// appear in QKEYS enum in keyboard.h, which in turn is the same order as
-	// they appear in SDL_GamepadButton / SDL_GameControllerButton enum.
-	"BTN_SOUTH",
-	"BTN_EAST",
-	"BTN_WEST",
-	"BTN_NORTH",
-	"BTN_BACK",
-	"BTN_GUIDE",
-	"",	// START
-	"STICK_LEFT",
-	"STICK_RIGHT",
-	"SHOULDR_LEFT",
-	"SHOULDR_RIGHT",
-	"DP_UP",
-	"DP_DOWN",
-	"DP_LEFT",
-	"DP_RIGHT",
-	"BTN_MISC1",
-	"PADDL_RIGHT1",
-	"PADDL_LEFT1",
-	"PADDL_RIGHT2",
-	"PADDL_LEFT2",
-	"TOUCHPAD",
-	"BTN_MISC2",
-	"BTN_MISC3",
-	"BTN_MISC4",
-	"BTN_MISC5",
-	"BTN_MISC6",
-	"TRIG_LEFT",
-	"TRIG_RIGHT",
-	// Same with _ALT buttons ( button + 'alt modifier' pressed )
-	"BTN_SOUTH_ALT",
-	"BTN_EAST_ALT",
-	"BTN_WEST_ALT",
-	"BTN_NORTH_ALT",
-	"BTN_BACK_ALT",
-	"BTN_GUIDE_ALT",
-	"",	// START ALT
-	"STICK_LEFT_ALT",
-	"STICK_RIGHT_ALT",
-	"SHOULDR_LEFT_ALT",
-	"SHOULDR_RIGHT_ALT",
-	"DP_UP_ALT",
-	"DP_DOWN_ALT",
-	"DP_LEFT_ALT",
-	"DP_RIGHT_ALT",
-	"BTN_MISC1_ALT",
-	"PADDL_RIGHT1_ALT",
-	"PADDL_LEFT1_ALT",
-	"PADDL_RIGHT2_ALT",
-	"PADDL_LEFT2_ALT",
-	"TOUCHPAD_ALT",
-	"BTN_MISC2_ALT",
-	"BTN_MISC3_ALT",
-	"BTN_MISC4_ALT",
-	"BTN_MISC5_ALT",
-	"BTN_MISC6_ALT",
-	"TRIG_LEFT_ALT",
-	"TRIG_RIGHT_ALT"
-};
+	{
+		// It is imperative that this list of buttons follow EXACTLY the order they
+		// appear in QKEYS enum in keyboard.h, which in turn is the same order as
+		// they appear in SDL_GamepadButton / SDL_GameControllerButton enum.
+		"BTN_SOUTH",
+		"BTN_EAST",
+		"BTN_WEST",
+		"BTN_NORTH",
+		"BTN_BACK",
+		"BTN_GUIDE",
+		"", // START
+		"STICK_LEFT",
+		"STICK_RIGHT",
+		"SHOULDR_LEFT",
+		"SHOULDR_RIGHT",
+		"DP_UP",
+		"DP_DOWN",
+		"DP_LEFT",
+		"DP_RIGHT",
+		"BTN_MISC1",
+		"PADDL_RIGHT1",
+		"PADDL_LEFT1",
+		"PADDL_RIGHT2",
+		"PADDL_LEFT2",
+		"TOUCHPAD",
+		"BTN_MISC2",
+		"BTN_MISC3",
+		"BTN_MISC4",
+		"BTN_MISC5",
+		"BTN_MISC6",
+		"TRIG_LEFT",
+		"TRIG_RIGHT",
+		// Same with _ALT buttons ( button + 'alt modifier' pressed )
+		"BTN_SOUTH_ALT",
+		"BTN_EAST_ALT",
+		"BTN_WEST_ALT",
+		"BTN_NORTH_ALT",
+		"BTN_BACK_ALT",
+		"BTN_GUIDE_ALT",
+		"", // START ALT
+		"STICK_LEFT_ALT",
+		"STICK_RIGHT_ALT",
+		"SHOULDR_LEFT_ALT",
+		"SHOULDR_RIGHT_ALT",
+		"DP_UP_ALT",
+		"DP_DOWN_ALT",
+		"DP_LEFT_ALT",
+		"DP_RIGHT_ALT",
+		"BTN_MISC1_ALT",
+		"PADDL_RIGHT1_ALT",
+		"PADDL_LEFT1_ALT",
+		"PADDL_RIGHT2_ALT",
+		"PADDL_LEFT2_ALT",
+		"TOUCHPAD_ALT",
+		"BTN_MISC2_ALT",
+		"BTN_MISC3_ALT",
+		"BTN_MISC4_ALT",
+		"BTN_MISC5_ALT",
+		"BTN_MISC6_ALT",
+		"TRIG_LEFT_ALT",
+		"TRIG_RIGHT_ALT"};
 
 static char *gpbtns_face[] =
-{
-	// Xbox
-	"A",
-	"B",
-	"X",
-	"Y",
-	"VIEW",	// BACK
-	"XBOX",
-	"",	// MENU / START
-	"LS",
-	"RS",
-	"LB",
-	"RB",
-	// Playstation
-	"CROSS",
-	"CIRCLE",
-	"SQUARE",
-	"TRIANGLE",
-	"CREATE",	// SELECT
-	"PS",
-	"",	// OPTIONS / START
-	"L3",
-	"R3",
-	"L1",
-	"R1",
-	// Nintendo Switch
-	"B",
-	"A",
-	"Y",
-	"X",
-	"-",
-	"HOME",
-	"",	// "+"
-	"L stick",
-	"R stick",
-	"L btn",
-	"R btn",
+	{
+		// Xbox
+		"A",
+		"B",
+		"X",
+		"Y",
+		"VIEW", // BACK
+		"XBOX",
+		"", // MENU / START
+		"LS",
+		"RS",
+		"LB",
+		"RB",
+		// Playstation
+		"CROSS",
+		"CIRCLE",
+		"SQUARE",
+		"TRIANGLE",
+		"CREATE", // SELECT
+		"PS",
+		"", // OPTIONS / START
+		"L3",
+		"R3",
+		"L1",
+		"R1",
+		// Nintendo Switch
+		"B",
+		"A",
+		"Y",
+		"X",
+		"-",
+		"HOME",
+		"", // "+"
+		"L stick",
+		"R stick",
+		"L btn",
+		"R btn",
 };
 
 static char *gpbtns_paddles[] =
-{
-	// Xbox
-	"SHARE",
-	"P1",
-	"P3",
-	"P2",
-	"P4",
-	// Playstation
-	"MIC",
-	"RB",
-	"LB",
-	"Right Fn",
-	"Left Fn",
-	// Switch
-	"CAPTURE",
-	"Right SR",
-	"Left SL",
-	"Right SL",
-	"Left SR" // JoyCon btn positions suck
+	{
+		// Xbox
+		"SHARE",
+		"P1",
+		"P3",
+		"P2",
+		"P4",
+		// Playstation
+		"MIC",
+		"RB",
+		"LB",
+		"Right Fn",
+		"Left Fn",
+		// Switch
+		"CAPTURE",
+		"Right SR",
+		"Left SL",
+		"Right SL",
+		"Left SR" // JoyCon btn positions suck
 };
 
 static char *gpbtns_triggers[] =
-{
-	// Xbox
-	"LT",
-	"RT",
-	// Playstation
-	"L2",
-	"R2",
-	// Switch
-	"ZL",
-	"ZR"
-};
+	{
+		// Xbox
+		"LT",
+		"RT",
+		// Playstation
+		"L2",
+		"R2",
+		// Switch
+		"ZL",
+		"ZR"};
 
 /* ------------------------------------------------------------------ */
 
@@ -417,8 +414,8 @@ static int
 IsInConsole(void)
 {
 	return cls.key_dest == key_console ||
-		(cls.key_dest == key_game &&
-		(cls.state == ca_disconnected || cls.state == ca_connecting));
+		   (cls.key_dest == key_game &&
+			   (cls.state == ca_disconnected || cls.state == ca_connecting));
 }
 
 static void
@@ -516,8 +513,8 @@ Key_Console(int key)
 
 		if (cls.state == ca_disconnected)
 		{
-			SCR_UpdateScreen();  /* force an update, because the command
-								   	may take some time */
+			SCR_UpdateScreen(); /* force an update, because the command
+								   may take some time */
 		}
 
 		return;
@@ -576,14 +573,13 @@ Key_Console(int key)
 	{
 		do
 		{
-			history_line = (history_line - 1) & (NUM_KEY_LINES-1);
-		}
-		while (history_line != edit_line &&
-			   key_lines[history_line][0] == '\0');
+			history_line = (history_line - 1) & (NUM_KEY_LINES - 1);
+		} while (history_line != edit_line &&
+				 key_lines[history_line][0] == '\0');
 
 		if (history_line == edit_line)
 		{
-			history_line = (edit_line + 1) & (NUM_KEY_LINES-1);
+			history_line = (edit_line + 1) & (NUM_KEY_LINES - 1);
 		}
 
 		memmove(key_lines[edit_line], key_lines[history_line], sizeof(key_lines[edit_line]));
@@ -602,10 +598,9 @@ Key_Console(int key)
 
 		do
 		{
-			history_line = (history_line + 1) & (NUM_KEY_LINES-1);
-		}
-		while (history_line != edit_line &&
-			   key_lines[history_line][0] == '\0');
+			history_line = (history_line + 1) & (NUM_KEY_LINES - 1);
+		} while (history_line != edit_line &&
+				 key_lines[history_line][0] == '\0');
 
 		if (history_line == edit_line)
 		{
@@ -785,8 +780,8 @@ Key_Message(int key)
 	}
 
 	memmove(chat_buffer + chat_cursorpos + 1,
-			chat_buffer + chat_cursorpos,
-			chat_bufferlen - chat_cursorpos + 1);
+		chat_buffer + chat_cursorpos,
+		chat_bufferlen - chat_cursorpos + 1);
 
 	last = chat_buffer[chat_cursorpos];
 
@@ -1016,9 +1011,9 @@ Key_Bind_f(void)
 	}
 
 	/* don't allow binding escape or the special console keys */
-	if(b == K_ESCAPE || b == '^' || b == '`' || b == '~')
+	if (b == K_ESCAPE || b == '^' || b == '`' || b == '~')
 	{
-		if(doneWithDefaultCfg)
+		if (doneWithDefaultCfg)
 		{
 			/* don't warn about this when it's from default.cfg, we can't change that anyway */
 			Com_Printf("You can't bind the special key \"%s\"!\n", Cmd_Argv(1));
@@ -1075,7 +1070,7 @@ Key_WriteBindings(FILE *f)
 		if (keybindings[i] && keybindings[i][0])
 		{
 			fprintf(f, "bind %s \"%s\"\n",
-					Key_KeynumToString(i), keybindings[i]);
+				Key_KeynumToString(i), keybindings[i]);
 		}
 	}
 }
@@ -1095,9 +1090,9 @@ Key_WriteConsoleHistory()
 		Com_sprintf(path, sizeof(path), "%sconsole_history.txt", Sys_GetHomeDir());
 	}
 
-	FILE* f = Q_fopen(path, "w");
+	FILE *f = Q_fopen(path, "w");
 
-	if(f==NULL)
+	if (f == NULL)
 	{
 		Com_Printf("Opening console history %s for writing failed!\n", path);
 		return;
@@ -1105,13 +1100,13 @@ Key_WriteConsoleHistory()
 
 	// save the oldest lines first by starting at edit_line
 	// and going forward (and wrapping around)
-	const char* lastWrittenLine = "";
-	for(i=0; i<NUM_KEY_LINES; ++i)
+	const char *lastWrittenLine = "";
+	for (i = 0; i < NUM_KEY_LINES; ++i)
 	{
-		int lineIdx = (edit_line+i) & (NUM_KEY_LINES-1);
-		const char* line = key_lines[lineIdx];
+		int lineIdx = (edit_line + i) & (NUM_KEY_LINES - 1);
+		const char *line = key_lines[lineIdx];
 
-		if(*line != '\0' && strcmp(lastWrittenLine, line) != 0)
+		if (*line != '\0' && strcmp(lastWrittenLine, line) != 0)
 		{
 			// if the line actually contains something besides the ] prompt,
 			// and is not identical to the last written line, write it to the file
@@ -1154,7 +1149,7 @@ Key_ReadConsoleHistory()
 	{
 		int lastCharIdx;
 
-		if(fgets(key_lines[i], MAXCMDLINE, f) == NULL)
+		if (fgets(key_lines[i], MAXCMDLINE, f) == NULL)
 		{
 			// probably EOF.. adjust edit_line and history_line and we're done here
 			edit_line = i;
@@ -1164,16 +1159,15 @@ Key_ReadConsoleHistory()
 
 		// remove trailing newlines
 		lastCharIdx = strlen(key_lines[i]) - 1;
-		while(lastCharIdx >= 0 && (
-			key_lines[i][lastCharIdx] == '\n' ||
-			key_lines[i][lastCharIdx] == '\r'))
+		while (lastCharIdx >= 0 && (key_lines[i][lastCharIdx] == '\n' ||
+									   key_lines[i][lastCharIdx] == '\r'))
 		{
 			key_lines[i][lastCharIdx] = '\0';
 			--lastCharIdx;
 		}
 
 		/* backwards compatibility with old history files */
-		if(key_lines[i][0] == ']')
+		if (key_lines[i][0] == ']')
 		{
 			memmove(key_lines[i], key_lines[i] + 1, MAXCMDLINE - 1);
 		}
@@ -1433,7 +1427,7 @@ Char_Event(int key)
 
 		/* Console is really open but key_dest is game anyway (not connected) */
 		case key_game:
-			if(cls.state == ca_disconnected || cls.state == ca_connecting)
+			if (cls.state == ca_disconnected || cls.state == ca_connecting)
 				Key_Console(key);
 
 			break;
@@ -1473,14 +1467,14 @@ Key_Event(int key, qboolean down, qboolean special)
 	}
 
 	// evil hack for the joystick key altselector, which turns K_BTN_x into K_BTN_x_ALT
-	if(joy_altselector_pressed && key >= K_JOY_FIRST_BTN && key < K_JOY_FIRST_BTN_ALT)
+	if (joy_altselector_pressed && key >= K_JOY_FIRST_BTN && key < K_JOY_FIRST_BTN_ALT)
 	{
 		// make sure key is not the altselector itself (which we won't turn into *_ALT)
-		if(keybindings[key] == NULL || strcmp(keybindings[key], "+joyaltselector") != 0)
+		if (keybindings[key] == NULL || strcmp(keybindings[key], "+joyaltselector") != 0)
 		{
 			int altkey = key + (K_JOY_FIRST_BTN_ALT - K_JOY_FIRST_BTN);
 			// allow fallback to binding with non-alt key
-			if(keybindings[altkey] != NULL || keybindings[key] == NULL)
+			if (keybindings[altkey] != NULL || keybindings[key] == NULL)
 				key = altkey;
 		}
 	}
@@ -1667,9 +1661,9 @@ Key_Event(int key, qboolean down, qboolean special)
 		return;
 	}
 	else if (((cls.key_dest == key_menu) && menubound[key]) ||
-			((cls.key_dest == key_console) && !consolekeys[key]) ||
-			((cls.key_dest == key_game) && ((cls.state == ca_active) ||
-			  !consolekeys[key])))
+			 ((cls.key_dest == key_console) && !consolekeys[key]) ||
+			 ((cls.key_dest == key_game) && ((cls.state == ca_active) ||
+												!consolekeys[key])))
 	{
 		kb = keybindings[key];
 

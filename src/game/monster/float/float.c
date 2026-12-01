@@ -88,7 +88,7 @@ floater_fire_blaster(edict_t *self)
 
 	AngleVectors(self->s.angles, forward, right, NULL);
 	M_ProjectFlashSource(self, monster_flash_offset[MZ2_FLOAT_BLASTER_1],
-			forward, right, start);
+		forward, right, start);
 
 	VectorCopy(self->enemy->s.origin, end);
 	end[2] += self->enemy->viewheight;
@@ -149,15 +149,13 @@ static mframe_t floater_frames_stand1[] = {
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL}
-};
+	{ai_stand, 0, NULL}};
 
 mmove_t floater_move_stand1 = {
 	FRAME_stand101,
 	FRAME_stand152,
 	floater_frames_stand1,
-	NULL
-};
+	NULL};
 
 static mframe_t floater_frames_stand2[] = {
 	{ai_stand, 0, NULL},
@@ -211,15 +209,13 @@ static mframe_t floater_frames_stand2[] = {
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL}
-};
+	{ai_stand, 0, NULL}};
 
 mmove_t floater_move_stand2 = {
 	FRAME_stand201,
 	FRAME_stand252,
 	floater_frames_stand2,
-	NULL
-};
+	NULL};
 
 void
 floater_stand(edict_t *self)
@@ -260,34 +256,32 @@ mmove_t floater_move_attack1 = {
 	FRAME_attak101,
 	FRAME_attak114,
 	floater_frames_attack1,
-	floater_run
-};
+	floater_run};
 
 /* circle strafe frames */
 static mframe_t floater_frames_attack1a[] =
-{
-	{ai_charge, 10, NULL},			// Blaster attack
-	{ai_charge, 10, NULL},
-	{ai_charge, 10, NULL},
-	{ai_charge, 10, floater_fire_blaster},			// BOOM (0, -25.8, 32.5)	-- LOOP Starts
-	{ai_charge, 10, floater_fire_blaster},
-	{ai_charge, 10, floater_fire_blaster},
-	{ai_charge, 10, floater_fire_blaster},
-	{ai_charge, 10, floater_fire_blaster},
-	{ai_charge, 10, floater_fire_blaster},
-	{ai_charge, 10, floater_fire_blaster},
-	{ai_charge, 10, NULL},
-	{ai_charge, 10, NULL},
-	{ai_charge, 10, NULL},
-	{ai_charge, 10, NULL}			//							-- LOOP Ends
+	{
+		{ai_charge, 10, NULL}, // Blaster attack
+		{ai_charge, 10, NULL},
+		{ai_charge, 10, NULL},
+		{ai_charge, 10, floater_fire_blaster}, // BOOM (0, -25.8, 32.5)	-- LOOP Starts
+		{ai_charge, 10, floater_fire_blaster},
+		{ai_charge, 10, floater_fire_blaster},
+		{ai_charge, 10, floater_fire_blaster},
+		{ai_charge, 10, floater_fire_blaster},
+		{ai_charge, 10, floater_fire_blaster},
+		{ai_charge, 10, floater_fire_blaster},
+		{ai_charge, 10, NULL},
+		{ai_charge, 10, NULL},
+		{ai_charge, 10, NULL},
+		{ai_charge, 10, NULL} //							-- LOOP Ends
 };
 
 mmove_t floater_move_attack1a = {
 	FRAME_attak101,
 	FRAME_attak114,
 	floater_frames_attack1a,
-	floater_run
-};
+	floater_run};
 
 static mframe_t floater_frames_attack2[] = {
 	{ai_charge, 0, NULL}, /* Claws */
@@ -301,7 +295,7 @@ static mframe_t floater_frames_attack2[] = {
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, floater_wham},  /* WHAM (0, -45, 29}.6) -- LOOP Starts */
+	{ai_charge, 0, floater_wham}, /* WHAM (0, -45, 29}.6) -- LOOP Starts */
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
@@ -314,15 +308,13 @@ static mframe_t floater_frames_attack2[] = {
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}
-};
+	{ai_charge, 0, NULL}};
 
 mmove_t floater_move_attack2 = {
 	FRAME_attak201,
 	FRAME_attak225,
 	floater_frames_attack2,
-	floater_run
-};
+	floater_run};
 
 static mframe_t floater_frames_attack3[] = {
 	{ai_charge, 0, NULL},
@@ -358,15 +350,13 @@ static mframe_t floater_frames_attack3[] = {
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}
-};
+	{ai_charge, 0, NULL}};
 
 mmove_t floater_move_attack3 = {
 	FRAME_attak301,
 	FRAME_attak334,
 	floater_frames_attack3,
-	floater_run
-};
+	floater_run};
 
 static mframe_t floater_frames_death[] = {
 	{ai_move, 0, NULL},
@@ -381,15 +371,13 @@ static mframe_t floater_frames_death[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t floater_move_death = {
 	FRAME_death01,
 	FRAME_death13,
 	floater_frames_death,
-	floater_dead
-};
+	floater_dead};
 
 static mframe_t floater_frames_pain1[] = {
 	{ai_move, 0, NULL},
@@ -398,15 +386,13 @@ static mframe_t floater_frames_pain1[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t floater_move_pain1 = {
 	FRAME_pain101,
 	FRAME_pain107,
 	floater_frames_pain1,
-	floater_run
-};
+	floater_run};
 
 static mframe_t floater_frames_pain2[] = {
 	{ai_move, 0, NULL},
@@ -416,15 +402,13 @@ static mframe_t floater_frames_pain2[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t floater_move_pain2 = {
 	FRAME_pain201,
 	FRAME_pain208,
 	floater_frames_pain2,
-	floater_run
-};
+	floater_run};
 
 static mframe_t floater_frames_pain3[] = {
 	{ai_move, 0, NULL},
@@ -438,15 +422,13 @@ static mframe_t floater_frames_pain3[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t floater_move_pain3 = {
 	FRAME_pain301,
 	FRAME_pain312,
 	floater_frames_pain3,
-	floater_run
-};
+	floater_run};
 
 static mframe_t floater_frames_walk[] = {
 	{ai_walk, 5, NULL},
@@ -500,15 +482,13 @@ static mframe_t floater_frames_walk[] = {
 	{ai_walk, 5, NULL},
 	{ai_walk, 5, NULL},
 	{ai_walk, 5, NULL},
-	{ai_walk, 5, NULL}
-};
+	{ai_walk, 5, NULL}};
 
 mmove_t floater_move_walk = {
 	FRAME_stand101,
 	FRAME_stand152,
 	floater_frames_walk,
-	NULL
-};
+	NULL};
 
 static mframe_t floater_frames_run[] = {
 	{ai_run, 13, NULL},
@@ -562,15 +542,13 @@ static mframe_t floater_frames_run[] = {
 	{ai_run, 13, NULL},
 	{ai_run, 13, NULL},
 	{ai_run, 13, NULL},
-	{ai_run, 13, NULL}
-};
+	{ai_run, 13, NULL}};
 
 mmove_t floater_move_run = {
 	FRAME_stand101,
 	FRAME_stand152,
 	floater_frames_run,
-	NULL
-};
+	NULL};
 
 void
 floater_run(edict_t *self)
@@ -645,11 +623,11 @@ floater_zap(edict_t *self)
 	gi.multicast(origin, MULTICAST_PVS);
 
 	if (ai_range(self, self->enemy) == RANGE_MELEE && infront(self, self->enemy) &&
-			visible(self, self->enemy))
+		visible(self, self->enemy))
 	{
 		T_Damage(self->enemy, self, self, dir, self->enemy->s.origin,
-				vec3_origin, 5 + randk() % 6, -10, DAMAGE_ENERGY,
-				MOD_UNKNOWN);
+			vec3_origin, 5 + randk() % 6, -10, DAMAGE_ENERGY,
+			MOD_UNKNOWN);
 	}
 }
 
@@ -673,7 +651,7 @@ floater_attack(edict_t *self)
 	}
 	else
 	{
-		chance = 1.0 - (0.5/(float)(skill->value));
+		chance = 1.0 - (0.5 / (float)(skill->value));
 	}
 
 	if (random() > chance)
@@ -683,7 +661,7 @@ floater_attack(edict_t *self)
 	}
 	else // circle strafe
 	{
-		if (random () <= 0.5) // switch directions
+		if (random() <= 0.5) // switch directions
 		{
 			self->monsterinfo.lefty = 1 - self->monsterinfo.lefty;
 		}
@@ -713,7 +691,7 @@ floater_melee(edict_t *self)
 
 void
 floater_pain(edict_t *self, edict_t *other /* unused */,
-		float kick /* unused */, int damage)
+	float kick /* unused */, int damage)
 {
 	int n;
 
@@ -769,7 +747,7 @@ floater_dead(edict_t *self)
 
 void
 floater_die(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker /* unused */,
-		int damage /* unused */, const vec3_t point /* unused */)
+	int damage /* unused */, const vec3_t point /* unused */)
 {
 	if (!self)
 	{

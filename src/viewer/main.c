@@ -48,13 +48,15 @@ typedef struct
 	vec3_t origin, direction, up;
 } JointPose;
 
-typedef struct {
+typedef struct
+{
 	int joint_count;
 	int *parent;
 	vec3_t *angles;
 } RuntimeSkeleton;
 
-typedef struct {
+typedef struct
+{
 	byte *data;
 	size_t data_size;
 	dstvert_t *texcoords;
@@ -79,7 +81,7 @@ typedef struct {
 } Model;
 
 void
-Com_Printf (const char *msg, ...)
+Com_Printf(const char *msg, ...)
 {
 	va_list argptr;
 	va_start(argptr, msg);
@@ -87,7 +89,8 @@ Com_Printf (const char *msg, ...)
 	va_end(argptr);
 }
 
-static void model_free(Model *model)
+static void
+model_free(Model *model)
 {
 	free(model->data);
 	free(model->texcoords);
@@ -114,12 +117,14 @@ static void model_free(Model *model)
 	memset(model, 0, sizeof(*model));
 }
 
-static int range_valid(const Model *model, size_t offset, size_t length)
+static int
+range_valid(const Model *model, size_t offset, size_t length)
 {
 	return offset <= model->data_size && length <= model->data_size - offset;
 }
 
-static int read_file(Model *model, const char *filename, char *error, size_t error_size)
+static int
+read_file(Model *model, const char *filename, char *error, size_t error_size)
 {
 	FILE *file = fopen(filename, "rb");
 	long size;
@@ -147,7 +152,8 @@ static int read_file(Model *model, const char *filename, char *error, size_t err
 	return 1;
 }
 
-static int allocate_geometry(Model *model, int vertex_count, int texcoord_count,
+static int
+allocate_geometry(Model *model, int vertex_count, int texcoord_count,
 	int triangle_count, int frame_count, char *error, size_t error_size)
 {
 	if (vertex_count <= 0 || texcoord_count <= 0 || triangle_count <= 0 || frame_count <= 0)
@@ -175,7 +181,8 @@ static int allocate_geometry(Model *model, int vertex_count, int texcoord_count,
 	return 1;
 }
 
-static int load_triangles(Model *model, size_t offset, int count, char *error, size_t error_size)
+static int
+load_triangles(Model *model, size_t offset, int count, char *error, size_t error_size)
 {
 	int i, corner;
 	for (i = 0; i < count; ++i)
@@ -196,7 +203,8 @@ static int load_triangles(Model *model, size_t offset, int count, char *error, s
 	return 1;
 }
 
-static void calculate_bounds(Model *model)
+static void
+calculate_bounds(Model *model)
 {
 	size_t count = (size_t)model->vertex_count * (size_t)model->frame_count;
 	size_t i;
@@ -227,7 +235,8 @@ static void calculate_bounds(Model *model)
 	model->radius *= 0.5f;
 }
 
-static void decode_frame(Model *model, size_t offset, int frame, int vertex_count)
+static void
+decode_frame(Model *model, size_t offset, int frame, int vertex_count)
 {
 	int vertex;
 	const float scale[3] = {
@@ -256,14 +265,15 @@ static void decode_frame(Model *model, size_t offset, int frame, int vertex_coun
 	}
 }
 
-static int skeleton_joint_count(int skeletal_type)
+static int
+skeleton_joint_count(int skeletal_type)
 {
 	static const int counts[] = {3, 1, 2, 2, 3, 3};
-	return skeletal_type >= 0 && skeletal_type < ARRLEN(counts) ?
-		counts[skeletal_type] : 0;
+	return skeletal_type >= 0 && skeletal_type < ARRLEN(counts) ? counts[skeletal_type] : 0;
 }
 
-static int build_runtime_skeleton(Model *model)
+static int
+build_runtime_skeleton(Model *model)
 {
 	const int type = model->skeletal_type;
 	const int joint_count = skeleton_joint_count(type);
@@ -305,7 +315,8 @@ static int build_runtime_skeleton(Model *model)
 	return 1;
 }
 
-static void rotate_runtime_point(vec3_t out, const vec3_t point, const vec3_t origin, const float angles[3])
+static void
+rotate_runtime_point(vec3_t out, const vec3_t point, const vec3_t origin, const float angles[3])
 {
 	const float cx = cosf(angles[0]), sx = sinf(angles[0]);
 	const float cy = cosf(angles[1]), sy = sinf(angles[1]);
@@ -318,7 +329,8 @@ static void rotate_runtime_point(vec3_t out, const vec3_t point, const vec3_t or
 	VectorAdd(origin, rotated, out);
 }
 
-static void rotate_runtime_cluster(Model *model, int frame, int joint, vec3_t *vertices)
+static void
+rotate_runtime_cluster(Model *model, int frame, int joint, vec3_t *vertices)
 {
 	const JointPose *pose = &model->joint_poses[(size_t)frame * (size_t)model->skeleton_cluster_count + (size_t)joint];
 	for (int child = 0; child < model->runtime_skeleton.joint_count; ++child)
@@ -339,7 +351,8 @@ static void rotate_runtime_cluster(Model *model, int frame, int joint, vec3_t *v
 	}
 }
 
-static int load_flex_skeleton(Model *model, size_t offset, int32_t block_size, char *error, size_t error_size)
+static int
+load_flex_skeleton(Model *model, size_t offset, int32_t block_size, char *error, size_t error_size)
 {
 	size_t cursor = offset;
 	int cluster;
@@ -355,13 +368,15 @@ static int load_flex_skeleton(Model *model, size_t offset, int32_t block_size, c
 	model->joint_count = skeleton_joint_count(model->skeletal_type);
 	model->skeleton_cluster_count = LittleLong(*((int *)(model->data + cursor + 4)));
 	cursor += 8;
-	if (model->skeleton_cluster_count != model->joint_count) {
+	if (model->skeleton_cluster_count != model->joint_count)
+	{
 		snprintf(error, error_size, "flex skeleton has an invalid cluster count");
 		return 0;
 	}
 	model->cluster_vertex_counts = (int *)calloc((size_t)model->skeleton_cluster_count, sizeof(int));
 	model->cluster_vertices = (int **)calloc((size_t)model->skeleton_cluster_count, sizeof(int *));
-	if (!model->cluster_vertex_counts || !model->cluster_vertices) {
+	if (!model->cluster_vertex_counts || !model->cluster_vertices)
+	{
 		snprintf(error, error_size, "out of memory loading flex skeleton");
 		return 0;
 	}
@@ -380,13 +395,15 @@ static int load_flex_skeleton(Model *model, size_t offset, int32_t block_size, c
 			return 0;
 		}
 		running_total += raw_counts[cluster];
-		if (running_total > model->vertex_count) {
+		if (running_total > model->vertex_count)
+		{
 			snprintf(error, error_size, "flex skeleton cluster vertices exceed model");
 			return 0;
 		}
 		model->cluster_vertex_counts[cluster] = running_total;
 		model->cluster_vertices[cluster] = (int *)malloc((size_t)running_total * sizeof(int));
-		if (running_total > 0 && !model->cluster_vertices[cluster]) {
+		if (running_total > 0 && !model->cluster_vertices[cluster])
+		{
 			snprintf(error, error_size, "out of memory loading flex cluster");
 			return 0;
 		}
@@ -398,7 +415,8 @@ static int load_flex_skeleton(Model *model, size_t offset, int32_t block_size, c
 		{
 			const int index = LittleLong(*((int *)(model->data + cursor)));
 			cursor += 4;
-			if (index < 0 || index >= model->vertex_count) {
+			if (index < 0 || index >= model->vertex_count)
+			{
 				snprintf(error, error_size, "flex skeleton references an invalid vertex");
 				return 0;
 			}
@@ -420,7 +438,8 @@ static int load_flex_skeleton(Model *model, size_t offset, int32_t block_size, c
 
 	cursor += 4;
 
-	if (!range_valid(model, cursor, (size_t)model->frame_count * (size_t)model->skeleton_cluster_count * 36)) {
+	if (!range_valid(model, cursor, (size_t)model->frame_count * (size_t)model->skeleton_cluster_count * 36))
+	{
 		snprintf(error, error_size, "flex skeleton poses are truncated");
 		return 0;
 	}
@@ -455,7 +474,8 @@ static int load_flex_skeleton(Model *model, size_t offset, int32_t block_size, c
 	return 1;
 }
 
-static void apply_flex_skeleton(Model *model)
+static void
+apply_flex_skeleton(Model *model)
 {
 	if (!model->joint_poses || !build_runtime_skeleton(model))
 		return;
@@ -468,7 +488,8 @@ static void apply_flex_skeleton(Model *model)
 	}
 }
 
-static void compare_skeletal_frames(const Model *model)
+static void
+compare_skeletal_frames(const Model *model)
 {
 	if (!model->joint_poses || model->frame_count < 2)
 		return;
@@ -500,7 +521,8 @@ static void compare_skeletal_frames(const Model *model)
 	}
 }
 
-static void lerp_vec3(vec3_t out, const vec3_t current, const vec3_t previous, float previous_weight)
+static void
+lerp_vec3(vec3_t out, const vec3_t current, const vec3_t previous, float previous_weight)
 {
 	const float current_weight = 1.0f - previous_weight;
 	out[0] = current[0] * current_weight + previous[0] * previous_weight;
@@ -508,25 +530,27 @@ static void lerp_vec3(vec3_t out, const vec3_t current, const vec3_t previous, f
 	out[2] = current[2] * current_weight + previous[2] * previous_weight;
 }
 
-static void lerp_skeleton_component(vec3_t out, const Model *model, const vec3_t current,
+static void
+lerp_skeleton_component(vec3_t out, const Model *model, const vec3_t current,
 	const vec3_t previous, int frame, int previous_frame, float previous_weight)
 {
 	const float current_weight = 1.0f - previous_weight;
 	out[0] = current[0] * model->frame_scales[frame][0] * current_weight +
-		previous[0] * model->frame_scales[previous_frame][0] * previous_weight +
-		model->frame_translates[frame][0] * current_weight +
-		model->frame_translates[previous_frame][0] * previous_weight;
+			 previous[0] * model->frame_scales[previous_frame][0] * previous_weight +
+			 model->frame_translates[frame][0] * current_weight +
+			 model->frame_translates[previous_frame][0] * previous_weight;
 	out[1] = current[1] * model->frame_scales[frame][1] * current_weight +
-		previous[1] * model->frame_scales[previous_frame][1] * previous_weight +
-		model->frame_translates[frame][1] * current_weight +
-		model->frame_translates[previous_frame][1] * previous_weight;
+			 previous[1] * model->frame_scales[previous_frame][1] * previous_weight +
+			 model->frame_translates[frame][1] * current_weight +
+			 model->frame_translates[previous_frame][1] * previous_weight;
 	out[2] = current[2] * model->frame_scales[frame][2] * current_weight +
-		previous[2] * model->frame_scales[previous_frame][2] * previous_weight +
-		model->frame_translates[frame][2] * current_weight +
-		model->frame_translates[previous_frame][2] * previous_weight;
+			 previous[2] * model->frame_scales[previous_frame][2] * previous_weight +
+			 model->frame_translates[frame][2] * current_weight +
+			 model->frame_translates[previous_frame][2] * previous_weight;
 }
 
-static void interpolate_frame(Model *model, int frame, float previous_weight)
+static void
+interpolate_frame(Model *model, int frame, float previous_weight)
 {
 	const int previous_frame = frame > 0 ? frame - 1 : model->frame_count - 1;
 	const vec3_t *current = model->raw_vertices + (size_t)frame * (size_t)model->vertex_count;
@@ -558,11 +582,13 @@ static void interpolate_frame(Model *model, int frame, float previous_weight)
 	}
 }
 
-static int load_md2(Model *model, const char *filename, char *error, size_t error_size)
+static int
+load_md2(Model *model, const char *filename, char *error, size_t error_size)
 {
 	int32_t frame_size, vertex_count, texcoord_count, triangle_count, frame_count;
 	int i;
-	if (!read_file(model, filename, error, error_size)) return 0;
+	if (!read_file(model, filename, error, error_size))
+		return 0;
 	if (model->data_size < 68 ||
 		LittleLong(*((int *)(model->data))) != IDALIASHEADER ||
 		LittleLong(*((int *)(model->data + 4))) != ALIAS_VERSION)
@@ -607,17 +633,20 @@ static int load_md2(Model *model, const char *filename, char *error, size_t erro
 	return 1;
 }
 
-static int block_name_equals(const byte *name, const char *expected)
+static int
+block_name_equals(const byte *name, const char *expected)
 {
 	return strncmp((const char *)name, expected, 32) == 0;
 }
 
-static int load_flex(Model *model, const char *filename, char *error, size_t error_size)
+static int
+load_flex(Model *model, const char *filename, char *error, size_t error_size)
 {
 	size_t offset = 0, header = 0, st = 0, tris = 0, frames = 0, skeleton = 0;
 	int32_t header_size = 0, st_size = 0, tris_size = 0, frames_size = 0, skeleton_size = 0;
 	int skin_width, skin_height, frame_size, vertex_count, texcoord_count, triangle_count, frame_count, i;
-	if (!read_file(model, filename, error, error_size)) return 0;
+	if (!read_file(model, filename, error, error_size))
+		return 0;
 	while (offset < model->data_size)
 	{
 		int32_t version, size;
@@ -714,7 +743,8 @@ static int load_flex(Model *model, const char *filename, char *error, size_t err
 	return 1;
 }
 
-static void draw_model(const Model *model)
+static void
+draw_model(const Model *model)
 {
 	int i, corner;
 	const vec3_t *vertices = model->display_vertices;
@@ -734,14 +764,14 @@ static void draw_model(const Model *model)
 			glVertex3f(
 				vertices[triangle->index_xyz[corner]][0],
 				vertices[triangle->index_xyz[corner]][1],
-				vertices[triangle->index_xyz[corner]][2]
-			);
+				vertices[triangle->index_xyz[corner]][2]);
 		}
 	}
 	glEnd();
 }
 
-static void draw_skeleton(const Model *model, int frame, float previous_weight)
+static void
+draw_skeleton(const Model *model, int frame, float previous_weight)
 {
 	if (!model->joint_poses)
 		return;
@@ -777,7 +807,8 @@ static void draw_skeleton(const Model *model, int frame, float previous_weight)
 	glEnable(GL_LIGHTING);
 }
 
-int main(int argc, char **argv)
+int
+main(int argc, char **argv)
 {
 	Model model = {0};
 	char error[256] = {0};
@@ -801,10 +832,9 @@ int main(int argc, char **argv)
 	}
 
 	is_flex = (strlen(argv[1]) >= 3 && argv[1][strlen(argv[1]) - 3] == '.' &&
-		(argv[1][strlen(argv[1]) - 2] == 'f' || argv[1][strlen(argv[1]) - 2] == 'F') &&
-		(argv[1][strlen(argv[1]) - 1] == 'm' || argv[1][strlen(argv[1]) - 1] == 'M'));
-	if (!(is_flex ? load_flex(&model, argv[1], error, sizeof(error)) :
-		load_md2(&model, argv[1], error, sizeof(error))))
+			   (argv[1][strlen(argv[1]) - 2] == 'f' || argv[1][strlen(argv[1]) - 2] == 'F') &&
+			   (argv[1][strlen(argv[1]) - 1] == 'm' || argv[1][strlen(argv[1]) - 1] == 'M'));
+	if (!(is_flex ? load_flex(&model, argv[1], error, sizeof(error)) : load_md2(&model, argv[1], error, sizeof(error))))
 	{
 		fprintf(stderr, "%s\n", error);
 		model_free(&model);
@@ -830,9 +860,11 @@ int main(int argc, char **argv)
 		960, 720, SDL_WINDOW_OPENGL | SDL_WINDOW_RESIZABLE);
 #endif
 	context = window ? SDL_GL_CreateContext(window) : NULL;
-	if (!window || !context) {
+	if (!window || !context)
+	{
 		fprintf(stderr, "OpenGL window creation failed: %s\n", SDL_GetError());
-		if (context) {
+		if (context)
+		{
 #ifdef USE_SDL3
 			SDL_GL_DestroyContext(context);
 #else
@@ -940,12 +972,12 @@ int main(int argc, char **argv)
 			}
 #ifdef USE_SDL3
 			else if (event.type == SDL_EVENT_KEY_DOWN && model.runtime_skeleton.joint_count > 0 &&
-				(key == SDLK_LEFT || key == SDLK_RIGHT || key == SDLK_UP || key == SDLK_DOWN ||
-				 key == SDLK_Q || key == SDLK_E))
+					 (key == SDLK_LEFT || key == SDLK_RIGHT || key == SDLK_UP || key == SDLK_DOWN ||
+						 key == SDLK_Q || key == SDLK_E))
 #else
 			else if (event.type == SDL_KEYDOWN && model.runtime_skeleton.joint_count > 0 &&
-				(key == SDLK_LEFT || key == SDLK_RIGHT || key == SDLK_UP || key == SDLK_DOWN ||
-				 key == SDLK_q || key == SDLK_e))
+					 (key == SDLK_LEFT || key == SDLK_RIGHT || key == SDLK_UP || key == SDLK_DOWN ||
+						 key == SDLK_q || key == SDLK_e))
 #endif
 			{
 				const float angle_step = 5.0f * M_PI / 180.0f;
@@ -1018,18 +1050,17 @@ int main(int argc, char **argv)
 				last_frame_tick += FRAME_DURATION_MS;
 			}
 		}
-		previous_weight = paused ? 0.0f :
-			1.0f - (float)(SDL_GetTicks() - last_frame_tick) / (float)FRAME_DURATION_MS;
+		previous_weight = paused ? 0.0f : 1.0f - (float)(SDL_GetTicks() - last_frame_tick) / (float)FRAME_DURATION_MS;
 		if (previous_weight < 0.0f)
 			previous_weight = 0.0f;
 		if (previous_weight > 1.0f)
 			previous_weight = 1.0f;
 		interpolate_frame(&model, current_frame, previous_weight);
-	#ifdef USE_SDL3
+#ifdef USE_SDL3
 		SDL_GetWindowSizeInPixels(window, &width, &height);
-	#else
+#else
 		SDL_GetWindowSize(window, &width, &height);
-	#endif
+#endif
 		glViewport(0, 0, width, height);
 		glClearColor(0.035f, 0.045f, 0.065f, 1.0f);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);

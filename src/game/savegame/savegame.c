@@ -124,11 +124,11 @@ static qboolean reading_raw_format;
 #elif defined(__OpenBSD__)
 #define OSTYPE_1 "OpenBSD"
 #elif defined(__linux__)
- #define OSTYPE_1 "Linux"
+#define OSTYPE_1 "Linux"
 #elif defined(_WIN32)
- #define OSTYPE_1 "Windows"
+#define OSTYPE_1 "Windows"
 #else
- #define OSTYPE_1 "Unknown"
+#define OSTYPE_1 "Unknown"
 #endif
 
 #if defined(__i386__)
@@ -138,9 +138,9 @@ static qboolean reading_raw_format;
 #elif defined(__sparc__)
 #define ARCH_1 "sparc64"
 #elif defined(__ia64__)
- #define ARCH_1 "ia64"
+#define ARCH_1 "ia64"
 #else
- #define ARCH_1 "unknown"
+#define ARCH_1 "unknown"
 #endif
 
 /* ========================================================= */
@@ -173,94 +173,88 @@ static qboolean reading_raw_format;
  * above.
  */
 static const mmoveList_t mmoveList[] = {
-	#include "tables/gamemmove_list.h"
+#include "tables/gamemmove_list.h"
 };
 
 /*
  * Spawntemp fields for entity spawning
  */
 static const field_t stfields[] = {
-	#include "tables/stfields.h"
+#include "tables/stfields.h"
 };
 
 /*
  * Entity fields to be saved
  */
 static const fplist_entry_t fpentries_ent[] =
-{
-	{FOFS(die), &fnlist_die},
-	{FOFS(pain), &fnlist_pain},
-	{FOFS(prethink), &fnlist_prethink},
-	{FOFS(think), &fnlist_think},
-	{FOFS(touch), &fnlist_touch},
-	{FOFS(use), &fnlist_use},
-	{FOFS(blocked), &fnlist_blocked},
-	{FOFS(monsterinfo.sight), &fnlist_mi_sight},
-	{FOFS(monsterinfo.search), &fnlist_mi_search},
-	{FOFS(monsterinfo.stand), &fnlist_mi_stand},
-	{FOFS(monsterinfo.idle), &fnlist_mi_idle},
-	{FOFS(monsterinfo.walk), &fnlist_mi_walk},
-	{FOFS(monsterinfo.run), &fnlist_mi_run},
-	{FOFS(monsterinfo.melee), &fnlist_mi_melee},
-	{FOFS(monsterinfo.attack), &fnlist_mi_attack},
-	{FOFS(monsterinfo.checkattack), &fnlist_mi_checkattack},
-	{FOFS(monsterinfo.dodge), &fnlist_mi_dodge},
-	{FOFS(monsterinfo.blocked), &fnlist_mi_blocked},
-	{FOFS(monsterinfo.duck), &fnlist_mi_duck},
-	{FOFS(monsterinfo.unduck), &fnlist_mi_unduck},
-	{FOFS(monsterinfo.sidestep), &fnlist_mi_sidestep},
-	{FOFS(moveinfo.endfunc), &fnlist_mv_end}
-};
+	{
+		{FOFS(die), &fnlist_die},
+		{FOFS(pain), &fnlist_pain},
+		{FOFS(prethink), &fnlist_prethink},
+		{FOFS(think), &fnlist_think},
+		{FOFS(touch), &fnlist_touch},
+		{FOFS(use), &fnlist_use},
+		{FOFS(blocked), &fnlist_blocked},
+		{FOFS(monsterinfo.sight), &fnlist_mi_sight},
+		{FOFS(monsterinfo.search), &fnlist_mi_search},
+		{FOFS(monsterinfo.stand), &fnlist_mi_stand},
+		{FOFS(monsterinfo.idle), &fnlist_mi_idle},
+		{FOFS(monsterinfo.walk), &fnlist_mi_walk},
+		{FOFS(monsterinfo.run), &fnlist_mi_run},
+		{FOFS(monsterinfo.melee), &fnlist_mi_melee},
+		{FOFS(monsterinfo.attack), &fnlist_mi_attack},
+		{FOFS(monsterinfo.checkattack), &fnlist_mi_checkattack},
+		{FOFS(monsterinfo.dodge), &fnlist_mi_dodge},
+		{FOFS(monsterinfo.blocked), &fnlist_mi_blocked},
+		{FOFS(monsterinfo.duck), &fnlist_mi_duck},
+		{FOFS(monsterinfo.unduck), &fnlist_mi_unduck},
+		{FOFS(monsterinfo.sidestep), &fnlist_mi_sidestep},
+		{FOFS(moveinfo.endfunc), &fnlist_mv_end}};
 static const fptrList_t fplist_ent =
-{
-	fpentries_ent, ARREND(fpentries_ent)
-};
+	{
+		fpentries_ent, ARREND(fpentries_ent)};
 
 static const field_t entfields[] = {
-	#include "tables/entfields.h"
+#include "tables/entfields.h"
 };
 static const structdef_t sd_ent =
-{
-	entfields, ARREND(entfields),
-	&fplist_ent,
-	sizeof(edict_t)
-};
+	{
+		entfields, ARREND(entfields),
+		&fplist_ent,
+		sizeof(edict_t)};
 
 /*
  * Level fields to be saved
  */
 static const field_t levelfields[] = {
-	#include "tables/levelfields.h"
+#include "tables/levelfields.h"
 };
 static const structdef_t sd_level =
-{
-	levelfields, ARREND(levelfields),
-	NULL,
-	sizeof(level_locals_t)
-};
+	{
+		levelfields, ARREND(levelfields),
+		NULL,
+		sizeof(level_locals_t)};
 
 /*
  * Client fields to be saved
  */
 static const field_t clientfields[] = {
-	#include "tables/clientfields.h"
+#include "tables/clientfields.h"
 };
 static const structdef_t sd_client =
-{
-	clientfields, ARREND(clientfields),
-	NULL,
-	sizeof(gclient_t)
-};
+	{
+		clientfields, ARREND(clientfields),
+		NULL,
+		sizeof(gclient_t)};
 
 /*
  * Game struct to be saved
  */
 static const structdef_t sd_game =
-{
-	NULL, NULL,
-	NULL,
-	sizeof(game_locals_t)
-};
+	{
+		NULL, NULL,
+		NULL,
+		sizeof(game_locals_t)};
 
 /* optech2: every field of the tagged format, generated */
 #include "tables/savefields.h"
@@ -344,14 +338,14 @@ InitAllocations(void)
 		gi.cvar_forceset("maxentities", va("%d", MAX_EDICTS));
 	}
 
-	g_edicts = gi.TagMalloc (num_e * sizeof(g_edicts[0]), TAG_GAME);
+	g_edicts = gi.TagMalloc(num_e * sizeof(g_edicts[0]), TAG_GAME);
 	game.maxentities = num_e;
 
 	globals.edicts = g_edicts;
 	globals.num_edicts = num_c + 1;
 	globals.max_edicts = num_e;
 
-	game.clients = gi.TagMalloc (num_c * sizeof(game.clients[0]), TAG_GAME);
+	game.clients = gi.TagMalloc(num_c * sizeof(game.clients[0]), TAG_GAME);
 	game.maxclients = num_c;
 }
 
@@ -433,7 +427,7 @@ InitGame(void)
 	g_fx_test = gi.cvar("g_fx_test", "", 0); /* optech2: an effect shader on every live monster, for tests */
 	sv_stopspeed = gi.cvar("sv_stopspeed", "100", 0);
 	g_showlogic = gi.cvar("g_showlogic", "0", 0);
-	huntercam = gi.cvar("huntercam", "1", CVAR_SERVERINFO|CVAR_LATCH);
+	huntercam = gi.cvar("huntercam", "1", CVAR_SERVERINFO | CVAR_LATCH);
 	strong_mines = gi.cvar("strong_mines", "0", 0);
 	randomrespawn = gi.cvar("randomrespawn", "0", 0);
 
@@ -453,7 +447,7 @@ InitGame(void)
 	coop_elevator_delay = gi.cvar("coop_elevator_delay", "1.0", CVAR_ARCHIVE);
 	skill = gi.cvar("skill", "1", CVAR_LATCH);
 	maxentities = gi.cvar("maxentities", "8192", CVAR_LATCH); /* optech2: was 1024 */
-	gamerules = gi.cvar("gamerules", "0", CVAR_LATCH);			//PGM
+	gamerules = gi.cvar("gamerules", "0", CVAR_LATCH); // PGM
 	g_footsteps = gi.cvar("g_footsteps", "1", CVAR_ARCHIVE);
 	g_monsterfootsteps = gi.cvar("g_monsterfootsteps", "0", CVAR_ARCHIVE);
 	g_fix_triggered = gi.cvar("g_fix_triggered", "0", 0);
@@ -515,7 +509,7 @@ InitGame(void)
 
 	CTFInit();
 
-	AI_Init();//JABot
+	AI_Init(); // JABot
 }
 
 /* ========================================================= */
@@ -675,7 +669,7 @@ ReadStringToBuf(FILE *f, int len, char *out, size_t out_sz)
 		}
 
 		gi.error("%s: string is too long for buffer: %i > %i ",
-				__func__, len, (int)out_sz);
+			__func__, len, (int)out_sz);
 		return;
 	}
 
@@ -1408,8 +1402,9 @@ GetSaveVersion(const char *ver)
 {
 	int i;
 
-	static const struct {
-		const char* verstr;
+	static const struct
+	{
+		const char *verstr;
 		int vernum;
 	} version_mappings[] = {
 		{"YQ2-1", 1},
@@ -1421,7 +1416,7 @@ GetSaveVersion(const char *ver)
 		{"OPT2-1", SAVE_VERSION_TAGGED}, /* optech2 */
 	};
 
-	for (i=0; i < ARRLEN(version_mappings); ++i)
+	for (i = 0; i < ARRLEN(version_mappings); ++i)
 	{
 		if (strcmp(version_mappings[i].verstr, ver) == 0)
 		{

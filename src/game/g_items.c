@@ -240,7 +240,8 @@ Pickup_Powerup(edict_t *ent, edict_t *other)
 	quantity = other->client->pers.inventory[ITEM_INDEX(ent->item)];
 
 	if (((skill->value == SKILL_MEDIUM) &&
-		 (quantity >= 2)) || ((skill->value >= SKILL_HARD) && (quantity >= 1)))
+			(quantity >= 2)) ||
+		((skill->value >= SKILL_HARD) && (quantity >= 1)))
 	{
 		return false;
 	}
@@ -261,7 +262,7 @@ Pickup_Powerup(edict_t *ent, edict_t *other)
 
 		if (((int)dmflags->value & DF_INSTANT_ITEMS) ||
 			((ent->item->use == Use_Quad) &&
-			 (ent->spawnflags & DROPPED_PLAYER_ITEM)))
+				(ent->spawnflags & DROPPED_PLAYER_ITEM)))
 		{
 			if ((ent->item->use == Use_Quad) &&
 				(ent->spawnflags & DROPPED_PLAYER_ITEM))
@@ -636,7 +637,7 @@ Pickup_Pack(edict_t *ent, edict_t *other)
 		other->client->pers.inventory[index] += item->quantity;
 
 		if (other->client->pers.inventory[index] >
-				other->client->pers.max_rounds)
+			other->client->pers.max_rounds)
 		{
 			other->client->pers.inventory[index] =
 				other->client->pers.max_rounds;
@@ -1120,7 +1121,8 @@ Pickup_Sphere(edict_t *ent, edict_t *other)
 	quantity = other->client->pers.inventory[ITEM_INDEX(ent->item)];
 
 	if (((skill->value == SKILL_MEDIUM) &&
-		 (quantity >= 2)) || ((skill->value >= SKILL_HARD) && (quantity >= 1)))
+			(quantity >= 2)) ||
+		((skill->value >= SKILL_HARD) && (quantity >= 1)))
 	{
 		return false;
 	}
@@ -1238,7 +1240,7 @@ Use_Quad(edict_t *ent, const gitem_t *item)
 	}
 
 	gi.sound(ent, CHAN_ITEM, gi.soundindex("items/damage.wav"), 1, ATTN_NORM,
-			0);
+		0);
 }
 
 /* ===================================================================== */
@@ -1346,8 +1348,7 @@ Use_Invulnerability(edict_t *ent, const gitem_t *item)
 		ent->client->invincible_framenum = level.framenum + 300;
 	}
 
-	gi.sound(ent, CHAN_ITEM, gi.soundindex(
-					"items/protect.wav"), 1, ATTN_NORM, 0);
+	gi.sound(ent, CHAN_ITEM, gi.soundindex("items/protect.wav"), 1, ATTN_NORM, 0);
 }
 
 static void
@@ -1623,8 +1624,7 @@ MegaHealth_think(edict_t *self)
 		return;
 	}
 
-	if (self->owner && (self->owner->health > self->owner->max_health)
-		&& !CTFHasRegeneration(self->owner))
+	if (self->owner && (self->owner->health > self->owner->max_health) && !CTFHasRegeneration(self->owner))
 	{
 		self->nextthink = level.time + 1;
 		self->owner->health -= 1;
@@ -1875,8 +1875,7 @@ Use_PowerArmor(edict_t *ent, const gitem_t *item)
 	if (ent->flags & FL_POWER_ARMOR)
 	{
 		ent->flags &= ~FL_POWER_ARMOR;
-		gi.sound(ent, CHAN_AUTO, gi.soundindex(
-						"misc/power2.wav"), 1, ATTN_NORM, 0);
+		gi.sound(ent, CHAN_AUTO, gi.soundindex("misc/power2.wav"), 1, ATTN_NORM, 0);
 	}
 	else
 	{
@@ -1891,8 +1890,7 @@ Use_PowerArmor(edict_t *ent, const gitem_t *item)
 		}
 
 		ent->flags |= FL_POWER_ARMOR;
-		gi.sound(ent, CHAN_AUTO, gi.soundindex(
-						"misc/power1.wav"), 1, ATTN_NORM, 0);
+		gi.sound(ent, CHAN_AUTO, gi.soundindex("misc/power1.wav"), 1, ATTN_NORM, 0);
 	}
 }
 
@@ -2003,36 +2001,31 @@ Touch_Item(edict_t *ent, edict_t *other, const cplane_t *plane /* unused */,
 		{
 			other->client->pers.selected_item =
 				other->client->ps_rrstats[STAT_SELECTED_ITEM] =
-				ITEM_INDEX(ent->item);
+					ITEM_INDEX(ent->item);
 		}
 
 		if (ent->item->pickup == Pickup_Health)
 		{
 			if (ent->count == 2)
 			{
-				gi.sound(other, CHAN_ITEM, gi.soundindex(
-								"items/s_health.wav"), 1, ATTN_NORM, 0);
+				gi.sound(other, CHAN_ITEM, gi.soundindex("items/s_health.wav"), 1, ATTN_NORM, 0);
 			}
 			else if (ent->count == 10)
 			{
-				gi.sound(other, CHAN_ITEM, gi.soundindex(
-								"items/n_health.wav"), 1, ATTN_NORM, 0);
+				gi.sound(other, CHAN_ITEM, gi.soundindex("items/n_health.wav"), 1, ATTN_NORM, 0);
 			}
 			else if (ent->count == 25)
 			{
-				gi.sound(other, CHAN_ITEM, gi.soundindex(
-								"items/l_health.wav"), 1, ATTN_NORM, 0);
+				gi.sound(other, CHAN_ITEM, gi.soundindex("items/l_health.wav"), 1, ATTN_NORM, 0);
 			}
 			else /* (ent->count == 100) */
 			{
-				gi.sound(other, CHAN_ITEM, gi.soundindex(
-								"items/m_health.wav"), 1, ATTN_NORM, 0);
+				gi.sound(other, CHAN_ITEM, gi.soundindex("items/m_health.wav"), 1, ATTN_NORM, 0);
 			}
 		}
 		else if (ent->item->pickup_sound)
 		{
-			gi.sound(other, CHAN_ITEM, gi.soundindex(
-							ent->item->pickup_sound), 1, ATTN_NORM, 0);
+			gi.sound(other, CHAN_ITEM, gi.soundindex(ent->item->pickup_sound), 1, ATTN_NORM, 0);
 		}
 
 		/* activate item instantly if appropriate */
@@ -2040,9 +2033,9 @@ Touch_Item(edict_t *ent, edict_t *other, const cplane_t *plane /* unused */,
 		if (deathmatch->value)
 		{
 			if ((((int)dmflags->value & DF_INSTANT_ITEMS) &&
-				 (ent->item->flags & IT_INSTANT_USE)) ||
+					(ent->item->flags & IT_INSTANT_USE)) ||
 				(((ent->item->use == Use_Quad) || (ent->item->use == Use_QuadFire)) &&
-				 (ent->spawnflags & DROPPED_PLAYER_ITEM)))
+					(ent->spawnflags & DROPPED_PLAYER_ITEM)))
 			{
 				if (ent->spawnflags & DROPPED_PLAYER_ITEM)
 				{
@@ -2082,7 +2075,7 @@ Touch_Item(edict_t *ent, edict_t *other, const cplane_t *plane /* unused */,
 	}
 
 	if (!((coop->value) &&
-		  (ent->item->flags & IT_STAY_COOP)) ||
+			(ent->item->flags & IT_STAY_COOP)) ||
 		(ent->spawnflags & (DROPPED_ITEM | DROPPED_PLAYER_ITEM)))
 	{
 		if (ent->flags & FL_RESPAWN)
@@ -2156,11 +2149,11 @@ Drop_Item(edict_t *ent, const gitem_t *item)
 
 	if (frandk() > 0.5)
 	{
-		dropped->s.angles[YAW] += frandk()*45;
+		dropped->s.angles[YAW] += frandk() * 45;
 	}
 	else
 	{
-		dropped->s.angles[YAW] -= frandk()*45;
+		dropped->s.angles[YAW] -= frandk() * 45;
 	}
 
 	VectorSet(dropped->mins, -15, -15, -15);
@@ -2179,9 +2172,9 @@ Drop_Item(edict_t *ent, const gitem_t *item)
 		AngleVectors(ent->client->v_angle, forward, right, NULL);
 		VectorSet(offset, 24, 0, -16);
 		G_ProjectSource(ent->s.origin, offset, forward, right,
-				dropped->s.origin);
+			dropped->s.origin);
 		trace = gi.trace(ent->s.origin, dropped->mins, dropped->maxs,
-				dropped->s.origin, ent, CONTENTS_SOLID);
+			dropped->s.origin, ent, CONTENTS_SOLID);
 		VectorCopy(trace.endpos, dropped->s.origin);
 	}
 	else
@@ -2233,7 +2226,7 @@ Use_Item(edict_t *ent, edict_t *other /* unused */, edict_t *activator /* unused
  */
 static float
 GetBetterPosition(const vec3_t ent_mins, const vec3_t ent_maxs, const edict_t *passedict,
-	const vec3_t ent_origin, const vec3_t diff, vec3_t best_pos, float best_dist,int contentmask)
+	const vec3_t ent_origin, const vec3_t diff, vec3_t best_pos, float best_dist, int contentmask)
 {
 	byte i;
 
@@ -2402,9 +2395,9 @@ droptofloor(edict_t *ent)
 		else
 		{
 			gi.dprintf("%s: %s startsolid at %s\n",
-					__func__,
-					ent->classname,
-					vtos(ent->s.origin));
+				__func__,
+				ent->classname,
+				vtos(ent->s.origin));
 			G_FreeEdict(ent);
 			return;
 		}
@@ -2619,7 +2612,7 @@ SpawnItem(edict_t *ent, gitem_t *item)
 	if (!g_disruptor->value)
 	{
 		if ((!strcmp(ent->classname, "ammo_disruptor")) ||
-				(!strcmp(ent->classname, "weapon_disintegrator")))
+			(!strcmp(ent->classname, "weapon_disintegrator")))
 		{
 			G_FreeEdict(ent);
 			return;
@@ -2632,7 +2625,7 @@ SpawnItem(edict_t *ent, gitem_t *item)
 		{
 			ent->spawnflags = 0;
 			gi.dprintf("%s at %s has invalid spawnflags set\n",
-					ent->classname, vtos(ent->s.origin));
+				ent->classname, vtos(ent->s.origin));
 		}
 	}
 
@@ -2753,7 +2746,7 @@ SpawnItem(edict_t *ent, gitem_t *item)
 
 	/* Don't spawn the flags unless enabled */
 	if (!ctf->value && ((strcmp(ent->classname, "item_flag_team1") == 0) ||
-				(strcmp(ent->classname, "item_flag_team2") == 0)))
+						   (strcmp(ent->classname, "item_flag_team2") == 0)))
 	{
 		G_FreeEdict(ent);
 		return;
@@ -2794,8 +2787,7 @@ P_ToggleFlashlight(edict_t *ent, qboolean state)
 	ent->flags ^= FL_FLASHLIGHT;
 
 	gi.sound(ent, CHAN_AUTO,
-		gi.soundindex(ent->flags & FL_FLASHLIGHT ?
-			"items/flashlight_on.wav" : "items/flashlight_off.wav"),
+		gi.soundindex(ent->flags & FL_FLASHLIGHT ? "items/flashlight_on.wav" : "items/flashlight_off.wav"),
 		1.f, ATTN_STATIC, 0);
 }
 
@@ -2808,9 +2800,7 @@ Use_Flashlight(edict_t *ent, const gitem_t *item)
 /* ====================================================================== */
 
 static const gitem_t gameitemlist[] = {
-	{
-		NULL
-	}, /* leave index 0 alone */
+	{NULL}, /* leave index 0 alone */
 
 	/*
 	 * QUAKED item_armor_body (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -2833,8 +2823,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		&bodyarmor_info,
 		ARMOR_BODY,
-		""
-	},
+		""},
 
 	/*
 	 * QUAKED item_armor_combat (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -2857,8 +2846,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		&combatarmor_info,
 		ARMOR_COMBAT,
-		""
-	},
+		""},
 
 	/*
 	 * QUAKED item_armor_jacket (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -2881,8 +2869,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		&jacketarmor_info,
 		ARMOR_JACKET,
-		""
-	},
+		""},
 
 	/*
 	 * QUAKED item_armor_shard (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -2905,8 +2892,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		ARMOR_SHARD,
-		""
-	},
+		""},
 
 	/*
 	 * QUAKED item_power_screen (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -2929,8 +2915,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		""
-	},
+		""},
 
 	/*
 	 * QUAKED item_power_shield (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -2953,8 +2938,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		"misc/power2.wav misc/power1.wav"
-	},
+		"misc/power2.wav misc/power1.wav"},
 
 	/*
 	 * weapon_grapple (.3 .3 1) (-16 -16 -16) (16 16 16)
@@ -2979,8 +2963,7 @@ static const gitem_t gameitemlist[] = {
 		NULL,
 		0,
 
-		"weapons/grapple/grfire.wav weapons/grapple/grpull.wav weapons/grapple/grhang.wav weapons/grapple/grreset.wav weapons/grapple/grhit.wav"
-	},
+		"weapons/grapple/grfire.wav weapons/grapple/grpull.wav weapons/grapple/grhang.wav weapons/grapple/grreset.wav weapons/grapple/grhit.wav"},
 
 	/*
 	 * weapon_blaster (.3 .3 1) (-16 -16 -16) (16 16 16)
@@ -3004,8 +2987,7 @@ static const gitem_t gameitemlist[] = {
 		WEAP_BLASTER,
 		NULL,
 		0,
-		"weapons/blastf1a.wav misc/lasfly.wav"
-	},
+		"weapons/blastf1a.wav misc/lasfly.wav"},
 
 	/*
 	 * QUAKED weapon_shotgun (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -3028,8 +3010,7 @@ static const gitem_t gameitemlist[] = {
 		WEAP_SHOTGUN,
 		NULL,
 		0,
-		"weapons/shotgf1b.wav weapons/shotgr1b.wav"
-	},
+		"weapons/shotgf1b.wav weapons/shotgr1b.wav"},
 
 	/*
 	 * QUAKED weapon_supershotgun (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -3052,8 +3033,7 @@ static const gitem_t gameitemlist[] = {
 		WEAP_SUPERSHOTGUN,
 		NULL,
 		0,
-		"weapons/sshotf1b.wav"
-	},
+		"weapons/sshotf1b.wav"},
 
 	/*
 	 * QUAKED weapon_machinegun (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -3076,8 +3056,7 @@ static const gitem_t gameitemlist[] = {
 		WEAP_MACHINEGUN,
 		NULL,
 		0,
-		"weapons/machgf1b.wav weapons/machgf2b.wav weapons/machgf3b.wav weapons/machgf4b.wav weapons/machgf5b.wav"
-	},
+		"weapons/machgf1b.wav weapons/machgf2b.wav weapons/machgf3b.wav weapons/machgf4b.wav weapons/machgf5b.wav"},
 
 	/*
 	 * QUAKED weapon_chaingun (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -3100,8 +3079,7 @@ static const gitem_t gameitemlist[] = {
 		WEAP_CHAINGUN,
 		NULL,
 		0,
-		"weapons/chngnu1a.wav weapons/chngnl1a.wav weapons/machgf3b.wav` weapons/chngnd1a.wav"
-	},
+		"weapons/chngnu1a.wav weapons/chngnl1a.wav weapons/machgf3b.wav` weapons/chngnd1a.wav"},
 
 	/*
 	 * QUAKED weapon_etf_rifle (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -3113,7 +3091,8 @@ static const gitem_t gameitemlist[] = {
 		Drop_Weapon,
 		Weapon_ETF_Rifle,
 		"misc/w_pkup.wav",
-		"models/weapons/g_etf_rifle/tris.md2", EF_ROTATE,
+		"models/weapons/g_etf_rifle/tris.md2",
+		EF_ROTATE,
 		"models/weapons/v_etf_rifle/tris.md2",
 		"w_etf_rifle",
 		"ETF Rifle",
@@ -3148,8 +3127,7 @@ static const gitem_t gameitemlist[] = {
 		WEAP_GRENADES,
 		NULL,
 		AMMO_GRENADES,
-		"weapons/hgrent1a.wav weapons/hgrena1b.wav weapons/hgrenc1b.wav weapons/hgrenb1a.wav weapons/hgrenb2a.wav "
-	},
+		"weapons/hgrent1a.wav weapons/hgrena1b.wav weapons/hgrenc1b.wav weapons/hgrenb1a.wav weapons/hgrenb2a.wav "},
 
 	/*
 	 * QUAKED ammo_trap (.3 .3 1) (-16 -16 -16) (16 16 16)
@@ -3172,8 +3150,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		AMMO_TRAP,
-		"weapons/trapcock.wav weapons/traploop.wav weapons/trapsuck.wav weapons/trapdown.wav"
-	},
+		"weapons/trapcock.wav weapons/traploop.wav weapons/trapsuck.wav weapons/trapdown.wav"},
 
 	/*
 	 * QUAKED weapon_grenadelauncher (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -3196,8 +3173,7 @@ static const gitem_t gameitemlist[] = {
 		WEAP_GRENADELAUNCHER,
 		NULL,
 		0,
-		"models/objects/grenade/tris.md2 weapons/grenlf1a.wav weapons/grenlr1b.wav weapons/grenlb1b.wav"
-	},
+		"models/objects/grenade/tris.md2 weapons/grenlf1a.wav weapons/grenlr1b.wav weapons/grenlb1b.wav"},
 
 	/*
 	 * QUAKED weapon_proxlauncher (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -3209,7 +3185,8 @@ static const gitem_t gameitemlist[] = {
 		Drop_Weapon,
 		Weapon_ProxLauncher,
 		"misc/w_pkup.wav",
-		"models/weapons/g_plaunch/tris.md2", EF_ROTATE,
+		"models/weapons/g_plaunch/tris.md2",
+		EF_ROTATE,
 		"models/weapons/v_plaunch/tris.md2",
 		"w_proxlaunch",
 		"Prox Launcher",
@@ -3244,8 +3221,7 @@ static const gitem_t gameitemlist[] = {
 		WEAP_ROCKETLAUNCHER,
 		NULL,
 		0,
-		"models/objects/rocket/tris.md2 weapons/rockfly.wav weapons/rocklf1a.wav weapons/rocklr1b.wav models/objects/debris2/tris.md2"
-	},
+		"models/objects/rocket/tris.md2 weapons/rockfly.wav weapons/rocklf1a.wav weapons/rocklr1b.wav models/objects/debris2/tris.md2"},
 
 	/*
 	 * QUAKED weapon_hyperblaster (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -3268,8 +3244,7 @@ static const gitem_t gameitemlist[] = {
 		WEAP_HYPERBLASTER,
 		NULL,
 		0,
-		"weapons/hyprbu1a.wav weapons/hyprbl1a.wav weapons/hyprbf1a.wav weapons/hyprbd1a.wav misc/lasfly.wav"
-	},
+		"weapons/hyprbu1a.wav weapons/hyprbl1a.wav weapons/hyprbf1a.wav weapons/hyprbd1a.wav misc/lasfly.wav"},
 
 	/*
 	 * QUAKED weapon_plasmabeam (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -3281,7 +3256,8 @@ static const gitem_t gameitemlist[] = {
 		Drop_Weapon,
 		Weapon_Heatbeam,
 		"misc/w_pkup.wav",
-		"models/weapons/g_beamer/tris.md2", EF_ROTATE,
+		"models/weapons/g_beamer/tris.md2",
+		EF_ROTATE,
 		"models/weapons/v_beamer/tris.md2",
 		"w_heatbeam",
 		"Plasma Beam",
@@ -3316,8 +3292,7 @@ static const gitem_t gameitemlist[] = {
 		WEAP_BOOMER,
 		NULL,
 		0,
-		"weapons/rg_hum.wav weapons/rippfire.wav"
-	},
+		"weapons/rg_hum.wav weapons/rippfire.wav"},
 
 	/*
 	 * QUAKED weapon_railgun (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -3340,8 +3315,7 @@ static const gitem_t gameitemlist[] = {
 		WEAP_RAILGUN,
 		NULL,
 		0,
-		"weapons/rg_hum.wav"
-	},
+		"weapons/rg_hum.wav"},
 
 	/*
 	 * QUAKED weapon_phalanx (.3 .3 1) (-16 -16 -16) (16 16 16)
@@ -3364,8 +3338,7 @@ static const gitem_t gameitemlist[] = {
 		WEAP_PHALANX,
 		NULL,
 		0,
-		"weapons/plasshot.wav"
-	},
+		"weapons/plasshot.wav"},
 
 	/*
 	 * QUAKED weapon_bfg (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -3388,8 +3361,7 @@ static const gitem_t gameitemlist[] = {
 		WEAP_BFG,
 		NULL,
 		0,
-		"sprites/s_bfg1.sp2 sprites/s_bfg2.sp2 sprites/s_bfg3.sp2 weapons/bfg__f1y.wav weapons/bfg__l1a.wav weapons/bfg__x1b.wav weapons/bfg_hum.wav"
-	},
+		"sprites/s_bfg1.sp2 sprites/s_bfg2.sp2 sprites/s_bfg3.sp2 weapons/bfg__f1y.wav weapons/bfg__l1a.wav weapons/bfg__x1b.wav weapons/bfg_hum.wav"},
 
 	/*
 	 * QUAKED weapon_chainfist (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -3401,7 +3373,8 @@ static const gitem_t gameitemlist[] = {
 		Drop_Weapon,
 		Weapon_ChainFist,
 		"misc/w_pkup.wav",
-		"models/weapons/g_chainf/tris.md2", EF_ROTATE,
+		"models/weapons/g_chainf/tris.md2",
+		EF_ROTATE,
 		"models/weapons/v_chainf/tris.md2",
 		"w_chainfist",
 		"Chainfist",
@@ -3425,7 +3398,8 @@ static const gitem_t gameitemlist[] = {
 		Drop_Weapon,
 		Weapon_Disintegrator,
 		"misc/w_pkup.wav",
-		"models/weapons/g_dist/tris.md2", EF_ROTATE,
+		"models/weapons/g_dist/tris.md2",
+		EF_ROTATE,
 		"models/weapons/v_dist/tris.md2",
 		"w_disintegrator",
 		"Disruptor",
@@ -3449,7 +3423,8 @@ static const gitem_t gameitemlist[] = {
 		Drop_Weapon,
 		Weapon_FlareGun,
 		"misc/w_pkup.wav",
-		"models/weapons/g_flare/tris.md2", EF_ROTATE,
+		"models/weapons/g_flare/tris.md2",
+		EF_ROTATE,
 		"models/weapons/v_flare/tris.md2",
 		"a_grenades",
 		"Flare Gun",
@@ -3482,8 +3457,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		AMMO_GRENADES,
-		"weapons/hgrent1a.wav weapons/hgrena1b.wav weapons/hgrenc1b.wav weapons/hgrenb1a.wav weapons/hgrenb2a.wav "
-	},
+		"weapons/hgrent1a.wav weapons/hgrena1b.wav weapons/hgrenc1b.wav weapons/hgrenb1a.wav weapons/hgrenb2a.wav "},
 
 	/*
 	 * QUAKED weapon_beta_disintegrator (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -3531,8 +3505,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		AMMO_SHELLS,
-		""
-	},
+		""},
 
 	/*
 	 * QUAKED ammo_bullets (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -3555,8 +3528,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		AMMO_BULLETS,
-		""
-	},
+		""},
 
 	/*
 	 * QUAKED ammo_cells (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -3579,8 +3551,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		AMMO_CELLS,
-		""
-	},
+		""},
 
 	/*
 	 * QUAKED ammo_rockets (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -3603,8 +3574,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		AMMO_ROCKETS,
-		""
-	},
+		""},
 
 	/*
 	 * QUAKED ammo_slugs (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -3627,8 +3597,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		AMMO_SLUGS,
-		""
-	},
+		""},
 
 	/*
 	 * QUAKED ammo_flechettes (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -3650,8 +3619,7 @@ static const gitem_t gameitemlist[] = {
 		IT_AMMO,
 		0,
 		NULL,
-		AMMO_FLECHETTES
-	},
+		AMMO_FLECHETTES},
 
 	/*
 	 * QUAKED ammo_prox (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -3674,8 +3642,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		AMMO_PROX,
-		"models/weapons/g_prox/tris.md2 weapons/proxwarn.wav"
-	},
+		"models/weapons/g_prox/tris.md2 weapons/proxwarn.wav"},
 
 	/*
 	 * QUAKED ammo_tesla (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -3698,8 +3665,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		AMMO_TESLA,
-		"models/weapons/v_tesla2/tris.md2 weapons/teslaopen.wav weapons/hgrenb1a.wav weapons/hgrenb2a.wav models/weapons/g_tesla/tris.md2"
-	},
+		"models/weapons/v_tesla2/tris.md2 weapons/teslaopen.wav weapons/hgrenb1a.wav weapons/hgrenb2a.wav models/weapons/g_tesla/tris.md2"},
 
 	/*
 	 * QUAKED ammo_nuke (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -3722,8 +3688,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		"weapons/nukewarn2.wav world/rumble.wav"
-	},
+		"weapons/nukewarn2.wav world/rumble.wav"},
 
 	/*
 	 * QUAKED ammo_disruptor (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -3745,8 +3710,7 @@ static const gitem_t gameitemlist[] = {
 		IT_AMMO,
 		0,
 		NULL,
-		AMMO_DISRUPTOR
-	},
+		AMMO_DISRUPTOR},
 
 	/*
 	 * QUAKED ammo_magslug (.3 .3 1) (-16 -16 -16) (16 16 16)
@@ -3769,8 +3733,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		AMMO_MAGSLUG,
-		""
-	},
+		""},
 
 	/*
 	 * QUAKED item_quad (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -3793,8 +3756,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		"items/damage.wav items/damage2.wav items/damage3.wav"
-	},
+		"items/damage.wav items/damage2.wav items/damage3.wav"},
 
 	/*
 	 * QUAKED item_quadfire (.3 .3 1) (-16 -16 -16) (16 16 16)
@@ -3818,8 +3780,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		"items/quadfire1.wav items/quadfire2.wav items/quadfire3.wav"
-	},
+		"items/quadfire1.wav items/quadfire2.wav items/quadfire3.wav"},
 
 	/*
 	 * QUAKED item_invulnerability (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -3842,8 +3803,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		"items/protect.wav items/protect2.wav items/protect4.wav"
-	},
+		"items/protect.wav items/protect2.wav items/protect4.wav"},
 
 	/*
 	 * QUAKED item_invisibility (.3 .3 1) (-16 -16 -16) (16 16 16)
@@ -3891,8 +3851,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		""
-	},
+		""},
 
 	/*
 	 * QUAKED item_breather (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -3915,8 +3874,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		"items/airout.wav"
-	},
+		"items/airout.wav"},
 
 	/*
 	 * QUAKED item_enviro (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -3939,8 +3897,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		"items/airout.wav"
-	},
+		"items/airout.wav"},
 
 	/*
 	 * QUAKED item_ancient_head (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -3964,8 +3921,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		""
-	},
+		""},
 
 	/*
 	 * QUAKED item_adrenaline (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -3989,8 +3945,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		""
-	},
+		""},
 
 	/*
 	 * QUAKED item_bandolier (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -4013,8 +3968,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		""
-	},
+		""},
 
 	/*
 	 * QUAKED item_pack (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -4037,8 +3991,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		""
-	},
+		""},
 
 	/*
 	 * QUAKED item_ir_goggles (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -4061,8 +4014,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		"misc/ir_start.wav"
-	},
+		"misc/ir_start.wav"},
 
 	/*
 	 * QUAKED item_double (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -4085,8 +4037,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		"misc/ddamage1.wav misc/ddamage2.wav misc/ddamage3.wav"
-	},
+		"misc/ddamage1.wav misc/ddamage2.wav misc/ddamage3.wav"},
 
 	/*
 	 * QUAKED item_compass (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -4098,7 +4049,8 @@ static const gitem_t gameitemlist[] = {
 		NULL,
 		NULL,
 		"items/pkup.wav",
-		"models/objects/fire/tris.md2", EF_ROTATE,
+		"models/objects/fire/tris.md2",
+		EF_ROTATE,
 		NULL,
 		"p_compass",
 		"compass",
@@ -4132,8 +4084,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		"spheres/v_idle.wav"
-	},
+		"spheres/v_idle.wav"},
 
 	/*
 	 * QUAKED item_sphere_hunter (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -4156,8 +4107,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		"spheres/h_idle.wav spheres/h_active.wav spheres/h_lurk.wav"
-	},
+		"spheres/h_idle.wav spheres/h_active.wav spheres/h_lurk.wav"},
 
 	/*
 	 * QUAKED item_sphere_defender (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -4180,8 +4130,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		"models/proj/laser2/tris.md2 models/items/shell/tris.md2 spheres/d_idle.wav"
-	},
+		"models/proj/laser2/tris.md2 models/items/shell/tris.md2 spheres/d_idle.wav"},
 
 	/*
 	 * QUAKED item_doppleganger (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -4252,8 +4201,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		""
-	},
+		""},
 
 	/*
 	 * QUAKED key_power_cube (0 .5 .8) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN NO_TOUCH
@@ -4277,8 +4225,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		""
-	},
+		""},
 
 	/*
 	 * QUAKED key_explosive_charges (0 .5 .8) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN NO_TOUCH
@@ -4302,8 +4249,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		""
-	},
+		""},
 
 	/*
 	 * QUAKED key_yellow_key (0 .5 .8) (-16 -16 -16) (16 16 16)
@@ -4327,8 +4273,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		""
-	},
+		""},
 
 	/*
 	 * QUAKED key_power_core (0 .5 .8) (-16 -16 -16) (16 16 16)
@@ -4352,8 +4297,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		""
-	},
+		""},
 
 	/*
 	 * QUAKED key_pyramid (0 .5 .8) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -4377,8 +4321,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		""
-	},
+		""},
 
 	/*
 	 * QUAKED key_data_spinner (0 .5 .8) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -4402,8 +4345,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		""
-	},
+		""},
 
 	/*
 	 * QUAKED key_pass (0 .5 .8) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -4427,8 +4369,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		""
-	},
+		""},
 
 	/*
 	 * QUAKED key_blue_key (0 .5 .8) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -4452,8 +4393,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		""
-	},
+		""},
 
 	/*
 	 * QUAKED key_red_key (0 .5 .8) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -4477,8 +4417,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		""
-	},
+		""},
 
 	/*
 	 * QUAKED key_green_key (0 .5 .8) (-16 -16 -16) (16 16 16)
@@ -4502,8 +4441,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		""
-	},
+		""},
 
 	/*
 	 * QUAKED key_commander_head (0 .5 .8) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -4527,8 +4465,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		""
-	},
+		""},
 
 	/*
 	 * QUAKED key_airstrike_target (0 .5 .8) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -4552,8 +4489,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		""
-	},
+		""},
 
 	/*
 	 * QUAKED key_nuke_container (.3 .3 1) (-16 -16 -16) (16 16 16) TRIGGER_SPAWN
@@ -4605,8 +4541,7 @@ static const gitem_t gameitemlist[] = {
 		NULL,
 	},
 
-	{
-		NULL,
+	{NULL,
 		Pickup_Health,
 		NULL,
 		NULL,
@@ -4623,8 +4558,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		"items/s_health.wav items/n_health.wav items/l_health.wav items/m_health.wav"
-	},
+		"items/s_health.wav items/n_health.wav items/l_health.wav items/m_health.wav"},
 
 	/*
 	 * QUAKED item_flag_team1 (1 0.2 0) (-16 -16 -24) (16 16 32)
@@ -4647,8 +4581,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		"ctf/flagcap.wav"
-	},
+		"ctf/flagcap.wav"},
 
 	/*
 	 * QUAKED item_flag_team2 (1 0.2 0) (-16 -16 -24) (16 16 32)
@@ -4671,8 +4604,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		"ctf/flagcap.wav"
-	},
+		"ctf/flagcap.wav"},
 
 	/* Resistance Tech */
 	{
@@ -4693,8 +4625,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		"ctf/tech1.wav"
-	},
+		"ctf/tech1.wav"},
 
 	/* Strength Tech */
 	{
@@ -4715,8 +4646,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		"ctf/tech2.wav ctf/tech2x.wav"
-	},
+		"ctf/tech2.wav ctf/tech2x.wav"},
 
 	/* Haste Tech */
 	{
@@ -4737,8 +4667,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		"ctf/tech3.wav"
-	},
+		"ctf/tech3.wav"},
 
 	/* Regeneration Tech */
 	{
@@ -4759,8 +4688,7 @@ static const gitem_t gameitemlist[] = {
 		0,
 		NULL,
 		0,
-		"ctf/tech4.wav"
-	},
+		"ctf/tech4.wav"},
 
 	{
 		"item_flashlight",
@@ -4769,7 +4697,8 @@ static const gitem_t gameitemlist[] = {
 		Drop_General,
 		NULL,
 		"items/pkup.wav",
-		"models/items/flashlight/tris.md2", EF_ROTATE,
+		"models/items/flashlight/tris.md2",
+		EF_ROTATE,
 		NULL,
 		"p_torch",
 		"Flashlight",
@@ -4784,8 +4713,7 @@ static const gitem_t gameitemlist[] = {
 	},
 
 	/* end of list marker */
-	{NULL}
-};
+	{NULL}};
 
 gitem_t itemlist[MAX_ITEMS];
 
@@ -4982,7 +4910,7 @@ InitItems(void)
 		{
 			size_t i;
 
-			for (i = 0; i < dyn_count; i ++)
+			for (i = 0; i < dyn_count; i++)
 			{
 				gitem_t *it;
 
@@ -4993,7 +4921,7 @@ InitItems(void)
 					/* Add callbacks */
 					if (!strncmp(itemlist[num_items].classname, "weapon_", 7) &&
 						(!strncmp(itemlist[num_items].world_model, "models/weapons/g_", 17) ||
-						 !strncmp(itemlist[num_items].world_model, "models/weapons/v_", 17)))
+							!strncmp(itemlist[num_items].world_model, "models/weapons/v_", 17)))
 					{
 						itemlist[num_items].pickup = Pickup_Weapon;
 						itemlist[num_items].use = Use_Weapon;
@@ -5178,7 +5106,7 @@ InitItems(void)
 						}
 					}
 
-					num_items ++;
+					num_items++;
 
 					if (num_items >= MAX_ITEMS)
 					{
@@ -5212,7 +5140,7 @@ InitItems(void)
 qboolean
 ItemHasValidModel(const gitem_t *item)
 {
-	const dmdxframegroup_t * frames;
+	const dmdxframegroup_t *frames;
 	int num, modelindex;
 
 	if (!item)

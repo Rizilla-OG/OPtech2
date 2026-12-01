@@ -39,8 +39,7 @@ extern const optech2_fx_ext_t fx_extension; /* cgame_fx/fx_main.c */
 static const optech2_pmove_ext_t pmove_extension = {
 	OPTECH2_PMOVE_EXT_VERSION,
 	sizeof(pmove_t),
-	PmoveEx
-};
+	PmoveEx};
 
 /* the engine's services (paths, ...): set when the game library is loaded
    by an engine that has them, NULL otherwise */

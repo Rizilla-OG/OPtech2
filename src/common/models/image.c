@@ -32,9 +32,9 @@
 #define STBI_NO_LINEAR
 #define STBI_NO_HDR
 // make sure STB_image uses standard malloc(), as we'll use standard free() to deallocate
-#define STBI_MALLOC(sz)    malloc(sz)
-#define STBI_REALLOC(p,sz) realloc(p,sz)
-#define STBI_FREE(p)       free(p)
+#define STBI_MALLOC(sz) malloc(sz)
+#define STBI_REALLOC(p, sz) realloc(p, sz)
+#define STBI_FREE(p) free(p)
 // Switch of the thread local stuff. Breaks mingw under Windows.
 #define STBI_NO_THREAD_LOCALS
 // include implementation part of stb_image into this file
@@ -45,87 +45,86 @@
 // this is 98x11 pixels, each value an index
 // into the standard baseq2/pak0/pics/quit.pcx colormap
 static unsigned char quitscreenfix[] = {
-	191,191,191,47,28,39,4,4,39,1,47,28,47,28,29,1,
-	28,28,47,31,31,1,29,31,1,28,47,47,47,47,29,28,
-	47,31,30,28,40,40,4,28,28,40,39,40,29,102,102,245,
-	28,39,4,4,39,103,40,40,1,1,102,94,47,47,1,94,
-	94,94,94,47,102,245,103,103,103,47,1,102,1,102,29,29,
-	29,29,47,28,245,31,31,31,47,1,28,1,28,47,1,102, 102,102,
-	191,191,142,47,4,8,8,8,8,4,47,28,1,28,29,28,
-	29,29,31,1,47,245,47,47,28,28,31,47,28,1,31,1,
-	1,245,47,39,8,8,8,40,39,8,8,8,39,1,1,47,
-	4,8,8,8,8,4,47,29,28,31,28,28,29,28,28,28,
-	29,28,31,28,47,29,1,28,31,47,1,28,1,1,29,29,
-	29,47,28,1,28,28,245,28,28,28,28,47,29,28,47,102,102,103,
-	191,191,142,31,29,36,8,8,36,31,40,39,40,4,1,1,
-	39,40,39,40,40,31,28,40,40,4,39,40,28,47,31,40,
-	39,40,4,1,36,8,8,4,47,36,8,8,39,1,1,1,
-	29,36,8,8,36,4,4,39,40,4,47,1,47,40,40,39,
-	39,40,28,40,40,47,45,39,40,28,4,39,40,4,39,1,
-	28,4,40,28,28,4,39,28,47,40,40,39,40,39,28,28,1,103,
-	1,142,29,142,28,39,8,8,36,36,8,8,8,8,36,1,
-	8,8,8,8,8,36,39,8,8,8,8,8,36,40,36,8,
-	8,8,8,36,40,8,8,40,1,4,8,8,40,1,1,31,
-	28,39,8,8,36,8,8,8,8,8,36,31,36,8,8,8,
-	8,8,36,8,8,4,40,8,8,36,8,8,8,8,8,36,
-	40,8,8,40,39,8,8,40,36,8,8,8,8,8,39,29,28,29,
-	103,191,142,47,28,40,8,8,40,8,8,33,33,8,8,36,
-	8,8,36,36,8,8,36,8,8,36,36,8,8,36,8,8,
-	33,33,8,8,36,8,8,4,47,40,8,8,39,47,28,245,
-	28,40,8,8,40,40,36,36,33,8,8,36,8,8,36,36,
-	8,8,36,8,8,40,40,8,8,40,4,36,36,33,8,8,
-	36,8,8,39,39,8,8,36,8,8,33,36,36,39,28,1,47,28,
-	103,246,1,47,1,39,8,8,40,8,8,8,8,8,8,36,
-	8,8,4,40,8,8,36,8,8,40,4,8,8,36,8,8,
-	8,8,8,8,36,8,8,40,29,39,8,8,39,1,1,47,
-	1,39,8,8,40,36,8,8,8,8,8,36,8,8,4,40,
-	8,8,36,8,8,40,39,8,8,40,36,8,8,8,8,8,
-	36,8,8,39,40,8,8,40,36,8,8,8,8,36,28,1,1,29,
-	103,47,40,40,4,36,8,8,36,8,8,33,36,36,36,4,
-	8,8,39,4,8,8,36,8,8,4,40,8,8,36,8,8,
-	33,36,36,36,36,8,8,40,31,40,8,8,40,47,40,40,
-	4,36,8,8,36,8,8,33,33,8,8,36,8,8,36,36,
-	8,8,36,8,8,36,36,8,8,36,8,8,33,33,8,8,
-	36,8,8,36,36,8,8,4,39,36,36,33,8,8,4,40,4,31,
-	191,40,8,8,8,8,8,36,29,36,8,8,8,8,8,40,
-	8,8,40,4,8,8,36,8,8,40,39,8,8,39,36,8,
-	8,8,8,8,39,8,8,39,45,4,8,8,40,40,8,8,
-	8,8,8,36,29,36,8,8,8,8,8,40,36,8,8,8,
-	8,8,40,36,8,8,8,8,8,40,36,8,8,8,8,8,
-	40,36,8,8,8,8,8,36,8,8,8,8,8,36,4,8,8,4,
-	47,45,40,39,40,39,39,245,246,1,40,40,40,39,4,47,
-	40,4,28,29,39,40,30,39,39,1,28,40,4,28,1,40,
-	40,40,39,4,29,40,39,1,1,1,4,4,47,45,40,39,
-	40,39,39,245,246,29,39,40,40,40,4,47,28,39,39,36,
-	8,8,4,1,39,40,4,40,40,1,29,4,39,4,40,39,
-	1,39,36,36,33,8,8,4,39,4,39,4,40,47,36,8,8,40,
-	1,28,47,28,28,29,1,28,47,28,31,28,28,27,47,28,
-	45,246,30,28,245,29,47,47,29,30,28,47,27,1,246,47,
-	47,47,1,28,47,28,47,1,47,47,1,29,29,47,47,28,
-	28,29,1,47,1,47,47,28,31,47,47,31,47,47,47,4,
-	8,8,39,245,1,47,28,245,28,47,31,28,47,28,28,28,
-	40,8,8,8,8,8,36,47,28,1,246,47,1,40,8,8,36,1,
-	47,1,102,1,102,102,47,94,94,102,47,47,102,102,102,102,
-	94,1,94,47,102,1,102,47,30,30,102,27,47,102,94,1,
-	102,47,1,94,102,103,1,102,103,103,47,47,47,29,1,29,
-	28,28,29,28,1,47,28,31,29,1,47,29,28,1,1,47,
-	4,39,1,47,47,1,28,28,28,47,1,28,45,28,47,47,
-	1,40,4,4,40,4,29,28,31,45,47,28,47,47,4,40,28,28
-};
+	191, 191, 191, 47, 28, 39, 4, 4, 39, 1, 47, 28, 47, 28, 29, 1,
+	28, 28, 47, 31, 31, 1, 29, 31, 1, 28, 47, 47, 47, 47, 29, 28,
+	47, 31, 30, 28, 40, 40, 4, 28, 28, 40, 39, 40, 29, 102, 102, 245,
+	28, 39, 4, 4, 39, 103, 40, 40, 1, 1, 102, 94, 47, 47, 1, 94,
+	94, 94, 94, 47, 102, 245, 103, 103, 103, 47, 1, 102, 1, 102, 29, 29,
+	29, 29, 47, 28, 245, 31, 31, 31, 47, 1, 28, 1, 28, 47, 1, 102, 102, 102,
+	191, 191, 142, 47, 4, 8, 8, 8, 8, 4, 47, 28, 1, 28, 29, 28,
+	29, 29, 31, 1, 47, 245, 47, 47, 28, 28, 31, 47, 28, 1, 31, 1,
+	1, 245, 47, 39, 8, 8, 8, 40, 39, 8, 8, 8, 39, 1, 1, 47,
+	4, 8, 8, 8, 8, 4, 47, 29, 28, 31, 28, 28, 29, 28, 28, 28,
+	29, 28, 31, 28, 47, 29, 1, 28, 31, 47, 1, 28, 1, 1, 29, 29,
+	29, 47, 28, 1, 28, 28, 245, 28, 28, 28, 28, 47, 29, 28, 47, 102, 102, 103,
+	191, 191, 142, 31, 29, 36, 8, 8, 36, 31, 40, 39, 40, 4, 1, 1,
+	39, 40, 39, 40, 40, 31, 28, 40, 40, 4, 39, 40, 28, 47, 31, 40,
+	39, 40, 4, 1, 36, 8, 8, 4, 47, 36, 8, 8, 39, 1, 1, 1,
+	29, 36, 8, 8, 36, 4, 4, 39, 40, 4, 47, 1, 47, 40, 40, 39,
+	39, 40, 28, 40, 40, 47, 45, 39, 40, 28, 4, 39, 40, 4, 39, 1,
+	28, 4, 40, 28, 28, 4, 39, 28, 47, 40, 40, 39, 40, 39, 28, 28, 1, 103,
+	1, 142, 29, 142, 28, 39, 8, 8, 36, 36, 8, 8, 8, 8, 36, 1,
+	8, 8, 8, 8, 8, 36, 39, 8, 8, 8, 8, 8, 36, 40, 36, 8,
+	8, 8, 8, 36, 40, 8, 8, 40, 1, 4, 8, 8, 40, 1, 1, 31,
+	28, 39, 8, 8, 36, 8, 8, 8, 8, 8, 36, 31, 36, 8, 8, 8,
+	8, 8, 36, 8, 8, 4, 40, 8, 8, 36, 8, 8, 8, 8, 8, 36,
+	40, 8, 8, 40, 39, 8, 8, 40, 36, 8, 8, 8, 8, 8, 39, 29, 28, 29,
+	103, 191, 142, 47, 28, 40, 8, 8, 40, 8, 8, 33, 33, 8, 8, 36,
+	8, 8, 36, 36, 8, 8, 36, 8, 8, 36, 36, 8, 8, 36, 8, 8,
+	33, 33, 8, 8, 36, 8, 8, 4, 47, 40, 8, 8, 39, 47, 28, 245,
+	28, 40, 8, 8, 40, 40, 36, 36, 33, 8, 8, 36, 8, 8, 36, 36,
+	8, 8, 36, 8, 8, 40, 40, 8, 8, 40, 4, 36, 36, 33, 8, 8,
+	36, 8, 8, 39, 39, 8, 8, 36, 8, 8, 33, 36, 36, 39, 28, 1, 47, 28,
+	103, 246, 1, 47, 1, 39, 8, 8, 40, 8, 8, 8, 8, 8, 8, 36,
+	8, 8, 4, 40, 8, 8, 36, 8, 8, 40, 4, 8, 8, 36, 8, 8,
+	8, 8, 8, 8, 36, 8, 8, 40, 29, 39, 8, 8, 39, 1, 1, 47,
+	1, 39, 8, 8, 40, 36, 8, 8, 8, 8, 8, 36, 8, 8, 4, 40,
+	8, 8, 36, 8, 8, 40, 39, 8, 8, 40, 36, 8, 8, 8, 8, 8,
+	36, 8, 8, 39, 40, 8, 8, 40, 36, 8, 8, 8, 8, 36, 28, 1, 1, 29,
+	103, 47, 40, 40, 4, 36, 8, 8, 36, 8, 8, 33, 36, 36, 36, 4,
+	8, 8, 39, 4, 8, 8, 36, 8, 8, 4, 40, 8, 8, 36, 8, 8,
+	33, 36, 36, 36, 36, 8, 8, 40, 31, 40, 8, 8, 40, 47, 40, 40,
+	4, 36, 8, 8, 36, 8, 8, 33, 33, 8, 8, 36, 8, 8, 36, 36,
+	8, 8, 36, 8, 8, 36, 36, 8, 8, 36, 8, 8, 33, 33, 8, 8,
+	36, 8, 8, 36, 36, 8, 8, 4, 39, 36, 36, 33, 8, 8, 4, 40, 4, 31,
+	191, 40, 8, 8, 8, 8, 8, 36, 29, 36, 8, 8, 8, 8, 8, 40,
+	8, 8, 40, 4, 8, 8, 36, 8, 8, 40, 39, 8, 8, 39, 36, 8,
+	8, 8, 8, 8, 39, 8, 8, 39, 45, 4, 8, 8, 40, 40, 8, 8,
+	8, 8, 8, 36, 29, 36, 8, 8, 8, 8, 8, 40, 36, 8, 8, 8,
+	8, 8, 40, 36, 8, 8, 8, 8, 8, 40, 36, 8, 8, 8, 8, 8,
+	40, 36, 8, 8, 8, 8, 8, 36, 8, 8, 8, 8, 8, 36, 4, 8, 8, 4,
+	47, 45, 40, 39, 40, 39, 39, 245, 246, 1, 40, 40, 40, 39, 4, 47,
+	40, 4, 28, 29, 39, 40, 30, 39, 39, 1, 28, 40, 4, 28, 1, 40,
+	40, 40, 39, 4, 29, 40, 39, 1, 1, 1, 4, 4, 47, 45, 40, 39,
+	40, 39, 39, 245, 246, 29, 39, 40, 40, 40, 4, 47, 28, 39, 39, 36,
+	8, 8, 4, 1, 39, 40, 4, 40, 40, 1, 29, 4, 39, 4, 40, 39,
+	1, 39, 36, 36, 33, 8, 8, 4, 39, 4, 39, 4, 40, 47, 36, 8, 8, 40,
+	1, 28, 47, 28, 28, 29, 1, 28, 47, 28, 31, 28, 28, 27, 47, 28,
+	45, 246, 30, 28, 245, 29, 47, 47, 29, 30, 28, 47, 27, 1, 246, 47,
+	47, 47, 1, 28, 47, 28, 47, 1, 47, 47, 1, 29, 29, 47, 47, 28,
+	28, 29, 1, 47, 1, 47, 47, 28, 31, 47, 47, 31, 47, 47, 47, 4,
+	8, 8, 39, 245, 1, 47, 28, 245, 28, 47, 31, 28, 47, 28, 28, 28,
+	40, 8, 8, 8, 8, 8, 36, 47, 28, 1, 246, 47, 1, 40, 8, 8, 36, 1,
+	47, 1, 102, 1, 102, 102, 47, 94, 94, 102, 47, 47, 102, 102, 102, 102,
+	94, 1, 94, 47, 102, 1, 102, 47, 30, 30, 102, 27, 47, 102, 94, 1,
+	102, 47, 1, 94, 102, 103, 1, 102, 103, 103, 47, 47, 47, 29, 1, 29,
+	28, 28, 29, 28, 1, 47, 28, 31, 29, 1, 47, 29, 28, 1, 1, 47,
+	4, 39, 1, 47, 47, 1, 28, 28, 28, 47, 1, 28, 45, 28, 47, 47,
+	1, 40, 4, 4, 40, 4, 29, 28, 31, 45, 47, 28, 47, 47, 4, 40, 28, 28};
 
 static void
-fixQuitScreen(byte* px)
+fixQuitScreen(byte *px)
 {
 	// overwrite 11 lines, 98 pixels each, from quitscreenfix[]
 	// starting at line 140, column 188
 	// quitscreen is 320x240 px
 	int r, qsIdx = 0;
 
-	px += 140*320; // go to line 140
+	px += 140 * 320; // go to line 140
 	px += 188; // to colum 188
-	for(r=0; r<11; ++r)
+	for (r = 0; r < 11; ++r)
 	{
-		memcpy(px, quitscreenfix+qsIdx, 98);
+		memcpy(px, quitscreenfix + qsIdx, 98);
 		qsIdx += 98;
 		px += 320;
 	}
@@ -137,7 +136,7 @@ PCX_RLE_Decode(byte *pix, const byte *pix_max, const byte *raw, const byte *raw_
 {
 	int x;
 
-	for (x = 0; x < bytes_per_line; )
+	for (x = 0; x < bytes_per_line;)
 	{
 		int runLength;
 		byte dataByte;
@@ -231,8 +230,7 @@ PCX_Decode(const char *name, const byte *raw, int len, byte **pic, byte **palett
 	}
 
 	full_size = (size_t)(pcx_height + 1) * (pcx_width + 1);
-	if ((pcx->color_planes == 3 || pcx->color_planes == 4)
-		&& pcx->bits_per_pixel == 8)
+	if ((pcx->color_planes == 3 || pcx->color_planes == 4) && pcx->bits_per_pixel == 8)
 	{
 		if (full_size > SIZE_MAX / 4)
 		{
@@ -265,8 +263,7 @@ PCX_Decode(const char *name, const byte *raw, int len, byte **pic, byte **palett
 		*height = pcx_height + 1;
 	}
 
-	if ((pcx->color_planes == 3 || pcx->color_planes == 4)
-		&& pcx->bits_per_pixel == 8)
+	if ((pcx->color_planes == 3 || pcx->color_planes == 4) && pcx->bits_per_pixel == 8)
 	{
 		int x, y, linesize;
 		byte *line;
@@ -293,7 +290,8 @@ PCX_Decode(const char *name, const byte *raw, int len, byte **pic, byte **palett
 				data, (byte *)pcx + len,
 				bytes_per_line * pcx->color_planes, &image_issues);
 
-			for (x = 0; x <= pcx_width; x++) {
+			for (x = 0; x <= pcx_width; x++)
+			{
 				int j;
 
 				for (j = 0; j < pcx->color_planes; j++)
@@ -347,7 +345,8 @@ PCX_Decode(const char *name, const byte *raw, int len, byte **pic, byte **palett
 				m = 0x80 >> (x & 7);
 				v = 0;
 
-				for (i = pcx->color_planes - 1; i >= 0; i--) {
+				for (i = pcx->color_planes - 1; i >= 0; i--)
+				{
 					v <<= 1;
 					v += (line[i * bytes_per_line + (x >> 3)] & m) ? 1 : 0;
 				}
@@ -413,7 +412,7 @@ PCX_Decode(const char *name, const byte *raw, int len, byte **pic, byte **palett
 		free(line);
 	}
 	else if (pcx->color_planes == 1 &&
-		(pcx->bits_per_pixel == 2 || pcx->bits_per_pixel == 4))
+			 (pcx->bits_per_pixel == 2 || pcx->bits_per_pixel == 4))
 	{
 		int y;
 
@@ -481,7 +480,7 @@ PCX_Decode(const char *name, const byte *raw, int len, byte **pic, byte **palett
 	if (pcx->color_planes != 1 || pcx->bits_per_pixel != 8)
 	{
 		Com_DPrintf("%s: %s has uncommon flags, "
-			"could be unsupported by other engines\n",
+					"could be unsupported by other engines\n",
 			__func__, name);
 	}
 
@@ -527,7 +526,7 @@ SWL_Decode(const char *name, const byte *raw, int len, byte **pic, byte **palett
 	ofs = LittleLong(mt->offsets[0]);
 
 	if ((ofs <= 0) || (*width <= 0) || (*height <= 0) ||
-	    (((len - ofs) / *height) < *width))
+		(((len - ofs) / *height) < *width))
 	{
 		Com_DPrintf("%s: can't load %s small body\n", __func__, name);
 		return;
@@ -548,11 +547,11 @@ SWL_Decode(const char *name, const byte *raw, int len, byte **pic, byte **palett
 		{
 			size_t i;
 
-			for (i = 0; i < 256; i ++)
+			for (i = 0; i < 256; i++)
 			{
-				(*palette)[i * 3 + 0] =  mt->palette[i * 4 + 0];
-				(*palette)[i * 3 + 1] =  mt->palette[i * 4 + 1];
-				(*palette)[i * 3 + 2] =  mt->palette[i * 4 + 2];
+				(*palette)[i * 3 + 0] = mt->palette[i * 4 + 0];
+				(*palette)[i * 3 + 1] = mt->palette[i * 4 + 1];
+				(*palette)[i * 3 + 2] = mt->palette[i * 4 + 2];
 			}
 		}
 	}
@@ -577,18 +576,18 @@ M32_Decode(const char *name, const byte *raw, int len, byte **pic, int *width, i
 		return;
 	}
 
-	if (LittleLong (mt->version) != M32_VERSION)
+	if (LittleLong(mt->version) != M32_VERSION)
 	{
 		Com_DPrintf("%s: can't load %s wrong magic value.\n", __func__, name);
 		return;
 	}
 
-	*width = LittleLong (mt->width[0]);
-	*height = LittleLong (mt->height[0]);
-	ofs = LittleLong (mt->offsets[0]);
+	*width = LittleLong(mt->width[0]);
+	*height = LittleLong(mt->height[0]);
+	ofs = LittleLong(mt->offsets[0]);
 
 	if ((ofs <= 0) || (*width <= 0) || (*height <= 0) ||
-	    (((len - ofs) / *height) < (*width * 4)))
+		(((len - ofs) / *height) < (*width * 4)))
 	{
 		Com_DPrintf("%s: can't load %s small body\n", __func__, name);
 	}
@@ -621,7 +620,7 @@ M8_Decode(const char *name, const byte *raw, int len, byte **pic, byte **palette
 		return;
 	}
 
-	if (LittleLong (mt->version) != M8_VERSION)
+	if (LittleLong(mt->version) != M8_VERSION)
 	{
 		Com_Printf("%s: can't load %s, wrong magic value.\n", __func__, name);
 		return;
@@ -632,7 +631,7 @@ M8_Decode(const char *name, const byte *raw, int len, byte **pic, byte **palette
 	ofs = LittleLong(mt->offsets[0]);
 
 	if ((ofs <= 0) || (*width <= 0) || (*height <= 0) ||
-	    (((len - ofs) / *height) < *width))
+		(((len - ofs) / *height) < *width))
 	{
 		Com_Printf("%s: can't load %s, small body\n", __func__, name);
 		return;
@@ -676,7 +675,7 @@ LoadWalQ2(const char *name, const byte *raw, int len, byte **pic, byte **palette
 	ofs = LittleLong(mt->offsets[0]);
 
 	if ((ofs <= 0) || (*width <= 0) || (*height <= 0) ||
-	    (((len - ofs) / *height) < *width))
+		(((len - ofs) / *height) < *width))
 	{
 		Com_Printf("%s: can't load %s, small body\n", __func__, name);
 		return;
@@ -716,7 +715,7 @@ LoadWalDKM(const char *name, const byte *raw, int len, byte **pic, byte **palett
 	ofs = LittleLong(mt->offsets[0]);
 
 	if ((ofs <= 0) || (*width <= 0) || (*height <= 0) ||
-	    (((len - ofs) / *height) < *width))
+		(((len - ofs) / *height) < *width))
 	{
 		Com_Printf("%s: can't load %s, small body\n", __func__, name);
 		return;
@@ -766,8 +765,8 @@ LMP_Decode(const char *name, const byte *raw, int len, byte **pic,
 		return;
 	}
 
-	lmp_width = LittleLong(((int*)raw)[0]) & 0xFFFF;
-	lmp_height = LittleLong(((int*)raw)[1]) & 0xFFFF;
+	lmp_width = LittleLong(((int *)raw)[0]) & 0xFFFF;
+	lmp_height = LittleLong(((int *)raw)[1]) & 0xFFFF;
 	lmp_size = (size_t)lmp_height * lmp_width;
 	if ((lmp_size + sizeof(int) * 2) > len)
 	{
@@ -833,19 +832,16 @@ void
 Mod_RawDecodeImageWithPalette(const char *filename, const byte *raw, int len,
 	byte **pic, byte **palette, int *width, int *height, int *bitsPerPixel)
 {
-	const char* ext;
+	const char *ext;
 	int ident;
 
 	ext = COM_FileExtension(filename);
-	ident = LittleShort(*((short*)raw));
+	ident = LittleShort(*((short *)raw));
 	if (!strcmp(ext, "pcx") && (ident == PCX_IDENT))
 	{
 		PCX_Decode(filename, raw, len, pic, palette, width, height, bitsPerPixel);
 
-		if (*pic && width && height
-			&& *width == 320 && *height == 240 && *bitsPerPixel == 8
-			&& Q_strcasecmp(filename, "pics/quit.pcx") == 0
-			&& Com_BlockChecksum(raw, len) == 3329419434u)
+		if (*pic && width && height && *width == 320 && *height == 240 && *bitsPerPixel == 8 && Q_strcasecmp(filename, "pics/quit.pcx") == 0 && Com_BlockChecksum(raw, len) == 3329419434u)
 		{
 			// it's the quit screen, and the baseq2 one (identified by checksum)
 			// so fix it
@@ -916,8 +912,7 @@ typedef struct
 /* Replacement of ReRelease images */
 static const img_replacement_t img_replacements[] = {
 	{"pics/ctfsb1.pcx", "pics/tag4.pcx"},
-	{"pics/ctfsb2.pcx", "pics/tag5.pcx"}
-};
+	{"pics/ctfsb2.pcx", "pics/tag5.pcx"}};
 
 /*
  * Load only static images without animation support
@@ -952,7 +947,7 @@ Mod_LoadImageWithPalette(const char *filename, byte **pic, byte **palette,
 
 	if (!raw || len <= 0)
 	{
-		const char* ext;
+		const char *ext;
 
 		ext = COM_FileExtension(filename);
 

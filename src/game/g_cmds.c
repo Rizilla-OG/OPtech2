@@ -29,7 +29,7 @@
 #include "monster/misc/player.h"
 
 static char *
-ClientTeam(const edict_t *ent, char* value, size_t val_len)
+ClientTeam(const edict_t *ent, char *value, size_t val_len)
 {
 	char *p;
 
@@ -252,7 +252,7 @@ Cmd_Give_f(edict_t *ent)
 	if ((deathmatch->value || coop->value) && !sv_cheats->value)
 	{
 		gi.cprintf(ent, PRINT_HIGH,
-				"You must run the server with '+set cheats 1' to enable this command.\n");
+			"You must run the server with '+set cheats 1' to enable this command.\n");
 		return;
 	}
 
@@ -526,7 +526,7 @@ Cmd_ListItems_f(edict_t *ent)
 	if ((deathmatch->value || coop->value) && !sv_cheats->value)
 	{
 		gi.cprintf(ent, PRINT_HIGH,
-				"You must run the server with '+set cheats 1' to enable this command.\n");
+			"You must run the server with '+set cheats 1' to enable this command.\n");
 		return;
 	}
 
@@ -564,7 +564,7 @@ Cmd_ListItems_f(edict_t *ent)
 
 		gi.dprintf("#%d: '%s' '%s' %s #%d\n",
 			i, it->classname ? it->classname : "",
-			it->pickup_name ? it->pickup_name: "",
+			it->pickup_name ? it->pickup_name : "",
 			item_type,
 			it->quantity);
 	}
@@ -586,7 +586,7 @@ Cmd_God_f(edict_t *ent)
 	if ((deathmatch->value || coop->value) && !sv_cheats->value)
 	{
 		gi.cprintf(ent, PRINT_HIGH,
-				"You must run the server with '+set cheats 1' to enable this command.\n");
+			"You must run the server with '+set cheats 1' to enable this command.\n");
 		return;
 	}
 
@@ -620,7 +620,7 @@ Cmd_Notarget_f(edict_t *ent)
 	if ((deathmatch->value || coop->value) && !sv_cheats->value)
 	{
 		gi.cprintf(ent, PRINT_HIGH,
-				"You must run the server with '+set cheats 1' to enable this command.\n");
+			"You must run the server with '+set cheats 1' to enable this command.\n");
 		return;
 	}
 
@@ -654,7 +654,7 @@ Cmd_Noclip_f(edict_t *ent)
 	if ((deathmatch->value || coop->value) && !sv_cheats->value)
 	{
 		gi.cprintf(ent, PRINT_HIGH,
-				"You must run the server with '+set cheats 1' to enable this command.\n");
+			"You must run the server with '+set cheats 1' to enable this command.\n");
 		return;
 	}
 
@@ -1305,8 +1305,8 @@ Cmd_Players_f(edict_t *ent)
 	for (i = 0; i < count; i++)
 	{
 		Com_sprintf(small, sizeof(small), "%3i %s\n",
-				game.clients[index[i]].ps_rrstats[STAT_FRAGS],
-				game.clients[index[i]].pers.netname);
+			game.clients[index[i]].ps_rrstats[STAT_FRAGS],
+			game.clients[index[i]].pers.netname);
 
 		if (strlen(small) + strlen(large) > sizeof(large) - 100)
 		{
@@ -1444,7 +1444,7 @@ Cmd_Wave_f(edict_t *ent)
 	}
 
 	P_SetAnimGroup(ent, animname, firstframe, lastframe, 0);
-	ent->s.frame --;
+	ent->s.frame--;
 }
 
 qboolean
@@ -1661,12 +1661,12 @@ Cmd_PlayerList_f(edict_t *ent)
 		}
 
 		Com_sprintf(st_text, sizeof(st_text), "%02d:%02d %4d %3d %s%s\n",
-				(level.framenum - e2->client->resp.enterframe) / 600,
-				((level.framenum - e2->client->resp.enterframe) % 600) / 10,
-				e2->client->ping,
-				e2->client->resp.score,
-				e2->client->pers.netname,
-				e2->client->resp.spectator ? " (spectator)" : "");
+			(level.framenum - e2->client->resp.enterframe) / 600,
+			((level.framenum - e2->client->resp.enterframe) % 600) / 10,
+			e2->client->ping,
+			e2->client->resp.score,
+			e2->client->pers.netname,
+			e2->client->resp.spectator ? " (spectator)" : "");
 
 		text_len = strlen(text);
 
@@ -1865,19 +1865,19 @@ Cmd_SpawnOnStart_f(edict_t *ent)
 	}
 
 	while ((cur = G_Find(cur, FOFS(classname),
-		"info_player_deathmatch")) != NULL)
+				"info_player_deathmatch")) != NULL)
 	{
 		Cmd_SpawnOnStartByClass(gi.argv(1), cur->s.origin, scale);
 	}
 
 	while ((cur = G_Find(cur, FOFS(classname),
-		"info_player_coop")) != NULL)
+				"info_player_coop")) != NULL)
 	{
 		Cmd_SpawnOnStartByClass(gi.argv(1), cur->s.origin, scale);
 	}
 
 	while ((cur = G_Find(cur, FOFS(classname),
-		"info_player_start")) != NULL)
+				"info_player_start")) != NULL)
 	{
 		Cmd_SpawnOnStartByClass(gi.argv(1), cur->s.origin, scale);
 	}
@@ -2364,7 +2364,8 @@ Cmd_CycleWeap_f(edict_t *ent)
 	}
 
 	weap = cycle_weapon(ent);
-	if (!weap) return;
+	if (!weap)
+		return;
 
 	cl = ent->client;
 	if (cl->pers.inventory[ITEM_INDEX(weap)] <= 0)
@@ -2604,12 +2605,12 @@ ClientCommand(edict_t *ent)
 		Cmd_InvDrop_f(ent);
 	}
 	else if (Q_stricmp(cmd, "weapprev") == 0 ||
-		Q_stricmp(cmd, "cl_weapprev") == 0)
+			 Q_stricmp(cmd, "cl_weapprev") == 0)
 	{
 		Cmd_WeapPrev_f(ent);
 	}
 	else if (Q_stricmp(cmd, "weapnext") == 0 ||
-		Q_stricmp(cmd, "cl_weapnext") == 0)
+			 Q_stricmp(cmd, "cl_weapnext") == 0)
 	{
 		Cmd_WeapNext_f(ent);
 	}

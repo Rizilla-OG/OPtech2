@@ -60,7 +60,7 @@ monster_muzzleflash2(const edict_t *self, const vec3_t start, int flashtype)
 
 void
 monster_fire_bullet(edict_t *self, vec3_t start, vec3_t dir, int damage,
-		int kick, int hspread, int vspread, int flashtype)
+	int kick, int hspread, int vspread, int flashtype)
 {
 	if (!self)
 	{
@@ -74,7 +74,7 @@ monster_fire_bullet(edict_t *self, vec3_t start, vec3_t dir, int damage,
 
 void
 monster_fire_shotgun(edict_t *self, vec3_t start, vec3_t aimdir, int damage,
-		int kick, int hspread, int vspread, int count, int flashtype)
+	int kick, int hspread, int vspread, int count, int flashtype)
 {
 	if (!self)
 	{
@@ -82,14 +82,14 @@ monster_fire_shotgun(edict_t *self, vec3_t start, vec3_t aimdir, int damage,
 	}
 
 	fire_shotgun(self, start, aimdir, damage, kick, hspread,
-			vspread, count, MOD_UNKNOWN);
+		vspread, count, MOD_UNKNOWN);
 
 	monster_muzzleflash2(self, start, flashtype);
 }
 
 void
 monster_fire_blaster(edict_t *self, const vec3_t start, const vec3_t dir, int damage,
-		int speed, int flashtype, int effect)
+	int speed, int flashtype, int effect)
 {
 	if (!self)
 	{
@@ -103,7 +103,7 @@ monster_fire_blaster(edict_t *self, const vec3_t start, const vec3_t dir, int da
 
 void
 monster_fire_blueblaster(edict_t *self, const vec3_t start, const vec3_t aimdir, int damage,
-		int speed, int flashtype, int effect)
+	int speed, int flashtype, int effect)
 {
 	if (!self)
 	{
@@ -117,7 +117,7 @@ monster_fire_blueblaster(edict_t *self, const vec3_t start, const vec3_t aimdir,
 
 void
 monster_fire_blaster2(edict_t *self, vec3_t start, vec3_t dir, int damage,
-		int speed, int flashtype, int effect)
+	int speed, int flashtype, int effect)
 {
 	if (!self)
 	{
@@ -131,7 +131,7 @@ monster_fire_blaster2(edict_t *self, vec3_t start, vec3_t dir, int damage,
 
 void
 monster_fire_ionripper(edict_t *self, vec3_t start, vec3_t dir, int damage,
-		int speed, int flashtype, int effect)
+	int speed, int flashtype, int effect)
 {
 	if (!self)
 	{
@@ -145,7 +145,7 @@ monster_fire_ionripper(edict_t *self, vec3_t start, vec3_t dir, int damage,
 
 void
 monster_fire_heat(edict_t *self, vec3_t start, vec3_t dir, int damage,
-		int speed, int flashtype)
+	int speed, int flashtype)
 {
 	if (!self)
 	{
@@ -159,7 +159,7 @@ monster_fire_heat(edict_t *self, vec3_t start, vec3_t dir, int damage,
 
 void
 monster_fire_tracker(edict_t *self, vec3_t start, vec3_t dir, int damage,
-		int speed, edict_t *enemy, int flashtype)
+	int speed, edict_t *enemy, int flashtype)
 {
 	if (!self || !enemy)
 	{
@@ -173,7 +173,7 @@ monster_fire_tracker(edict_t *self, vec3_t start, vec3_t dir, int damage,
 
 void
 monster_fire_heatbeam(edict_t *self, vec3_t start, vec3_t dir, vec3_t offset,
-		int damage, int kick, int flashtype)
+	int damage, int kick, int flashtype)
 {
 	if (!self)
 	{
@@ -205,7 +205,7 @@ dabeam_hit(edict_t *self)
 	while (1)
 	{
 		tr = gi.trace(start, NULL, NULL, end, ignore,
-				CONTENTS_SOLID | CONTENTS_MONSTER | CONTENTS_DEADMONSTER);
+			CONTENTS_SOLID | CONTENTS_MONSTER | CONTENTS_DEADMONSTER);
 
 		if (!tr.ent)
 		{
@@ -217,8 +217,8 @@ dabeam_hit(edict_t *self)
 			(tr.ent != self->owner))
 		{
 			T_Damage(tr.ent, self, self->owner, self->movedir, tr.endpos,
-					vec3_origin, self->dmg, skill->value, DAMAGE_ENERGY,
-					MOD_TARGET_LASER);
+				vec3_origin, self->dmg, skill->value, DAMAGE_ENERGY,
+				MOD_TARGET_LASER);
 		}
 
 		if (self->dmg < 0) /* healer ray */
@@ -322,7 +322,7 @@ monster_dabeam(edict_t *self)
 
 void
 monster_fire_grenade(edict_t *self, vec3_t start, vec3_t aimdir,
-		int damage, int speed, int flashtype)
+	int damage, int speed, int flashtype)
 {
 	if (!self)
 	{
@@ -336,7 +336,7 @@ monster_fire_grenade(edict_t *self, vec3_t start, vec3_t aimdir,
 
 void
 monster_fire_rocket(edict_t *self, vec3_t start, vec3_t dir,
-		int damage, int speed, int flashtype)
+	int damage, int speed, int flashtype)
 {
 	if (!self)
 	{
@@ -350,7 +350,7 @@ monster_fire_rocket(edict_t *self, vec3_t start, vec3_t dir,
 
 void
 monster_fire_railgun(edict_t *self, vec3_t start, vec3_t aimdir,
-		int damage, int kick, int flashtype)
+	int damage, int kick, int flashtype)
 {
 	if (!self)
 	{
@@ -367,8 +367,8 @@ monster_fire_railgun(edict_t *self, vec3_t start, vec3_t aimdir,
 
 void
 monster_fire_bfg(edict_t *self, vec3_t start, vec3_t aimdir,
-		int damage, int speed, int kick /* unused */, float damage_radius,
-		int flashtype)
+	int damage, int speed, int kick /* unused */, float damage_radius,
+	int flashtype)
 {
 	if (!self)
 	{
@@ -578,7 +578,7 @@ M_CheckGround(edict_t *ent)
 	point[2] = ent->s.origin[2] + (0.25 * ent->gravityVector[2]);
 
 	trace = gi.trace(ent->s.origin, ent->mins, ent->maxs, point,
-			ent, MASK_MONSTERSOLID);
+		ent, MASK_MONSTERSOLID);
 
 	/* check steepness */
 	if (ent->gravityVector[2] < 0) /* normal gravity */
@@ -619,8 +619,8 @@ M_CatagorizePosition(edict_t *ent)
 	}
 
 	/* get waterlevel */
-	point[0] = (ent->absmax[0] + ent->absmin[0])/2;
-	point[1] = (ent->absmax[1] + ent->absmin[1])/2;
+	point[0] = (ent->absmax[0] + ent->absmin[0]) / 2;
+	point[1] = (ent->absmax[1] + ent->absmin[1]) / 2;
 	point[2] = ent->absmin[2] + 2;
 	cont = gi.pointcontents(point);
 
@@ -682,7 +682,7 @@ M_WorldEffects(edict_t *ent)
 					}
 
 					T_Damage(ent, world, world, vec3_origin, ent->s.origin,
-							vec3_origin, dmg, 0, DAMAGE_NO_ARMOR, MOD_WATER);
+						vec3_origin, dmg, 0, DAMAGE_NO_ARMOR, MOD_WATER);
 					ent->pain_debounce_time = level.time + 1;
 				}
 			}
@@ -708,7 +708,7 @@ M_WorldEffects(edict_t *ent)
 					}
 
 					T_Damage(ent, world, world, vec3_origin, ent->s.origin,
-							vec3_origin, dmg, 0, DAMAGE_NO_ARMOR, MOD_WATER);
+						vec3_origin, dmg, 0, DAMAGE_NO_ARMOR, MOD_WATER);
 					ent->pain_debounce_time = level.time + 1;
 				}
 			}
@@ -719,8 +719,7 @@ M_WorldEffects(edict_t *ent)
 	{
 		if (ent->flags & FL_INWATER)
 		{
-			gi.sound(ent, CHAN_BODY, gi.soundindex(
-							"player/watr_out.wav"), 1, ATTN_NORM, 0);
+			gi.sound(ent, CHAN_BODY, gi.soundindex("player/watr_out.wav"), 1, ATTN_NORM, 0);
 			ent->flags &= ~FL_INWATER;
 		}
 
@@ -733,7 +732,7 @@ M_WorldEffects(edict_t *ent)
 		{
 			ent->damage_debounce_time = level.time + 0.2;
 			T_Damage(ent, world, world, vec3_origin, ent->s.origin,
-					vec3_origin, 10 * ent->waterlevel, 0, 0, MOD_LAVA);
+				vec3_origin, 10 * ent->waterlevel, 0, 0, MOD_LAVA);
 		}
 	}
 
@@ -743,7 +742,7 @@ M_WorldEffects(edict_t *ent)
 		{
 			ent->damage_debounce_time = level.time + 1;
 			T_Damage(ent, world, world, vec3_origin, ent->s.origin,
-					vec3_origin, 4 * ent->waterlevel, 0, 0, MOD_SLIME);
+				vec3_origin, 4 * ent->waterlevel, 0, 0, MOD_SLIME);
 		}
 	}
 
@@ -755,24 +754,20 @@ M_WorldEffects(edict_t *ent)
 			{
 				if (random() <= 0.5)
 				{
-					gi.sound(ent, CHAN_BODY, gi.soundindex(
-									"player/lava1.wav"), 1, ATTN_NORM, 0);
+					gi.sound(ent, CHAN_BODY, gi.soundindex("player/lava1.wav"), 1, ATTN_NORM, 0);
 				}
 				else
 				{
-					gi.sound(ent, CHAN_BODY, gi.soundindex(
-									"player/lava2.wav"), 1, ATTN_NORM, 0);
+					gi.sound(ent, CHAN_BODY, gi.soundindex("player/lava2.wav"), 1, ATTN_NORM, 0);
 				}
 			}
 			else if (ent->watertype & CONTENTS_SLIME)
 			{
-				gi.sound(ent, CHAN_BODY, gi.soundindex(
-								"player/watr_in.wav"), 1, ATTN_NORM, 0);
+				gi.sound(ent, CHAN_BODY, gi.soundindex("player/watr_in.wav"), 1, ATTN_NORM, 0);
 			}
 			else if (ent->watertype & CONTENTS_WATER)
 			{
-				gi.sound(ent, CHAN_BODY, gi.soundindex(
-								"player/watr_in.wav"), 1, ATTN_NORM, 0);
+				gi.sound(ent, CHAN_BODY, gi.soundindex("player/watr_in.wav"), 1, ATTN_NORM, 0);
 			}
 		}
 
@@ -806,7 +801,7 @@ M_droptofloor(edict_t *ent)
 	}
 
 	trace = gi.trace(ent->s.origin, ent->mins, ent->maxs, end,
-			ent, MASK_MONSTERSOLID);
+		ent, MASK_MONSTERSOLID);
 
 	if ((trace.fraction == 1) || trace.allsolid)
 	{
@@ -915,12 +910,11 @@ M_GetModelIndex(edict_t *self)
 			char *s;
 
 			/* get selected player model from skin */
-			Q_strlcpy(skinname, Info_ValueForKey(
-				self->client->pers.userinfo, "skin"), sizeof(skinname));
+			Q_strlcpy(skinname, Info_ValueForKey(self->client->pers.userinfo, "skin"), sizeof(skinname));
 
 			s = skinname;
 
-			while(*s)
+			while (*s)
 			{
 				if (*s == '/')
 				{
@@ -971,7 +965,7 @@ static qboolean
 M_SetAnimGroupFrameValuesInt(edict_t *self, const char *name,
 	int *ofs_frames, int *num_frames, int select)
 {
-	const dmdxframegroup_t * frames;
+	const dmdxframegroup_t *frames;
 	int num, i, modelindex, skipcount;
 
 	skipcount = 0;
@@ -1026,7 +1020,7 @@ M_SetAnimGroupFrameValuesInt(edict_t *self, const char *name,
 void
 M_SetStandMinMax(edict_t *ent, float *mins, float *maxs)
 {
-	const dmdxframegroup_t * frames;
+	const dmdxframegroup_t *frames;
 	int num, i, modelindex;
 
 	modelindex = M_GetModelIndex(ent);
@@ -1091,8 +1085,8 @@ M_SetAnimGroupFrameValues(edict_t *self, const char *name,
 		M_SetAnimGroupFrameValuesInt(self, "duck", ofs_frames, num_frames, select);
 	}
 	else if (!strcmp(name, "swim") ||
-			!strcmp(name, "runs") ||
-			!strcmp(name, "jump"))
+			 !strcmp(name, "runs") ||
+			 !strcmp(name, "jump"))
 	{
 		if (!M_SetAnimGroupFrameValuesInt(self, "run", ofs_frames, num_frames, select))
 		{
@@ -1101,7 +1095,7 @@ M_SetAnimGroupFrameValues(edict_t *self, const char *name,
 		}
 	}
 	else if (!strcmp(name, "run") ||
-			!strcmp(name, "fly"))
+			 !strcmp(name, "fly"))
 	{
 		/* no run, fly, swim animations */
 		M_SetAnimGroupFrameValuesInt(self, "walk", ofs_frames, num_frames, select);
@@ -1126,9 +1120,9 @@ M_FixStuckMonster(edict_t *self)
 	if (tr.startsolid)
 	{
 		gi.dprintf("%s: %s stuck in solid at %s\n",
-				__func__,
-				self->classname,
-				vtos(self->s.origin));
+			__func__,
+			self->classname,
+			vtos(self->s.origin));
 	}
 }
 
@@ -1344,25 +1338,25 @@ M_MoveFrame(edict_t *self)
 				}
 			}
 			else if (self->monsterinfo.action &&
-				self->monsterinfo.run &&
-				(!strcmp(self->monsterinfo.action, "attack") ||
-				 !strcmp(self->monsterinfo.action, "activate") ||
-				 !strcmp(self->monsterinfo.action, "pain") ||
-				 !strcmp(self->monsterinfo.action, "dodge") ||
-				 !strcmp(self->monsterinfo.action, "melee")))
+					 self->monsterinfo.run &&
+					 (!strcmp(self->monsterinfo.action, "attack") ||
+						 !strcmp(self->monsterinfo.action, "activate") ||
+						 !strcmp(self->monsterinfo.action, "pain") ||
+						 !strcmp(self->monsterinfo.action, "dodge") ||
+						 !strcmp(self->monsterinfo.action, "melee")))
 			{
 				/* last frame in pain / attack go to run action */
 				self->monsterinfo.run(self);
 			}
 			else if (self->monsterinfo.action &&
-				self->monsterinfo.idle &&
-				(!strcmp(self->monsterinfo.action, "deactivate")))
+					 self->monsterinfo.idle &&
+					 (!strcmp(self->monsterinfo.action, "deactivate")))
 			{
 				/* last frame in deactivate go to idle action */
 				self->monsterinfo.idle(self);
 			}
 			else if (self->monsterinfo.action &&
-				!strcmp(self->monsterinfo.action, "death"))
+					 !strcmp(self->monsterinfo.action, "death"))
 			{
 				/* last frame in pain go to death action */
 				monster_dynamic_dead(self);
@@ -1450,22 +1444,22 @@ M_MoveFrame(edict_t *self)
 			}
 		}
 		else if (!strcmp(self->monsterinfo.action, "stand") ||
-			!strcmp(self->monsterinfo.action, "hover") ||
-			!strcmp(self->monsterinfo.action, "standidle") ||
-			!strcmp(self->monsterinfo.action, "idle"))
+				 !strcmp(self->monsterinfo.action, "hover") ||
+				 !strcmp(self->monsterinfo.action, "standidle") ||
+				 !strcmp(self->monsterinfo.action, "idle"))
 		{
 			ai_stand(self, 0);
 		}
 		else if (!strcmp(self->monsterinfo.action, "pain") ||
-			!strcmp(self->monsterinfo.action, "activate") ||
-			!strcmp(self->monsterinfo.action, "deactivate") ||
-			!strcmp(self->monsterinfo.action, "death") ||
-			!strcmp(self->monsterinfo.action, "dodge"))
+				 !strcmp(self->monsterinfo.action, "activate") ||
+				 !strcmp(self->monsterinfo.action, "deactivate") ||
+				 !strcmp(self->monsterinfo.action, "death") ||
+				 !strcmp(self->monsterinfo.action, "dodge"))
 		{
 			ai_move(self, 0);
 		}
 		else if (!strcmp(self->monsterinfo.action, "attack") ||
-			!strcmp(self->monsterinfo.action, "melee"))
+				 !strcmp(self->monsterinfo.action, "melee"))
 		{
 			ai_charge(self, 0);
 		}
@@ -1490,10 +1484,8 @@ M_MoveFrame(edict_t *self)
 
 		middle = (lastframe - firstframe) / 2;
 
-		if ((middle == index) && (
-			!strcmp(self->monsterinfo.action, "attack") ||
-			!strcmp(self->monsterinfo.action, "melee")
-		))
+		if ((middle == index) && (!strcmp(self->monsterinfo.action, "attack") ||
+									 !strcmp(self->monsterinfo.action, "melee")))
 		{
 			monster_dynamic_damage(self);
 		}
@@ -1505,7 +1497,6 @@ monster_dynamic_damage(edict_t *self)
 {
 	vec3_t dir;
 	int damage;
-
 
 	if (!self->enemy || ((self->dmg <= 0) && (self->dmg_range <= 0)))
 	{
@@ -1719,13 +1710,13 @@ monster_dynamic_dodge(edict_t *self, edict_t *attacker, float eta,
 
 void
 monster_dynamic_pain_noanim(edict_t *self, edict_t *other /* unused */,
-		float kick /* unused */, int damage)
+	float kick /* unused */, int damage)
 {
 }
 
 void
 monster_dynamic_pain(edict_t *self, edict_t *other /* unused */,
-		float kick /* unused */, int damage)
+	float kick /* unused */, int damage)
 {
 	if (!self)
 	{
@@ -1775,7 +1766,7 @@ monster_dynamic_sight(edict_t *self, edict_t *other /* unused */)
 void
 monster_dynamic_setinfo(edict_t *self)
 {
-	const dmdxframegroup_t * frames;
+	const dmdxframegroup_t *frames;
 	int num;
 
 	if (!self)
@@ -1817,7 +1808,7 @@ monster_dynamic_setinfo(edict_t *self)
 				self->die = monster_dynamic_die;
 			}
 			else if (!strcmp(frames[i].name, "dodge") ||
-				!strcmp(frames[i].name, "duck"))
+					 !strcmp(frames[i].name, "duck"))
 			{
 				self->monsterinfo.dodge = monster_dynamic_dodge;
 			}
@@ -1846,7 +1837,7 @@ static const char *object_actions[] = {
 void
 object_spawn(edict_t *self)
 {
-	const dmdxframegroup_t * frames;
+	const dmdxframegroup_t *frames;
 	int i, num;
 
 	if (!self)
@@ -1863,7 +1854,7 @@ object_spawn(edict_t *self)
 	}
 
 	/* need to use static strings */
-	for (i = 0; i < ARRLEN(object_actions); i ++)
+	for (i = 0; i < ARRLEN(object_actions); i++)
 	{
 		if (!strcmp(frames[0].name, object_actions[i]))
 		{
@@ -2272,7 +2263,7 @@ monster_start(edict_t *self)
 			self->spawnflags &= ~SPAWNFLAG_MONSTER_TRIGGER_SPAWN;
 		}
 
-		gi.dprintf ("triggered %s at %s has no targetname\n", self->classname, vtos (self->s.origin));
+		gi.dprintf("triggered %s at %s has no targetname\n", self->classname, vtos(self->s.origin));
 	}
 
 	/* optech2: re-release hackflags 1 and 4 (Quake II 64's scripted
@@ -2340,7 +2331,7 @@ monster_start(edict_t *self)
 		if (!self->item)
 		{
 			gi.dprintf("%s at %s has bad item: %s\n", self->classname,
-					vtos(self->s.origin), st.item);
+				vtos(self->s.origin), st.item);
 		}
 	}
 
@@ -2348,8 +2339,8 @@ monster_start(edict_t *self)
 	if (self->monsterinfo.currentmove)
 	{
 		self->s.frame = self->monsterinfo.currentmove->firstframe +
-			(randk() % (self->monsterinfo.currentmove->lastframe -
-					   self->monsterinfo.currentmove->firstframe + 1));
+						(randk() % (self->monsterinfo.currentmove->lastframe -
+									   self->monsterinfo.currentmove->firstframe + 1));
 	}
 	else if (self->monsterinfo.action)
 	{
@@ -2411,7 +2402,7 @@ monster_start_go(edict_t *self)
 		if (notcombat && self->combattarget)
 		{
 			gi.dprintf("%s at %s has target with mixed types\n",
-					self->classname, vtos(self->s.origin));
+				self->classname, vtos(self->s.origin));
 		}
 
 		if (fixup)
@@ -2428,15 +2419,15 @@ monster_start_go(edict_t *self)
 		target = NULL;
 
 		while ((target = G_Find(target, FOFS(targetname),
-						self->combattarget)) != NULL)
+					self->combattarget)) != NULL)
 		{
 			if (strcmp(target->classname, "point_combat") != 0)
 			{
 				gi.dprintf("%s at (%i %i %i) has a bad combattarget %s : %s at (%i %i %i)\n",
-						self->classname, (int)self->s.origin[0], (int)self->s.origin[1],
-						(int)self->s.origin[2], self->combattarget, target->classname,
-						(int)target->s.origin[0], (int)target->s.origin[1],
-						(int)target->s.origin[2]);
+					self->classname, (int)self->s.origin[0], (int)self->s.origin[1],
+					(int)self->s.origin[2], self->combattarget, target->classname,
+					(int)target->s.origin[0], (int)target->s.origin[1],
+					(int)target->s.origin[2]);
 			}
 		}
 	}
@@ -2451,7 +2442,7 @@ monster_start_go(edict_t *self)
 		if (!self->movetarget)
 		{
 			gi.dprintf("%s can't find target %s at %s\n", self->classname,
-					self->target, vtos(self->s.origin));
+				self->target, vtos(self->s.origin));
 			self->target = NULL;
 			self->monsterinfo.pausetime = HOLD_FOREVER;
 			if (!spawn_dead)
@@ -2604,7 +2595,7 @@ walkmonster_start_go(edict_t *self)
 			if (!M_walkmove(self, 0, 0))
 			{
 				gi.dprintf("%s in solid at %s\n", self->classname,
-						vtos(self->s.origin));
+					vtos(self->s.origin));
 			}
 		}
 	}

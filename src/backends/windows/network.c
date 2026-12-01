@@ -102,7 +102,7 @@ NetadrToSockadr(netadr_t *a, struct sockaddr_storage *s)
 			if (error)
 			{
 				Com_Printf("%s: inet_pton: %s",
-						__func__, gai_strerror(error));
+					__func__, gai_strerror(error));
 				return;
 			}
 
@@ -122,8 +122,8 @@ NetadrToSockadr(netadr_t *a, struct sockaddr_storage *s)
 			{
 				s->ss_family = AF_INET;
 				memcpy(&((struct sockaddr_in *)s)->sin_addr,
-						&((struct in6_addr *)a->ip)->s6_addr[12],
-						sizeof(struct in_addr));
+					&((struct in6_addr *)a->ip)->s6_addr[12],
+					sizeof(struct in_addr));
 				((struct sockaddr_in *)s)->sin_port = a->port;
 			}
 			else
@@ -157,7 +157,7 @@ SockadrToNetadr(struct sockaddr_storage *s, netadr_t *a)
 
 	if (s->ss_family == AF_INET)
 	{
-		*(int *) &a->ip = *(int *)&((struct sockaddr_in *)s)->sin_addr;
+		*(int *)&a->ip = *(int *)&((struct sockaddr_in *)s)->sin_addr;
 		a->port = ((struct sockaddr_in *)s)->sin_port;
 		a->type = NA_IP;
 	}
@@ -168,8 +168,8 @@ SockadrToNetadr(struct sockaddr_storage *s, netadr_t *a)
 		if (IN6_IS_ADDR_V4MAPPED((struct in6_addr *)&s6->sin6_addr))
 		{
 			memcpy(a->ip,
-					(struct in_addr *)&s6->sin6_addr.s6_addr[12],
-					sizeof(struct in_addr));
+				(struct in_addr *)&s6->sin6_addr.s6_addr[12],
+				sizeof(struct in_addr));
 			a->port = ((struct sockaddr_in *)s)->sin_port;
 			a->type = NA_IP;
 		}
@@ -232,7 +232,6 @@ NET_CompareAdr(netadr_t a, netadr_t b)
 
 	return false;
 }
-
 
 qboolean
 NET_CompareBaseAdr(netadr_t a, netadr_t b)
@@ -308,8 +307,8 @@ NET_BaseAdrToString(netadr_t a)
 			{
 				ss.ss_family = AF_INET;
 				memcpy(&((struct sockaddr_in *)&ss)->sin_addr,
-						&((struct in6_addr *)a.ip)->s6_addr[12],
-						sizeof(struct in_addr));
+					&((struct in6_addr *)a.ip)->s6_addr[12],
+					sizeof(struct in_addr));
 			}
 			else
 			{
@@ -319,7 +318,7 @@ NET_BaseAdrToString(netadr_t a)
 			}
 
 			if (getnameinfo((struct sockaddr *)&ss, sizeof(struct sockaddr_in6),
-						s, sizeof(s), NULL, 0, NI_NUMERICHOST))
+					s, sizeof(s), NULL, 0, NI_NUMERICHOST))
 			{
 				Com_sprintf(s, sizeof(s), "<invalid>");
 			}
@@ -327,8 +326,7 @@ NET_BaseAdrToString(netadr_t a)
 			else
 			{
 				if ((a.type == NA_MULTICAST6) ||
-					IN6_IS_ADDR_LINKLOCAL(&((struct sockaddr_in6 *)&ss)->
-								sin6_addr))
+					IN6_IS_ADDR_LINKLOCAL(&((struct sockaddr_in6 *)&ss)->sin6_addr))
 				{
 
 					/* If the address is multicast (link) or a
@@ -345,7 +343,7 @@ NET_BaseAdrToString(netadr_t a)
 						char tmp[64];
 
 						Com_sprintf(tmp, sizeof(tmp), "%s%%%d", s,
-								s6->sin6_scope_id);
+							s6->sin6_scope_id);
 						memcpy(s, tmp, sizeof(s));
 					}
 				}
@@ -406,7 +404,7 @@ NET_StringToSockaddr(const char *s, struct sockaddr_storage *sadr)
 	{
 		addrs++;
 
-		for ( ; *space && *space != ']'; space++)
+		for (; *space && *space != ']'; space++)
 		{
 		}
 
@@ -419,7 +417,7 @@ NET_StringToSockaddr(const char *s, struct sockaddr_storage *sadr)
 		*space++ = '\0';
 	}
 
-	for ( ; *space; space++)
+	for (; *space; space++)
 	{
 		if (*space == ':')
 		{
@@ -432,7 +430,7 @@ NET_StringToSockaddr(const char *s, struct sockaddr_storage *sadr)
 	{
 		/* Error */
 		Com_Printf("%s: string %s:\n%s\n", s,
-				__func__, gai_strerror(err));
+			__func__, gai_strerror(err));
 		return false;
 	}
 
@@ -449,8 +447,8 @@ NET_StringToSockaddr(const char *s, struct sockaddr_storage *sadr)
 			memcpy(sadr, resultp->ai_addr, resultp->ai_addrlen);
 			break;
 		default:
-			Com_Printf ("NET_StringToSockaddr: string %s:\nprotocol family %d not supported\n",
-					s, resultp->ai_family);
+			Com_Printf("NET_StringToSockaddr: string %s:\nprotocol family %d not supported\n",
+				s, resultp->ai_family);
 			return 0;
 	}
 
@@ -714,14 +712,14 @@ NET_SendPacket(netsrc_t sock, int length, const void *data, netadr_t to)
 			   passed a multicast address of the
 			   form ff0x::xxx%multicast_interface */
 			error = getnameinfo((struct sockaddr *)s6,
-						sizeof(struct sockaddr_in6),
-						tmp, sizeof(tmp), NULL, 0,
-						NI_NUMERICHOST);
+				sizeof(struct sockaddr_in6),
+				tmp, sizeof(tmp), NULL, 0,
+				NI_NUMERICHOST);
 
 			if (error)
 			{
 				Com_Printf("%s: getnameinfo: %s",
-						__func__, gai_strerror(error));
+					__func__, gai_strerror(error));
 				return;
 			}
 
@@ -732,7 +730,7 @@ NET_SendPacket(netsrc_t sock, int length, const void *data, netadr_t to)
 
 				Com_sprintf(mcast_addr, sizeof(mcast_addr), "%s", tmp);
 				Com_sprintf(mcast_port, sizeof(mcast_port), "%d",
-						ntohs(s6->sin6_port));
+					ntohs(s6->sin6_port));
 				memset(&hints, 0, sizeof(hints));
 				hints.ai_family = AF_INET6;
 				hints.ai_socktype = SOCK_DGRAM;
@@ -743,7 +741,7 @@ NET_SendPacket(netsrc_t sock, int length, const void *data, netadr_t to)
 				if (error)
 				{
 					Com_Printf("%s: getaddrinfo: %s",
-							__func__, gai_strerror(error));
+						__func__, gai_strerror(error));
 					return;
 				}
 
@@ -753,14 +751,14 @@ NET_SendPacket(netsrc_t sock, int length, const void *data, netadr_t to)
 			else
 			{
 				Com_Printf("%s: IPv6 multicast destination but +set multicast not specified: %s",
-						__func__, tmp);
+					__func__, tmp);
 				return;
 			}
 		}
 	}
 
 	ret = sendto(net_socket, data, length, 0,
-			(struct sockaddr *)&addr, addr_size);
+		(struct sockaddr *)&addr, addr_size);
 
 	if (ret == -1)
 	{
@@ -775,7 +773,7 @@ NET_SendPacket(netsrc_t sock, int length, const void *data, netadr_t to)
 		/* some PPP links dont allow broadcasts */
 		if ((err == WSAEADDRNOTAVAIL) &&
 			((to.type == NA_BROADCAST) ||
-			 (to.type == NA_BROADCAST_IPX)))
+				(to.type == NA_BROADCAST_IPX)))
 		{
 			return;
 		}
@@ -783,19 +781,19 @@ NET_SendPacket(netsrc_t sock, int length, const void *data, netadr_t to)
 		if (dedicated->value) /* let dedicated servers continue after errors */
 		{
 			Com_Printf("%s ERROR: %s to %s\n", __func__, NET_ErrorString(),
-					NET_AdrToString(to));
+				NET_AdrToString(to));
 		}
 		else
 		{
 			if (err == WSAEADDRNOTAVAIL)
 			{
 				Com_DPrintf("%s Warning: %s : %s\n",
-						__func__, NET_ErrorString(), NET_AdrToString(to));
+					__func__, NET_ErrorString(), NET_AdrToString(to));
 			}
 			else
 			{
 				Com_Printf("%s ERROR: %s to %s\n",
-						__func__, NET_ErrorString(), NET_AdrToString(to));
+					__func__, NET_ErrorString(), NET_AdrToString(to));
 			}
 		}
 	}
@@ -846,7 +844,7 @@ NET_IPSocket(char *net_interface, int port, netsrc_t type, int family)
 	if ((Error = getaddrinfo(Host, Service, &hints, &res)))
 	{
 		Com_Printf("%s ERROR: getaddrinfo: %s\n",
-				__func__, gai_strerror(Error));
+			__func__, gai_strerror(Error));
 		return 0;
 	}
 
@@ -867,10 +865,10 @@ NET_IPSocket(char *net_interface, int port, netsrc_t type, int family)
 		}
 
 		if (setsockopt(newsocket, SOL_SOCKET, SO_REUSEADDR, (char *)&one,
-					sizeof(one)))
+				sizeof(one)))
 		{
 			printf("%s: setsockopt(SO_REUSEADDR) failed: %u\n",
-					__func__, WSAGetLastError());
+				__func__, WSAGetLastError());
 			closesocket(newsocket);
 			continue;
 		}
@@ -879,10 +877,10 @@ NET_IPSocket(char *net_interface, int port, netsrc_t type, int family)
 		{
 			/* make it broadcast capable */
 			if (setsockopt(newsocket, SOL_SOCKET, SO_BROADCAST, (char *)&one,
-						sizeof(one)))
+					sizeof(one)))
 			{
 				Com_Printf("ERROR: %s: setsockopt SO_BROADCAST:%s\n",
-						__func__, strerror(errno));
+					__func__, strerror(errno));
 				closesocket(newsocket);
 				freeaddrinfo(res);
 				return 0;
@@ -932,11 +930,11 @@ NET_IPSocket(char *net_interface, int port, netsrc_t type, int family)
 				mreq.ipv6mr_interface = (int)mcast->value;
 
 				if (setsockopt(newsocket, IPPROTO_IPV6, IPV6_MULTICAST_IF,
-							(char *)&mreq.ipv6mr_interface,
-							sizeof(mreq.ipv6mr_interface)) < 0)
+						(char *)&mreq.ipv6mr_interface,
+						sizeof(mreq.ipv6mr_interface)) < 0)
 				{
 					Com_Printf("%s: IPV6_MULTICAST_IF: %s\n",
-							__func__, strerror(errno));
+						__func__, strerror(errno));
 				}
 
 				/* Join multicast group ONLY if server */
@@ -951,22 +949,22 @@ NET_IPSocket(char *net_interface, int port, netsrc_t type, int family)
 					if ((Error = getaddrinfo(QUAKE2MCAST, NULL, &hints, &res)))
 					{
 						Com_Printf("%s: getaddrinfo: %s\n",
-								__func__, gai_strerror(Error));
+							__func__, gai_strerror(Error));
 						break;
 					}
 
 					memcpy(&mreq.ipv6mr_multiaddr.s6_addr,
-							&((struct sockaddr_in6 *)(res->ai_addr))->sin6_addr,
-							sizeof(mreq.ipv6mr_multiaddr.s6_addr));
+						&((struct sockaddr_in6 *)(res->ai_addr))->sin6_addr,
+						sizeof(mreq.ipv6mr_multiaddr.s6_addr));
 					freeaddrinfo(res);
 
 					Error = setsockopt(newsocket, IPPROTO_IPV6, IPV6_JOIN_GROUP,
-							(char *)&mreq, sizeof(mreq));
+						(char *)&mreq, sizeof(mreq));
 
 					if (Error)
 					{
 						Com_Printf("%s: IPV6_JOIN_GROUP: %s\n",
-								__func__, strerror(errno));
+							__func__, strerror(errno));
 						break;
 					}
 				}
@@ -1004,9 +1002,9 @@ NET_OpenIP(void)
 		}
 
 		ip6_sockets[NS_SERVER] = NET_IPSocket(ip->string, port,
-				NS_SERVER, AF_INET6);
+			NS_SERVER, AF_INET6);
 		ip_sockets[NS_SERVER] = NET_IPSocket(ip->string, port,
-				NS_SERVER, AF_INET);
+			NS_SERVER, AF_INET);
 
 		if (!ip_sockets[NS_SERVER] && !ip6_sockets[NS_SERVER] && dedicated)
 		{
@@ -1028,7 +1026,8 @@ NET_OpenIP(void)
 		if (!port)
 		{
 			port = Cvar_Get("clientport",
-					va("%i", PORT_CLIENT), CVAR_NOSET)->value;
+				va("%i", PORT_CLIENT), CVAR_NOSET)
+					   ->value;
 
 			if (!port)
 			{
@@ -1037,16 +1036,16 @@ NET_OpenIP(void)
 		}
 
 		ip6_sockets[NS_CLIENT] = NET_IPSocket(ip->string,
-				port, NS_CLIENT, AF_INET6);
+			port, NS_CLIENT, AF_INET6);
 		ip_sockets[NS_CLIENT] = NET_IPSocket(ip->string,
-				port, NS_CLIENT, AF_INET);
+			port, NS_CLIENT, AF_INET);
 
 		if (!ip_sockets[NS_CLIENT] && !ip6_sockets[NS_CLIENT])
 		{
 			ip6_sockets[NS_CLIENT] = NET_IPSocket(ip->string,
-					PORT_ANY, NS_CLIENT, AF_INET6);
+				PORT_ANY, NS_CLIENT, AF_INET6);
 			ip_sockets[NS_CLIENT] = NET_IPSocket(ip->string,
-					PORT_ANY, NS_CLIENT, AF_INET);
+				PORT_ANY, NS_CLIENT, AF_INET);
 		}
 	}
 }
@@ -1082,10 +1081,10 @@ NET_IPXSocket(int port)
 
 	/* make it broadcast capable */
 	if (setsockopt(newsocket, SOL_SOCKET, SO_BROADCAST, (char *)&t,
-				sizeof(t)) == -1)
+			sizeof(t)) == -1)
 	{
 		Com_Printf("WARNING: %s: setsockopt SO_BROADCAST: %s\n",
-				__func__, NET_ErrorString());
+			__func__, NET_ErrorString());
 		return 0;
 	}
 
@@ -1395,4 +1394,3 @@ NET_ErrorString(void)
 			return "NO ERROR";
 	}
 }
-

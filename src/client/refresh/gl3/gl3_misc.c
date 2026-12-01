@@ -48,8 +48,8 @@ GL3_SetDefaultState(void)
 
 	// TODO: gl1_texturealphamode?
 	GL3_TextureMode(gl_texturemode->string);
-	//R_TextureAlphaMode(gl1_texturealphamode->string);
-	//R_TextureSolidMode(gl1_texturesolidmode->string);
+	// R_TextureAlphaMode(gl1_texturealphamode->string);
+	// R_TextureSolidMode(gl1_texturesolidmode->string);
 
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, gl_filter_min);
 	glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, gl_filter_max);
@@ -96,7 +96,7 @@ GL3_InitParticleTexture(void)
 	}
 
 	gl3_particletexture = GL3_LoadPic("***particle***", (byte *)data,
-	                                  8, 0, 8, 0, 8 * 8, it_sprite, 32);
+		8, 0, 8, 0, 8 * 8, it_sprite, 32);
 
 	/* also use this for bad textures, but without alpha */
 	for (x = 0; x < 8; x++)
@@ -111,7 +111,7 @@ GL3_InitParticleTexture(void)
 	}
 
 	gl3_notexture = GL3_LoadPic("***r_notexture***", (byte *)data,
-	                            8, 0, 8, 0, 8 * 8, it_wall, 32);
+		8, 0, 8, 0, 8 * 8, it_wall, 32);
 }
 
 // optech2: the "screenshot" command only queues a capture. Reading the screen
@@ -157,7 +157,7 @@ GL3_ScreenShotCapture(void)
 	size_t w = vid.width, h = vid.height;
 
 	static const int comps = 3;
-	byte *buffer = malloc(w*h*comps);
+	byte *buffer = malloc(w * h * comps);
 
 	if (!buffer)
 	{
@@ -173,10 +173,10 @@ GL3_ScreenShotCapture(void)
 	// but we need them row-wise left to right, top to bottom.
 	// so swap bottom rows with top rows
 	{
-		size_t bytesPerRow = comps*w;
+		size_t bytesPerRow = comps * w;
 		YQ2_VLA(byte, rowBuffer, bytesPerRow);
 		byte *curRowL = buffer; // first byte of first row
-		byte *curRowH = buffer + bytesPerRow*(h-1); // first byte of last row
+		byte *curRowH = buffer + bytesPerRow * (h - 1); // first byte of last row
 
 		while (curRowL < curRowH)
 		{

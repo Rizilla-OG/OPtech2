@@ -30,7 +30,7 @@
 #define SPAWNFLAG_TURRET_BREACH_FIRE 65536
 
 void infantry_die(edict_t *self, edict_t *inflictor, edict_t *attacker,
-		int damage, const vec3_t point);
+	int damage, const vec3_t point);
 void infantry_stand(edict_t *self);
 void monster_use(edict_t *self, edict_t *other, edict_t *activator);
 
@@ -97,7 +97,7 @@ turret_blocked(edict_t *self, edict_t *other)
 		}
 
 		T_Damage(other, self, attacker, vec3_origin, other->s.origin,
-				vec3_origin, self->teammaster->dmg, 10, 0, MOD_CRUSH);
+			vec3_origin, self->teammaster->dmg, 10, 0, MOD_CRUSH);
 	}
 }
 
@@ -139,7 +139,7 @@ turret_breach_fire(edict_t *self)
 	speed = 550 + 50 * skill->value;
 	fire_rocket(self->teammaster->owner, start, f, damage, speed, 150, damage);
 	gi.positioned_sound(start, self, CHAN_WEAPON,
-			gi.soundindex("weapons/rocklf1a.wav"), 1, ATTN_NORM, 0);
+		gi.soundindex("weapons/rocklf1a.wav"), 1, ATTN_NORM, 0);
 }
 
 void
@@ -279,9 +279,11 @@ turret_breach_think(edict_t *self)
 		angle = self->s.angles[YAW] + self->owner->move_origin[1];
 		angle *= (M_PI * 2 / 360);
 		target[0] = SnapToEights(self->s.origin[0] + cos(
-					angle) * self->owner->move_origin[0]);
+														 angle) *
+														 self->owner->move_origin[0]);
 		target[1] = SnapToEights(self->s.origin[1] + sin(
-					angle) * self->owner->move_origin[0]);
+														 angle) *
+														 self->owner->move_origin[0]);
 		target[2] = self->owner->s.origin[2];
 
 		VectorSubtract(target, self->owner->s.origin, dir);
@@ -291,8 +293,7 @@ turret_breach_think(edict_t *self)
 		/* z */
 		angle = self->s.angles[PITCH] * (M_PI * 2 / 360);
 		target_z = SnapToEights(
-				self->s.origin[2] + self->owner->move_origin[0] * tan(
-					angle) + self->owner->move_origin[2]);
+			self->s.origin[2] + self->owner->move_origin[0] * tan(angle) + self->owner->move_origin[2]);
 
 		diff = target_z - self->owner->s.origin[2];
 		self->owner->velocity[2] = diff * 1.0 / FRAMETIME;
@@ -317,7 +318,7 @@ turret_breach_finish_init(edict_t *self)
 	if (!self->target)
 	{
 		gi.dprintf("%s at %s needs a target\n", self->classname,
-				vtos(self->s.origin));
+			vtos(self->s.origin));
 	}
 	else
 	{
@@ -326,7 +327,7 @@ turret_breach_finish_init(edict_t *self)
 		if (self->target_ent)
 		{
 			VectorSubtract(self->target_ent->s.origin,
-					self->s.origin, self->move_origin);
+				self->s.origin, self->move_origin);
 			G_FreeEdict(self->target_ent);
 		}
 		else
@@ -420,7 +421,7 @@ SP_turret_base(edict_t *self)
  */
 void
 turret_driver_die(edict_t *self, edict_t *inflictor, edict_t *attacker,
-		int damage, const vec3_t point)
+	int damage, const vec3_t point)
 {
 	edict_t *ent;
 
@@ -434,8 +435,8 @@ turret_driver_die(edict_t *self, edict_t *inflictor, edict_t *attacker,
 
 	/* remove the driver from the end of them team chain */
 	for (ent = self->target_ent->teammaster;
-		 ent->teamchain != self;
-		 ent = ent->teamchain)
+		ent->teamchain != self;
+		ent = ent->teamchain)
 	{
 	}
 
@@ -520,7 +521,7 @@ turret_driver_think(edict_t *self)
 	}
 
 	self->monsterinfo.attack_finished = level.time + reaction_time + 1.0;
-		self->target_ent->spawnflags |= SPAWNFLAG_TURRET_BREACH_FIRE;
+	self->target_ent->spawnflags |= SPAWNFLAG_TURRET_BREACH_FIRE;
 }
 
 void
@@ -556,8 +557,8 @@ turret_driver_link(edict_t *self)
 
 	/* add the driver to the end of them team chain */
 	for (ent = self->target_ent->teammaster;
-		 ent->teamchain;
-		 ent = ent->teamchain)
+		ent->teamchain;
+		ent = ent->teamchain)
 	{
 	}
 
@@ -613,7 +614,7 @@ SP_turret_driver(edict_t *self)
 		if (!self->item)
 		{
 			gi.dprintf("%s at %s has bad item: %s\n", self->classname,
-					vtos(self->s.origin), st.item);
+				vtos(self->s.origin), st.item);
 		}
 	}
 
@@ -681,7 +682,7 @@ turret_brain_think(edict_t *self)
 		VectorScale(endpos, 0.5, endpos);
 
 		trace = gi.trace(self->target_ent->s.origin, vec3_origin, vec3_origin,
-				endpos, self->target_ent, MASK_SHOT);
+			endpos, self->target_ent, MASK_SHOT);
 
 		if ((trace.fraction == 1) || (trace.ent == self->enemy))
 		{

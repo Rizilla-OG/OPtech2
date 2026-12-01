@@ -252,7 +252,7 @@ Huff1TableInit(void)
 
 			if (node[0] == -1)
 			{
-				break;  /* no more counts */
+				break; /* no more counts */
 			}
 
 			node[1] = SmallestNode1(numhnodes);
@@ -354,7 +354,7 @@ SCR_ReadNextMPGFrame(void)
 	plm_frame_to_rgba(frame, buffer, frame->width * 4);
 
 	/* force untransparent image show */
-	for (i=0; i < count; i += 4)
+	for (i = 0; i < count; i += 4)
 	{
 		buffer[i + 3] = 255;
 	}
@@ -412,7 +412,8 @@ SCR_ReadNextFrame(void)
 
 	// the samples array is used as bytes or shorts, depending on bitrate (cin.s_width)
 	// so we need to make sure to align it correctly
-	YQ2_ALIGNAS_TYPE(short) byte samples[22050 / 14 * 4];
+	YQ2_ALIGNAS_TYPE(short)
+	byte samples[22050 / 14 * 4];
 
 	byte compressed[0x20000];
 	int size;
@@ -438,14 +439,14 @@ SCR_ReadNextFrame(void)
 
 	if (command == 2)
 	{
-		return NULL;  /* last frame marker */
+		return NULL; /* last frame marker */
 	}
 
 	if (command == 1)
 	{
 		/* read palette */
 		FS_Read(cl.cinematicpalette, sizeof(cl.cinematicpalette),
-				cl.cinematic_file);
+			cl.cinematic_file);
 		cl.cinematicpalette_active = 0;
 	}
 
@@ -467,7 +468,7 @@ SCR_ReadNextFrame(void)
 	count = end - start;
 
 	FS_Read(samples, count * cin.s_width * cin.s_channels,
-			cl.cinematic_file);
+		cl.cinematic_file);
 
 	if (cin.s_width == 2)
 	{
@@ -478,7 +479,7 @@ SCR_ReadNextFrame(void)
 	}
 
 	S_RawSamples(count, cin.s_rate, cin.s_width, cin.s_channels,
-			samples, Cvar_VariableValue("s_volume"));
+		samples, Cvar_VariableValue("s_volume"));
 
 	in.data = compressed;
 	in.count = size;
@@ -491,7 +492,6 @@ SCR_ReadNextFrame(void)
 
 	return pic;
 }
-
 
 #ifdef AVMEDIADECODE
 
@@ -643,11 +643,11 @@ SCR_MinimalColor(void)
 	min_color = 255 * 3;
 	min_index = 0;
 
-	for(i=0; i<255; i++)
+	for (i = 0; i < 255; i++)
 	{
-		int current_color = (cl.cinematicpalette[i*3+0] +
-				     cl.cinematicpalette[i*3+1] +
-				     cl.cinematicpalette[i*3+2]);
+		int current_color = (cl.cinematicpalette[i * 3 + 0] +
+							 cl.cinematicpalette[i * 3 + 1] +
+							 cl.cinematicpalette[i * 3 + 2]);
 
 		if (min_color > current_color)
 		{
@@ -658,7 +658,6 @@ SCR_MinimalColor(void)
 
 	return min_index;
 }
-
 
 /*
  * Returns true if a cinematic is active, meaning the
@@ -756,7 +755,7 @@ SCR_DrawCinematic(void)
 }
 
 static byte *
-SCR_LoadHiColor(const char* namewe, const char *ext, int *width, int *height,
+SCR_LoadHiColor(const char *namewe, const char *ext, int *width, int *height,
 	byte **palette, int *bitsPerPixel)
 {
 	byte *pic, *data = NULL, *palette_in = NULL;
@@ -807,10 +806,10 @@ SCR_PlayCinematic(char *arg)
 
 	/* static pcx image */
 	if (dot && (!Q_stricmp(dot, ".pcx") ||
-				!Q_stricmp(dot, ".lmp") ||
-				!Q_stricmp(dot, ".tga") ||
-				!Q_stricmp(dot, ".jpg") ||
-				!Q_stricmp(dot, ".png")))
+				   !Q_stricmp(dot, ".lmp") ||
+				   !Q_stricmp(dot, ".tga") ||
+				   !Q_stricmp(dot, ".jpg") ||
+				   !Q_stricmp(dot, ".png")))
 	{
 		const cvar_t *r_retexturing;
 		char namewe[256];
@@ -882,12 +881,12 @@ SCR_PlayCinematic(char *arg)
 
 #ifdef AVMEDIADECODE
 	if (dot && (!Q_stricmp(dot, ".cin") ||
-				!Q_stricmp(dot, ".bik") ||
-				!Q_stricmp(dot, ".ogv") ||
-				!Q_stricmp(dot, ".avi") ||
-				!Q_stricmp(dot, ".mpg") ||
-				!Q_stricmp(dot, ".smk") ||
-				!Q_stricmp(dot, ".roq")))
+				   !Q_stricmp(dot, ".bik") ||
+				   !Q_stricmp(dot, ".ogv") ||
+				   !Q_stricmp(dot, ".avi") ||
+				   !Q_stricmp(dot, ".mpg") ||
+				   !Q_stricmp(dot, ".smk") ||
+				   !Q_stricmp(dot, ".roq")))
 	{
 		char namewe[256];
 

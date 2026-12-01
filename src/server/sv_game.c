@@ -69,7 +69,7 @@ PF_Unicast(const edict_t *ent, qboolean reliable)
 	if (reliable)
 	{
 		SZ_Write(&client->netchan.message, sv.multicast.data,
-				sv.multicast.cursize);
+			sv.multicast.cursize);
 	}
 	else
 	{
@@ -487,7 +487,7 @@ PF_inPHS(vec3_t p1, vec3_t p2)
 
 static void
 PF_StartSound(const edict_t *entity, int channel, int sound_num,
-		float volume, float attenuation, float timeofs)
+	float volume, float attenuation, float timeofs)
 {
 	if (!entity)
 	{
@@ -495,10 +495,10 @@ PF_StartSound(const edict_t *entity, int channel, int sound_num,
 	}
 
 	SV_StartSound(NULL, entity, channel, sound_num,
-			volume, attenuation, timeofs);
+		volume, attenuation, timeofs);
 }
 
-static const char*
+static const char *
 PF_LocalizationMessage(const char *message, int *sound_index)
 {
 	const char *sound = NULL, *localmessage;

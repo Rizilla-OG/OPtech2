@@ -85,7 +85,7 @@ GetM8Info(const char *name, int *width, int *height)
 		return;
 	}
 
-	if (size < sizeof(*mt) || LittleLong (mt->version) != M8_VERSION)
+	if (size < sizeof(*mt) || LittleLong(mt->version) != M8_VERSION)
 	{
 		ri.FS_FreeFile((void *)mt);
 		return;
@@ -115,7 +115,7 @@ GetM32Info(const char *name, int *width, int *height)
 		return;
 	}
 
-	if (size < sizeof(*mt) || LittleLong (mt->version) != M32_VERSION)
+	if (size < sizeof(*mt) || LittleLong(mt->version) != M32_VERSION)
 	{
 		ri.FS_FreeFile((void *)mt);
 		return;

@@ -17,8 +17,8 @@
 //
 struct pm_config_t
 {
-	int32_t		airaccel = 0;
-	bool		n64_physics = false;
+	int32_t airaccel = 0;
+	bool n64_physics = false;
 };
 
 extern pm_config_t pm_config;
@@ -94,7 +94,7 @@ enum ammo_t : uint8_t
 	AMMO_DISRUPTOR,
 	AMMO_PROX,
 	// ROGUE
-    AMMO_MAX
+	AMMO_MAX
 };
 
 // powerup IDs
@@ -133,16 +133,18 @@ enum powerup_t : uint8_t
 // since the range is 0-300
 constexpr size_t BITS_PER_AMMO = 9;
 
-template<typename TI>
-constexpr size_t num_of_type_for_bits(size_t num_bits)
+template <typename TI>
+constexpr size_t
+num_of_type_for_bits(size_t num_bits)
 {
 	return (num_bits + (sizeof(TI) * 8) - 1) / ((sizeof(TI) * 8) + 1);
 }
 
 // optech2: the 16 bits at an odd byte offset are read and written with
 // memcpy (was a misaligned uint16_t pointer: undefined behaviour)
-template<size_t bits_per_value>
-inline void set_compressed_integer(uint16_t *start, uint8_t id, uint16_t count)
+template <size_t bits_per_value>
+inline void
+set_compressed_integer(uint16_t *start, uint8_t id, uint16_t count)
 {
 	uint16_t bit_offset = bits_per_value * id;
 	uint16_t byte = bit_offset / 8;
@@ -155,8 +157,9 @@ inline void set_compressed_integer(uint16_t *start, uint8_t id, uint16_t count)
 	memcpy(base, &value, sizeof(value));
 }
 
-template<size_t bits_per_value>
-inline uint16_t get_compressed_integer(const uint16_t *start, uint8_t id)
+template <size_t bits_per_value>
+inline uint16_t
+get_compressed_integer(const uint16_t *start, uint8_t id)
 {
 	uint16_t bit_offset = bits_per_value * id;
 	uint16_t byte = bit_offset / 8;
@@ -173,12 +176,14 @@ constexpr size_t NUM_AMMO_STATS = num_of_type_for_bits<uint16_t>(NUM_BITS_FOR_AM
 // if this value is set on an STAT_AMMO_INFO_xxx, don't render ammo
 constexpr uint16_t AMMO_VALUE_INFINITE = bit_v<NUM_BITS_FOR_AMMO> - 1;
 
-inline void G_SetAmmoStat(uint16_t *start, uint8_t ammo_id, uint16_t count)
+inline void
+G_SetAmmoStat(uint16_t *start, uint8_t ammo_id, uint16_t count)
 {
 	set_compressed_integer<NUM_BITS_FOR_AMMO>(start, ammo_id, count);
 }
 
-inline uint16_t G_GetAmmoStat(const uint16_t *start, uint8_t ammo_id)
+inline uint16_t
+G_GetAmmoStat(const uint16_t *start, uint8_t ammo_id)
 {
 	return get_compressed_integer<NUM_BITS_FOR_AMMO>(start, ammo_id);
 }
@@ -189,12 +194,14 @@ inline uint16_t G_GetAmmoStat(const uint16_t *start, uint8_t ammo_id)
 constexpr size_t NUM_BITS_PER_POWERUP = 2;
 constexpr size_t NUM_POWERUP_STATS = num_of_type_for_bits<uint16_t>(NUM_BITS_PER_POWERUP * POWERUP_MAX);
 
-inline void G_SetPowerupStat(uint16_t *start, uint8_t powerup_id, uint16_t count)
+inline void
+G_SetPowerupStat(uint16_t *start, uint8_t powerup_id, uint16_t count)
 {
 	set_compressed_integer<NUM_BITS_PER_POWERUP>(start, powerup_id, count);
 }
 
-inline uint16_t G_GetPowerupStat(const uint16_t *start, uint8_t powerup_id)
+inline uint16_t
+G_GetPowerupStat(const uint16_t *start, uint8_t powerup_id)
 {
 	return get_compressed_integer<NUM_BITS_PER_POWERUP>(start, powerup_id);
 }
@@ -202,24 +209,24 @@ inline uint16_t G_GetPowerupStat(const uint16_t *start, uint8_t powerup_id)
 // player_state->stats[] indexes
 enum player_stat_t
 {
-    STAT_HEALTH_ICON = 0,
-    STAT_HEALTH = 1,
-    STAT_AMMO_ICON = 2,
-    STAT_AMMO = 3,
-    STAT_ARMOR_ICON = 4,
-    STAT_ARMOR = 5,
-    STAT_SELECTED_ICON = 6,
-    STAT_PICKUP_ICON = 7,
-    STAT_PICKUP_STRING = 8,
-    STAT_TIMER_ICON = 9,
-    STAT_TIMER = 10,
-    STAT_HELPICON = 11,
-    STAT_SELECTED_ITEM = 12,
-    STAT_LAYOUTS = 13,
-    STAT_FRAGS = 14,
-    STAT_FLASHES = 15, // cleared each frame, 1 = health, 2 = armor
-    STAT_CHASE = 16,
-    STAT_SPECTATOR = 17,
+	STAT_HEALTH_ICON = 0,
+	STAT_HEALTH = 1,
+	STAT_AMMO_ICON = 2,
+	STAT_AMMO = 3,
+	STAT_ARMOR_ICON = 4,
+	STAT_ARMOR = 5,
+	STAT_SELECTED_ICON = 6,
+	STAT_PICKUP_ICON = 7,
+	STAT_PICKUP_STRING = 8,
+	STAT_TIMER_ICON = 9,
+	STAT_TIMER = 10,
+	STAT_HELPICON = 11,
+	STAT_SELECTED_ITEM = 12,
+	STAT_LAYOUTS = 13,
+	STAT_FRAGS = 14,
+	STAT_FLASHES = 15, // cleared each frame, 1 = health, 2 = armor
+	STAT_CHASE = 16,
+	STAT_SPECTATOR = 17,
 
 	STAT_CTF_TEAM1_PIC = 18,
 	STAT_CTF_TEAM1_CAPS = 19,
@@ -236,21 +243,21 @@ enum player_stat_t
 	STAT_CTF_ID_VIEW_COLOR = 30,
 	STAT_CTF_TEAMINFO = 31,
 
-    // [Kex] More stats for weapon wheel
-    STAT_WEAPONS_OWNED_1 = 32,
-    STAT_WEAPONS_OWNED_2 = 33,
-    STAT_AMMO_INFO_START = 34,
-    STAT_AMMO_INFO_END = STAT_AMMO_INFO_START + NUM_AMMO_STATS - 1,
+	// [Kex] More stats for weapon wheel
+	STAT_WEAPONS_OWNED_1 = 32,
+	STAT_WEAPONS_OWNED_2 = 33,
+	STAT_AMMO_INFO_START = 34,
+	STAT_AMMO_INFO_END = STAT_AMMO_INFO_START + NUM_AMMO_STATS - 1,
 	STAT_POWERUP_INFO_START,
 	STAT_POWERUP_INFO_END = STAT_POWERUP_INFO_START + NUM_POWERUP_STATS - 1,
 
-    // [Paril-KEX] Key display
-    STAT_KEY_A,
-    STAT_KEY_B,
-    STAT_KEY_C,
+	// [Paril-KEX] Key display
+	STAT_KEY_A,
+	STAT_KEY_B,
+	STAT_KEY_C,
 
-    // [Paril-KEX] currently active wheel weapon (or one we're switching to)
-    STAT_ACTIVE_WHEEL_WEAPON,
+	// [Paril-KEX] currently active wheel weapon (or one we're switching to)
+	STAT_ACTIVE_WHEEL_WEAPON,
 	// [Paril-KEX] top of screen coop respawn state
 	STAT_COOP_RESPAWN,
 	// [Paril-KEX] respawns remaining
@@ -265,7 +272,7 @@ enum player_stat_t
 	STAT_ACTIVE_WEAPON,
 
 	// don't use; just for verification
-    STAT_LAST
+	STAT_LAST
 };
 
 static_assert(STAT_LAST <= MAX_STATS + 1, "stats list overflow");

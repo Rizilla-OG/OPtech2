@@ -252,7 +252,7 @@ CL_AddParticles(void)
 
 void
 CL_GenericParticleEffect(vec3_t org, vec3_t dir, unsigned int basecolor, unsigned int finalcolor,
-		int count, int numcolors, int dirspread, float alphavel)
+	int count, int numcolors, int dirspread, float alphavel)
 {
 	int i, j;
 	cparticle_t *p;

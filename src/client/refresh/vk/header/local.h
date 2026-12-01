@@ -44,7 +44,6 @@
 #endif
 #endif
 
-
 #include "../../ref_shared.h"
 #include "../volk/volk.h"
 #include "qvk.h"
@@ -56,85 +55,87 @@
 #endif
 
 // verify if VkResult is VK_SUCCESS
-#define VK_VERIFY(x) { \
-	VkResult res = (x); \
-	if(res != VK_SUCCESS) { \
-		Sys_Error("%s:%d: VkResult verification failed: %s\n", \
-			 __func__, __LINE__, QVk_GetError(res)); \
-	} \
-}
+#define VK_VERIFY(x)                                               \
+	{                                                              \
+		VkResult res = (x);                                        \
+		if (res != VK_SUCCESS)                                     \
+		{                                                          \
+			Sys_Error("%s:%d: VkResult verification failed: %s\n", \
+				__func__, __LINE__, QVk_GetError(res));            \
+		}                                                          \
+	}
 
 typedef struct image_s
 {
-	char name[MAX_QPATH];               /* game path, including extension */
+	char name[MAX_QPATH]; /* game path, including extension */
 	imagetype_t type;
-	int width, height;                  /* source image */
-	int upload_width, upload_height;    /* after power of two and picmip */
-	int registration_sequence;          /* 0 = free */
-	struct msurface_s *texturechain;    /* for sort-by-texture world drawing */
-	qvktexture_t vk_texture;            /* Vulkan texture handle */
-	float sl, tl, sh, th;               /* 0,0 - 1,1 unless part of the scrap */
+	int width, height; /* source image */
+	int upload_width, upload_height; /* after power of two and picmip */
+	int registration_sequence; /* 0 = free */
+	struct msurface_s *texturechain; /* for sort-by-texture world drawing */
+	qvktexture_t vk_texture; /* Vulkan texture handle */
+	float sl, tl, sh, th; /* 0,0 - 1,1 unless part of the scrap */
 	qboolean scrap;
 } image_t;
 
 //====================================================
 
-extern	image_t		vktextures[MAX_TEXTURES];
-extern	int			numvktextures;
+extern image_t vktextures[MAX_TEXTURES];
+extern int numvktextures;
 
-extern	image_t		*r_notexture;
-extern	image_t		*r_particletexture;
-extern	image_t		*r_squaretexture;
-extern	int			c_brush_polys, c_alias_polys;
+extern image_t *r_notexture;
+extern image_t *r_particletexture;
+extern image_t *r_squaretexture;
+extern int c_brush_polys, c_alias_polys;
 
 //
 // view origin
 //
-extern	vec3_t	vup;
-extern	vec3_t	vpn;
-extern	vec3_t	vright;
-extern	vec3_t	r_origin;
+extern vec3_t vup;
+extern vec3_t vpn;
+extern vec3_t vright;
+extern vec3_t r_origin;
 
 //
 // screen size info
 //
-extern	cvar_t	*vk_overbrightbits;
-extern	cvar_t	*vk_picmip;
-extern	cvar_t	*vk_finish;
-extern	cvar_t	*vk_texturemode;
-extern	cvar_t	*vk_lmaptexturemode;
-extern	cvar_t	*vk_sampleshading;
-extern	cvar_t	*vk_device_idx;
-extern	cvar_t	*vk_mip_nearfilter;
+extern cvar_t *vk_overbrightbits;
+extern cvar_t *vk_picmip;
+extern cvar_t *vk_finish;
+extern cvar_t *vk_texturemode;
+extern cvar_t *vk_lmaptexturemode;
+extern cvar_t *vk_sampleshading;
+extern cvar_t *vk_device_idx;
+extern cvar_t *vk_mip_nearfilter;
 #if defined(__APPLE__)
-extern  cvar_t  *vk_molten_fastmath;
-extern  cvar_t  *vk_molten_metalbuffers;
+extern cvar_t *vk_molten_fastmath;
+extern cvar_t *vk_molten_metalbuffers;
 #endif
-extern	cvar_t	*vk_pixel_size;
-extern       cvar_t  *vk_postprocess;
+extern cvar_t *vk_pixel_size;
+extern cvar_t *vk_postprocess;
 
-extern	int		c_visible_textures;
+extern int c_visible_textures;
 
-extern	float	r_viewproj_matrix[16];
+extern float r_viewproj_matrix[16];
 
 //====================================================================
 extern model_t *r_worldmodel;
 extern unsigned d_8to24table[256];
 extern int registration_sequence;
 
-extern	unsigned	r_rawpalette[256];
-extern	qvktexture_t	vk_rawTexture;
-extern	int	vk_activeBufferIdx;
-extern	float	r_view_matrix[16];
-extern	float	r_projection_matrix[16];
-extern	float	r_viewproj_matrix[16];
-extern	vec3_t	lightspot;
+extern unsigned r_rawpalette[256];
+extern qvktexture_t vk_rawTexture;
+extern int vk_activeBufferIdx;
+extern float r_view_matrix[16];
+extern float r_projection_matrix[16];
+extern float r_viewproj_matrix[16];
+extern vec3_t lightspot;
 
-extern	int		r_dlightframecount;
-extern	qvksampler_t vk_current_sampler;
-extern	qvksampler_t vk_current_lmap_sampler;
+extern int r_dlightframecount;
+extern qvksampler_t vk_current_sampler;
+extern qvksampler_t vk_current_lmap_sampler;
 
-void Vk_ScreenShot_f (void);
+void Vk_ScreenShot_f(void);
 void Vk_Strings_f(void);
 void Vk_Mem_f(void);
 
@@ -158,13 +159,13 @@ void Draw_FreeLocal(void);
 void R_RotateForEntity(const entity_t *e, float *mvMatrix);
 
 void EmitWaterPolys(const msurface_t *fa, image_t *texture,
-				   const float *modelMatrix, const float *color,
-				   qboolean solid_surface);
+	const float *modelMatrix, const float *color,
+	qboolean solid_surface);
 void RE_AddSkySurface(msurface_t *fa);
 void RE_ClearSkyBox(void);
 void R_DrawSkyBox(void);
 
-struct image_s	*RE_Draw_FindPic(const char *name);
+struct image_s *RE_Draw_FindPic(const char *name);
 
 void RE_Draw_GetPicSize(int *w, int *h, const char *name);
 void RE_Draw_PicScaled(int x, int y, const char *name, float scale, const char *alttext);
@@ -180,33 +181,33 @@ float RE_Draw_CharAdvance(void); /* optech2 */
 void RE_Draw_StringScaledCol(int x, int y, float scale, const vec3_t color, const char *message); /* optech2 */
 void RE_Draw_StretchRaw(int x, int y, int w, int h, int cols, int rows, const byte *data, int bits);
 
-qboolean RE_EndWorldRenderpass( void );
+qboolean RE_EndWorldRenderpass(void);
 
-struct image_s *RE_RegisterSkin (const char *name);
+struct image_s *RE_RegisterSkin(const char *name);
 
 image_t *Vk_LoadPic(const char *name, byte *pic, int width, int realwidth,
-		    int height, int realheight, size_t data_size, imagetype_t type,
-		    int bits);
+	int height, int realheight, size_t data_size, imagetype_t type,
+	int bits);
 image_t *Vk_FindImage(const char *originname, imagetype_t type);
 void Vk_Scrap_Upload(void);
 void Vk_TextureMode(const char *string);
 void Vk_LmapTextureMode(const char *string);
-void Vk_ImageList_f (void);
+void Vk_ImageList_f(void);
 
 void LM_CreateLightmapsPoligon(model_t *currentmodel, msurface_t *fa);
 void LM_EndBuildingLightmaps(void);
 void LM_BeginBuildingLightmaps(model_t *m);
 
-void Vk_InitImages (void);
-void Vk_ShutdownImages (void);
-void Vk_FreeUnusedImages (void);
+void Vk_InitImages(void);
+void Vk_ShutdownImages(void);
+void Vk_FreeUnusedImages(void);
 qboolean Vk_ImageHasFreeSpace(void);
 
 void RE_BeginRegistration(const char *model);
 struct model_s *RE_RegisterModel(const char *name);
 struct image_s *RE_RegisterSkin(const char *name);
 void RE_SetSky(const char *name, float rotate, int autorotate, const vec3_t axis);
-void RE_EndRegistration (void);
+void RE_EndRegistration(void);
 
 void Mat_Identity(float *matrix);
 void Mat_Mul(const float *m1, const float *m2, float *res);
@@ -218,7 +219,7 @@ void Mat_Ortho(float *matrix, float left, float right, float bottom, float top, 
 
 typedef struct
 {
-	uint32_t    vk_version;
+	uint32_t vk_version;
 	const char *vendor_name;
 	const char *device_type;
 	const char *present_mode;
@@ -249,7 +250,7 @@ typedef struct
 
 	byte *d_16to8table;
 
-	qvktexture_t lightmap_textures[MAX_LIGHTMAPS*2];
+	qvktexture_t lightmap_textures[MAX_LIGHTMAPS * 2];
 
 	int currenttextures[2];
 	int currenttmu;
@@ -261,8 +262,8 @@ typedef struct
 	qvkrenderpasstype_t current_renderpass;
 } vkstate_t;
 
-extern vkconfig_t  vk_config;
-extern vkstate_t   vk_state;
+extern vkconfig_t vk_config;
+extern vkstate_t vk_state;
 
 /*
 ====================================================================
@@ -272,8 +273,7 @@ IMPORTED FUNCTIONS
 ====================================================================
 */
 
-extern	refimport_t	ri;
-
+extern refimport_t ri;
 
 /*
 ====================================================================
@@ -285,14 +285,14 @@ IMPLEMENTATION SPECIFIC FUNCTIONS
 
 qboolean Vkimp_CreateSurface(SDL_Window *window);
 
-extern mvtx_t	*verts_buffer;
-extern uint16_t	*vertIdxData;
+extern mvtx_t *verts_buffer;
+extern uint16_t *vertIdxData;
 /* optech2 (M3): the world's surfaces in one static GPU vertex buffer */
 void R_FreeStaticWorld(void);
 qboolean R_DrawStaticSurface(const msurface_t *surf);
 
-void Mesh_Init (void);
-void Mesh_Free (void);
+void Mesh_Init(void);
+void Mesh_Free(void);
 int Mesh_VertsRealloc(int count);
 int Mesh_IndexesRealloc(int count);
 void Mod_Init(void);
@@ -306,6 +306,6 @@ void Vk_GpuModel_Free(model_t *mod);
 qboolean Vk_GpuModel_Draw(entity_t *entity, model_t *mod, const dmdx_t *hdr, image_t *skin,
 	const float *modelMatrix, int textured, const float *fx, const float *fxColor,
 	const float *shadelight, const float *shadevector, int leftHandOffset, int translucentIdx);
-void Mod_FreeModelsKnown (void);
+void Mod_FreeModelsKnown(void);
 
 #endif

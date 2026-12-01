@@ -24,72 +24,69 @@
 
 #include "header/local.h"
 
-#define MAXLEFTCLIPEDGES	100
+#define MAXLEFTCLIPEDGES 100
 
-#define FULLY_CLIPPED_CACHED	0x80000000
-#define FRAMECOUNT_MASK		0x7FFFFFFF
+#define FULLY_CLIPPED_CACHED 0x80000000
+#define FRAMECOUNT_MASK 0x7FFFFFFF
 
-static unsigned int	cacheoffset;
+static unsigned int cacheoffset;
 
-int	c_faceclip;	// number of faces clipped
+int c_faceclip; // number of faces clipped
 
-edge_t	*r_edges = NULL, *edge_p = NULL, *edge_max = NULL;
-surf_t	*surfaces = NULL, *surface_p = NULL, *surf_max = NULL;
+edge_t *r_edges = NULL, *edge_p = NULL, *edge_max = NULL;
+surf_t *surfaces = NULL, *surface_p = NULL, *surf_max = NULL;
 
-int		*sintable;
-int		*intsintable;
-int		*blanktable;
+int *sintable;
+int *intsintable;
+int *blanktable;
 
-static mvertex_t	r_leftenter, r_leftexit;
-static mvertex_t	r_rightenter, r_rightexit;
+static mvertex_t r_leftenter, r_leftexit;
+static mvertex_t r_rightenter, r_rightexit;
 
-static int	r_emitted;
-static float	r_nearzi;
-static float	r_u1, r_v1, r_lzi1;
-static int	r_ceilv1;
+static int r_emitted;
+static float r_nearzi;
+static float r_u1, r_v1, r_lzi1;
+static int r_ceilv1;
 
-static qboolean		r_lastvertvalid;
-static int		r_skyframe;
+static qboolean r_lastvertvalid;
+static int r_skyframe;
 
-static msurface_t	*r_skyfaces;
-static cplane_t		r_skyplanes[6];
-mtexinfo_t		r_skytexinfo[6];
-static mvertex_t	*r_skyverts;
-static medge_t		*r_skyedges;
-static int		*r_skysurfedges;
+static msurface_t *r_skyfaces;
+static cplane_t r_skyplanes[6];
+mtexinfo_t r_skytexinfo[6];
+static mvertex_t *r_skyverts;
+static medge_t *r_skyedges;
+static int *r_skysurfedges;
 
 // I just copied this data from a box map...
-static const int	skybox_planes[12] = {2,-128, 0,-128, 2,128, 1,128, 0,128, 1,-128};
+static const int skybox_planes[12] = {2, -128, 0, -128, 2, 128, 1, 128, 0, 128, 1, -128};
 
-static const int	box_surfedges[24] = { 1,2,3,4,  -1,5,6,7,  8,9,-6,10,  -2,-7,-9,11,
-  12,-3,-11,-8,  -12,-10,-5,-4};
-static const int	box_edges[24] = { 1,2, 2,3, 3,4, 4,1, 1,5, 5,6, 6,2, 7,8, 8,6, 5,7, 8,3, 7,4};
+static const int box_surfedges[24] = {1, 2, 3, 4, -1, 5, 6, 7, 8, 9, -6, 10, -2, -7, -9, 11,
+	12, -3, -11, -8, -12, -10, -5, -4};
+static const int box_edges[24] = {1, 2, 2, 3, 3, 4, 4, 1, 1, 5, 5, 6, 6, 2, 7, 8, 8, 6, 5, 7, 8, 3, 7, 4};
 
-static const int	box_faces[6] = {
+static const int box_faces[6] = {
 	0, 0,
 	SURF_PLANEBACK, SURF_PLANEBACK,
-	SURF_PLANEBACK, 0
-};
+	SURF_PLANEBACK, 0};
 
-static const vec3_t	box_vecs[6][2] = {
-	{	{0,-1,0}, {-1,0,0} },
-	{ {0,1,0}, {0,0,-1} },
-	{	{0,-1,0}, {1,0,0} },
-	{ {1,0,0}, {0,0,-1} },
-	{ {0,-1,0}, {0,0,-1} },
-	{ {-1,0,0}, {0,0,-1} }
-};
+static const vec3_t box_vecs[6][2] = {
+	{{0, -1, 0}, {-1, 0, 0}},
+	{{0, 1, 0}, {0, 0, -1}},
+	{{0, -1, 0}, {1, 0, 0}},
+	{{1, 0, 0}, {0, 0, -1}},
+	{{0, -1, 0}, {0, 0, -1}},
+	{{-1, 0, 0}, {0, 0, -1}}};
 
-static const float	box_verts[8][3] = {
-	{-1,-1,-1},
-	{-1,1,-1},
-	{1,1,-1},
-	{1,-1,-1},
-	{-1,-1,1},
-	{-1,1,1},
-	{1,-1,1},
-	{1,1,1}
-};
+static const float box_verts[8][3] = {
+	{-1, -1, -1},
+	{-1, 1, -1},
+	{1, 1, -1},
+	{1, -1, -1},
+	{-1, -1, 1},
+	{-1, 1, 1},
+	{1, -1, 1},
+	{1, 1, 1}};
 
 // down, west, up, north, east, south
 // {"rt", "bk", "lf", "ft", "up", "dn"};
@@ -103,7 +100,7 @@ R_InitSkyBox
 void
 R_InitSkyBox(model_t *loadmodel)
 {
-	int		i;
+	int i;
 
 	r_skyfaces = loadmodel->surfaces + loadmodel->numsurfaces;
 	loadmodel->numsurfaces += 6;
@@ -114,11 +111,11 @@ R_InitSkyBox(model_t *loadmodel)
 	r_skysurfedges = loadmodel->surfedges + loadmodel->numsurfedges;
 	loadmodel->numsurfedges += 24;
 
-	memset (r_skyfaces, 0, 6 * sizeof(*r_skyfaces));
+	memset(r_skyfaces, 0, 6 * sizeof(*r_skyfaces));
 	for (i = 0; i < 6; i++)
 	{
-		r_skyplanes[i].normal[skybox_planes[i*2]] = 1;
-		r_skyplanes[i].dist = skybox_planes[i*2+1];
+		r_skyplanes[i].normal[skybox_planes[i * 2]] = 1;
+		r_skyplanes[i].dist = skybox_planes[i * 2 + 1];
 
 		VectorCopy(box_vecs[i][0], r_skytexinfo[i].vecs[0]);
 		VectorCopy(box_vecs[i][1], r_skytexinfo[i].vecs[1]);
@@ -126,7 +123,7 @@ R_InitSkyBox(model_t *loadmodel)
 		r_skyfaces[i].plane = &r_skyplanes[i];
 		r_skyfaces[i].numedges = 4;
 		r_skyfaces[i].flags = box_faces[i] | SURF_DRAWSKY;
-		r_skyfaces[i].firstedge = loadmodel->numsurfedges-24+i*4;
+		r_skyfaces[i].firstedge = loadmodel->numsurfedges - 24 + i * 4;
 		r_skyfaces[i].texinfo = &r_skytexinfo[i];
 		r_skyfaces[i].texturemins[0] = -128;
 		r_skyfaces[i].texturemins[1] = -128;
@@ -134,16 +131,16 @@ R_InitSkyBox(model_t *loadmodel)
 		r_skyfaces[i].extents[1] = 256;
 	}
 
-	for (i=0 ; i<24 ; i++)
+	for (i = 0; i < 24; i++)
 		if (box_surfedges[i] > 0)
-			r_skysurfedges[i] = loadmodel->numedges-13 + box_surfedges[i];
+			r_skysurfedges[i] = loadmodel->numedges - 13 + box_surfedges[i];
 		else
-			r_skysurfedges[i] = - (loadmodel->numedges-13 + -box_surfedges[i]);
+			r_skysurfedges[i] = -(loadmodel->numedges - 13 + -box_surfedges[i]);
 
-	for (i=0 ; i<12 ; i++)
+	for (i = 0; i < 12; i++)
 	{
-		r_skyedges[i].v[0] = loadmodel->numvertexes-9+box_edges[i*2+0];
-		r_skyedges[i].v[1] = loadmodel->numvertexes-9+box_edges[i*2+1];
+		r_skyedges[i].v[0] = loadmodel->numvertexes - 9 + box_edges[i * 2 + 0];
+		r_skyedges[i].v[1] = loadmodel->numvertexes - 9 + box_edges[i * 2 + 1];
 		r_skyedges[i].cachededgeoffset = 0;
 	}
 }
@@ -155,7 +152,7 @@ R_EmitSkyBox(entity_t *currententity)
 
 	if (r_skyframe == r_framecount)
 	{
-		return;	/* already set this frame */
+		return; /* already set this frame */
 	}
 
 	r_skyframe = r_framecount;
@@ -194,7 +191,7 @@ R_EmitSkyBox(entity_t *currententity)
 	/* emit the six faces */
 	oldkey = r_currentkey;
 	r_currentkey = 0x7ffffff0;
- 	for (i = 0; i < 6; i++)
+	for (i = 0; i < 6; i++)
 	{
 		R_RenderFaceEdge(currententity, r_skyfaces + i, ALIAS_XY_CLIP_MASK, false);
 	}
@@ -246,7 +243,7 @@ R_EmitEdge(mvertex_t *pv0, mvertex_t *pv1, medge_t *r_pedge, qboolean r_nearzion
 		if (v0 > r_refdef.fvrectbottom_adj)
 			v0 = r_refdef.fvrectbottom_adj;
 
-		ceilv0 = (int) ceil(v0);
+		ceilv0 = (int)ceil(v0);
 	}
 
 	world = &pv1->position[0];
@@ -261,14 +258,14 @@ R_EmitEdge(mvertex_t *pv0, mvertex_t *pv1, medge_t *r_pedge, qboolean r_nearzion
 	r_lzi1 = 1.0 / transformed[2];
 
 	scale = xscale * r_lzi1;
-	r_u1 = (xcenter + scale*transformed[0]);
+	r_u1 = (xcenter + scale * transformed[0]);
 	if (r_u1 < r_refdef.fvrectx_adj)
 		r_u1 = r_refdef.fvrectx_adj;
 	if (r_u1 > r_refdef.fvrectright_adj)
 		r_u1 = r_refdef.fvrectright_adj;
 
 	scale = yscale * r_lzi1;
-	r_v1 = (ycenter - scale*transformed[1]);
+	r_v1 = (ycenter - scale * transformed[1]);
 	if (r_v1 < r_refdef.fvrecty_adj)
 		r_v1 = r_refdef.fvrecty_adj;
 	if (r_v1 > r_refdef.fvrectbottom_adj)
@@ -277,7 +274,7 @@ R_EmitEdge(mvertex_t *pv0, mvertex_t *pv1, medge_t *r_pedge, qboolean r_nearzion
 	if (r_lzi1 > lzi0)
 		lzi0 = r_lzi1;
 
-	if (lzi0 > r_nearzi)	// for mipmap finding
+	if (lzi0 > r_nearzi) // for mipmap finding
 		r_nearzi = lzi0;
 
 	// for right edges, all we want is the effect on 1/z
@@ -286,7 +283,7 @@ R_EmitEdge(mvertex_t *pv0, mvertex_t *pv1, medge_t *r_pedge, qboolean r_nearzion
 
 	r_emitted = 1;
 
-	r_ceilv1 = (int) ceil(r_v1);
+	r_ceilv1 = (int)ceil(r_v1);
 
 	// create the edge
 	if (ceilv0 == r_ceilv1)
@@ -295,10 +292,10 @@ R_EmitEdge(mvertex_t *pv0, mvertex_t *pv1, medge_t *r_pedge, qboolean r_nearzion
 		if (cacheoffset != 0x7FFFFFFF)
 		{
 			cacheoffset = FULLY_CLIPPED_CACHED |
-					(r_framecount & FRAMECOUNT_MASK);
+						  (r_framecount & FRAMECOUNT_MASK);
 		}
 
-		return;	// horizontal edge
+		return; // horizontal edge
 	}
 
 	side = ceilv0 > r_ceilv1;
@@ -334,8 +331,8 @@ R_EmitEdge(mvertex_t *pv0, mvertex_t *pv1, medge_t *r_pedge, qboolean r_nearzion
 		u = r_u1 + ((float)v - r_v1) * u_step;
 	}
 
-	edge->u_step = u_step*(1<<shift_size);
-	edge->u = u*(1<<shift_size) + (1<<shift_size) - 1;
+	edge->u_step = u_step * (1 << shift_size);
+	edge->u = u * (1 << shift_size) + (1 << shift_size) - 1;
 
 	// we need to do this to avoid stepping off the edges if a very nearly
 	// horizontal edge is less than epsilon above a scan, and numeric error causes
@@ -356,7 +353,7 @@ R_EmitEdge(mvertex_t *pv0, mvertex_t *pv1, medge_t *r_pedge, qboolean r_nearzion
 	//
 	u_check = edge->u;
 	if (edge->surfs[0])
-		u_check++;	// sort trailers after leaders
+		u_check++; // sort trailers after leaders
 
 	if (!newedges[v] || newedges[v]->u >= u_check)
 	{
@@ -383,8 +380,8 @@ R_ClipEdge
 */
 static void
 R_ClipEdge(mvertex_t *pv0, mvertex_t *pv1, clipplane_t *clip, medge_t *r_pedge,
-		qboolean *r_leftclipped, qboolean *r_rightclipped,
-		qboolean r_nearzionly)
+	qboolean *r_leftclipped, qboolean *r_rightclipped,
+	qboolean r_nearzionly)
 {
 	if (clip)
 	{
@@ -411,11 +408,11 @@ R_ClipEdge(mvertex_t *pv0, mvertex_t *pv1, clipplane_t *clip, medge_t *r_pedge,
 
 				f = d0 / (d0 - d1);
 				clipvert.position[0] = pv0->position[0] +
-						f * (pv1->position[0] - pv0->position[0]);
+									   f * (pv1->position[0] - pv0->position[0]);
 				clipvert.position[1] = pv0->position[1] +
-						f * (pv1->position[1] - pv0->position[1]);
+									   f * (pv1->position[1] - pv0->position[1]);
 				clipvert.position[2] = pv0->position[2] +
-						f * (pv1->position[2] - pv0->position[2]);
+									   f * (pv1->position[2] - pv0->position[2]);
 
 				if (clip->leftedge)
 				{
@@ -429,8 +426,8 @@ R_ClipEdge(mvertex_t *pv0, mvertex_t *pv1, clipplane_t *clip, medge_t *r_pedge,
 				}
 
 				R_ClipEdge(pv0, &clipvert, clip->next, r_pedge,
-						r_leftclipped, r_rightclipped,
-						r_nearzionly);
+					r_leftclipped, r_rightclipped,
+					r_nearzionly);
 				return;
 			}
 			else
@@ -442,7 +439,7 @@ R_ClipEdge(mvertex_t *pv0, mvertex_t *pv1, clipplane_t *clip, medge_t *r_pedge,
 					// we do cache fully clipped edges
 					if (!r_leftclipped)
 						cacheoffset = FULLY_CLIPPED_CACHED |
-								(r_framecount & FRAMECOUNT_MASK);
+									  (r_framecount & FRAMECOUNT_MASK);
 					return;
 				}
 
@@ -454,11 +451,11 @@ R_ClipEdge(mvertex_t *pv0, mvertex_t *pv1, clipplane_t *clip, medge_t *r_pedge,
 
 				f = d0 / (d0 - d1);
 				clipvert.position[0] = pv0->position[0] +
-						f * (pv1->position[0] - pv0->position[0]);
+									   f * (pv1->position[0] - pv0->position[0]);
 				clipvert.position[1] = pv0->position[1] +
-						f * (pv1->position[1] - pv0->position[1]);
+									   f * (pv1->position[1] - pv0->position[1]);
 				clipvert.position[2] = pv0->position[2] +
-						f * (pv1->position[2] - pv0->position[2]);
+									   f * (pv1->position[2] - pv0->position[2]);
 
 				if (clip->leftedge)
 				{
@@ -472,15 +469,15 @@ R_ClipEdge(mvertex_t *pv0, mvertex_t *pv1, clipplane_t *clip, medge_t *r_pedge,
 				}
 
 				R_ClipEdge(&clipvert, pv1, clip->next, r_pedge,
-						r_leftclipped, r_rightclipped,
-						r_nearzionly);
+					r_leftclipped, r_rightclipped,
+					r_nearzionly);
 				return;
 			}
 		} while ((clip = clip->next) != NULL);
 	}
 
 	// add the edge
-	R_EmitEdge (pv0, pv1, r_pedge, r_nearzionly);
+	R_EmitEdge(pv0, pv1, r_pedge, r_nearzionly);
 }
 
 /*
@@ -491,7 +488,7 @@ R_EmitCachedEdge
 static void
 R_EmitCachedEdge(const medge_t *r_pedge)
 {
-	edge_t		*pedge_t;
+	edge_t *pedge_t;
 
 	pedge_t = (edge_t *)((uintptr_t)r_edges + r_pedge->cachededgeoffset);
 
@@ -500,7 +497,7 @@ R_EmitCachedEdge(const medge_t *r_pedge)
 	else
 		pedge_t->surfs[1] = surface_p - surfaces;
 
-	if (pedge_t->nearzi > r_nearzi)	// for mipmap finding
+	if (pedge_t->nearzi > r_nearzi) // for mipmap finding
 		r_nearzi = pedge_t->nearzi;
 
 	r_emitted = 1;
@@ -509,16 +506,16 @@ R_EmitCachedEdge(const medge_t *r_pedge)
 void
 R_RenderFaceEdge(entity_t *currententity, msurface_t *fa, int clipflags, qboolean insubmodel)
 {
-	int		i;
-	unsigned	mask;
-	cplane_t	*pplane;
-	float		distinv;
-	vec3_t		p_normal;
-	medge_t		*pedges, tedge;
-	clipplane_t	*pclip;
-	qboolean	r_leftclipped, r_rightclipped;
-	qboolean	makeleftedge, makerightedge;
-	qboolean	r_nearzionly;
+	int i;
+	unsigned mask;
+	cplane_t *pplane;
+	float distinv;
+	vec3_t p_normal;
+	medge_t *pedges, tedge;
+	clipplane_t *pclip;
+	qboolean r_leftclipped, r_rightclipped;
+	qboolean makeleftedge, makerightedge;
+	qboolean r_nearzionly;
 	const model_t *currentmodel = currententity->model;
 
 	// translucent surfaces are not drawn by the edge renderer
@@ -567,7 +564,7 @@ R_RenderFaceEdge(entity_t *currententity, msurface_t *fa, int clipflags, qboolea
 	// set up clip planes
 	pclip = NULL;
 
-	for (i=3, mask = 0x08 ; i>=0 ; i--, mask >>= 1)
+	for (i = 3, mask = 0x08; i >= 0; i--, mask >>= 1)
 	{
 		if (clipflags & mask)
 		{
@@ -609,9 +606,10 @@ R_RenderFaceEdge(entity_t *currententity, msurface_t *fa, int clipflags, qboolea
 				else
 				{
 					if ((((uintptr_t)edge_p - (uintptr_t)r_edges) >
-						 r_pedge->cachededgeoffset) &&
+							r_pedge->cachededgeoffset) &&
 						(((edge_t *)((uintptr_t)r_edges +
-						 r_pedge->cachededgeoffset))->owner == r_pedge))
+									 r_pedge->cachededgeoffset))
+								->owner == r_pedge))
 					{
 						R_EmitCachedEdge(r_pedge);
 						r_lastvertvalid = false;
@@ -624,10 +622,10 @@ R_RenderFaceEdge(entity_t *currententity, msurface_t *fa, int clipflags, qboolea
 			cacheoffset = (byte *)edge_p - (byte *)r_edges;
 			r_leftclipped = r_rightclipped = false;
 			R_ClipEdge(&r_pcurrentvertbase[r_pedge->v[0]],
-						&r_pcurrentvertbase[r_pedge->v[1]],
-						pclip, r_pedge,
-						&r_leftclipped, &r_rightclipped,
-						r_nearzionly);
+				&r_pcurrentvertbase[r_pedge->v[1]],
+				pclip, r_pedge,
+				&r_leftclipped, &r_rightclipped,
+				r_nearzionly);
 			r_pedge->cachededgeoffset = cacheoffset;
 
 			if (r_leftclipped)
@@ -659,9 +657,10 @@ R_RenderFaceEdge(entity_t *currententity, msurface_t *fa, int clipflags, qboolea
 					// it's cached if the cached edge is valid and is owned
 					// by this medge_t
 					if ((((uintptr_t)edge_p - (uintptr_t)r_edges) >
-						 r_pedge->cachededgeoffset) &&
+							r_pedge->cachededgeoffset) &&
 						(((edge_t *)((uintptr_t)r_edges +
-						 r_pedge->cachededgeoffset))->owner == r_pedge))
+									 r_pedge->cachededgeoffset))
+								->owner == r_pedge))
 					{
 						R_EmitCachedEdge(r_pedge);
 						r_lastvertvalid = false;
@@ -674,10 +673,10 @@ R_RenderFaceEdge(entity_t *currententity, msurface_t *fa, int clipflags, qboolea
 			cacheoffset = (byte *)edge_p - (byte *)r_edges;
 			r_leftclipped = r_rightclipped = false;
 			R_ClipEdge(&r_pcurrentvertbase[r_pedge->v[1]],
-						&r_pcurrentvertbase[r_pedge->v[0]],
-						pclip, r_pedge,
-						&r_leftclipped, &r_rightclipped,
-						r_nearzionly);
+				&r_pcurrentvertbase[r_pedge->v[0]],
+				pclip, r_pedge,
+				&r_leftclipped, &r_rightclipped,
+				r_nearzionly);
 			r_pedge->cachededgeoffset = cacheoffset;
 
 			if (r_leftclipped)
@@ -695,7 +694,7 @@ R_RenderFaceEdge(entity_t *currententity, msurface_t *fa, int clipflags, qboolea
 	{
 		r_lastvertvalid = false;
 		R_ClipEdge(&r_leftexit, &r_leftenter, pclip->next, &tedge,
-				&r_leftclipped, &r_rightclipped, r_nearzionly);
+			&r_leftclipped, &r_rightclipped, r_nearzionly);
 	}
 
 	// if there was a clip off the right edge, get the right r_nearzi
@@ -704,7 +703,7 @@ R_RenderFaceEdge(entity_t *currententity, msurface_t *fa, int clipflags, qboolea
 		r_lastvertvalid = false;
 		r_nearzionly = true;
 		R_ClipEdge(&r_rightexit, &r_rightenter, view_clipplanes[1].next, &tedge,
-				&r_leftclipped, &r_rightclipped, r_nearzionly);
+			&r_leftclipped, &r_rightclipped, r_nearzionly);
 	}
 
 	// if no edges made it out, return without posting the surface
@@ -731,12 +730,11 @@ R_RenderFaceEdge(entity_t *currententity, msurface_t *fa, int clipflags, qboolea
 	surface_p->d_zistepu = p_normal[0] * xscaleinv * distinv;
 	surface_p->d_zistepv = -p_normal[1] * yscaleinv * distinv;
 	surface_p->d_ziorigin = p_normal[2] * distinv -
-			xcenter * surface_p->d_zistepu -
-			ycenter * surface_p->d_zistepv;
+							xcenter * surface_p->d_zistepu -
+							ycenter * surface_p->d_zistepv;
 
 	surface_p++;
 }
-
 
 /*
 ================
@@ -746,16 +744,16 @@ R_RenderBmodelFace
 void
 R_RenderBmodelFace(entity_t *currententity, bedge_t *pedges, msurface_t *psurf, int r_currentbkey)
 {
-	int		i;
-	unsigned	mask;
-	cplane_t	*pplane;
-	float		distinv;
-	vec3_t		p_normal;
-	medge_t		tedge;
-	clipplane_t	*pclip;
-	qboolean	r_leftclipped, r_rightclipped;
-	qboolean	makeleftedge, makerightedge;
-	qboolean	r_nearzionly;
+	int i;
+	unsigned mask;
+	cplane_t *pplane;
+	float distinv;
+	vec3_t p_normal;
+	medge_t tedge;
+	clipplane_t *pclip;
+	qboolean r_leftclipped, r_rightclipped;
+	qboolean makeleftedge, makerightedge;
+	qboolean r_nearzionly;
 
 	if (psurf->texinfo->flags & SURF_TRANSPARENT)
 	{
@@ -783,7 +781,7 @@ R_RenderBmodelFace(entity_t *currententity, bedge_t *pedges, msurface_t *psurf, 
 	// set up clip planes
 	pclip = NULL;
 
-	for (i = 3, mask = 0x08 ; i >= 0; i--, mask >>= 1)
+	for (i = 3, mask = 0x08; i >= 0; i--, mask >>= 1)
 	{
 		if (r_clipflags & mask)
 		{
@@ -801,11 +799,11 @@ R_RenderBmodelFace(entity_t *currententity, bedge_t *pedges, msurface_t *psurf, 
 	// can be used?
 	r_lastvertvalid = false;
 
-	for ( ;pedges ;pedges = pedges->pnext)
+	for (; pedges; pedges = pedges->pnext)
 	{
 		r_leftclipped = r_rightclipped = false;
 		R_ClipEdge(pedges->v[0], pedges->v[1], pclip, &tedge,
-				&r_leftclipped, &r_rightclipped, r_nearzionly);
+			&r_leftclipped, &r_rightclipped, r_nearzionly);
 
 		if (r_leftclipped)
 			makeleftedge = true;
@@ -819,7 +817,7 @@ R_RenderBmodelFace(entity_t *currententity, bedge_t *pedges, msurface_t *psurf, 
 	if (makeleftedge)
 	{
 		R_ClipEdge(&r_leftexit, &r_leftenter, pclip->next, &tedge,
-				&r_leftclipped, &r_rightclipped, r_nearzionly);
+			&r_leftclipped, &r_rightclipped, r_nearzionly);
 	}
 
 	// if there was a clip off the right edge, get the right r_nearzi
@@ -827,7 +825,7 @@ R_RenderBmodelFace(entity_t *currententity, bedge_t *pedges, msurface_t *psurf, 
 	{
 		r_nearzionly = true;
 		R_ClipEdge(&r_rightexit, &r_rightenter, view_clipplanes[1].next, &tedge,
-				&r_leftclipped, &r_rightclipped, r_nearzionly);
+			&r_leftclipped, &r_rightclipped, r_nearzionly);
 	}
 
 	// if no edges made it out, return without posting the surface
@@ -854,8 +852,8 @@ R_RenderBmodelFace(entity_t *currententity, bedge_t *pedges, msurface_t *psurf, 
 	surface_p->d_zistepu = p_normal[0] * xscaleinv * distinv;
 	surface_p->d_zistepv = -p_normal[1] * yscaleinv * distinv;
 	surface_p->d_ziorigin = p_normal[2] * distinv -
-			xcenter * surface_p->d_zistepu -
-			ycenter * surface_p->d_zistepv;
+							xcenter * surface_p->d_zistepu -
+							ycenter * surface_p->d_zistepv;
 
 	surface_p++;
 }

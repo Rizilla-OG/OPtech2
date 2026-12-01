@@ -27,7 +27,8 @@
 
 #include "models.h"
 
-typedef struct {
+typedef struct
+{
 	char *map;
 	char *alphafunc;
 	char *depthwrite;
@@ -39,19 +40,22 @@ typedef struct {
 	char *uvmod;
 } mda_pass_t;
 
-typedef struct {
+typedef struct
+{
 	mda_pass_t *passes;
 	size_t pass_count;
 } mda_skin_t;
 
-typedef struct {
+typedef struct
+{
 	char *name;
 	char *evaluate;
 	mda_skin_t *skins;
 	size_t skin_count;
 } mda_profile_t;
 
-typedef struct {
+typedef struct
+{
 	char *basemodel;
 	vec3_t headtri;
 	mda_profile_t *profiles;
@@ -191,7 +195,7 @@ Mod_LoadModel_MDA_Parse_Skin(const char *mod_name, char **curr_buff, const char 
 			skin->pass_count++;
 			tmp = realloc(skin->passes, skin->pass_count * sizeof(mda_pass_t));
 			YQ2_COM_CHECK_OOM(tmp, "realloc()",
-					skin->pass_count * sizeof(mda_pass_t))
+				skin->pass_count * sizeof(mda_pass_t))
 			if (!tmp)
 			{
 				/* unaware about YQ2_ATTR_NORETURN_FUNCPTR? */
@@ -236,13 +240,14 @@ Mod_LoadModel_MDA_Parse_Profile(const char *mod_name, char **curr_buff, const ch
 		{
 			Mod_LoadModel_MDA_Parse_SkipComment(curr_buff);
 		}
-		else if (!strcmp(token, "skin")) {
+		else if (!strcmp(token, "skin"))
+		{
 			mda_skin_t *skin, *tmp;
 
 			profile->skin_count++;
 			tmp = realloc(profile->skins, profile->skin_count * sizeof(mda_skin_t));
 			YQ2_COM_CHECK_OOM(tmp, "realloc()",
-					profile->skin_count * sizeof(mda_skin_t))
+				profile->skin_count * sizeof(mda_skin_t))
 			if (!tmp)
 			{
 				/* unaware about YQ2_ATTR_NORETURN_FUNCPTR? */
@@ -290,7 +295,6 @@ Mod_LoadModel_MDA_Parse(const char *mod_name, char *curr_buff, const char *curr_
 		else if (token[0] == '#')
 		{
 			Mod_LoadModel_MDA_Parse_SkipComment(&curr_buff);
-
 		}
 
 		/* found basemodel */
@@ -322,7 +326,7 @@ Mod_LoadModel_MDA_Parse(const char *mod_name, char *curr_buff, const char *curr_
 			mda->profile_count++;
 			tmp = realloc(mda->profiles, mda->profile_count * sizeof(mda_profile_t));
 			YQ2_COM_CHECK_OOM(tmp, "realloc()",
-					mda->profile_count * sizeof(mda_profile_t))
+				mda->profile_count * sizeof(mda_profile_t))
 			if (!tmp)
 			{
 				/* unaware about YQ2_ATTR_NORETURN_FUNCPTR? */
@@ -358,7 +362,8 @@ Mod_LoadModel_MDA_Free(mda_model_t *mda)
 	size_t i;
 
 	free(mda->basemodel);
-	for (i = 0; i < mda->profile_count; i++) {
+	for (i = 0; i < mda->profile_count; i++)
+	{
 		mda_profile_t *profile;
 		size_t j;
 

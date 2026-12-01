@@ -31,30 +31,31 @@ extern const char *menu_in_sound;
 extern const char *menu_move_sound;
 extern const char *menu_out_sound;
 
-#define RCOLUMN_OFFSET  16
+#define RCOLUMN_OFFSET 16
 #define LCOLUMN_OFFSET -16
 
 #define MAXMENUITEMS 64
 
-#define MTYPE_SLIDER        0
-#define MTYPE_LIST          1
-#define MTYPE_ACTION        2
-#define MTYPE_SPINCONTROL   3
-#define MTYPE_SEPARATOR     4
-#define MTYPE_FIELD         5
-#define MTYPE_BITMAP        6
+#define MTYPE_SLIDER 0
+#define MTYPE_LIST 1
+#define MTYPE_ACTION 2
+#define MTYPE_SPINCONTROL 3
+#define MTYPE_SEPARATOR 4
+#define MTYPE_FIELD 5
+#define MTYPE_BITMAP 6
 
-#define QMF_LEFT_JUSTIFY        0x00000001
-#define QMF_GRAYED              0x00000002
-#define QMF_NUMBERSONLY         0x00000004
-#define QMF_HIGHLIGHT_IF_FOCUS  0x00000008
-#define QMF_INACTIVE            0x00000010
-#define QMF_HIDDEN              0x00000020
+#define QMF_LEFT_JUSTIFY 0x00000001
+#define QMF_GRAYED 0x00000002
+#define QMF_NUMBERSONLY 0x00000004
+#define QMF_HIGHLIGHT_IF_FOCUS 0x00000008
+#define QMF_INACTIVE 0x00000010
+#define QMF_HIDDEN 0x00000020
 #define QMF_SUBMENU 0x00000040 /* optech2: opens another menu: the re-release look shows ">" */
 #define QMF_DISABLED 0x00000080 /* optech2: shown dimmed and selectable (its status line says why), keys do nothing */
 
-enum {
-	KEYS_ALL	= 0,
+enum
+{
+	KEYS_ALL = 0,
 	KEYS_KEYBOARD_MOUSE,
 	KEYS_CONTROLLER,
 	KEYS_CONTROLLER_ALT
@@ -113,10 +114,10 @@ typedef struct
 
 typedef struct
 {
-	menucommon_s    generic;
-	char *          focuspic;
-	int             width;
-	int             height;
+	menucommon_s generic;
+	char *focuspic;
+	int width;
+	int height;
 } menubitmap_s;
 
 typedef struct
@@ -133,12 +134,12 @@ typedef struct
 {
 	menucommon_s generic;
 
-	char *	cvar;
-	float	minvalue;
-	float	maxvalue;
-	float	slidestep;
-	char *	printformat;
-	qboolean	abs;
+	char *cvar;
+	float minvalue;
+	float maxvalue;
+	float slidestep;
+	char *printformat;
+	qboolean abs;
 } menuslider_s;
 
 typedef struct
@@ -165,7 +166,7 @@ qboolean IN_MatchJoyPreset(void);
 float CalcFov(float fov_x, float w, float h);
 
 void M_ForceMenuOff(void);
-void M_PushMenu(menuframework_s* menu);
+void M_PushMenu(menuframework_s *menu);
 
 void Field_InitState(menufield_s *f, const char *s, int len, int vislen);
 void Field_ResetCursor(const menuframework_s *m);

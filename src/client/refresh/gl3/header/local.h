@@ -25,22 +25,21 @@
  * =======================================================================
  */
 
-
 #ifndef SRC_CLIENT_REFRESH_GL3_HEADER_LOCAL_H_
 #define SRC_CLIENT_REFRESH_GL3_HEADER_LOCAL_H_
 
 #ifdef IN_IDE_PARSER
-  // this is just a hack to get proper auto-completion in IDEs:
-  // using system headers for their parsers/indexers but glad for real build
-  // (in glad glFoo is just a #define to glad_glFoo or sth, which screws up autocompletion)
-  // (you may have to configure your IDE to #define IN_IDE_PARSER, but not for building!)
-  #define GL_GLEXT_PROTOTYPES 1
-  #include <GL/gl.h>
-  #include <GL/glext.h>
+// this is just a hack to get proper auto-completion in IDEs:
+// using system headers for their parsers/indexers but glad for real build
+// (in glad glFoo is just a #define to glad_glFoo or sth, which screws up autocompletion)
+// (you may have to configure your IDE to #define IN_IDE_PARSER, but not for building!)
+#define GL_GLEXT_PROTOTYPES 1
+#include <GL/gl.h>
+#include <GL/glext.h>
 
 #else
 
-  #include "../glad/include/glad/glad.h"
+#include "../glad/include/glad/glad.h"
 
 #endif
 
@@ -58,23 +57,24 @@
 static inline void
 qglVertexAttribPointer(GLuint index, GLint size, GLenum type, GLboolean normalized, GLsizei stride, GLintptr offset)
 {
-	glVertexAttribPointer(index, size, type, normalized, stride, (const void*)offset);
+	glVertexAttribPointer(index, size, type, normalized, stride, (const void *)offset);
 }
 
 static inline void
 qglVertexAttribIPointer(GLuint index, GLint size, GLenum type, GLsizei stride, GLintptr offset)
 {
-	glVertexAttribIPointer(index, size, type, stride, (void*)offset);
+	glVertexAttribIPointer(index, size, type, stride, (void *)offset);
 }
 
 // attribute locations for vertex shaders
-enum {
-	GL3_ATTRIB_POSITION   = 0,
-	GL3_ATTRIB_TEXCOORD   = 1, // for normal texture
+enum
+{
+	GL3_ATTRIB_POSITION = 0,
+	GL3_ATTRIB_TEXCOORD = 1, // for normal texture
 	GL3_ATTRIB_LMTEXCOORD = 2, // for lightmap
-	GL3_ATTRIB_COLOR      = 3, // per-vertex color
-	GL3_ATTRIB_NORMAL     = 4, // vertex normal
-	GL3_ATTRIB_LIGHTFLAGS = 5  // uint, each set bit means "dyn light i affects this surface"
+	GL3_ATTRIB_COLOR = 3, // per-vertex color
+	GL3_ATTRIB_NORMAL = 4, // vertex normal
+	GL3_ATTRIB_LIGHTFLAGS = 5 // uint, each set bit means "dyn light i affects this surface"
 };
 
 // always using RGBA now, GLES3 on RPi4 doesn't work otherwise
@@ -125,9 +125,9 @@ typedef struct
 	GLfloat intensity;
 	GLfloat intensity2D; // for HUD, menus etc
 
-		// entries of std140 UBOs are aligned to multiples of their own size
-		// so we'll need to pad accordingly for following vec4
-		GLfloat _padding;
+	// entries of std140 UBOs are aligned to multiples of their own size
+	// so we'll need to pad accordingly for following vec4
+	GLfloat _padding;
 
 	hmm_vec4 color;
 } gl3UniCommon_t;
@@ -185,7 +185,8 @@ typedef struct
 	GLfloat _padding[3];
 } gl3UniLights_t;
 
-enum {
+enum
+{
 	// width and height used to be 128, so now we should be able to get the same lightmap data
 	// that used 32 lightmaps before into one, so 4 lightmaps should be enough
 	MAX_LIGHTMAPS = 16,
@@ -224,8 +225,8 @@ typedef struct
 	GLuint fsrVAO, fsrEasuProgram, fsrRcasProgram;
 	qboolean fsrTried; // tried to build them (0: not yet)
 
-	//float camera_separation;
-	//enum stereo_modes stereo_mode;
+	// float camera_separation;
+	// enum stereo_modes stereo_mode;
 
 	GLuint currentVAO;
 	GLuint currentVBO;
@@ -234,7 +235,7 @@ typedef struct
 	GLuint currentUBO;
 
 	// NOTE: make sure si2D is always the first shaderInfo (or adapt GL3_ShutdownShaders() and GL3_SetDrawCmdShader())
-	gl3ShaderInfo_t si2D;      // shader for rendering 2D with textures
+	gl3ShaderInfo_t si2D; // shader for rendering 2D with textures
 	gl3ShaderInfo_t si2Dtinted; // shader for rendering 2D with textures and color tinting
 	gl3ShaderInfo_t si2Dui; // optech2: tool UI (the editor): textured, per-vertex color, alpha blended
 	gl3ShaderInfo_t si2Dcolor; // shader for rendering 2D with flat colors
@@ -245,18 +246,18 @@ typedef struct
 	gl3ShaderInfo_t si2DbloomBright;
 	gl3ShaderInfo_t si2DbloomBlur;
 
-	gl3ShaderInfo_t si3Dlm;        // a regular opaque face (e.g. from brush) with lightmap
+	gl3ShaderInfo_t si3Dlm; // a regular opaque face (e.g. from brush) with lightmap
 	// TODO: lm-only variants for r_lightmap 1
-	gl3ShaderInfo_t si3Dtrans;     // transparent is always w/o lightmap
+	gl3ShaderInfo_t si3Dtrans; // transparent is always w/o lightmap
 	gl3ShaderInfo_t si3DcolorOnly; // used for beams - no lightmaps
-	gl3ShaderInfo_t si3Dturb;      // for water etc - always without lightmap
-	gl3ShaderInfo_t si3DlmFlow;    // for flowing/scrolling things with lightmap (conveyor, ..?)
+	gl3ShaderInfo_t si3Dturb; // for water etc - always without lightmap
+	gl3ShaderInfo_t si3DlmFlow; // for flowing/scrolling things with lightmap (conveyor, ..?)
 	gl3ShaderInfo_t si3DtransFlow; // for transparent flowing/scrolling things (=> no lightmap)
-	gl3ShaderInfo_t si3Dsky;       // guess what..
-	gl3ShaderInfo_t si3Dsprite;    // for sprites
+	gl3ShaderInfo_t si3Dsky; // guess what..
+	gl3ShaderInfo_t si3Dsprite; // for sprites
 	gl3ShaderInfo_t si3DspriteAlpha; // for sprites with alpha-testing
 
-	gl3ShaderInfo_t si3Dalias;      // for models
+	gl3ShaderInfo_t si3Dalias; // for models
 	gl3ShaderInfo_t si3DaliasColor; // for models w/ flat colors
 
 	// NOTE: make sure siParticle is always the last shaderInfo (or adapt GL3_ShutdownShaders())
@@ -281,27 +282,27 @@ typedef struct
 	hmm_mat4 viewMat3D;
 } gl3state_t;
 
-
 // drawcommands using mvtx_t, for batching
-typedef struct gl3drawCmd_s {
-	GLuint		texnum;
-	signed char	lmtexnum;
-	signed char	shaderIdx;
+typedef struct gl3drawCmd_s
+{
+	GLuint texnum;
+	signed char lmtexnum;
+	signed char shaderIdx;
 
 	// index into gl3_main.c transModelMats; 0 always is identity matrix
 	unsigned short transModelMatIdx;
 
-	float		sscroll; // for gl3state.uni3DData.sscroll
-	float		tscroll; // for gl3state.uni3DData.tscroll
-	float		lightScaleForTurb; // for gl3state.uni3DData.lightScaleForTurb
-	float		alpha; // either part of color or for gl3state.uni3DData.alpha
-	byte		color[3]; // for uniCommonData.color; its alpha chan is in .alpha
-	byte		flags;    // gl3drawCmd_Flags
-	byte		styles[MAXLIGHTMAPS]; // indexes into r_newrefdef.lightstyles[]; 255 means "ignore"
+	float sscroll; // for gl3state.uni3DData.sscroll
+	float tscroll; // for gl3state.uni3DData.tscroll
+	float lightScaleForTurb; // for gl3state.uni3DData.lightScaleForTurb
+	float alpha; // either part of color or for gl3state.uni3DData.alpha
+	byte color[3]; // for uniCommonData.color; its alpha chan is in .alpha
+	byte flags; // gl3drawCmd_Flags
+	byte styles[MAXLIGHTMAPS]; // indexes into r_newrefdef.lightstyles[]; 255 means "ignore"
 
 	// the following are set in GL3_Add3DdrawCmdToBatch()
-	int			idxBufOffset;
-	int			numElements; // in index buffer
+	int idxBufOffset;
+	int numElements; // in index buffer
 
 	// optech2 (M3): drawn from the static world buffer (32 bit indices into it)
 	// instead of vertices copied this frame
@@ -309,15 +310,16 @@ typedef struct gl3drawCmd_s {
 } gl3drawCmd_t;
 
 // for gl3drawCmd_t::flags
-enum gl3drawCmd_Flags {
-	DCFlag_DisableDepthMask =  1, // glDepthMask() - GL_FALSE if bit is set
-	DCFlag_Blend            =  2, // GL_BLEND (glEnable/glDisable)
-	DCFlag_PolyOffsetFill   =  4, // GL_POLYGON_OFFSET_FILL (glEnable/glDisable) - for gl_zfix
-	DCFlag_UseColor         =  8,
-	DCFlag_UseScroll        = 16,
-	DCFlag_UseLmStyles      = 32,
+enum gl3drawCmd_Flags
+{
+	DCFlag_DisableDepthMask = 1, // glDepthMask() - GL_FALSE if bit is set
+	DCFlag_Blend = 2, // GL_BLEND (glEnable/glDisable)
+	DCFlag_PolyOffsetFill = 4, // GL_POLYGON_OFFSET_FILL (glEnable/glDisable) - for gl_zfix
+	DCFlag_UseColor = 8,
+	DCFlag_UseScroll = 16,
+	DCFlag_UseLmStyles = 32,
 	DCFlag_UseLightScaleForTurb = 64,
-	DCFlag_Flare            = 128, // Combine flare effect
+	DCFlag_Flare = 128, // Combine flare effect
 
 	// TODO: DCFlag_SameAsPrevious = 255 for "don't check, just merge into previous command"?
 };
@@ -339,12 +341,13 @@ GL3_CreateDrawCmd(void)
 extern gl3config_t gl3config;
 extern gl3state_t gl3state;
 
-enum {
+enum
+{
 	_gl3_numShaders = 1 + ((offsetof(gl3state_t, siParticle) - offsetof(gl3state_t, si2D)) / sizeof(gl3ShaderInfo_t))
 };
 
 static inline void
-GL3_SetDrawCmdShader(gl3drawCmd_t* drawCmd, const gl3ShaderInfo_t* shader)
+GL3_SetDrawCmdShader(gl3drawCmd_t *drawCmd, const gl3ShaderInfo_t *shader)
 {
 	if (shader == NULL)
 	{
@@ -352,7 +355,7 @@ GL3_SetDrawCmdShader(gl3drawCmd_t* drawCmd, const gl3ShaderInfo_t* shader)
 		return;
 	}
 	ptrdiff_t offset = shader - &gl3state.si2D;
-	if ( offset >= 0 && offset < _gl3_numShaders)
+	if (offset >= 0 && offset < _gl3_numShaders)
 	{
 		drawCmd->shaderIdx = offset;
 	}
@@ -363,8 +366,8 @@ GL3_SetDrawCmdShader(gl3drawCmd_t* drawCmd, const gl3ShaderInfo_t* shader)
 	}
 }
 
-static inline gl3ShaderInfo_t*
-GL3_GetDrawCmdShader(const gl3drawCmd_t* drawCmd)
+static inline gl3ShaderInfo_t *
+GL3_GetDrawCmdShader(const gl3drawCmd_t *drawCmd)
 {
 	unsigned shaderIdx = drawCmd->shaderIdx;
 	if (shaderIdx >= _gl3_numShaders) // because it's unsigned this also handles shaderIdx -1
@@ -386,14 +389,14 @@ extern qboolean IsHighDPIaware;
  */
 typedef struct image_s
 {
-	char name[MAX_QPATH];               /* game path, including extension */
+	char name[MAX_QPATH]; /* game path, including extension */
 	imagetype_t type;
-	int width, height;                  /* source image */
-	int upload_width, upload_height;    /* after power of two and picmip */
-	int registration_sequence;          /* 0 = free */
-	struct msurface_s *texturechain;    /* for sort-by-texture world drawing */
-	GLuint texnum;                      /* gl texture binding */
-	float sl, tl, sh, th;               /* 0,0 - 1,1 unless part of the scrap */
+	int width, height; /* source image */
+	int upload_width, upload_height; /* after power of two and picmip */
+	int registration_sequence; /* 0 = free */
+	struct msurface_s *texturechain; /* for sort-by-texture world drawing */
+	GLuint texnum; /* gl texture binding */
+	float sl, tl, sh, th; /* 0,0 - 1,1 unless part of the scrap */
 	qboolean scrap;
 	qboolean has_alpha;
 	qboolean is_lava; // DG: added for lava brightness hack
@@ -404,7 +407,7 @@ typedef struct
 {
 	int current_lightmap_texture; // index into gl3state.lightmap_textureIDs[]
 
-	//msurface_t *lightmap_surfaces[MAX_LIGHTMAPS]; - no more lightmap chains, lightmaps are rendered multitextured
+	// msurface_t *lightmap_surfaces[MAX_LIGHTMAPS]; - no more lightmap chains, lightmaps are rendered multitextured
 
 	int allocated[BLOCK_WIDTH];
 
@@ -414,7 +417,8 @@ typedef struct
 } gl3lightmapstate_t;
 
 // used for vertex array elements when drawing models
-typedef struct gl3_alias_vtx_s {
+typedef struct gl3_alias_vtx_s
+{
 	GLfloat pos[3];
 	GLfloat texCoord[2];
 	GLfloat color[4];
@@ -474,21 +478,21 @@ GL3_BindEBO(GLuint ebo)
 	}
 }
 
-extern void GL3_Add3DdrawCmdToBatch(const mvtx_t* verts, int numVerts, GLenum drawMode, gl3drawCmd_t drawCmd);
+extern void GL3_Add3DdrawCmdToBatch(const mvtx_t *verts, int numVerts, GLenum drawMode, gl3drawCmd_t drawCmd);
 // optech2 (M3): a triangle fan already in the static world buffer, from its first vertex
 extern void GL3_AddStatic3DdrawCmdToBatch(int firstVertex, int numVerts, gl3drawCmd_t drawCmd);
 extern void GL3_BuildStaticWorld(void);
 extern void GL3_FreeStaticWorld(void);
 extern qboolean GL3_StaticSurface(const msurface_t *surf);
 extern void GL3_Draw3DBatchesNow(void);
-extern void GL3_SetDrawCmdTransMatrix(gl3drawCmd_t* drawCmd, hmm_mat4 mat);
+extern void GL3_SetDrawCmdTransMatrix(gl3drawCmd_t *drawCmd, hmm_mat4 mat);
 extern void GL3_RotateUni3DforEntity(entity_t *e);
-extern void GL3_RotateForEntity(entity_t *e, gl3drawCmd_t* drawCmd);
+extern void GL3_RotateForEntity(entity_t *e, gl3drawCmd_t *drawCmd);
 extern hmm_mat4 GL3_SetPerspective(GLdouble fovy);
 
 // gl3_sdl.c
-extern int GL3_InitContext(void* win);
-extern void GL3_GetDrawableSize(int* width, int* height);
+extern int GL3_InitContext(void *win);
+extern void GL3_GetDrawableSize(int *width, int *height);
 extern int GL3_PrepareForWindow(void);
 extern qboolean GL3_IsVsyncActive(void);
 extern void GL3_SwapWindow(void);
@@ -508,14 +512,14 @@ extern int registration_sequence;
 extern void GL3_Mod_Init(void);
 extern void GL3_Mod_FreeAll(void);
 extern void GL3_BeginRegistration(const char *model);
-extern struct model_s * GL3_RegisterModel(const char *name);
+extern struct model_s *GL3_RegisterModel(const char *name);
 extern void GL3_EndRegistration(void);
 extern void GL3_Mod_Modellist_f(void);
 
 // gl3_draw.c
 extern void GL3_Draw_InitLocal(void);
 extern void GL3_Draw_ShutdownLocal(void);
-extern gl3image_t * GL3_Draw_FindPic(const char *name);
+extern gl3image_t *GL3_Draw_FindPic(const char *name);
 extern void GL3_Draw_GetPicSize(int *w, int *h, const char *pic);
 
 extern void GL3_Draw_PicScaled(int x, int y, const char *pic, float factor, const char *alttext);
@@ -577,8 +581,8 @@ extern void GL3_Scrap_Upload(void);
 extern qboolean GL3_Bind(GLuint texnum);
 extern void GL3_BindLightmap(int lightmapnum);
 extern gl3image_t *GL3_LoadPic(const char *name, byte *pic, int width, int realwidth,
-                               int height, int realheight, size_t data_size,
-                               imagetype_t type, int bits);
+	int height, int realheight, size_t data_size,
+	imagetype_t type, int bits);
 extern gl3image_t *GL3_FindImage(const char *originname, imagetype_t type);
 extern gl3image_t *GL3_RegisterSkin(const char *name);
 extern void GL3_ShutdownImages(void);
@@ -608,7 +612,6 @@ extern void GL3_SetSky(const char *name, float rotate, int autorotate, const vec
 extern void GL3_DrawSkyBox(void);
 extern void RE_ClearSkyBox(void);
 extern void RE_AddSkySurface(msurface_t *fa);
-
 
 // gl3_surf.c
 extern void GL3_SurfInit(void);

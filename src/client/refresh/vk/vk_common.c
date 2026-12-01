@@ -37,7 +37,7 @@
 static SDL_Window *vk_window;
 
 // Vulkan instance, surface and memory allocator
-VkInstance vk_instance  = VK_NULL_HANDLE;
+VkInstance vk_instance = VK_NULL_HANDLE;
 VkSurfaceKHR vk_surface = VK_NULL_HANDLE;
 
 // Vulkan device
@@ -50,18 +50,16 @@ qvkdevice_t vk_device = {
 	.gfxFamilyIndex = -1,
 	.presentFamilyIndex = -1,
 	.transferFamilyIndex = -1,
-	.screenshotSupported = false
-};
+	.screenshotSupported = false};
 
 // Vulkan swapchain
 qvkswapchain_t vk_swapchain = {
 	.sc = VK_NULL_HANDLE,
 	.format = VK_FORMAT_UNDEFINED,
 	.presentMode = VK_PRESENT_MODE_MAILBOX_KHR,
-	.extent = { 0, 0 },
+	.extent = {0, 0},
 	.images = NULL,
-	.imageCount = 0
-};
+	.imageCount = 0};
 
 // Vulkan renderpasses
 qvkrenderpass_t vk_renderpasses[RP_COUNT] = {
@@ -69,27 +67,23 @@ qvkrenderpass_t vk_renderpasses[RP_COUNT] = {
 	{
 		.rp = VK_NULL_HANDLE,
 		.colorLoadOp = VK_ATTACHMENT_LOAD_OP_LOAD,
-		.sampleCount = VK_SAMPLE_COUNT_1_BIT
-	},
+		.sampleCount = VK_SAMPLE_COUNT_1_BIT},
 	// RP_UI
 	{
 		.rp = VK_NULL_HANDLE,
 		.colorLoadOp = VK_ATTACHMENT_LOAD_OP_LOAD,
-		.sampleCount = VK_SAMPLE_COUNT_1_BIT
-	},
+		.sampleCount = VK_SAMPLE_COUNT_1_BIT},
 	// RP_WORLD_WARP
 	{
 		.rp = VK_NULL_HANDLE,
 		.colorLoadOp = VK_ATTACHMENT_LOAD_OP_LOAD,
-		.sampleCount = VK_SAMPLE_COUNT_1_BIT
-	}
-};
+		.sampleCount = VK_SAMPLE_COUNT_1_BIT}};
 
 // Vulkan pools
-VkCommandPool vk_commandPool[NUM_CMDBUFFERS] = { 0 };
+VkCommandPool vk_commandPool[NUM_CMDBUFFERS] = {0};
 VkCommandPool vk_transferCommandPool = VK_NULL_HANDLE;
 VkDescriptorPool vk_descriptorPool = VK_NULL_HANDLE;
-static VkCommandPool vk_stagingCommandPool[NUM_DYNBUFFERS] = { 0 };
+static VkCommandPool vk_stagingCommandPool[NUM_DYNBUFFERS] = {0};
 // Vulkan image views
 static VkImageView *vk_imageviews = NULL;
 // Vulkan framebuffers
@@ -100,13 +94,11 @@ static VkFramebuffer *vk_framebuffers[RP_COUNT];
 static qvkrenderpass_t vk_renderpassWorldDirect = {
 	.rp = VK_NULL_HANDLE,
 	.colorLoadOp = VK_ATTACHMENT_LOAD_OP_CLEAR,
-	.sampleCount = VK_SAMPLE_COUNT_1_BIT
-};
+	.sampleCount = VK_SAMPLE_COUNT_1_BIT};
 static qvkrenderpass_t vk_renderpassUiLoad = {
 	.rp = VK_NULL_HANDLE,
 	.colorLoadOp = VK_ATTACHMENT_LOAD_OP_LOAD,
-	.sampleCount = VK_SAMPLE_COUNT_1_BIT
-};
+	.sampleCount = VK_SAMPLE_COUNT_1_BIT};
 static VkFramebuffer *vk_framebuffersWorldDirect = NULL;
 static VkFramebuffer *vk_framebuffersUiLoad = NULL;
 // color buffer containing main game/world view
@@ -120,8 +112,8 @@ static qvktexture_t vk_ui_depthbuffer = QVVKTEXTURE_INIT;
 // render target for MSAA resolve
 static qvktexture_t vk_msaaColorbuffer = QVVKTEXTURE_INIT;
 // viewport and scissor
-VkViewport vk_viewport = { .0f, .0f, .0f, .0f, .0f, .0f };
-VkRect2D vk_scissor = { { 0, 0 }, { 0, 0 } };
+VkViewport vk_viewport = {.0f, .0f, .0f, .0f, .0f, .0f};
+VkRect2D vk_scissor = {{0, 0}, {0, 0}};
 
 // Vulkan command buffers
 static VkCommandBuffer *vk_commandbuffers = NULL;
@@ -159,16 +151,16 @@ qboolean vk_skipWorldWarp = false;
 qboolean vk_worldDirectRender = false;
 
 // render pipelines
-qvkpipeline_t vk_drawTexQuadPipeline[RP_COUNT]    = {
-	QVKPIPELINE_INIT, QVKPIPELINE_INIT, QVKPIPELINE_INIT };
+qvkpipeline_t vk_drawTexQuadPipeline[RP_COUNT] = {
+	QVKPIPELINE_INIT, QVKPIPELINE_INIT, QVKPIPELINE_INIT};
 qvkpipeline_t vk_drawTexQuadTintedPipeline[RP_COUNT] = {
-	QVKPIPELINE_INIT, QVKPIPELINE_INIT, QVKPIPELINE_INIT };
+	QVKPIPELINE_INIT, QVKPIPELINE_INIT, QVKPIPELINE_INIT};
 qvkpipeline_t vk_drawUIPipeline[RP_COUNT] = {/* optech2: tool UI triangles */
 	QVKPIPELINE_INIT, QVKPIPELINE_INIT, QVKPIPELINE_INIT};
-qvkpipeline_t vk_drawColorQuadPipeline[RP_COUNT]  = {
-	QVKPIPELINE_INIT, QVKPIPELINE_INIT, QVKPIPELINE_INIT };
-qvkpipeline_t vk_drawModelPipelineFan[RP_COUNT]   = {
-	QVKPIPELINE_INIT, QVKPIPELINE_INIT, QVKPIPELINE_INIT };
+qvkpipeline_t vk_drawColorQuadPipeline[RP_COUNT] = {
+	QVKPIPELINE_INIT, QVKPIPELINE_INIT, QVKPIPELINE_INIT};
+qvkpipeline_t vk_drawModelPipelineFan[RP_COUNT] = {
+	QVKPIPELINE_INIT, QVKPIPELINE_INIT, QVKPIPELINE_INIT};
 qvkpipeline_t vk_drawNoDepthModelPipelineFan = QVKPIPELINE_INIT;
 qvkpipeline_t vk_drawLefthandModelPipelineFan = QVKPIPELINE_INIT;
 /* optech2: GPU model animation */
@@ -213,55 +205,52 @@ PFN_vkCreateDebugReportCallbackEXT qvkCreateDebugReportCallbackEXT;
 PFN_vkDestroyDebugReportCallbackEXT qvkDestroyDebugReportCallbackEXT;
 
 #define VK_INPUTBIND_DESC(s) { \
-	.binding = 0, \
-	.stride = s, \
-	.inputRate = VK_VERTEX_INPUT_RATE_VERTEX \
-};
+	.binding = 0,              \
+	.stride = s,               \
+	.inputRate = VK_VERTEX_INPUT_RATE_VERTEX};
 
 #define VK_INPUTATTR_DESC(l, f, o) { \
-	.binding = 0, \
-	.location = l, \
-	.format = f, \
-	.offset = o \
-}
+	.binding = 0,                    \
+	.location = l,                   \
+	.format = f,                     \
+	.offset = o}
 
-#define VK_VERTEXINPUT_CINF(b, a) { \
+#define VK_VERTEXINPUT_CINF(b, a) {                                     \
 	.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO, \
-	.pNext = NULL, \
-	.flags = 0, \
-	.vertexBindingDescriptionCount = 1, \
-	.pVertexBindingDescriptions = &b, \
-	.vertexAttributeDescriptionCount = ARRLEN(a), \
-	.pVertexAttributeDescriptions = a \
-}
+	.pNext = NULL,                                                      \
+	.flags = 0,                                                         \
+	.vertexBindingDescriptionCount = 1,                                 \
+	.pVertexBindingDescriptions = &b,                                   \
+	.vertexAttributeDescriptionCount = ARRLEN(a),                       \
+	.pVertexAttributeDescriptions = a}
 
-#define VK_VERTINFO(name, bindSize, ...) \
-	VkVertexInputAttributeDescription attrDesc##name[] = { __VA_ARGS__ }; \
+#define VK_VERTINFO(name, bindSize, ...)                                             \
+	VkVertexInputAttributeDescription attrDesc##name[] = {__VA_ARGS__};              \
 	VkVertexInputBindingDescription name##bindingDesc = VK_INPUTBIND_DESC(bindSize); \
 	VkPipelineVertexInputStateCreateInfo vertInfo##name = VK_VERTEXINPUT_CINF(name##bindingDesc, attrDesc##name);
 
-#define VK_NULL_VERTEXINPUT_CINF { \
+#define VK_NULL_VERTEXINPUT_CINF {                                      \
 	.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO, \
-	.pNext = NULL, \
-	.flags = 0, \
-	.vertexBindingDescriptionCount = 0, \
-	.pVertexBindingDescriptions = NULL, \
-	.vertexAttributeDescriptionCount = 0, \
-	.pVertexAttributeDescriptions = NULL \
-}
+	.pNext = NULL,                                                      \
+	.flags = 0,                                                         \
+	.vertexBindingDescriptionCount = 0,                                 \
+	.pVertexBindingDescriptions = NULL,                                 \
+	.vertexAttributeDescriptionCount = 0,                               \
+	.pVertexAttributeDescriptions = NULL}
 
-enum {
+enum
+{
 	SHADER_VERT_INDEX = 0,
 	SHADER_FRAG_INDEX = 1,
 	SHADER_INDEX_SIZE = 2
 };
 
-#define VK_LOAD_VERTFRAG_SHADERS(shaders, namevert, namefrag) \
-	DestroyShaderModule(shaders); \
-	shaders[SHADER_VERT_INDEX] = QVk_CreateShader(namevert##_vert_spv, namevert##_vert_size, VK_SHADER_STAGE_VERTEX_BIT); \
-	shaders[SHADER_FRAG_INDEX] = QVk_CreateShader(namefrag##_frag_spv, namefrag##_frag_size, VK_SHADER_STAGE_FRAGMENT_BIT); \
-	QVk_DebugSetObjectName((uint64_t)shaders[SHADER_VERT_INDEX].module, VK_OBJECT_TYPE_SHADER_MODULE, "Shader Module: "#namevert".vert"); \
-	QVk_DebugSetObjectName((uint64_t)shaders[SHADER_FRAG_INDEX].module, VK_OBJECT_TYPE_SHADER_MODULE, "Shader Module: "#namefrag".frag");
+#define VK_LOAD_VERTFRAG_SHADERS(shaders, namevert, namefrag)                                                                               \
+	DestroyShaderModule(shaders);                                                                                                           \
+	shaders[SHADER_VERT_INDEX] = QVk_CreateShader(namevert##_vert_spv, namevert##_vert_size, VK_SHADER_STAGE_VERTEX_BIT);                   \
+	shaders[SHADER_FRAG_INDEX] = QVk_CreateShader(namefrag##_frag_spv, namefrag##_frag_size, VK_SHADER_STAGE_FRAGMENT_BIT);                 \
+	QVk_DebugSetObjectName((uint64_t)shaders[SHADER_VERT_INDEX].module, VK_OBJECT_TYPE_SHADER_MODULE, "Shader Module: " #namevert ".vert"); \
+	QVk_DebugSetObjectName((uint64_t)shaders[SHADER_FRAG_INDEX].module, VK_OBJECT_TYPE_SHADER_MODULE, "Shader Module: " #namefrag ".frag");
 
 // global static buffers (reused, never changing)
 static qvkbuffer_t vk_rectIbo;
@@ -301,8 +290,7 @@ static VkDescriptorSetLayout vk_samplerLightmapDescSetLayout;
 static const char *renderpassObjectNames[] = {
 	"RP_WORLD",
 	"RP_UI",
-	"RP_WORLD_WARP"
-};
+	"RP_WORLD_WARP"};
 
 #define MAXDRAWCALLS 2048
 
@@ -320,15 +308,15 @@ static qvkrenderpasstype_t draw2dcolor_rpType;
 static calltype_t draw2dcolor_calltype;
 static const qvktexture_t *draw2dcolor_texture = NULL;
 
-VkFormat QVk_FindDepthFormat()
+VkFormat
+QVk_FindDepthFormat()
 {
 	VkFormat depthFormats[] = {
 		VK_FORMAT_D32_SFLOAT_S8_UINT,
 		VK_FORMAT_D32_SFLOAT,
 		VK_FORMAT_D24_UNORM_S8_UINT,
 		VK_FORMAT_D16_UNORM_S8_UINT,
-		VK_FORMAT_D16_UNORM
-	};
+		VK_FORMAT_D16_UNORM};
 
 	for (int i = 0; i < 5; ++i)
 	{
@@ -349,11 +337,11 @@ static const VkSampleCountFlagBits msaaModes[] = {
 	VK_SAMPLE_COUNT_8_BIT,
 	VK_SAMPLE_COUNT_4_BIT,
 	VK_SAMPLE_COUNT_2_BIT,
-	VK_SAMPLE_COUNT_1_BIT
-};
+	VK_SAMPLE_COUNT_1_BIT};
 
 /* internal helper */
-static VkSampleCountFlagBits GetSampleCount(int msaa, VkSampleCountFlagBits supportedMsaa)
+static VkSampleCountFlagBits
+GetSampleCount(int msaa, VkSampleCountFlagBits supportedMsaa)
 {
 	int step = 0, value = 64;
 
@@ -361,7 +349,7 @@ static VkSampleCountFlagBits GetSampleCount(int msaa, VkSampleCountFlagBits supp
 		   ((supportedMsaa & msaaModes[step]) != msaaModes[step]))
 	{
 		value >>= 1;
-		step ++;
+		step++;
 	}
 
 	Com_Printf("...MSAAx%d is used\n", value);
@@ -370,9 +358,10 @@ static VkSampleCountFlagBits GetSampleCount(int msaa, VkSampleCountFlagBits supp
 }
 
 /* internal helper */
-static void DestroyImageViews()
+static void
+DestroyImageViews()
 {
-	if(!vk_imageviews)
+	if (!vk_imageviews)
 		return;
 
 	for (int i = 0; i < vk_swapchain.imageCount; i++)
@@ -466,7 +455,7 @@ CreateFramebuffers(void)
 {
 	size_t i;
 
-	for(i = 0; i < RP_COUNT; ++i)
+	for (i = 0; i < RP_COUNT; ++i)
 	{
 		vk_framebuffers[i] = (VkFramebuffer *)malloc(vk_swapchain.imageCount * sizeof(VkFramebuffer));
 		YQ2_COM_CHECK_OOM(vk_framebuffers[i], "malloc()",
@@ -506,8 +495,7 @@ CreateFramebuffers(void)
 			.attachmentCount = (vk_renderpasses[RP_WORLD].sampleCount != VK_SAMPLE_COUNT_1_BIT) ? 3 : 2,
 			.width = vk_swapchain.extent.width,
 			.height = vk_swapchain.extent.height,
-			.layers = 1
-		},
+			.layers = 1},
 		// RP_UI: UI framebuffer
 		{
 			.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO,
@@ -517,8 +505,7 @@ CreateFramebuffers(void)
 			.attachmentCount = 2,
 			.width = vk_swapchain.extent.width,
 			.height = vk_swapchain.extent.height,
-			.layers = 1
-		},
+			.layers = 1},
 		// RP_WORLD_WARP: warped main world view (postprocessing) framebuffer
 		{
 			.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO,
@@ -528,25 +515,23 @@ CreateFramebuffers(void)
 			.attachmentCount = 1,
 			.width = vk_swapchain.extent.width,
 			.height = vk_swapchain.extent.height,
-			.layers = 1
-		}
-	};
+			.layers = 1}};
 
-	VkImageView worldAttachments[] = { vk_colorbuffer.imageView, vk_depthbuffer.imageView, vk_msaaColorbuffer.imageView };
-	VkImageView warpAttachments[]  = { vk_colorbufferWarp.imageView };
+	VkImageView worldAttachments[] = {vk_colorbuffer.imageView, vk_depthbuffer.imageView, vk_msaaColorbuffer.imageView};
+	VkImageView warpAttachments[] = {vk_colorbufferWarp.imageView};
 
 	fbCreateInfos[RP_WORLD].pAttachments = worldAttachments;
 	fbCreateInfos[RP_WORLD_WARP].pAttachments = warpAttachments;
 
 	for (i = 0; i < vk_swapchain.imageCount; ++i)
 	{
-		VkImageView uiAttachments[] = { vk_ui_depthbuffer.imageView, vk_imageviews[i] };
+		VkImageView uiAttachments[] = {vk_ui_depthbuffer.imageView, vk_imageviews[i]};
 		fbCreateInfos[RP_UI].pAttachments = uiAttachments;
 
 		if (vk_framebuffersWorldDirect)
 		{
-			VkImageView directAttachments[] = { vk_imageviews[i], vk_depthbuffer.imageView };
-			VkImageView uiLoadAttachments[] = { vk_ui_depthbuffer.imageView, vk_imageviews[i] };
+			VkImageView directAttachments[] = {vk_imageviews[i], vk_depthbuffer.imageView};
+			VkImageView uiLoadAttachments[] = {vk_ui_depthbuffer.imageView, vk_imageviews[i]};
 			VkFramebufferCreateInfo directInfo = fbCreateInfos[RP_WORLD];
 			VkFramebufferCreateInfo uiLoadInfo = fbCreateInfos[RP_UI];
 			VkResult res;
@@ -578,8 +563,7 @@ CreateFramebuffers(void)
 		{
 			VkResult res = vkCreateFramebuffer(vk_device.logical, &fbCreateInfos[j], NULL, &vk_framebuffers[j][i]);
 			QVk_DebugSetObjectName((uint64_t)vk_framebuffers[j][i],
-				VK_OBJECT_TYPE_FRAMEBUFFER, va("Framebuffer #" YQ2_COM_PRIdS "for Render Pass %s",
-					i, renderpassObjectNames[j]));
+				VK_OBJECT_TYPE_FRAMEBUFFER, va("Framebuffer #" YQ2_COM_PRIdS "for Render Pass %s", i, renderpassObjectNames[j]));
 
 			if (res != VK_SUCCESS)
 			{
@@ -650,14 +634,11 @@ CreateRenderpasses(void)
 		// depth
 		{
 			.attachment = 1,
-			.layout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL
-		},
+			.layout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL},
 		// MSAA resolve
 		{
 			.attachment = 0,
-			.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL
-		}
-	};
+			.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL}};
 
 	// primary renderpass writes to color, depth and optional MSAA resolve
 	VkSubpassDescription worldSubpassDesc = {
@@ -670,8 +651,7 @@ CreateRenderpasses(void)
 		.pResolveAttachments = msaaEnabled ? &worldAttachmentRefs[2] : NULL,
 		.pDepthStencilAttachment = &worldAttachmentRefs[1],
 		.preserveAttachmentCount = 0,
-		.pPreserveAttachments = NULL
-	};
+		.pPreserveAttachments = NULL};
 
 	/*
 	 * world warp setup
@@ -687,15 +667,12 @@ CreateRenderpasses(void)
 			.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE,
 			.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE,
 			.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED,
-			.finalLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL
-		}
-	};
+			.finalLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL}};
 
 	VkAttachmentReference warpAttachmentRef = {
 		// output color
 		.attachment = 0,
-		.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL
-	};
+		.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL};
 
 	// world view postprocess writes to a separate color buffer
 	VkSubpassDescription warpSubpassDesc = {
@@ -708,8 +685,7 @@ CreateRenderpasses(void)
 		.pResolveAttachments = NULL,
 		.pDepthStencilAttachment = NULL,
 		.preserveAttachmentCount = 0,
-		.pPreserveAttachments = NULL
-	};
+		.pPreserveAttachments = NULL};
 
 	/*
 	 * UI setup
@@ -725,8 +701,7 @@ CreateRenderpasses(void)
 			.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE,
 			.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE,
 			.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED,
-			.finalLayout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL
-		},
+			.finalLayout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL},
 		// swapchain presentation
 		{
 			.flags = 0,
@@ -737,23 +712,18 @@ CreateRenderpasses(void)
 			.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE,
 			.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE,
 			.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED,
-			.finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR
-		}
-	};
+			.finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR}};
 
 	// UI renderpass writes to depth (for player model in setup screen) and outputs to swapchain
 	VkAttachmentReference uiAttachmentRefs[] = {
 		// depth
 		{
 			.attachment = 0,
-			.layout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL
-		},
+			.layout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL},
 		// swapchain output
 		{
 			.attachment = 1,
-			.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL
-		}
-	};
+			.layout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL}};
 
 	VkSubpassDescription uiSubpassDesc = {
 		.flags = 0,
@@ -765,33 +735,27 @@ CreateRenderpasses(void)
 		.pResolveAttachments = NULL,
 		.pDepthStencilAttachment = &uiAttachmentRefs[0],
 		.preserveAttachmentCount = 0,
-		.pPreserveAttachments = NULL
-	};
+		.pPreserveAttachments = NULL};
 
 	/*
 	 * create the render passes
 	 */
 	// we're using 3 render passes which depend on each other (main color -> warp/postprocessing -> ui)
 	VkSubpassDependency subpassDeps[2] = {
-		{
-		.srcSubpass = VK_SUBPASS_EXTERNAL,
-		.dstSubpass = 0,
-		.srcStageMask = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
-		.dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
-		.srcAccessMask = VK_ACCESS_SHADER_READ_BIT,
-		.dstAccessMask = (VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_COLOR_ATTACHMENT_READ_BIT),
-		.dependencyFlags = VK_DEPENDENCY_BY_REGION_BIT
-		},
-		{
-		.srcSubpass = 0,
-		.dstSubpass = VK_SUBPASS_EXTERNAL,
-		.srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
-		.dstStageMask = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
-		.srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT,
-		.dstAccessMask = VK_ACCESS_SHADER_READ_BIT,
-		.dependencyFlags = VK_DEPENDENCY_BY_REGION_BIT
-		}
-	};
+		{.srcSubpass = VK_SUBPASS_EXTERNAL,
+			.dstSubpass = 0,
+			.srcStageMask = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
+			.dstStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
+			.srcAccessMask = VK_ACCESS_SHADER_READ_BIT,
+			.dstAccessMask = (VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT | VK_ACCESS_COLOR_ATTACHMENT_READ_BIT),
+			.dependencyFlags = VK_DEPENDENCY_BY_REGION_BIT},
+		{.srcSubpass = 0,
+			.dstSubpass = VK_SUBPASS_EXTERNAL,
+			.srcStageMask = VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
+			.dstStageMask = VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT,
+			.srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT,
+			.dstAccessMask = VK_ACCESS_SHADER_READ_BIT,
+			.dependencyFlags = VK_DEPENDENCY_BY_REGION_BIT}};
 
 	VkRenderPassCreateInfo rpCreateInfos[] = {
 		// offscreen world rendering to color buffer (RP_WORLD)
@@ -804,8 +768,7 @@ CreateRenderpasses(void)
 			.subpassCount = 1,
 			.pSubpasses = &worldSubpassDesc,
 			.dependencyCount = 2,
-			.pDependencies = subpassDeps
-		},
+			.pDependencies = subpassDeps},
 		// UI rendering (RP_UI)
 		{
 			.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO,
@@ -816,8 +779,7 @@ CreateRenderpasses(void)
 			.subpassCount = 1,
 			.pSubpasses = &uiSubpassDesc,
 			.dependencyCount = 2,
-			.pDependencies = subpassDeps
-		},
+			.pDependencies = subpassDeps},
 		// world warp/postprocessing render pass (RP_WORLD_WARP)
 		{
 			.sType = VK_STRUCTURE_TYPE_RENDER_PASS_CREATE_INFO,
@@ -828,9 +790,7 @@ CreateRenderpasses(void)
 			.subpassCount = 1,
 			.pSubpasses = &warpSubpassDesc,
 			.dependencyCount = 2,
-			.pDependencies = subpassDeps
-		}
-	};
+			.pDependencies = subpassDeps}};
 
 	for (int i = 0; i < RP_COUNT; ++i)
 	{
@@ -841,7 +801,7 @@ CreateRenderpasses(void)
 			return res;
 		}
 		QVk_DebugSetObjectName((uint64_t)vk_renderpasses[i].rp, VK_OBJECT_TYPE_RENDER_PASS,
-			va("Render Pass: %s",  renderpassObjectNames[i]));
+			va("Render Pass: %s", renderpassObjectNames[i]));
 	}
 
 	/* Direct rendering needs the world drawn into the swapchain image and the
@@ -1065,16 +1025,14 @@ CreateDescriptorSetLayouts(void)
 		.descriptorCount = 1,
 		// the lightmapped surface fragment shader reads the dynamic lights
 		.stageFlags = VK_SHADER_STAGE_VERTEX_BIT | VK_SHADER_STAGE_FRAGMENT_BIT,
-		.pImmutableSamplers = NULL
-	};
+		.pImmutableSamplers = NULL};
 
 	VkDescriptorSetLayoutCreateInfo layoutInfo = {
 		.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_SET_LAYOUT_CREATE_INFO,
 		.pNext = NULL,
 		.flags = 0,
 		.bindingCount = 1,
-		.pBindings = &layoutBinding
-	};
+		.pBindings = &layoutBinding};
 
 	// uniform buffer object layout
 	VK_VERIFY(vkCreateDescriptorSetLayout(vk_device.logical, &layoutInfo, NULL, &vk_uboDescSetLayout));
@@ -1112,8 +1070,7 @@ CreateSamplersHelper(VkSampler *samplers, VkSamplerAddressMode addressMode)
 		.minLod = 0.f,
 		.maxLod = 1.f,
 		.borderColor = VK_BORDER_COLOR_INT_OPAQUE_BLACK,
-		.unnormalizedCoordinates = VK_FALSE
-	};
+		.unnormalizedCoordinates = VK_FALSE};
 
 	assert((vk_device.properties.limits.maxSamplerAnisotropy > 1.f) && "maxSamplerAnisotropy is 1");
 	if (vk_device.features.samplerAnisotropy && r_anisotropic->value > 0.f)
@@ -1200,11 +1157,10 @@ CreateDescriptorPool(void)
 		.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO,
 		.pNext = NULL,
 		.flags = VK_DESCRIPTOR_POOL_CREATE_FREE_DESCRIPTOR_SET_BIT,
-		.maxSets = (
-			poolSizes[0].descriptorCount +
-			poolSizes[1].descriptorCount +
-			8 /* margin */
-		),
+		.maxSets = (poolSizes[0].descriptorCount +
+					poolSizes[1].descriptorCount +
+					8 /* margin */
+			),
 		.poolSizeCount = ARRLEN(poolSizes),
 		.pPoolSizes = poolSizes,
 	};
@@ -1222,16 +1178,14 @@ CreateUboDescriptorSet(VkDescriptorSet *descSet, VkBuffer buffer)
 		.pNext = NULL,
 		.descriptorPool = vk_descriptorPool,
 		.descriptorSetCount = 1,
-		.pSetLayouts = &vk_uboDescSetLayout
-	};
+		.pSetLayouts = &vk_uboDescSetLayout};
 
 	VK_VERIFY(vkAllocateDescriptorSets(vk_device.logical, &dsAllocInfo, descSet));
 
 	VkDescriptorBufferInfo bufferInfo = {
 		.buffer = buffer,
 		.offset = 0,
-		.range = UNIFORM_ALLOC_SIZE
-	};
+		.range = UNIFORM_ALLOC_SIZE};
 
 	VkWriteDescriptorSet descriptorWrite = {
 		.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
@@ -1291,7 +1245,7 @@ static void
 ReleaseSwapBuffers(void)
 {
 	vk_activeSwapBufferIdx = (vk_activeSwapBufferIdx + 1) % NUM_SWAPBUFFER_SLOTS;
-	int releaseBufferIdx   = (vk_activeSwapBufferIdx + 1) % NUM_SWAPBUFFER_SLOTS;
+	int releaseBufferIdx = (vk_activeSwapBufferIdx + 1) % NUM_SWAPBUFFER_SLOTS;
 
 	if (vk_swapBuffersCnt[releaseBufferIdx] > 0)
 	{
@@ -1316,7 +1270,7 @@ ReleaseSwapBuffers(void)
 /* internal helper */
 static uint8_t *QVk_GetIndexBuffer(VkDeviceSize size, VkDeviceSize *dstOffset, int currentBufferIdx);
 
-VkBuffer*
+VkBuffer *
 UpdateIndexBuffer(const uint16_t *data, VkDeviceSize bufferSize, VkDeviceSize *dstOffset)
 {
 	uint16_t *iboData = NULL;
@@ -1332,13 +1286,12 @@ CreateStagingBuffer(VkDeviceSize size, qvkstagingbuffer_t *dstBuffer, int i)
 {
 	VkFenceCreateInfo fCreateInfo = {
 		.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO,
-		.flags = 0
-	};
+		.flags = 0};
 
 	if (QVk_CreateStagingBuffer(size,
-		dstBuffer,
-		VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
-		VK_MEMORY_PROPERTY_HOST_CACHED_BIT) != VK_SUCCESS)
+			dstBuffer,
+			VK_MEMORY_PROPERTY_HOST_VISIBLE_BIT | VK_MEMORY_PROPERTY_HOST_COHERENT_BIT,
+			VK_MEMORY_PROPERTY_HOST_CACHED_BIT) != VK_SUCCESS)
 	{
 		return;
 	}
@@ -1417,8 +1370,7 @@ SubmitStagingBuffer(int index)
 		.pSignalSemaphores = NULL,
 		.pWaitDstStageMask = NULL,
 		.commandBufferCount = 1,
-		.pCommandBuffers = &vk_stagingBuffers[index].cmdBuffer
-	};
+		.pCommandBuffers = &vk_stagingBuffers[index].cmdBuffer};
 
 	VK_VERIFY(vkQueueSubmit(vk_device.gfxQueue, 1, &submitInfo, vk_stagingBuffers[index].fence));
 
@@ -1458,7 +1410,7 @@ CreateStaticBuffers(void)
 
 	/* gen color index buffer */
 	draw2dcolor_num = 0;
-	for (i = 0; i < MAXDRAWCALLS; i ++)
+	for (i = 0; i < MAXDRAWCALLS; i++)
 	{
 		indices[6 * i + 0] = i * 4 + 0;
 		indices[6 * i + 1] = i * 4 + 1;
@@ -1469,11 +1421,11 @@ CreateStaticBuffers(void)
 	}
 
 	QVk_CreateIndexBuffer(indices, size,
-			&vk_rectIbo, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, 0);
+		&vk_rectIbo, VK_MEMORY_PROPERTY_DEVICE_LOCAL_BIT, 0);
 	QVk_DebugSetObjectName((uint64_t)vk_rectIbo.resource.buffer,
-			VK_OBJECT_TYPE_BUFFER, "Static Buffer: Rectangle IBO");
+		VK_OBJECT_TYPE_BUFFER, "Static Buffer: Rectangle IBO");
 	QVk_DebugSetObjectName((uint64_t)vk_rectIbo.resource.memory,
-			VK_OBJECT_TYPE_DEVICE_MEMORY, "Memory: Rectangle IBO");
+		VK_OBJECT_TYPE_DEVICE_MEMORY, "Memory: Rectangle IBO");
 	vk_rectIboffet = 0;
 	free(indices);
 }
@@ -1487,21 +1439,21 @@ CreatePipelines(void)
 
 	VK_VERTINFO(RGB, sizeof(float) * 3, VK_INPUTATTR_DESC(0, VK_FORMAT_R32G32B32_SFLOAT, 0));
 
-	VK_VERTINFO(RG_RG, sizeof(float) * 4,	VK_INPUTATTR_DESC(0, VK_FORMAT_R32G32_SFLOAT, 0),
-											VK_INPUTATTR_DESC(1, VK_FORMAT_R32G32_SFLOAT, sizeof(float) * 2));
+	VK_VERTINFO(RG_RG, sizeof(float) * 4, VK_INPUTATTR_DESC(0, VK_FORMAT_R32G32_SFLOAT, 0),
+		VK_INPUTATTR_DESC(1, VK_FORMAT_R32G32_SFLOAT, sizeof(float) * 2));
 
-	VK_VERTINFO(RGB_RG, sizeof(float) * 5,	VK_INPUTATTR_DESC(0, VK_FORMAT_R32G32B32_SFLOAT, 0),
-											VK_INPUTATTR_DESC(1, VK_FORMAT_R32G32_SFLOAT, sizeof(float) * 3));
+	VK_VERTINFO(RGB_RG, sizeof(float) * 5, VK_INPUTATTR_DESC(0, VK_FORMAT_R32G32B32_SFLOAT, 0),
+		VK_INPUTATTR_DESC(1, VK_FORMAT_R32G32_SFLOAT, sizeof(float) * 3));
 
-	VK_VERTINFO(RGB_RGB, sizeof(float) * 6,	VK_INPUTATTR_DESC(0, VK_FORMAT_R32G32B32_SFLOAT, 0),
-											VK_INPUTATTR_DESC(1, VK_FORMAT_R32G32B32_SFLOAT, sizeof(float) * 3));
+	VK_VERTINFO(RGB_RGB, sizeof(float) * 6, VK_INPUTATTR_DESC(0, VK_FORMAT_R32G32B32_SFLOAT, 0),
+		VK_INPUTATTR_DESC(1, VK_FORMAT_R32G32B32_SFLOAT, sizeof(float) * 3));
 
-	VK_VERTINFO(RGB_RGBA,  sizeof(float) * 7,	VK_INPUTATTR_DESC(0, VK_FORMAT_R32G32B32_SFLOAT, 0),
-												VK_INPUTATTR_DESC(1, VK_FORMAT_R32G32B32A32_SFLOAT, sizeof(float) * 3));
+	VK_VERTINFO(RGB_RGBA, sizeof(float) * 7, VK_INPUTATTR_DESC(0, VK_FORMAT_R32G32B32_SFLOAT, 0),
+		VK_INPUTATTR_DESC(1, VK_FORMAT_R32G32B32A32_SFLOAT, sizeof(float) * 3));
 
-	VK_VERTINFO(RGB_RGBA_RG, sizeof(float) * 9,	VK_INPUTATTR_DESC(0, VK_FORMAT_R32G32B32_SFLOAT, 0),
-												VK_INPUTATTR_DESC(1, VK_FORMAT_R32G32B32A32_SFLOAT, sizeof(float) * 3),
-												VK_INPUTATTR_DESC(2, VK_FORMAT_R32G32_SFLOAT, sizeof(float) * 7));
+	VK_VERTINFO(RGB_RGBA_RG, sizeof(float) * 9, VK_INPUTATTR_DESC(0, VK_FORMAT_R32G32B32_SFLOAT, 0),
+		VK_INPUTATTR_DESC(1, VK_FORMAT_R32G32B32A32_SFLOAT, sizeof(float) * 3),
+		VK_INPUTATTR_DESC(2, VK_FORMAT_R32G32_SFLOAT, sizeof(float) * 7));
 
 	/* optech2: tool UI vertices (refui_vertex_t, Dear ImGui's layout) */
 	VK_VERTINFO(UI, sizeof(refui_vertex_t), VK_INPUTATTR_DESC(0, VK_FORMAT_R32G32_SFLOAT, offsetof(refui_vertex_t, pos)),
@@ -1509,11 +1461,11 @@ CreatePipelines(void)
 		VK_INPUTATTR_DESC(2, VK_FORMAT_R8G8B8A8_UNORM, offsetof(refui_vertex_t, color)));
 
 	/* Lightmap shaders input */
-	VK_VERTINFO(MEM_VERTEX_T, sizeof(mvtx_t),	VK_INPUTATTR_DESC(0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(mvtx_t, pos)),
-												VK_INPUTATTR_DESC(1, VK_FORMAT_R32G32_SFLOAT, offsetof(mvtx_t, texCoord)),
-												VK_INPUTATTR_DESC(2, VK_FORMAT_R32G32_SFLOAT, offsetof(mvtx_t, lmTexCoord)),
-												VK_INPUTATTR_DESC(3, VK_FORMAT_R32G32B32_SFLOAT, offsetof(mvtx_t, normal)),
-												VK_INPUTATTR_DESC(4, VK_FORMAT_R32_SINT, offsetof(mvtx_t, lightFlags)));
+	VK_VERTINFO(MEM_VERTEX_T, sizeof(mvtx_t), VK_INPUTATTR_DESC(0, VK_FORMAT_R32G32B32_SFLOAT, offsetof(mvtx_t, pos)),
+		VK_INPUTATTR_DESC(1, VK_FORMAT_R32G32_SFLOAT, offsetof(mvtx_t, texCoord)),
+		VK_INPUTATTR_DESC(2, VK_FORMAT_R32G32_SFLOAT, offsetof(mvtx_t, lmTexCoord)),
+		VK_INPUTATTR_DESC(3, VK_FORMAT_R32G32B32_SFLOAT, offsetof(mvtx_t, normal)),
+		VK_INPUTATTR_DESC(4, VK_FORMAT_R32_SINT, offsetof(mvtx_t, lightFlags)));
 
 	/* no vertices passed to the pipeline (postprocessing) */
 	VkPipelineVertexInputStateCreateInfo vertInfoNull = VK_NULL_VERTEXINPUT_CINF;
@@ -1521,19 +1473,16 @@ CreatePipelines(void)
 	// shared descriptor set layouts
 	const VkDescriptorSetLayout samplerUboDsLayouts[] = {
 		vk_samplerDescSetLayout,
-		vk_uboDescSetLayout
-	};
+		vk_uboDescSetLayout};
 	const VkDescriptorSetLayout samplerUboLmapDsLayouts[] = {
 		vk_samplerDescSetLayout,
 		vk_uboDescSetLayout,
-		vk_samplerLightmapDescSetLayout
-	};
+		vk_samplerLightmapDescSetLayout};
 	const VkDescriptorSetLayout samplerUboLmapDlightDsLayouts[] = {
 		vk_samplerDescSetLayout,
 		vk_uboDescSetLayout,
 		vk_samplerLightmapDescSetLayout,
-		vk_uboDescSetLayout
-	};
+		vk_uboDescSetLayout};
 
 	// shader array (vertex and fragment, no compute... yet)
 	qvkshader_t shaders[SHADER_INDEX_SIZE] = {0};
@@ -2049,7 +1998,7 @@ QVk_Shutdown(void)
 			vkDestroyDevice(vk_device.logical, NULL);
 		}
 
-		if(vk_surface != VK_NULL_HANDLE)
+		if (vk_surface != VK_NULL_HANDLE)
 		{
 			vkDestroySurfaceKHR(vk_instance, vk_surface, NULL);
 		}
@@ -2150,16 +2099,15 @@ QVk_Init(void)
 		.applicationVersion = VK_MAKE_VERSION(3, 21, 0),
 		.pEngineName = "id Tech 2",
 		.engineVersion = VK_MAKE_VERSION(2, 0, 0),
-		.apiVersion = instanceVersion
-	};
+		.apiVersion = instanceVersion};
 
 	uint32_t extCount;
 	char **wantedExtensions;
 	memset(&vk_config, 0, sizeof(vk_config));
 	vk_config.vk_version = instanceVersion;
-	vk_config.vertex_buffer_size   = VERTEX_BUFFER_SIZE;
-	vk_config.index_buffer_size    = INDEX_BUFFER_SIZE;
-	vk_config.uniform_buffer_size  = UNIFORM_BUFFER_SIZE;
+	vk_config.vertex_buffer_size = VERTEX_BUFFER_SIZE;
+	vk_config.index_buffer_size = INDEX_BUFFER_SIZE;
+	vk_config.uniform_buffer_size = UNIFORM_BUFFER_SIZE;
 
 #ifdef USE_SDL3
 	if (!SDL_Vulkan_GetInstanceExtensions(&extCount))
@@ -2168,7 +2116,7 @@ QVk_Init(void)
 #endif
 	{
 		Com_Printf("%s() SDL_Vulkan_GetInstanceExtensions failed: %s",
-				__func__, SDL_GetError());
+			__func__, SDL_GetError());
 		return false;
 	}
 
@@ -2192,19 +2140,19 @@ QVk_Init(void)
 
 #ifdef USE_SDL3
 	Uint32 count_instance_extensions;
-	const char * const *instance_extensions;
+	const char *const *instance_extensions;
 
 	instance_extensions = SDL_Vulkan_GetInstanceExtensions(&count_instance_extensions);
 	if (!instance_extensions)
 	{
 		Com_Printf("%s() SDL_Vulkan_GetInstanceExtensions failed: %s",
-				__func__, SDL_GetError());
+			__func__, SDL_GetError());
 		free(wantedExtensions);
 		return false;
 	}
 
 	SDL_memcpy(&wantedExtensions[0], instance_extensions,
-		count_instance_extensions * sizeof(const char*));
+		count_instance_extensions * sizeof(const char *));
 
 	/* save curent count */
 	extCount = count_instance_extensions;
@@ -2212,7 +2160,7 @@ QVk_Init(void)
 	if (!SDL_Vulkan_GetInstanceExtensions(vk_window, &extCount, (const char **)wantedExtensions))
 	{
 		Com_Printf("%s() SDL_Vulkan_GetInstanceExtensions failed: %s",
-				__func__, SDL_GetError());
+			__func__, SDL_GetError());
 		free(wantedExtensions);
 		return false;
 	}
@@ -2248,8 +2196,7 @@ QVk_Init(void)
 		.enabledLayerCount = 0,
 		.ppEnabledLayerNames = NULL,
 		.enabledExtensionCount = extCount,
-		.ppEnabledExtensionNames = (const char* const*)wantedExtensions
-	};
+		.ppEnabledExtensionNames = (const char *const *)wantedExtensions};
 
 #if defined(__APPLE__)
 	MVKConfiguration vk_molten_config;
@@ -2273,7 +2220,8 @@ QVk_Init(void)
 	// unsure of the lost device resuming option value yet might need further testing
 	// also a watermark is available, more fit for demo but might be invading tough
 
-	if (vk_molten_config.fastMathEnabled != fastMath || vk_molten_config.useMetalArgumentBuffers != metalBuffers) {
+	if (vk_molten_config.fastMathEnabled != fastMath || vk_molten_config.useMetalArgumentBuffers != metalBuffers)
+	{
 		vk_molten_config.fastMathEnabled = fastMath;
 		vk_molten_config.useMetalArgumentBuffers = metalBuffers;
 		if (qvkSetMoltenVKConfigurationMVK(VK_NULL_HANDLE, &vk_molten_config, &vk_molten_len) != VK_SUCCESS)
@@ -2285,15 +2233,14 @@ QVk_Init(void)
 
 // introduced in SDK 1.1.121
 #if VK_HEADER_VERSION > 114
-	VkValidationFeatureEnableEXT validationFeaturesEnable[] = { VK_VALIDATION_FEATURE_ENABLE_BEST_PRACTICES_EXT };
+	VkValidationFeatureEnableEXT validationFeaturesEnable[] = {VK_VALIDATION_FEATURE_ENABLE_BEST_PRACTICES_EXT};
 	VkValidationFeaturesEXT validationFeatures = {
 		.sType = VK_STRUCTURE_TYPE_VALIDATION_FEATURES_EXT,
 		.pNext = NULL,
 		.enabledValidationFeatureCount = ARRLEN(validationFeaturesEnable),
 		.pEnabledValidationFeatures = validationFeaturesEnable,
 		.disabledValidationFeatureCount = 0,
-		.pDisabledValidationFeatures = NULL
-	};
+		.pDisabledValidationFeatures = NULL};
 
 	if (r_validation->value > 1)
 	{
@@ -2303,9 +2250,9 @@ QVk_Init(void)
 
 // introduced in SDK 1.1.106
 #if VK_HEADER_VERSION > 101
-	const char *validationLayers[] = { "VK_LAYER_KHRONOS_validation" };
+	const char *validationLayers[] = {"VK_LAYER_KHRONOS_validation"};
 #else
-	const char *validationLayers[] = { "VK_LAYER_LUNARG_standard_validation" };
+	const char *validationLayers[] = {"VK_LAYER_LUNARG_standard_validation"};
 #endif
 
 	if (r_validation->value > 0)
@@ -2347,19 +2294,19 @@ QVk_Init(void)
 	if (r_validation->value > 0)
 	{
 		// initialize function pointers
-		qvkCreateDebugUtilsMessengerEXT  = (PFN_vkCreateDebugUtilsMessengerEXT)vkGetInstanceProcAddr(vk_instance, "vkCreateDebugUtilsMessengerEXT");
+		qvkCreateDebugUtilsMessengerEXT = (PFN_vkCreateDebugUtilsMessengerEXT)vkGetInstanceProcAddr(vk_instance, "vkCreateDebugUtilsMessengerEXT");
 		qvkDestroyDebugUtilsMessengerEXT = (PFN_vkDestroyDebugUtilsMessengerEXT)vkGetInstanceProcAddr(vk_instance, "vkDestroyDebugUtilsMessengerEXT");
 		qvkSetDebugUtilsObjectNameEXT = (PFN_vkSetDebugUtilsObjectNameEXT)vkGetInstanceProcAddr(vk_instance, "vkSetDebugUtilsObjectNameEXT");
-		qvkSetDebugUtilsObjectTagEXT  = (PFN_vkSetDebugUtilsObjectTagEXT)vkGetInstanceProcAddr(vk_instance, "vkSetDebugUtilsObjectTagEXT");
+		qvkSetDebugUtilsObjectTagEXT = (PFN_vkSetDebugUtilsObjectTagEXT)vkGetInstanceProcAddr(vk_instance, "vkSetDebugUtilsObjectTagEXT");
 		qvkCmdBeginDebugUtilsLabelEXT = (PFN_vkCmdBeginDebugUtilsLabelEXT)vkGetInstanceProcAddr(vk_instance, "vkCmdBeginDebugUtilsLabelEXT");
-		qvkCmdEndDebugUtilsLabelEXT   = (PFN_vkCmdEndDebugUtilsLabelEXT)vkGetInstanceProcAddr(vk_instance, "vkCmdEndDebugUtilsLabelEXT");
-		qvkInsertDebugUtilsLabelEXT   = (PFN_vkCmdInsertDebugUtilsLabelEXT)vkGetInstanceProcAddr(vk_instance, "vkCmdInsertDebugUtilsLabelEXT");
-		qvkCreateDebugReportCallbackEXT  = (PFN_vkCreateDebugReportCallbackEXT)vkGetInstanceProcAddr(vk_instance, "vkCreateDebugReportCallbackEXT");
+		qvkCmdEndDebugUtilsLabelEXT = (PFN_vkCmdEndDebugUtilsLabelEXT)vkGetInstanceProcAddr(vk_instance, "vkCmdEndDebugUtilsLabelEXT");
+		qvkInsertDebugUtilsLabelEXT = (PFN_vkCmdInsertDebugUtilsLabelEXT)vkGetInstanceProcAddr(vk_instance, "vkCmdInsertDebugUtilsLabelEXT");
+		qvkCreateDebugReportCallbackEXT = (PFN_vkCreateDebugReportCallbackEXT)vkGetInstanceProcAddr(vk_instance, "vkCreateDebugReportCallbackEXT");
 		qvkDestroyDebugReportCallbackEXT = (PFN_vkDestroyDebugReportCallbackEXT)vkGetInstanceProcAddr(vk_instance, "vkDestroyDebugReportCallbackEXT");
 	}
 	else
 	{
-		qvkCreateDebugUtilsMessengerEXT  = NULL;
+		qvkCreateDebugUtilsMessengerEXT = NULL;
 		qvkDestroyDebugUtilsMessengerEXT = NULL;
 		qvkSetDebugUtilsObjectNameEXT = NULL;
 		qvkSetDebugUtilsObjectTagEXT = NULL;
@@ -2428,8 +2375,7 @@ QVk_Init(void)
 	vk_scissor.offset.y = 0;
 	vk_scissor.extent = vk_swapchain.extent;
 
-
-	for (i = 0; i < NUM_DYNBUFFERS; i++ )
+	for (i = 0; i < NUM_DYNBUFFERS; i++)
 	{
 		vk_stagingCommandPool[i] = VK_NULL_HANDLE;
 	}
@@ -2438,14 +2384,12 @@ QVk_Init(void)
 	VkFenceCreateInfo fCreateInfo = {
 		.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO,
 		.pNext = NULL,
-		.flags = VK_FENCE_CREATE_SIGNALED_BIT
-	};
+		.flags = VK_FENCE_CREATE_SIGNALED_BIT};
 
 	VkSemaphoreCreateInfo sCreateInfo = {
 		.sType = VK_STRUCTURE_TYPE_SEMAPHORE_CREATE_INFO,
 		.pNext = NULL,
-		.flags = 0
-	};
+		.flags = 0};
 
 	for (i = 0; i < NUM_CMDBUFFERS; ++i)
 	{
@@ -2462,7 +2406,7 @@ QVk_Init(void)
 
 		QVk_DebugSetObjectName((uint64_t)vk_renderFinishedSemaphores[i],
 			VK_OBJECT_TYPE_SEMAPHORE,
-				va("Semaphore: render finished #" YQ2_COM_PRIdS, i));
+			va("Semaphore: render finished #" YQ2_COM_PRIdS, i));
 	}
 
 	for (i = 0; i < NUM_IMG_SEMAPHORES; ++i)
@@ -2482,7 +2426,7 @@ QVk_Init(void)
 	}
 
 	VkSampleCountFlagBits msaaMode = GetSampleCount((int)r_msaa_samples->value,
-			vk_device.properties.limits.framebufferColorSampleCounts);
+		vk_device.properties.limits.framebufferColorSampleCounts);
 
 	// MSAA setting will be only relevant for the primary world render pass
 	vk_renderpasses[RP_WORLD].sampleCount = msaaMode;
@@ -2564,8 +2508,7 @@ QVk_Init(void)
 			.pNext = NULL,
 			.commandPool = vk_commandPool[i],
 			.level = VK_COMMAND_BUFFER_LEVEL_PRIMARY,
-			.commandBufferCount = 1
-		};
+			.commandBufferCount = 1};
 
 		res = vkAllocateCommandBuffers(vk_device.logical, &cbInfo, &vk_commandbuffers[i]);
 		if (res != VK_SUCCESS)
@@ -2600,8 +2543,7 @@ QVk_Init(void)
 		.pNext = NULL,
 		.descriptorPool = vk_descriptorPool,
 		.descriptorSetCount = 1,
-		.pSetLayouts = &vk_samplerDescSetLayout
-	};
+		.pSetLayouts = &vk_samplerDescSetLayout};
 
 	VK_VERIFY(vkAllocateDescriptorSets(vk_device.logical, &dsAllocInfo, &vk_colorbuffer.descriptorSet));
 	QVk_UpdateTextureSampler(&vk_colorbuffer, S_NEAREST_UNNORMALIZED, false);
@@ -2622,13 +2564,13 @@ QVk_Init(void)
 }
 
 VkResult
-QVk_BeginFrame(const VkViewport* viewport, const VkRect2D* scissor)
+QVk_BeginFrame(const VkViewport *viewport, const VkRect2D *scissor)
 {
 	// reset tracking variables
 	vk_state.current_pipeline = VK_NULL_HANDLE;
 	vk_state.current_renderpass = RP_COUNT;
-	vk_config.vertex_buffer_usage  = 0;
-	vk_config.index_buffer_usage   = 0;
+	vk_config.vertex_buffer_usage = 0;
+	vk_config.index_buffer_usage = 0;
 	vk_config.uniform_buffer_usage = 0;
 
 	ReleaseSwapBuffers();
@@ -2667,8 +2609,7 @@ QVk_BeginFrame(const VkViewport* viewport, const VkRect2D* scissor)
 		.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,
 		.pNext = NULL,
 		.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT,
-		.pInheritanceInfo = NULL
-	};
+		.pInheritanceInfo = NULL};
 
 	// Command buffers are implicitly reset by vkBeginCommandBuffer if VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT is set - this is expensive.
 	// It's more efficient to reset entire pool instead and it also fixes the VK_VALIDATION_FEATURE_ENABLE_BEST_PRACTICES_EXT performance warning.
@@ -2697,7 +2638,7 @@ QVk_EndFrame(qboolean force)
 	// this may happen if Sys_Error is issued mid-frame, so we need to properly advance the draw pipeline
 	if (force)
 	{
-		if(!RE_EndWorldRenderpass())
+		if (!RE_EndWorldRenderpass())
 			// buffers is not initialized
 			return VK_NOT_READY;
 	}
@@ -2721,8 +2662,7 @@ QVk_EndFrame(qboolean force)
 		.pSignalSemaphores = &vk_renderFinishedSemaphores[vk_imageIndex],
 		.pWaitDstStageMask = &waitStages,
 		.commandBufferCount = 1,
-		.pCommandBuffers = &vk_commandbuffers[vk_activeBufferIdx]
-	};
+		.pCommandBuffers = &vk_commandbuffers[vk_activeBufferIdx]};
 
 	VK_VERIFY(vkQueueSubmit(vk_device.gfxQueue, 1, &submitInfo, vk_fences[vk_activeBufferIdx]));
 
@@ -2734,8 +2674,7 @@ QVk_EndFrame(qboolean force)
 		.swapchainCount = 1,
 		.pSwapchains = &vk_swapchain.sc,
 		.pImageIndices = &vk_imageIndex,
-		.pResults = NULL
-	};
+		.pResults = NULL};
 
 	QVk_AntiLag(true); /* optech2: Anti-Lag 2 present marker */
 	VkResult renderResult = vkQueuePresentKHR(vk_device.presentQueue, &presentInfo);
@@ -2762,18 +2701,18 @@ void
 QVk_BeginRenderpass(qvkrenderpasstype_t rpType)
 {
 	const VkClearValue clearColors[3] = {
-		{.color = {.float32 = { 1.f, .0f, .5f, 1.f } } },
-		{.depthStencil = { 1.f, 0 } },
-		{.color = {.float32 = { 1.f, .0f, .5f, 1.f } } },
+		{.color = {.float32 = {1.f, .0f, .5f, 1.f}}},
+		{.depthStencil = {1.f, 0}},
+		{.color = {.float32 = {1.f, .0f, .5f, 1.f}}},
 	};
 
 	const VkClearValue warpClearColors[1] = {
-		{.color = {.float32 = { 0.f, .0f, .0f, 1.f } } },
+		{.color = {.float32 = {0.f, .0f, .0f, 1.f}}},
 	};
 
 	const VkClearValue uiClearColors[2] = {
 		clearColors[1],
-		{.color = {.float32 = { 0.f, .0f, .0f, 1.f } } },
+		{.color = {.float32 = {0.f, .0f, .0f, 1.f}}},
 	};
 
 	VkRenderPassBeginInfo renderBeginInfo[] = {
@@ -2782,41 +2721,40 @@ QVk_BeginRenderpass(qvkrenderpasstype_t rpType)
 			.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,
 			.renderPass = vk_renderpasses[RP_WORLD].rp,
 			.framebuffer = vk_framebuffers[RP_WORLD][vk_imageIndex],
-			.renderArea.offset = { 0, 0 },
+			.renderArea.offset = {0, 0},
 			.renderArea.extent = vk_swapchain.extent,
 			.clearValueCount = vk_renderpasses[RP_WORLD].sampleCount != VK_SAMPLE_COUNT_1_BIT ? 3 : 2,
-			.pClearValues = clearColors
-		},
+			.pClearValues = clearColors},
 		// RP_UI
 		{
 			.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,
 			.renderPass = vk_renderpasses[RP_UI].rp,
 			.framebuffer = vk_framebuffers[RP_UI][vk_imageIndex],
-			.renderArea.offset = { 0, 0 },
+			.renderArea.offset = {0, 0},
 			.renderArea.extent = vk_swapchain.extent,
 			.clearValueCount = 2,
-			.pClearValues = uiClearColors
-		},
+			.pClearValues = uiClearColors},
 		// RP_WORLD_WARP
 		{
 			.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,
 			.renderPass = vk_renderpasses[RP_WORLD_WARP].rp,
 			.framebuffer = vk_framebuffers[RP_WORLD_WARP][vk_imageIndex],
-			.renderArea.offset = { 0, 0 },
+			.renderArea.offset = {0, 0},
 			.renderArea.extent = vk_swapchain.extent,
 			.clearValueCount = 1,
-			.pClearValues = warpClearColors
-		}
-	};
+			.pClearValues = warpClearColors}};
 
-	if (rpType == RP_WORLD) {
+	if (rpType == RP_WORLD)
+	{
 		QVk_DebugLabelBegin(&vk_commandbuffers[vk_activeBufferIdx], "Draw World", 0.f, 1.f, 0.f);
 	}
-	if (rpType == RP_UI) {
+	if (rpType == RP_UI)
+	{
 		QVk_DebugLabelEnd(&vk_commandbuffers[vk_activeBufferIdx]);
 		QVk_DebugLabelBegin(&vk_commandbuffers[vk_activeBufferIdx], "Draw UI", 1.f, 1.f, 0.f);
 	}
-	if (rpType == RP_WORLD_WARP) {
+	if (rpType == RP_WORLD_WARP)
+	{
 		QVk_DebugLabelEnd(&vk_commandbuffers[vk_activeBufferIdx]);
 		QVk_DebugLabelBegin(&vk_commandbuffers[vk_activeBufferIdx], "Draw View Warp", 1.f, 0.f, .5f);
 	}
@@ -2826,8 +2764,8 @@ QVk_BeginRenderpass(qvkrenderpasstype_t rpType)
 		/* the swapchain image comes back undefined, so it gets cleared here
 		   instead of loaded the way the offscreen buffer is */
 		static const VkClearValue directClearColors[2] = {
-			{.color = {.float32 = { 0.f, .0f, .0f, 1.f } } },
-			{.depthStencil = { 1.f, 0 } },
+			{.color = {.float32 = {0.f, .0f, .0f, 1.f}}},
+			{.depthStencil = {1.f, 0}},
 		};
 
 		renderBeginInfo[RP_WORLD].renderPass = vk_renderpassWorldDirect.rp;
@@ -2849,7 +2787,7 @@ qboolean
 QVk_RecreateSwapchain()
 {
 	VkResult result = VK_SUCCESS;
-	vkDeviceWaitIdle( vk_device.logical );
+	vkDeviceWaitIdle(vk_device.logical);
 
 	DestroyFramebuffers();
 	DestroyImageViews();
@@ -2864,7 +2802,7 @@ QVk_RecreateSwapchain()
 	if (result != VK_SUCCESS)
 	{
 		Com_Printf("%s:%d: VkResult verification failed: %s\n",
-			 __func__, __LINE__, QVk_GetError(result));
+			__func__, __LINE__, QVk_GetError(result));
 		return false;
 	}
 
@@ -2880,7 +2818,7 @@ QVk_RecreateSwapchain()
 	if (result != VK_SUCCESS)
 	{
 		Com_Printf("%s:%d: VkResult verification failed: %s\n",
-			 __func__, __LINE__, QVk_GetError(result));
+			__func__, __LINE__, QVk_GetError(result));
 		return false;
 	}
 
@@ -2889,7 +2827,7 @@ QVk_RecreateSwapchain()
 	if (result != VK_SUCCESS)
 	{
 		Com_Printf("%s:%d: VkResult verification failed: %s\n",
-			 __func__, __LINE__, QVk_GetError(result));
+			__func__, __LINE__, QVk_GetError(result));
 		return false;
 	}
 
@@ -3047,9 +2985,9 @@ QVk_GetUniformBuffer(VkDeviceSize size, uint32_t *dstOffset, VkDescriptorSet *ds
 			vk_config.uniform_buffer_size * BUFFER_RESIZE_FACTOR, NextPow2(size));
 
 		Com_Printf("Resizing dynamic uniform buffer to %ukB\n", vk_config.uniform_buffer_size / 1024);
-		int swapBufferOffset   = vk_swapBuffersCnt[vk_activeSwapBufferIdx];
+		int swapBufferOffset = vk_swapBuffersCnt[vk_activeSwapBufferIdx];
 		int swapDescSetsOffset = vk_swapDescSetsCnt[vk_activeSwapBufferIdx];
-		vk_swapBuffersCnt[vk_activeSwapBufferIdx]  += NUM_DYNBUFFERS;
+		vk_swapBuffersCnt[vk_activeSwapBufferIdx] += NUM_DYNBUFFERS;
 		vk_swapDescSetsCnt[vk_activeSwapBufferIdx] += NUM_DYNBUFFERS;
 
 		if (vk_swapBuffers[vk_activeSwapBufferIdx] == NULL)
@@ -3125,7 +3063,7 @@ QVk_GetUniformBuffer(VkDeviceSize size, uint32_t *dstOffset, VkDescriptorSet *ds
 uint8_t *
 QVk_GetStagingBuffer(VkDeviceSize size, int alignment, VkCommandBuffer *cmdBuffer, VkBuffer *buffer, uint32_t *dstOffset)
 {
-	qvkstagingbuffer_t * stagingBuffer = &vk_stagingBuffers[vk_activeStagingBuffer];
+	qvkstagingbuffer_t *stagingBuffer = &vk_stagingBuffers[vk_activeStagingBuffer];
 	stagingBuffer->currentOffset = ROUNDUP(stagingBuffer->currentOffset, alignment);
 
 	if (((stagingBuffer->currentOffset + size) >= stagingBuffer->resource.size) && !stagingBuffer->submitted)
@@ -3154,8 +3092,7 @@ QVk_GetStagingBuffer(VkDeviceSize size, int alignment, VkCommandBuffer *cmdBuffe
 				.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,
 				.pNext = NULL,
 				.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT,
-				.pInheritanceInfo = NULL
-			};
+				.pInheritanceInfo = NULL};
 
 			// Command buffers are implicitly reset by vkBeginCommandBuffer if VK_COMMAND_POOL_CREATE_RESET_COMMAND_BUFFER_BIT is set - this is expensive.
 			// It's more efficient to reset entire pool instead and it also fixes the VK_VALIDATION_FEATURE_ENABLE_BEST_PRACTICES_EXT performance warning.
@@ -3208,8 +3145,7 @@ QVk_UpdateTextureSampler(qvktexture_t *texture, qvksampler_t samplerType, qboole
 	VkDescriptorImageInfo dImgInfo = {
 		.sampler = vk_samplers[samplerIndex],
 		.imageView = texture->imageView,
-		.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL
-	};
+		.imageLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL};
 
 	VkWriteDescriptorSet writeSet = {
 		.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
@@ -3221,8 +3157,7 @@ QVk_UpdateTextureSampler(qvktexture_t *texture, qvksampler_t samplerType, qboole
 		.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
 		.pImageInfo = &dImgInfo,
 		.pBufferInfo = NULL,
-		.pTexelBufferView = NULL
-	};
+		.pTexelBufferView = NULL};
 
 	vkUpdateDescriptorSets(vk_device.logical, 1, &writeSet, 0, NULL);
 
@@ -3249,8 +3184,7 @@ QVk_Draw2DCallsRender(void)
 		float imgTransform[] = {
 			0, 0,
 			1.0, 1.0,
-			draw2dcolor_r, draw2dcolor_g, draw2dcolor_b, draw2dcolor_a
-		};
+			draw2dcolor_r, draw2dcolor_g, draw2dcolor_b, draw2dcolor_a};
 
 		uboData = QVk_GetUniformBuffer(sizeof(imgTransform),
 			&uboOffset, &uboDescriptorSet);
@@ -3287,8 +3221,7 @@ QVk_Draw2DCallsRender(void)
 		{
 			float imgTransform[] = {
 				0, 0, 1.0, 1.0,
-				0, 0, 1.0, 1.0
-			};
+				0, 0, 1.0, 1.0};
 
 			uboData = QVk_GetUniformBuffer(sizeof(imgTransform), &uboOffset, &uboDescriptorSet);
 			memcpy(uboData, imgTransform, sizeof(imgTransform));
@@ -3299,8 +3232,7 @@ QVk_Draw2DCallsRender(void)
 			float imgTransform[] = {
 				0, 0, 1.0, 1.0,
 				0, 0, 1.0, 1.0,
-				draw2dcolor_r, draw2dcolor_g, draw2dcolor_b, draw2dcolor_a
-			};
+				draw2dcolor_r, draw2dcolor_g, draw2dcolor_b, draw2dcolor_a};
 
 			uboData = QVk_GetUniformBuffer(sizeof(imgTransform), &uboOffset, &uboDescriptorSet);
 			memcpy(uboData, imgTransform, sizeof(imgTransform));
@@ -3311,8 +3243,7 @@ QVk_Draw2DCallsRender(void)
 		QVk_BindPipeline(pipeline);
 		VkDescriptorSet descriptorSets[] = {
 			draw2dcolor_texture->descriptorSet,
-			uboDescriptorSet
-		};
+			uboDescriptorSet};
 
 		vkCmdPushConstants(vk_activeCmdbuffer, vk_worldWarpPipeline.layout,
 			VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(dummy), dummy);
@@ -3343,12 +3274,10 @@ QVk_DrawColorRect(float x, float y, float w, float h, float r, float g, float b,
 	float *last;
 	int i;
 
-	if (draw2dcolor_num && (
-		(draw2dcolor_calltype != CALL_COLOR) ||
-		(draw2dcolor_num >= MAXDRAWCALLS) ||
-		(draw2dcolor_r != r) || (draw2dcolor_g != g) ||
-		(draw2dcolor_b != b) || (draw2dcolor_a != a)
-	))
+	if (draw2dcolor_num && ((draw2dcolor_calltype != CALL_COLOR) ||
+							   (draw2dcolor_num >= MAXDRAWCALLS) ||
+							   (draw2dcolor_r != r) || (draw2dcolor_g != g) ||
+							   (draw2dcolor_b != b) || (draw2dcolor_a != a)))
 	{
 		/* not color call draws */
 		QVk_Draw2DCallsRender();
@@ -3416,12 +3345,10 @@ void
 QVk_DrawTexRect(float x, float y, float w, float h,
 	float u, float v, float us, float vs, const qvktexture_t *texture)
 {
-	if (draw2dcolor_num && (
-		(draw2dcolor_calltype != CALL_TEX) ||
-		(draw2dcolor_num >= MAXDRAWCALLS) ||
-		(draw2dcolor_rpType != vk_state.current_renderpass) ||
-		(draw2dcolor_texture != texture)
-	))
+	if (draw2dcolor_num && ((draw2dcolor_calltype != CALL_TEX) ||
+							   (draw2dcolor_num >= MAXDRAWCALLS) ||
+							   (draw2dcolor_rpType != vk_state.current_renderpass) ||
+							   (draw2dcolor_texture != texture)))
 	{
 		QVk_Draw2DCallsRender();
 	}
@@ -3443,14 +3370,12 @@ QVk_DrawTexRectTinted(float x, float y, float w, float h,
 	float r, float g, float b, float a,
 	const qvktexture_t *texture)
 {
-	if (draw2dcolor_num && (
-		(draw2dcolor_calltype != CALL_TINT) ||
-		(draw2dcolor_num >= MAXDRAWCALLS) ||
-		(draw2dcolor_rpType != vk_state.current_renderpass) ||
-		(draw2dcolor_texture != texture) ||
-		(draw2dcolor_r != r) || (draw2dcolor_g != g) ||
-		(draw2dcolor_b != b) || (draw2dcolor_a != a)
-	))
+	if (draw2dcolor_num && ((draw2dcolor_calltype != CALL_TINT) ||
+							   (draw2dcolor_num >= MAXDRAWCALLS) ||
+							   (draw2dcolor_rpType != vk_state.current_renderpass) ||
+							   (draw2dcolor_texture != texture) ||
+							   (draw2dcolor_r != r) || (draw2dcolor_g != g) ||
+							   (draw2dcolor_b != b) || (draw2dcolor_a != a)))
 	{
 		QVk_Draw2DCallsRender();
 	}
@@ -3501,8 +3426,10 @@ QVk_BindPipeline(qvkpipeline_t *pipeline)
 			   the postprocess pass would otherwise do for them, which includes
 			   honouring vk_postprocess the way that pass does */
 			postConstants[PUSH_CONSTANT_POSTPROCESS_INDEX] = (vk_worldDirectRender &&
-				vk_postprocess->value &&
-				vk_state.current_renderpass == RP_WORLD) ? 1.0f : 0.0f;
+																 vk_postprocess->value &&
+																 vk_state.current_renderpass == RP_WORLD)
+																 ? 1.0f
+																 : 0.0f;
 			postConstants[PUSH_CONSTANT_POSTPROCESS_INDEX + 1] = 2.1f - vid_gamma->value;
 			/* optech2: cel shading's flat light steps (the model shader reads it) */
 			postConstants[PUSH_CONSTANT_CEL_BANDS_INDEX] = (r_celshading->value && (r_cel_bands->value >= 1)) ? r_cel_bands->value : 0.0f;
@@ -3517,7 +3444,9 @@ QVk_BindPipeline(qvkpipeline_t *pipeline)
 const char *
 QVk_GetError(VkResult errorCode)
 {
-#define ERRSTR(r) case VK_ ##r: return "VK_"#r
+#define ERRSTR(r) \
+	case VK_##r:  \
+		return "VK_" #r
 	switch (errorCode)
 	{
 		ERRSTR(SUCCESS);
@@ -3539,74 +3468,75 @@ QVk_GetError(VkResult errorCode)
 		ERRSTR(ERROR_FORMAT_NOT_SUPPORTED);
 		ERRSTR(ERROR_FRAGMENTED_POOL);
 		ERRSTR(ERROR_UNKNOWN);
-		#if defined(VK_VERSION_1_0)
+#if defined(VK_VERSION_1_0)
 		ERRSTR(ERROR_VALIDATION_FAILED_EXT);
-		#endif /* defined(VK_VERSION_1_0) */
-		#if defined(VK_VERSION_1_1)
+#endif /* defined(VK_VERSION_1_0) */
+#if defined(VK_VERSION_1_1)
 		ERRSTR(ERROR_OUT_OF_POOL_MEMORY);
 		ERRSTR(ERROR_INVALID_EXTERNAL_HANDLE);
-		#endif /* defined(VK_VERSION_1_1) */
-		#if defined(VK_VERSION_1_2)
+#endif /* defined(VK_VERSION_1_1) */
+#if defined(VK_VERSION_1_2)
 		ERRSTR(ERROR_INVALID_OPAQUE_CAPTURE_ADDRESS);
 		ERRSTR(ERROR_FRAGMENTATION);
-		#endif /* defined(VK_VERSION_1_2) */
-		#if defined(VK_VERSION_1_3)
+#endif /* defined(VK_VERSION_1_2) */
+#if defined(VK_VERSION_1_3)
 		ERRSTR(PIPELINE_COMPILE_REQUIRED);
-		#endif /* defined(VK_VERSION_1_3) */
-		#if defined(VK_VERSION_1_4)
+#endif /* defined(VK_VERSION_1_3) */
+#if defined(VK_VERSION_1_4)
 		ERRSTR(ERROR_NOT_PERMITTED);
-		#endif /* defined(VK_VERSION_1_4) */
-		#if defined(VK_KHR_surface)
+#endif /* defined(VK_VERSION_1_4) */
+#if defined(VK_KHR_surface)
 		ERRSTR(ERROR_SURFACE_LOST_KHR);
 		ERRSTR(ERROR_NATIVE_WINDOW_IN_USE_KHR);
-		#endif /* defined(VK_KHR_surface) */
-		#if defined(VK_KHR_swapchain)
+#endif /* defined(VK_KHR_surface) */
+#if defined(VK_KHR_swapchain)
 		ERRSTR(SUBOPTIMAL_KHR);
 		ERRSTR(ERROR_OUT_OF_DATE_KHR);
-		#endif /* defined(VK_KHR_swapchain) */
-		#if defined(VK_KHR_display_swapchain)
+#endif /* defined(VK_KHR_swapchain) */
+#if defined(VK_KHR_display_swapchain)
 		ERRSTR(ERROR_INCOMPATIBLE_DISPLAY_KHR);
-		#endif /* defined(VK_KHR_display_swapchain) */
-		#if defined(VK_NV_glsl_shader)
+#endif /* defined(VK_KHR_display_swapchain) */
+#if defined(VK_NV_glsl_shader)
 		ERRSTR(ERROR_INVALID_SHADER_NV);
-		#endif /* defined(VK_NV_glsl_shader) */
-		#if defined(VK_KHR_video_queue)
+#endif /* defined(VK_NV_glsl_shader) */
+#if defined(VK_KHR_video_queue)
 		ERRSTR(ERROR_IMAGE_USAGE_NOT_SUPPORTED_KHR);
 		ERRSTR(ERROR_VIDEO_PICTURE_LAYOUT_NOT_SUPPORTED_KHR);
 		ERRSTR(ERROR_VIDEO_PROFILE_OPERATION_NOT_SUPPORTED_KHR);
 		ERRSTR(ERROR_VIDEO_PROFILE_FORMAT_NOT_SUPPORTED_KHR);
 		ERRSTR(ERROR_VIDEO_PROFILE_CODEC_NOT_SUPPORTED_KHR);
 		ERRSTR(ERROR_VIDEO_STD_VERSION_NOT_SUPPORTED_KHR);
-		#endif /* defined(VK_KHR_video_queue) */
-		#if defined(VK_EXT_image_drm_format_modifier)
+#endif /* defined(VK_KHR_video_queue) */
+#if defined(VK_EXT_image_drm_format_modifier)
 		ERRSTR(ERROR_INVALID_DRM_FORMAT_MODIFIER_PLANE_LAYOUT_EXT);
-		#endif /* defined(VK_EXT_image_drm_format_modifier) */
-		#if defined(VK_EXT_present_timing)
+#endif /* defined(VK_EXT_image_drm_format_modifier) */
+#if defined(VK_EXT_present_timing)
 		ERRSTR(ERROR_PRESENT_TIMING_QUEUE_FULL_EXT);
-		#endif /* defined(VK_EXT_present_timing) */
-		#if defined(VK_EXT_full_screen_exclusive)
+#endif /* defined(VK_EXT_present_timing) */
+#if defined(VK_EXT_full_screen_exclusive)
 		ERRSTR(ERROR_FULL_SCREEN_EXCLUSIVE_MODE_LOST_EXT);
-		#endif /* defined(VK_EXT_full_screen_exclusive) */
-		#if defined(VK_KHR_deferred_host_operations)
+#endif /* defined(VK_EXT_full_screen_exclusive) */
+#if defined(VK_KHR_deferred_host_operations)
 		ERRSTR(THREAD_IDLE_KHR);
 		ERRSTR(THREAD_DONE_KHR);
 		ERRSTR(OPERATION_DEFERRED_KHR);
 		ERRSTR(OPERATION_NOT_DEFERRED_KHR);
-		#endif /* defined(VK_KHR_deferred_host_operations) */
-		#if defined(VK_KHR_video_encode_queue)
+#endif /* defined(VK_KHR_deferred_host_operations) */
+#if defined(VK_KHR_video_encode_queue)
 		ERRSTR(ERROR_INVALID_VIDEO_STD_PARAMETERS_KHR);
-		#endif /* defined(VK_KHR_video_encode_queue) */
-		#if defined(VK_EXT_image_compression_control)
+#endif /* defined(VK_KHR_video_encode_queue) */
+#if defined(VK_EXT_image_compression_control)
 		ERRSTR(ERROR_COMPRESSION_EXHAUSTED_EXT);
-		#endif /* defined(VK_EXT_image_compression_control) */
-		#if defined(VK_EXT_shader_object)
+#endif /* defined(VK_EXT_image_compression_control) */
+#if defined(VK_EXT_shader_object)
 		ERRSTR(ERROR_INCOMPATIBLE_SHADER_BINARY_EXT);
-		#endif /* defined(VK_EXT_shader_object) */
-		#if defined(VK_KHR_pipeline_binary)
+#endif /* defined(VK_EXT_shader_object) */
+#if defined(VK_KHR_pipeline_binary)
 		ERRSTR(PIPELINE_BINARY_MISSING_KHR);
 		ERRSTR(ERROR_NOT_ENOUGH_SPACE_KHR);
-		#endif /* defined(VK_KHR_pipeline_binary) */
-		default: return va("<unknown> %8x", errorCode);
+#endif /* defined(VK_KHR_pipeline_binary) */
+		default:
+			return va("<unknown> %8x", errorCode);
 	}
 #undef ERRSTR
 }

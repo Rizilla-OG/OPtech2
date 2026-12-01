@@ -575,8 +575,7 @@ HuntTarget(edict_t *self)
 	{
 		self->monsterinfo.stand(self);
 	}
-	else
-	if (self->monsterinfo.run)
+	else if (self->monsterinfo.run)
 	{
 		self->monsterinfo.run(self);
 	}
@@ -658,9 +657,9 @@ FoundTarget(edict_t *self)
 	if (!combatpoint)
 	{
 		gi.dprintf("%s at %s, combattarget %s not found\n",
-				self->classname,
-				vtos(self->s.origin),
-				self->combattarget);
+			self->classname,
+			vtos(self->s.origin),
+			self->combattarget);
 
 		HuntTarget(self);
 		return;
@@ -1082,7 +1081,7 @@ M_CheckAttack(edict_t *self)
 		spot2[2] += self->enemy->viewheight;
 
 		tr = gi.trace(spot1, NULL, NULL, spot2, self,
-				CONTENTS_SOLID | CONTENTS_MONSTER | CONTENTS_SLIME |
+			CONTENTS_SOLID | CONTENTS_MONSTER | CONTENTS_SLIME |
 				CONTENTS_LAVA | CONTENTS_WINDOW);
 
 		/* do we have a clear shot? optech2: hackflags 1 always shoots */
@@ -1107,7 +1106,7 @@ M_CheckAttack(edict_t *self)
 
 						if (level.time <
 							(self->monsterinfo.trail_time +
-							 self->monsterinfo.blind_fire_delay))
+								self->monsterinfo.blind_fire_delay))
 						{
 							/* wait for our time */
 							return false;
@@ -1116,12 +1115,12 @@ M_CheckAttack(edict_t *self)
 						{
 							/* make sure we're not going to shoot a monster */
 							tr = gi.trace(spot1, NULL, NULL,
-									self->monsterinfo.blind_fire_target,
-									self, CONTENTS_MONSTER);
+								self->monsterinfo.blind_fire_target,
+								self, CONTENTS_MONSTER);
 
 							if (tr.allsolid || tr.startsolid ||
 								((tr.fraction < 1.0) &&
-								 (tr.ent != self->enemy)))
+									(tr.ent != self->enemy)))
 							{
 								return false;
 							}
@@ -1335,7 +1334,8 @@ ai_run_missile(edict_t *self)
 			self->monsterinfo.attack(self);
 
 			if ((self->monsterinfo.attack_state == AS_MISSILE) ||
-			    (self->monsterinfo.attack_state == AS_BLIND)) {
+				(self->monsterinfo.attack_state == AS_BLIND))
+			{
 				self->monsterinfo.attack_state = AS_STRAIGHT;
 			}
 		}
@@ -1491,7 +1491,7 @@ ai_checkattack(edict_t *self)
 				if (self->monsterinfo.aiflags & AI_TEMP_STAND_GROUND)
 				{
 					self->monsterinfo.aiflags &=
-							~(AI_STAND_GROUND | AI_TEMP_STAND_GROUND);
+						~(AI_STAND_GROUND | AI_TEMP_STAND_GROUND);
 				}
 			}
 			else
@@ -1913,7 +1913,7 @@ ai_run(edict_t *self, float dist)
 			self->monsterinfo.aiflags &= ~AI_PURSUE_TEMP;
 			marker = NULL;
 			VectorCopy(self->monsterinfo.saved_goal,
-					self->monsterinfo.last_sighting);
+				self->monsterinfo.last_sighting);
 			new = true;
 		}
 		else if (self->monsterinfo.aiflags & AI_PURSUIT_LAST_SEEN)
@@ -1951,8 +1951,8 @@ ai_run(edict_t *self, float dist)
 		trace_t tr;
 
 		tr = gi.trace(self->s.origin, self->mins, self->maxs,
-				self->monsterinfo.last_sighting, self,
-				MASK_PLAYERSOLID);
+			self->monsterinfo.last_sighting, self,
+			MASK_PLAYERSOLID);
 
 		if (tr.fraction < 1)
 		{
@@ -1974,13 +1974,13 @@ ai_run(edict_t *self, float dist)
 			VectorSet(v, d2, -16, 0);
 			G_ProjectSource(self->s.origin, v, v_forward, v_right, left_target);
 			tr = gi.trace(self->s.origin, self->mins, self->maxs, left_target,
-					self, MASK_PLAYERSOLID);
+				self, MASK_PLAYERSOLID);
 			left = tr.fraction;
 
 			VectorSet(v, d2, 16, 0);
 			G_ProjectSource(self->s.origin, v, v_forward, v_right, right_target);
 			tr = gi.trace(self->s.origin, self->mins, self->maxs, right_target,
-					self, MASK_PLAYERSOLID);
+				self, MASK_PLAYERSOLID);
 			right = tr.fraction;
 
 			center = (d1 * center) / d2;
@@ -1991,11 +1991,11 @@ ai_run(edict_t *self, float dist)
 				{
 					VectorSet(v, d2 * left * 0.5, -16, 0);
 					G_ProjectSource(self->s.origin, v, v_forward,
-							v_right, left_target);
+						v_right, left_target);
 				}
 
 				VectorCopy(self->monsterinfo.last_sighting,
-						self->monsterinfo.saved_goal);
+					self->monsterinfo.saved_goal);
 				self->monsterinfo.aiflags |= AI_PURSUE_TEMP;
 				VectorCopy(left_target, self->goalentity->s.origin);
 				VectorCopy(left_target, self->monsterinfo.last_sighting);
@@ -2008,11 +2008,11 @@ ai_run(edict_t *self, float dist)
 				{
 					VectorSet(v, d2 * right * 0.5, 16, 0);
 					G_ProjectSource(self->s.origin, v, v_forward, v_right,
-							right_target);
+						right_target);
 				}
 
 				VectorCopy(self->monsterinfo.last_sighting,
-						self->monsterinfo.saved_goal);
+					self->monsterinfo.saved_goal);
 				self->monsterinfo.aiflags |= AI_PURSUE_TEMP;
 				VectorCopy(right_target, self->goalentity->s.origin);
 				VectorCopy(right_target, self->monsterinfo.last_sighting);

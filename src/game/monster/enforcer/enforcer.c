@@ -33,24 +33,22 @@ static int sound_sight3;
 static int sound_sight4;
 
 // Run
-static mframe_t enforcer_frames_run [] =
-{
-	{ai_run, 18, NULL},
-	{ai_run, 14, NULL},
-	{ai_run, 7, NULL},
-	{ai_run, 12, NULL},
+static mframe_t enforcer_frames_run[] =
+	{
+		{ai_run, 18, NULL},
+		{ai_run, 14, NULL},
+		{ai_run, 7, NULL},
+		{ai_run, 12, NULL},
 
-	{ai_run, 14, NULL},
-	{ai_run, 14, NULL},
-	{ai_run, 7, NULL},
-	{ai_run, 11, NULL}
-};
+		{ai_run, 14, NULL},
+		{ai_run, 14, NULL},
+		{ai_run, 7, NULL},
+		{ai_run, 11, NULL}};
 mmove_t enforcer_move_run = {
 	FRAME_run1,
 	FRAME_run8,
 	enforcer_frames_run,
-	NULL
-};
+	NULL};
 
 void
 enforcer_run(edict_t *self)
@@ -96,8 +94,8 @@ enfbolt_touch(edict_t *self, edict_t *other, const cplane_t *plane, const csurfa
 static void
 fire_enfbolt(edict_t *self, vec3_t start, vec3_t dir, int damage, int speed)
 {
-	edict_t	*bolt;
-	trace_t	tr;
+	edict_t *bolt;
+	trace_t tr;
 
 	if (!self)
 	{
@@ -127,7 +125,7 @@ fire_enfbolt(edict_t *self, vec3_t start, vec3_t dir, int damage, int speed)
 	bolt->classname = "enfbolt";
 	gi.linkentity(bolt);
 
-	tr = gi.trace (self->s.origin, NULL, NULL, bolt->s.origin, bolt, MASK_SHOT);
+	tr = gi.trace(self->s.origin, NULL, NULL, bolt->s.origin, bolt, MASK_SHOT);
 
 	if (tr.fraction < 1.0)
 	{
@@ -140,11 +138,11 @@ fire_enfbolt(edict_t *self, vec3_t start, vec3_t dir, int damage, int speed)
 static void
 enforcer_fire_bolt(edict_t *self)
 {
-	vec3_t	forward, right;
-	vec3_t	start;
-	vec3_t	dir;
-	vec3_t	vec;
-	vec3_t	offset = {30, 8.5, 16};
+	vec3_t forward, right;
+	vec3_t start;
+	vec3_t dir;
+	vec3_t vec;
+	vec3_t offset = {30, 8.5, 16};
 
 	AngleVectors(self->s.angles, forward, right, NULL);
 	M_ProjectFlashSource(self, offset, forward, right, start);
@@ -158,21 +156,19 @@ enforcer_fire_bolt(edict_t *self)
 }
 
 // Attack (second half)
-static mframe_t enforcer_frames_attack2 [] =
-{
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, enforcer_fire_bolt},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}
-};
+static mframe_t enforcer_frames_attack2[] =
+	{
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, enforcer_fire_bolt},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL}};
 mmove_t enforcer_move_attack2 = {
 	FRAME_attack5,
 	FRAME_attack10,
 	enforcer_frames_attack2,
-	enforcer_run
-};
+	enforcer_run};
 
 static void
 enforcer_attack_again(edict_t *self)
@@ -182,24 +178,22 @@ enforcer_attack_again(edict_t *self)
 }
 
 // Attack (first half)
-static mframe_t enforcer_frames_attack1 [] =
-{
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
+static mframe_t enforcer_frames_attack1[] =
+	{
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
 
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, enforcer_fire_bolt},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}
-};
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, enforcer_fire_bolt},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL}};
 mmove_t enforcer_move_attack1 = {
 	FRAME_attack1,
 	FRAME_attack8,
 	enforcer_frames_attack1,
-	enforcer_attack_again
-};
+	enforcer_attack_again};
 
 void
 enforcer_attack(edict_t *self)
@@ -215,11 +209,21 @@ enforcer_sight(edict_t *self, edict_t *other /* unused */)
 
 	switch (r)
 	{
-		case 0: gi.sound(self, CHAN_VOICE, sound_sight1, 1, ATTN_NORM, 0); break;
-		case 1: gi.sound(self, CHAN_VOICE, sound_sight2, 1, ATTN_NORM, 0); break;
-		case 2: gi.sound(self, CHAN_VOICE, sound_sight3, 1, ATTN_NORM, 0); break;
-		case 3: gi.sound(self, CHAN_VOICE, sound_sight4, 1, ATTN_NORM, 0); break;
-		default: gi.sound(self, CHAN_VOICE, sound_sight1, 1, ATTN_NORM, 0); break;
+		case 0:
+			gi.sound(self, CHAN_VOICE, sound_sight1, 1, ATTN_NORM, 0);
+			break;
+		case 1:
+			gi.sound(self, CHAN_VOICE, sound_sight2, 1, ATTN_NORM, 0);
+			break;
+		case 2:
+			gi.sound(self, CHAN_VOICE, sound_sight3, 1, ATTN_NORM, 0);
+			break;
+		case 3:
+			gi.sound(self, CHAN_VOICE, sound_sight4, 1, ATTN_NORM, 0);
+			break;
+		default:
+			gi.sound(self, CHAN_VOICE, sound_sight1, 1, ATTN_NORM, 0);
+			break;
 	}
 }
 
@@ -236,95 +240,87 @@ enforcer_search(edict_t *self)
 }
 
 // Pain (1)
-static mframe_t enforcer_frames_pain1 [] =
-{
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+static mframe_t enforcer_frames_pain1[] =
+	{
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL}};
 mmove_t enforcer_move_pain1 = {
 	FRAME_paina1,
 	FRAME_paina4,
 	enforcer_frames_pain1,
-	enforcer_run
-};
+	enforcer_run};
 
 // Pain (2)
-static mframe_t enforcer_frames_pain2 [] =
-{
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+static mframe_t enforcer_frames_pain2[] =
+	{
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL}
-};
+		{ai_move, 0, NULL}};
 mmove_t enforcer_move_pain2 = {
 	FRAME_painb1,
 	FRAME_painb5,
 	enforcer_frames_pain2,
-	enforcer_run
-};
+	enforcer_run};
 
 // Pain (3)
-static mframe_t enforcer_frames_pain3 [] =
-{
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+static mframe_t enforcer_frames_pain3[] =
+	{
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL}};
 mmove_t enforcer_move_pain3 = {
 	FRAME_painc1,
 	FRAME_painc8,
 	enforcer_frames_pain3,
-	enforcer_run
-};
+	enforcer_run};
 
 // Pain (4)
-static mframe_t enforcer_frames_pain4 [] =
-{
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 2, NULL},
+static mframe_t enforcer_frames_pain4[] =
+	{
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 2, NULL},
 
-	{ai_move, 1, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 1, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 1, NULL},
-	{ai_move, 1, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 1, NULL},
+		{ai_move, 1, NULL},
 
-	{ai_move, 1, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 1, NULL},
+		{ai_move, 1, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 1, NULL},
 
-	{ai_move, 1, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+		{ai_move, 1, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL}};
 mmove_t enforcer_move_pain4 = {
 	FRAME_paind1,
 	FRAME_paind19,
 	enforcer_frames_pain4,
-	enforcer_run
-};
+	enforcer_run};
 
 // Pain
 void
 enforcer_pain(edict_t *self, edict_t *other /* unused */,
-		float kick /* unused */, int damage)
+	float kick /* unused */, int damage)
 {
 	float r;
 
@@ -382,56 +378,52 @@ enforcer_dead(edict_t *self)
 }
 
 // Death (1)
-static mframe_t enforcer_frames_death1 [] =
-{
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 14, NULL},
+static mframe_t enforcer_frames_death1[] =
+	{
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 14, NULL},
 
-	{ai_move, 2, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 2, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 3, NULL},
-	{ai_move, 5, NULL},
-	{ai_move, 5, NULL},
-	{ai_move, 5, NULL},
+		{ai_move, 3, NULL},
+		{ai_move, 5, NULL},
+		{ai_move, 5, NULL},
+		{ai_move, 5, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL}};
 mmove_t enforcer_move_death1 = {
 	FRAME_death1,
 	FRAME_death14,
 	enforcer_frames_death1,
-	enforcer_dead
-};
+	enforcer_dead};
 
 // Death (2)
-static mframe_t enforcer_frames_death2 [] =
-{
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+static mframe_t enforcer_frames_death2[] =
+	{
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL}};
 mmove_t enforcer_move_death2 = {
 	FRAME_fdeath1,
 	FRAME_fdeath11,
 	enforcer_frames_death2,
-	enforcer_dead
-};
+	enforcer_dead};
 
 // Death
 void

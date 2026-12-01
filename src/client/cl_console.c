@@ -163,9 +163,9 @@ Con_ToggleConsole_f(void)
 
 		/* play music */
 		if (Cvar_VariableValue("ogg_pausewithgame") == 1 &&
-		    OGG_Status() == PAUSE)
+			OGG_Status() == PAUSE)
 		{
-		    Cbuf_AddText("ogg toggle\n");
+			Cbuf_AddText("ogg toggle\n");
 		}
 	}
 	else
@@ -180,9 +180,9 @@ Con_ToggleConsole_f(void)
 
 			/* pause music */
 			if (Cvar_VariableValue("ogg_pausewithgame") == 1 &&
-			    OGG_Status() == PLAY)
+				OGG_Status() == PLAY)
 			{
-			    Cbuf_AddText("ogg toggle\n");
+				Cbuf_AddText("ogg toggle\n");
 			}
 		}
 	}
@@ -273,7 +273,7 @@ Con_Dump_f(void)
 	/* write the remaining lines */
 	buffer[con.linewidth] = 0;
 
-	for ( ; l <= con.current; l++)
+	for (; l <= con.current; l++)
 	{
 		line = con.text + (l % con.totallines) * con.linewidth;
 		memcpy(buffer, line, con.linewidth);
@@ -392,7 +392,9 @@ Con_CheckResize(void)
 			{
 				con.text[(con.totallines - 1 - i) * con.linewidth + j] =
 					tbuf[((con.current - i + oldtotallines) %
-						  oldtotallines) * oldwidth + j];
+							 oldtotallines) *
+							 oldwidth +
+						 j];
 			}
 		}
 
@@ -438,7 +440,7 @@ Con_Linefeed(void)
 
 	con.current++;
 	memset(&con.text[(con.current % con.totallines) * con.linewidth],
-			' ', con.linewidth);
+		' ', con.linewidth);
 }
 
 /*

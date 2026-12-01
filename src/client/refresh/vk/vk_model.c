@@ -37,7 +37,7 @@ int registration_sequence;
 //===============================================================================
 
 static void
-Mod_Reallocate (void)
+Mod_Reallocate(void)
 {
 	if ((models_known_max >= (mod_max * 4)) && (models_known != NULL))
 	{
@@ -76,7 +76,7 @@ Mod_Init(void)
 	models_known_max = MAX_MOD_KNOWN;
 	models_known = NULL;
 
-	Mod_Reallocate ();
+	Mod_Reallocate();
 }
 
 static void
@@ -93,7 +93,7 @@ Mod_LoadQFaces(model_t *loadmodel, const byte *mod_base, const lump_t *l,
 	if (l->filelen % sizeof(*in))
 	{
 		Com_Error(ERR_DROP, "%s: funny lump size in %s",
-				__func__, loadmodel->name);
+			__func__, loadmodel->name);
 		return;
 	}
 
@@ -115,7 +115,7 @@ Mod_LoadQFaces(model_t *loadmodel, const byte *mod_base, const lump_t *l,
 	for (surfnum = 0; surfnum < count; surfnum++, in++, out++)
 	{
 		unsigned int planenum;
-		int	ti, side, lightofs;
+		int ti, side, lightofs;
 
 		out->firstedge = in->firstedge;
 		out->numedges = in->numedges;
@@ -123,7 +123,7 @@ Mod_LoadQFaces(model_t *loadmodel, const byte *mod_base, const lump_t *l,
 		if (out->numedges < 3)
 		{
 			Com_Error(ERR_DROP, "%s: Surface with %d edges",
-					__func__, out->numedges);
+				__func__, out->numedges);
 			return;
 		}
 
@@ -141,7 +141,7 @@ Mod_LoadQFaces(model_t *loadmodel, const byte *mod_base, const lump_t *l,
 		if (planenum >= loadmodel->numplanes)
 		{
 			Com_Error(ERR_DROP, "%s: Incorrect %d planenum.",
-					__func__, planenum);
+				__func__, planenum);
 			return;
 		}
 
@@ -152,14 +152,15 @@ Mod_LoadQFaces(model_t *loadmodel, const byte *mod_base, const lump_t *l,
 		if ((ti < 0) || (ti >= loadmodel->numtexinfo))
 		{
 			Com_Error(ERR_DROP, "%s: bad texinfo number",
-					__func__);
+				__func__);
 			return;
 		}
 
 		out->texinfo = loadmodel->texinfo + ti;
 
 		lightofs = Mod_LoadBSPXDecoupledLM(lminfos, surfnum, out);
-		if (lightofs < 0) {
+		if (lightofs < 0)
+		{
 			memcpy(out->lmvecs, out->texinfo->vecs, sizeof(out->lmvecs));
 			out->lmshift = DEFAULT_LMSHIFT;
 			out->lmvlen[0] = 1.0f;
@@ -253,7 +254,7 @@ Mod_ForName(const char *name, model_t *parent_model, qboolean crash)
 		if (i < 1 || i >= parent_model->numsubmodels)
 		{
 			Com_Error(ERR_DROP, "%s: bad inline model number",
-					__func__);
+				__func__);
 			return NULL;
 		}
 
@@ -304,7 +305,7 @@ Mod_ForName(const char *name, model_t *parent_model, qboolean crash)
 	{
 		tag += 4; /* strlen(.mda) */
 		*tag = 0;
-		tag ++;
+		tag++;
 	}
 
 	/* load the file */
@@ -315,7 +316,7 @@ Mod_ForName(const char *name, model_t *parent_model, qboolean crash)
 		if (crash)
 		{
 			Com_Error(ERR_DROP, "%s: %s not found",
-					__func__, mod->name);
+				__func__, mod->name);
 			return NULL;
 		}
 
@@ -329,7 +330,7 @@ Mod_ForName(const char *name, model_t *parent_model, qboolean crash)
 	}
 
 	/* update count of loaded models */
-	mod_loaded ++;
+	mod_loaded++;
 	if (r_validation->value > 0)
 	{
 		Com_Printf("%s: Load %s[%d]\n", __func__, mod->name, mod_loaded);
@@ -341,19 +342,19 @@ Mod_ForName(const char *name, model_t *parent_model, qboolean crash)
 		case IDALIASHEADER:
 			/* fall through */
 		case IDSPRITEHEADER:
+		{
+			mod->extradata = Mod_LoadModel(mod->name, buf, modfilelen,
+				mod->mins, mod->maxs,
+				(struct image_s ***)&mod->skins, &mod->numskins,
+				(findimage_t)Vk_FindImage, &(mod->type));
+			if (!mod->extradata)
 			{
-				mod->extradata = Mod_LoadModel(mod->name, buf, modfilelen,
-					mod->mins, mod->maxs,
-					(struct image_s ***)&mod->skins, &mod->numskins,
-					(findimage_t)Vk_FindImage, &(mod->type));
-				if (!mod->extradata)
-				{
-					Com_Error(ERR_DROP, "%s: Failed to load %s",
-						__func__, mod->name);
-					return NULL;
-				}
-			};
-			break;
+				Com_Error(ERR_DROP, "%s: Failed to load %s",
+					__func__, mod->name);
+				return NULL;
+			}
+		};
+		break;
 
 		/* should have only preloaded formats for maps */
 		case QBSPHEADER:
@@ -362,7 +363,7 @@ Mod_ForName(const char *name, model_t *parent_model, qboolean crash)
 
 		default:
 			Com_Error(ERR_DROP, "%s: unknown fileid for %s",
-					__func__, mod->name);
+				__func__, mod->name);
 			return NULL;
 	}
 
@@ -392,7 +393,7 @@ Mod_Free(model_t *mod)
 	if (!mod->extradata)
 	{
 		/* looks as empty model */
-		memset (mod, 0, sizeof(*mod));
+		memset(mod, 0, sizeof(*mod));
 		return;
 	}
 
@@ -411,7 +412,7 @@ Mod_Free(model_t *mod)
 	}
 
 	memset(mod, 0, sizeof(*mod));
-	mod_loaded --;
+	mod_loaded--;
 	if (mod_loaded < 0)
 	{
 		Com_Error(ERR_DROP, "%s: Broken unload", __func__);
@@ -515,13 +516,13 @@ Mod_HasFreeSpace(void)
 
 	used = 0;
 
-	for (i=0, mod=models_known ; i<mod_numknown ; i++, mod++)
+	for (i = 0, mod = models_known; i < mod_numknown; i++, mod++)
 	{
 		if (!mod->name[0])
 			continue;
 		if (mod->registration_sequence == registration_sequence)
 		{
-			used ++;
+			used++;
 		}
 	}
 
@@ -537,28 +538,28 @@ Mod_HasFreeSpace(void)
 void
 Mod_Modellist_f(void)
 {
-	int		i, total, used;
-	model_t	*mod;
-	qboolean	freeup;
+	int i, total, used;
+	model_t *mod;
+	qboolean freeup;
 
 	total = 0;
 	used = 0;
 
 	Com_Printf("Loaded models:\n");
-	for (i=0, mod=models_known ; i < mod_numknown ; i++, mod++)
+	for (i = 0, mod = models_known; i < mod_numknown; i++, mod++)
 	{
 		char *in_use = "";
 
 		if (mod->registration_sequence == registration_sequence)
 		{
 			in_use = "*";
-			used ++;
+			used++;
 		}
 
 		if (!mod->name[0])
 			continue;
 		Com_Printf("%8i : %s %s r: %.2f #%d\n",
-			 mod->extradatasize, mod->name, in_use, mod->radius, mod->numsubmodels);
+			mod->extradatasize, mod->name, in_use, mod->radius, mod->numsubmodels);
 		total += mod->extradatasize;
 	}
 	Com_Printf("Total resident: %i in %d models\n", total, mod_loaded);

@@ -39,10 +39,10 @@ static int sound_shake;
 static int sound_moan;
 static int sound_scream[8];
 
-static int  sound_step;
-static int  sound_step2;
-static int  sound_step3;
-static int  sound_step4;
+static int sound_step;
+static int sound_step2;
+static int sound_step3;
+static int sound_step4;
 
 void insane_stand(edict_t *self);
 static void insane_dead(edict_t *self);
@@ -68,7 +68,7 @@ insane_footstep(edict_t *self)
 		sound_step4 = gi.soundindex("player/step4.wav");
 	}
 
-	int     i;
+	int i;
 	i = randk() % 4;
 
 	if (i == 0)
@@ -88,7 +88,6 @@ insane_footstep(edict_t *self)
 		gi.sound(self, CHAN_BODY, sound_step4, 0.7, ATTN_NORM, 0);
 	}
 }
-
 
 static void
 insane_fist(edict_t *self)
@@ -152,15 +151,13 @@ static mframe_t insane_frames_stand_normal[] = {
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
-	{ai_stand, 0, insane_checkdown}
-};
+	{ai_stand, 0, insane_checkdown}};
 
 mmove_t insane_move_stand_normal = {
 	FRAME_stand60,
 	FRAME_stand65,
 	insane_frames_stand_normal,
-	insane_stand
-};
+	insane_stand};
 
 static mframe_t insane_frames_stand_insane[] = {
 	{ai_stand, 0, insane_shake},
@@ -192,15 +189,13 @@ static mframe_t insane_frames_stand_insane[] = {
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
-	{ai_stand, 0, insane_checkdown}
-};
+	{ai_stand, 0, insane_checkdown}};
 
 mmove_t insane_move_stand_insane = {
 	FRAME_stand65,
 	FRAME_stand94,
 	insane_frames_stand_insane,
-	insane_stand
-};
+	insane_stand};
 
 static mframe_t insane_frames_uptodown[] = {
 	{ai_move, 0, NULL},
@@ -245,15 +240,13 @@ static mframe_t insane_frames_uptodown[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t insane_move_uptodown = {
 	FRAME_stand1,
 	FRAME_stand40,
 	insane_frames_uptodown,
-	insane_onground
-};
+	insane_onground};
 
 static mframe_t insane_frames_downtoup[] = {
 	{ai_move, -0.7, NULL}, /* 41 */
@@ -274,30 +267,27 @@ static mframe_t insane_frames_downtoup[] = {
 	{ai_move, -0.3, NULL}, /* 56 */
 	{ai_move, 0, NULL}, /* 57 */
 	{ai_move, 0, NULL}, /* 58 */
-	{ai_move, 0, NULL}  /* 59 */
+	{ai_move, 0, NULL} /* 59 */
 };
 
 mmove_t insane_move_downtoup = {
 	FRAME_stand41,
 	FRAME_stand59,
 	insane_frames_downtoup,
-	insane_stand
-};
+	insane_stand};
 
 static mframe_t insane_frames_jumpdown[] = {
 	{ai_move, 0.2, NULL},
 	{ai_move, 11.5, NULL},
 	{ai_move, 5.1, NULL},
 	{ai_move, 7.1, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t insane_move_jumpdown = {
 	FRAME_stand96,
 	FRAME_stand100,
 	insane_frames_jumpdown,
-	insane_onground
-};
+	insane_onground};
 
 static mframe_t insane_frames_down[] = {
 	{ai_move, 0, NULL}, /* 100 */
@@ -367,8 +357,7 @@ mmove_t insane_move_down = {
 	FRAME_stand100,
 	FRAME_stand160,
 	insane_frames_down,
-	insane_onground
-};
+	insane_onground};
 
 static mframe_t insane_frames_walk_normal[] = {
 	{ai_walk, 0, insane_scream},
@@ -383,22 +372,19 @@ static mframe_t insane_frames_walk_normal[] = {
 	{ai_walk, 3.3, NULL},
 	{ai_walk, 2.4, NULL},
 	{ai_walk, 0.9, NULL},
-	{ai_walk, 0, insane_footstep}
-};
+	{ai_walk, 0, insane_footstep}};
 
 mmove_t insane_move_walk_normal = {
 	FRAME_walk27,
 	FRAME_walk39,
 	insane_frames_walk_normal,
-	insane_walk
-};
+	insane_walk};
 
 mmove_t insane_move_run_normal = {
 	FRAME_walk27,
 	FRAME_walk39,
 	insane_frames_walk_normal,
-	insane_run
-};
+	insane_run};
 
 static mframe_t insane_frames_walk_insane[] = {
 	{ai_walk, 0, insane_scream}, /* walk 1 */
@@ -433,15 +419,13 @@ mmove_t insane_move_walk_insane = {
 	FRAME_walk1,
 	FRAME_walk26,
 	insane_frames_walk_insane,
-	insane_walk
-};
+	insane_walk};
 
 mmove_t insane_move_run_insane = {
 	FRAME_walk1,
 	FRAME_walk26,
 	insane_frames_walk_insane,
-	insane_run
-};
+	insane_run};
 
 static mframe_t insane_frames_stand_pain[] = {
 	{ai_move, 0, NULL},
@@ -454,15 +438,13 @@ static mframe_t insane_frames_stand_pain[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t insane_move_stand_pain = {
 	FRAME_st_pain2,
 	FRAME_st_pain12,
 	insane_frames_stand_pain,
-	insane_run
-};
+	insane_run};
 
 static mframe_t insane_frames_stand_death[] = {
 	{ai_move, 0, NULL},
@@ -481,15 +463,13 @@ static mframe_t insane_frames_stand_death[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t insane_move_stand_death = {
 	FRAME_st_death2,
 	FRAME_st_death18,
 	insane_frames_stand_death,
-	insane_dead
-};
+	insane_dead};
 
 static mframe_t insane_frames_crawl[] = {
 	{ai_walk, 0, insane_scream},
@@ -500,22 +480,19 @@ static mframe_t insane_frames_crawl[] = {
 	{ai_walk, 0.9, NULL},
 	{ai_walk, 3, NULL},
 	{ai_walk, 3.4, NULL},
-	{ai_walk, 2.4, NULL}
-};
+	{ai_walk, 2.4, NULL}};
 
 mmove_t insane_move_crawl = {
 	FRAME_crawl1,
 	FRAME_crawl9,
 	insane_frames_crawl,
-	NULL
-};
+	NULL};
 
 mmove_t insane_move_runcrawl = {
 	FRAME_crawl1,
 	FRAME_crawl9,
 	insane_frames_crawl,
-	NULL
-};
+	NULL};
 
 static mframe_t insane_frames_crawl_pain[] = {
 	{ai_move, 0, NULL},
@@ -526,15 +503,13 @@ static mframe_t insane_frames_crawl_pain[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t insane_move_crawl_pain = {
 	FRAME_cr_pain2,
 	FRAME_cr_pain10,
 	insane_frames_crawl_pain,
-	insane_run
-};
+	insane_run};
 
 static mframe_t insane_frames_crawl_death[] = {
 	{ai_move, 0, NULL},
@@ -543,15 +518,13 @@ static mframe_t insane_frames_crawl_death[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t insane_move_crawl_death = {
 	FRAME_cr_death10,
 	FRAME_cr_death16,
 	insane_frames_crawl_death,
-	insane_dead
-};
+	insane_dead};
 
 static mframe_t insane_frames_cross[] = {
 	{ai_move, 0, insane_moan},
@@ -568,15 +541,13 @@ static mframe_t insane_frames_cross[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t insane_move_cross = {
 	FRAME_cross1,
 	FRAME_cross15,
 	insane_frames_cross,
-	insane_cross
-};
+	insane_cross};
 
 static mframe_t insane_frames_struggle_cross[] = {
 	{ai_move, 0, insane_scream},
@@ -593,15 +564,13 @@ static mframe_t insane_frames_struggle_cross[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t insane_move_struggle_cross = {
 	FRAME_cross16,
 	FRAME_cross30,
 	insane_frames_struggle_cross,
-	insane_cross
-};
+	insane_cross};
 
 static void
 insane_cross(edict_t *self)
@@ -642,8 +611,7 @@ insane_walk(edict_t *self)
 	{
 		self->monsterinfo.currentmove = &insane_move_crawl;
 	}
-	else
-	if (random() <= 0.5)
+	else if (random() <= 0.5)
 	{
 		self->monsterinfo.currentmove = &insane_move_walk_normal;
 	}
@@ -686,7 +654,7 @@ insane_run(edict_t *self)
 
 void
 insane_pain(edict_t *self, edict_t *other /* unused */,
-		float kick /* unused */, int damage)
+	float kick /* unused */, int damage)
 {
 	int l, r;
 
@@ -721,8 +689,7 @@ insane_pain(edict_t *self, edict_t *other /* unused */,
 		l = 100;
 	}
 
-	gi.sound(self, CHAN_VOICE, gi.soundindex(va("player/male/pain%i_%i.wav",
-							l, r)), 1, ATTN_IDLE, 0);
+	gi.sound(self, CHAN_VOICE, gi.soundindex(va("player/male/pain%i_%i.wav", l, r)), 1, ATTN_IDLE, 0);
 
 	/* suppress screaming and moaning for 1 second so pain sound plays */
 	self->fly_sound_debounce_time = level.time + 1;
@@ -740,9 +707,9 @@ insane_pain(edict_t *self, edict_t *other /* unused */,
 	}
 
 	if (((self->s.frame >= FRAME_crawl1) &&
-		 (self->s.frame <= FRAME_crawl9)) ||
+			(self->s.frame <= FRAME_crawl9)) ||
 		((self->s.frame >= FRAME_stand99) &&
-		 (self->s.frame <= FRAME_stand160)))
+			(self->s.frame <= FRAME_stand160)))
 	{
 		self->monsterinfo.currentmove = &insane_move_crawl_pain;
 	}
@@ -827,8 +794,7 @@ insane_stand(edict_t *self)
 	{
 		self->monsterinfo.currentmove = &insane_move_down;
 	}
-	else
-	if (random() < 0.5)
+	else if (random() < 0.5)
 	{
 		self->monsterinfo.currentmove = &insane_move_stand_normal;
 	}
@@ -864,8 +830,8 @@ insane_dead(edict_t *self)
 
 void
 insane_die(edict_t *self, edict_t *inflictor /* unused */,
-		edict_t *attacker /* unused */, int damage,
-		const vec3_t point /* unused */)
+	edict_t *attacker /* unused */, int damage,
+	const vec3_t point /* unused */)
 {
 	if (!self)
 	{
@@ -876,13 +842,12 @@ insane_die(edict_t *self, edict_t *inflictor /* unused */,
 	{
 		int n;
 
-		gi.sound(self, CHAN_VOICE, gi.soundindex(
-						"misc/udeath.wav"), 1, ATTN_IDLE, 0);
+		gi.sound(self, CHAN_VOICE, gi.soundindex("misc/udeath.wav"), 1, ATTN_IDLE, 0);
 
 		for (n = 0; n < 2; n++)
 		{
 			ThrowGib(self, "models/objects/gibs/bone/tris.md2",
-					damage, GIB_ORGANIC);
+				damage, GIB_ORGANIC);
 		}
 
 		for (n = 0; n < 4; n++)
@@ -900,8 +865,7 @@ insane_die(edict_t *self, edict_t *inflictor /* unused */,
 		return;
 	}
 
-	gi.sound(self, CHAN_VOICE, gi.soundindex(va("player/male/death%i.wav",
-							(randk() % 4) + 1)), 1, ATTN_IDLE, 0);
+	gi.sound(self, CHAN_VOICE, gi.soundindex(va("player/male/death%i.wav", (randk() % 4) + 1)), 1, ATTN_IDLE, 0);
 
 	self->deadflag = DEAD_DEAD;
 	self->takedamage = DAMAGE_YES;
@@ -913,9 +877,9 @@ insane_die(edict_t *self, edict_t *inflictor /* unused */,
 	else
 	{
 		if (((self->s.frame >= FRAME_crawl1) &&
-			 (self->s.frame <= FRAME_crawl9)) ||
+				(self->s.frame <= FRAME_crawl9)) ||
 			((self->s.frame >= FRAME_stand99) &&
-			 (self->s.frame <= FRAME_stand160)))
+				(self->s.frame <= FRAME_stand160)))
 		{
 			self->monsterinfo.currentmove = &insane_move_crawl_death;
 		}

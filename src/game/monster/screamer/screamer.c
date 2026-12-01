@@ -23,7 +23,7 @@ Foundation, Inc., 59 Temple Place - Suite 330, Boston, MA  02111-1307, USA.
 
 /*
  * QUAKED monster_screamer (1 .5 0) (-14 -14 -24) (14 14 38) Ambush Trigger_Spawn Sight
-*/
+ */
 void
 SP_monster_screamer(edict_t *self)
 {

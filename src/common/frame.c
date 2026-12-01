@@ -91,9 +91,10 @@ qboolean quitnextframe;
 
 #ifndef DEDICATED_ONLY
 #ifdef SDL_CPUPauseInstruction
-#  define Sys_CpuPause() SDL_CPUPauseInstruction()
+#define Sys_CpuPause() SDL_CPUPauseInstruction()
 #else
-static YQ2_ATTR_INLINE void Sys_CpuPause(void)
+static YQ2_ATTR_INLINE void
+Sys_CpuPause(void)
 {
 #if defined(__GNUC__)
 #if (__i386 || __x86_64__)
@@ -125,8 +126,7 @@ Qcommon_Buildstring(void)
 {
 	int i;
 	size_t verLen;
-	const char* versionString;
-
+	const char *versionString;
 
 	versionString = va(ENGINE_NAME " v%s (based on Yamagi Quake II Remaster %s)", OPTECH2_VERSION, YQ2VERSION);
 	verLen = strlen(versionString);
@@ -139,7 +139,6 @@ Qcommon_Buildstring(void)
 	}
 
 	printf("\n");
-
 
 #ifndef DEDICATED_ONLY
 	printf("Client build options:\n");
@@ -308,16 +307,17 @@ Qcommon_ExecConfigs(qboolean gameStartUp)
 	Cbuf_Execute();
 }
 
-static qboolean checkForHelp(int argc, char **argv)
+static qboolean
+checkForHelp(int argc, char **argv)
 {
-	const char* helpArgs[] = { "--help", "-h", "-help", "-?", "/?" };
+	const char *helpArgs[] = {"--help", "-h", "-help", "-?", "/?"};
 	const int numHelpArgs = ARRLEN(helpArgs);
 
-	for (int i=1; i<argc; ++i)
+	for (int i = 1; i < argc; ++i)
 	{
-		const char* arg = argv[i];
+		const char *arg = argv[i];
 
-		for (int h=0; h<numHelpArgs; ++h)
+		for (int h = 0; h < numHelpArgs; ++h)
 		{
 			if (Q_stricmp(arg, helpArgs[h]) == 0)
 			{
@@ -411,12 +411,12 @@ Qcommon_Init(int argc, char **argv)
 
 	// remember the initial game name that might have been set on commandline
 	{
-		const cvar_t* gameCvar;
-		const char* game = "";
+		const cvar_t *gameCvar;
+		const char *game = "";
 
 		gameCvar = Cvar_Get("game", "", CVAR_LATCH | CVAR_SERVERINFO);
 
-		if(gameCvar->string && gameCvar->string[0])
+		if (gameCvar->string && gameCvar->string[0])
 		{
 			game = gameCvar->string;
 		}
@@ -589,14 +589,12 @@ Qcommon_Frame(int usec)
 	   about 1000 microseconds. */
 	qboolean renderframe = true;
 
-
 	/* Tells the client to shutdown.
 	   Used by the signal handlers. */
 	if (quitnextframe)
 	{
 		Cbuf_AddText("quit");
 	}
-
 
 	/* In case of ERR_DROP we're jumping here. Don't know
 	   if that's really save but it seems to work. So leave
@@ -605,7 +603,6 @@ Qcommon_Frame(int usec)
 	{
 		return;
 	}
-
 
 	if (log_stats->modified)
 	{
@@ -635,7 +632,6 @@ Qcommon_Frame(int usec)
 			}
 		}
 	}
-
 
 	// Timing debug crap. Just for historical reasons.
 	if (fixedtime->value)
@@ -712,7 +708,7 @@ Qcommon_Frame(int usec)
 		// using refreshRate - 2, because targeting a value slightly below the
 		// (possibly not 100% correctly reported) refreshRate would introduce jittering, so only
 		// use vid_maxfps if it looks like the user really means it to be different from refreshRate
-		if (vid_maxfps->value < refreshrate - 2 )
+		if (vid_maxfps->value < refreshrate - 2)
 		{
 			rfps = vid_maxfps->value;
 			// we can't have more packet frames than render frames, so limit pfps to rfps
@@ -722,11 +718,11 @@ Qcommon_Frame(int usec)
 		{
 			/* if vsync is active, we increase the target framerate a bit for two reasons
 			   1. On Windows, GLimp_GetFrefreshRate() (or the SDL counterpart, or even
-			      the underlying WinAPI function) often returns a too small value,
-			      like 58 or 59 when it's really 59.95 and thus (as integer) should be 60
+				  the underlying WinAPI function) often returns a too small value,
+				  like 58 or 59 when it's really 59.95 and thus (as integer) should be 60
 			   2. vsync will throttle us to refreshrate anyway, so there is no harm
-			      in starting the frame *a bit* earlier, instead of risking starting
-			      it too late */
+				  in starting the frame *a bit* earlier, instead of risking starting
+				  it too late */
 			rfps = refreshrate * 1.2f;
 			// we can't have more packet frames than render frames, so limit pfps to rfps
 			// but in this case use tolerance for comparison and assign rfps with tolerance
@@ -764,14 +760,14 @@ Qcommon_Frame(int usec)
 			   this formula gives nice dividers that keep pfps as close as possible
 			   to 60 (which seems to be ideal):
 			   - for < 150 rfps div will be 2, so pfps will be between 45 and ~75
-			     => exactly every second renderframe we also run a packetframe
+				 => exactly every second renderframe we also run a packetframe
 			   - for < 210 rfps div will be 3, so pfps will be between 50 and ~70
-			     => exactly every third renderframe we also run a packetframe
+				 => exactly every third renderframe we also run a packetframe
 			   - etc, the higher the rfps, the closer the pfps-range will be to 60
-			     (and you probably get the very best results by running at a
-			      render framerate that's a multiple of 60) */
-			float div = round(rfps/60);
-			pfps = rfps/div;
+				 (and you probably get the very best results by running at a
+				  render framerate that's a multiple of 60) */
+			float div = round(rfps / 60);
+			pfps = rfps / div;
 		}
 	}
 
@@ -806,7 +802,7 @@ Qcommon_Frame(int usec)
 			// because we must have at least one render frame between two packet frames
 			// TODO: does it make sense to use the average renderdelta of the last X frames
 			//       instead of just the last renderdelta?
-			if (!renderframe || packetdelta + renderdelta/2 < packettargetdelta)
+			if (!renderframe || packetdelta + renderdelta / 2 < packettargetdelta)
 			{
 				packetframe = false;
 			}
@@ -814,7 +810,8 @@ Qcommon_Frame(int usec)
 		else
 		{
 			// Cap frames at target framerate.
-			if (renderdelta < (1000000.0f / rfps)) {
+			if (renderdelta < (1000000.0f / rfps))
+			{
 				renderframe = false;
 				packetframe = false;
 			}
@@ -822,10 +819,12 @@ Qcommon_Frame(int usec)
 	}
 
 	// Dedicated server terminal console.
-	do {
+	do
+	{
 		s = Sys_ConsoleInput();
 
-		if (s) {
+		if (s)
+		{
 			Cbuf_AddText(va("%s\n", s));
 		}
 	} while (s);
@@ -844,7 +843,6 @@ Qcommon_Frame(int usec)
 		time_before = Sys_Microseconds();
 	}
 
-
 	// Run the serverframe.
 	/* optech2: step the local server on its own clock, not only on client
 	   packet frames. With vsync on a 144 Hz monitor packet frames came at
@@ -862,9 +860,9 @@ Qcommon_Frame(int usec)
 		time_between = Sys_Microseconds();
 	}
 
-
 	// Run the client frame.
-	if (packetframe || renderframe) {
+	if (packetframe || renderframe)
+	{
 		CL_Frame(packetdelta, renderdelta, clienttimedelta, packetframe, renderframe);
 		clienttimedelta = 0;
 	}
@@ -897,13 +895,14 @@ Qcommon_Frame(int usec)
 		}
 	}
 
-
 	// Reset deltas and mark frame.
-	if (packetframe) {
+	if (packetframe)
+	{
 		packetdelta = 0;
 	}
 
-	if (renderframe) {
+	if (renderframe)
+	{
 		renderdelta = 0;
 	}
 
@@ -934,14 +933,12 @@ Qcommon_Frame(int usec)
 	   125hz bug. */
 	qboolean packetframe = true;
 
-
 	/* Tells the client to shutdown.
 	   Used by the signal handlers. */
 	if (quitnextframe)
 	{
 		Cbuf_AddText("quit");
 	}
-
 
 	/* In case of ERR_DROP we're jumping here. Don't know
 	   if that' really save but it seems to work. So leave
@@ -950,7 +947,6 @@ Qcommon_Frame(int usec)
 	{
 		return;
 	}
-
 
 	// Timing debug crap. Just for historical reasons.
 	if (fixedtime->value)
@@ -962,36 +958,35 @@ Qcommon_Frame(int usec)
 		usec *= timescale->value;
 	}
 
-
 	// Target framerate.
 	pfps = (int)cl_maxfps->value;
-
 
 	// Calculate timings.
 	packetdelta += usec;
 	servertimedelta += usec;
 
-
 	// Network frame time.
-	if (packetdelta < (1000000.0f / pfps)) {
+	if (packetdelta < (1000000.0f / pfps))
+	{
 		packetframe = false;
 	}
 
-
 	// Dedicated server terminal console.
-	do {
+	do
+	{
 		s = Sys_ConsoleInput();
 
-		if (s) {
+		if (s)
+		{
 			Cbuf_AddText(va("%s\n", s));
 		}
 	} while (s);
 
 	Cbuf_Execute();
 
-
 	// Run the serverframe.
-	if (packetframe) {
+	if (packetframe)
+	{
 		SV_Frame(servertimedelta);
 		servertimedelta %= 1000; /* optech2: SV_Frame counts whole milliseconds, keep the rest */
 

@@ -31,37 +31,37 @@
 
 #include "header/local.h"
 
-#define NUMSTACKEDGES		2048
-#define NUMSTACKSURFACES	1024
-#define MAXALIASVERTS		2048
-#define MAXLIGHTS		1024 // allow some very large lightmaps
+#define NUMSTACKEDGES 2048
+#define NUMSTACKSURFACES 1024
+#define MAXALIASVERTS 2048
+#define MAXLIGHTS 1024 // allow some very large lightmaps
 
-pixel_t		*vid_buffer = NULL;
-static pixel_t	*swap_buffers = NULL;
-static pixel_t	*swap_frames[2] = {NULL, NULL};
-static int	swap_current = 0;
-espan_t		*vid_polygon_spans = NULL;
-pixel_t		*vid_colormap = NULL;
-pixel_t		*vid_alphamap = NULL;
-light_t		vid_lightthreshold = 0;
-static int	vid_minu, vid_minv, vid_maxu, vid_maxv;
-static int	vid_zminu, vid_zminv, vid_zmaxu, vid_zmaxv;
+pixel_t *vid_buffer = NULL;
+static pixel_t *swap_buffers = NULL;
+static pixel_t *swap_frames[2] = {NULL, NULL};
+static int swap_current = 0;
+espan_t *vid_polygon_spans = NULL;
+pixel_t *vid_colormap = NULL;
+pixel_t *vid_alphamap = NULL;
+light_t vid_lightthreshold = 0;
+static int vid_minu, vid_minv, vid_maxu, vid_maxv;
+static int vid_zminu, vid_zminv, vid_zmaxu, vid_zmaxv;
 static qboolean IsHighDPIaware = false;
 static qboolean texture_high_color = false;
 
 // last position  on map
-static vec3_t	lastvieworg;
-static vec3_t	lastviewangles;
-qboolean	fastmoving;
-static qboolean	palette_changed;
+static vec3_t lastvieworg;
+static vec3_t lastviewangles;
+qboolean fastmoving;
+static qboolean palette_changed;
 
-refimport_t	ri;
+refimport_t ri;
 
-byte		d_8to24table[256 * 4];
+byte d_8to24table[256 * 4];
 
-model_t		*r_worldmodel;
+model_t *r_worldmodel;
 
-pixel_t		*r_warpbuffer;
+pixel_t *r_warpbuffer;
 
 typedef struct swstate_s
 {
@@ -73,71 +73,71 @@ typedef struct swstate_s
 
 static swstate_t sw_state;
 
-void	*colormap;
+void *colormap;
 size_t r_time1;
-int	r_numallocatededges;
-int	r_numallocatedverts;
-int	r_numallocatedtriangles;
-int	r_numallocatedlights;
-int	r_numallocatededgebasespans;
-float	r_aliasuvscale = 1.0;
-qboolean	r_outofsurfaces;
-qboolean	r_outofedges;
-qboolean	r_outofverts;
-qboolean	r_outoftriangles;
-qboolean	r_outoflights;
-qboolean	r_outedgebasespans;
+int r_numallocatededges;
+int r_numallocatedverts;
+int r_numallocatedtriangles;
+int r_numallocatedlights;
+int r_numallocatededgebasespans;
+float r_aliasuvscale = 1.0;
+qboolean r_outofsurfaces;
+qboolean r_outofedges;
+qboolean r_outofverts;
+qboolean r_outoftriangles;
+qboolean r_outoflights;
+qboolean r_outedgebasespans;
 
-qboolean	r_dowarp;
+qboolean r_dowarp;
 
-mvertex_t	*r_pcurrentvertbase;
+mvertex_t *r_pcurrentvertbase;
 
-int		c_surf;
-static int	r_cnumsurfs;
-int	r_clipflags;
+int c_surf;
+static int r_cnumsurfs;
+int r_clipflags;
 
 //
 // view origin
 //
-vec3_t	vup, base_vup;
-vec3_t	vpn, base_vpn;
-vec3_t	vright, base_vright;
-vec3_t	r_origin;
+vec3_t vup, base_vup;
+vec3_t vpn, base_vpn;
+vec3_t vright, base_vright;
+vec3_t r_origin;
 
 //
 // screen size info
 //
-oldrefdef_t	r_refdef;
-float		xscale, yscale;
-float		xscaleinv, yscaleinv;
-float		xscaleshrink, yscaleshrink;
-float		aliasxscale, aliasyscale, aliasxcenter, aliasycenter;
+oldrefdef_t r_refdef;
+float xscale, yscale;
+float xscaleinv, yscaleinv;
+float xscaleshrink, yscaleshrink;
+float aliasxscale, aliasyscale, aliasxcenter, aliasycenter;
 
 //
 // refresh flags
 //
-int		r_polycount;
-int		r_drawnpolycount;
+int r_polycount;
+int r_drawnpolycount;
 
-image_t	*r_notexture_mip;
+image_t *r_notexture_mip;
 
-float	da_time1, da_time2, dp_time1, dp_time2, db_time1, db_time2, rw_time1, rw_time2;
-float	se_time1, se_time2, de_time1, de_time2;
+float da_time1, da_time2, dp_time1, dp_time2, db_time1, db_time2, rw_time1, rw_time2;
+float se_time1, se_time2, de_time1, de_time2;
 
-cvar_t	*sw_colorlight;
-cvar_t	*sw_dspeeds;
-static cvar_t	*sw_aliasstats;
-cvar_t	*sw_clearcolor;
-cvar_t	*sw_drawflat;
-cvar_t	*sw_draworder;
-cvar_t  *sw_stipplealpha;
-cvar_t	*sw_surfcacheoverride;
-cvar_t	*sw_waterwarp;
-static cvar_t	*sw_overbrightbits;
-cvar_t	*sw_custom_particles;
-cvar_t	*sw_texture_filtering;
-cvar_t	*sw_gunzposition;
-static cvar_t	*sw_partialrefresh;
+cvar_t *sw_colorlight;
+cvar_t *sw_dspeeds;
+static cvar_t *sw_aliasstats;
+cvar_t *sw_clearcolor;
+cvar_t *sw_drawflat;
+cvar_t *sw_draworder;
+cvar_t *sw_stipplealpha;
+cvar_t *sw_surfcacheoverride;
+cvar_t *sw_waterwarp;
+static cvar_t *sw_overbrightbits;
+cvar_t *sw_custom_particles;
+cvar_t *sw_texture_filtering;
+cvar_t *sw_gunzposition;
+static cvar_t *sw_partialrefresh;
 
 // sw_vars.c
 
@@ -151,7 +151,6 @@ static cvar_t	*sw_partialrefresh;
 // FIXME: make into one big structure, like cl or sv
 // FIXME: do separately for refresh engine and driver
 
-
 // d_vars.c
 
 // all global and static refresh variables are collected in a contiguous block
@@ -164,16 +163,16 @@ static cvar_t	*sw_partialrefresh;
 // FIXME: make into one big structure, like cl or sv
 // FIXME: do separately for refresh engine and driver
 
-float	d_sdivzstepu, d_tdivzstepu;
-float	d_sdivzstepv, d_tdivzstepv;
-float	d_sdivzorigin, d_tdivzorigin;
+float d_sdivzstepu, d_tdivzstepu;
+float d_sdivzstepv, d_tdivzstepv;
+float d_sdivzorigin, d_tdivzorigin;
 
-int	sadjust, tadjust, bbextents, bbextentt;
+int sadjust, tadjust, bbextents, bbextentt;
 
-pixel_t		*cacheblock;
-int		cachewidth;
-pixel_t		*d_viewbuffer;
-zvalue_t	*d_pzbuffer;
+pixel_t *cacheblock;
+int cachewidth;
+pixel_t *d_viewbuffer;
+zvalue_t *d_pzbuffer;
 
 static void RE_BeginFrame(float camera_separation);
 static void Draw_BuildGammaTable(void);
@@ -316,10 +315,10 @@ R_InitTurb
 static void
 R_InitTurb(int width)
 {
-	int		i;
+	int i;
 
-	memset(blanktable, 0, (width+CYCLE) * sizeof(int));
-	for (i = 0; i < (width+CYCLE); i++)
+	memset(blanktable, 0, (width + CYCLE) * sizeof(int));
+	for (i = 0; i < (width + CYCLE); i++)
 	{
 		float i_sin;
 
@@ -343,7 +342,7 @@ R_RegisterVariables(void)
 	sw_draworder = ri.Cvar_Get("sw_draworder", "0", 0);
 	sw_mipcap = ri.Cvar_Get("sw_mipcap", "0", 0);
 	sw_mipscale = ri.Cvar_Get("sw_mipscale", "1", 0);
-	sw_stipplealpha = ri.Cvar_Get("sw_stipplealpha", "0", CVAR_ARCHIVE );
+	sw_stipplealpha = ri.Cvar_Get("sw_stipplealpha", "0", CVAR_ARCHIVE);
 	sw_surfcacheoverride = ri.Cvar_Get("sw_surfcacheoverride", "0", 0);
 	sw_waterwarp = ri.Cvar_Get("sw_waterwarp", "1", 0);
 	sw_overbrightbits = ri.Cvar_Get("sw_overbrightbits", "1.0", CVAR_ARCHIVE);
@@ -375,15 +374,15 @@ R_RegisterVariables(void)
 static void
 R_UnRegister(void)
 {
-	ri.Cmd_RemoveCommand( "screenshot" );
-	ri.Cmd_RemoveCommand( "modellist" );
-	ri.Cmd_RemoveCommand( "imagelist" );
+	ri.Cmd_RemoveCommand("screenshot");
+	ri.Cmd_RemoveCommand("modellist");
+	ri.Cmd_RemoveCommand("imagelist");
 }
 
 static void RE_ShutdownContext(void);
 static void SWimp_CreateRender(int width, int height);
 static int RE_InitContext(void *win);
-static void RE_GetDrawableSize(int* width, int* height);
+static void RE_GetDrawableSize(int *width, int *height);
 static qboolean RE_SetMode(void);
 
 /*
@@ -394,18 +393,18 @@ R_Init
 static qboolean
 RE_Init(void)
 {
-	R_RegisterVariables ();
+	R_RegisterVariables();
 	R_VertBufferInit();
-	R_InitImages ();
-	Mod_Init ();
-	Draw_InitLocal ();
+	R_InitImages();
+	Mod_Init();
+	Draw_InitLocal();
 
 	view_clipplanes[0].leftedge = true;
 	view_clipplanes[1].rightedge = true;
 	view_clipplanes[1].leftedge = view_clipplanes[2].leftedge =
-			view_clipplanes[3].leftedge = false;
+		view_clipplanes[3].leftedge = false;
 	view_clipplanes[0].rightedge = view_clipplanes[2].rightedge =
-			view_clipplanes[3].rightedge = false;
+		view_clipplanes[3].rightedge = false;
 
 	r_aliasuvscale = 1.0;
 
@@ -422,7 +421,7 @@ RE_Init(void)
 	// create the window
 	ri.Vid_MenuInit();
 
-	Com_Printf("ref_soft version: "REF_VERSION"\n");
+	Com_Printf("ref_soft version: " REF_VERSION "\n");
 
 	return true;
 }
@@ -440,33 +439,33 @@ RE_Shutdown(void)
 	// free z buffer
 	if (d_pzbuffer)
 	{
-		free (d_pzbuffer);
+		free(d_pzbuffer);
 		d_pzbuffer = NULL;
 	}
 	// free surface cache
 	if (sc_base)
 	{
-		D_FlushCaches ();
-		free (sc_base);
+		D_FlushCaches();
+		free(sc_base);
 		sc_base = NULL;
 	}
 
 	// free colormap
 	if (vid_colormap)
 	{
-		free (vid_colormap);
+		free(vid_colormap);
 		vid_colormap = NULL;
 	}
 
-	R_UnRegister ();
-	Mod_FreeAll ();
-	R_ShutdownImages ();
+	R_UnRegister();
+	Mod_FreeAll();
+	R_ShutdownImages();
 	R_VertBufferFree();
 
 	RE_ShutdownContext();
 }
 
-static surf_t	*lsurfs;
+static surf_t *lsurfs;
 
 /*
 ===============
@@ -503,14 +502,14 @@ R_ReallocateMapBuffers(void)
 		{
 			r_cnumsurfs = SURFINDEX_MAX;
 			Com_Printf("%s: Code has limitation to surfaces count.\n",
-				 __func__);
+				__func__);
 		}
 
-		lsurfs = malloc (r_cnumsurfs * sizeof(surf_t));
+		lsurfs = malloc(r_cnumsurfs * sizeof(surf_t));
 		if (!lsurfs)
 		{
 			Com_Printf("%s: Couldn't malloc %d bytes\n",
-				 __func__, (int)(r_cnumsurfs * sizeof(surf_t)));
+				__func__, (int)(r_cnumsurfs * sizeof(surf_t)));
 			return;
 		}
 
@@ -521,8 +520,8 @@ R_ReallocateMapBuffers(void)
 		// is used to indicate no edge attached to surface
 		surfaces--;
 
-		surface_p = &surfaces[2];	// background is surface 1,
-						//  surface 0 is a dummy
+		surface_p = &surfaces[2]; // background is surface 1,
+								  //  surface 0 is a dummy
 
 		Com_DPrintf("Allocated %d surfaces.\n", r_cnumsurfs);
 	}
@@ -541,12 +540,12 @@ R_ReallocateMapBuffers(void)
 		if (r_numallocatedlights < MAXLIGHTS)
 			r_numallocatedlights = MAXLIGHTS;
 
-		blocklights = malloc (r_numallocatedlights * sizeof(light_t));
-		bblocklights = malloc (r_numallocatedlights);
+		blocklights = malloc(r_numallocatedlights * sizeof(light_t));
+		bblocklights = malloc(r_numallocatedlights);
 		if (!blocklights || !bblocklights) /* optech2: check both */
 		{
 			Com_Printf("%s: Couldn't malloc %d bytes\n",
-				 __func__, (int)(r_numallocatedlights * sizeof(light_t)));
+				__func__, (int)(r_numallocatedlights * sizeof(light_t)));
 			return;
 		}
 
@@ -572,11 +571,11 @@ R_ReallocateMapBuffers(void)
 		else if (r_numallocatededges < NUMSTACKEDGES)
 			r_numallocatededges = NUMSTACKEDGES;
 
-		r_edges = malloc (r_numallocatededges * sizeof(edge_t));
+		r_edges = malloc(r_numallocatededges * sizeof(edge_t));
 		if (!r_edges)
 		{
 			Com_Printf("%s: Couldn't malloc %d bytes\n",
-				 __func__, (int)(r_numallocatededges * sizeof(edge_t)));
+				__func__, (int)(r_numallocatededges * sizeof(edge_t)));
 			return;
 		}
 
@@ -607,7 +606,7 @@ R_ReallocateMapBuffers(void)
 		if (!finalverts)
 		{
 			Com_Printf("%s: Couldn't malloc %d bytes\n",
-				 __func__, (int)(r_numallocatedverts * sizeof(finalvert_t)));
+				__func__, (int)(r_numallocatedverts * sizeof(finalvert_t)));
 			return;
 		}
 		finalverts_max = finalverts + r_numallocatedverts;
@@ -634,11 +633,11 @@ R_ReallocateMapBuffers(void)
 			r_numallocatedtriangles = vid.height + 1;
 		}
 
-		triangle_spans  = malloc(r_numallocatedtriangles * sizeof(spanpackage_t));
+		triangle_spans = malloc(r_numallocatedtriangles * sizeof(spanpackage_t));
 		if (!triangle_spans)
 		{
 			Com_Printf("%s: Couldn't malloc %d bytes\n",
-				 __func__, (int)(r_numallocatedtriangles * sizeof(spanpackage_t)));
+				__func__, (int)(r_numallocatedtriangles * sizeof(spanpackage_t)));
 			return;
 		}
 		triangles_max = triangle_spans + r_numallocatedtriangles;
@@ -663,11 +662,11 @@ R_ReallocateMapBuffers(void)
 		if (r_numallocatededgebasespans < vid_buffer_width * 8)
 			r_numallocatededgebasespans = vid_buffer_width * 8;
 
-		edge_basespans  = malloc(r_numallocatededgebasespans * sizeof(espan_t));
+		edge_basespans = malloc(r_numallocatededgebasespans * sizeof(espan_t));
 		if (!edge_basespans)
 		{
 			Com_Printf("%s: Couldn't malloc %d bytes\n",
-				 __func__, (int)(r_numallocatededgebasespans * sizeof(espan_t)));
+				__func__, (int)(r_numallocatededgebasespans * sizeof(espan_t)));
 			return;
 		}
 		max_span_p = edge_basespans + r_numallocatededgebasespans;
@@ -728,7 +727,7 @@ R_DrawEntitiesOnList(qboolean translucent)
 				continue; /* not solid */
 			}
 
-			if ( currententity->flags & RF_BEAM )
+			if (currententity->flags & RF_BEAM)
 			{
 				modelorg[0] = -r_origin[0];
 				modelorg[1] = -r_origin[1];
@@ -750,21 +749,21 @@ R_DrawEntitiesOnList(qboolean translucent)
 
 				switch (currentmodel->type)
 				{
-				case mod_sprite:
-					R_DrawSprite(currententity, currentmodel);
-					break;
+					case mod_sprite:
+						R_DrawSprite(currententity, currentmodel);
+						break;
 
-				case mod_alias:
-					R_DrawAliasModel(currententity, currentmodel);
-					break;
+					case mod_alias:
+						R_DrawAliasModel(currententity, currentmodel);
+						break;
 
-				case mod_brush:
-					break;
+					case mod_brush:
+						break;
 
-				default:
-					Com_Printf("%s: Bad modeltype %d\n",
-						__func__, currentmodel->type);
-					return false;
+					default:
+						Com_Printf("%s: Bad modeltype %d\n",
+							__func__, currentmodel->type);
+						return false;
 				}
 			}
 		}
@@ -804,21 +803,21 @@ R_DrawEntitiesOnList(qboolean translucent)
 
 				switch (currentmodel->type)
 				{
-				case mod_sprite:
-					R_DrawSprite(currententity, currentmodel);
-					break;
+					case mod_sprite:
+						R_DrawSprite(currententity, currentmodel);
+						break;
 
-				case mod_alias:
-					R_DrawAliasModel(currententity, currentmodel);
-					break;
+					case mod_alias:
+						R_DrawAliasModel(currententity, currentmodel);
+						break;
 
-				case mod_brush:
-					break;
+					case mod_brush:
+						break;
 
-				default:
-					Com_Printf("%s: Bad modeltype %d\n",
-						__func__, currentmodel->type);
-					return false;
+					default:
+						Com_Printf("%s: Bad modeltype %d\n",
+							__func__, currentmodel->type);
+						return false;
 				}
 			}
 		}
@@ -845,7 +844,7 @@ R_BmodelCheckBBox(const float *minmaxs)
 
 	clipflags = 0;
 
-	for (i = 0; i < 4 ;i++)
+	for (i = 0; i < 4; i++)
 	{
 		vec3_t acceptpt, rejectpt;
 		const int *pindex;
@@ -868,22 +867,21 @@ R_BmodelCheckBBox(const float *minmaxs)
 			return BMODEL_FULLY_CLIPPED;
 		}
 
-		acceptpt[0] = minmaxs[pindex[3+0]];
-		acceptpt[1] = minmaxs[pindex[3+1]];
-		acceptpt[2] = minmaxs[pindex[3+2]];
+		acceptpt[0] = minmaxs[pindex[3 + 0]];
+		acceptpt[1] = minmaxs[pindex[3 + 1]];
+		acceptpt[2] = minmaxs[pindex[3 + 2]];
 
 		d = DotProduct(acceptpt, view_clipplanes[i].normal);
 		d -= view_clipplanes[i].dist;
 
 		if (d <= 0)
 		{
-			clipflags |= (1<<i);
+			clipflags |= (1 << i);
 		}
 	}
 
 	return clipflags;
 }
-
 
 /*
 ===================
@@ -906,18 +904,18 @@ R_FindTopnode(vec3_t mins, vec3_t maxs)
 
 		if (node->visframe != r_visframecount)
 		{
-			return NULL;		// not visible at all
+			return NULL; // not visible at all
 		}
 
 		if (node->contents != CONTENTS_NODE)
 		{
 			if (node->contents != CONTENTS_SOLID)
 			{
-				return	node;	// we've reached a non-solid leaf, so it's
-						//  visible and not BSP clipped
+				return node; // we've reached a non-solid leaf, so it's
+							 //  visible and not BSP clipped
 			}
 
-			return NULL;	// in solid, so not visible
+			return NULL; // in solid, so not visible
 		}
 
 		splitplane = node->plane;
@@ -925,7 +923,7 @@ R_FindTopnode(vec3_t mins, vec3_t maxs)
 
 		if (sides == 3)
 		{
-			return node;	// this is the splitter
+			return node; // this is the splitter
 		}
 
 		// not split yet; recurse down the contacted side
@@ -939,7 +937,6 @@ R_FindTopnode(vec3_t mins, vec3_t maxs)
 		}
 	}
 }
-
 
 /*
 =============
@@ -965,7 +962,7 @@ RotatedBBox(const vec3_t mins, const vec3_t maxs, vec3_t angles, vec3_t tmins, v
 	for (i = 0; i < 3; i++)
 	{
 		tmins[i] = (vec_t)INT_MAX; // Set maximum values for world range
-		tmaxs[i] = (vec_t)INT_MIN;  // Set minimal values for world range
+		tmaxs[i] = (vec_t)INT_MIN; // Set minimal values for world range
 	}
 
 	AngleVectors(angles, forward, right, up);
@@ -974,7 +971,7 @@ RotatedBBox(const vec3_t mins, const vec3_t maxs, vec3_t angles, vec3_t tmins, v
 	{
 		size_t j;
 
-		if ( i & 1 )
+		if (i & 1)
 		{
 			tmp[0] = mins[0];
 		}
@@ -983,7 +980,7 @@ RotatedBBox(const vec3_t mins, const vec3_t maxs, vec3_t angles, vec3_t tmins, v
 			tmp[0] = maxs[0];
 		}
 
-		if ( i & 2 )
+		if (i & 2)
 		{
 			tmp[1] = mins[1];
 		}
@@ -992,7 +989,7 @@ RotatedBBox(const vec3_t mins, const vec3_t maxs, vec3_t angles, vec3_t tmins, v
 			tmp[1] = maxs[1];
 		}
 
-		if ( i & 4 )
+		if (i & 4)
 		{
 			tmp[2] = mins[2];
 		}
@@ -1001,9 +998,9 @@ RotatedBBox(const vec3_t mins, const vec3_t maxs, vec3_t angles, vec3_t tmins, v
 			tmp[2] = maxs[2];
 		}
 
-		VectorScale (forward, tmp[0], v);
-		VectorMA (v, -tmp[1], right, v);
-		VectorMA (v, tmp[2], up, v);
+		VectorScale(forward, tmp[0], v);
+		VectorMA(v, -tmp[1], right, v);
+		VectorMA(v, tmp[2], up, v);
 
 		for (j = 0; j < 3; j++)
 		{
@@ -1060,18 +1057,18 @@ R_DrawBEntitiesOnList(void)
 		RotatedBBox(currentmodel->mins, currentmodel->maxs,
 			currententity->angles, mins, maxs);
 		VectorAdd(mins, currententity->origin, minmaxs);
-		VectorAdd(maxs, currententity->origin, (minmaxs+3));
+		VectorAdd(maxs, currententity->origin, (minmaxs + 3));
 
-		clipflags = R_BmodelCheckBBox (minmaxs);
+		clipflags = R_BmodelCheckBBox(minmaxs);
 		if (clipflags == BMODEL_FULLY_CLIPPED)
 		{
-			continue;	// off the edge of the screen
+			continue; // off the edge of the screen
 		}
 
-		topnode = R_FindTopnode (minmaxs, minmaxs+3);
+		topnode = R_FindTopnode(minmaxs, minmaxs + 3);
 		if (!topnode)
 		{
-			continue;	// no part in a visible leaf
+			continue; // no part in a visible leaf
 		}
 
 		VectorCopy(currententity->origin, r_entorigin);
@@ -1119,7 +1116,7 @@ Render the map
 static void
 R_EdgeDrawing(const entity_t *currententity)
 {
-	if ( r_newrefdef.rdflags & RDF_NOWORLDMODEL )
+	if (r_newrefdef.rdflags & RDF_NOWORLDMODEL)
 	{
 		return;
 	}
@@ -1127,8 +1124,8 @@ R_EdgeDrawing(const entity_t *currententity)
 	// Set function pointer pdrawfunc used later in this function
 	R_BeginEdgeFrame();
 	edge_p = r_edges;
-	surface_p = &surfaces[2];	// background is surface 1,
-					//  surface 0 is a dummy
+	surface_p = &surfaces[2]; // background is surface 1,
+							  //  surface 0 is a dummy
 
 	if (sw_dspeeds->value)
 	{
@@ -1160,7 +1157,7 @@ R_EdgeDrawing(const entity_t *currententity)
 
 //=======================================================================
 
-static void	R_GammaCorrectAndSetPalette(const byte *palette);
+static void R_GammaCorrectAndSetPalette(const byte *palette);
 
 /*
 =============
@@ -1172,10 +1169,10 @@ static void
 R_CalcPalette(void)
 {
 	static qboolean modified;
-	byte	palette[256][4] = {0}, *in, *out;
-	int		i, j;
-	float	alpha, one_minus_alpha, v_blend[4];
-	vec3_t	premult;
+	byte palette[256][4] = {0}, *in, *out;
+	int i, j;
+	float alpha, one_minus_alpha, v_blend[4];
+	vec3_t premult;
 
 	R_CombineBlendWithFog(v_blend, false);
 
@@ -1183,9 +1180,9 @@ R_CalcPalette(void)
 	if (alpha <= 0)
 	{
 		if (modified)
-		{	// set back to default
+		{ // set back to default
 			modified = false;
-			R_GammaCorrectAndSetPalette( d_8to24table );
+			R_GammaCorrectAndSetPalette(d_8to24table);
 			return;
 		}
 		return;
@@ -1205,9 +1202,9 @@ R_CalcPalette(void)
 
 	in = d_8to24table;
 	out = palette[0];
-	for (i=0 ; i<256 ; i++, in+=4, out+=4)
+	for (i = 0; i < 256; i++, in += 4, out += 4)
 	{
-		for (j=0 ; j<3 ; j++)
+		for (j = 0; j < 3; j++)
 		{
 			int v = premult[j] + one_minus_alpha * in[j];
 			if (v > 255)
@@ -1217,7 +1214,7 @@ R_CalcPalette(void)
 		out[3] = 255;
 	}
 
-	R_GammaCorrectAndSetPalette( ( const byte * ) palette[0] );
+	R_GammaCorrectAndSetPalette((const byte *)palette[0]);
 }
 
 //=======================================================================
@@ -1277,10 +1274,10 @@ static void
 RE_RenderFrame(const refdef_t *fd)
 {
 	r_newrefdef = *fd;
-	entity_t	ent;
-	qboolean	anytranslucent = false;
+	entity_t ent;
+	qboolean anytranslucent = false;
 
-	if (!r_worldmodel && !( r_newrefdef.rdflags & RDF_NOWORLDMODEL ) )
+	if (!r_worldmodel && !(r_newrefdef.rdflags & RDF_NOWORLDMODEL))
 	{
 		Com_Error(ERR_FATAL, "%s: NULL worldmodel", __func__);
 		return;
@@ -1294,8 +1291,8 @@ RE_RenderFrame(const refdef_t *fd)
 
 	/* compare current position with old */
 	if (vid_buffer_width <= 640 ||
-	    !VectorCompareRound(fd->vieworg, lastvieworg) ||
-	    !VectorCompareRound(fd->viewangles, lastviewangles))
+		!VectorCompareRound(fd->vieworg, lastvieworg) ||
+		!VectorCompareRound(fd->viewangles, lastviewangles))
 	{
 		fastmoving = true;
 	}
@@ -1319,7 +1316,7 @@ RE_RenderFrame(const refdef_t *fd)
 
 	// Using the current view cluster (r_viewcluster), retrieve and decompress
 	// the PVS (Potentially Visible Set)
-	R_MarkLeaves(r_worldmodel);	// done here so we know if we're in water
+	R_MarkLeaves(r_worldmodel); // done here so we know if we're in water
 
 	// For each dlight_t* passed via r_newrefdef.dlights, mark polygons affected by a light.
 	RI_PushDlights(r_worldmodel);
@@ -1390,7 +1387,7 @@ RE_RenderFrame(const refdef_t *fd)
 	}
 
 	// Modify the palette (when taking hit or pickup item) so all colors are modified
-	R_CalcPalette ();
+	R_CalcPalette();
 
 	if (sw_aliasstats->value)
 	{
@@ -1409,17 +1406,17 @@ RE_RenderFrame(const refdef_t *fd)
 ** R_InitGraphics
 */
 static void
-R_InitGraphics( int width, int height )
+R_InitGraphics(int width, int height)
 {
 	// free z buffer
-	if ( d_pzbuffer )
+	if (d_pzbuffer)
 	{
 		free(d_pzbuffer);
 		d_pzbuffer = NULL;
 	}
 
 	// free surface cache
-	if ( sc_base )
+	if (sc_base)
 	{
 		D_FlushCaches();
 		free(sc_base);
@@ -1433,7 +1430,7 @@ R_InitGraphics( int width, int height )
 	R_GammaCorrectAndSetPalette(d_8to24table);
 }
 
-static rserr_t	SWimp_SetMode(int *pwidth, int *pheight, int mode, int fullscreen);
+static rserr_t SWimp_SetMode(int *pwidth, int *pheight, int mode, int fullscreen);
 
 /*
 ** RE_BeginFrame
@@ -1456,7 +1453,7 @@ RE_BeginFrame(float camera_separation)
 	/*
 	** rebuild the gamma correction palette if necessary
 	*/
-	if ( vid_gamma->modified || sw_overbrightbits->modified )
+	if (vid_gamma->modified || sw_overbrightbits->modified)
 	{
 		Draw_BuildGammaTable();
 		R_GammaCorrectAndSetPalette(d_8to24table);
@@ -1537,12 +1534,12 @@ RE_SetMode(void)
 ** R_GammaCorrectAndSetPalette
 */
 static void
-R_GammaCorrectAndSetPalette( const byte *palette )
+R_GammaCorrectAndSetPalette(const byte *palette)
 {
 	int i;
 
 	// Replace palette
-	for ( i = 0; i < 256; i++ )
+	for (i = 0; i < 256; i++)
 	{
 		if (sw_state.currentpalette[i * 4 + 0] != sw_state.gammatable[palette[i * 4 + 2]] ||
 			sw_state.currentpalette[i * 4 + 1] != sw_state.gammatable[palette[i * 4 + 1]] ||
@@ -1572,7 +1569,7 @@ RE_SetPalette(const byte *palette)
 		byte palette32[1024];
 		int i;
 
-		for ( i = 0; i < 256; i++ )
+		for (i = 0; i < 256; i++)
 		{
 			palette32[i * 4 + 0] = palette[i * 3 + 0];
 			palette32[i * 4 + 1] = palette[i * 3 + 1];
@@ -1597,8 +1594,8 @@ static void
 Draw_BuildGammaTable(void)
 {
 	int i;
-	float	g;
-	float	overbright;
+	float g;
+	float overbright;
 
 	overbright = sw_overbrightbits->value;
 
@@ -1612,7 +1609,8 @@ Draw_BuildGammaTable(void)
 
 	if (g == 1.0)
 	{
-		for (i=0 ; i<256 ; i++) {
+		for (i = 0; i < 256; i++)
+		{
 			int inf;
 
 			inf = i * overbright;
@@ -1626,11 +1624,11 @@ Draw_BuildGammaTable(void)
 		}
 	}
 	else
-		for (i=0 ; i<256 ; i++)
+		for (i = 0; i < 256; i++)
 		{
 			int inf;
 
-			inf = (255 * pow ( (i+0.5)/255.5 , g ) + 0.5) * overbright;
+			inf = (255 * pow((i + 0.5) / 255.5, g) + 0.5) * overbright;
 			if (inf < 0)
 				inf = 0;
 			if (inf > 255)
@@ -1672,26 +1670,25 @@ R_DrawBeam(const entity_t *e)
 	}
 
 	PerpendicularVector(perpvec, normalized_direction);
-	VectorScale( perpvec, e->frame / 2, perpvec );
+	VectorScale(perpvec, e->frame / 2, perpvec);
 
 	for (i = 0; i < NUM_BEAM_SEGS; i++)
 	{
-		RotatePointAroundVector( start_points[i], normalized_direction, perpvec, (360.0/NUM_BEAM_SEGS)*i );
-		VectorAdd( start_points[i], origin, start_points[i] );
-		VectorAdd( start_points[i], direction, end_points[i] );
+		RotatePointAroundVector(start_points[i], normalized_direction, perpvec, (360.0 / NUM_BEAM_SEGS) * i);
+		VectorAdd(start_points[i], origin, start_points[i]);
+		VectorAdd(start_points[i], direction, end_points[i]);
 	}
 
 	for (i = 0; i < NUM_BEAM_SEGS; i++)
 	{
-		R_IMFlatShadedQuad( start_points[i],
-				    end_points[i],
-				    end_points[(i+1)%NUM_BEAM_SEGS],
-				    start_points[(i+1)%NUM_BEAM_SEGS],
-				    e->skinnum & 0xFF,
-				    e->alpha );
+		R_IMFlatShadedQuad(start_points[i],
+			end_points[i],
+			end_points[(i + 1) % NUM_BEAM_SEGS],
+			start_points[(i + 1) % NUM_BEAM_SEGS],
+			e->skinnum & 0xFF,
+			e->alpha);
 	}
 }
-
 
 //===================================================================
 
@@ -1709,9 +1706,9 @@ R_DrawBeam(const entity_t *e)
  * is only one software renderer.
  */
 
-static SDL_Window	*window = NULL;
-static SDL_Texture	*texture = NULL;
-static SDL_Renderer	*renderer = NULL;
+static SDL_Window *window = NULL;
+static SDL_Texture *texture = NULL;
+static SDL_Renderer *renderer = NULL;
 
 /*
 ===============
@@ -1719,9 +1716,9 @@ RE_RegisterSkin
 ===============
 */
 static struct image_s *
-RE_RegisterSkin (const char *name)
+RE_RegisterSkin(const char *name)
 {
-	return R_FindImage (name, it_skin);
+	return R_FindImage(name, it_skin);
 }
 
 static qboolean
@@ -1741,7 +1738,8 @@ RE_IsVsyncActive(void)
 	}
 }
 
-static int RE_PrepareForWindow(void)
+static int
+RE_PrepareForWindow(void)
 {
 	return 0;
 }
@@ -1752,7 +1750,7 @@ RE_EndWorldRenderpass
 =====================
 */
 static qboolean
-RE_EndWorldRenderpass( void )
+RE_EndWorldRenderpass(void)
 {
 	return true;
 }
@@ -1783,9 +1781,9 @@ RE_Draw_StretchRawColor(int x, int y, int w, int h, int cols, int rows,
 
 	/* Full screen update should be faster */
 #ifdef USE_SDL3
-	if (!SDL_LockTexture(texture, NULL, (void**)&pixels, &pitch))
+	if (!SDL_LockTexture(texture, NULL, (void **)&pixels, &pitch))
 #else
-	if (SDL_LockTexture(texture, NULL, (void**)&pixels, &pitch))
+	if (SDL_LockTexture(texture, NULL, (void **)&pixels, &pitch))
 #endif
 	{
 		Com_Printf("Can't lock texture: %s\n", SDL_GetError());
@@ -1800,20 +1798,20 @@ RE_Draw_StretchRawColor(int x, int y, int w, int h, int cols, int rows,
 		return;
 	}
 
-	for (i = 0; i < vid_buffer_width * vid_buffer_height; i ++)
+	for (i = 0; i < vid_buffer_width * vid_buffer_height; i++)
 	{
 #if SDL_BYTEORDER == SDL_BIG_ENDIAN
 		/* SDL_PIXELFORMAT_BGRA8888 */
-		((byte*)pixels)[i * 4 + 0] = 255;
-		((byte*)pixels)[i * 4 + 1] = data[i * 4 + 0]; /* Red */
-		((byte*)pixels)[i * 4 + 2] = data[i * 4 + 1]; /* Green */
-		((byte*)pixels)[i * 4 + 3] = data[i * 4 + 2]; /* Blue */
+		((byte *)pixels)[i * 4 + 0] = 255;
+		((byte *)pixels)[i * 4 + 1] = data[i * 4 + 0]; /* Red */
+		((byte *)pixels)[i * 4 + 2] = data[i * 4 + 1]; /* Green */
+		((byte *)pixels)[i * 4 + 3] = data[i * 4 + 2]; /* Blue */
 #else
 		/* SDL_PIXELFORMAT_ARGB8888 */
-		((byte*)pixels)[i * 4 + 0] = data[i * 4 + 2]; /* Blue */
-		((byte*)pixels)[i * 4 + 1] = data[i * 4 + 1]; /* Green */
-		((byte*)pixels)[i * 4 + 2] = data[i * 4 + 0]; /* Red */
-		((byte*)pixels)[i * 4 + 3] = 255;
+		((byte *)pixels)[i * 4 + 0] = data[i * 4 + 2]; /* Blue */
+		((byte *)pixels)[i * 4 + 1] = data[i * 4 + 1]; /* Green */
+		((byte *)pixels)[i * 4 + 2] = data[i * 4 + 0]; /* Red */
+		((byte *)pixels)[i * 4 + 3] = 255;
 #endif
 	}
 
@@ -1832,7 +1830,7 @@ GetRefAPI(refimport_t imp)
 {
 	// struct for save refexport callbacks, copy of re struct from main file
 	// used different variable name for prevent confusion and cppcheck warnings
-	refexport_t	refexport;
+	refexport_t refexport;
 
 	// Need to communicate the SDL major version to the client.
 #ifdef USE_SDL3
@@ -1893,7 +1891,7 @@ GetRefAPI(refimport_t imp)
 	// new renderer restart API.
 	ri.Vid_RequestRestart(RESTART_NO);
 
-	Swap_Init ();
+	Swap_Init();
 
 	return refexport;
 }
@@ -1986,12 +1984,12 @@ RE_InitContext(void *win)
 	/* just buffer for 8bit -> 32bit covert and render */
 	texture = SDL_CreateTexture(renderer,
 #if SDL_BYTEORDER == SDL_BIG_ENDIAN
-				    SDL_PIXELFORMAT_BGRA8888,
+		SDL_PIXELFORMAT_BGRA8888,
 #else
-				    SDL_PIXELFORMAT_ARGB8888,
+		SDL_PIXELFORMAT_ARGB8888,
 #endif
-				    SDL_TEXTUREACCESS_STREAMING,
-				    vid_buffer_width, vid_buffer_height);
+		SDL_TEXTUREACCESS_STREAMING,
+		vid_buffer_width, vid_buffer_height);
 
 	if (!texture)
 	{
@@ -2008,7 +2006,8 @@ RE_InitContext(void *win)
 /*
  * Fills the actual size of the drawable into width and height.
  */
-void RE_GetDrawableSize(int* width, int* height)
+void
+RE_GetDrawableSize(int *width, int *height)
 {
 #ifdef USE_SDL3
 	SDL_GetCurrentRenderOutputSize(renderer, width, height);
@@ -2016,7 +2015,6 @@ void RE_GetDrawableSize(int* width, int* height)
 	SDL_GetRendererOutputSize(renderer, width, height);
 #endif
 }
-
 
 static void
 RE_ShutdownContext(void)
@@ -2179,7 +2177,7 @@ RE_CopyFrame(Uint32 *pixels, int pitch, const SDL_Rect *rect)
 			for (x = 0; x < vid_buffer_width; x++)
 			{
 				dst[x] = sdl_palette[vid_buffer[buffer_pos]];
-				buffer_pos ++;
+				buffer_pos++;
 			}
 
 			dst += pitch;
@@ -2200,17 +2198,17 @@ RE_BufferDifferenceStart(int vmin, int vmax)
 	int *back_buffer;
 	const int *back_max;
 
-	back_buffer = (int*)(swap_frames[0] + vmin);
-	front_buffer = (int*)(swap_frames[1] + vmin);
-	back_max = (int*)(swap_frames[0] + vmax);
+	back_buffer = (int *)(swap_frames[0] + vmin);
+	front_buffer = (int *)(swap_frames[1] + vmin);
+	back_max = (int *)(swap_frames[0] + vmax);
 
 	while (back_buffer < back_max && *back_buffer == *front_buffer)
 	{
-		back_buffer ++;
-		front_buffer ++;
+		back_buffer++;
+		front_buffer++;
 	}
 
-	return (pixel_t*)back_buffer - swap_frames[0];
+	return (pixel_t *)back_buffer - swap_frames[0];
 }
 
 static size_t
@@ -2220,19 +2218,18 @@ RE_BufferDifferenceEnd(int vmin, int vmax)
 	int *back_buffer;
 	const int *back_min;
 
-	back_buffer = (int*)(swap_frames[0] + vmax);
-	front_buffer = (int*)(swap_frames[1] + vmax);
-	back_min = (int*)(swap_frames[0] + vmin);
+	back_buffer = (int *)(swap_frames[0] + vmax);
+	front_buffer = (int *)(swap_frames[1] + vmax);
+	back_min = (int *)(swap_frames[0] + vmin);
 
 	do
 	{
-		back_buffer --;
-		front_buffer --;
-	}
-	while (back_buffer > back_min && *back_buffer == *front_buffer);
+		back_buffer--;
+		front_buffer--;
+	} while (back_buffer > back_min && *back_buffer == *front_buffer);
 
 	/* +1 for fully cover changes */
-	return (pixel_t*)back_buffer - swap_frames[0] + sizeof(int);
+	return (pixel_t *)back_buffer - swap_frames[0] + sizeof(int);
 }
 
 static void
@@ -2245,9 +2242,9 @@ RE_CleanFrame(void)
 		(size_t)vid_buffer_height * vid_buffer_width * sizeof(pixel_t) * 2);
 
 #ifdef USE_SDL3
-	if (!SDL_LockTexture(texture, NULL, (void**)&pixels, &pitch))
+	if (!SDL_LockTexture(texture, NULL, (void **)&pixels, &pitch))
 #else
-	if (SDL_LockTexture(texture, NULL, (void**)&pixels, &pitch))
+	if (SDL_LockTexture(texture, NULL, (void **)&pixels, &pitch))
 #endif
 	{
 		Com_Printf("Can't lock texture: %s\n", SDL_GetError());
@@ -2301,9 +2298,9 @@ RE_FlushFrame(int vmin, int vmax)
 		rect.h = vmax - vmin;
 
 #ifdef USE_SDL3
-		if (!SDL_LockTexture(texture, &rect, (void**)&pixels, &pitch))
+		if (!SDL_LockTexture(texture, &rect, (void **)&pixels, &pitch))
 #else
-		if (SDL_LockTexture(texture, &rect, (void**)&pixels, &pitch))
+		if (SDL_LockTexture(texture, &rect, (void **)&pixels, &pitch))
 #endif
 		{
 			Com_Printf("Can't lock texture: %s\n", SDL_GetError());
@@ -2324,8 +2321,8 @@ RE_FlushFrame(int vmin, int vmax)
 	SDL_RenderPresent(renderer);
 
 	// replace use next buffer
-	swap_current ++;
-	vid_buffer = swap_frames[swap_current&1];
+	swap_current++;
+	vid_buffer = swap_frames[swap_current & 1];
 
 	/* All changes flushed */
 	VID_NoDamageBuffer();
@@ -2416,13 +2413,13 @@ RE_EndFrame(void)
 ** SWimp_SetMode
 */
 static rserr_t
-SWimp_SetMode(int *pwidth, int *pheight, int mode, int fullscreen )
+SWimp_SetMode(int *pwidth, int *pheight, int mode, int fullscreen)
 {
 	rserr_t retval = rserr_ok;
 
-	Com_Printf("Setting mode %d:", mode );
+	Com_Printf("Setting mode %d:", mode);
 
-	if ((mode >= 0) && !ri.Vid_GetModeInfo( pwidth, pheight, mode ) )
+	if ((mode >= 0) && !ri.Vid_GetModeInfo(pwidth, pheight, mode))
 	{
 		Com_Printf(" invalid mode\n");
 		return rserr_invalid_mode;
@@ -2526,19 +2523,19 @@ SWimp_CreateRender(int width, int height)
 	}
 	swap_frames[0] = swap_buffers;
 	swap_frames[1] = swap_buffers + (size_t)height * width * sizeof(pixel_t);
-	vid_buffer = swap_frames[swap_current&1];
+	vid_buffer = swap_frames[swap_current & 1];
 	// Need to rewrite whole frame
 	VID_WholeDamageBuffer();
 
-	sintable = malloc((width+CYCLE) * sizeof(int));
-	intsintable = malloc((width+CYCLE) * sizeof(int));
-	blanktable = malloc((width+CYCLE) * sizeof(int));
+	sintable = malloc((width + CYCLE) * sizeof(int));
+	intsintable = malloc((width + CYCLE) * sizeof(int));
+	blanktable = malloc((width + CYCLE) * sizeof(int));
 
 	newedges = malloc(width * sizeof(edge_t *));
 	removeedges = malloc(width * sizeof(edge_t *));
 
-	warp_rowptr = malloc((width+AMP2*2) * sizeof(byte*));
-	warp_column = malloc((width+AMP2*2) * sizeof(int));
+	warp_rowptr = malloc((width + AMP2 * 2) * sizeof(byte *));
+	warp_column = malloc((width + AMP2 * 2) * sizeof(int));
 
 	// count of "out of items"
 	r_outofsurfaces = false;
@@ -2576,14 +2573,14 @@ SWimp_CreateRender(int width, int height)
 		shift_size = 20;
 	}
 
-	R_InitTurb (width);
+	R_InitTurb(width);
 
 	vid_polygon_spans = malloc(sizeof(espan_t) * (height + 1));
 
 	/* Use nontransparent white as default value */
 	memset(sw_state.currentpalette, 255, sizeof(sw_state.currentpalette));
 
-	R_GammaCorrectAndSetPalette( d_8to24table );
+	R_GammaCorrectAndSetPalette(d_8to24table);
 }
 
 /*
@@ -2613,9 +2610,9 @@ R_ScreenShot_f(void)
 		return;
 	}
 
-	for (x=0; x < vid_buffer_width; x ++)
+	for (x = 0; x < vid_buffer_width; x++)
 	{
-		for (y = 0; y < vid_buffer_height; y ++)
+		for (y = 0; y < vid_buffer_height; y++)
 		{
 			int buffer_pos;
 

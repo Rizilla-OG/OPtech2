@@ -67,13 +67,12 @@ R_DrawPoly(const msurface_t *fa, image_t *texture, const float *color)
 	VkBuffer *buffer;
 	uint32_t uboOffset;
 	VkDescriptorSet uboDescriptorSet;
-	uint8_t *uboData  = QVk_GetUniformBuffer(sizeof(float) * 4, &uboOffset, &uboDescriptorSet);
-	memcpy(uboData,  color, sizeof(float) * 4);
+	uint8_t *uboData = QVk_GetUniformBuffer(sizeof(float) * 4, &uboOffset, &uboDescriptorSet);
+	memcpy(uboData, color, sizeof(float) * 4);
 
 	VkDescriptorSet descriptorSets[] = {
 		texture->vk_texture.descriptorSet,
-		uboDescriptorSet
-	};
+		uboDescriptorSet};
 
 	float gamma = 2.1F - vid_gamma->value;
 
@@ -107,9 +106,10 @@ R_DrawTriangleOutlines(void)
 		return;
 	}
 
-	vec3_t color = { 1.f, 1.f, 1.f };
+	vec3_t color = {1.f, 1.f, 1.f};
 
-	typedef struct {
+	typedef struct
+	{
 		vec3_t v;
 		vec3_t color;
 	} triVert_t;
@@ -140,35 +140,35 @@ R_DrawTriangleOutlines(void)
 
 			for (j = 2; j < p->numverts; j++)
 			{
-					if (curr_vtx > (LINE_VTX_COUNT - 6))
-					{
-						uint8_t *vertData;
+				if (curr_vtx > (LINE_VTX_COUNT - 6))
+				{
+					uint8_t *vertData;
 
-						vertData = QVk_GetVertexBuffer(sizeof(triVert_t) * curr_vtx, &vbo, &vboOffset);
-						memcpy(vertData, triVert, sizeof(triVert_t) * curr_vtx);
+					vertData = QVk_GetVertexBuffer(sizeof(triVert_t) * curr_vtx, &vbo, &vboOffset);
+					memcpy(vertData, triVert, sizeof(triVert_t) * curr_vtx);
 
-						vkCmdBindVertexBuffers(vk_activeCmdbuffer, 0, 1, &vbo, &vboOffset);
-						vkCmdDraw(vk_activeCmdbuffer, curr_vtx, 1, 0, 0);
-						vk_num3Ddraws++;
-						curr_vtx = 0;
-					}
+					vkCmdBindVertexBuffers(vk_activeCmdbuffer, 0, 1, &vbo, &vboOffset);
+					vkCmdDraw(vk_activeCmdbuffer, curr_vtx, 1, 0, 0);
+					vk_num3Ddraws++;
+					curr_vtx = 0;
+				}
 
-					VectorCopy(p->verts[0].pos, triVert[curr_vtx + 0].v);
-					memcpy(triVert[curr_vtx + 0].color, color, sizeof(color));
-					VectorCopy(p->verts[j - 1].pos, triVert[curr_vtx + 1].v);
-					memcpy(triVert[curr_vtx + 1].color, color, sizeof(color));
+				VectorCopy(p->verts[0].pos, triVert[curr_vtx + 0].v);
+				memcpy(triVert[curr_vtx + 0].color, color, sizeof(color));
+				VectorCopy(p->verts[j - 1].pos, triVert[curr_vtx + 1].v);
+				memcpy(triVert[curr_vtx + 1].color, color, sizeof(color));
 
-					VectorCopy(p->verts[j - 1].pos, triVert[curr_vtx + 2].v);
-					memcpy(triVert[curr_vtx + 2].color, color, sizeof(color));
-					VectorCopy(p->verts[j].pos, triVert[curr_vtx + 3].v);
-					memcpy(triVert[curr_vtx + 3].color, color, sizeof(color));
+				VectorCopy(p->verts[j - 1].pos, triVert[curr_vtx + 2].v);
+				memcpy(triVert[curr_vtx + 2].color, color, sizeof(color));
+				VectorCopy(p->verts[j].pos, triVert[curr_vtx + 3].v);
+				memcpy(triVert[curr_vtx + 3].color, color, sizeof(color));
 
-					VectorCopy(p->verts[j].pos, triVert[curr_vtx + 4].v);
-					memcpy(triVert[curr_vtx + 4].color, color, sizeof(color));
-					VectorCopy(p->verts[0].pos, triVert[curr_vtx + 5].v);
-					memcpy(triVert[curr_vtx + 5].color, color, sizeof(color));
+				VectorCopy(p->verts[j].pos, triVert[curr_vtx + 4].v);
+				memcpy(triVert[curr_vtx + 4].color, color, sizeof(color));
+				VectorCopy(p->verts[0].pos, triVert[curr_vtx + 5].v);
+				memcpy(triVert[curr_vtx + 5].color, color, sizeof(color));
 
-					curr_vtx += 6;
+				curr_vtx += 6;
 			}
 		}
 	}
@@ -190,7 +190,7 @@ static void
 R_RenderBrushPoly(msurface_t *fa, const float *modelMatrix, float alpha,
 	const entity_t *currententity)
 {
-	vec4_t color = { 1.f, 1.f, 1.f, alpha };
+	vec4_t color = {1.f, 1.f, 1.f, alpha};
 	qboolean is_dynamic = false;
 	image_t *image;
 	size_t maps;
@@ -209,9 +209,9 @@ R_RenderBrushPoly(msurface_t *fa, const float *modelMatrix, float alpha,
 	}
 
 	//======
-	//PGM
+	// PGM
 	R_DrawPoly(fa, image, color);
-	//PGM
+	// PGM
 	//======
 
 	/* check for lightmap modification */
@@ -232,7 +232,7 @@ R_RenderBrushPoly(msurface_t *fa, const float *modelMatrix, float alpha,
 		if (r_dynamic->value)
 		{
 			if (!(fa->texinfo->flags &
-				  (SURF_SKY | SURF_TRANSPARENT | SURF_WARP)))
+					(SURF_SKY | SURF_TRANSPARENT | SURF_WARP)))
 			{
 				is_dynamic = true;
 			}
@@ -243,8 +243,8 @@ R_RenderBrushPoly(msurface_t *fa, const float *modelMatrix, float alpha,
 	{
 		if (maps < MAXLIGHTMAPS &&
 			((fa->styles[maps] >= 32) ||
-			 (fa->styles[maps] == 0)) &&
-			  (fa->dlightframe != r_framecount))
+				(fa->styles[maps] == 0)) &&
+			(fa->dlightframe != r_framecount))
 		{
 			int smax, tmax, size;
 			byte *temp;
@@ -260,7 +260,7 @@ R_RenderBrushPoly(msurface_t *fa, const float *modelMatrix, float alpha,
 			R_SetCacheState(fa, &r_newrefdef);
 
 			QVk_UpdateTextureData(&vk_state.lightmap_textures[fa->lightmaptexturenum],
-				(byte*)temp, fa->light_s, fa->light_t, smax, tmax);
+				(byte *)temp, fa->light_s, fa->light_t, smax, tmax);
 
 			fa->lightmapchain = r_lms.lightmap_surfaces[fa->lightmaptexturenum];
 			r_lms.lightmap_surfaces[fa->lightmaptexturenum] = fa;
@@ -292,7 +292,7 @@ R_DrawAlphaSurfaces(void)
 	// the textures are prescaled up for a better lighting range,
 	// so scale it back down
 	intens = vk_state.inverse_intensity;
-	vec4_t color = { intens, intens, intens, 1.f };
+	vec4_t color = {intens, intens, intens, 1.f};
 
 	for (s = r_alpha_surfaces; s; s = s->texturechain)
 	{
@@ -651,7 +651,8 @@ DrawLightmappedChains(const entity_t *currententity)
 	msurface_t *s;
 	image_t *image;
 
-	struct {
+	struct
+	{
 		float model[16];
 		float viewLightmaps;
 		uint32_t numDynLights;
@@ -666,15 +667,15 @@ DrawLightmappedChains(const entity_t *currententity)
 	uint32_t uboOffset;
 	VkDescriptorSet uboDescriptorSet;
 	uint8_t *uboData = QVk_GetUniformBuffer(sizeof(lmapPolyUbo),
-			&uboOffset, &uboDescriptorSet);
+		&uboOffset, &uboDescriptorSet);
 	memcpy(uboData, &lmapPolyUbo, sizeof(lmapPolyUbo));
 
 	QVk_BindPipeline(&vk_drawPolyLmapPipeline);
 	vkCmdBindDescriptorSets(vk_activeCmdbuffer, VK_PIPELINE_BIND_POINT_GRAPHICS,
-			vk_drawPolyLmapPipeline.layout, 1, 1, &uboDescriptorSet, 1, &uboOffset);
+		vk_drawPolyLmapPipeline.layout, 1, 1, &uboDescriptorSet, 1, &uboOffset);
 	vkCmdBindDescriptorSets(vk_activeCmdbuffer, VK_PIPELINE_BIND_POINT_GRAPHICS,
-			vk_drawPolyLmapPipeline.layout, 3, 1, &vk_dlightUboDescriptorSet,
-			1, &vk_dlightUboOffset);
+		vk_drawPolyLmapPipeline.layout, 3, 1, &vk_dlightUboDescriptorSet,
+		1, &vk_dlightUboOffset);
 
 	c_visible_textures = 0;
 
@@ -725,18 +726,17 @@ DrawLightmappedChains(const entity_t *currententity)
 				VkDescriptorSet descriptorSets[] = {
 					image->vk_texture.descriptorSet,
 					uboDescriptorSet,
-					lastLmDs
-				};
+					lastLmDs};
 
 				vkCmdBindDescriptorSets(vk_activeCmdbuffer,
-						VK_PIPELINE_BIND_POINT_GRAPHICS,
-						vk_drawPolyLmapPipeline.layout,
-						0, 3, descriptorSets, 1, &uboOffset);
+					VK_PIPELINE_BIND_POINT_GRAPHICS,
+					vk_drawPolyLmapPipeline.layout,
+					0, 3, descriptorSets, 1, &uboOffset);
 			}
 
 			/* accumulate geometry into batch */
 			R_FlowingScroll(&r_newrefdef, s->texinfo->flags,
-					&sscroll, &tscroll);
+				&sscroll, &tscroll);
 
 			/* optech2 (M3): a still surface draws from the static world buffer */
 			/* optech2: dynamic lights too: the shader works out which reach it */
@@ -760,19 +760,19 @@ DrawLightmappedChains(const entity_t *currententity)
 				if (Mesh_VertsRealloc(pos_vect + nv))
 				{
 					Com_Error(ERR_FATAL, "%s: can't allocate memory",
-							__func__);
+						__func__);
 					return;
 				}
 
 				if (Mesh_IndexesRealloc(index_pos + (nv - 2) * 3))
 				{
 					Com_Error(ERR_FATAL, "%s: can't allocate memory",
-							__func__);
+						__func__);
 					return;
 				}
 
 				memcpy(verts_buffer + pos_vect, p->verts,
-						sizeof(mvtx_t) * nv);
+					sizeof(mvtx_t) * nv);
 
 				if (sscroll || tscroll)
 				{
@@ -784,7 +784,7 @@ DrawLightmappedChains(const entity_t *currententity)
 				}
 
 				R_GenFanIndexes(vertIdxData + index_pos,
-						pos_vect, nv - 2 + pos_vect);
+					pos_vect, nv - 2 + pos_vect);
 				pos_vect += nv;
 				index_pos += (nv - 2) * 3;
 			}
@@ -935,7 +935,7 @@ R_SurfaceLightmap(msurface_t *surf)
 		}
 
 		QVk_UpdateTextureData(&vk_state.lightmap_textures[lmtex],
-			(byte*)temp, surf->light_s, surf->light_t, smax, tmax);
+			(byte *)temp, surf->light_s, surf->light_t, smax, tmax);
 	}
 
 	return lmtex;
@@ -961,7 +961,7 @@ Vk_RenderLightmappedPoly(msurface_t *surf, float alpha,
 	c_brush_polys++;
 
 	//==========
-	//PGM
+	// PGM
 	R_FlowingScroll(&r_newrefdef, surf->texinfo->flags, &sscroll, &tscroll);
 
 	for (p = surf->polys; p; p = p->chain)
@@ -1003,9 +1003,8 @@ Vk_RenderLightmappedPoly(msurface_t *surf, float alpha,
 		image->vk_texture.descriptorSet,
 		*uboDescriptorSet,
 		vk_state.lightmap_textures[lmtex].descriptorSet,
-		vk_dlightUboDescriptorSet
-	};
-	uint32_t dynamicOffsets[] = { *uboOffset, vk_dlightUboOffset };
+		vk_dlightUboDescriptorSet};
+	uint32_t dynamicOffsets[] = {*uboOffset, vk_dlightUboOffset};
 
 	vkCmdBindDescriptorSets(vk_activeCmdbuffer, VK_PIPELINE_BIND_POINT_GRAPHICS,
 		vk_drawPolyLmapPipeline.layout, 0, ARRLEN(descriptorSets), descriptorSets,
@@ -1017,7 +1016,7 @@ Vk_RenderLightmappedPoly(msurface_t *surf, float alpha,
 	vkCmdBindIndexBuffer(vk_activeCmdbuffer, *buffer, dstOffset, VK_INDEX_TYPE_UINT16);
 	vkCmdDrawIndexed(vk_activeCmdbuffer, index_pos, 1, 0, 0, 0);
 	vk_num3Ddraws++;
-	//PGM
+	// PGM
 	//==========
 }
 
@@ -1146,7 +1145,8 @@ R_DrawInlineBModel(const entity_t *currententity, const model_t *currentmodel,
 		alpha = .25f;
 	}
 
-	struct {
+	struct
+	{
 		float model[16];
 		float viewLightmaps;
 		uint32_t numDynLights;
@@ -1235,7 +1235,7 @@ R_DrawBrushModel(entity_t *currententity, const model_t *currentmodel)
 
 	if (currententity->angles[0] || currententity->angles[1] || currententity->angles[2])
 	{
-		int	i;
+		int i;
 
 		rotated = true;
 
@@ -1275,11 +1275,11 @@ R_DrawBrushModel(entity_t *currententity, const model_t *currentmodel)
 
 	Mat_Identity(model);
 
-	currententity->angles[0] = -currententity->angles[0];	// stupid quake bug
-	currententity->angles[2] = -currententity->angles[2];	// stupid quake bug
+	currententity->angles[0] = -currententity->angles[0]; // stupid quake bug
+	currententity->angles[2] = -currententity->angles[2]; // stupid quake bug
 	R_RotateForEntity(currententity, model);
-	currententity->angles[0] = -currententity->angles[0];	// stupid quake bug
-	currententity->angles[2] = -currententity->angles[2];	// stupid quake bug
+	currententity->angles[0] = -currententity->angles[0]; // stupid quake bug
+	currententity->angles[2] = -currententity->angles[2]; // stupid quake bug
 
 	R_DrawInlineBModel(currententity, currentmodel, model);
 }

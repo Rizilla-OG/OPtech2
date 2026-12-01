@@ -28,7 +28,7 @@
 #include "../../header/local.h"
 #include "gekk.h"
 
-#define SPAWNFLAG_CHANT	8
+#define SPAWNFLAG_CHANT 8
 
 static int sound_swing;
 static int sound_hit;
@@ -168,7 +168,7 @@ gekk_checkattack(edict_t *self)
 {
 	if (!self)
 	{
-	    return false;
+		return false;
 	}
 
 	if (!self->enemy || (self->enemy->health <= 0))
@@ -384,23 +384,20 @@ mmove_t gekk_move_stand = {
 	FRAME_stand_01,
 	FRAME_stand_39,
 	gekk_frames_stand,
-	NULL
-};
+	NULL};
 
 static mframe_t gekk_frames_standunderwater[] = {
 	{ai_stand2, 0, NULL},
 	{ai_stand2, 0, NULL},
 	{ai_stand2, 0, NULL},
 
-	{ai_stand2, 0, gekk_check_underwater}
-};
+	{ai_stand2, 0, gekk_check_underwater}};
 
 mmove_t gekk_move_standunderwater = {
 	FRAME_amb_01,
 	FRAME_amb_04,
 	gekk_frames_standunderwater,
-	NULL
-};
+	NULL};
 
 static void
 gekk_swim_loop(edict_t *self)
@@ -419,15 +416,13 @@ static mframe_t gekk_frames_swim[] = {
 	{ai_run, 16, NULL},
 	{ai_run, 16, NULL},
 
-	{ai_run, 16, gekk_swim}
-};
+	{ai_run, 16, gekk_swim}};
 
 mmove_t gekk_move_swim_loop = {
 	FRAME_amb_01,
 	FRAME_amb_04,
 	gekk_frames_swim,
-	gekk_swim_loop
-};
+	gekk_swim_loop};
 
 static mframe_t gekk_frames_swim_start[] = {
 	{ai_run, 14, NULL},
@@ -464,15 +459,13 @@ static mframe_t gekk_frames_swim_start[] = {
 	{ai_run, 18, NULL},
 
 	{ai_run, 18, NULL},
-	{ai_run, 18, NULL}
-};
+	{ai_run, 18, NULL}};
 
 mmove_t gekk_move_swim_start = {
 	FRAME_swim_01,
 	FRAME_swim_32,
 	gekk_frames_swim_start,
-	gekk_swim_loop
-};
+	gekk_swim_loop};
 
 static void
 gekk_swim(edict_t *self)
@@ -560,22 +553,19 @@ static mframe_t gekk_frames_idle[] = {
 	{ai_stand2, 0, NULL},
 
 	{ai_stand2, 0, NULL},
-	{ai_stand2, 0, gekk_idle_loop}
-};
+	{ai_stand2, 0, gekk_idle_loop}};
 
 mmove_t gekk_move_idle = {
 	FRAME_idle_01,
 	FRAME_idle_32,
 	gekk_frames_idle,
-	gekk_stand
-};
+	gekk_stand};
 
 mmove_t gekk_move_idle2 = {
 	FRAME_idle_01,
 	FRAME_idle_32,
 	gekk_frames_idle,
-	gekk_face
-};
+	gekk_face};
 
 void
 gekk_idle(edict_t *self)
@@ -608,8 +598,7 @@ mmove_t gekk_move_walk = {
 	FRAME_run_01,
 	FRAME_run_06,
 	gekk_frames_walk,
-	NULL
-};
+	NULL};
 
 void
 gekk_walk(edict_t *self)
@@ -679,8 +668,7 @@ mmove_t gekk_move_run = {
 	FRAME_run_01,
 	FRAME_run_06,
 	gekk_frames_run,
-	NULL
-};
+	NULL};
 
 static mframe_t gekk_frames_run_st[] = {
 	{ai_run, 0.212, NULL}, /* frame 0 */
@@ -691,8 +679,7 @@ mmove_t gekk_move_run_start = {
 	FRAME_stand_01,
 	FRAME_stand_02,
 	gekk_frames_run_st,
-	gekk_run
-};
+	gekk_run};
 
 static void
 gekk_hit_left(edict_t *self)
@@ -798,8 +785,8 @@ loogie_touch(edict_t *self, edict_t *other, const cplane_t *plane, const csurfac
 		get_normal_vector(plane, normal);
 
 		T_Damage(other, self, self->owner, self->velocity, self->s.origin,
-				normal, self->dmg, 1, DAMAGE_ENERGY,
-				MOD_GEKK);
+			normal, self->dmg, 1, DAMAGE_ENERGY,
+			MOD_GEKK);
 	}
 
 	G_FreeEdict(self);
@@ -839,7 +826,7 @@ fire_loogie(edict_t *self, vec3_t start, vec3_t dir, int damage, int speed)
 	gi.linkentity(loogie);
 
 	tr = gi.trace(self->s.origin, NULL, NULL, loogie->s.origin,
-			loogie, MASK_SHOT);
+		loogie, MASK_SHOT);
 
 	if (tr.fraction < 1.0)
 	{
@@ -912,15 +899,13 @@ static mframe_t gekk_frames_spit[] = {
 	{ai_charge, 0.000, NULL},
 
 	{ai_charge, 0.000, gekk_loogie},
-	{ai_charge, 0.000, gekk_reloogie}
-};
+	{ai_charge, 0.000, gekk_reloogie}};
 
 mmove_t gekk_move_spit = {
 	FRAME_spit_01,
 	FRAME_spit_07,
 	gekk_frames_spit,
-	gekk_run_start
-};
+	gekk_run_start};
 
 static mframe_t gekk_frames_attack1[] = {
 	{ai_charge, 0, NULL},
@@ -933,15 +918,13 @@ static mframe_t gekk_frames_attack1[] = {
 
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, gekk_check_refire}
-};
+	{ai_charge, 0, gekk_check_refire}};
 
 mmove_t gekk_move_attack1 = {
 	FRAME_clawatk3_01,
 	FRAME_clawatk3_09,
 	gekk_frames_attack1,
-	gekk_run_start
-};
+	gekk_run_start};
 
 static mframe_t gekk_frames_attack2[] = {
 	{ai_charge, 0.000, NULL},
@@ -954,15 +937,13 @@ static mframe_t gekk_frames_attack2[] = {
 
 	{ai_charge, 0.000, NULL},
 	{ai_charge, 0.000, NULL},
-	{ai_charge, 0.000, gekk_check_refire}
-};
+	{ai_charge, 0.000, gekk_check_refire}};
 
 mmove_t gekk_move_attack2 = {
 	FRAME_clawatk5_01,
 	FRAME_clawatk5_09,
 	gekk_frames_attack2,
-	gekk_run_start
-};
+	gekk_run_start};
 
 static void
 gekk_check_underwater(edict_t *self)
@@ -1005,8 +986,7 @@ mmove_t gekk_move_leapatk = {
 	FRAME_leapatk_01,
 	FRAME_leapatk_19,
 	gekk_frames_leapatk,
-	gekk_run_start
-};
+	gekk_run_start};
 
 static mframe_t gekk_frames_leapatk2[] = {
 	{ai_charge, 0.000, NULL}, /* frame 0 */
@@ -1035,8 +1015,7 @@ mmove_t gekk_move_leapatk2 = {
 	FRAME_leapatk_01,
 	FRAME_leapatk_19,
 	gekk_frames_leapatk2,
-	gekk_run_start
-};
+	gekk_run_start};
 
 static void
 gekk_bite(edict_t *self)
@@ -1081,15 +1060,13 @@ static mframe_t gekk_frames_attack[] = {
 	{ai_charge, 16, gekk_hit_right},
 	{ai_charge, 16, NULL},
 
-	{ai_charge, 16, NULL}
-};
+	{ai_charge, 16, NULL}};
 
 mmove_t gekk_move_attack = {
 	FRAME_attack_01,
 	FRAME_attack_21,
 	gekk_frames_attack,
-	gekk_run_start
-};
+	gekk_run_start};
 
 void
 gekk_melee(edict_t *self)
@@ -1122,7 +1099,7 @@ gekk_melee(edict_t *self)
 
 void
 gekk_jump_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unsued */,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	if (!self)
 	{
@@ -1148,7 +1125,7 @@ gekk_jump_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unsued *
 			VectorMA(self->s.origin, self->maxs[0], normal, point);
 			damage = 10 + 10 * random();
 			T_Damage(other, self, self, self->velocity, point,
-					normal, damage, damage, 0, MOD_GEKK);
+				normal, damage, damage, 0, MOD_GEKK);
 		}
 	}
 
@@ -1318,8 +1295,7 @@ mmove_t gekk_move_pain = {
 	FRAME_pain_01,
 	FRAME_pain_06,
 	gekk_frames_pain,
-	gekk_run_start
-};
+	gekk_run_start};
 
 static mframe_t gekk_frames_pain1[] = {
 	{ai_move, 0.000, NULL}, /* frame 0 */
@@ -1333,15 +1309,13 @@ static mframe_t gekk_frames_pain1[] = {
 	{ai_move, 0.000, NULL}, /* frame 8 */
 	{ai_move, 0.000, NULL}, /* frame 9 */
 
-	{ai_move, 0.000, gekk_check_underwater}
-};
+	{ai_move, 0.000, gekk_check_underwater}};
 
 mmove_t gekk_move_pain1 = {
 	FRAME_pain3_01,
 	FRAME_pain3_11,
 	gekk_frames_pain1,
-	gekk_run_start
-};
+	gekk_run_start};
 
 static mframe_t gekk_frames_pain2[] = {
 	{ai_move, 0.000, NULL}, /* frame 0 */
@@ -1364,12 +1338,11 @@ mmove_t gekk_move_pain2 = {
 	FRAME_pain4_01,
 	FRAME_pain4_13,
 	gekk_frames_pain2,
-	gekk_run_start
-};
+	gekk_run_start};
 
 void
 gekk_pain(edict_t *self, edict_t *other /* unused */,
-		float kick /* unused */, int damage /* unused */)
+	float kick /* unused */, int damage /* unused */)
 {
 	if (!self)
 	{
@@ -1492,7 +1465,7 @@ static mframe_t gekk_frames_death1[] = {
 	{ai_move, -12.223, NULL}, /* frame 1 */
 	{ai_move, -11.484, NULL}, /* frame 2 */
 	{ai_move, -17.952, NULL}, /* frame 3 */
-	{ai_move, -6.953, NULL},  /* frame 4 */
+	{ai_move, -6.953, NULL}, /* frame 4 */
 	{ai_move, -7.393, NULL}, /* frame 5 */
 	{ai_move, -10.713, NULL}, /* frame 6 */
 	{ai_move, -17.464, NULL}, /* frame 7 */
@@ -1504,8 +1477,7 @@ mmove_t gekk_move_death1 = {
 	FRAME_death1_01,
 	FRAME_death1_10,
 	gekk_frames_death1,
-	gekk_dead
-};
+	gekk_dead};
 
 static mframe_t gekk_frames_death3[] = {
 	{ai_move, 0.000, NULL}, /* frame 0 */
@@ -1521,8 +1493,7 @@ mmove_t gekk_move_death3 = {
 	FRAME_death3_01,
 	FRAME_death3_07,
 	gekk_frames_death3,
-	gekk_dead
-};
+	gekk_dead};
 
 static mframe_t gekk_frames_death4[] = {
 	{ai_move, 5.103, NULL}, /* frame 0 */
@@ -1566,8 +1537,7 @@ mmove_t gekk_move_death4 = {
 	FRAME_death4_01,
 	FRAME_death4_35,
 	gekk_frames_death4,
-	gekk_dead
-};
+	gekk_dead};
 
 static mframe_t gekk_frames_wdeath[] = {
 	{ai_move, 0.000, NULL}, /* frame 0 */
@@ -1614,19 +1584,18 @@ static mframe_t gekk_frames_wdeath[] = {
 	{ai_move, 0.000, NULL}, /* frame 41 */
 	{ai_move, 0.000, NULL}, /* frame 42 */
 	{ai_move, 0.000, NULL}, /* frame 43 */
-	{ai_move, 0.000, NULL}  /* frame 44 */
+	{ai_move, 0.000, NULL} /* frame 44 */
 };
 
 mmove_t gekk_move_wdeath = {
 	FRAME_wdeath_01,
 	FRAME_wdeath_45,
 	gekk_frames_wdeath,
-	gekk_dead
-};
+	gekk_dead};
 
 void
 gekk_die(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker /* unused */,
-		int damage, const vec3_t point /* unused */)
+	int damage, const vec3_t point /* unused */)
 {
 	if (!self)
 	{
@@ -1706,8 +1675,7 @@ mmove_t gekk_move_lduck = {
 	FRAME_lduck_01,
 	FRAME_lduck_13,
 	gekk_frames_lduck,
-	gekk_run_start
-};
+	gekk_run_start};
 
 static mframe_t gekk_frames_rduck[] = {
 	{ai_move, 0.000, NULL}, /* frame 0 */
@@ -1729,8 +1697,7 @@ mmove_t gekk_move_rduck = {
 	FRAME_rduck_01,
 	FRAME_rduck_13,
 	gekk_frames_rduck,
-	gekk_run_start
-};
+	gekk_run_start};
 
 void
 gekk_dodge(edict_t *self, edict_t *attacker, float eta,

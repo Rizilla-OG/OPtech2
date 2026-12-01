@@ -49,8 +49,7 @@ SV_AllocBaseline(int entnum)
 	{
 		int nextpow2;
 
-		nextpow2 = (sv.numbaselines || (entnum >= ALLOC_ENTITIES_MIN)) ?
-			(int)NextPow2gt(entnum) : ALLOC_ENTITIES_MIN;
+		nextpow2 = (sv.numbaselines || (entnum >= ALLOC_ENTITIES_MIN)) ? (int)NextPow2gt(entnum) : ALLOC_ENTITIES_MIN;
 
 		sv.baselines = Z_Realloc(sv.baselines, nextpow2 * sizeof(entity_xstate_t));
 		sv.numbaselines = nextpow2;
@@ -244,7 +243,7 @@ SV_CheckForSavegame(qboolean isautosave)
 	SV_CleanLevelFileName(savename);
 
 	Com_sprintf(name, sizeof(name), "%s/save/current/%s.sav",
-			FS_Gamedir(), savename);
+		FS_Gamedir(), savename);
 	f = Q_fopen(name, "rb");
 
 	if (!f)
@@ -285,7 +284,7 @@ SV_CheckForSavegame(qboolean isautosave)
  */
 static void
 SV_SpawnServer(char *server, char *spawnpoint, server_state_t serverstate,
-		qboolean attractloop, qboolean loadgame, qboolean isautosave)
+	qboolean attractloop, qboolean loadgame, qboolean isautosave)
 {
 	const char *entity_orig;
 	unsigned checksum;
@@ -360,9 +359,9 @@ SV_SpawnServer(char *server, char *spawnpoint, server_state_t serverstate,
 	else
 	{
 		Com_sprintf(sv.configstrings[CS_MODELS + 1],
-				sizeof(sv.configstrings[CS_MODELS + 1]), "maps/%s.bsp", server);
+			sizeof(sv.configstrings[CS_MODELS + 1]), "maps/%s.bsp", server);
 		sv.models[1] = CM_LoadMap(sv.configstrings[CS_MODELS + 1],
-				false, &checksum);
+			false, &checksum);
 
 		/* optech2: the navigation mesh for walking monsters (built, or
 		   loaded from its cache) */
@@ -373,8 +372,8 @@ SV_SpawnServer(char *server, char *spawnpoint, server_state_t serverstate,
 	}
 
 	Com_sprintf(sv.configstrings[CS_MAPCHECKSUM],
-			sizeof(sv.configstrings[CS_MAPCHECKSUM]),
-			"%i", checksum);
+		sizeof(sv.configstrings[CS_MAPCHECKSUM]),
+		"%i", checksum);
 
 	/* clear physics interaction links */
 	SV_ClearWorld();
@@ -382,8 +381,8 @@ SV_SpawnServer(char *server, char *spawnpoint, server_state_t serverstate,
 	for (i = 1; i < CM_NumInlineModels(); i++)
 	{
 		Com_sprintf(sv.configstrings[CS_MODELS + 1 + i],
-				sizeof(sv.configstrings[CS_MODELS + 1 + i]),
-				"*%i", i);
+			sizeof(sv.configstrings[CS_MODELS + 1 + i]),
+			"*%i", i);
 		sv.models[i + 1] = CM_InlineModel(sv.configstrings[CS_MODELS + 1 + i]);
 	}
 
@@ -598,7 +597,7 @@ SV_InitGame(void)
 	   256 players at 1024 took about 500 MB) */
 	svs.packet_entities = (maxclients->value <= 16) ? MAX_PACKET_ENTITIES : ((maxclients->value <= 64) ? MAX_PACKET_ENTITIES / 2 : MAX_PACKET_ENTITIES / 4);
 	svs.num_client_entities = maxclients->value * UPDATE_BACKUP * svs.packet_entities;
-	svs.client_entities = Z_Malloc( sizeof(entity_xstate_t) * svs.num_client_entities);
+	svs.client_entities = Z_Malloc(sizeof(entity_xstate_t) * svs.num_client_entities);
 
 	/* init network stuff */
 	if (dedicated->value)
@@ -679,7 +678,7 @@ SV_Map(qboolean attractloop, const char *levelstring, qboolean loadgame, qboolea
 	else
 	{
 		// use next demo command if list of map commands as empty
-		Cvar_Set("nextserver", (char*)Cvar_VariableString("nextdemo"));
+		Cvar_Set("nextserver", (char *)Cvar_VariableString("nextdemo"));
 		// and cleanup nextdemo
 		Cvar_Set("nextdemo", "");
 	}
@@ -715,12 +714,12 @@ SV_Map(qboolean attractloop, const char *levelstring, qboolean loadgame, qboolea
 	ext = (l <= 4) ? NULL : level + l - 4;
 
 	if (ext && (!Q_stricmp(ext, ".cin") ||
-				!Q_stricmp(ext, ".bik") ||
-				!Q_stricmp(ext, ".ogv") ||
-				!Q_stricmp(ext, ".avi") ||
-				!Q_stricmp(ext, ".roq") ||
-				!Q_stricmp(ext, ".mpg") ||
-				!Q_stricmp(ext, ".smk")))
+				   !Q_stricmp(ext, ".bik") ||
+				   !Q_stricmp(ext, ".ogv") ||
+				   !Q_stricmp(ext, ".avi") ||
+				   !Q_stricmp(ext, ".roq") ||
+				   !Q_stricmp(ext, ".mpg") ||
+				   !Q_stricmp(ext, ".smk")))
 	{
 #ifndef DEDICATED_ONLY
 		SCR_BeginLoadingPlaque(); /* for local system */
@@ -737,10 +736,10 @@ SV_Map(qboolean attractloop, const char *levelstring, qboolean loadgame, qboolea
 		SV_SpawnServer(level, spawnpoint, ss_demo, attractloop, loadgame, isautosave);
 	}
 	else if (ext && (!strcmp(ext, ".pcx") ||
-					!strcmp(ext, ".lmp") ||
-					!strcmp(ext, ".tga") ||
-					!strcmp(ext, ".jpg") ||
-					!strcmp(ext, ".png")))
+						!strcmp(ext, ".lmp") ||
+						!strcmp(ext, ".tga") ||
+						!strcmp(ext, ".jpg") ||
+						!strcmp(ext, ".png")))
 	{
 #ifndef DEDICATED_ONLY
 		SCR_BeginLoadingPlaque(); /* for local system */
@@ -775,4 +774,3 @@ SV_Map(qboolean attractloop, const char *levelstring, qboolean loadgame, qboolea
 
 	SV_BroadcastCommand("reconnect\n");
 }
-

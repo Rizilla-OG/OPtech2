@@ -129,7 +129,7 @@ GetWavinfo(char *name, byte *wav, int wavlength)
 	FindChunk("RIFF");
 
 	if (!data_p || iff_end - data_p < 12 ||
-            strncmp((const char *)data_p + 8, "WAVE", 4))
+		strncmp((const char *)data_p + 8, "WAVE", 4))
 	{
 		Com_Printf("Missing RIFF/WAVE chunks\n");
 		return info;
@@ -252,4 +252,3 @@ GetWavinfo(char *name, byte *wav, int wavlength)
 
 	return info;
 }
-

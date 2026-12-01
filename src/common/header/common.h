@@ -54,69 +54,69 @@
 #if defined(USE_XDG) || defined(_WIN32)
 #define CFGDIRNAME "OpenTech2"
 #else
-  #ifdef __HAIKU__
-    #define CFGDIRNAME CFGDIRNAME_SHORT
-  #else
-    #define CFGDIRNAME "." CFGDIRNAME_SHORT
-  #endif
+#ifdef __HAIKU__
+#define CFGDIRNAME CFGDIRNAME_SHORT
+#else
+#define CFGDIRNAME "." CFGDIRNAME_SHORT
+#endif
 #endif
 
 #ifndef YQ2ARCH
-  #ifdef _MSC_VER
-    // Setting YQ2ARCH for VisualC++ from CMake doesn't work when using VS integrated CMake
-    // so set it in code instead
-    #ifdef YQ2ARCH
-      #undef YQ2ARCH
-    #endif
-    #ifdef _M_X64
-      // this matches AMD64 and ARM64EC (but not regular ARM64), but they're supposed to be binary-compatible somehow, so whatever
-      #define YQ2ARCH "x86_64"
-    #elif defined(_M_ARM64)
-      #define YQ2ARCH "arm64"
-    #elif defined(_M_ARM)
-      #define YQ2ARCH "arm"
-    #elif defined(_M_IX86)
-      #define YQ2ARCH "x86"
-    #else
-      // if you're not targeting one of the aforementioned architectures,
-      // check https://learn.microsoft.com/en-us/cpp/preprocessor/predefined-macros
-      // to find out how to detect yours and add it here - and please send a patch :)
-      #error "Unknown CPU architecture!"
-      // (for a quick and dirty solution, comment out the previous line, but keep in mind
-      //  that savegames may not be compatible with other builds of Yamagi Quake II)
-      #define YQ2ARCH "UNKNOWN"
-    #endif // _M_X64 etc
-  #else // other compilers than MSVC
-    #error YQ2ARCH should be defined by the build system
-  #endif // _MSC_VER
+#ifdef _MSC_VER
+// Setting YQ2ARCH for VisualC++ from CMake doesn't work when using VS integrated CMake
+// so set it in code instead
+#ifdef YQ2ARCH
+#undef YQ2ARCH
+#endif
+#ifdef _M_X64
+// this matches AMD64 and ARM64EC (but not regular ARM64), but they're supposed to be binary-compatible somehow, so whatever
+#define YQ2ARCH "x86_64"
+#elif defined(_M_ARM64)
+#define YQ2ARCH "arm64"
+#elif defined(_M_ARM)
+#define YQ2ARCH "arm"
+#elif defined(_M_IX86)
+#define YQ2ARCH "x86"
+#else
+// if you're not targeting one of the aforementioned architectures,
+// check https://learn.microsoft.com/en-us/cpp/preprocessor/predefined-macros
+// to find out how to detect yours and add it here - and please send a patch :)
+#error "Unknown CPU architecture!"
+// (for a quick and dirty solution, comment out the previous line, but keep in mind
+//  that savegames may not be compatible with other builds of Yamagi Quake II)
+#define YQ2ARCH "UNKNOWN"
+#endif // _M_X64 etc
+#else // other compilers than MSVC
+#error YQ2ARCH should be defined by the build system
+#endif // _MSC_VER
 #endif // YQ2ARCH
 
 /* ================================================================== */
 
 // Quake II requires setjmp() / longjmp() for it's error handling.
 #ifdef _WIN32
-  #if defined(__GNUC__)
-    // When compiled with mingw / gcc, calling the msvcrt.dll longjmp()
-    // corrupts the the internal state of ntdll.dll. This is long
-    // standing // problem, known since at least 2012. Work around by
-    // using gcc builtins instead.
-    #define YQ2_SETJMP(ENV)  __builtin_setjmp(ENV)
-    #define YQ2_LONGJMP(ENV, RET)  __builtin_longjmp(ENV, RET)
-  #else // not __GNUC__
-    #define YQ2_SETJMP(ENV)  setjmp(ENV)
-    #define YQ2_LONGJMP(ENV, RET)  longjmp(ENV, RET)
-  #endif
+#if defined(__GNUC__)
+// When compiled with mingw / gcc, calling the msvcrt.dll longjmp()
+// corrupts the the internal state of ntdll.dll. This is long
+// standing // problem, known since at least 2012. Work around by
+// using gcc builtins instead.
+#define YQ2_SETJMP(ENV) __builtin_setjmp(ENV)
+#define YQ2_LONGJMP(ENV, RET) __builtin_longjmp(ENV, RET)
+#else // not __GNUC__
+#define YQ2_SETJMP(ENV) setjmp(ENV)
+#define YQ2_LONGJMP(ENV, RET) longjmp(ENV, RET)
+#endif
 #else // not _WIN32
-  #define YQ2_SETJMP(ENV)  setjmp(ENV)
-  #define YQ2_LONGJMP(ENV, RET)  longjmp(ENV, RET)
+#define YQ2_SETJMP(ENV) setjmp(ENV)
+#define YQ2_LONGJMP(ENV, RET) longjmp(ENV, RET)
 #endif
 
 /* ================================================================== */
 
 typedef struct sizebuf_s
 {
-	qboolean allowoverflow;     /* if false, do a Com_Error */
-	qboolean overflowed;        /* set to true if the buffer size failed */
+	qboolean allowoverflow; /* if false, do a Com_Error */
+	qboolean overflowed; /* set to true if the buffer size failed */
 	byte *data;
 	int maxsize;
 	int cursize;
@@ -127,7 +127,7 @@ void SZ_Init(sizebuf_t *buf, byte *data, int length);
 void SZ_Clear(sizebuf_t *buf);
 void *SZ_GetSpace(sizebuf_t *buf, int length);
 void SZ_Write(sizebuf_t *buf, const void *data, int length);
-void SZ_Print(sizebuf_t *buf, const char *data);  /* strcats onto the sizebuf */
+void SZ_Print(sizebuf_t *buf, const char *data); /* strcats onto the sizebuf */
 
 /* ================================================================== */
 
@@ -159,10 +159,10 @@ void MSG_WriteWeaponFrameAngles(sizebuf_t *sb, const vec3_t gunoffset, const vec
 	int gunframe, int protocol);
 void MSG_WriteConfigString(sizebuf_t *buf, short index, const char *s);
 void MSG_WriteDeltaUsercmd(sizebuf_t *buf, const struct usercmd_s *from,
-		const struct usercmd_s *cmd);
+	const struct usercmd_s *cmd);
 void MSG_WriteDeltaEntity(const struct entity_xstate_s *from,
-		const struct entity_xstate_s *to, sizebuf_t *msg,
-		qboolean force, qboolean newentity, int protocol);
+	const struct entity_xstate_s *to, sizebuf_t *msg,
+	qboolean force, qboolean newentity, int protocol);
 void MSG_WriteDir(sizebuf_t *sb, const vec3_t dir);
 
 void MSG_BeginReading(sizebuf_t *msg);
@@ -190,8 +190,8 @@ void MSG_ReadKickAngles(sizebuf_t *msg_read, vec3_t kick_angles, int protocol);
 void MSG_ReadWeaponFrameAngles(sizebuf_t *msg_read, vec3_t gunoffset, vec3_t gunangles,
 	int *gunframe, int protocol);
 void MSG_ReadDeltaUsercmd(sizebuf_t *msg_read,
-		const struct usercmd_s *from,
-		struct usercmd_s *move);
+	const struct usercmd_s *from,
+	struct usercmd_s *move);
 
 void MSG_ReadDir(sizebuf_t *sb, vec3_t dir);
 
@@ -211,7 +211,7 @@ extern float LittleFloat(float l);
 /* ================================================================== */
 
 int COM_Argc(void);
-char *COM_Argv(int arg);    /* range and null checked */
+char *COM_Argv(int arg); /* range and null checked */
 void COM_ClearArgv(int arg);
 int COM_CheckParm(const char *parm);
 void COM_AddParm(char *parm);
@@ -245,13 +245,13 @@ void Info_Print(const char *s);
 /* Quake 2 originaly uses 255 as player model */
 #define QII97_PLAYER_MODEL 255
 
-#define IS_QII97_PROTOCOL(x) ( \
+#define IS_QII97_PROTOCOL(x) (           \
 	((x) == PROTOCOL_RELEASE_VERSION) || \
-	((x) == PROTOCOL_DEMO_VERSION) || \
-	((x) == PROTOCOL_XATRIX_VERSION) || \
+	((x) == PROTOCOL_DEMO_VERSION) ||    \
+	((x) == PROTOCOL_XATRIX_VERSION) ||  \
 	((x) == PROTOCOL_R97_VERSION))
 
-#define IS_QIIRR_PROTOCOL(x) ( \
+#define IS_QIIRR_PROTOCOL(x) (        \
 	((x) == PROTOCOL_RR22_VERSION) || \
 	((x) == PROTOCOL_RR23_VERSION))
 
@@ -263,7 +263,7 @@ void Info_Print(const char *s);
 
 /* ========================================= */
 
-#define UPDATE_BACKUP 16    /* copies of entity_state_t to keep buffered */
+#define UPDATE_BACKUP 16 /* copies of entity_state_t to keep buffered */
 #define UPDATE_MASK (UPDATE_BACKUP - 1)
 
 /* server to client */
@@ -282,37 +282,37 @@ enum svc_ops_e
 	svc_nop,
 	svc_disconnect,
 	svc_reconnect,
-	svc_sound,                  /* <see code> */
-	svc_print,                  /* [byte] id [string] null terminated string */
-	svc_stufftext,              /* [string] stuffed into client's console buffer, should be \n terminated */
-	svc_serverdata,             /* [long] protocol ... */
-	svc_configstring,           /* [short] [string] */
+	svc_sound, /* <see code> */
+	svc_print, /* [byte] id [string] null terminated string */
+	svc_stufftext, /* [string] stuffed into client's console buffer, should be \n terminated */
+	svc_serverdata, /* [long] protocol ... */
+	svc_configstring, /* [short] [string] */
 	svc_spawnbaseline,
-	svc_centerprint,            /* [string] to put in center of the screen */
-	svc_download,               /* [short] size [size bytes] */
-	svc_playerinfo,             /* variable */
-	svc_packetentities,         /* [...] */
-	svc_deltapacketentities,    /* [...] */
+	svc_centerprint, /* [string] to put in center of the screen */
+	svc_download, /* [short] size [size bytes] */
+	svc_playerinfo, /* variable */
+	svc_packetentities, /* [...] */
+	svc_deltapacketentities, /* [...] */
 	svc_frame,
 
 	/* KEX messages */
 	svc_splitclient,
-	svc_configblast,            /* [Kex] A compressed version of svc_configstring */
-	svc_spawnbaselineblast,     /* [Kex] A compressed version of svc_spawnbaseline */
-	svc_level_restart,          /* [Paril-KEX] level was soft-rebooted */
-	svc_damage,                 /* [Paril-KEX] damage indicators */
-	svc_locprint,               /* [Kex] localized + libfmt version of print */
-	svc_fog,                    /* [Paril-KEX] change current fog values */
-	svc_waitingforplayers,      /* [Kex-Edward] Inform clients that the server */
-	                            /*   is waiting for remaining players */
-	svc_bot_chat,               /* [Kex] bot specific chat */
-	svc_poi,                    /* [Paril-KEX] point of interest */
-	svc_help_path,              /* [Paril-KEX] help path */
-	svc_muzzleflash3,           /* [Paril-KEX] muzzleflashes, but ushort id */
-	svc_achievement,            /* [Paril-KEX] */
+	svc_configblast, /* [Kex] A compressed version of svc_configstring */
+	svc_spawnbaselineblast, /* [Kex] A compressed version of svc_spawnbaseline */
+	svc_level_restart, /* [Paril-KEX] level was soft-rebooted */
+	svc_damage, /* [Paril-KEX] damage indicators */
+	svc_locprint, /* [Kex] localized + libfmt version of print */
+	svc_fog, /* [Paril-KEX] change current fog values */
+	svc_waitingforplayers, /* [Kex-Edward] Inform clients that the server */
+	/*   is waiting for remaining players */
+	svc_bot_chat, /* [Kex] bot specific chat */
+	svc_poi, /* [Paril-KEX] point of interest */
+	svc_help_path, /* [Paril-KEX] help path */
+	svc_muzzleflash3, /* [Paril-KEX] muzzleflashes, but ushort id */
+	svc_achievement, /* [Paril-KEX] */
 
 	/* Q2Test / Quake World messages */
-	svc_chokecount,             /* Packets choked */
+	svc_chokecount, /* Packets choked */
 
 	/* optech2: our protocol only */
 	svc_netfields, /* [byte] count, then [byte] type [string] name each */
@@ -327,9 +327,9 @@ enum clc_ops_e
 {
 	clc_bad,
 	clc_nop,
-	clc_move,               /* [[usercmd_t] */
-	clc_userinfo,           /* [[userinfo string] */
-	clc_stringcmd           /* [string] message */
+	clc_move, /* [[usercmd_t] */
+	clc_userinfo, /* [[userinfo string] */
+	clc_stringcmd /* [string] message */
 };
 
 /* ============================================== */
@@ -373,12 +373,12 @@ enum clc_ops_e
 /*============================================== */
 
 /* a sound without an ent or pos will be a local only sound */
-#define SND_VOLUME (1 << 0)         /* a byte */
-#define SND_ATTENUATION (1 << 1)    /* a byte */
-#define SND_POS (1 << 2)            /* three coordinates */
-#define SND_ENT (1 << 3)            /* a short 0-2: channel, 3-12: entity */
-#define SND_OFFSET (1 << 4)         /* a byte, msec offset from frame start */
-#define SND_LARGE_ENT (1 << 6)      /* 32-bit entity/channel field */
+#define SND_VOLUME (1 << 0) /* a byte */
+#define SND_ATTENUATION (1 << 1) /* a byte */
+#define SND_POS (1 << 2) /* three coordinates */
+#define SND_ENT (1 << 3) /* a short 0-2: channel, 3-12: entity */
+#define SND_OFFSET (1 << 4) /* a byte, msec offset from frame start */
+#define SND_LARGE_ENT (1 << 6) /* 32-bit entity/channel field */
 
 #define DEFAULT_SOUND_PACKET_VOLUME 1.0
 #define DEFAULT_SOUND_PACKET_ATTENUATION 1.0
@@ -396,29 +396,29 @@ enum clc_ops_e
 #define U_ORIGIN2 (1 << 1)
 #define U_ANGLE2 (1 << 2)
 #define U_ANGLE3 (1 << 3)
-#define U_FRAME8 (1 << 4)         /* frame is a byte */
+#define U_FRAME8 (1 << 4) /* frame is a byte */
 #define U_EVENT (1 << 5)
-#define U_REMOVE (1 << 6)         /* REMOVE this entity, don't add it */
-#define U_MOREBITS1 (1 << 7)      /* read one additional byte */
+#define U_REMOVE (1 << 6) /* REMOVE this entity, don't add it */
+#define U_MOREBITS1 (1 << 7) /* read one additional byte */
 
 /* second byte */
-#define U_NUMBER16 (1 << 8)       /* NUMBER8 is implicit if not set */
+#define U_NUMBER16 (1 << 8) /* NUMBER8 is implicit if not set */
 #define U_ORIGIN3 (1 << 9)
 #define U_ANGLE1 (1 << 10)
 #define U_MODEL (1 << 11)
-#define U_RENDERFX8 (1 << 12)     /* fullbright, etc */
-#define U_EFFECTS8 (1 << 14)      /* autorotate, trails, etc */
-#define U_MOREBITS2 (1 << 15)     /* read one additional byte */
+#define U_RENDERFX8 (1 << 12) /* fullbright, etc */
+#define U_EFFECTS8 (1 << 14) /* autorotate, trails, etc */
+#define U_MOREBITS2 (1 << 15) /* read one additional byte */
 
 /* third byte */
 #define U_SKIN8 (1 << 16)
-#define U_FRAME16 (1 << 17)       /* frame is a short */
-#define U_RENDERFX16 (1 << 18)    /* 8 + 16 = 32 */
-#define U_EFFECTS16 (1 << 19)     /* 8 + 16 = 32 */
-#define U_MODEL2 (1 << 20)        /* weapons, flags, etc */
+#define U_FRAME16 (1 << 17) /* frame is a short */
+#define U_RENDERFX16 (1 << 18) /* 8 + 16 = 32 */
+#define U_EFFECTS16 (1 << 19) /* 8 + 16 = 32 */
+#define U_MODEL2 (1 << 20) /* weapons, flags, etc */
 #define U_MODEL3 (1 << 21)
 #define U_MODEL4 (1 << 22)
-#define U_MOREBITS3 (1 << 23)     /* read one additional byte */
+#define U_MOREBITS3 (1 << 23) /* read one additional byte */
 
 /* fourth byte */
 #define U_OLDORIGIN (1 << 24)
@@ -429,12 +429,12 @@ enum clc_ops_e
 #define U_MODEL16 (1LL << 28)
 #define U_EFFECTS64 (1LL << 29)
 #define U_ALPHA (1LL << 30)
-#define U_MOREBITS4 (1LL << 31)     /* read one additional byte */
+#define U_MOREBITS4 (1LL << 31) /* read one additional byte */
 
 /* fifth byte */
 #define U_SCALE (1LL << 32)
-#define U_INSTANCE  (1LL << 33)
-#define U_OWNER  (1LL << 34)
+#define U_INSTANCE (1LL << 33)
+#define U_OWNER (1LL << 34)
 #define U_OLDFRAME (1LL << 35)
 #define U_LOOPSOUND (1LL << 36) /* optech2: loop sound volume and attenuation, a byte each */
 #define U_NETFIELDS (1LL << 37) /* optech2: the game's net fields: a changed mask, then each value (varints) */
@@ -453,9 +453,9 @@ enum clc_ops_e
  * ();
  */
 
-#define EXEC_NOW 0          /* don't return until completed */
-#define EXEC_INSERT 1       /* insert at current position, but don't run yet */
-#define EXEC_APPEND 2       /* add to end of the command buffer */
+#define EXEC_NOW 0 /* don't return until completed */
+#define EXEC_INSERT 1 /* insert at current position, but don't run yet */
+#define EXEC_APPEND 2 /* add to end of the command buffer */
 
 void Cbuf_Init(void);
 
@@ -644,11 +644,11 @@ extern qboolean userinfo_modified;
 /* NET */
 
 #define PORT_ANY -1
-#define MAX_MSGLEN 32768            /* max length of a message */
+#define MAX_MSGLEN 32768 /* max length of a message */
 /* optech2: payload bytes per fragment; with the 14 byte netchan header and
    48 byte IPv6 + UDP header it stays under the 1280 byte minimum IPv6 MTU */
 #define NETCHAN_FRAGMENT_SIZE 1200
-#define PACKET_HEADER 10            /* two ints and a short */
+#define PACKET_HEADER 10 /* two ints and a short */
 
 typedef enum
 {
@@ -661,7 +661,11 @@ typedef enum
 	NA_MULTICAST6
 } netadrtype_t;
 
-typedef enum {NS_CLIENT, NS_SERVER} netsrc_t;
+typedef enum
+{
+	NS_CLIENT,
+	NS_SERVER
+} netsrc_t;
 
 typedef struct
 {
@@ -700,32 +704,32 @@ typedef struct
 
 	netsrc_t sock;
 
-	int dropped;                    /* between last packet and previous */
+	int dropped; /* between last packet and previous */
 
-	int last_received;              /* for timeouts */
-	int last_sent;                  /* for retransmits */
+	int last_received; /* for timeouts */
+	int last_sent; /* for retransmits */
 
 	netadr_t remote_address;
-	int qport;                      /* qport value to write when transmitting */
+	int qport; /* qport value to write when transmitting */
 
 	/* sequencing variables */
 	int incoming_sequence;
 	int incoming_acknowledged;
-	int incoming_reliable_acknowledged;         /* single bit */
+	int incoming_reliable_acknowledged; /* single bit */
 
-	int incoming_reliable_sequence;             /* single bit, maintained local */
+	int incoming_reliable_sequence; /* single bit, maintained local */
 
 	int outgoing_sequence;
-	int reliable_sequence;                  /* single bit */
-	int last_reliable_sequence;             /* sequence number of last send */
+	int reliable_sequence; /* single bit */
+	int last_reliable_sequence; /* sequence number of last send */
 
 	/* reliable staging and holding areas */
-	sizebuf_t message;          /* writing buffer to send to server */
-	byte message_buf[MAX_MSGLEN - 16];          /* leave space for header */
+	sizebuf_t message; /* writing buffer to send to server */
+	byte message_buf[MAX_MSGLEN - 16]; /* leave space for header */
 
 	/* message is copied to this buffer when it is first transfered */
 	int reliable_length;
-	byte reliable_buf[MAX_MSGLEN - 16];         /* unacked reliable message */
+	byte reliable_buf[MAX_MSGLEN - 16]; /* unacked reliable message */
 
 	/* optech2: traffic counters (netchan payload, without the 28 byte
 	   UDP/IPv4 header), for sv_netstats / cl_netstats */
@@ -766,7 +770,7 @@ qboolean Netchan_CanReliable(const netchan_t *chan);
 
 #include "files.h"
 
-const byte* CM_GetRawMap(int *len);
+const byte *CM_GetRawMap(int *len);
 cmodel_t *CM_LoadMap(const char *name, qboolean clientload, unsigned *checksum);
 int CM_ForEachSolidTriangle(int contents_mask, void (*emit)(const float *a, const float *b, const float *c, void *user),
 	void *user); /* optech2: world brushes as triangles, for navigation */
@@ -776,9 +780,9 @@ qboolean CM_ModelBounds(int model, float *mins, float *maxs); /* optech2: inline
 unsigned CM_MapChecksum(void); /* optech2 */
 float CM_NavTrace(const float *start, const float *end, const float *mins, const float *maxs, int contents_mask,
 	float *endpos); /* optech2: a world-only box trace, for navigation */
-cmodel_t *CM_InlineModel(const char *name);       /* *1, *2, etc */
+cmodel_t *CM_InlineModel(const char *name); /* *1, *2, etc */
 int CM_MapSurfacesNum(void);
-mapsurface_t* CM_MapSurfaces(int surfnum);
+mapsurface_t *CM_MapSurfaces(int surfnum);
 
 void CM_ModInit(void);
 void CM_ModFreeAll(void);
@@ -795,13 +799,13 @@ int CM_HeadnodeForBox(vec3_t mins, vec3_t maxs);
 /* returns an ORed contents mask */
 int CM_PointContents(const vec3_t p, int headnode);
 int CM_TransformedPointContents(const vec3_t p, int headnode,
-		vec3_t origin, vec3_t angles);
+	vec3_t origin, vec3_t angles);
 
 trace_t CM_BoxTrace(const vec3_t start, const vec3_t end, const vec3_t mins,
-		const vec3_t maxs, int headnode, int brushmask);
+	const vec3_t maxs, int headnode, int brushmask);
 trace_t CM_TransformedBoxTrace(const vec3_t start, const vec3_t end,
-		const vec3_t mins, const vec3_t maxs, int headnode,
-		int brushmask, const vec3_t origin, const vec3_t angles);
+	const vec3_t mins, const vec3_t maxs, int headnode,
+	int brushmask, const vec3_t origin, const vec3_t angles);
 
 const byte *CM_ClusterPVS(int cluster, size_t *size);
 const byte *CM_ClusterPHS(int cluster, size_t *size);
@@ -812,7 +816,7 @@ int CM_PointLeafnum(const vec3_t p);
 /* call with topnode set to the headnode, returns with topnode */
 /* set to the first node that splits the box */
 int CM_BoxLeafnums(vec3_t mins, vec3_t maxs, int *list,
-		int listsize, int *topnode);
+	int listsize, int *topnode);
 
 int CM_LeafContents(int leafnum);
 int CM_LeafCluster(int leafnum);
@@ -840,11 +844,9 @@ const dmdxframegroup_t *Mod_GetModelInfo(const char *name, int *num,
 void Mod_GetModelFrameInfo(const char *name, int num, float *mins, float *maxs);
 void Mod_LoadImageWithPalette(const char *filename, byte **pic, byte **palette,
 	int *width, int *height, int *bitsPerPixel);
-byte * Mod_LoadEmbededLMP(const char *mod_name, int *width, int *height,
+byte *Mod_LoadEmbededLMP(const char *mod_name, int *width, int *height,
 	int *bitsPerPixel);
 /* PLAYER MOVEMENT CODE */
-
-
 
 /* FILESYSTEM */
 
@@ -884,12 +886,12 @@ void CL_WriteConfiguration(void);
 
 // returns the filename used to open f, but (if opened from pack) in correct case
 // returns NULL if f is no valid handle
-const char* FS_GetFilenameForHandle(fileHandle_t f);
+const char *FS_GetFilenameForHandle(fileHandle_t f);
 
 strlist_t FS_ListFiles(const char *findname,
-		unsigned musthave, unsigned canthave);
+	unsigned musthave, unsigned canthave);
 strlist_t FS_ListFiles2(const char *findname,
-		unsigned musthave, unsigned canthave);
+	unsigned musthave, unsigned canthave);
 
 void FS_InitFilesystem(void);
 
@@ -907,7 +909,7 @@ int FS_LoadFile(const char *path, void **buffer);
 #define FS_FileExists(path) (FS_LoadFile2(path, NULL, 0) >= 0)
 qboolean FS_FileInGamedir(const char *file);
 qboolean FS_AddPAKFromGamedir(const char *pak);
-const char* FS_GetNextRawPath(const char* lastRawPath);
+const char *FS_GetNextRawPath(const char *lastRawPath);
 strlist_t FS_ListMods(void);
 
 /* a null buffer will just return the file length without loading */
@@ -921,16 +923,16 @@ void FS_CreatePath(const char *path);
 
 /* MISC */
 
-#define ERR_FATAL 0         /* exit the entire game with a popup window */
-#define ERR_DROP 1          /* print to console and disconnect from game */
-#define ERR_QUIT 2          /* not an error, just a normal exit */
+#define ERR_FATAL 0 /* exit the entire game with a popup window */
+#define ERR_DROP 1 /* print to console and disconnect from game */
+#define ERR_QUIT 2 /* not an error, just a normal exit */
 
-#define EXEC_NOW 0          /* don't return until completed */
-#define EXEC_INSERT 1       /* insert at current position, but don't run yet */
-#define EXEC_APPEND 2       /* add to end of the command buffer */
+#define EXEC_NOW 0 /* don't return until completed */
+#define EXEC_INSERT 1 /* insert at current position, but don't run yet */
+#define EXEC_APPEND 2 /* add to end of the command buffer */
 
 #define PRINT_ALL 0
-#define PRINT_DEVELOPER 1   /* only print when "developer 1" */
+#define PRINT_DEVELOPER 1 /* only print when "developer 1" */
 
 void Com_BeginRedirect(int target, char *buffer, int buffersize, void (*flush)(int, char *));
 void Com_EndRedirect(void);
@@ -954,13 +956,15 @@ YQ2_ATTR_NORETURN void Com_Quit(void);
 // terminate yq2 (with Com_Error()) if VAR is NULL (after malloc() or similar)
 // and print message about it
 #ifndef YQ2_COM_CHECK_OOM /* optech2: cppcheck's shim defines its own */
-#define YQ2_COM_CHECK_OOM(VAR, ALLOC_FN_NAME, ALLOC_SIZE) \
-	if(VAR == NULL) { \
+#define YQ2_COM_CHECK_OOM(VAR, ALLOC_FN_NAME, ALLOC_SIZE)                                                     \
+	if (VAR == NULL)                                                                                          \
+	{                                                                                                         \
 		Com_Error(ERR_FATAL, "%s for " YQ2_COM_PRIdS " bytes failed in %s() (%s == NULL)! Out of Memory?!\n", \
-		                     ALLOC_FN_NAME, (size_t)ALLOC_SIZE, __func__, #VAR); }
+			ALLOC_FN_NAME, (size_t)ALLOC_SIZE, __func__, #VAR);                                               \
+	}
 #endif
 
-int Com_ServerState(void);              /* this should have just been a cvar... */
+int Com_ServerState(void); /* this should have just been a cvar... */
 float CL_Wheel_TimeScale(void); /* optech2: slow motion while a wheel is open */
 qboolean SV_RR_SlowTime(void); /* optech2: a re-release game asks for slow time */
 extern qboolean sv_paused_at_load; /* optech2: the server paused itself for a single-player load */
@@ -1005,7 +1009,7 @@ extern long long time_after_ref;
 
 void Qcommon_Init(int argc, char **argv);
 void Qcommon_ExecConfigs(qboolean gameStartUp);
-const char* Qcommon_GetInitialGame(void);
+const char *Qcommon_GetInitialGame(void);
 void Qcommon_Shutdown(void);
 
 #define NUMVERTEXNORMALS 162
@@ -1109,7 +1113,7 @@ void StringList_Free(stringlist_t *sl);
  * If s is NULL, returns the next free spot in the list.
  * Otherwise returns index of s found in the list.
  * Returns length of list + 1 if nothing was found.
-*/
+ */
 int StringList_Find(const stringlist_t *sl, const char *s);
 
 /* Returns true if s is in the list, false otherwise */

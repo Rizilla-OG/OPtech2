@@ -7,34 +7,37 @@
 #include "bg_local.h"
 
 // [Paril-KEX] generic code to detect & fix a stuck object
-stuck_result_t G_FixStuckObject_Generic(vec3_t &origin, const vec3_t &own_mins, const vec3_t &own_maxs, std::function<stuck_object_trace_fn_t> trace)
+stuck_result_t
+G_FixStuckObject_Generic(vec3_t &origin, const vec3_t &own_mins, const vec3_t &own_maxs, std::function<stuck_object_trace_fn_t> trace)
 {
 	if (!trace(origin, own_mins, own_maxs, origin).startsolid)
 		return stuck_result_t::GOOD_POSITION;
 
-	struct {
+	struct
+	{
 		float distance;
 		vec3_t origin;
 	} good_positions[6];
 	size_t num_good_positions = 0;
 
-	constexpr struct {
+	constexpr struct
+	{
 		std::array<int8_t, 3> normal;
 		std::array<int8_t, 3> mins, maxs;
 	} side_checks[] = {
-		{ { 0, 0, 1 }, { -1, -1, 0 }, { 1, 1, 0 } },
-		{ { 0, 0, -1 }, { -1, -1, 0 }, { 1, 1, 0 } },
-		{ { 1, 0, 0 }, { 0, -1, -1 }, { 0, 1, 1 } },
-		{ { -1, 0, 0 }, { 0, -1, -1 }, { 0, 1, 1 } },
-		{ { 0, 1, 0 }, { -1, 0, -1 }, { 1, 0, 1 } },
-		{ { 0, -1, 0 }, { -1, 0, -1 }, { 1, 0, 1 } },
+		{{0, 0, 1}, {-1, -1, 0}, {1, 1, 0}},
+		{{0, 0, -1}, {-1, -1, 0}, {1, 1, 0}},
+		{{1, 0, 0}, {0, -1, -1}, {0, 1, 1}},
+		{{-1, 0, 0}, {0, -1, -1}, {0, 1, 1}},
+		{{0, 1, 0}, {-1, 0, -1}, {1, 0, 1}},
+		{{0, -1, 0}, {-1, 0, -1}, {1, 0, 1}},
 	};
 
 	for (size_t sn = 0; sn < q_countof(side_checks); sn++)
 	{
 		auto &side = side_checks[sn];
 		vec3_t start = origin;
-		vec3_t mins {}, maxs {};
+		vec3_t mins{}, maxs{};
 
 		for (size_t n = 0; n < 3; n++)
 		{
@@ -121,7 +124,7 @@ stuck_result_t G_FixStuckObject_Generic(vec3_t &origin, const vec3_t &own_mins, 
 		// check the delta
 		vec3_t end = tr.endpos;
 		// push us very slightly away from the wall
-		end += vec3_t{(float) side.normal[0], (float) side.normal[1], (float) side.normal[2]} * 0.125f;
+		end += vec3_t{(float)side.normal[0], (float)side.normal[1], (float)side.normal[2]} * 0.125f;
 
 		// calculate delta
 		const vec3_t delta = end - opposite_start;
@@ -143,7 +146,8 @@ stuck_result_t G_FixStuckObject_Generic(vec3_t &origin, const vec3_t &own_mins, 
 
 	if (num_good_positions)
 	{
-		std::sort(&good_positions[0], &good_positions[num_good_positions - 1], [](const auto &a, const auto &b) { return a.distance < b.distance; });
+		std::sort(&good_positions[0], &good_positions[num_good_positions - 1], [](const auto &a, const auto &b)
+			{ return a.distance < b.distance; });
 
 		origin = good_positions[0].origin;
 
@@ -159,14 +163,14 @@ stuck_result_t G_FixStuckObject_Generic(vec3_t &origin, const vec3_t &own_mins, 
 
 struct pml_t
 {
-	vec3_t origin;	 // full float precision
+	vec3_t origin; // full float precision
 	vec3_t velocity; // full float precision
 
 	vec3_t forward, right, up;
-	float  frametime;
+	float frametime;
 
 	csurface_t *groundsurface;
-	int			groundcontents;
+	int groundcontents;
 
 	vec3_t previous_origin;
 	vec3_t start_velocity;
@@ -175,7 +179,7 @@ struct pml_t
 pm_config_t pm_config;
 
 pmove_t *pm;
-pml_t	 pml;
+pml_t pml;
 
 // movement parameters
 float pm_stopspeed = 100;
@@ -202,10 +206,11 @@ Slide off of the impacting object
 returns the blocked flags (1 = floor, 2 = step / wall)
 ==================
 */
-void PM_ClipVelocity(const vec3_t &in, const vec3_t &normal, vec3_t &out, float overbounce)
+void
+PM_ClipVelocity(const vec3_t &in, const vec3_t &normal, vec3_t &out, float overbounce)
 {
 	float backoff;
-	int	  i;
+	int i;
 
 	backoff = in.dot(normal) * overbounce;
 
@@ -218,12 +223,14 @@ void PM_ClipVelocity(const vec3_t &in, const vec3_t &normal, vec3_t &out, float 
 	}
 }
 
-trace_t PM_Clip(const vec3_t &start, const vec3_t &mins, const vec3_t &maxs, const vec3_t &end, contents_t mask)
+trace_t
+PM_Clip(const vec3_t &start, const vec3_t &mins, const vec3_t &maxs, const vec3_t &end, contents_t mask)
 {
 	return pm->clip(start, &mins, &maxs, end, mask);
 }
 
-trace_t PM_Trace(const vec3_t &start, const vec3_t &mins, const vec3_t &maxs, const vec3_t &end, contents_t mask = CONTENTS_NONE)
+trace_t
+PM_Trace(const vec3_t &start, const vec3_t &mins, const vec3_t &maxs, const vec3_t &end, contents_t mask = CONTENTS_NONE)
 {
 	if (pm->s.pm_type == PM_SPECTATOR)
 		return PM_Clip(start, mins, maxs, end, MASK_SOLID);
@@ -243,7 +250,8 @@ trace_t PM_Trace(const vec3_t &start, const vec3_t &mins, const vec3_t &maxs, co
 }
 
 // only here to satisfy pm_trace_t
-inline trace_t PM_Trace_Auto(const vec3_t &start, const vec3_t &mins, const vec3_t &maxs, const vec3_t &end)
+inline trace_t
+PM_Trace_Auto(const vec3_t &start, const vec3_t &mins, const vec3_t &maxs, const vec3_t &end)
 {
 	return PM_Trace(start, mins, maxs, end);
 }
@@ -259,10 +267,11 @@ Returns a new origin, velocity, and contact entity
 Does not modify any world state?
 ==================
 */
-constexpr float	 MIN_STEP_NORMAL = 0.7f; // can't step up onto very steep slopes
+constexpr float MIN_STEP_NORMAL = 0.7f; // can't step up onto very steep slopes
 constexpr size_t MAX_CLIP_PLANES = 5;
 
-inline void PM_RecordTrace(touch_list_t &touch, const trace_t &tr)
+inline void
+PM_RecordTrace(touch_list_t &touch, const trace_t &tr)
 {
 	if (touch.num == MAXTOUCH)
 		return;
@@ -276,18 +285,19 @@ inline void PM_RecordTrace(touch_list_t &touch, const trace_t &tr)
 
 // [Paril-KEX] made generic so you can run this without
 // needing a pml/pm
-void PM_StepSlideMove_Generic(vec3_t &origin, vec3_t &velocity, float frametime, const vec3_t &mins, const vec3_t &maxs, touch_list_t &touch, bool has_time, pm_trace_t trace_func)
+void
+PM_StepSlideMove_Generic(vec3_t &origin, vec3_t &velocity, float frametime, const vec3_t &mins, const vec3_t &maxs, touch_list_t &touch, bool has_time, pm_trace_t trace_func)
 {
-	int		bumpcount, numbumps;
-	vec3_t	dir;
-	float	d;
-	int		numplanes;
-	vec3_t	planes[MAX_CLIP_PLANES];
-	vec3_t	primal_velocity;
-	int		i, j;
+	int bumpcount, numbumps;
+	vec3_t dir;
+	float d;
+	int numplanes;
+	vec3_t planes[MAX_CLIP_PLANES];
+	vec3_t primal_velocity;
+	int i, j;
 	trace_t trace;
-	vec3_t	end {};
-	float	time_left;
+	vec3_t end{};
+	float time_left;
 
 	numbumps = 4;
 
@@ -304,9 +314,9 @@ void PM_StepSlideMove_Generic(vec3_t &origin, vec3_t &velocity, float frametime,
 		trace = trace_func(origin, mins, maxs, end);
 
 		if (trace.allsolid)
-		{						 // entity is trapped in another solid
+		{ // entity is trapped in another solid
 			velocity[2] = 0; // don't build up falling damage
-			
+
 			// save entity for contact
 			PM_RecordTrace(touch, trace);
 			return;
@@ -317,7 +327,7 @@ void PM_StepSlideMove_Generic(vec3_t &origin, vec3_t &velocity, float frametime,
 		// of the curved map.
 		if (trace.surface2)
 		{
-			vec3_t clipped_a {}, clipped_b {}; // optech2: zeroed, PM_ClipVelocity fills them
+			vec3_t clipped_a{}, clipped_b{}; // optech2: zeroed, PM_ClipVelocity fills them
 			PM_ClipVelocity(velocity, trace.plane.normal, clipped_a, 1.01f);
 			PM_ClipVelocity(velocity, trace.plane2.normal, clipped_b, 1.01f);
 
@@ -430,7 +440,8 @@ void PM_StepSlideMove_Generic(vec3_t &origin, vec3_t &velocity, float frametime,
 	}
 }
 
-inline void PM_StepSlideMove_()
+inline void
+PM_StepSlideMove_()
 {
 	PM_StepSlideMove_Generic(pml.origin, pml.velocity, pml.frametime, pm->mins, pm->maxs, pm->touch, pm->s.pm_time, PM_Trace_Auto);
 }
@@ -441,12 +452,13 @@ PM_StepSlideMove
 
 ==================
 */
-void PM_StepSlideMove()
+void
+PM_StepSlideMove()
 {
-	vec3_t	start_o, start_v;
-	vec3_t	down_o, down_v;
+	vec3_t start_o, start_v;
+	vec3_t down_o, down_v;
 	trace_t trace;
-	float	down_dist, up_dist;
+	float down_dist, up_dist;
 	//	vec3_t		delta;
 	vec3_t up, down;
 
@@ -512,7 +524,7 @@ void PM_StepSlideMove()
 	}
 	// [Paril-KEX] NB: this line being commented is crucial for ramp-jumps to work.
 	// thanks to Jitspoe for pointing this one out.
-	else// if (pm->s.pm_flags & PMF_ON_GROUND)
+	else // if (pm->s.pm_flags & PMF_ON_GROUND)
 		//!! Special case
 		// if we were walking along a plane, then we need to copy the Z over
 		pml.velocity[2] = down_v[2];
@@ -538,11 +550,12 @@ PM_Friction
 Handles both ground friction and water friction
 ==================
 */
-void PM_Friction()
+void
+PM_Friction()
 {
 	float *vel;
-	float  speed, newspeed;
-	float  drop;
+	float speed, newspeed;
+	float drop;
 
 	vel = &pml.velocity.x;
 
@@ -566,7 +579,7 @@ void PM_Friction()
 
 	// apply water friction
 	if (pm->waterlevel && !(pm->s.pm_flags & PMF_ON_LADDER))
-		drop += speed * pm_waterfriction * (float) pm->waterlevel * pml.frametime;
+		drop += speed * pm_waterfriction * (float)pm->waterlevel * pml.frametime;
 
 	// scale the velocity
 	newspeed = speed - drop;
@@ -588,9 +601,10 @@ PM_Accelerate
 Handles user intended acceleration
 ==============
 */
-void PM_Accelerate(const vec3_t &wishdir, float wishspeed, float accel)
+void
+PM_Accelerate(const vec3_t &wishdir, float wishspeed, float accel)
 {
-	int	  i;
+	int i;
 	float addspeed, accelspeed, currentspeed;
 
 	currentspeed = pml.velocity.dot(wishdir);
@@ -605,9 +619,10 @@ void PM_Accelerate(const vec3_t &wishdir, float wishspeed, float accel)
 		pml.velocity[i] += accelspeed * wishdir[i];
 }
 
-void PM_AirAccelerate(const vec3_t &wishdir, float wishspeed, float accel)
+void
+PM_AirAccelerate(const vec3_t &wishdir, float wishspeed, float accel)
 {
-	int	  i;
+	int i;
 	float addspeed, accelspeed, currentspeed, wishspd = wishspeed;
 
 	if (wishspd > 30)
@@ -629,7 +644,8 @@ void PM_AirAccelerate(const vec3_t &wishdir, float wishspeed, float accel)
 PM_AddCurrents
 =============
 */
-void PM_AddCurrents(vec3_t &wishvel)
+void
+PM_AddCurrents(vec3_t &wishvel)
 {
 	vec3_t v;
 
@@ -643,7 +659,7 @@ void PM_AddCurrents(vec3_t &wishvel)
 		{
 			// [Paril-KEX]: if we're underwater, use full speed on ladders
 			float ladder_speed = pm->waterlevel >= WATER_WAIST ? pm_maxspeed : 200;
-			
+
 			if (pm->cmd.buttons & BUTTON_JUMP)
 				wishvel[2] = ladder_speed;
 			else if (pm->cmd.buttons & BUTTON_CROUCH)
@@ -690,7 +706,7 @@ void PM_AddCurrents(vec3_t &wishvel)
 					ladder_speed *= pm_laddermod;
 
 				// check for ladder
-				vec3_t flatforward {}, spot;
+				vec3_t flatforward{}, spot;
 				flatforward[0] = pml.forward[0];
 				flatforward[1] = pml.forward[1];
 				flatforward[2] = 0;
@@ -701,7 +717,7 @@ void PM_AddCurrents(vec3_t &wishvel)
 
 				if (trace.fraction != 1.f && (trace.contents & CONTENTS_LADDER))
 				{
-					vec3_t right = trace.plane.normal.cross({ 0, 0, 1 });
+					vec3_t right = trace.plane.normal.cross({0, 0, 1});
 
 					wishvel[0] = wishvel[1] = 0;
 					wishvel += (right * -ladder_speed);
@@ -781,11 +797,12 @@ PM_WaterMove
 
 ===================
 */
-void PM_WaterMove()
+void
+PM_WaterMove()
 {
-	int	   i;
-	vec3_t wishvel {};
-	float  wishspeed;
+	int i;
+	vec3_t wishvel{};
+	float wishspeed;
 	vec3_t wishdir;
 
 	//
@@ -835,14 +852,15 @@ PM_AirMove
 
 ===================
 */
-void PM_AirMove()
+void
+PM_AirMove()
 {
-	int	   i;
-	vec3_t wishvel {};
-	float  fmove, smove;
+	int i;
+	vec3_t wishvel{};
+	float fmove, smove;
 	vec3_t wishdir;
-	float  wishspeed;
-	float  maxspeed;
+	float wishspeed;
+	float maxspeed;
 
 	fmove = pm->cmd.forwardmove;
 	smove = pm->cmd.sidemove;
@@ -888,7 +906,7 @@ void PM_AirMove()
 		PM_StepSlideMove();
 	}
 	else if (pm->groundentity)
-	{						 // walking on ground
+	{ // walking on ground
 		pml.velocity[2] = 0; //!!! this is before the accel
 		PM_Accelerate(wishdir, wishspeed, pm_accelerate);
 
@@ -919,7 +937,8 @@ void PM_AirMove()
 	}
 }
 
-inline void PM_GetWaterLevel(const vec3_t &position, water_level_t &level, contents_t &type)
+inline void
+PM_GetWaterLevel(const vec3_t &position, water_level_t &level, contents_t &type)
 {
 	//
 	// get waterlevel, accounting for ducking
@@ -927,7 +946,7 @@ inline void PM_GetWaterLevel(const vec3_t &position, water_level_t &level, conte
 	level = WATER_NONE;
 	type = CONTENTS_NONE;
 
-	int32_t sample2 = (int) (pm->s.viewheight - pm->mins[2]);
+	int32_t sample2 = (int)(pm->s.viewheight - pm->mins[2]);
 
 	vec3_t point = position;
 
@@ -958,10 +977,11 @@ inline void PM_GetWaterLevel(const vec3_t &position, water_level_t &level, conte
 PM_CatagorizePosition
 =============
 */
-void PM_CatagorizePosition()
+void
+PM_CatagorizePosition()
 {
-	vec3_t	   point {};
-	trace_t	   trace;
+	vec3_t point{};
+	trace_t trace;
 
 	// if the player hull point one unit down is solid, the player
 	// is on ground
@@ -1025,7 +1045,7 @@ void PM_CatagorizePosition()
 				}
 
 				// [Paril-KEX] calculate impact delta; this also fixes triple jumping
-				vec3_t clipped_velocity {};
+				vec3_t clipped_velocity{};
 				PM_ClipVelocity(pml.velocity, pm->groundplane.normal, clipped_velocity, 1.01f);
 
 				pm->impact_delta = pml.start_velocity[2] - clipped_velocity[2];
@@ -1054,13 +1074,14 @@ void PM_CatagorizePosition()
 PM_CheckJump
 =============
 */
-void PM_CheckJump()
+void
+PM_CheckJump()
 {
 	if (pm->s.pm_flags & PMF_TIME_LAND)
 	{ // hasn't been long enough since landing to jump again
 		return;
 	}
-	
+
 	if (!(pm->cmd.buttons & BUTTON_JUMP))
 	{ // not holding jump
 		pm->s.pm_flags &= ~PMF_JUMP_HELD;
@@ -1100,10 +1121,11 @@ void PM_CheckJump()
 PM_CheckSpecialMovement
 =============
 */
-void PM_CheckSpecialMovement()
+void
+PM_CheckSpecialMovement()
 {
-	vec3_t	spot;
-	vec3_t	flatforward {};
+	vec3_t spot;
+	vec3_t flatforward{};
 	trace_t trace;
 
 	if (pm->s.pm_time)
@@ -1127,8 +1149,7 @@ void PM_CheckSpecialMovement()
 
 	// check for water jump
 	// [Paril-KEX] don't try waterjump if we're moving against where we'll hop
-	if (!(pm->cmd.buttons & BUTTON_JUMP)
-		&& pm->cmd.forwardmove <= 0)
+	if (!(pm->cmd.buttons & BUTTON_JUMP) && pm->cmd.forwardmove <= 0)
 		return;
 
 	if (pm->waterlevel != WATER_WAIST)
@@ -1156,7 +1177,7 @@ void PM_CheckSpecialMovement()
 	float time = 0.1f;
 	bool has_time = true;
 
-	for (size_t i = 0; i < min(50, (int32_t) (10 * (800.f / pm->s.gravity))); i++)
+	for (size_t i = 0; i < min(50, (int32_t)(10 * (800.f / pm->s.gravity))); i++)
 	{
 		waterjump_vel[2] -= pm->s.gravity * time;
 
@@ -1167,7 +1188,7 @@ void PM_CheckSpecialMovement()
 	}
 
 	// snap down to ground
-	trace = PM_Trace(waterjump_origin, pm->mins, pm->maxs, waterjump_origin - vec3_t { 0, 0, 2.f }, MASK_SOLID);
+	trace = PM_Trace(waterjump_origin, pm->mins, pm->maxs, waterjump_origin - vec3_t{0, 0, 2.f}, MASK_SOLID);
 
 	// can't stand here
 	if (trace.fraction == 1.0f || trace.plane.normal.z < 0.7f ||
@@ -1203,15 +1224,16 @@ void PM_CheckSpecialMovement()
 PM_FlyMove
 ===============
 */
-void PM_FlyMove(bool doclip)
+void
+PM_FlyMove(bool doclip)
 {
-	float	speed;
-	float	currentspeed, addspeed;
-	int		i;
-	vec3_t	wishvel {};
-	float	fmove, smove;
-	vec3_t	wishdir;
-	float	wishspeed;
+	float speed;
+	float currentspeed, addspeed;
+	int i;
+	vec3_t wishvel{};
+	float fmove, smove;
+	vec3_t wishdir;
+	float wishspeed;
 
 	pm->s.viewheight = doclip ? 0 : 22;
 
@@ -1299,7 +1321,8 @@ void PM_FlyMove(bool doclip)
 	}
 }
 
-void PM_SetDimensions()
+void
+PM_SetDimensions()
 {
 	pm->mins[0] = -16;
 	pm->mins[1] = -16;
@@ -1329,9 +1352,10 @@ void PM_SetDimensions()
 	}
 }
 
-inline bool PM_AboveWater()
+inline bool
+PM_AboveWater()
 {
-	const vec3_t below = pml.origin - vec3_t{ 0, 0, 8 };
+	const vec3_t below = pml.origin - vec3_t{0, 0, 8};
 
 	bool solid_below = pm->trace(pml.origin, &pm->mins, &pm->maxs, below, pm->player, MASK_SOLID).fraction < 1.0f;
 
@@ -1353,7 +1377,8 @@ PM_CheckDuck
 Sets mins, maxs, and pm->viewheight
 ==============
 */
-bool PM_CheckDuck()
+bool
+PM_CheckDuck()
 {
 	if (pm->s.pm_type == PM_GIB)
 		return false;
@@ -1378,7 +1403,7 @@ bool PM_CheckDuck()
 		if (!(pm->s.pm_flags & PMF_DUCKED))
 		{
 			// check that duck won't be blocked
-			vec3_t check_maxs = { pm->maxs[0], pm->maxs[1], 4 };
+			vec3_t check_maxs = {pm->maxs[0], pm->maxs[1], 4};
 			trace = PM_Trace(pml.origin, pm->mins, check_maxs, pml.origin);
 			if (!trace.allsolid)
 			{
@@ -1392,7 +1417,7 @@ bool PM_CheckDuck()
 		if (pm->s.pm_flags & PMF_DUCKED)
 		{
 			// try to stand up
-			vec3_t check_maxs = { pm->maxs[0], pm->maxs[1], 32 };
+			vec3_t check_maxs = {pm->maxs[0], pm->maxs[1], 32};
 			trace = PM_Trace(pml.origin, pm->mins, check_maxs, pml.origin);
 			if (!trace.allsolid)
 			{
@@ -1414,7 +1439,8 @@ bool PM_CheckDuck()
 PM_DeadMove
 ==============
 */
-void PM_DeadMove()
+void
+PM_DeadMove()
 {
 	float forward;
 
@@ -1436,7 +1462,8 @@ void PM_DeadMove()
 	}
 }
 
-bool PM_GoodPosition()
+bool
+PM_GoodPosition()
 {
 	if (pm->s.pm_type == PM_NOCLIP)
 		return true;
@@ -1454,7 +1481,8 @@ On exit, the origin will have a value that is pre-quantized to the PMove
 precision of the network channel and in a valid position.
 ================
 */
-void PM_SnapPosition()
+void
+PM_SnapPosition()
 {
 	pm->s.velocity = pml.velocity;
 	pm->s.origin = pml.origin;
@@ -1462,7 +1490,8 @@ void PM_SnapPosition()
 	if (PM_GoodPosition())
 		return;
 
-	if (G_FixStuckObject_Generic(pm->s.origin, pm->mins, pm->maxs, PM_Trace_Auto) == stuck_result_t::NO_GOOD_POSITION) {
+	if (G_FixStuckObject_Generic(pm->s.origin, pm->mins, pm->maxs, PM_Trace_Auto) == stuck_result_t::NO_GOOD_POSITION)
+	{
 		pm->s.origin = pml.previous_origin;
 		return;
 	}
@@ -1474,11 +1503,12 @@ PM_InitialSnapPosition
 
 ================
 */
-void PM_InitialSnapPosition()
+void
+PM_InitialSnapPosition()
 {
-	int					   x, y, z;
-	vec3_t				base;
-	constexpr int		   offset[3] = { 0, -1, 1 };
+	int x, y, z;
+	vec3_t base;
+	constexpr int offset[3] = {0, -1, 1};
 
 	base = pm->s.origin;
 
@@ -1508,7 +1538,8 @@ PM_ClampAngles
 
 ================
 */
-void PM_ClampAngles()
+void
+PM_ClampAngles()
 {
 	if (pm->s.pm_flags & PMF_TIME_TELEPORT)
 	{
@@ -1531,10 +1562,11 @@ void PM_ClampAngles()
 }
 
 // [Paril-KEX]
-static void PM_ScreenEffects()
+static void
+PM_ScreenEffects()
 {
 	// add for contents
-	vec3_t vieworg = pml.origin + pm->viewoffset + vec3_t{ 0, 0, (float) pm->s.viewheight };
+	vec3_t vieworg = pml.origin + pm->viewoffset + vec3_t{0, 0, (float)pm->s.viewheight};
 	contents_t contents = pm->pointcontents(vieworg);
 
 	if (contents & (CONTENTS_LAVA | CONTENTS_SLIME | CONTENTS_WATER))
@@ -1557,7 +1589,8 @@ Pmove
 Can be called by either the server or the client
 ================
 */
-void Pmove(pmove_t *pmove)
+void
+Pmove(pmove_t *pmove)
 {
 	pm = pmove;
 

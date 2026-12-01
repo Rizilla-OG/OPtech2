@@ -29,25 +29,23 @@ static int sound_attack;
 static int sound_sight;
 
 // Run
-static mframe_t army_frames_run [] =
-{
-	{ai_run, 11, NULL},
-	{ai_run, 15, NULL},
-	{ai_run, 10, NULL},
-	{ai_run, 10, NULL},
+static mframe_t army_frames_run[] =
+	{
+		{ai_run, 11, NULL},
+		{ai_run, 15, NULL},
+		{ai_run, 10, NULL},
+		{ai_run, 10, NULL},
 
-	{ai_run, 8, NULL},
-	{ai_run, 15, NULL},
-	{ai_run, 10, NULL},
-	{ai_run, 8, NULL}
-};
+		{ai_run, 8, NULL},
+		{ai_run, 15, NULL},
+		{ai_run, 10, NULL},
+		{ai_run, 8, NULL}};
 
 mmove_t army_move_run = {
 	FRAME_run1,
 	FRAME_run8,
 	army_frames_run,
-	NULL
-};
+	NULL};
 
 void
 army_run(edict_t *self)
@@ -58,9 +56,9 @@ army_run(edict_t *self)
 static void
 army_fire(edict_t *self)
 {
-	vec3_t	start;
-	vec3_t	end;
-	vec3_t	dir;
+	vec3_t start;
+	vec3_t end;
+	vec3_t dir;
 
 	VectorCopy(self->enemy->s.origin, end);
 	VectorCopy(self->s.origin, start);
@@ -73,27 +71,25 @@ army_fire(edict_t *self)
 }
 
 // Attack
-static mframe_t army_frames_attack [] =
-{
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
+static mframe_t army_frames_attack[] =
+	{
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
 
-	{ai_charge, 0, army_fire},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
+		{ai_charge, 0, army_fire},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
 
-	{ai_charge, 0, NULL}
-};
+		{ai_charge, 0, NULL}};
 
 mmove_t army_move_attack = {
 	FRAME_shoot1,
 	FRAME_shoot9,
 	army_frames_attack,
-	army_run
-};
+	army_run};
 
 void
 army_attack(edict_t *self)
@@ -121,65 +117,61 @@ army_search(edict_t *self)
 }
 
 // Pain (2)
-static mframe_t army_frames_pain2 [] =
-{
-	{ai_move, 0, NULL},
-	{ai_move, 13, NULL},
-	{ai_move, 9, NULL},
-	{ai_move, 0, NULL},
+static mframe_t army_frames_pain2[] =
+	{
+		{ai_move, 0, NULL},
+		{ai_move, 13, NULL},
+		{ai_move, 9, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 2, NULL},
-	{ai_move, 0, NULL}
-};
+		{ai_move, 2, NULL},
+		{ai_move, 0, NULL}};
 
 mmove_t army_move_pain2 = {
 	FRAME_painb1,
 	FRAME_painb14,
 	army_frames_pain2,
-	army_run
-};
+	army_run};
 
 // Pain (3)
-static mframe_t army_frames_pain3 [] =
-{
-	{ai_move, 0, NULL},
-	{ai_move, 1, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+static mframe_t army_frames_pain3[] =
+	{
+		{ai_move, 0, NULL},
+		{ai_move, 1, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 1, NULL},
-	{ai_move, 1, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 1, NULL},
+		{ai_move, 1, NULL},
+		{ai_move, 1, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 1, NULL},
 
-	{ai_move, 4, NULL},
-	{ai_move, 3, NULL},
-	{ai_move, 6, NULL},
-	{ai_move, 8, NULL},
+		{ai_move, 4, NULL},
+		{ai_move, 3, NULL},
+		{ai_move, 6, NULL},
+		{ai_move, 8, NULL},
 
-	{ai_move, 2, NULL}
-};
+		{ai_move, 2, NULL}};
 
 mmove_t army_move_pain3 = {
 	FRAME_painc1,
 	FRAME_painc13,
 	army_frames_pain3,
-	army_run
-};
+	army_run};
 
 void
 army_pain(edict_t *self, edict_t *other /* unused */,
-		float kick /* unused */, int damage)
+	float kick /* unused */, int damage)
 {
 	float r;
 
@@ -221,53 +213,49 @@ army_dead(edict_t *self)
 }
 
 // Death (1)
-static mframe_t army_frames_death1 [] =
-{
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+static mframe_t army_frames_death1[] =
+	{
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL}};
 
 mmove_t army_move_death1 = {
 	FRAME_death1,
 	FRAME_death10,
 	army_frames_death1,
-	army_dead
-};
+	army_dead};
 
 // Death (2)
-static mframe_t army_frames_death2 [] =
-{
-	{ai_move, 0, NULL},
-	{ai_move, -5, NULL},
-	{ai_move, -4, NULL},
-	{ai_move, -13, NULL},
+static mframe_t army_frames_death2[] =
+	{
+		{ai_move, 0, NULL},
+		{ai_move, -5, NULL},
+		{ai_move, -4, NULL},
+		{ai_move, -13, NULL},
 
-	{ai_move, -3, NULL},
-	{ai_move, -4, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, -3, NULL},
+		{ai_move, -4, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL}};
 
 mmove_t army_move_death2 = {
 	FRAME_deathc1,
 	FRAME_deathc11,
 	army_frames_death2,
-	army_dead
-};
+	army_dead};
 
 void
 army_die(edict_t *self, edict_t *inflictor, edict_t *attacker, int damage, const vec3_t point)

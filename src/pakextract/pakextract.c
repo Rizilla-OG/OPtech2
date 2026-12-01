@@ -58,7 +58,7 @@ Sys_Error(const char *error, ...)
 	vprintf(error, argptr);
 	va_end(argptr);
 
-	exit (0);
+	exit(0);
 }
 
 void
@@ -69,7 +69,7 @@ Com_Error(int code, const char *fmt, ...)
 	vprintf(fmt, argptr);
 	va_end(argptr);
 
-	exit (0);
+	exit(0);
 }
 
 #if _WIN32
@@ -110,7 +110,8 @@ Sys_Mkdir(const char *path)
 
 /* Extract code */
 
-enum {
+enum
+{
 	PAK_MODE_Q2, // standard Quake/Quake2 pak
 	PAK_MODE_SIN,
 	PAK_MODE_DK,
@@ -122,27 +123,27 @@ enum {
 
 static int pak_mode = PAK_MODE_Q2;
 
-static const char* PAK_MODE_NAMES[_NUM_PAK_MODES] = {
-	"Quake(2)",     // PAK_MODE_Q2
-	"Sin",          // PAK_MODE_SIN
-	"Daikatana",    // PAK_MODE_DK
+static const char *PAK_MODE_NAMES[_NUM_PAK_MODES] = {
+	"Quake(2)", // PAK_MODE_Q2
+	"Sin", // PAK_MODE_SIN
+	"Daikatana", // PAK_MODE_DK
 	"Sin Reloaded", // PAK_MODE_SIN_RELOADED
-	"DAT",          // PAK_MODE_DAT
+	"DAT", // PAK_MODE_DAT
 };
 
 static const int HDR_LEN[_NUM_PAK_MODES] = {
-	sizeof(dpackfile_t),   // PAK_MODE_Q2
-	sizeof(dsinfile_t),    // PAK_MODE_SIN
+	sizeof(dpackfile_t), // PAK_MODE_Q2
+	sizeof(dsinfile_t), // PAK_MODE_SIN
 	sizeof(dpackdkfile_t), // PAK_MODE_DK
-	sizeof(dsinrfile_t),    // PAK_MODE_SIN_RELOADED
-	sizeof(ddatfile_t),    // PAK_MODE_DAT
+	sizeof(dsinrfile_t), // PAK_MODE_SIN_RELOADED
+	sizeof(ddatfile_t), // PAK_MODE_DAT
 };
 
 static const int DIR_FILENAME_LEN[_NUM_PAK_MODES] = {
-	sizeof(((dpackfile_t *)0)->name),  // PAK_MODE_Q2
+	sizeof(((dpackfile_t *)0)->name), // PAK_MODE_Q2
 	sizeof(((dsinfile_t *)0)->name), // PAK_MODE_SIN
-	sizeof(((dpackdkfile_t *)0)->name),  // PAK_MODE_DK
-	0,   // PAK_MODE_SIN_RELOADED
+	sizeof(((dpackdkfile_t *)0)->name), // PAK_MODE_DK
+	0, // PAK_MODE_SIN_RELOADED
 	sizeof(((ddatfile_t *)0)->name), // PAK_MODE_DAT
 };
 
@@ -185,9 +186,9 @@ mktree(const char *s)
 	int i;
 	int sLen = strlen(s);
 
-	strncpy(dir, s, sizeof(dir)-1);
+	strncpy(dir, s, sizeof(dir) - 1);
 
-	for(i=1; i<sLen; ++i)
+	for (i = 1; i < sLen; ++i)
 	{
 		if (dir[i] == '/')
 		{
@@ -340,8 +341,8 @@ read_header(FILE *fd, const char *filename)
 	// Note that this check is not reliable, it could pass and it could still be the wrong kind of pak!
 	if ((header.dir_length % direntry_len) != 0)
 	{
-		const char* curmode = PAK_MODE_NAMES[pak_mode];
-		const char* othermode = (pak_mode != PAK_MODE_DK) ? "Daikatana" : "Quake(2)";
+		const char *curmode = PAK_MODE_NAMES[pak_mode];
+		const char *othermode = (pak_mode != PAK_MODE_DK) ? "Daikatana" : "Quake(2)";
 		fprintf(stderr, "Corrupt pak file - maybe it's not %s format but %s format?\n", curmode, othermode);
 
 		if (pak_mode != PAK_MODE_DK)
@@ -360,7 +361,7 @@ read_header(FILE *fd, const char *filename)
 }
 
 static qboolean
-read_dir_entry(directory* entry, FILE* fd)
+read_dir_entry(directory *entry, FILE *fd)
 {
 	if (pak_mode == PAK_MODE_DAT)
 	{
@@ -445,10 +446,10 @@ read_dir_entry(directory* entry, FILE* fd)
  *         holding the pak to be read
  */
 static directory *
-read_directory(FILE *fd, int listOnly, int* num_entries)
+read_directory(FILE *fd, int listOnly, int *num_entries)
 {
 	size_t i, direntry_len, num_dir_entries;
-	directory* dir;
+	directory *dir;
 
 	direntry_len = HDR_LEN[pak_mode];
 
@@ -479,7 +480,7 @@ read_directory(FILE *fd, int listOnly, int* num_entries)
 
 	for (i = 0; i < num_dir_entries; ++i)
 	{
-		directory* cur = &dir[i];
+		directory *cur = &dir[i];
 
 		if (!read_dir_entry(cur, fd))
 		{
@@ -524,7 +525,7 @@ read_directory(FILE *fd, int listOnly, int* num_entries)
 
 		for (i = 0; i < num_dir_entries; ++i)
 		{
-			directory* cur = &dir[i];
+			directory *cur = &dir[i];
 
 			if (curr_name >= strtmp + header.str_length)
 			{
@@ -543,7 +544,7 @@ read_directory(FILE *fd, int listOnly, int* num_entries)
 	{
 		for (i = 0; i < num_dir_entries; ++i)
 		{
-			directory* cur = &dir[i];
+			directory *cur = &dir[i];
 
 			cur->file_name[sizeof(cur->file_name) - 1] = 0;
 			printf("%s (%d bytes", cur->file_name, cur->file_length);
@@ -563,7 +564,7 @@ read_directory(FILE *fd, int listOnly, int* num_entries)
 }
 
 static void
-extract_compressed(FILE* in, const directory *d)
+extract_compressed(FILE *in, const directory *d)
 {
 	byte *in_buf, *out_buf;
 	FILE *out;
@@ -730,9 +731,9 @@ extract_dat_compressed(FILE *in, const directory *d)
 }
 
 static void
-extract_raw(FILE* in, const directory *d)
+extract_raw(FILE *in, const directory *d)
 {
-	FILE* out = fopen(d->file_name, "wb");
+	FILE *out = fopen(d->file_name, "wb");
 	if (out == NULL)
 	{
 		perror("Could open the outputfile");
@@ -750,7 +751,7 @@ extract_raw(FILE* in, const directory *d)
 		return;
 	}
 
-	while(bytes_left >= sizeof(buf))
+	while (bytes_left >= sizeof(buf))
 	{
 		if (fread(buf, sizeof(buf), 1, in) != 1)
 		{
@@ -803,10 +804,10 @@ extract_files(FILE *fd, directory *dirs, int num_entries)
 {
 	int i;
 
-	for(i=0; i<num_entries; ++i)
+	for (i = 0; i < num_entries; ++i)
 	{
-		const directory* d = &dirs[i];
-	    mktree(d->file_name);
+		const directory *d = &dirs[i];
+		mktree(d->file_name);
 
 		if (d->is_compressed && pak_mode == PAK_MODE_DAT)
 		{
@@ -825,7 +826,7 @@ extract_files(FILE *fd, directory *dirs, int num_entries)
 }
 
 static void
-printUsage(const char* argv0)
+printUsage(const char *argv0)
 {
 
 	fprintf(stderr, "Extractor for Quake/Quake2, Daikatana, Sin, and DAT archives\n");
@@ -841,8 +842,8 @@ main(int argc, char *argv[])
 {
 	directory *d = NULL;
 	FILE *fd = NULL;
-	const char* filename = NULL;
-	const char* out_dir = NULL;
+	const char *filename = NULL;
+	const char *out_dir = NULL;
 	int list_only = 0;
 	int i = 0;
 	int num_entries = 0;
@@ -856,9 +857,9 @@ main(int argc, char *argv[])
 
 	Swap_Init();
 
-	for(i=1; i<argc; ++i)
+	for (i = 1; i < argc; ++i)
 	{
-		const char* arg = argv[i];
+		const char *arg = argv[i];
 		if (strcmp(arg, "-l") == 0)
 		{
 			list_only = 1;
@@ -906,7 +907,7 @@ main(int argc, char *argv[])
 	}
 
 	/* Read the header */
-    if (!read_header(fd, filename))
+	if (!read_header(fd, filename))
 	{
 		fclose(fd);
 		exit(-1);

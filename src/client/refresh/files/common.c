@@ -89,7 +89,7 @@ static cvar_t *r_znear;
  * (shared.c, rand.c, flash.c, mem.c/hunk.c) can link
  */
 void
-R_Printf(int level, const char* msg, ...)
+R_Printf(int level, const char *msg, ...)
 {
 	va_list argptr;
 	va_start(argptr, msg);
@@ -170,7 +170,7 @@ R_GetHeightFog(float *color)
 	}
 
 	factor = (r_newrefdef.vieworg[2] - r_newrefdef.fog.hf_start_dist) /
-		(r_newrefdef.fog.hf_end_dist - r_newrefdef.fog.hf_start_dist);
+			 (r_newrefdef.fog.hf_end_dist - r_newrefdef.fog.hf_start_dist);
 
 	factor = Q_clamp(factor, 0.0f, 1.0f);
 	factor = pow(factor, r_newrefdef.fog.hf_falloff);
@@ -219,7 +219,7 @@ R_CombineBlendWithFog(float *v_blend, qboolean native_fog)
 
 		fog_density = r_newrefdef.fog.density * 10;
 
-		v_blend[3]  += fog_density;
+		v_blend[3] += fog_density;
 
 		v_blend[0] += (r_newrefdef.fog.red / 255.0) * fog_density;
 		v_blend[1] += (r_newrefdef.fog.green / 255.0) * fog_density;

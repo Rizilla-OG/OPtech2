@@ -38,12 +38,12 @@ SV_WipeSavegame(char *savename)
 	Com_DPrintf("SV_WipeSaveGame(%s)\n", savename);
 
 	Com_sprintf(name, sizeof(name), "%s/save/%s/server.ssv",
-				FS_Gamedir(), savename);
+		FS_Gamedir(), savename);
 
 	Sys_Remove(name);
 
 	Com_sprintf(name, sizeof(name), "%s/save/%s/game.ssv",
-				FS_Gamedir(), savename);
+		FS_Gamedir(), savename);
 
 	Sys_Remove(name);
 
@@ -143,7 +143,7 @@ SV_CopySaveGame(char *src, char *dst)
 		Q_strlcpy(name + len, found + len, Q_max(sizeof(name) - len, 0));
 
 		Com_sprintf(name2, sizeof(name2), "%s/save/%s/%s",
-					FS_Gamedir(), dst, found + len);
+			FS_Gamedir(), dst, found + len);
 		CopyFile(name, name2);
 
 		/* change sav to sv2 */
@@ -165,13 +165,13 @@ SV_CleanLevelFileName(char *savename)
 	char *pos;
 
 	pos = savename;
-	while(*pos)
+	while (*pos)
 	{
 		if (*pos == '/' || *pos == '\\')
 		{
 			*pos = '_';
 		}
-		pos ++;
+		pos++;
 	}
 }
 
@@ -189,7 +189,7 @@ SV_WriteLevelFile(void)
 	SV_CleanLevelFileName(savename);
 
 	Com_sprintf(name, sizeof(name), "%s/save/current/%s.sv2",
-				FS_Gamedir(), savename);
+		FS_Gamedir(), savename);
 	f = Q_fopen(name, "wb");
 
 	if (!f)
@@ -342,7 +342,7 @@ SV_WriteServerFile(qboolean autosave)
 	{
 		/* autosaved */
 		Com_sprintf(comment, sizeof(comment), "ENTERING %s",
-				sv.configstrings[CS_NAME]);
+			sv.configstrings[CS_NAME]);
 	}
 
 	fwrite(comment, 1, sizeof(comment), f);
@@ -541,7 +541,7 @@ SV_Loadgame_f(void)
 
 	/* make sure the server.ssv file exists */
 	Com_sprintf(name, sizeof(name), "%s/save/%s/server.ssv",
-				FS_Gamedir(), Cmd_Argv(1));
+		FS_Gamedir(), Cmd_Argv(1));
 	f = Q_fopen(name, "rb");
 
 	if (!f)

@@ -239,7 +239,7 @@ SV_LinkEdict(edict_t *ent)
 	/* set the abs box */
 	if ((ent->solid == SOLID_BSP) &&
 		(ent->s.angles[PITCH] || ent->s.angles[YAW] ||
-		 ent->s.angles[ROLL]))
+			ent->s.angles[ROLL]))
 	{
 		/* expand for rotation */
 		float max;
@@ -306,7 +306,7 @@ SV_LinkEdict(edict_t *ent)
 
 	/* get all leafs, including solids */
 	num_leafs = CM_BoxLeafnums(ent->absmin, ent->absmax,
-			leafs, MAX_TOTAL_ENT_LEAFS, &topnode);
+		leafs, MAX_TOTAL_ENT_LEAFS, &topnode);
 
 	/* set areas */
 	for (i = 0; i < num_leafs; i++)
@@ -326,7 +326,7 @@ SV_LinkEdict(edict_t *ent)
 					(sv.state == ss_loading))
 				{
 					Com_DPrintf("Object touching 3 areas at %f %f %f\n",
-							ent->absmin[0], ent->absmin[1], ent->absmin[2]);
+						ent->absmin[0], ent->absmin[1], ent->absmin[2]);
 				}
 
 				ent->areanum2 = area;
@@ -498,7 +498,7 @@ SV_AreaEdicts_r(areanode_t *node)
 
 int
 SV_AreaEdicts(const vec3_t mins, const vec3_t maxs, edict_t **list,
-		int maxcount, int areatype)
+	int maxcount, int areatype)
 {
 	area_mins = mins;
 	area_maxs = maxs;
@@ -540,7 +540,7 @@ SV_PointContents(const vec3_t p)
 		/* might intersect, so do an exact clip */
 		headnode = SV_HullForEntity(hit);
 		c2 = CM_TransformedPointContents(p, headnode,
-				hit->s.origin, hit->s.angles);
+			hit->s.origin, hit->s.angles);
 
 		contents |= c2;
 	}
@@ -575,8 +575,7 @@ SV_HullForEntity(edict_t *ent)
 
 		mi = ent->s.modelindex;
 
-		model = ((mi >= 0) && (mi < MAX_MODELS)) ?
-			sv.models[mi] : NULL;
+		model = ((mi >= 0) && (mi < MAX_MODELS)) ? sv.models[mi] : NULL;
 
 		if (!model)
 		{
@@ -600,7 +599,7 @@ SV_ClipMoveToEntities(moveclip_t *clip)
 	float *angles;
 
 	num = SV_AreaEdicts(clip->boxmins, clip->boxmaxs, touchlist,
-			MAX_EDICTS, AREA_SOLID);
+		MAX_EDICTS, AREA_SOLID);
 
 	/* be careful, it is possible to have an entity in this
 	   list removed before we get to it (killtriggered) */
@@ -671,14 +670,14 @@ SV_ClipMoveToEntities(moveclip_t *clip)
 		if (touch->svflags & SVF_MONSTER)
 		{
 			trace = CM_TransformedBoxTrace(clip->start, clip->end,
-					clip->mins2, clip->maxs2, headnode, clip->contentmask,
-					touch->s.origin, angles);
+				clip->mins2, clip->maxs2, headnode, clip->contentmask,
+				touch->s.origin, angles);
 		}
 		else
 		{
 			trace = CM_TransformedBoxTrace(clip->start, clip->end,
-					clip->mins, clip->maxs, headnode, clip->contentmask,
-					touch->s.origin, angles);
+				clip->mins, clip->maxs, headnode, clip->contentmask,
+				touch->s.origin, angles);
 		}
 
 		if (trace.allsolid || trace.startsolid ||
@@ -701,7 +700,7 @@ SV_ClipMoveToEntities(moveclip_t *clip)
 
 static void
 SV_TraceBounds(const vec3_t start, const vec3_t mins, const vec3_t maxs,
-		const vec3_t end, vec3_t boxmins, vec3_t boxmaxs)
+	const vec3_t end, vec3_t boxmins, vec3_t boxmaxs)
 {
 	int i;
 
@@ -726,7 +725,7 @@ SV_TraceBounds(const vec3_t start, const vec3_t mins, const vec3_t maxs,
  */
 trace_t
 SV_Trace(const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t end,
-		const edict_t *passedict, int contentmask)
+	const edict_t *passedict, int contentmask)
 {
 	moveclip_t clip;
 
@@ -763,7 +762,7 @@ SV_Trace(const vec3_t start, const vec3_t mins, const vec3_t maxs, const vec3_t 
 
 	/* create the bounding box of the entire move */
 	SV_TraceBounds(start, clip.mins2, clip.maxs2,
-			end, clip.boxmins, clip.boxmaxs);
+		end, clip.boxmins, clip.boxmaxs);
 
 	/* clip to other solid entities */
 	SV_ClipMoveToEntities(&clip);

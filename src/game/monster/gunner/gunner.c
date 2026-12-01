@@ -36,8 +36,8 @@ static int sound_open;
 static int sound_search;
 static int sound_sight;
 
-static int  sound_step;
-static int  sound_step2;
+static int sound_step;
+static int sound_step2;
 
 mmove_t gunner_move_fidget = {0};
 mmove_t gunner_move_stand = {0};
@@ -169,15 +169,13 @@ static mframe_t gunner_frames_fidget[] = {
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL}
-};
+	{ai_stand, 0, NULL}};
 
 static const mmove_t gunner_move_fidget_static = {
 	FRAME_stand31,
 	FRAME_stand70,
 	gunner_frames_fidget,
-	gunner_stand
-};
+	gunner_stand};
 
 static void
 gunner_fidget(edict_t *self)
@@ -235,15 +233,13 @@ static mframe_t gunner_frames_stand[] = {
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
-	{ai_stand, 0, gunner_fidget}
-};
+	{ai_stand, 0, gunner_fidget}};
 
 static const mmove_t gunner_move_stand_static = {
 	FRAME_stand01,
 	FRAME_stand30,
 	gunner_frames_stand,
-	NULL
-};
+	NULL};
 
 void
 gunner_stand(edict_t *self)
@@ -269,15 +265,13 @@ static mframe_t gunner_frames_walk[] = {
 	{ai_walk, 7, NULL},
 	{ai_walk, 5, NULL},
 	{ai_walk, 7, NULL},
-	{ai_walk, 4, gunner_footstep}
-};
+	{ai_walk, 4, gunner_footstep}};
 
 static const mmove_t gunner_move_walk_static = {
 	FRAME_walk07,
 	FRAME_walk19,
 	gunner_frames_walk,
-	NULL
-};
+	NULL};
 
 void
 gunner_walk(edict_t *self)
@@ -298,15 +292,13 @@ static mframe_t gunner_frames_run[] = {
 	{ai_run, 15, NULL},
 	{ai_run, 10, gunner_footstep},
 	{ai_run, 13, NULL},
-	{ai_run, 6, NULL}
-};
+	{ai_run, 6, NULL}};
 
 static const mmove_t gunner_move_run_static = {
 	FRAME_run01,
 	FRAME_run08,
 	gunner_frames_run,
-	NULL
-};
+	NULL};
 
 void
 gunner_run(edict_t *self)
@@ -333,15 +325,13 @@ static mframe_t gunner_frames_pain3[] = {
 	{ai_move, 1, NULL},
 	{ai_move, 1, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 1, NULL}
-};
+	{ai_move, 1, NULL}};
 
 static const mmove_t gunner_move_pain3_static = {
 	FRAME_pain301,
 	FRAME_pain305,
 	gunner_frames_pain3,
-	gunner_run
-};
+	gunner_run};
 
 static mframe_t gunner_frames_pain2[] = {
 	{ai_move, -2, NULL},
@@ -351,15 +341,13 @@ static mframe_t gunner_frames_pain2[] = {
 	{ai_move, -1, NULL},
 	{ai_move, -7, NULL},
 	{ai_move, -2, NULL},
-	{ai_move, -7, gunner_footstep}
-};
+	{ai_move, -7, gunner_footstep}};
 
 static const mmove_t gunner_move_pain2_static = {
 	FRAME_pain201,
 	FRAME_pain208,
 	gunner_frames_pain2,
-	gunner_run
-};
+	gunner_run};
 
 static mframe_t gunner_frames_pain1[] = {
 	{ai_move, 2, NULL},
@@ -379,19 +367,17 @@ static mframe_t gunner_frames_pain1[] = {
 	{ai_move, -2, NULL},
 	{ai_move, -2, NULL},
 	{ai_move, 0, gunner_footstep},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t gunner_move_pain1_static = {
 	FRAME_pain101,
 	FRAME_pain118,
 	gunner_frames_pain1,
-	gunner_run
-};
+	gunner_run};
 
 void
 gunner_pain(edict_t *self, edict_t *other /* unused */,
-		float kick /* unused */, int damage)
+	float kick /* unused */, int damage)
 {
 	if (!self)
 	{
@@ -477,20 +463,18 @@ static mframe_t gunner_frames_death[] = {
 	{ai_move, 6, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t gunner_move_death_static = {
 	FRAME_death01,
 	FRAME_death11,
 	gunner_frames_death,
-	gunner_dead
-};
+	gunner_dead};
 
 void
 gunner_die(edict_t *self, edict_t *inflictor /* unused */,
-		edict_t *attacker /* unused */, int damage,
-		const vec3_t point)
+	edict_t *attacker /* unused */, int damage,
+	const vec3_t point)
 {
 	if (!self)
 	{
@@ -509,7 +493,7 @@ gunner_die(edict_t *self, edict_t *inflictor /* unused */,
 		for (n = 0; n < 2; n++)
 		{
 			ThrowGib(self, "models/objects/gibs/bone/tris.md2",
-					damage, GIB_ORGANIC);
+				damage, GIB_ORGANIC);
 		}
 
 		for (n = 0; n < 4; n++)
@@ -624,15 +608,13 @@ static mframe_t gunner_frames_duck[] = {
 	{ai_move, -1, NULL},
 	{ai_move, -1, NULL},
 	{ai_move, 0, gunner_duck_up},
-	{ai_move, -1, NULL}
-};
+	{ai_move, -1, NULL}};
 
 static const mmove_t gunner_move_duck_static = {
 	FRAME_duck01,
 	FRAME_duck08,
 	gunner_frames_duck,
-	gunner_run
-};
+	gunner_run};
 
 void
 gunner_dodge(edict_t *self, edict_t *attacker, float eta /* unused */,
@@ -692,7 +674,7 @@ GunnerFire(edict_t *self)
 
 	AngleVectors(self->s.angles, forward, right, NULL);
 	M_ProjectFlashSource(self, monster_flash_offset[flash_number],
-			forward, right, start);
+		forward, right, start);
 
 	/* project enemy back a bit and target there */
 	VectorCopy(self->enemy->s.origin, target);
@@ -702,8 +684,8 @@ GunnerFire(edict_t *self)
 	VectorSubtract(target, start, aim);
 	VectorNormalize(aim);
 	monster_fire_bullet(self, start, aim, 3, 4,
-			DEFAULT_BULLET_HSPREAD, DEFAULT_BULLET_VSPREAD,
-			flash_number);
+		DEFAULT_BULLET_HSPREAD, DEFAULT_BULLET_VSPREAD,
+		flash_number);
 }
 
 static qboolean
@@ -733,7 +715,7 @@ gunner_grenade_check(edict_t *self)
 	   lands (pitch solver) instead of a straight line to the target */
 	AngleVectors(self->s.angles, forward, right, NULL);
 	M_ProjectFlashSource(self, monster_flash_offset[MZ2_GUNNER_GRENADE_1],
-			forward, right, start);
+		forward, right, start);
 
 	/* check for blindfire flag */
 	if (self->monsterinfo.aiflags & AI_MANUAL_STEERING)
@@ -834,7 +816,7 @@ GunnerGrenade(edict_t *self)
 
 	AngleVectors(self->s.angles, forward, right, up);
 	M_ProjectFlashSource(self, monster_flash_offset[flash_number],
-			forward, right, start);
+		forward, right, start);
 
 	if (self->enemy)
 	{
@@ -878,15 +860,13 @@ static mframe_t gunner_frames_attack_chain[] = {
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}
-};
+	{ai_charge, 0, NULL}};
 
 static const mmove_t gunner_move_attack_chain_static = {
 	FRAME_attak209,
 	FRAME_attak215,
 	gunner_frames_attack_chain,
-	gunner_fire_chain
-};
+	gunner_fire_chain};
 
 static mframe_t gunner_frames_fire_chain[] = {
 	{ai_charge, 0, GunnerFire},
@@ -896,15 +876,13 @@ static mframe_t gunner_frames_fire_chain[] = {
 	{ai_charge, 0, GunnerFire},
 	{ai_charge, 0, GunnerFire},
 	{ai_charge, 0, GunnerFire},
-	{ai_charge, 0, GunnerFire}
-};
+	{ai_charge, 0, GunnerFire}};
 
 static const mmove_t gunner_move_fire_chain_static = {
 	FRAME_attak216,
 	FRAME_attak223,
 	gunner_frames_fire_chain,
-	gunner_refire_chain
-};
+	gunner_refire_chain};
 
 static mframe_t gunner_frames_endfire_chain[] = {
 	{ai_charge, 0, NULL},
@@ -913,15 +891,13 @@ static mframe_t gunner_frames_endfire_chain[] = {
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, gunner_footstep}
-};
+	{ai_charge, 0, gunner_footstep}};
 
 static const mmove_t gunner_move_endfire_chain_static = {
 	FRAME_attak224,
 	FRAME_attak230,
 	gunner_frames_endfire_chain,
-	gunner_run
-};
+	gunner_run};
 
 /* optech2: face the blind fire target (re-release) */
 static void
@@ -1004,8 +980,7 @@ static const mmove_t gunner_move_attack_grenade_static = {
 	FRAME_attak101,
 	FRAME_attak121,
 	gunner_frames_attack_grenade,
-	gunner_run
-};
+	gunner_run};
 
 void
 gunner_attack(edict_t *self)
@@ -1197,15 +1172,13 @@ static mframe_t gunner_frames_jump[] = {
 	{ai_move, 0, gunner_jump_wait_land},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t gunner_move_jump_static = {
 	FRAME_jump01,
 	FRAME_jump10,
 	gunner_frames_jump,
-	gunner_run
-};
+	gunner_run};
 
 static mframe_t gunner_frames_jump2[] = {
 	{ai_move, -8, NULL},
@@ -1217,15 +1190,13 @@ static mframe_t gunner_frames_jump2[] = {
 	{ai_move, 0, gunner_jump_wait_land},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t gunner_move_jump2_static = {
 	FRAME_jump01,
 	FRAME_jump10,
 	gunner_frames_jump2,
-	gunner_run
-};
+	gunner_run};
 
 static void
 gunner_jump(edict_t *self)
@@ -1370,7 +1341,6 @@ monster_gunner_fix(edict_t *self)
 	M_SetAnimGroupMMove(self, &gunner_move_attack_grenade, &gunner_move_attack_grenade_static, "attack", 0);
 	M_SetAnimGroupMMove(self, &gunner_move_jump, &gunner_move_jump_static, "jump", 0);
 	M_SetAnimGroupMMove(self, &gunner_move_jump2, &gunner_move_jump2_static, "jump", 0);
-
 }
 
 /*

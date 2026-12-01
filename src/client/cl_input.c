@@ -65,9 +65,9 @@ kbutton_t in_strafe;
 static int in_impulse;
 
 // New centerview
-static float center_target;	// total rotation needed to achieve a centered view
-static float center_progress = 1.0f;	// from 0.0 to 1.0
-static int center_start;	// time of centering start
+static float center_target; // total rotation needed to achieve a centered view
+static float center_progress = 1.0f; // from 0.0 to 1.0
+static int center_start; // time of centering start
 
 static void
 KeyDown(kbutton_t *b)
@@ -539,11 +539,11 @@ CL_ClampPitch(void)
 void
 IN_CenterView(void)
 {
-	if (cl_centertime->value <= 0)	// vanilla
+	if (cl_centertime->value <= 0) // vanilla
 	{
 		cl.viewangles[PITCH] = -SHORT2ANGLE(cl.frame.playerstate.pmove.delta_angles[PITCH]);
 	}
-	else	// start centering the view
+	else // start centering the view
 	{
 		center_target = cl.viewangles[PITCH] - SHORT2ANGLE(cl.frame.playerstate.pmove.delta_angles[PITCH]);
 		center_progress = 0.0f;
@@ -773,8 +773,8 @@ CL_SendCmd(void)
 	SZ_Init(&buf, data, sizeof(data));
 
 	if ((cls.realtime > abort_cinematic) && (cl.cinematictime > 0) &&
-			!cl.attractloop && (cls.realtime - cl.cinematictime > 1000) &&
-			(cls.key_dest == key_game))
+		!cl.attractloop && (cls.realtime - cl.cinematictime > 1000) &&
+		(cls.key_dest == key_game))
 	{
 		/* skip the rest of the cinematic */
 		SCR_FinishCinematic();
@@ -818,8 +818,8 @@ CL_SendCmd(void)
 
 	/* calculate a checksum over the move commands */
 	buf.data[checksumIndex] = COM_BlockSequenceCRCByte(
-			buf.data + checksumIndex + 1, buf.cursize - checksumIndex - 1,
-			cls.netchan.outgoing_sequence);
+		buf.data + checksumIndex + 1, buf.cursize - checksumIndex - 1,
+		cls.netchan.outgoing_sequence);
 
 	/* deliver the message */
 	Netchan_Transmit(&cls.netchan, buf.cursize, buf.data);
@@ -828,4 +828,3 @@ CL_SendCmd(void)
 	cmd = &cl.cmds[cls.netchan.outgoing_sequence & (CMD_BACKUP - 1)];
 	memset(cmd, 0, sizeof(*cmd));
 }
-

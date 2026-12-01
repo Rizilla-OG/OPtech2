@@ -51,7 +51,7 @@ SP_info_teleport_destination(edict_t *self) // cppcheck-suppress constParameterP
  */
 void
 trigger_teleport_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	edict_t *dest;
 
@@ -113,7 +113,7 @@ trigger_teleport_touch(edict_t *self, edict_t *other, const cplane_t *plane /* u
 		for (i = 0; i < 3; i++)
 		{
 			other->client->ps.pmove.delta_angles[i] = ANGLE2SHORT(
-					dest->s.angles[i] - other->client->resp.cmd_angles[i]);
+				dest->s.angles[i] - other->client->resp.cmd_angles[i]);
 		}
 
 		VectorClear(other->client->ps.viewangles);
@@ -198,7 +198,7 @@ SP_trigger_teleport(edict_t *self)
 
 void
 trigger_disguise_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	if (!self || !other)
 	{

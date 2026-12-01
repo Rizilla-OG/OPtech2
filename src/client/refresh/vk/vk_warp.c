@@ -47,12 +47,13 @@ static float sky_min, sky_max;
  */
 void
 EmitWaterPolys(const msurface_t *fa, image_t *texture, const float *modelMatrix,
-			  const float *color, qboolean solid_surface)
+	const float *color, qboolean solid_surface)
 {
 	const mpoly_t *bp;
 	int i;
 
-	struct {
+	struct
+	{
 		float model[16];
 		float color[4];
 		float time;
@@ -102,8 +103,7 @@ EmitWaterPolys(const msurface_t *fa, image_t *texture, const float *modelMatrix,
 	VkDeviceSize vboOffset;
 	VkDescriptorSet descriptorSets[] = {
 		texture->vk_texture.descriptorSet,
-		uboDescriptorSet
-	};
+		uboDescriptorSet};
 	int pos_vect = 0, index_pos = 0, total_verts = 0;
 
 	float gamma = 2.1F - vid_gamma->value;
@@ -199,11 +199,11 @@ R_DrawSkyBox(void)
 	unsigned i;
 
 	if (skyrotate)
-	{   /* check for no sky at all */
+	{ /* check for no sky at all */
 		for (i = 0; i < 6; i++)
 		{
 			if ((skymins[0][i] < skymaxs[0][i]) &&
-			    (skymins[1][i] < skymaxs[1][i]))
+				(skymins[1][i] < skymaxs[1][i]))
 			{
 				break;
 			}
@@ -231,11 +231,10 @@ R_DrawSkyBox(void)
 	gamma = 2.1F - vid_gamma->value;
 
 	vkCmdPushConstants(vk_activeCmdbuffer, vk_drawTexQuadPipeline[vk_state.current_renderpass].layout,
-			VK_SHADER_STAGE_FRAGMENT_BIT, PUSH_CONSTANT_VERTEX_SIZE * sizeof(float), sizeof(gamma), &gamma);
+		VK_SHADER_STAGE_FRAGMENT_BIT, PUSH_CONSTANT_VERTEX_SIZE * sizeof(float), sizeof(gamma), &gamma);
 	vkCmdBindDescriptorSets(vk_activeCmdbuffer, VK_PIPELINE_BIND_POINT_GRAPHICS,
-			vk_drawSkyboxPipeline.layout, 1, 1, &uboDescriptorSet, 1, &uboOffset);
+		vk_drawSkyboxPipeline.layout, 1, 1, &uboDescriptorSet, 1, &uboOffset);
 	vkCmdBindIndexBuffer(vk_activeCmdbuffer, *buffer, dstOffset, VK_INDEX_TYPE_UINT16);
-
 
 	for (i = 0; i < 6; i++)
 	{
@@ -248,7 +247,7 @@ R_DrawSkyBox(void)
 		}
 
 		if (skymins[0][i] >= skymaxs[0][i] ||
-		    skymins[1][i] >= skymaxs[1][i])
+			skymins[1][i] >= skymaxs[1][i])
 		{
 			continue;
 		}
@@ -262,7 +261,7 @@ R_DrawSkyBox(void)
 	}
 
 	vertData = QVk_GetVertexBuffer(
-		sizeof(mvtx_t)* 4 * numVisible, &vbo, &vboOffset);
+		sizeof(mvtx_t) * 4 * numVisible, &vbo, &vboOffset);
 
 	for (i = 0; i < numVisible; i++)
 	{
@@ -270,13 +269,13 @@ R_DrawSkyBox(void)
 		const unsigned face = visibleFaces[i];
 
 		R_MakeSkyVec(skymins[0][face], skymins[1][face], face,
-				&skyVerts[0], r_worldmodel, sky_min, sky_max);
+			&skyVerts[0], r_worldmodel, sky_min, sky_max);
 		R_MakeSkyVec(skymins[0][face], skymaxs[1][face], face,
-				&skyVerts[1], r_worldmodel, sky_min, sky_max);
+			&skyVerts[1], r_worldmodel, sky_min, sky_max);
 		R_MakeSkyVec(skymaxs[0][face], skymaxs[1][face], face,
-				&skyVerts[2], r_worldmodel, sky_min, sky_max);
+			&skyVerts[2], r_worldmodel, sky_min, sky_max);
 		R_MakeSkyVec(skymaxs[0][face], skymins[1][face], face,
-				&skyVerts[3], r_worldmodel, sky_min, sky_max);
+			&skyVerts[3], r_worldmodel, sky_min, sky_max);
 	}
 
 	vkCmdBindVertexBuffers(vk_activeCmdbuffer, 0, 1, &vbo, &vboOffset);
@@ -284,8 +283,7 @@ R_DrawSkyBox(void)
 	for (i = 0; i < numVisible; i++)
 	{
 		VkDescriptorSet descriptorSets[] = {
-			sky_images[skytexorder[visibleFaces[i]]]->vk_texture.descriptorSet
-		};
+			sky_images[skytexorder[visibleFaces[i]]]->vk_texture.descriptorSet};
 
 		vkCmdBindDescriptorSets(vk_activeCmdbuffer,
 			VK_PIPELINE_BIND_POINT_GRAPHICS,
@@ -309,7 +307,7 @@ RE_SetSky(const char *name, float rotate, int autorotate, const vec3_t axis)
 
 	for (i = 0; i < 6; i++)
 	{
-		image_t	*image;
+		image_t *image;
 
 		image = (image_t *)GetSkyImage(skyname, suf[i],
 			r_palettedtextures->value, (findimage_t)Vk_FindImage);

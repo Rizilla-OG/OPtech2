@@ -108,7 +108,7 @@ Sys_Quit(void)
 		FreeConsole();
 	}
 
-	printf( "------------------------------------\n" );
+	printf("------------------------------------\n");
 
 	/* Close stdout and stderr */
 #ifndef DEDICATED_ONLY
@@ -137,12 +137,11 @@ Sys_Init(void)
 	   above. Testing older version would be a
 	   PITA. */
 	if (!((vinfo.dwMajorVersion > 5) ||
-		((vinfo.dwMajorVersion == 5) &&
-			(vinfo.dwMinorVersion >= 1))))
+			((vinfo.dwMajorVersion == 5) &&
+				(vinfo.dwMinorVersion >= 1))))
 	{
 		Sys_Error("OpenTech2 needs Windows XP or higher!\n");
 	}
-
 
 	if (dedicated->value)
 	{
@@ -160,14 +159,14 @@ Sys_ConsoleInput(void)
 {
 	INPUT_RECORD recs[1024];
 	int ch;
-   	DWORD dummy, numread, numevents;
+	DWORD dummy, numread, numevents;
 
 	if (!dedicated || !dedicated->value)
 	{
 		return NULL;
 	}
 
-	for ( ; ; )
+	for (;;)
 	{
 		if (!GetNumberOfConsoleInputEvents(hinput, &numevents))
 		{
@@ -289,8 +288,8 @@ Sys_ProcessId(void)
 long long
 Sys_Microseconds(void)
 {
-	static LARGE_INTEGER freq = { 0 };
-	static LARGE_INTEGER base = { 0 };
+	static LARGE_INTEGER freq = {0};
+	static LARGE_INTEGER base = {0};
 
 	if (!freq.QuadPart)
 	{
@@ -312,7 +311,7 @@ Sys_Microseconds(void)
 int
 Sys_Milliseconds(void)
 {
-	return (int)(Sys_Microseconds()/1000ll);
+	return (int)(Sys_Microseconds() / 1000ll);
 }
 
 void
@@ -484,7 +483,7 @@ Sys_GetGameAPI(void *parms, void *rerelease_parms, qboolean *rerelease)
 		}
 
 		/* Try gamex86.dll as fallback */
- 		Com_sprintf(name, sizeof(name), "%s/%s", path, "gamex86.dll");
+		Com_sprintf(name, sizeof(name), "%s/%s", path, "gamex86.dll");
 		MultiByteToWideChar(CP_UTF8, 0, name, -1, wname, MAX_OSPATH);
 		game_library = LoadLibraryW(wname);
 
@@ -564,7 +563,7 @@ Sys_IsFile(const char *path)
 
 	// I guess the assumption that if it's not a file or device
 	// then it's a directory is good enough for us?
-	return (fileAttributes & (FILE_ATTRIBUTE_DIRECTORY|FILE_ATTRIBUTE_DEVICE)) == 0;
+	return (fileAttributes & (FILE_ATTRIBUTE_DIRECTORY | FILE_ATTRIBUTE_DEVICE)) == 0;
 }
 
 char *
@@ -594,7 +593,6 @@ Sys_GetHomeDir(void)
 			if ((cur - old) > 1)
 			{
 				*cur = '/';
-
 			}
 
 			old = cur;
@@ -666,8 +664,7 @@ Sys_RemoveDir(const char *path)
 			wcscat(wpathwithfilename, fd.cFileName);
 
 			DeleteFileW(wpathwithfilename);
-		}
-		while (FindNextFileW(hFind, &fd));
+		} while (FindNextFileW(hFind, &fd));
 		FindClose(hFind);
 	}
 
@@ -729,7 +726,7 @@ Sys_LoadLibrary(const char *path, const char *sym, void **handle)
 	if (!module)
 	{
 		Com_Printf("%s failed: LoadLibrary returned %lu on %s\n",
-		           __func__, GetLastError(), path);
+			__func__, GetLastError(), path);
 		return NULL;
 	}
 
@@ -740,7 +737,7 @@ Sys_LoadLibrary(const char *path, const char *sym, void **handle)
 		if (!entry)
 		{
 			Com_Printf("%s failed: GetProcAddress returned %lu on %s\n",
-			           __func__, GetLastError(), path);
+				__func__, GetLastError(), path);
 			FreeLibrary(module);
 			return NULL;
 		}
@@ -802,10 +799,13 @@ Sys_RedirectStdout(void)
 	WCHAR wpath_stderr[MAX_OSPATH];
 	const char *tmp;
 
-	if (is_portable) {
+	if (is_portable)
+	{
 		tmp = Sys_GetBinaryDir();
 		Q_strlcpy(dir, tmp, sizeof(dir));
-	} else {
+	}
+	else
+	{
 		tmp = Sys_GetHomeDir();
 		Q_strlcpy(dir, tmp, sizeof(dir));
 	}
@@ -832,7 +832,8 @@ Sys_RedirectStdout(void)
 
 // This one is windows specific.
 
-typedef enum YQ2_PROCESS_DPI_AWARENESS {
+typedef enum YQ2_PROCESS_DPI_AWARENESS
+{
 	YQ2_PROCESS_DPI_UNAWARE = 0,
 	YQ2_PROCESS_SYSTEM_DPI_AWARE = 1,
 	YQ2_PROCESS_PER_MONITOR_DPI_AWARE = 2
@@ -842,20 +843,18 @@ void
 Sys_SetHighDPIMode(void)
 {
 	/* For Vista, Win7 and Win8 */
-	BOOL(WINAPI *SetProcessDPIAware)(void) = NULL;
+	BOOL(WINAPI * SetProcessDPIAware)(void) = NULL;
 
 	/* Win8.1 and later */
-	HRESULT(WINAPI *SetProcessDpiAwareness)(YQ2_PROCESS_DPI_AWARENESS dpiAwareness) = NULL;
-
+	HRESULT(WINAPI * SetProcessDpiAwareness)(YQ2_PROCESS_DPI_AWARENESS dpiAwareness) = NULL;
 
 	HINSTANCE userDLL = LoadLibrary("USER32.DLL");
 
 	if (userDLL)
 	{
-		SetProcessDPIAware = (BOOL(WINAPI *)(void)) GetProcAddress(userDLL,
-				"SetProcessDPIAware");
+		SetProcessDPIAware = (BOOL(WINAPI *)(void))GetProcAddress(userDLL,
+			"SetProcessDPIAware");
 	}
-
 
 	HINSTANCE shcoreDLL = LoadLibrary("SHCORE.DLL");
 
@@ -865,11 +864,12 @@ Sys_SetHighDPIMode(void)
 			GetProcAddress(shcoreDLL, "SetProcessDpiAwareness");
 	}
 
-
-	if (SetProcessDpiAwareness) {
+	if (SetProcessDpiAwareness)
+	{
 		SetProcessDpiAwareness(YQ2_PROCESS_PER_MONITOR_DPI_AWARE);
 	}
-	else if (SetProcessDPIAware) {
+	else if (SetProcessDPIAware)
+	{
 		SetProcessDPIAware();
 	}
 }

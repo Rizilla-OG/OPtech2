@@ -44,64 +44,63 @@ static const VkDescriptorSet *world_smaa_view = NULL;
 static qboolean world_warp_wanted;
 static qboolean RE_IsHighDPIaware = false;
 
-refimport_t	ri;
+refimport_t ri;
 
 static size_t r_time1;
 model_t *r_worldmodel;
 
 vkconfig_t vk_config;
-vkstate_t  vk_state;
+vkstate_t vk_state;
 
-image_t		*r_notexture;		// use for bad textures
-image_t		*r_particletexture;	// little dot for particles
-image_t		*r_squaretexture;	// rectangle for particles
-int			c_brush_polys, c_alias_polys;
-static float		v_blend[4];	// final blending color
+image_t *r_notexture; // use for bad textures
+image_t *r_particletexture; // little dot for particles
+image_t *r_squaretexture; // rectangle for particles
+int c_brush_polys, c_alias_polys;
+static float v_blend[4]; // final blending color
 
 //
 // view origin
 //
-vec3_t	vup;
-vec3_t	vpn;
-vec3_t	vright;
-vec3_t	r_origin;
+vec3_t vup;
+vec3_t vpn;
+vec3_t vright;
+vec3_t r_origin;
 
-float	r_projection_matrix[16];
-float	r_view_matrix[16];
-float	r_viewproj_matrix[16];
+float r_projection_matrix[16];
+float r_view_matrix[16];
+float r_viewproj_matrix[16];
 // correction matrix for perspective in Vulkan
-static float r_vulkan_correction[16] = { 1.f,  0.f, 0.f, 0.f,
-										 0.f, -1.f, 0.f, 0.f,
-										 0.f,  0.f, .5f, 0.f,
-										 0.f,  0.f, .5f, 1.f
-										};
+static float r_vulkan_correction[16] = {1.f, 0.f, 0.f, 0.f,
+	0.f, -1.f, 0.f, 0.f,
+	0.f, 0.f, .5f, 0.f,
+	0.f, 0.f, .5f, 1.f};
 //
 // screen size info
 //
 
-cvar_t	*vk_overbrightbits;
-cvar_t	*vk_picmip;
-cvar_t	*vk_finish;
+cvar_t *vk_overbrightbits;
+cvar_t *vk_picmip;
+cvar_t *vk_finish;
 #if defined(__APPLE__)
-cvar_t  *vk_molten_fastmath;
-cvar_t  *vk_molten_metalbuffers;
+cvar_t *vk_molten_fastmath;
+cvar_t *vk_molten_metalbuffers;
 #endif
-cvar_t	*vk_pixel_size;
-cvar_t	*vk_directrender;
-static cvar_t	*vk_particle_size;
-static cvar_t	*vk_particle_att_a;
-static cvar_t	*vk_particle_att_b;
-static cvar_t	*vk_particle_att_c;
-static cvar_t	*vk_particle_min_size;
-static cvar_t	*vk_particle_max_size;
-static cvar_t	*vk_custom_particles;
-cvar_t	*vk_postprocess;
-cvar_t	*vk_texturemode;
-cvar_t	*vk_lmaptexturemode;
-cvar_t	*vk_mip_nearfilter;
-cvar_t	*vk_sampleshading;
-cvar_t	*vk_device_idx;
-static cvar_t	*vk_underwater;
+cvar_t *vk_pixel_size;
+cvar_t *vk_directrender;
+static cvar_t *vk_particle_size;
+static cvar_t *vk_particle_att_a;
+static cvar_t *vk_particle_att_b;
+static cvar_t *vk_particle_att_c;
+static cvar_t *vk_particle_min_size;
+static cvar_t *vk_particle_max_size;
+static cvar_t *vk_custom_particles;
+cvar_t *vk_postprocess;
+cvar_t *vk_texturemode;
+cvar_t *vk_lmaptexturemode;
+cvar_t *vk_mip_nearfilter;
+cvar_t *vk_sampleshading;
+cvar_t *vk_device_idx;
+static cvar_t *vk_underwater;
 
 #if defined(__APPLE__)
 PFN_vkGetPhysicalDeviceMetalFeaturesMVK qvkGetPhysicalDeviceMetalFeaturesMVK;
@@ -114,7 +113,7 @@ R_RotateForEntity(const entity_t *e, float *mvMatrix)
 {
 	Mat_Rotate(mvMatrix, -e->angles[2], 1.f, 0.f, 0.f);
 	Mat_Rotate(mvMatrix, -e->angles[0], 0.f, 1.f, 0.f);
-	Mat_Rotate(mvMatrix,  e->angles[1], 0.f, 0.f, 1.f);
+	Mat_Rotate(mvMatrix, e->angles[1], 0.f, 0.f, 1.f);
 	Mat_Translate(mvMatrix, e->origin[0], e->origin[1], e->origin[2]);
 }
 
@@ -157,12 +156,12 @@ R_DrawSpriteModel(entity_t *currententity, const model_t *currentmodel)
 	VectorMA(currententity->origin, -frame->origin_y * scale[0], up, point);
 	VectorMA(point, (frame->width - frame->origin_x) * scale[1], right, spriteQuad[3]);
 
-	float quadVerts[] = { spriteQuad[0][0], spriteQuad[0][1], spriteQuad[0][2], 0.f, 1.f,
-						  spriteQuad[1][0], spriteQuad[1][1], spriteQuad[1][2], 0.f, 0.f,
-						  spriteQuad[2][0], spriteQuad[2][1], spriteQuad[2][2], 1.f, 0.f,
-						  spriteQuad[0][0], spriteQuad[0][1], spriteQuad[0][2], 0.f, 1.f,
-						  spriteQuad[2][0], spriteQuad[2][1], spriteQuad[2][2], 1.f, 0.f,
-						  spriteQuad[3][0], spriteQuad[3][1], spriteQuad[3][2], 1.f, 1.f };
+	float quadVerts[] = {spriteQuad[0][0], spriteQuad[0][1], spriteQuad[0][2], 0.f, 1.f,
+		spriteQuad[1][0], spriteQuad[1][1], spriteQuad[1][2], 0.f, 0.f,
+		spriteQuad[2][0], spriteQuad[2][1], spriteQuad[2][2], 1.f, 0.f,
+		spriteQuad[0][0], spriteQuad[0][1], spriteQuad[0][2], 0.f, 1.f,
+		spriteQuad[2][0], spriteQuad[2][1], spriteQuad[2][2], 1.f, 0.f,
+		spriteQuad[3][0], spriteQuad[3][1], spriteQuad[3][2], 1.f, 1.f};
 
 	/* Handle RF_FLARE: additive blend */
 	if (currententity->flags & RF_FLARE)
@@ -235,14 +234,14 @@ R_DrawNullModel(entity_t *currententity)
 	verts[1][1] = shadelight[1];
 	verts[1][2] = shadelight[2];
 
-	for (i = 2, j = 0; i < 12; i+=2, j++)
+	for (i = 2, j = 0; i < 12; i += 2, j++)
 	{
-		verts[i][0] = 16 * cos(j*M_PI / 2);
-		verts[i][1] = 16 * sin(j*M_PI / 2);
+		verts[i][0] = 16 * cos(j * M_PI / 2);
+		verts[i][1] = 16 * sin(j * M_PI / 2);
 		verts[i][2] = 0.f;
-		verts[i+1][0] = shadelight[0];
-		verts[i+1][1] = shadelight[1];
-		verts[i+1][2] = shadelight[2];
+		verts[i + 1][0] = shadelight[0];
+		verts[i + 1][1] = shadelight[1];
+		verts[i + 1][2] = shadelight[2];
 	}
 
 	verts[12][0] = 0.f;
@@ -252,11 +251,11 @@ R_DrawNullModel(entity_t *currententity)
 	verts[13][1] = shadelight[1];
 	verts[13][2] = shadelight[2];
 
-	for (i = 23, j = 4; i > 13; i-=2, j--)
+	for (i = 23, j = 4; i > 13; i -= 2, j--)
 	{
-		verts[i-1][0] = 16 * cos(j*M_PI / 2);
-		verts[i-1][1] = 16 * sin(j*M_PI / 2);
-		verts[i-1][2] = 0.f;
+		verts[i - 1][0] = 16 * cos(j * M_PI / 2);
+		verts[i - 1][1] = 16 * sin(j * M_PI / 2);
+		verts[i - 1][2] = 0.f;
 		verts[i][0] = shadelight[0];
 		verts[i][1] = shadelight[1];
 		verts[i][2] = shadelight[2];
@@ -267,9 +266,9 @@ R_DrawNullModel(entity_t *currententity)
 	uint32_t uboOffset;
 	VkDescriptorSet uboDescriptorSet;
 	uint8_t *vertData = QVk_GetVertexBuffer(sizeof(verts), &vbo, &vboOffset);
-	uint8_t *uboData  = QVk_GetUniformBuffer(sizeof(model), &uboOffset, &uboDescriptorSet);
+	uint8_t *uboData = QVk_GetUniformBuffer(sizeof(model), &uboOffset, &uboDescriptorSet);
 	memcpy(vertData, verts, sizeof(verts));
-	memcpy(uboData,  model, sizeof(model));
+	memcpy(uboData, model, sizeof(model));
 
 	Mesh_IndexesRealloc(24);
 	R_GenFanIndexes(vertIdxData, 0, 4);
@@ -404,11 +403,13 @@ R_DrawEntitiesOnList(void)
 	}
 }
 
-typedef struct {
-	float x,y,z,r,g,b,a,u,v;
+typedef struct
+{
+	float x, y, z, r, g, b, a, u, v;
 } vk_pvertex;
 
-typedef struct {
+typedef struct
+{
 	const particle_t *particles;
 	vk_pvertex *visibleParticles;
 	vec3_t up;
@@ -428,7 +429,8 @@ Vk_DrawParticles_Worker(size_t start, size_t end, void *user)
 	for (; i < end; i++)
 	{
 		const particle_t *p = &job->particles[i];
-		YQ2_ALIGNAS_TYPE(unsigned) byte color[4];
+		YQ2_ALIGNAS_TYPE(unsigned)
+		byte color[4];
 		float scale;
 
 		scale = (p->origin[0] - r_origin[0]) * vpn[0] +
@@ -531,14 +533,14 @@ Vk_DrawParticles(int num_particles, const particle_t particles[])
 	if (vk_custom_particles->value == 2)
 	{
 		vkCmdBindDescriptorSets(vk_activeCmdbuffer, VK_PIPELINE_BIND_POINT_GRAPHICS,
-								vk_drawParticlesPipeline.layout, 0, 1,
-								&r_squaretexture->vk_texture.descriptorSet, 0, NULL);
+			vk_drawParticlesPipeline.layout, 0, 1,
+			&r_squaretexture->vk_texture.descriptorSet, 0, NULL);
 	}
 	else
 	{
 		vkCmdBindDescriptorSets(vk_activeCmdbuffer, VK_PIPELINE_BIND_POINT_GRAPHICS,
-								vk_drawParticlesPipeline.layout, 0, 1,
-								&r_particletexture->vk_texture.descriptorSet, 0, NULL);
+			vk_drawParticlesPipeline.layout, 0, 1,
+			&r_particletexture->vk_texture.descriptorSet, 0, NULL);
 	}
 
 	vkCmdBindVertexBuffers(vk_activeCmdbuffer, 0, 1, &vbo, &vboOffset);
@@ -603,11 +605,13 @@ R_DrawParticles(void)
 		if (!r_newrefdef.num_particles)
 			return;
 
-		typedef struct {
+		typedef struct
+		{
 			float x, y, z, r, g, b, a;
 		} ppoint;
 
-		struct {
+		struct
+		{
 			float particleSize;
 			float particleScale;
 			float minPointSize;
@@ -634,7 +638,7 @@ R_DrawParticles(void)
 		uint32_t uboOffset;
 		VkDescriptorSet uboDescriptorSet;
 		ppoint *vertData = (ppoint *)QVk_GetVertexBuffer(sizeof(ppoint) * r_newrefdef.num_particles, &vbo, &vboOffset);
-		uint8_t *uboData  = QVk_GetUniformBuffer(sizeof(particleUbo), &uboOffset, &uboDescriptorSet);
+		uint8_t *uboData = QVk_GetUniformBuffer(sizeof(particleUbo), &uboOffset, &uboDescriptorSet);
 
 		for (i = 0, p = r_newrefdef.particles; i < r_newrefdef.num_particles; i++, p++)
 		{
@@ -653,7 +657,7 @@ R_DrawParticles(void)
 			vertData[i].a = p->alpha;
 		}
 
-		memcpy(uboData,  &particleUbo, sizeof(particleUbo));
+		memcpy(uboData, &particleUbo, sizeof(particleUbo));
 		vkCmdBindDescriptorSets(vk_activeCmdbuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, vk_drawPointParticlesPipeline.layout, 0, 1, &uboDescriptorSet, 1, &uboOffset);
 		vkCmdBindVertexBuffers(vk_activeCmdbuffer, 0, 1, &vbo, &vboOffset);
 		vkCmdDraw(vk_activeCmdbuffer, r_newrefdef.num_particles, 1, 0, 0);
@@ -714,11 +718,12 @@ R_SetupFrame(void)
 			(float)r_newrefdef.y / vid.height,
 			(float)r_newrefdef.width / vid.width,
 			(float)r_newrefdef.height / vid.height,
-			.3f, .3f, .3f, 1.f , RP_UI);
+			.3f, .3f, .3f, 1.f, RP_UI);
 	}
 }
 
-void Mat_Identity(float *matrix)
+void
+Mat_Identity(float *matrix)
 {
 	matrix[0] = 1.f;
 	matrix[1] = 0.f;
@@ -761,7 +766,8 @@ Mat_Mul(const float *m1, const float *m2, float *res)
 	memcpy(res, mul, sizeof(float) * 16);
 }
 
-void Mat_Translate(float *matrix, float x, float y, float z)
+void
+Mat_Translate(float *matrix, float x, float y, float z)
 {
 	const float t[16] = {1.f, 0.f, 0.f, 0.f,
 		0.f, 1.f, 0.f, 0.f,
@@ -771,12 +777,13 @@ void Mat_Translate(float *matrix, float x, float y, float z)
 	Mat_Mul(matrix, t, matrix);
 }
 
-void Mat_Rotate(float *matrix, float deg, float x, float y, float z)
+void
+Mat_Rotate(float *matrix, float deg, float x, float y, float z)
 {
 	double c = cos(deg * M_PI / 180.0);
 	double s = sin(deg * M_PI / 180.0);
 	double cd = 1.0 - c;
-	vec3_t r = { x, y, z };
+	vec3_t r = {x, y, z};
 	VectorNormalize(r);
 
 	const float rot[16] = {(double)r[0] * r[0] * cd + c, (double)r[1] * r[0] * cd + r[2] * s, (double)r[0] * r[2] * cd - r[1] * s, 0.f,
@@ -787,7 +794,8 @@ void Mat_Rotate(float *matrix, float deg, float x, float y, float z)
 	Mat_Mul(matrix, rot, matrix);
 }
 
-void Mat_Scale(float *matrix, float x, float y, float z)
+void
+Mat_Scale(float *matrix, float x, float y, float z)
 {
 	const float s[16] = {x, 0.f, 0.f, 0.f,
 		0.f, y, 0.f, 0.f,
@@ -826,8 +834,9 @@ Mat_Perspective(float *matrix, const float *correction_matrix, float fovy, float
 	Mat_Mul(proj, correction_matrix, matrix);
 }
 
-void Mat_Ortho(float *matrix, float left, float right, float bottom, float top,
-			   float zNear, float zFar)
+void
+Mat_Ortho(float *matrix, float left, float right, float bottom, float top,
+	float zNear, float zFar)
 {
 	float proj[16];
 	memset(proj, 0, sizeof(float) * 16);
@@ -851,10 +860,10 @@ R_SetupVulkan
 static void
 R_SetupVulkan(void)
 {
-	float	r_proj_aspect;
-	float	r_proj_fovx;
-	float	r_proj_fovy;
-	int		x, x2, y2, y, w, h;
+	float r_proj_aspect;
+	float r_proj_fovx;
+	float r_proj_fovy;
+	int x, x2, y2, y, w, h;
 	float dist = R_GetFarValue(r_worldmodel);
 	const float zNear = R_GetNearValue();
 
@@ -926,7 +935,7 @@ R_Flash(void)
 	R_PolyBlend();
 }
 
-static const char*
+static const char *
 R_GetSpeedString(void)
 {
 	static char stbuf[256] = {0};
@@ -985,9 +994,8 @@ RE_RenderView(const refdef_t *fd)
 	}
 
 	VkRect2D scissor = {
-		.offset = { r_newrefdef.x, r_newrefdef.y },
-		.extent = { r_newrefdef.width, r_newrefdef.height }
-	};
+		.offset = {r_newrefdef.x, r_newrefdef.y},
+		.extent = {r_newrefdef.width, r_newrefdef.height}};
 
 	// When rendering the world, scale down scissor proportionally to vk_pixel_size.
 	if (vk_state.current_renderpass == RP_WORLD)
@@ -1030,7 +1038,8 @@ RE_RenderView(const refdef_t *fd)
 	R_Flash();
 }
 
-qboolean RE_EndWorldRenderpass(void)
+qboolean
+RE_EndWorldRenderpass(void)
 {
 	float dummy[PUSH_CONSTANT_VERTEX_SIZE] = {0};
 
@@ -1140,11 +1149,11 @@ qboolean RE_EndWorldRenderpass(void)
 }
 
 static void
-R_SetVulkan2D(const VkViewport* viewport, const VkRect2D* scissor)
+R_SetVulkan2D(const VkViewport *viewport, const VkRect2D *scissor)
 {
 	// player configuration screen renders a model using the UI renderpass, so skip finishing RP_WORLD twice
 	if (!(r_newrefdef.rdflags & RDF_NOWORLDMODEL))
-		if(!RE_EndWorldRenderpass())
+		if (!RE_EndWorldRenderpass())
 			// buffers is not initialized
 			return;
 
@@ -1231,9 +1240,8 @@ RE_RenderFrame(const refdef_t *fd)
 
 	RE_RenderView(fd);
 	R_SetLightLevel(NULL);
-	R_SetVulkan2D (&vk_viewport, &vk_scissor);
+	R_SetVulkan2D(&vk_viewport, &vk_scissor);
 }
-
 
 static void
 R_Register(void)
@@ -1294,7 +1302,7 @@ Vkimp_SetMode(int *pwidth, int *pheight, int mode, int fullscreen)
 	{
 		if (!ri.GLimp_GetDesktopMode(pwidth, pheight))
 		{
-			Com_Printf(" can't detect mode\n" );
+			Com_Printf(" can't detect mode\n");
 			return rserr_invalid_mode;
 		}
 	}
@@ -1338,7 +1346,7 @@ R_SetMode(void)
 	vid.width = r_customwidth->value;
 	vid.height = r_customheight->value;
 
-	if ((err = Vkimp_SetMode((int*)&vid.width, (int*)&vid.height, r_mode->value, fullscreen)) == rserr_ok)
+	if ((err = Vkimp_SetMode((int *)&vid.width, (int *)&vid.height, r_mode->value, fullscreen)) == rserr_ok)
 	{
 		vk_state.prev_mode = r_mode->value;
 	}
@@ -1352,7 +1360,7 @@ R_SetMode(void)
 		}
 
 		// try setting it back to something safe
-		if (Vkimp_SetMode((int*)&vid.width, (int*)&vid.height, vk_state.prev_mode, false) != rserr_ok)
+		if (Vkimp_SetMode((int *)&vid.width, (int *)&vid.height, vk_state.prev_mode, false) != rserr_ok)
 		{
 			Com_Printf("%s() - could not revert to safe mode\n", __func__);
 			return false;
@@ -1576,7 +1584,7 @@ RE_SetPalette(const byte *palette)
 }
 
 void
-R_DrawBeam(entity_t *currententity )
+R_DrawBeam(entity_t *currententity)
 {
 #define NUM_BEAM_SEGS 6
 
@@ -1605,7 +1613,7 @@ R_DrawBeam(entity_t *currententity )
 
 	for (i = 0; i < 6; i++)
 	{
-		RotatePointAroundVector(start_points[i], normalized_direction, perpvec, (360.0 / NUM_BEAM_SEGS)*i);
+		RotatePointAroundVector(start_points[i], normalized_direction, perpvec, (360.0 / NUM_BEAM_SEGS) * i);
 		VectorAdd(start_points[i], origin, start_points[i]);
 		VectorAdd(start_points[i], direction, end_points[i]);
 	}
@@ -1618,7 +1626,7 @@ R_DrawBeam(entity_t *currententity )
 	g *= 1 / 255.0F;
 	b *= 1 / 255.0F;
 
-	float color[4] = { r, g, b, currententity->alpha };
+	float color[4] = {r, g, b, currententity->alpha};
 
 	QVk_BindPipeline(&vk_drawBeamPipeline);
 	VkBuffer vbo;
@@ -1626,9 +1634,8 @@ R_DrawBeam(entity_t *currententity )
 	uint32_t uboOffset;
 	VkDescriptorSet uboDescriptorSet;
 	float (*beamvertex)[3] = (float (*)[3])QVk_GetVertexBuffer(
-			sizeof(float[3]) * NUM_BEAM_SEGS * 4, &vbo, &vboOffset);
-	uint8_t *uboData  = QVk_GetUniformBuffer(sizeof(color), &uboOffset, &uboDescriptorSet);
-
+		sizeof(float[3]) * NUM_BEAM_SEGS * 4, &vbo, &vboOffset);
+	uint8_t *uboData = QVk_GetUniformBuffer(sizeof(color), &uboOffset, &uboDescriptorSet);
 
 	for (i = 0; i < NUM_BEAM_SEGS; i++)
 	{
@@ -1650,7 +1657,7 @@ R_DrawBeam(entity_t *currententity )
 		beamvertex[idx + 3][2] = end_points[(i + 1) % NUM_BEAM_SEGS][2];
 	}
 
-	memcpy(uboData,  color, sizeof(color));
+	memcpy(uboData, color, sizeof(color));
 
 	vkCmdBindDescriptorSets(vk_activeCmdbuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, vk_drawBeamPipeline.layout, 0, 1, &uboDescriptorSet, 1, &uboOffset);
 	vkCmdBindVertexBuffers(vk_activeCmdbuffer, 0, 1, &vbo, &vboOffset);
@@ -1667,7 +1674,7 @@ RE_InitContext(void *win)
 
 	SDL_Window *window = (SDL_Window *)win;
 
-	if(window == NULL)
+	if (window == NULL)
 	{
 		Com_Printf("%s() must not be called with NULL argument!", __func__);
 		return false;
@@ -1704,7 +1711,8 @@ RE_InitContext(void *win)
 	return true;
 }
 
-qboolean Vkimp_CreateSurface(SDL_Window *window)
+qboolean
+Vkimp_CreateSurface(SDL_Window *window)
 {
 #ifdef USE_SDL3
 	if (!SDL_Vulkan_CreateSurface(window, vk_instance, NULL, &vk_surface))
@@ -1713,7 +1721,7 @@ qboolean Vkimp_CreateSurface(SDL_Window *window)
 #endif
 	{
 		Com_Printf("%s() SDL_Vulkan_CreateSurface failed: %s",
-				__func__, SDL_GetError());
+			__func__, SDL_GetError());
 		return false;
 	}
 
@@ -1777,7 +1785,8 @@ RE_IsVsyncActive(void)
 	return vk_present_waits;
 }
 
-static int RE_PrepareForWindow(void)
+static int
+RE_PrepareForWindow(void)
 {
 #ifdef USE_SDL3
 	/* optech2: SDL3 returns true on success (SDL2 returned 0), so this
@@ -1813,7 +1822,6 @@ static int RE_PrepareForWindow(void)
 
 	return SDL_WINDOW_VULKAN;
 }
-
 
 static int
 RE_GetSDLVersion(void)
@@ -1859,7 +1867,7 @@ GetRefAPI(refimport_t imp)
 	refexport.DrawStringScaled = RE_Draw_StringScaled;
 	refexport.DrawTileClear = RE_Draw_TileClear;
 	refexport.DrawFill = RE_Draw_Fill;
-	refexport.DrawFadeScreen= RE_Draw_FadeScreen;
+	refexport.DrawFadeScreen = RE_Draw_FadeScreen;
 	refexport.DrawFillColor = RE_Draw_FillColor;
 	refexport.DrawCharAdvance = RE_Draw_CharAdvance;
 	refexport.DrawStringWidth = R_FontStringWidth; /* optech2: files/font.c */
@@ -1890,7 +1898,7 @@ GetRefAPI(refimport_t imp)
 	// new renderer restart API.
 	ri.Vid_RequestRestart(RESTART_NO);
 
-	Swap_Init ();
+	Swap_Init();
 
 	return refexport;
 }

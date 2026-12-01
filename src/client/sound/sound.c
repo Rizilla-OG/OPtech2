@@ -52,7 +52,6 @@
 /* Minimum amplitude absolute value of signed 16-bit audio data to treat as silence. */
 #define S_MIN_ABS_AMP_16_TO_TREAT_AS_SILENCE (2)
 
-
 vec3_t listener_origin;
 vec3_t listener_forward;
 vec3_t listener_right;
@@ -69,13 +68,13 @@ cvar_t *s_khz;
 cvar_t *s_mixahead;
 cvar_t *s_show;
 cvar_t *s_ambient;
-cvar_t* s_underwater;
-cvar_t* s_underwater_gain_hf;
-cvar_t* s_doppler;
-cvar_t* s_occlusion_strength;
-cvar_t* s_reverb_preset;
-static cvar_t* s_ps_sorting;
-static cvar_t* s_feedback_kind;
+cvar_t *s_underwater;
+cvar_t *s_underwater_gain_hf;
+cvar_t *s_doppler;
+cvar_t *s_occlusion_strength;
+cvar_t *s_reverb_preset;
+static cvar_t *s_ps_sorting;
+static cvar_t *s_feedback_kind;
 
 channel_t channels[MAX_CHANNELS];
 static int num_sfx;
@@ -95,7 +94,7 @@ qboolean snd_is_underwater;
 /* ----------------------------------------------------------------- */
 
 static qboolean
-S_IsShortSilence(const wavinfo_t* info, const void* raw_data)
+S_IsShortSilence(const wavinfo_t *info, const void *raw_data)
 {
 	/* Test only mono-audio data. */
 	if (info->channels != 1)
@@ -119,7 +118,7 @@ S_IsShortSilence(const wavinfo_t* info, const void* raw_data)
 	{
 		/* Unsigned 8-bit audio data. */
 
-		const unsigned char* samples = (const unsigned char*)raw_data;
+		const unsigned char *samples = (const unsigned char *)raw_data;
 		const int sample_count = info->samples * info->width;
 
 		int i;
@@ -138,7 +137,7 @@ S_IsShortSilence(const wavinfo_t* info, const void* raw_data)
 	{
 		/* Signed 16-bit audio data. */
 
-		const short* samples = (const short*)raw_data;
+		const short *samples = (const short *)raw_data;
 		const int sample_count = info->samples * info->width;
 
 		int i;
@@ -163,11 +162,11 @@ S_IsShortSilence(const wavinfo_t* info, const void* raw_data)
 }
 
 static qboolean
-S_IsSilencedMuzzleFlash(const wavinfo_t* info, const void* raw_data, const char* name)
+S_IsSilencedMuzzleFlash(const wavinfo_t *info, const void *raw_data, const char *name)
 {
 	/* Skip the prefix. */
-	static const size_t base_sound_string_length = 6; //strlen("sound/");
-	const char* base_name = name + base_sound_string_length;
+	static const size_t base_sound_string_length = 6; // strlen("sound/");
+	const char *base_name = name + base_sound_string_length;
 
 	/* Match to well-known muzzle flash sound names. */
 	const qboolean is_name_matched =
@@ -192,8 +191,7 @@ S_IsSilencedMuzzleFlash(const wavinfo_t* info, const void* raw_data, const char*
 		strcmp(base_name, "weapons/shotgf1b.wav") == 0 ||
 		strcmp(base_name, "weapons/shotgr1b.wav") == 0 ||
 		strcmp(base_name, "weapons/sshotf1b.wav") == 0 ||
-		false
-	;
+		false;
 
 	if (!is_name_matched)
 	{
@@ -215,8 +213,8 @@ S_LoadCompressed(const char *path, wavinfo_t *info, void **buffer)
 	const char ogg_ext[] = ".ogg";
 	const char mp3_ext[] = ".mp3";
 	char filename[MAX_QPATH];
-	const char* ext;
-	int	len;
+	const char *ext;
+	int len;
 
 	if (!path)
 	{
@@ -272,7 +270,7 @@ S_GetVolume(const byte *data, int sound_length, int width, double *sound_volume)
 		{
 			short sound_sample = LittleShort(*sound_data);
 			*sound_volume += (sound_sample * sound_sample);
-			sound_data ++;
+			sound_data++;
 		}
 	}
 	else if (width == 1)
@@ -284,7 +282,7 @@ S_GetVolume(const byte *data, int sound_length, int width, double *sound_volume)
 			// normilize to 16bit sound;
 			short sound_sample = *sound_data << 8;
 			*sound_volume += (sound_sample * sound_sample);
-			sound_data ++;
+			sound_data++;
 		}
 	}
 	if (sound_length != 0)
@@ -313,7 +311,7 @@ S_GetStatistics(const byte *data, int sound_length, int width, int num_channels,
 			{
 				audio_max = abs(sound_sample);
 			}
-			sound_data ++;
+			sound_data++;
 		}
 	}
 	else if (width == 1)
@@ -328,7 +326,7 @@ S_GetStatistics(const byte *data, int sound_length, int width, int num_channels,
 			{
 				audio_max = abs(sound_sample);
 			}
-			sound_data ++;
+			sound_data++;
 		}
 	}
 
@@ -350,9 +348,8 @@ S_GetStatistics(const byte *data, int sound_length, int width, int num_channels,
 		do
 		{
 			sound_sample = LittleShort(*sound_data);
-			sound_data ++;
-		}
-		while (sound_data < sound_end && abs(sound_sample) < sound_treshold);
+			sound_data++;
+		} while (sound_data < sound_end && abs(sound_sample) < sound_treshold);
 		/* delay_data == (short *)(data + info.dataofs) */
 		*begin_length = (sound_data - delay_data) / num_channels;
 		delay_data = sound_data;
@@ -361,9 +358,8 @@ S_GetStatistics(const byte *data, int sound_length, int width, int num_channels,
 		do
 		{
 			sound_sample = LittleShort(*sound_data);
-			sound_data ++;
-		}
-		while (sound_data < sound_end && abs(sound_sample) < audio_max);
+			sound_data++;
+		} while (sound_data < sound_end && abs(sound_sample) < audio_max);
 		/* fade_data == delay_data */
 		*attack_length = (sound_data - delay_data) / num_channels;
 		fade_data = sound_data;
@@ -372,20 +368,18 @@ S_GetStatistics(const byte *data, int sound_length, int width, int num_channels,
 		sound_data = sound_end;
 		do
 		{
-			sound_data --;
+			sound_data--;
 			sound_sample = LittleShort(*sound_data);
-		}
-		while (sound_data > fade_data && abs(sound_sample) < sound_treshold);
+		} while (sound_data > fade_data && abs(sound_sample) < sound_treshold);
 		*end_length = (sound_end - sound_data) / num_channels;
 		sound_end = sound_data;
 
 		/* fade calculate */
 		do
 		{
-			sound_data --;
+			sound_data--;
 			sound_sample = LittleShort(*sound_data);
-		}
-		while (sound_data > fade_data && abs(sound_sample) < audio_max);
+		} while (sound_data > fade_data && abs(sound_sample) < audio_max);
 		*fade_length = (sound_end - sound_data) / num_channels;
 	}
 	else if (width == 1)
@@ -403,9 +397,8 @@ S_GetStatistics(const byte *data, int sound_length, int width, int num_channels,
 		{
 			// normilize to 16bit sound;
 			sound_sample = *sound_data << 8;
-			sound_data ++;
-		}
-		while (sound_data < sound_end && abs(sound_sample) < sound_treshold);
+			sound_data++;
+		} while (sound_data < sound_end && abs(sound_sample) < sound_treshold);
 		/* delay_data == (short *)(data + info.dataofs) */
 		*begin_length = (sound_data - delay_data) / num_channels;
 		delay_data = sound_data;
@@ -415,9 +408,8 @@ S_GetStatistics(const byte *data, int sound_length, int width, int num_channels,
 		{
 			// normilize to 16bit sound;
 			sound_sample = *sound_data << 8;
-			sound_data ++;
-		}
-		while (sound_data < sound_end && abs(sound_sample) < audio_max);
+			sound_data++;
+		} while (sound_data < sound_end && abs(sound_sample) < audio_max);
 		/* fade_data == delay_data */
 		*attack_length = (sound_data - delay_data) / num_channels;
 		fade_data = sound_data;
@@ -426,22 +418,20 @@ S_GetStatistics(const byte *data, int sound_length, int width, int num_channels,
 		sound_data = sound_end;
 		do
 		{
-			sound_data --;
+			sound_data--;
 			// normilize to 16bit sound;
 			sound_sample = *sound_data << 8;
-		}
-		while (sound_data > fade_data && abs(sound_sample) < sound_treshold);
+		} while (sound_data > fade_data && abs(sound_sample) < sound_treshold);
 		*end_length = (sound_end - sound_data) / num_channels;
 		sound_end = sound_data;
 
 		/* fade calculate */
 		do
 		{
-			sound_data --;
+			sound_data--;
 			// normilize to 16bit sound;
 			sound_sample = *sound_data << 8;
-		}
-		while (sound_data > fade_data && abs(sound_sample) < audio_max);
+		} while (sound_data > fade_data && abs(sound_sample) < audio_max);
 		*fade_length = (sound_end - sound_data) / num_channels;
 	}
 }
@@ -595,8 +585,8 @@ S_LoadSound(sfx_t *s)
 	if (sound_started == SS_OAL)
 	{
 		sc = AL_UploadSfx(s, &info, data + info.dataofs, sound_volume,
-						  begin_length, end_length,
-						  attack_length, fade_length);
+			begin_length, end_length,
+			attack_length, fade_length);
 	}
 	else
 #endif
@@ -604,8 +594,8 @@ S_LoadSound(sfx_t *s)
 		if (sound_started == SS_SDL)
 		{
 			if (!SDL_Cache(s, &info, data + info.dataofs, sound_volume,
-						  begin_length, end_length,
-						  attack_length, fade_length))
+					begin_length, end_length,
+					attack_length, fade_length))
 			{
 				Com_Printf("Pansen!\n");
 				FS_FreeFile(data);
@@ -837,7 +827,7 @@ S_RegisterSexedSound(int entnum, const char *base)
 
 	/* see if we already know of the model specific sound */
 	Com_sprintf(sexedFilename, sizeof(sexedFilename),
-			"#players/%s/%s", model, base + 1);
+		"#players/%s/%s", model, base + 1);
 
 	sfx = S_GetSfxByName(sexedFilename);
 
@@ -855,7 +845,7 @@ S_RegisterSexedSound(int entnum, const char *base)
 
 			/* no, revert to the male sound in the pak0.pak */
 			Com_sprintf(maleFilename, sizeof(maleFilename),
-					"player/male/%s", base + 1);
+				"player/male/%s", base + 1);
 
 			sfx = S_AliasName(sexedFilename, maleFilename);
 		}
@@ -882,7 +872,7 @@ S_HasFreeSpace(void)
 
 		if (sfx->registration_sequence == s_registration_sequence)
 		{
-			used ++;
+			used++;
 		}
 	}
 
@@ -1152,7 +1142,7 @@ S_IssuePlaysound(playsound_t *ps)
  */
 void
 S_StartSound(vec3_t origin, int entnum, int entchannel, sfx_t *sfx,
-		float fvol, float attenuation, float timeofs)
+	float fvol, float attenuation, float timeofs)
 {
 	const sfxcache_t *sc;
 	playsound_t *ps, *sort;
@@ -1166,7 +1156,7 @@ S_StartSound(vec3_t origin, int entnum, int entchannel, sfx_t *sfx,
 	   backend is not active and the game is not paused */
 	if (s_active == false)
 	{
-	    return;
+		return;
 	}
 
 	if (!sfx)
@@ -1337,7 +1327,7 @@ S_StartSound(vec3_t origin, int entnum, int entchannel, sfx_t *sfx,
 
 	if (game == NULL)
 	{
-		game = Cvar_Get("game",  "", CVAR_LATCH | CVAR_SERVERINFO);
+		game = Cvar_Get("game", "", CVAR_LATCH | CVAR_SERVERINFO);
 	}
 
 	const qboolean is_mission_pack =
@@ -1346,20 +1336,20 @@ S_StartSound(vec3_t origin, int entnum, int entchannel, sfx_t *sfx,
 		(strcmp(game->string, "xatrix") == 0);
 
 	if ((s_ps_sorting->value == 1 && is_mission_pack) ||
-			s_ps_sorting->value == 2 ||
-			s_ps_sorting->value == 3)
+		s_ps_sorting->value == 2 ||
+		s_ps_sorting->value == 3)
 	{
 		for (sort = s_pendingplays.next;
-				sort != &s_pendingplays && sort->begin <= ps->begin;
-				sort = sort->next)
+			sort != &s_pendingplays && sort->begin <= ps->begin;
+			sort = sort->next)
 		{
 		}
 	}
 	else if (!is_mission_pack && s_ps_sorting->value == 1)
 	{
 		for (sort = s_pendingplays.next;
-				sort != &s_pendingplays && sort->begin < ps->begin;
-				sort = sort->next)
+			sort != &s_pendingplays && sort->begin < ps->begin;
+			sort = sort->next)
 		{
 		}
 	}
@@ -1529,7 +1519,7 @@ S_Update(vec3_t origin, vec3_t forward, vec3_t right, vec3_t up)
 
 	if (s_active == false)
 	{
-	    return;
+		return;
 	}
 
 	VectorCopy(origin, listener_origin);
@@ -1654,7 +1644,7 @@ S_SoundList(void)
 	}
 
 	Com_Printf("Total resident: %i bytes (%.2f MB) in %d sounds\n", total,
-			(float)total / 1024 / 1024, numsounds);
+		(float)total / 1024 / 1024, numsounds);
 	freeup = S_HasFreeSpace();
 	Com_Printf("Used %d of %d sounds%s.\n", used, sound_max, freeup ? ", has free space" : "");
 }
@@ -1689,13 +1679,14 @@ S_SoundInfo_f(void)
 /*
  * Activate or deactivate sound backend
  */
-void S_Activate(qboolean active)
+void
+S_Activate(qboolean active)
 {
 	s_active = active;
 
 	if (active == false)
 	{
-	    S_StopAllSounds();
+		S_StopAllSounds();
 	}
 }
 
@@ -1855,7 +1846,7 @@ S_Shutdown(void)
 qboolean
 GetBSPEntitySoundOrigin(int ent, const vec3_t listener_org, vec3_t org)
 {
-	static const cvar_t	*soundpos = NULL;
+	static const cvar_t *soundpos = NULL;
 	centity_t *old;
 	cmodel_t *cm;
 	vec3_t amin, amax;
@@ -1918,10 +1909,8 @@ GetEntitySoundOrigin(int ent, const vec3_t listener_org, vec3_t org)
 	{
 		const vec_t *lerp_origin;
 
-		lerp_origin = ((ent >= 0) && (ent < cl_numentities)) ?
-			cl_entities[ent].lerp_origin : vec3_origin;
+		lerp_origin = ((ent >= 0) && (ent < cl_numentities)) ? cl_entities[ent].lerp_origin : vec3_origin;
 
 		VectorCopy(lerp_origin, org);
 	}
 }
-

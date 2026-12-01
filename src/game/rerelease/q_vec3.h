@@ -64,7 +64,7 @@ struct vec3_t
 	}
 	[[nodiscard]] constexpr vec3_t scaled(const vec3_t &v) const
 	{
-		return { x * v.x, y * v.y, z * v.z };
+		return {x * v.x, y * v.y, z * v.z};
 	}
 	constexpr vec3_t &scale(const vec3_t &v)
 	{
@@ -75,29 +75,29 @@ struct vec3_t
 	// basic operators
 	[[nodiscard]] constexpr vec3_t operator-(const vec3_t &v) const
 	{
-		return { x - v.x, y - v.y, z - v.z };
+		return {x - v.x, y - v.y, z - v.z};
 	}
 	[[nodiscard]] constexpr vec3_t operator+(const vec3_t &v) const
 	{
-		return { x + v.x, y + v.y, z + v.z };
+		return {x + v.x, y + v.y, z + v.z};
 	}
 	[[nodiscard]] constexpr vec3_t operator/(const vec3_t &v) const
 	{
-		return { x / v.x, y / v.y, z / v.z };
+		return {x / v.x, y / v.y, z / v.z};
 	}
-	template<typename T, typename = std::enable_if_t<std::is_floating_point_v<T> || std::is_integral_v<T>>>
+	template <typename T, typename = std::enable_if_t<std::is_floating_point_v<T> || std::is_integral_v<T>>>
 	[[nodiscard]] constexpr vec3_t operator/(const T &v) const
 	{
-		return { static_cast<float>(x / v), static_cast<float>(y / v), static_cast<float>(z / v) };
+		return {static_cast<float>(x / v), static_cast<float>(y / v), static_cast<float>(z / v)};
 	}
-	template<typename T, typename = std::enable_if_t<std::is_floating_point_v<T> || std::is_integral_v<T>>>
+	template <typename T, typename = std::enable_if_t<std::is_floating_point_v<T> || std::is_integral_v<T>>>
 	[[nodiscard]] constexpr vec3_t operator*(const T &v) const
 	{
-		return { static_cast<float>(x * v), static_cast<float>(y * v), static_cast<float>(z * v) };
+		return {static_cast<float>(x * v), static_cast<float>(y * v), static_cast<float>(z * v)};
 	}
 	[[nodiscard]] constexpr vec3_t operator-() const
 	{
-		return { -x, -y, -z };
+		return {-x, -y, -z};
 	}
 
 	constexpr vec3_t &operator-=(const vec3_t &v)
@@ -115,13 +115,13 @@ struct vec3_t
 		*this = *this / v;
 		return *this;
 	}
-	template<typename T, typename = std::enable_if_t<std::is_floating_point_v<T> || std::is_integral_v<T>>>
+	template <typename T, typename = std::enable_if_t<std::is_floating_point_v<T> || std::is_integral_v<T>>>
 	constexpr vec3_t &operator/=(const T &v)
 	{
 		*this = *this / v;
 		return *this;
 	}
-	template<typename T, typename = std::enable_if_t<std::is_floating_point_v<T> || std::is_integral_v<T>>>
+	template <typename T, typename = std::enable_if_t<std::is_floating_point_v<T> || std::is_integral_v<T>>>
 	constexpr vec3_t &operator*=(const T &v)
 	{
 		*this = *this * v;
@@ -161,14 +161,14 @@ struct vec3_t
 		return {
 			y * v.z - z * v.y,
 			z * v.x - x * v.z,
-			x * v.y - y * v.x
-		};
+			x * v.y - y * v.x};
 	}
 };
 
 constexpr vec3_t vec3_origin{};
 
-inline void AngleVectors(const vec3_t &angles, vec3_t *forward, vec3_t *right, vec3_t *up)
+inline void
+AngleVectors(const vec3_t &angles, vec3_t *forward, vec3_t *right, vec3_t *up)
 {
 	float angle = angles[YAW] * (PIf * 2 / 360);
 	float sy = sinf(angle);
@@ -200,12 +200,14 @@ inline void AngleVectors(const vec3_t &angles, vec3_t *forward, vec3_t *right, v
 	}
 }
 
-struct angle_vectors_t {
+struct angle_vectors_t
+{
 	vec3_t forward, right, up;
 };
 
 // for destructuring
-inline angle_vectors_t AngleVectors(const vec3_t &angles)
+inline angle_vectors_t
+AngleVectors(const vec3_t &angles)
 {
 	angle_vectors_t v;
 	AngleVectors(angles, &v.forward, &v.right, &v.up);
@@ -213,38 +215,46 @@ inline angle_vectors_t AngleVectors(const vec3_t &angles)
 }
 
 // silly wrappers to allow old C code to work
-inline void AngleVectors(const vec3_t &angles, vec3_t &forward, vec3_t &right, vec3_t &up)
+inline void
+AngleVectors(const vec3_t &angles, vec3_t &forward, vec3_t &right, vec3_t &up)
 {
 	AngleVectors(angles, &forward, &right, &up);
 }
-inline void AngleVectors(const vec3_t &angles, vec3_t &forward, vec3_t &right, nullptr_t)
+inline void
+AngleVectors(const vec3_t &angles, vec3_t &forward, vec3_t &right, nullptr_t)
 {
 	AngleVectors(angles, &forward, &right, nullptr);
 }
-inline void AngleVectors(const vec3_t &angles, vec3_t &forward, nullptr_t, vec3_t &up)
+inline void
+AngleVectors(const vec3_t &angles, vec3_t &forward, nullptr_t, vec3_t &up)
 {
 	AngleVectors(angles, &forward, nullptr, &up);
 }
-inline void AngleVectors(const vec3_t &angles, vec3_t &forward, nullptr_t, nullptr_t)
+inline void
+AngleVectors(const vec3_t &angles, vec3_t &forward, nullptr_t, nullptr_t)
 {
 	AngleVectors(angles, &forward, nullptr, nullptr);
 }
-inline void AngleVectors(const vec3_t &angles, nullptr_t, nullptr_t, vec3_t &up)
+inline void
+AngleVectors(const vec3_t &angles, nullptr_t, nullptr_t, vec3_t &up)
 {
 	AngleVectors(angles, nullptr, nullptr, &up);
 }
-inline void AngleVectors(const vec3_t &angles, nullptr_t, vec3_t &right, nullptr_t)
+inline void
+AngleVectors(const vec3_t &angles, nullptr_t, vec3_t &right, nullptr_t)
 {
 	AngleVectors(angles, nullptr, &right, nullptr);
 }
 
-inline void ClearBounds(vec3_t &mins, vec3_t &maxs)
+inline void
+ClearBounds(vec3_t &mins, vec3_t &maxs)
 {
 	mins[0] = mins[1] = mins[2] = std::numeric_limits<float>::infinity();
 	maxs[0] = maxs[1] = maxs[2] = -std::numeric_limits<float>::infinity();
 }
 
-inline void AddPointToBounds(const vec3_t &v, vec3_t &mins, vec3_t &maxs)
+inline void
+AddPointToBounds(const vec3_t &v, vec3_t &mins, vec3_t &maxs)
 {
 	for (int i = 0; i < 3; i++)
 	{
@@ -256,7 +266,8 @@ inline void AddPointToBounds(const vec3_t &v, vec3_t &mins, vec3_t &maxs)
 	}
 }
 
-[[nodiscard]] constexpr vec3_t ProjectPointOnPlane(const vec3_t &p, const vec3_t &normal)
+[[nodiscard]] constexpr vec3_t
+ProjectPointOnPlane(const vec3_t &p, const vec3_t &normal)
 {
 	float inv_denom = 1.0f / normal.dot(normal);
 	float d = normal.dot(p) * inv_denom;
@@ -266,12 +277,13 @@ inline void AddPointToBounds(const vec3_t &v, vec3_t &mins, vec3_t &maxs)
 /*
 ** assumes "src" is normalized
 */
-[[nodiscard]] inline vec3_t PerpendicularVector(const vec3_t &src)
+[[nodiscard]] inline vec3_t
+PerpendicularVector(const vec3_t &src)
 {
-	int	   pos;
-	int	   i;
-	float  minelem = 1.0F;
-	vec3_t tempvec {};
+	int pos;
+	int i;
+	float minelem = 1.0F;
+	vec3_t tempvec{};
 
 	/*
 	** find the smallest magnitude axially aligned vector
@@ -300,33 +312,29 @@ using mat3_t = std::array<std::array<float, 3>, 3>;
 R_ConcatRotations
 ================
 */
-[[nodiscard]] constexpr mat3_t R_ConcatRotations(const mat3_t &in1, const mat3_t &in2)
+[[nodiscard]] constexpr mat3_t
+R_ConcatRotations(const mat3_t &in1, const mat3_t &in2)
 {
 	return {
-		std::array<float, 3> {
+		std::array<float, 3>{
 			in1[0][0] * in2[0][0] + in1[0][1] * in2[1][0] + in1[0][2] * in2[2][0],
 			in1[0][0] * in2[0][1] + in1[0][1] * in2[1][1] + in1[0][2] * in2[2][1],
-			in1[0][0] * in2[0][2] + in1[0][1] * in2[1][2] + in1[0][2] * in2[2][2]
-		},
-		{
-			in1[1][0] * in2[0][0] + in1[1][1] * in2[1][0] + in1[1][2] * in2[2][0],
+			in1[0][0] * in2[0][2] + in1[0][1] * in2[1][2] + in1[0][2] * in2[2][2]},
+		{in1[1][0] * in2[0][0] + in1[1][1] * in2[1][0] + in1[1][2] * in2[2][0],
 			in1[1][0] * in2[0][1] + in1[1][1] * in2[1][1] + in1[1][2] * in2[2][1],
-			in1[1][0] * in2[0][2] + in1[1][1] * in2[1][2] + in1[1][2] * in2[2][2]
-		},
-		{
-			in1[2][0] * in2[0][0] + in1[2][1] * in2[1][0] + in1[2][2] * in2[2][0],
+			in1[1][0] * in2[0][2] + in1[1][1] * in2[1][2] + in1[1][2] * in2[2][2]},
+		{in1[2][0] * in2[0][0] + in1[2][1] * in2[1][0] + in1[2][2] * in2[2][0],
 			in1[2][0] * in2[0][1] + in1[2][1] * in2[1][1] + in1[2][2] * in2[2][1],
-			in1[2][0] * in2[0][2] + in1[2][1] * in2[1][2] + in1[2][2] * in2[2][2]
-		}
-	};
+			in1[2][0] * in2[0][2] + in1[2][1] * in2[1][2] + in1[2][2] * in2[2][2]}};
 }
 
-[[nodiscard]] inline vec3_t RotatePointAroundVector(const vec3_t &dir, const vec3_t &point, float degrees)
+[[nodiscard]] inline vec3_t
+RotatePointAroundVector(const vec3_t &dir, const vec3_t &point, float degrees)
 {
-	mat3_t	m;
-	mat3_t  im;
-	mat3_t  zrot;
-	mat3_t  rot;
+	mat3_t m;
+	mat3_t im;
+	mat3_t zrot;
+	mat3_t rot;
 	vec3_t vr, vup, vf;
 
 	vf = dir;
@@ -368,41 +376,45 @@ R_ConcatRotations
 	return {
 		rot[0][0] * point[0] + rot[0][1] * point[1] + rot[0][2] * point[2],
 		rot[1][0] * point[0] + rot[1][1] * point[1] + rot[1][2] * point[2],
-		rot[2][0] * point[0] + rot[2][1] * point[1] + rot[2][2] * point[2]
-	};
+		rot[2][0] * point[0] + rot[2][1] * point[1] + rot[2][2] * point[2]};
 }
 
-[[nodiscard]] constexpr vec3_t closest_point_to_box(const vec3_t &from, const vec3_t &absmins, const vec3_t &absmaxs)
+[[nodiscard]] constexpr vec3_t
+closest_point_to_box(const vec3_t &from, const vec3_t &absmins, const vec3_t &absmaxs)
 {
-    return {
-		(from[0] < absmins[0]) ? absmins[0] : (from[0] > absmaxs[0]) ? absmaxs[0] : from[0],
-		(from[1] < absmins[1]) ? absmins[1] : (from[1] > absmaxs[1]) ? absmaxs[1] : from[1],
-		(from[2] < absmins[2]) ? absmins[2] : (from[2] > absmaxs[2]) ? absmaxs[2] : from[2]
-	};
+	return {
+		(from[0] < absmins[0]) ? absmins[0] : (from[0] > absmaxs[0]) ? absmaxs[0]
+																	 : from[0],
+		(from[1] < absmins[1]) ? absmins[1] : (from[1] > absmaxs[1]) ? absmaxs[1]
+																	 : from[1],
+		(from[2] < absmins[2]) ? absmins[2] : (from[2] > absmaxs[2]) ? absmaxs[2]
+																	 : from[2]};
 }
 
-[[nodiscard]] inline float distance_between_boxes(const vec3_t &absminsa, const vec3_t &absmaxsa, const vec3_t &absminsb, const vec3_t &absmaxsb)
+[[nodiscard]] inline float
+distance_between_boxes(const vec3_t &absminsa, const vec3_t &absmaxsa, const vec3_t &absminsb, const vec3_t &absmaxsb)
 {
-    float len = 0;
+	float len = 0;
 
 	for (size_t i = 0; i < 3; i++)
-    {
-        if (absmaxsa[i] < absminsb[i])
-        {
-            float d = absmaxsa[i] - absminsb[i];
-            len += d * d;
-        }
-        else if (absminsa[i] > absmaxsb[i])
-        {
-            float d = absminsa[i] - absmaxsb[i];
-            len += d * d;
-        }
-    }
-    
-    return sqrt(len);
+	{
+		if (absmaxsa[i] < absminsb[i])
+		{
+			float d = absmaxsa[i] - absminsb[i];
+			len += d * d;
+		}
+		else if (absminsa[i] > absmaxsb[i])
+		{
+			float d = absminsa[i] - absmaxsb[i];
+			len += d * d;
+		}
+	}
+
+	return sqrt(len);
 }
 
-[[nodiscard]] constexpr bool boxes_intersect(const vec3_t &amins, const vec3_t &amaxs, const vec3_t &bmins, const vec3_t &bmaxs)
+[[nodiscard]] constexpr bool
+boxes_intersect(const vec3_t &amins, const vec3_t &amaxs, const vec3_t &bmins, const vec3_t &bmaxs)
 {
 	return amins.x <= bmaxs.x &&
 		   amaxs.x >= bmins.x &&
@@ -421,7 +433,8 @@ Slide off of the impacting object
 */
 constexpr float STOP_EPSILON = 0.1f;
 
-[[nodiscard]] constexpr vec3_t ClipVelocity(const vec3_t &in, const vec3_t &normal, float overbounce)
+[[nodiscard]] constexpr vec3_t
+ClipVelocity(const vec3_t &in, const vec3_t &normal, float overbounce)
 {
 	float dot = in.dot(normal);
 	vec3_t out = in + (normal * (-2 * dot));
@@ -433,7 +446,8 @@ constexpr float STOP_EPSILON = 0.1f;
 	return out;
 }
 
-[[nodiscard]] constexpr vec3_t SlideClipVelocity(const vec3_t &in, const vec3_t &normal, float overbounce)
+[[nodiscard]] constexpr vec3_t
+SlideClipVelocity(const vec3_t &in, const vec3_t &normal, float overbounce)
 {
 	float backoff = in.dot(normal) * overbounce;
 	vec3_t out = in - (normal * backoff);
@@ -445,7 +459,8 @@ constexpr float STOP_EPSILON = 0.1f;
 	return out;
 }
 
-[[nodiscard]] inline float vectoyaw(const vec3_t &vec)
+[[nodiscard]] inline float
+vectoyaw(const vec3_t &vec)
 {
 	// PMM - fixed to correct for pitch of 0
 	if (vec[PITCH] == 0)
@@ -466,7 +481,8 @@ constexpr float STOP_EPSILON = 0.1f;
 	return yaw;
 }
 
-[[nodiscard]] inline vec3_t vectoangles(const vec3_t &vec)
+[[nodiscard]] inline vec3_t
+vectoangles(const vec3_t &vec)
 {
 	float forward;
 	float yaw, pitch;
@@ -474,9 +490,9 @@ constexpr float STOP_EPSILON = 0.1f;
 	if (vec[1] == 0 && vec[0] == 0)
 	{
 		if (vec[2] > 0)
-			return { -90.f, 0.f, 0.f };
+			return {-90.f, 0.f, 0.f};
 		else
-			return { -270.f, 0.f, 0.f };
+			return {-270.f, 0.f, 0.f};
 	}
 
 	// PMM - fixed to correct for pitch of 0
@@ -496,54 +512,57 @@ constexpr float STOP_EPSILON = 0.1f;
 	if (pitch < 0)
 		pitch += 360;
 
-	return { -pitch, yaw, 0 };
+	return {-pitch, yaw, 0};
 }
 
-[[nodiscard]] constexpr vec3_t G_ProjectSource(const vec3_t &point, const vec3_t &distance, const vec3_t &forward, const vec3_t &right)
+[[nodiscard]] constexpr vec3_t
+G_ProjectSource(const vec3_t &point, const vec3_t &distance, const vec3_t &forward, const vec3_t &right)
 {
 	return point + (forward * distance[0]) + (right * distance[1]) + vec3_t{0.f, 0.f, distance[2]};
 }
 
-[[nodiscard]] constexpr vec3_t G_ProjectSource2(const vec3_t &point, const vec3_t &distance, const vec3_t &forward, const vec3_t &right, const vec3_t &up)
+[[nodiscard]] constexpr vec3_t
+G_ProjectSource2(const vec3_t &point, const vec3_t &distance, const vec3_t &forward, const vec3_t &right, const vec3_t &up)
 {
 	return point + (forward * distance[0]) + (right * distance[1]) + (up * distance[2]);
 }
 
-[[nodiscard]] inline vec3_t slerp(const vec3_t &from, const vec3_t &to, float t)
+[[nodiscard]] inline vec3_t
+slerp(const vec3_t &from, const vec3_t &to, float t)
 {
-    float dot = from.dot(to);
-    float aFactor;
-    float bFactor;
-    if (fabsf(dot) > 0.9995f)
-    {
-        aFactor = 1.0f - t;
-        bFactor = t;
-    }
-    else
-    {
-        float ang = acos(dot);
-        float sinOmega = sin(ang);
-        float sinAOmega = sin(static_cast<double>(1.0f - t) * ang); // optech2: multiply as double
-        float sinBOmega = sin(static_cast<double>(t) * ang);
-        aFactor = sinAOmega / sinOmega;
-        bFactor = sinBOmega / sinOmega;
-    }
-    return from * aFactor + to * bFactor;
+	float dot = from.dot(to);
+	float aFactor;
+	float bFactor;
+	if (fabsf(dot) > 0.9995f)
+	{
+		aFactor = 1.0f - t;
+		bFactor = t;
+	}
+	else
+	{
+		float ang = acos(dot);
+		float sinOmega = sin(ang);
+		float sinAOmega = sin(static_cast<double>(1.0f - t) * ang); // optech2: multiply as double
+		float sinBOmega = sin(static_cast<double>(t) * ang);
+		aFactor = sinAOmega / sinOmega;
+		bFactor = sinBOmega / sinOmega;
+	}
+	return from * aFactor + to * bFactor;
 }
 
 // Fmt support
-template<>
+template <>
 struct fmt::formatter<vec3_t> : fmt::formatter<float>
 {
-    template<typename FormatContext>
-    auto format(const vec3_t &p, FormatContext &ctx) -> decltype(ctx.out())
-    {
+	template <typename FormatContext>
+	auto format(const vec3_t &p, FormatContext &ctx) -> decltype(ctx.out())
+	{
 		auto out = fmt::formatter<float>::format(p.x, ctx);
-        out = fmt::format_to(out, " ");
+		out = fmt::format_to(out, " ");
 		ctx.advance_to(out);
 		out = fmt::formatter<float>::format(p.y, ctx);
-        out = fmt::format_to(out, " ");
+		out = fmt::format_to(out, " ");
 		ctx.advance_to(out);
 		return fmt::formatter<float>::format(p.z, ctx);
-    }
+	}
 };

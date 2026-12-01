@@ -105,7 +105,7 @@ Quat_computeW(quat_t q)
 	}
 	else
 	{
-		q[3] = -sqrt (t);
+		q[3] = -sqrt(t);
 	}
 }
 
@@ -299,7 +299,7 @@ ParseFloatBlock(char **curr_buff, int count, float *v)
 		return false;
 	}
 
-	for (j = 0; j < count; j ++)
+	for (j = 0; j < count; j++)
 	{
 		token = COM_Parse(curr_buff);
 		v[j] = (float)strtod(token, (char **)NULL);
@@ -315,7 +315,6 @@ ParseFloatBlock(char **curr_buff, int count, float *v)
 	return true;
 }
 
-
 /**
  * Load an MD5 animation from file.
  */
@@ -325,7 +324,7 @@ ReadMD5Anim(md5_model_t *anim, const char *buffer, size_t size)
 	dmdx_baseframe_joint_t *baseFrame = NULL;
 	md5_joint_info_t *jointInfos = NULL;
 	int numAnimatedComponents = 0;
-	char *curr_buff,*safe_buffer;
+	char *curr_buff, *safe_buffer;
 	float *animFrameData = NULL;
 	qboolean error = false;
 	const char *end_buff;
@@ -837,7 +836,7 @@ ReadMD5Model(const char *buffer, size_t size)
 			{
 				/* Allocate memory for base skeleton joints */
 				mdl->baseSkel = (dmdx_joint_t *)
-					calloc (mdl->num_joints, sizeof(dmdx_joint_t));
+					calloc(mdl->num_joints, sizeof(dmdx_joint_t));
 				if (!mdl->baseSkel)
 				{
 					FreeModelMd5(mdl);
@@ -1211,15 +1210,13 @@ PrepareMeshVertex(const md5_mesh_t *mesh, const dmdx_joint_t *skeleton,
 	/* Setup vertices */
 	for (i = 0; i < mesh->num_verts; ++i)
 	{
-		vec3_t finalVertex = { 0.0f, 0.0f, 0.0f };
+		vec3_t finalVertex = {0.0f, 0.0f, 0.0f};
 
 		/* Calculate final vertex to draw with weights */
 		for (j = 0; j < mesh->vertices[i].count; ++j)
 		{
-			const dmdx_weight_t *weight
-				= &mesh->weights[mesh->vertices[i].start + j];
-			const dmdx_joint_t *joint
-				= &skeleton[weight->joint];
+			const dmdx_weight_t *weight = &mesh->weights[mesh->vertices[i].start + j];
+			const dmdx_joint_t *joint = &skeleton[weight->joint];
 
 			/* Calculate transformed vertex for this weight */
 			vec3_t wv;
@@ -1284,9 +1281,7 @@ PrepareFrameVertex(dmdx_vert_t *vertexArray, int num_verts, daliasxframe_t *fram
 
 		for (j = 0; j < 3; j++)
 		{
-			float value = (
-				vertexArray[i].xyz[j] - frame_out->translate[j]
-			) / frame_out->scale[j];
+			float value = (vertexArray[i].xyz[j] - frame_out->translate[j]) / frame_out->scale[j];
 
 			if (value < 0.0f)
 			{
@@ -1309,7 +1304,7 @@ MD5_ComputeNormals(md5_model_t *md5file)
 
 	/* based on MD5_ComputeNormals:
 	 * https://github.com/Shpoike/Quakespasm/blob/qsrebase/Quake/gl_mesh.c */
-	for(i = 0; i < md5file->num_frames; ++i)
+	for (i = 0; i < md5file->num_frames; ++i)
 	{
 		md5_frame_t *frame_in;
 		int j;
@@ -1327,7 +1322,7 @@ MD5_ComputeNormals(md5_model_t *md5file)
 		}
 	}
 
-	for(i = 0; i < md5file->num_frames; ++i)
+	for (i = 0; i < md5file->num_frames; ++i)
 	{
 		const md5_frame_t *frame_in;
 		int k, vert_step = 0;
@@ -1362,7 +1357,7 @@ MD5_ComputeNormals(md5_model_t *md5file)
 		}
 	}
 
-	for(i = 0; i < md5file->num_frames; ++i)
+	for (i = 0; i < md5file->num_frames; ++i)
 	{
 		md5_frame_t *frame_in;
 		int j;
@@ -1393,7 +1388,7 @@ Mod_LoadModel_MD5(const char *mod_name, const void *buffer, int modfilelen)
 	dtriangle_t *tris;
 	dstvert_t *st;
 
-	startbuffer = (byte*) buffer;
+	startbuffer = (byte *)buffer;
 	endbuffer = startbuffer + modfilelen;
 
 	while (startbuffer < endbuffer)
@@ -1403,10 +1398,10 @@ Mod_LoadModel_MD5(const char *mod_name, const void *buffer, int modfilelen)
 			break;
 		}
 
-		startbuffer ++;
+		startbuffer++;
 	}
 
-	mesh_size = startbuffer - (byte*)buffer;
+	mesh_size = startbuffer - (byte *)buffer;
 	anim_size = modfilelen - mesh_size - 1;
 
 	md5file = ReadMD5Model(buffer, mesh_size);
@@ -1417,7 +1412,7 @@ Mod_LoadModel_MD5(const char *mod_name, const void *buffer, int modfilelen)
 
 	if (anim_size > 0)
 	{
-		ReadMD5Anim(md5file, (char*)buffer + mesh_size + 1, anim_size);
+		ReadMD5Anim(md5file, (char *)buffer + mesh_size + 1, anim_size);
 	}
 
 	if (!md5file->num_frames)
@@ -1449,7 +1444,7 @@ Mod_LoadModel_MD5(const char *mod_name, const void *buffer, int modfilelen)
 	{
 		int j;
 
-		for(j = 0; j < md5file->num_frames; j ++)
+		for (j = 0; j < md5file->num_frames; j++)
 		{
 			PrepareMeshVertex(md5file->meshes + i,
 				md5file->skelFrames[j].skelJoints,
@@ -1491,10 +1486,9 @@ Mod_LoadModel_MD5(const char *mod_name, const void *buffer, int modfilelen)
 
 	pheader = Mod_LoadAllocate(mod_name, &dmdxheader, &extradata);
 
-	for(i = 0; i < md5file->num_frames; i ++)
+	for (i = 0; i < md5file->num_frames; i++)
 	{
-		daliasxframe_t *frame = (daliasxframe_t *)(
-			(byte *)pheader + pheader->ofs_frames + i * pheader->framesize);
+		daliasxframe_t *frame = (daliasxframe_t *)((byte *)pheader + pheader->ofs_frames + i * pheader->framesize);
 
 		if (md5file->framenames && (i < md5file->num_framenames))
 		{
@@ -1512,10 +1506,10 @@ Mod_LoadModel_MD5(const char *mod_name, const void *buffer, int modfilelen)
 	}
 
 	mesh_nodes = (dmdxmesh_t *)((byte *)pheader + pheader->ofs_meshes);
-	tris = (dtriangle_t*)((byte *)pheader + pheader->ofs_tris);
-	st = (dstvert_t*)((byte *)pheader + pheader->ofs_st);
+	tris = (dtriangle_t *)((byte *)pheader + pheader->ofs_tris);
+	st = (dstvert_t *)((byte *)pheader + pheader->ofs_st);
 
-	for(i = 0; i < pheader->num_st; i ++)
+	for (i = 0; i < pheader->num_st; i++)
 	{
 		st[i].s = md5file->st[i][0] * pheader->skinwidth;
 		st[i].t = md5file->st[i][1] * pheader->skinheight;

@@ -68,15 +68,31 @@ Mod_LoadSurfConvertFlags(int flags, maptype_t maptype)
 		case map_hexen2:
 			/* fall through */
 		case map_halflife1:
-			return flags == 1 ? SURF_WARP: 0;
-		case map_heretic2: convert = heretic2_flags; break;
-		case map_daikatana: convert = daikatana_flags; break;
-		case map_kingpin: convert = kingpin_flags; break;
-		case map_anachronox: convert = anachronox_flags; break;
-		case map_sin: convert = sin_flags; break;
-		case map_quake2: convert = quake2_flags; break;
-		case map_quake3: convert = quake3_flags; break;
-		default: convert = NULL; break;
+			return flags == 1 ? SURF_WARP : 0;
+		case map_heretic2:
+			convert = heretic2_flags;
+			break;
+		case map_daikatana:
+			convert = daikatana_flags;
+			break;
+		case map_kingpin:
+			convert = kingpin_flags;
+			break;
+		case map_anachronox:
+			convert = anachronox_flags;
+			break;
+		case map_sin:
+			convert = sin_flags;
+			break;
+		case map_quake2:
+			convert = quake2_flags;
+			break;
+		case map_quake3:
+			convert = quake3_flags;
+			break;
+		default:
+			convert = NULL;
+			break;
 	}
 
 	return Mod_LoadConvertFlags(flags, convert);
@@ -134,10 +150,17 @@ Mod_LoadMaterialConvertFlags(int flags, maptype_t maptype, char *value)
 
 	switch (maptype)
 	{
-		case map_anachronox: material = anachronox_material; break;
-		case map_daikatana: material = daikatana_material; break;
-		case map_kingpin: material = kingpin_material; break;
-		default: break;
+		case map_anachronox:
+			material = anachronox_material;
+			break;
+		case map_daikatana:
+			material = daikatana_material;
+			break;
+		case map_kingpin:
+			material = kingpin_material;
+			break;
+		default:
+			break;
 	}
 
 	if (!material)
@@ -163,27 +186,44 @@ ModLoadContentQuake1(int flags)
 {
 	switch (flags)
 	{
-		case CONTENTS_Q1_EMPTY: return 0;
-		case CONTENTS_Q1_SOLID: return CONTENTS_SOLID;
-		case CONTENTS_Q1_WATER: return CONTENTS_WATER;
-		case CONTENTS_Q1_SLIME: return CONTENTS_SLIME;
-		case CONTENTS_Q1_LAVA: return CONTENTS_LAVA;
-		case CONTENTS_Q1_SKY: return 0;
-		case CONTENTS_Q1_CLIP: return CONTENTS_SOLID;
-		case CONTENTS_Q1_ORIGIN: return CONTENTS_ORIGIN;
-		case CONTENTS_Q1_CURRENT_0: return CONTENTS_CURRENT_0;
-		case CONTENTS_Q1_CURRENT_90: return CONTENTS_CURRENT_90;
-		case CONTENTS_Q1_CURRENT_180: return CONTENTS_CURRENT_180;
-		case CONTENTS_Q1_CURRENT_270: return CONTENTS_CURRENT_270;
-		case CONTENTS_Q1_CURRENT_UP: return CONTENTS_CURRENT_UP;
-		case CONTENTS_Q1_CURRENT_DOWN: return CONTENTS_CURRENT_DOWN;
-		case CONTENTS_HL_TRANSLUCENT: return CONTENTS_TRANSLUCENT;
-		case CONTENTS_HL_LADDER: return CONTENTS_LADDER;
+		case CONTENTS_Q1_EMPTY:
+			return 0;
+		case CONTENTS_Q1_SOLID:
+			return CONTENTS_SOLID;
+		case CONTENTS_Q1_WATER:
+			return CONTENTS_WATER;
+		case CONTENTS_Q1_SLIME:
+			return CONTENTS_SLIME;
+		case CONTENTS_Q1_LAVA:
+			return CONTENTS_LAVA;
+		case CONTENTS_Q1_SKY:
+			return 0;
+		case CONTENTS_Q1_CLIP:
+			return CONTENTS_SOLID;
+		case CONTENTS_Q1_ORIGIN:
+			return CONTENTS_ORIGIN;
+		case CONTENTS_Q1_CURRENT_0:
+			return CONTENTS_CURRENT_0;
+		case CONTENTS_Q1_CURRENT_90:
+			return CONTENTS_CURRENT_90;
+		case CONTENTS_Q1_CURRENT_180:
+			return CONTENTS_CURRENT_180;
+		case CONTENTS_Q1_CURRENT_270:
+			return CONTENTS_CURRENT_270;
+		case CONTENTS_Q1_CURRENT_UP:
+			return CONTENTS_CURRENT_UP;
+		case CONTENTS_Q1_CURRENT_DOWN:
+			return CONTENTS_CURRENT_DOWN;
+		case CONTENTS_HL_TRANSLUCENT:
+			return CONTENTS_TRANSLUCENT;
+		case CONTENTS_HL_LADDER:
+			return CONTENTS_LADDER;
 		/* Ignored:
 		 * CONTENTS_HL_FLYFIELD,
 		 * CONTENTS_HL_GRAVITY_FLYFIELD,
 		 * CONTENTS_HL_FOG. */
-		default: return 0;
+		default:
+			return 0;
 	}
 }
 
@@ -203,14 +243,30 @@ Mod_LoadContentConvertFlags(int flags, maptype_t maptype)
 			/* fall through */
 		case map_halflife1:
 			return ModLoadContentQuake1(flags);
-		case map_quake2: convert = quake2_contents_flags; break;
-		case map_quake3: convert = quake3_contents_flags; break;
-		case map_heretic2: convert = heretic2_contents_flags; break;
-		case map_daikatana: convert = daikatana_contents_flags; break;
-		case map_kingpin: convert = kingpin_contents_flags; break;
-		case map_anachronox: convert = anachronox_contents_flags; break;
-		case map_sin: convert = sin_contents_flags; break;
-		default: convert = NULL; break;
+		case map_quake2:
+			convert = quake2_contents_flags;
+			break;
+		case map_quake3:
+			convert = quake3_contents_flags;
+			break;
+		case map_heretic2:
+			convert = heretic2_contents_flags;
+			break;
+		case map_daikatana:
+			convert = daikatana_contents_flags;
+			break;
+		case map_kingpin:
+			convert = kingpin_contents_flags;
+			break;
+		case map_anachronox:
+			convert = anachronox_contents_flags;
+			break;
+		case map_sin:
+			convert = sin_contents_flags;
+			break;
+		default:
+			convert = NULL;
+			break;
 	}
 
 	return Mod_LoadConvertFlags(flags, convert);
@@ -530,7 +586,7 @@ Mod_Load2QBSP_MATERIALS_TEXINFO(xtexinfo_t *out, size_t count)
 			Mat_TextureMaterial(out->texture, out->material);
 		}
 
-		out ++;
+		out++;
 	}
 }
 
@@ -549,7 +605,7 @@ Mod_Load2QBSP_TEXINFO_NOBSPX(byte *outbuf, dheader_t *outheader)
 	for (i = 0; i < count; i++)
 	{
 		out->flags &= ~SURF_NODRAW;
-		out ++;
+		out++;
 	}
 }
 
@@ -830,7 +886,7 @@ static size_t
 Mod_Load2QBSP_IBSP46_SurfaceVertexCount(const dq3surface_t *surface)
 {
 	return Mod_Load2QBSP_IBSP46_PatchCellCount(surface) *
-		(BSP46_PATCH_STEPS + 1) * (BSP46_PATCH_STEPS + 1);
+		   (BSP46_PATCH_STEPS + 1) * (BSP46_PATCH_STEPS + 1);
 }
 
 static int
@@ -952,7 +1008,7 @@ Mod_Load2QBSP_IBSP46_SurfaceTriangleCount(const dq3surface_t *surface)
 	if (type == 2)
 	{
 		return Mod_Load2QBSP_IBSP46_PatchCellCount(surface) *
-			BSP46_PATCH_STEPS * BSP46_PATCH_STEPS * 2;
+			   BSP46_PATCH_STEPS * BSP46_PATCH_STEPS * 2;
 	}
 
 	if ((type != 1) && (type != 3))
@@ -1152,9 +1208,11 @@ Mod_Load2QBSP_IBSP46_LEAFS(byte *outbuf, dheader_t *outheader,
 			int prev_first, prev_count, k;
 
 			prev_first = LittleLong(((const dq3leaf_t *)(inbuf +
-				lumps[inlumppos].fileofs))[j].firstleafface);
+														 lumps[inlumppos].fileofs))[j]
+					.firstleafface);
 			prev_count = LittleLong(((const dq3leaf_t *)(inbuf +
-				lumps[inlumppos].fileofs))[j].numleaffaces);
+														 lumps[inlumppos].fileofs))[j]
+					.numleaffaces);
 			if ((prev_first < 0) || (prev_count < 0) ||
 				((prev_first + prev_count) > count_leafsurface))
 			{
@@ -1234,7 +1292,7 @@ Mod_Load2QBSP_IBSP46_LEAFS(byte *outbuf, dheader_t *outheader,
 		}
 
 		if (!(out->contents & (CONTENTS_SOLID | CONTENTS_LAVA | CONTENTS_SLIME |
-								CONTENTS_WATER | CONTENTS_MIST)))
+								  CONTENTS_WATER | CONTENTS_MIST)))
 		{
 			out->contents = 0;
 		}
@@ -1462,7 +1520,8 @@ Mod_Load2QBSP_IBSP46_MODELS(byte *outbuf, dheader_t *outheader,
 		out->headnode = 0;
 		out->firstface = Mod_Load2QBSP_IBSP46_SurfaceFirstFace(surfaces, firstface);
 		out->numfaces = Mod_Load2QBSP_IBSP46_SurfaceFirstFace(surfaces,
-			firstface + numfaces) - out->firstface;
+							firstface + numfaces) -
+						out->firstface;
 
 		out++;
 		in++;
@@ -1801,13 +1860,13 @@ Mod_Load2QBSP_IBSP46_SurfaceTexinfo(xtexinfo_t *out, const xtexinfo_t *shader,
 	}
 
 	if (!Mod_Load2QBSP_IBSP46_SolveTexVec(points[0], points[1], points[2],
-		LittleFloat(drawverts[verts[0]].st[0]),
-		LittleFloat(drawverts[verts[1]].st[0]),
-		LittleFloat(drawverts[verts[2]].st[0]), svec) ||
+			LittleFloat(drawverts[verts[0]].st[0]),
+			LittleFloat(drawverts[verts[1]].st[0]),
+			LittleFloat(drawverts[verts[2]].st[0]), svec) ||
 		!Mod_Load2QBSP_IBSP46_SolveTexVec(points[0], points[1], points[2],
-		LittleFloat(drawverts[verts[0]].st[1]),
-		LittleFloat(drawverts[verts[1]].st[1]),
-		LittleFloat(drawverts[verts[2]].st[1]), tvec))
+			LittleFloat(drawverts[verts[0]].st[1]),
+			LittleFloat(drawverts[verts[1]].st[1]),
+			LittleFloat(drawverts[verts[2]].st[1]), tvec))
 	{
 		memset(out->vecs, 0, sizeof(out->vecs));
 		out->vecs[0][0] = 1.0f;
@@ -1963,8 +2022,7 @@ Mod_Load2QBSP_IBSP46_Fix(const char *name, maptype_t maptype, const lump_t *lump
 							int tri_verts[2][3];
 							int tri_index;
 
-							patch_verts[0] = base_vertex + step_y *
-								(BSP46_PATCH_STEPS + 1) + step_x;
+							patch_verts[0] = base_vertex + step_y * (BSP46_PATCH_STEPS + 1) + step_x;
 							patch_verts[1] = patch_verts[0] + 1;
 							patch_verts[2] = patch_verts[0] + BSP46_PATCH_STEPS + 1;
 							patch_verts[3] = patch_verts[2] + 1;
@@ -2252,29 +2310,54 @@ static const char *lump_names[HEADER_LUMPS] = {
 	"BRUSHSIDES",
 	"POP",
 	"AREAS",
-	"AREAPORTALS"
-};
+	"AREAPORTALS"};
 
-static const char*
+static const char *
 Mod_MaptypeName(maptype_t maptype)
 {
-	const char* maptypename;
+	const char *maptypename;
 
-	switch(maptype)
+	switch (maptype)
 	{
-		case map_quake1: maptypename = "Quake"; break;
-		case map_hexen2: maptypename = "Hexen II"; break;
-		case map_halflife1: maptypename = "Half Life"; break;
-		case map_quake2: maptypename = "Quake II"; break;
-		case map_quake2rr: maptypename = "Quake II ReRelease"; break;
-		case map_quake3: maptypename = "Quake III Arena"; break;
-		case map_heretic2: maptypename = "Heretic II"; break;
-		case map_daikatana: maptypename = "Daikatana"; break;
-		case map_kingpin: maptypename = "Kingpin"; break;
-		case map_anachronox: maptypename = "Anachronox"; break;
-		case map_sin: maptypename = "SiN"; break;
-		case map_doom: maptypename = "Doom"; break;
-		default: maptypename = "Unknown"; break;
+		case map_quake1:
+			maptypename = "Quake";
+			break;
+		case map_hexen2:
+			maptypename = "Hexen II";
+			break;
+		case map_halflife1:
+			maptypename = "Half Life";
+			break;
+		case map_quake2:
+			maptypename = "Quake II";
+			break;
+		case map_quake2rr:
+			maptypename = "Quake II ReRelease";
+			break;
+		case map_quake3:
+			maptypename = "Quake III Arena";
+			break;
+		case map_heretic2:
+			maptypename = "Heretic II";
+			break;
+		case map_daikatana:
+			maptypename = "Daikatana";
+			break;
+		case map_kingpin:
+			maptypename = "Kingpin";
+			break;
+		case map_anachronox:
+			maptypename = "Anachronox";
+			break;
+		case map_sin:
+			maptypename = "SiN";
+			break;
+		case map_doom:
+			maptypename = "Doom";
+			break;
+		default:
+			maptypename = "Unknown";
+			break;
 	}
 
 	return maptypename;
@@ -2295,9 +2378,9 @@ Mod_HasBSPXHeader(const byte *inbuf, const lump_t *lumps, int numlumps, int file
 
 	if (xofs + sizeof(bspx_header_t) < filesize)
 	{
-		const bspx_header_t* xheader;
+		const bspx_header_t *xheader;
 
-		xheader = (bspx_header_t*)(inbuf + xofs);
+		xheader = (bspx_header_t *)(inbuf + xofs);
 		if (LittleLong(xheader->ident) == BSPXHEADER)
 		{
 			return true;
@@ -2431,9 +2514,7 @@ Mod_Load2QBSPValidateRules(const char *name, const rule_t *rules, size_t numrule
 
 				else if (rules[s].pos >= 0)
 				{
-					result_size += (
-						xbsplumps[rules[s].pos].size * lumps[s].filelen / rules[s].size
-					);
+					result_size += (xbsplumps[rules[s].pos].size * lumps[s].filelen / rules[s].size);
 
 					Com_DPrintf("%s: #%s Lump: " YQ2_COM_PRIdS " elmenents\n",
 						__func__, lump_names[rules[s].pos], lumps[s].filelen / rules[s].size);
@@ -2443,13 +2524,13 @@ Mod_Load2QBSPValidateRules(const char *name, const rule_t *rules, size_t numrule
 	}
 
 	Com_Printf("Map %s %c%c%c%c with version %d (%s): " YQ2_COM_PRIdS " bytes\n",
-				name,
-				(ident >> 0) & 0xFF,
-				(ident >> 8) & 0xFF,
-				(ident >> 16) & 0xFF,
-				(ident >> 24) & 0xFF,
-				version, Mod_MaptypeName(maptype),
-				rules ? result_size : filesize);
+		name,
+		(ident >> 0) & 0xFF,
+		(ident >> 8) & 0xFF,
+		(ident >> 16) & 0xFF,
+		(ident >> 24) & 0xFF,
+		version, Mod_MaptypeName(maptype),
+		rules ? result_size : filesize);
 
 	if (error || !rules)
 	{
@@ -2478,9 +2559,7 @@ Mod_Load2QBSPSizeByRules(const rule_t *rules, size_t numrules, dheader_t *outhea
 
 			pos = rules[s].pos;
 			outheader->lumps[pos].fileofs = ofs;
-			outheader->lumps[pos].filelen = (
-				xbsplumps[pos].size * lumps[s].filelen / rules[s].size
-			);
+			outheader->lumps[pos].filelen = (xbsplumps[pos].size * lumps[s].filelen / rules[s].size);
 			ofs += outheader->lumps[pos].filelen;
 		}
 	}
@@ -2508,7 +2587,7 @@ Mod_Load2QBSP(const char *name, byte *inbuf, size_t filesize, size_t *out_len,
 
 	ident = LittleLong(((int *)inbuf)[0]);
 	version = LittleLong(((int *)inbuf)[1]);
-	inlumps = (int*)inbuf + 2; /* skip ident + version */
+	inlumps = (int *)inbuf + 2; /* skip ident + version */
 
 	for (s = 0; s < sizeof(lumpsmem) / sizeof(int); s++)
 	{
@@ -2537,9 +2616,9 @@ Mod_Load2QBSP(const char *name, byte *inbuf, size_t filesize, size_t *out_len,
 
 	if (xofs + sizeof(bspx_header_t) < filesize)
 	{
-		const bspx_header_t* xheader;
+		const bspx_header_t *xheader;
 
-		xheader = (bspx_header_t*)(inbuf + xofs);
+		xheader = (bspx_header_t *)(inbuf + xofs);
 		if (LittleLong(xheader->ident) == BSPXHEADER)
 		{
 			result_size += (filesize - xofs);
@@ -2567,7 +2646,7 @@ Mod_Load2QBSP(const char *name, byte *inbuf, size_t filesize, size_t *out_len,
 		return NULL;
 	}
 
-	outheader = (dheader_t*)outbuf;
+	outheader = (dheader_t *)outbuf;
 	memset(outheader, 0, sizeof(dheader_t));
 	outheader->ident = QBSPHEADER;
 	outheader->version = BSPVERSION;
@@ -2601,7 +2680,7 @@ Mod_Load2QBSP(const char *name, byte *inbuf, size_t filesize, size_t *out_len,
 			return NULL;
 		}
 
-		lump = (bspx_lump_t*)(bspx_header + 1);
+		lump = (bspx_lump_t *)(bspx_header + 1);
 		for (i = 0; i < numbspxlumps; i++, lump++)
 		{
 			size_t fileofs;
@@ -2646,4 +2725,3 @@ Mod_Load2QBSP(const char *name, byte *inbuf, size_t filesize, size_t *out_len,
 	*out_len = result_size;
 	return outbuf;
 }
-

@@ -192,7 +192,7 @@ Use_Multi(edict_t *ent, edict_t *other /* unused */, edict_t *activator)
 
 void
 Touch_Multi(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	if (!self || !other)
 	{
@@ -254,7 +254,7 @@ Touch_Multi(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
  */
 void
 trigger_enable(edict_t *self, edict_t *other /* unused */,
-		edict_t *activator /* unused */)
+	edict_t *activator /* unused */)
 {
 	if (!self)
 	{
@@ -367,7 +367,7 @@ SP_trigger_once(edict_t *ent)
  */
 void
 trigger_relay_use(edict_t *self, edict_t *other /* unused */,
-		edict_t *activator)
+	edict_t *activator)
 {
 	if (!self || !activator)
 	{
@@ -404,7 +404,7 @@ SP_trigger_relay(edict_t *self)
  */
 void
 trigger_key_use(edict_t *self, edict_t *other /* unused */,
-		edict_t *activator)
+	edict_t *activator)
 {
 	int index;
 
@@ -527,14 +527,14 @@ SP_trigger_key(edict_t *self)
 	if (!self->item)
 	{
 		gi.dprintf("item %s not found for trigger_key at %s\n", st.item,
-				vtos(self->s.origin));
+			vtos(self->s.origin));
 		return;
 	}
 
 	if (!self->target)
 	{
 		gi.dprintf("%s at %s has no target\n", self->classname,
-				vtos(self->s.origin));
+			vtos(self->s.origin));
 		return;
 	}
 
@@ -566,7 +566,7 @@ SP_trigger_key(edict_t *self)
 
 void
 trigger_counter_use(edict_t *self, edict_t *other /* unused */,
-		edict_t *activator)
+	edict_t *activator)
 {
 	if (!self || !activator)
 	{
@@ -585,8 +585,7 @@ trigger_counter_use(edict_t *self, edict_t *other /* unused */,
 		if (!(self->spawnflags & SPAWNFLAG_COUNTER_NOMESSAGE))
 		{
 			gi.centerprintf(activator, "%i more to go...", self->count);
-			gi.sound(activator, CHAN_AUTO, gi.soundindex(
-						"misc/talk1.wav"), 1, ATTN_NORM, 0);
+			gi.sound(activator, CHAN_AUTO, gi.soundindex("misc/talk1.wav"), 1, ATTN_NORM, 0);
 		}
 
 		return;
@@ -595,8 +594,7 @@ trigger_counter_use(edict_t *self, edict_t *other /* unused */,
 	if (!(self->spawnflags & SPAWNFLAG_COUNTER_NOMESSAGE))
 	{
 		gi.centerprintf(activator, "Sequence completed!");
-		gi.sound(activator, CHAN_AUTO, gi.soundindex(
-					"misc/talk1.wav"), 1, ATTN_NORM, 0);
+		gi.sound(activator, CHAN_AUTO, gi.soundindex("misc/talk1.wav"), 1, ATTN_NORM, 0);
 	}
 
 	self->activator = activator;
@@ -662,7 +660,7 @@ SP_trigger_always(edict_t *ent)
 
 void
 trigger_push_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	if (!self || !other)
 	{
@@ -879,7 +877,7 @@ SP_trigger_push(edict_t *self)
  */
 void
 hurt_use(edict_t *self, edict_t *other /* unused */,
-		edict_t *activator /* unused */)
+	edict_t *activator /* unused */)
 {
 	if (!self)
 	{
@@ -888,19 +886,19 @@ hurt_use(edict_t *self, edict_t *other /* unused */,
 
 	if (self->solid == SOLID_NOT)
 	{
-		int	i, num;
-		edict_t	*touch[MAX_EDICTS], *hurtme;
+		int i, num;
+		edict_t *touch[MAX_EDICTS], *hurtme;
 
 		self->solid = SOLID_TRIGGER;
 		num = gi.BoxEdicts(self->absmin, self->absmax,
-				touch, MAX_EDICTS, AREA_SOLID);
+			touch, MAX_EDICTS, AREA_SOLID);
 
 		/* Check for idle monsters in
 		   trigger hurt */
-		for (i = 0 ; i < num ; i++)
+		for (i = 0; i < num; i++)
 		{
 			hurtme = touch[i];
-			hurt_touch (self, hurtme, NULL, NULL);
+			hurt_touch(self, hurtme, NULL, NULL);
 		}
 	}
 	else
@@ -918,7 +916,7 @@ hurt_use(edict_t *self, edict_t *other /* unused */,
 
 void
 hurt_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	int dflags;
 
@@ -964,7 +962,7 @@ hurt_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
 	}
 
 	T_Damage(other, self, self, vec3_origin, other->s.origin, vec3_origin,
-			self->dmg, self->dmg, dflags, MOD_TRIGGER_HURT);
+		self->dmg, self->dmg, dflags, MOD_TRIGGER_HURT);
 }
 
 void
@@ -1038,7 +1036,7 @@ trigger_gravity_use(edict_t *self, edict_t *other /* unused */, edict_t *activat
  */
 void
 trigger_gravity_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	if (!self || !other)
 	{
@@ -1068,7 +1066,7 @@ SP_trigger_gravity(edict_t *self)
 	if (st.gravity == 0)
 	{
 		gi.dprintf("trigger_gravity without gravity set at %s\n",
-				vtos(self->s.origin));
+			vtos(self->s.origin));
 		G_FreeEdict(self);
 		return;
 	}
@@ -1109,7 +1107,7 @@ SP_trigger_gravity(edict_t *self)
 
 void
 trigger_monsterjump_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	if (!self || !other)
 	{
@@ -1182,7 +1180,7 @@ SP_trigger_monsterjump(edict_t *self)
 
 void
 trigger_flashlight_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	if (!other->client)
 	{
@@ -1217,7 +1215,7 @@ SP_trigger_flashlight(edict_t *self)
 
 	InitTrigger(self);
 	self->touch = trigger_flashlight_touch;
-	self->movedir[2] = (float) st.height;
+	self->movedir[2] = (float)st.height;
 
 	gi.linkentity(self);
 }
@@ -1347,15 +1345,13 @@ trigger_fog_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused
 				fog_value_storage->heightfog.start_color_off,
 				fog_value_storage->heightfog.start_color,
 				dist,
-				other->client->pers.wanted_heightfog.start
-			);
+				other->client->pers.wanted_heightfog.start);
 
 			VectorLerp(
 				fog_value_storage->heightfog.end_color_off,
 				fog_value_storage->heightfog.end_color,
 				dist,
-				other->client->pers.wanted_heightfog.end
-			);
+				other->client->pers.wanted_heightfog.end);
 
 			other->client->pers.wanted_heightfog.start[3] = Q_lerp(
 				fog_value_storage->heightfog.start_dist_off,
@@ -1426,15 +1422,13 @@ trigger_fog_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused
 			/* start */
 			VectorCopy(
 				fog_value_storage->heightfog.start_color,
-				other->client->pers.wanted_heightfog.start
-			);
+				other->client->pers.wanted_heightfog.start);
 			other->client->pers.wanted_heightfog.start[3] =
 				fog_value_storage->heightfog.start_dist;
 			/* end */
 			VectorCopy(
 				fog_value_storage->heightfog.end_color,
-				other->client->pers.wanted_heightfog.end
-			);
+				other->client->pers.wanted_heightfog.end);
 			other->client->pers.wanted_heightfog.end[3] =
 				fog_value_storage->heightfog.end_dist;
 
@@ -1449,15 +1443,13 @@ trigger_fog_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused
 			/* start */
 			VectorCopy(
 				fog_value_storage->heightfog.start_color_off,
-				other->client->pers.wanted_heightfog.start
-			);
+				other->client->pers.wanted_heightfog.start);
 			other->client->pers.wanted_heightfog.start[3] =
 				fog_value_storage->heightfog.start_dist_off;
 			/* end */
 			VectorCopy(
 				fog_value_storage->heightfog.end_color_off,
-				other->client->pers.wanted_heightfog.end
-			);
+				other->client->pers.wanted_heightfog.end);
 			other->client->pers.wanted_heightfog.end[3] =
 				fog_value_storage->heightfog.end_dist_off;
 
@@ -1514,7 +1506,7 @@ SP_trigger_fog(edict_t *self)
  */
 void
 trigger_fogdensity_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	float density;
 	int i;
@@ -1553,7 +1545,7 @@ SP_trigger_fogdensity(edict_t *self)
  */
 void
 choose_cdtrack_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	if (!self)
 	{
@@ -1583,7 +1575,7 @@ SP_choose_cdtrack(edict_t *self)
  */
 void
 trigger_mission_give_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	const char *message;
 
@@ -1634,7 +1626,7 @@ SP_trigger_mission_give(edict_t *self)
  */
 void
 trigger_mission_take_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	if (!self)
 	{
@@ -1676,9 +1668,9 @@ SP_trigger_mission_take(edict_t *self)
  */
 void
 misc_update_spawner_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
-	edict_t	*spot = NULL;
+	edict_t *spot = NULL;
 
 	if (!self || !other || !other->client)
 	{

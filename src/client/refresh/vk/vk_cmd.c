@@ -21,19 +21,20 @@
 
 #include "header/local.h"
 
-VkResult QVk_BeginCommand(const VkCommandBuffer *commandBuffer)
+VkResult
+QVk_BeginCommand(const VkCommandBuffer *commandBuffer)
 {
 	VkCommandBufferBeginInfo cmdInfo = {
 		.sType = VK_STRUCTURE_TYPE_COMMAND_BUFFER_BEGIN_INFO,
 		.pNext = NULL,
 		.flags = VK_COMMAND_BUFFER_USAGE_ONE_TIME_SUBMIT_BIT,
-		.pInheritanceInfo = NULL
-	};
+		.pInheritanceInfo = NULL};
 
 	return vkBeginCommandBuffer(*commandBuffer, &cmdInfo);
 }
 
-void QVk_SubmitCommand(const VkCommandBuffer *commandBuffer, const VkQueue *queue)
+void
+QVk_SubmitCommand(const VkCommandBuffer *commandBuffer, const VkQueue *queue)
 {
 	VK_VERIFY(vkEndCommandBuffer(*commandBuffer));
 
@@ -46,14 +47,12 @@ void QVk_SubmitCommand(const VkCommandBuffer *commandBuffer, const VkQueue *queu
 		.commandBufferCount = 1,
 		.pCommandBuffers = commandBuffer,
 		.signalSemaphoreCount = 0,
-		.pSignalSemaphores = NULL
-	};
+		.pSignalSemaphores = NULL};
 
 	VkFenceCreateInfo fCreateInfo = {
 		.sType = VK_STRUCTURE_TYPE_FENCE_CREATE_INFO,
 		.pNext = NULL,
-		.flags = 0
-	};
+		.flags = 0};
 
 	VkFence queueFence;
 	VK_VERIFY(vkCreateFence(vk_device.logical, &fCreateInfo, NULL, &queueFence));
@@ -63,20 +62,21 @@ void QVk_SubmitCommand(const VkCommandBuffer *commandBuffer, const VkQueue *queu
 	vkDestroyFence(vk_device.logical, queueFence, NULL);
 }
 
-VkResult QVk_CreateCommandPool(VkCommandPool *commandPool, uint32_t queueFamilyIndex)
+VkResult
+QVk_CreateCommandPool(VkCommandPool *commandPool, uint32_t queueFamilyIndex)
 {
 	VkCommandPoolCreateInfo cpCreateInfo = {
 		.sType = VK_STRUCTURE_TYPE_COMMAND_POOL_CREATE_INFO,
 		.pNext = NULL,
 		// allow the command pool to be explicitly reset without reallocating it manually during recording each frame
 		.flags = VK_COMMAND_POOL_CREATE_TRANSIENT_BIT,
-		.queueFamilyIndex = queueFamilyIndex
-	};
+		.queueFamilyIndex = queueFamilyIndex};
 
 	return vkCreateCommandPool(vk_device.logical, &cpCreateInfo, NULL, commandPool);
 }
 
-VkCommandBuffer QVk_CreateCommandBuffer(const VkCommandPool *commandPool, VkCommandBufferLevel level)
+VkCommandBuffer
+QVk_CreateCommandBuffer(const VkCommandPool *commandPool, VkCommandBufferLevel level)
 {
 	VkCommandBuffer commandBuffer = VK_NULL_HANDLE;
 	VkCommandBufferAllocateInfo allocInfo = {
@@ -84,8 +84,7 @@ VkCommandBuffer QVk_CreateCommandBuffer(const VkCommandPool *commandPool, VkComm
 		.pNext = NULL,
 		.commandPool = *commandPool,
 		.level = level,
-		.commandBufferCount = 1
-	};
+		.commandBufferCount = 1};
 
 	VK_VERIFY(vkAllocateCommandBuffers(vk_device.logical, &allocInfo, &commandBuffer));
 	return commandBuffer;

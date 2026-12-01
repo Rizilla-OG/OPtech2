@@ -98,7 +98,7 @@ stalker_ok_to_transition(edict_t *self)
 	VectorCopy(self->s.origin, pt);
 	pt[2] += max_dist;
 	trace = gi.trace(self->s.origin, self->mins, self->maxs,
-			pt, self, MASK_MONSTERSOLID);
+		pt, self, MASK_MONSTERSOLID);
 
 	if ((trace.fraction == 1.0) ||
 		!(trace.contents & CONTENTS_SOLID) ||
@@ -241,15 +241,13 @@ static mframe_t stalker_frames_idle[] = {
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
 
-	{ai_stand, 0, NULL}
-};
+	{ai_stand, 0, NULL}};
 
 mmove_t stalker_move_idle = {
 	FRAME_idle01,
 	FRAME_idle21,
 	stalker_frames_idle,
-	stalker_stand
-};
+	stalker_stand};
 
 static mframe_t stalker_frames_idle2[] = {
 	{ai_stand, 0, NULL},
@@ -266,15 +264,13 @@ static mframe_t stalker_frames_idle2[] = {
 
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL}
-};
+	{ai_stand, 0, NULL}};
 
 mmove_t stalker_move_idle2 = {
 	FRAME_idle201,
 	FRAME_idle213,
 	stalker_frames_idle2,
-	stalker_stand
-};
+	stalker_stand};
 
 void
 stalker_idle(edict_t *self)
@@ -319,15 +315,13 @@ static mframe_t stalker_frames_stand[] = {
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
 
-	{ai_stand, 0, NULL}
-};
+	{ai_stand, 0, NULL}};
 
 mmove_t stalker_move_stand = {
 	FRAME_idle01,
 	FRAME_idle21,
 	stalker_frames_stand,
-	stalker_stand
-};
+	stalker_stand};
 
 void
 stalker_stand(edict_t *self)
@@ -351,15 +345,13 @@ static mframe_t stalker_frames_run[] = {
 	{ai_run, 13, NULL},
 	{ai_run, 17, NULL},
 	{ai_run, 21, NULL},
-	{ai_run, 18, NULL}
-};
+	{ai_run, 18, NULL}};
 
 mmove_t stalker_move_run = {
 	FRAME_run01,
 	FRAME_run04,
 	stalker_frames_run,
-	NULL
-};
+	NULL};
 
 void
 stalker_run(edict_t *self)
@@ -388,15 +380,13 @@ static mframe_t stalker_frames_walk[] = {
 	{ai_walk, 4, NULL},
 	{ai_walk, 6, NULL},
 	{ai_walk, 8, NULL},
-	{ai_walk, 4, NULL}
-};
+	{ai_walk, 4, NULL}};
 
 mmove_t stalker_move_walk = {
 	FRAME_walk01,
 	FRAME_walk08,
 	stalker_frames_walk,
-	stalker_walk
-};
+	stalker_walk};
 
 void
 stalker_walk(edict_t *self)
@@ -413,15 +403,13 @@ static mframe_t stalker_frames_reactivate[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t stalker_move_false_death_end = {
 	FRAME_reactive01,
 	FRAME_reactive04,
 	stalker_frames_reactivate,
-	stalker_run
-};
+	stalker_run};
 
 static void
 stalker_reactivate(edict_t *self)
@@ -479,15 +467,13 @@ static mframe_t stalker_frames_false_death[] = {
 	{ai_move, 0, stalker_heal},
 	{ai_move, 0, stalker_heal},
 	{ai_move, 0, stalker_heal},
-	{ai_move, 0, stalker_heal}
-};
+	{ai_move, 0, stalker_heal}};
 
 mmove_t stalker_move_false_death = {
 	FRAME_twitch01,
 	FRAME_twitch10,
 	stalker_frames_false_death,
-	stalker_false_death
-};
+	stalker_false_death};
 
 static void
 stalker_false_death(edict_t *self)
@@ -517,8 +503,7 @@ mmove_t stalker_move_false_death_start = {
 	FRAME_death01,
 	FRAME_death09,
 	stalker_frames_false_death_start,
-	stalker_false_death
-};
+	stalker_false_death};
 
 static void
 stalker_false_death_start(edict_t *self)
@@ -539,15 +524,13 @@ static mframe_t stalker_frames_pain[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t stalker_move_pain = {
 	FRAME_pain01,
 	FRAME_pain04,
 	stalker_frames_pain,
-	stalker_run
-};
+	stalker_run};
 
 void
 stalker_pain(edict_t *self, edict_t *other /* unused */, float kick, int damage)
@@ -704,15 +687,13 @@ static mframe_t stalker_frames_shoot[] = {
 	{ai_charge, 13, NULL},
 	{ai_charge, 17, stalker_shoot_attack},
 	{ai_charge, 21, NULL},
-	{ai_charge, 18, stalker_shoot_attack2}
-};
+	{ai_charge, 18, stalker_shoot_attack2}};
 
 mmove_t stalker_move_shoot = {
 	FRAME_run01,
 	FRAME_run04,
 	stalker_frames_shoot,
-	stalker_run
-};
+	stalker_run};
 
 void
 stalker_attack_ranged(edict_t *self)
@@ -785,8 +766,7 @@ mmove_t stalker_move_swing_l = {
 	FRAME_attack01,
 	FRAME_attack08,
 	stalker_frames_swing_l,
-	stalker_run
-};
+	stalker_run};
 
 static mframe_t stalker_frames_swing_r[] = {
 	{ai_charge, 4, NULL},
@@ -800,8 +780,7 @@ mmove_t stalker_move_swing_r = {
 	FRAME_attack11,
 	FRAME_attack15,
 	stalker_frames_swing_r,
-	stalker_run
-};
+	stalker_run};
 
 void
 stalker_attack_melee(edict_t *self)
@@ -1024,7 +1003,7 @@ stalker_do_pounce(edict_t *self, vec3_t dest)
 	}
 
 	trace = gi.trace(self->s.origin, vec3_origin, vec3_origin, dest,
-			self, MASK_MONSTERSOLID);
+		self, MASK_MONSTERSOLID);
 
 	if ((trace.fraction < 1) && (trace.ent != self->enemy))
 	{
@@ -1114,15 +1093,13 @@ static mframe_t stalker_frames_jump_straightup[] = {
 	{ai_move, 1, stalker_jump_straightup},
 	{ai_move, 1, stalker_jump_wait_land},
 	{ai_move, -1, NULL},
-	{ai_move, -1, NULL}
-};
+	{ai_move, -1, NULL}};
 
 mmove_t stalker_move_jump_straightup = {
 	FRAME_jump04,
 	FRAME_jump07,
 	stalker_frames_jump_straightup,
-	stalker_run
-};
+	stalker_run};
 
 static void
 stalker_dodge_jump(edict_t *self)
@@ -1239,15 +1216,13 @@ static mframe_t stalker_frames_jump_up[] = {
 
 	{ai_move, 0, stalker_jump_up},
 	{ai_move, 0, stalker_jump_wait_land},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t stalker_move_jump_up = {
 	FRAME_jump01,
 	FRAME_jump07,
 	stalker_frames_jump_up,
-	stalker_run
-};
+	stalker_run};
 
 static mframe_t stalker_frames_jump_down[] = {
 	{ai_move, 0, NULL},
@@ -1257,15 +1232,13 @@ static mframe_t stalker_frames_jump_down[] = {
 
 	{ai_move, 0, stalker_jump_down},
 	{ai_move, 0, stalker_jump_wait_land},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t stalker_move_jump_down = {
 	FRAME_jump01,
 	FRAME_jump07,
 	stalker_frames_jump_down,
-	stalker_run
-};
+	stalker_run};
 
 static void
 stalker_jump(edict_t *self)
@@ -1377,19 +1350,17 @@ static mframe_t stalker_frames_death[] = {
 	{ai_move, -5, NULL},
 	{ai_move, -5, NULL},
 
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t stalker_move_death = {
 	FRAME_death01,
 	FRAME_death09,
 	stalker_frames_death,
-	stalker_dead
-};
+	stalker_dead};
 
 void
 stalker_die(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker /* unused */,
-		int damage, const vec3_t point /* unused */)
+	int damage, const vec3_t point /* unused */)
 {
 	if (!self)
 	{

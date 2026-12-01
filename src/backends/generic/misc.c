@@ -58,7 +58,8 @@
 #define PATH_MAX 4096
 #endif
 
-static void SetExecutablePath(char* exePath)
+static void
+SetExecutablePath(char *exePath)
 {
 	// !!! this assumes that exePath can hold PATH_MAX chars !!!
 
@@ -69,7 +70,7 @@ static void SetExecutablePath(char* exePath)
 	GetModuleFileNameW(NULL, wexePath, PATH_MAX);
 	len = WideCharToMultiByte(CP_UTF8, 0, wexePath, -1, exePath, PATH_MAX, NULL, NULL);
 
-	if(len <= 0 || len == PATH_MAX)
+	if (len <= 0 || len == PATH_MAX)
 	{
 		// an error occured, clear exe path
 		exePath[0] = '\0';
@@ -88,7 +89,7 @@ static void SetExecutablePath(char* exePath)
 	snprintf(buf, sizeof(buf), "/proc/%ld/path/a.out", getpid());
 #endif
 	// readlink() doesn't null-terminate!
-	int len = readlink(buf, exePath, PATH_MAX-1);
+	int len = readlink(buf, exePath, PATH_MAX - 1);
 	if (len <= 0)
 	{
 		// an error occured, clear exe path
@@ -108,9 +109,9 @@ static void SetExecutablePath(char* exePath)
 #else
 	int name[4] = {CTL_KERN, KERN_PROC_ARGS, -1, KERN_PROC_PATHNAME};
 #endif
-	size_t len = PATH_MAX-1;
+	size_t len = PATH_MAX - 1;
 	int ret = sysctl(name, ARRLEN(name), exePath, &len, NULL, 0);
-	if(ret != 0)
+	if (ret != 0)
 	{
 		// an error occured, clear exe path
 		exePath[0] = '\0';
@@ -119,7 +120,7 @@ static void SetExecutablePath(char* exePath)
 #elif defined(__APPLE__)
 
 	uint32_t bufSize = PATH_MAX;
-	if(_NSGetExecutablePath(exePath, &bufSize) != 0)
+	if (_NSGetExecutablePath(exePath, &bufSize) != 0)
 	{
 		// WTF, PATH_MAX is not enough to hold the path?
 		// an error occured, clear exe path
@@ -172,42 +173,50 @@ Sys_GetCwd(char *buf, size_t size)
 	return Q_strlcat(buf, "/", size) == 1;
 }
 
-
-const char *Sys_GetBinaryDir(void)
+const char *
+Sys_GetBinaryDir(void)
 {
 	static char exeDir[PATH_MAX] = {0};
 
-	if(exeDir[0] != '\0') {
+	if (exeDir[0] != '\0')
+	{
 		return exeDir;
 	}
 
 	SetExecutablePath(exeDir);
 
-	if (exeDir[0] == '\0') {
+	if (exeDir[0] == '\0')
+	{
 		if (Sys_GetCwd(exeDir, sizeof(exeDir)) == false)
 		{
 			Q_strlcpy(exeDir, "./", sizeof(exeDir));
 		}
 		Com_Printf("Couldn't determine executable path. Using %s instead.\n", exeDir);
-	} else {
+	}
+	else
+	{
 		// cut off executable name
 		char *lastSlash = strrchr(exeDir, '/');
 #ifdef _WIN32
-		char* lastBackSlash = strrchr(exeDir, '\\');
-		if(lastSlash == NULL || lastBackSlash > lastSlash) lastSlash = lastBackSlash;
+		char *lastBackSlash = strrchr(exeDir, '\\');
+		if (lastSlash == NULL || lastBackSlash > lastSlash)
+			lastSlash = lastBackSlash;
 #endif // _WIN32
 
-		if (lastSlash != NULL) lastSlash[1] = '\0'; // cut off after last (back)slash
+		if (lastSlash != NULL)
+			lastSlash[1] = '\0'; // cut off after last (back)slash
 	}
 
 	return exeDir;
 }
 
-#if defined (__GNUC__) && (__i386 || __x86_64__)
-void Sys_SetupFPU(void) {
+#if defined(__GNUC__) && (__i386 || __x86_64__)
+void
+Sys_SetupFPU(void)
+{
 	// Get current x87 control word
 	volatile unsigned short old_cw = 0;
-	asm ("fstcw %0" : : "m" (*&old_cw));
+	asm("fstcw %0" : : "m"(*&old_cw));
 	unsigned short new_cw = old_cw;
 
 	// The precision is set through bit 8 and 9. For
@@ -217,12 +226,15 @@ void Sys_SetupFPU(void) {
 
 	// Setting the control word is expensive since it
 	// resets the FPU state. Do it only if necessary.
-	if (new_cw != old_cw) {
-		asm ("fldcw %0" : : "m" (*&new_cw));
+	if (new_cw != old_cw)
+	{
+		asm("fldcw %0" : : "m"(*&new_cw));
 	}
 }
 #else
-void Sys_SetupFPU(void) {
+void
+Sys_SetupFPU(void)
+{
 #if defined(__arm__) && defined(__ARM_PCS_VFP)
 	// Enable RunFast mode if not enabled already
 	static const unsigned int bit = 0x04086060;
@@ -230,13 +242,14 @@ void Sys_SetupFPU(void) {
 	int ret;
 
 	asm volatile("fmrx %0, fpscr" : "=r"(ret));
-	if (ret != fpscr) {
+	if (ret != fpscr)
+	{
 		asm volatile("fmrx %0, fpscr\n\t"
-                             "and  %0, %0, %1\n\t"
-                             "orr  %0, %0, %2\n\t"
-                             "fmxr fpscr, %0"
-		              : "=r"(ret)
-		              : "r"(bit), "r"(fpscr));
+					 "and  %0, %0, %1\n\t"
+					 "orr  %0, %0, %2\n\t"
+					 "fmxr fpscr, %0"
+			: "=r"(ret)
+			: "r"(bit), "r"(fpscr));
 	}
 #endif
 }

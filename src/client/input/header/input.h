@@ -69,7 +69,8 @@ int IN_SetClipboardText(const char *s);
 
 void IN_ApplyJoyPreset(void);
 
-typedef struct haptic_effects_cache {
+typedef struct haptic_effects_cache
+{
 	int effect_volume;
 	int effect_duration;
 	int effect_delay;

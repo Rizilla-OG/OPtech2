@@ -30,29 +30,27 @@ static int sound_search;
 void dog_leap(edict_t *self);
 
 // Run
-static mframe_t dog_frames_run [] =
-{
-	{ai_run, 16, NULL},
-	{ai_run, 32, NULL},
-	{ai_run, 32, NULL},
-	{ai_run, 20, NULL},
-	{ai_run, 64, NULL},
+static mframe_t dog_frames_run[] =
+	{
+		{ai_run, 16, NULL},
+		{ai_run, 32, NULL},
+		{ai_run, 32, NULL},
+		{ai_run, 20, NULL},
+		{ai_run, 64, NULL},
 
-	{ai_run, 32, NULL},
-	{ai_run, 16, NULL},
-	{ai_run, 32, NULL},
-	{ai_run, 32, NULL},
+		{ai_run, 32, NULL},
+		{ai_run, 16, NULL},
+		{ai_run, 32, NULL},
+		{ai_run, 32, NULL},
 
-	{ai_run, 20, NULL},
-	{ai_run, 64, NULL},
-	{ai_run, 32, dog_leap}
-};
+		{ai_run, 20, NULL},
+		{ai_run, 64, NULL},
+		{ai_run, 32, dog_leap}};
 mmove_t dog_move_run = {
 	FRAME_run1,
 	FRAME_run12,
 	dog_frames_run,
-	NULL
-};
+	NULL};
 
 void
 dog_run(edict_t *self)
@@ -72,7 +70,7 @@ dog_leap_touch(edict_t *self, edict_t *other, const cplane_t *plane, const csurf
 	{
 		if (VectorLength(self->velocity) > 300)
 		{
-			int	damage = 10 + 10 * random();
+			int damage = 10 + 10 * random();
 
 			T_Damage(other, self, self, vec3_origin, other->s.origin,
 				vec3_origin, damage, 0, 0, 0);
@@ -106,26 +104,24 @@ dog_leap_step(edict_t *self)
 }
 
 // Leap
-static mframe_t dog_frames_leap [] =
-{
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, dog_leap_step},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+static mframe_t dog_frames_leap[] =
+	{
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, dog_leap_step},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL}
-};
+		{ai_move, 0, NULL}};
 mmove_t dog_move_leap = {
 	FRAME_leap1,
 	FRAME_leap9,
 	dog_frames_leap,
-	dog_run
-};
+	dog_run};
 
 void
 dog_leap(edict_t *self)
@@ -142,24 +138,22 @@ dogbite_step(edict_t *self)
 }
 
 // Melee
-static mframe_t dog_frames_melee [] =
-{
-	{ai_charge, 10, NULL},
-	{ai_charge, 10, NULL},
-	{ai_charge, 10, NULL},
-	{ai_charge, 10, dogbite_step},
+static mframe_t dog_frames_melee[] =
+	{
+		{ai_charge, 10, NULL},
+		{ai_charge, 10, NULL},
+		{ai_charge, 10, NULL},
+		{ai_charge, 10, dogbite_step},
 
-	{ai_charge, 10, NULL},
-	{ai_charge, 10, NULL},
-	{ai_charge, 10, NULL},
-	{ai_charge, 10,	NULL}
-};
+		{ai_charge, 10, NULL},
+		{ai_charge, 10, NULL},
+		{ai_charge, 10, NULL},
+		{ai_charge, 10, NULL}};
 mmove_t dog_move_melee = {
 	FRAME_attack1,
 	FRAME_attack8,
 	dog_frames_melee,
-	dog_run
-};
+	dog_run};
 
 void
 dog_melee(edict_t *self)
@@ -187,38 +181,36 @@ dog_search(edict_t *self)
 }
 
 // Pain (2)
-static mframe_t dog_frames_pain2 [] =
-{
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, -4, NULL},
-	{ai_move, -12, NULL},
+static mframe_t dog_frames_pain2[] =
+	{
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, -4, NULL},
+		{ai_move, -12, NULL},
 
-	{ai_move, -12, NULL},
-	{ai_move, -2, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, -4, NULL},
+		{ai_move, -12, NULL},
+		{ai_move, -2, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, -4, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, -10, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, -10, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL}};
 mmove_t dog_move_pain2 = {
 	FRAME_painb1,
 	FRAME_painb16,
 	dog_frames_pain2,
-	dog_run
-};
+	dog_run};
 
 void
 dog_pain(edict_t *self, edict_t *other /* unused */,
-		float kick /* unused */, int damage)
+	float kick /* unused */, int damage)
 {
 	// decino: No pain animations in Nightmare mode
 	if (skill->value == SKILL_HARDPLUS)
@@ -243,48 +235,44 @@ dog_dead(edict_t *self)
 }
 
 // Death (1)
-static mframe_t dog_frames_die1 [] =
-{
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+static mframe_t dog_frames_die1[] =
+	{
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL}
-};
+		{ai_move, 0, NULL}};
 mmove_t dog_move_die1 = {
 	FRAME_death1,
 	FRAME_death9,
 	dog_frames_die1,
-	dog_dead
-};
+	dog_dead};
 
 // Death (2)
-static mframe_t dog_frames_die2 [] =
-{
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+static mframe_t dog_frames_die2[] =
+	{
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL}
-};
+		{ai_move, 0, NULL}};
 mmove_t dog_move_die2 = {
 	FRAME_deathb1,
 	FRAME_deathb9,
 	dog_frames_die2,
-	dog_dead
-};
+	dog_dead};
 
 void
 dog_die(edict_t *self, edict_t *inflictor, edict_t *attacker, int damage, const vec3_t point)

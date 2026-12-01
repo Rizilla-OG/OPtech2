@@ -148,15 +148,13 @@ static mframe_t tank_frames_stand[] = {
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL}
-};
+	{ai_stand, 0, NULL}};
 
 static const mmove_t tank_move_stand_static = {
 	FRAME_stand01,
 	FRAME_stand30,
 	tank_frames_stand,
-	NULL
-};
+	NULL};
 
 void
 tank_stand(edict_t *self)
@@ -173,15 +171,13 @@ static mframe_t tank_frames_start_walk[] = {
 	{ai_walk, 0, NULL},
 	{ai_walk, 6, NULL},
 	{ai_walk, 6, NULL},
-	{ai_walk, 11, tank_footstep}
-};
+	{ai_walk, 11, tank_footstep}};
 
 static const mmove_t tank_move_start_walk_static = {
 	FRAME_walk01,
 	FRAME_walk04,
 	tank_frames_start_walk,
-	tank_walk
-};
+	tank_walk};
 
 static mframe_t tank_frames_walk[] = {
 	{ai_walk, 4, NULL},
@@ -199,30 +195,26 @@ static mframe_t tank_frames_walk[] = {
 	{ai_walk, 7, NULL},
 	{ai_walk, 7, NULL},
 	{ai_walk, 6, NULL},
-	{ai_walk, 6, tank_footstep}
-};
+	{ai_walk, 6, tank_footstep}};
 
 static const mmove_t tank_move_walk_static = {
 	FRAME_walk05,
 	FRAME_walk20,
 	tank_frames_walk,
-	NULL
-};
+	NULL};
 
 static mframe_t tank_frames_stop_walk[] = {
 	{ai_walk, 3, NULL},
 	{ai_walk, 3, NULL},
 	{ai_walk, 2, NULL},
 	{ai_walk, 2, NULL},
-	{ai_walk, 4, tank_footstep}
-};
+	{ai_walk, 4, tank_footstep}};
 
 static const mmove_t tank_move_stop_walk_static = {
 	FRAME_walk21,
 	FRAME_walk25,
 	tank_frames_stop_walk,
-	tank_stand
-};
+	tank_stand};
 
 void
 tank_walk(edict_t *self)
@@ -239,15 +231,13 @@ static mframe_t tank_frames_start_run[] = {
 	{ai_run, 0, NULL},
 	{ai_run, 6, NULL},
 	{ai_run, 6, NULL},
-	{ai_run, 11, tank_footstep}
-};
+	{ai_run, 11, tank_footstep}};
 
 static const mmove_t tank_move_start_run_static = {
 	FRAME_walk01,
 	FRAME_walk04,
 	tank_frames_start_run,
-	tank_run
-};
+	tank_run};
 
 static mframe_t tank_frames_run[] = {
 	{ai_run, 4, NULL},
@@ -265,30 +255,26 @@ static mframe_t tank_frames_run[] = {
 	{ai_run, 7, NULL},
 	{ai_run, 7, NULL},
 	{ai_run, 6, NULL},
-	{ai_run, 6, tank_footstep}
-};
+	{ai_run, 6, tank_footstep}};
 
 static const mmove_t tank_move_run_static = {
 	FRAME_walk05,
 	FRAME_walk20,
 	tank_frames_run,
-	NULL
-};
+	NULL};
 
 static mframe_t tank_frames_stop_run[] = {
 	{ai_run, 3, NULL},
 	{ai_run, 3, NULL},
 	{ai_run, 2, NULL},
 	{ai_run, 2, NULL},
-	{ai_run, 4, tank_footstep}
-};
+	{ai_run, 4, tank_footstep}};
 
 static const mmove_t tank_move_stop_run_static = {
 	FRAME_walk21,
 	FRAME_walk25,
 	tank_frames_stop_run,
-	tank_walk
-};
+	tank_walk};
 
 void
 tank_run(edict_t *self)
@@ -328,30 +314,26 @@ static mframe_t tank_frames_pain1[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t tank_move_pain1_static = {
 	FRAME_pain101,
 	FRAME_pain104,
 	tank_frames_pain1,
-	tank_run
-};
+	tank_run};
 
 static mframe_t tank_frames_pain2[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t tank_move_pain2_static = {
 	FRAME_pain201,
 	FRAME_pain205,
 	tank_frames_pain2,
-	tank_run
-};
+	tank_run};
 
 static mframe_t tank_frames_pain3[] = {
 	{ai_move, -7, NULL},
@@ -369,19 +351,17 @@ static mframe_t tank_frames_pain3[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, tank_footstep}
-};
+	{ai_move, 0, tank_footstep}};
 
 static const mmove_t tank_move_pain3_static = {
 	FRAME_pain301,
 	FRAME_pain316,
 	tank_frames_pain3,
-	tank_run
-};
+	tank_run};
 
 void
 tank_pain(edict_t *self, edict_t *other /* other */,
-		float kick /* other */, int damage)
+	float kick /* other */, int damage)
 {
 	if (!self)
 	{
@@ -480,7 +460,7 @@ TankBlaster(edict_t *self)
 
 	AngleVectors(self->s.angles, forward, right, NULL);
 	M_ProjectFlashSource(self, monster_flash_offset[flash_number],
-			forward, right, start);
+		forward, right, start);
 
 	/* optech2: blind fire with the blaster too, aimed as the rockets (re-release) */
 	if (self->monsterinfo.aiflags & AI_MANUAL_STEERING)
@@ -554,7 +534,7 @@ TankRocket(edict_t *self)
 
 	AngleVectors(self->s.angles, forward, right, NULL);
 	M_ProjectFlashSource(self, monster_flash_offset[flash_number],
-			forward, right, start);
+		forward, right, start);
 
 	rocketSpeed = 500 + (100 * skill->value);
 
@@ -594,7 +574,7 @@ TankRocket(edict_t *self)
 		float time;
 
 		dist = VectorLength(dir);
-		time = dist/rocketSpeed;
+		time = dist / rocketSpeed;
 		VectorMA(vec, time, self->enemy->velocity, vec);
 		VectorSubtract(vec, start, dir);
 	}
@@ -643,7 +623,7 @@ TankMachineGun(edict_t *self)
 
 	AngleVectors(self->s.angles, forward, right, NULL);
 	M_ProjectFlashSource(self, monster_flash_offset[flash_number],
-			forward, right, start);
+		forward, right, start);
 
 	if (self->enemy)
 	{
@@ -672,8 +652,8 @@ TankMachineGun(edict_t *self)
 	AngleVectors(dir, forward, NULL, NULL);
 
 	monster_fire_bullet(self, start, forward, 20, 4,
-			DEFAULT_BULLET_HSPREAD, DEFAULT_BULLET_VSPREAD,
-			flash_number);
+		DEFAULT_BULLET_HSPREAD, DEFAULT_BULLET_VSPREAD,
+		flash_number);
 }
 
 static mframe_t tank_frames_attack_blast[] = {
@@ -699,8 +679,7 @@ static const mmove_t tank_move_attack_blast_static = {
 	FRAME_attak101,
 	FRAME_attak116,
 	tank_frames_attack_blast,
-	tank_reattack_blaster
-};
+	tank_reattack_blaster};
 
 static mframe_t tank_frames_reattack_blast[] = {
 	{ai_charge, 0, NULL},
@@ -715,8 +694,7 @@ static const mmove_t tank_move_reattack_blast_static = {
 	FRAME_attak111,
 	FRAME_attak116,
 	tank_frames_reattack_blast,
-	tank_reattack_blaster
-};
+	tank_reattack_blaster};
 
 static mframe_t tank_frames_attack_post_blast[] = {
 	{ai_move, 0, NULL}, /* 17 */
@@ -731,8 +709,7 @@ static const mmove_t tank_move_attack_post_blast_static = {
 	FRAME_attak117,
 	FRAME_attak122,
 	tank_frames_attack_post_blast,
-	tank_run
-};
+	tank_run};
 
 static void
 tank_reattack_blaster(edict_t *self)
@@ -820,15 +797,13 @@ static mframe_t tank_frames_attack_strike[] = {
 	{ai_move, -10, NULL},
 	{ai_move, -2, NULL},
 	{ai_move, -3, NULL},
-	{ai_move, -2, tank_footstep}
-};
+	{ai_move, -2, tank_footstep}};
 
 static const mmove_t tank_move_attack_strike_static = {
 	FRAME_attak201,
 	FRAME_attak238,
 	tank_frames_attack_strike,
-	tank_poststrike
-};
+	tank_poststrike};
 
 static mframe_t tank_frames_attack_pre_rocket[] = {
 	{ai_charge, 0, NULL},
@@ -853,15 +828,13 @@ static mframe_t tank_frames_attack_pre_rocket[] = {
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL}, /* 20 */
 
-	{ai_charge, -3, NULL}
-};
+	{ai_charge, -3, NULL}};
 
 static const mmove_t tank_move_attack_pre_rocket_static = {
 	FRAME_attak301,
 	FRAME_attak321,
 	tank_frames_attack_pre_rocket,
-	tank_doattack_rocket
-};
+	tank_doattack_rocket};
 
 static mframe_t tank_frames_attack_fire_rocket[] = {
 	{ai_charge, -3, NULL}, /* Loop Start 22 */
@@ -879,8 +852,7 @@ static const mmove_t tank_move_attack_fire_rocket_static = {
 	FRAME_attak322,
 	FRAME_attak330,
 	tank_frames_attack_fire_rocket,
-	tank_refire_rocket
-};
+	tank_refire_rocket};
 
 static mframe_t tank_frames_attack_post_rocket[] = {
 	{ai_charge, 0, NULL}, /* 31 */
@@ -907,15 +879,13 @@ static mframe_t tank_frames_attack_post_rocket[] = {
 
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}
-};
+	{ai_charge, 0, NULL}};
 
 static const mmove_t tank_move_attack_post_rocket_static = {
 	FRAME_attak331,
 	FRAME_attak353,
 	tank_frames_attack_post_rocket,
-	tank_run
-};
+	tank_run};
 
 static mframe_t tank_frames_attack_chain[] = {
 	{ai_charge, 0, NULL},
@@ -946,15 +916,13 @@ static mframe_t tank_frames_attack_chain[] = {
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}
-};
+	{ai_charge, 0, NULL}};
 
 static const mmove_t tank_move_attack_chain_static = {
 	FRAME_attak401,
 	FRAME_attak429,
 	tank_frames_attack_chain,
-	tank_run
-};
+	tank_run};
 
 static void
 tank_refire_rocket(edict_t *self)
@@ -1044,7 +1012,7 @@ tank_attack(edict_t *self)
 		self->monsterinfo.blind_fire_delay += 3.2 + 2.0 + random() * 3.0;
 
 		// Don't shoot at the origin.
-		if (VectorCompare (self->monsterinfo.blind_fire_target, vec3_origin))
+		if (VectorCompare(self->monsterinfo.blind_fire_target, vec3_origin))
 		{
 			return;
 		}
@@ -1079,7 +1047,7 @@ tank_attack(edict_t *self)
 			self->monsterinfo.nextframe = tank_move_attack_blast.firstframe + 7;
 		}
 
-		self->monsterinfo.attack_finished = level.time + 3.0 + 2*random();
+		self->monsterinfo.attack_finished = level.time + 3.0 + 2 * random();
 		self->pain_debounce_time = level.time + 5.0; // no pain for a while
 		return;
 	}
@@ -1125,7 +1093,7 @@ tank_attack(edict_t *self)
 		else if ((r < 0.66) && M_CheckClearShot(self, monster_flash_offset[MZ2_TANK_ROCKET_1], NULL))
 		{
 			self->monsterinfo.currentmove = &tank_move_attack_pre_rocket;
-			self->pain_debounce_time = level.time + 5.0;    /* no pain for a while */
+			self->pain_debounce_time = level.time + 5.0; /* no pain for a while */
 		}
 		else if (blaster_clear)
 		{
@@ -1180,15 +1148,13 @@ static mframe_t tank_frames_death1[] = {
 	{ai_move, -5, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t tank_move_death_static = {
 	FRAME_death101,
 	FRAME_death132,
 	tank_frames_death1,
-	tank_dead
-};
+	tank_dead};
 
 /* optech2: the re-release's tank drops its left arm when it dies (its
    death animation lacks the arm), a gib only the re-release data has;
@@ -1244,8 +1210,8 @@ tank_drop_arm(edict_t *self, int damage)
 
 void
 tank_die(edict_t *self, edict_t *inflictor /* unused */,
-		edict_t *attacker /* unused */, int damage,
-		const vec3_t point /* unused */)
+	edict_t *attacker /* unused */, int damage,
+	const vec3_t point /* unused */)
 {
 	if (!self)
 	{
@@ -1270,7 +1236,7 @@ tank_die(edict_t *self, edict_t *inflictor /* unused */,
 		}
 
 		ThrowGib(self, "models/objects/gibs/chest/tris.md2",
-				damage, GIB_ORGANIC);
+			damage, GIB_ORGANIC);
 		ThrowHead(self, NULL, damage, GIB_METALLIC);
 		tank_drop_arm(self, damage); /* optech2 */
 		self->deadflag = DEAD_DEAD;
@@ -1309,7 +1275,7 @@ tank_blocked(edict_t *self, float dist)
 }
 
 void
-tank_stand_think(edict_t * self)
+tank_stand_think(edict_t *self)
 {
 	if (!self)
 	{

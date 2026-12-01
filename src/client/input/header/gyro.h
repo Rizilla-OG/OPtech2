@@ -34,29 +34,29 @@
 #define GYRO_DEFAULT_ACCEL 1.0f
 
 // Sensitivity
-#define GYRO_MIN_SENS 0.0f           // RWS
-#define GYRO_MAX_SENS 20.0f          // RWS
-#define GYRO_STEP_SENS 0.1f          // RWS
+#define GYRO_MIN_SENS 0.0f // RWS
+#define GYRO_MAX_SENS 20.0f // RWS
+#define GYRO_STEP_SENS 0.1f // RWS
 
 // Tightening
-#define GYRO_MIN_TIGHT_THRESH 0.0f   // deg/s
-#define GYRO_MAX_TIGHT_THRESH 50.0f  // deg/s
-#define GYRO_STEP_TIGHT_THRESH 0.5f  // deg/s
+#define GYRO_MIN_TIGHT_THRESH 0.0f // deg/s
+#define GYRO_MAX_TIGHT_THRESH 50.0f // deg/s
+#define GYRO_STEP_TIGHT_THRESH 0.5f // deg/s
 
 // Smoothing
-#define GYRO_MIN_SMOOTH_THRESH 0.0f  // deg/s
+#define GYRO_MIN_SMOOTH_THRESH 0.0f // deg/s
 #define GYRO_MAX_SMOOTH_THRESH 50.0f // deg/s
 #define GYRO_STEP_SMOOTH_THRESH 0.5f // deg/s
-#define GYRO_MIN_SMOOTH_WINDOW 0.0f  // seconds
-#define GYRO_MAX_SMOOTH_WINDOW 0.5f  // seconds
+#define GYRO_MIN_SMOOTH_WINDOW 0.0f // seconds
+#define GYRO_MAX_SMOOTH_WINDOW 0.5f // seconds
 
 // Acceleration
-#define GYRO_MIN_ACCEL_MULT 1.0f     // RWS multiplier
-#define GYRO_MAX_ACCEL_MULT 20.0f    // RWS multiplier
-#define GYRO_STEP_ACCEL_MULT 0.1f    // RWS multiplier
-#define GYRO_MIN_ACCEL_THRESH 0.0f   // deg/s
+#define GYRO_MIN_ACCEL_MULT 1.0f // RWS multiplier
+#define GYRO_MAX_ACCEL_MULT 20.0f // RWS multiplier
+#define GYRO_STEP_ACCEL_MULT 0.1f // RWS multiplier
+#define GYRO_MIN_ACCEL_THRESH 0.0f // deg/s
 #define GYRO_MAX_ACCEL_THRESH 300.0f // deg/s
-#define GYRO_STEP_ACCEL_THRESH 5.0f  // deg/s
+#define GYRO_STEP_ACCEL_THRESH 5.0f // deg/s
 
 typedef enum
 {
@@ -76,7 +76,7 @@ typedef enum
 // radians/second. If no new samples were accumulated since the last call to
 // this function, then the previous samples are used.
 void IN_GYRO_Process(float delta_time, float *out_pitch_rate,
-					 float *out_yaw_rate);
+	float *out_yaw_rate);
 
 // Accumulates accelerometer samples (x, y, z in units of gravity, g).
 void IN_GYRO_AccumulateAccelSamples(vec3_t accelerometer_data);

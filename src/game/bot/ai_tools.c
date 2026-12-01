@@ -40,32 +40,32 @@
 void
 AIDebug_SetChased(const edict_t *ent)
 {
-/*	int i;
-	AIDevel.chaseguy = NULL;
-	AIDevel.debugChased = false;
-
-	if (!AIDevel.debugMode || !sv_cheats->integer)
-		return;
-
-	//find if anyone is chasing this bot
-	for(i=0;i<game.maxclients+1;i++)
-	{
-//		AIDevel.chaseguy = game.edicts + i + 1;
-		AIDevel.chaseguy = g_edicts + i + 1;
-		if (AIDevel.chaseguy->inuse && AIDevel.chaseguy->client)
-		{
-			if (AIDevel.chaseguy->client->chase_target &&
-				AIDevel.chaseguy->client->chase_target == ent)
-				break;
-		}
+	/*	int i;
 		AIDevel.chaseguy = NULL;
-	}
+		AIDevel.debugChased = false;
 
-	if (!AIDevel.chaseguy)
-		return;
+		if (!AIDevel.debugMode || !sv_cheats->integer)
+			return;
 
-	AIDevel.debugChased = true;
-*/
+		//find if anyone is chasing this bot
+		for(i=0;i<game.maxclients+1;i++)
+		{
+	//		AIDevel.chaseguy = game.edicts + i + 1;
+			AIDevel.chaseguy = g_edicts + i + 1;
+			if (AIDevel.chaseguy->inuse && AIDevel.chaseguy->client)
+			{
+				if (AIDevel.chaseguy->client->chase_target &&
+					AIDevel.chaseguy->client->chase_target == ent)
+					break;
+			}
+			AIDevel.chaseguy = NULL;
+		}
+
+		if (!AIDevel.chaseguy)
+			return;
+
+		AIDevel.debugChased = true;
+	*/
 }
 
 //=======================================================================
@@ -76,15 +76,16 @@ AIDebug_SetChased(const edict_t *ent)
 // AITools_DrawLine
 // Just so I don't hate to write the event every time
 //==========================================
-void AITools_DrawLine(vec3_t origin, vec3_t dest)
+void
+AITools_DrawLine(vec3_t origin, vec3_t dest)
 {
-/*
-	edict_t		*event;
+	/*
+		edict_t		*event;
 
-	event = G_SpawnEvent ( EV_BFG_LASER, 0, origin );
-	event->svflags = SVF_FORCEOLDORIGIN;
-	VectorCopy ( dest, event->s.origin2 );
-*/
+		event = G_SpawnEvent ( EV_BFG_LASER, 0, origin );
+		event->svflags = SVF_FORCEOLDORIGIN;
+		VectorCopy ( dest, event->s.origin2 );
+	*/
 }
 
 //==========================================
@@ -95,38 +96,38 @@ void AITools_DrawLine(vec3_t origin, vec3_t dest)
 void
 AITools_DrawPath(const edict_t *self, int node_from, int node_to)
 {
-/*
-	int			count = 0;
-	int			pos = 0;
+	/*
+		int			count = 0;
+		int			pos = 0;
 
-	//don't draw it every frame (flood)
-	if (level.time < drawnpath_timeout)
-		return;
-	drawnpath_timeout = level.time + 4*FRAMETIME;
+		//don't draw it every frame (flood)
+		if (level.time < drawnpath_timeout)
+			return;
+		drawnpath_timeout = level.time + 4*FRAMETIME;
 
-	if (self->ai.path->goalNode != node_to)
-		return;
+		if (self->ai.path->goalNode != node_to)
+			return;
 
-	//find position in stored path
-	while (self->ai.path->nodes[pos] != node_from)
-	{
-		pos++;
-		if (self->ai.path->goalNode == self->ai.path->nodes[pos])
-			return;	//failed
-	}
+		//find position in stored path
+		while (self->ai.path->nodes[pos] != node_from)
+		{
+			pos++;
+			if (self->ai.path->goalNode == self->ai.path->nodes[pos])
+				return;	//failed
+		}
 
-	// Now set up and display the path
-	while (self->ai.path->nodes[pos] != node_to && count < 32)
-	{
-		edict_t		*event;
+		// Now set up and display the path
+		while (self->ai.path->nodes[pos] != node_to && count < 32)
+		{
+			edict_t		*event;
 
-		event = G_SpawnEvent ( EV_BFG_LASER, 0, nodes[self->ai.path->nodes[pos]].origin );
-		event->svflags = SVF_FORCEOLDORIGIN;
-		VectorCopy ( nodes[self->ai.path->nodes[pos+1]].origin, event->s.origin2 );
-		pos++;
-		count++;
-	}
-*/
+			event = G_SpawnEvent ( EV_BFG_LASER, 0, nodes[self->ai.path->nodes[pos]].origin );
+			event->svflags = SVF_FORCEOLDORIGIN;
+			VectorCopy ( nodes[self->ai.path->nodes[pos+1]].origin, event->s.origin2 );
+			pos++;
+			count++;
+		}
+	*/
 }
 
 //==========================================
@@ -137,39 +138,39 @@ AITools_DrawPath(const edict_t *self, int node_from, int node_to)
 static void
 AITools_ShowPlinks(void)
 {
-/*	int		current_node;
-	int		plink_node;
-	int		i;
+	/*	int		current_node;
+		int		plink_node;
+		int		i;
 
-	if (AIDevel.plinkguy == NULL)
-		return;
+		if (AIDevel.plinkguy == NULL)
+			return;
 
-	//don't draw it every frame (flood)
-	if (level.time < debugdrawplinks_timeout)
-		return;
-	debugdrawplinks_timeout = level.time + 4*FRAMETIME;
+		//don't draw it every frame (flood)
+		if (level.time < debugdrawplinks_timeout)
+			return;
+		debugdrawplinks_timeout = level.time + 4*FRAMETIME;
 
-	//do it
-	current_node = AI_FindClosestReachableNode(AIDevel.plinkguy,NODE_DENSITY*3,NODE_ALL);
-	if (!pLinks[current_node].numLinks)
-		return;
+		//do it
+		current_node = AI_FindClosestReachableNode(AIDevel.plinkguy,NODE_DENSITY*3,NODE_ALL);
+		if (!pLinks[current_node].numLinks)
+			return;
 
-	for (i=0; i<nav.num_items;i++){
-		if (nav.items[i].node == current_node){
-			if (!nav.items[i].ent->classname)
-				G_CenterPrintMsg(AIDevel.plinkguy, "no classname");
-			else
-				G_CenterPrintMsg(AIDevel.plinkguy, "%s", nav.items[i].ent->classname);
-			break;
+		for (i=0; i<nav.num_items;i++){
+			if (nav.items[i].node == current_node){
+				if (!nav.items[i].ent->classname)
+					G_CenterPrintMsg(AIDevel.plinkguy, "no classname");
+				else
+					G_CenterPrintMsg(AIDevel.plinkguy, "%s", nav.items[i].ent->classname);
+				break;
+			}
 		}
-	}
 
-	for (i=0; i<pLinks[current_node].numLinks; i++)
-	{
-		plink_node = pLinks[current_node].nodes[i];
-		AITools_DrawLine(nodes[current_node].origin, nodes[plink_node].origin);
-	}
-*/
+		for (i=0; i<pLinks[current_node].numLinks; i++)
+		{
+			plink_node = pLinks[current_node].nodes[i];
+			AITools_DrawLine(nodes[current_node].origin, nodes[plink_node].origin);
+		}
+	*/
 }
 
 //=======================================================================
@@ -180,12 +181,12 @@ AITools_ShowPlinks(void)
 // Gives think time to the debug tools found
 // in this archive (those witch need it)
 //==========================================
-void AITools_Frame(void)
+void
+AITools_Frame(void)
 {
-	//debug
+	// debug
 	if (AIDevel.showPLinks)
 	{
 		AITools_ShowPlinks();
 	}
 }
-

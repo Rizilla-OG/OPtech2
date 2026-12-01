@@ -104,9 +104,9 @@ typedef struct playsound_s
 typedef struct
 {
 	int channels;
-	int samples;          /* mono samples in buffer */
+	int samples; /* mono samples in buffer */
 	int submission_chunk; /* don't mix less than this */
-	int samplepos;        /* in mono samples */
+	int samplepos; /* in mono samples */
 	int samplebits;
 	int speed;
 	unsigned char *buffer;
@@ -118,19 +118,19 @@ typedef struct
  */
 typedef struct
 {
-	sfx_t *sfx;                 /* sfx number */
-	int leftvol;                /* 0-255 volume */
-	int rightvol;               /* 0-255 volume */
-	int end;                    /* end time in global paintsamples */
-	int pos;                    /* sample position in sfx */
-	int looping;                /* where to loop, -1 = no looping */
-	int entnum;                 /* to allow overriding a specific sound */
+	sfx_t *sfx; /* sfx number */
+	int leftvol; /* 0-255 volume */
+	int rightvol; /* 0-255 volume */
+	int end; /* end time in global paintsamples */
+	int pos; /* sample position in sfx */
+	int looping; /* where to loop, -1 = no looping */
+	int entnum; /* to allow overriding a specific sound */
 	int entchannel;
-	vec3_t origin;              /* only use if fixed_origin is set */
-	vec_t dist_mult;            /* distance multiplier (attenuation/clipK) */
-	int master_vol;             /* 0-255 master volume */
-	qboolean fixed_origin;      /* use origin instead of fetching entnum's origin */
-	qboolean autosound;         /* from an entity->sound, cleared each frame */
+	vec3_t origin; /* only use if fixed_origin is set */
+	vec_t dist_mult; /* distance multiplier (attenuation/clipK) */
+	int master_vol; /* 0-255 master volume */
+	qboolean fixed_origin; /* use origin instead of fetching entnum's origin */
+	qboolean autosound; /* from an entity->sound, cleared each frame */
 #if USE_OPENAL
 	int autoframe;
 	float oal_vol;
@@ -161,8 +161,8 @@ typedef struct
 typedef enum
 {
 	SS_NOT = 0, /* soundsystem not started */
-	SS_SDL,     /* soundsystem started, using SDL */
-	SS_OAL      /* soundsystem started, using OpenAL */
+	SS_SDL, /* soundsystem started, using SDL */
+	SS_OAL /* soundsystem started, using OpenAL */
 } sndstarted_t;
 
 /*
@@ -176,11 +176,11 @@ extern cvar_t *s_show;
 extern cvar_t *s_mixahead;
 extern cvar_t *s_testsound;
 extern cvar_t *s_ambient;
-extern cvar_t* s_underwater;
-extern cvar_t* s_underwater_gain_hf;
-extern cvar_t* s_doppler;
-extern cvar_t* s_occlusion_strength;
-extern cvar_t* s_reverb_preset;
+extern cvar_t *s_underwater;
+extern cvar_t *s_underwater_gain_hf;
+extern cvar_t *s_doppler;
+extern cvar_t *s_occlusion_strength;
+extern cvar_t *s_reverb_preset;
 
 /*
  * Globals
@@ -263,8 +263,8 @@ void SDL_ClearBuffer(void);
  * the SDL backend
  */
 qboolean SDL_Cache(sfx_t *sfx, const wavinfo_t *info, byte *data, short volume,
-				 int begin_length, int  end_length,
-				 int attack_length, int fade_length);
+	int begin_length, int end_length,
+	int attack_length, int fade_length);
 
 /*
  * Performs all sound calculations
@@ -296,8 +296,8 @@ void SDL_Spatialize(channel_t *ch);
 
 /* Only begin attenuating sound volumes
  * when outside the FULLVOLUME range */
-#define     SOUND_FULLVOLUME 1.0
-#define     SOUND_LOOPATTENUATE 0.003
+#define SOUND_FULLVOLUME 1.0
+#define SOUND_LOOPATTENUATE 0.003
 
 /* optech2: a looping sound's volume (0 = full) and distance falloff from
    its entity (re-release games: target_speaker volume, -1 = no falloff) */
@@ -341,8 +341,8 @@ void AL_Shutdown(void);
  * into OpenAL
  */
 sfxcache_t *AL_UploadSfx(sfx_t *s, wavinfo_t *s_info, byte *data, short volume,
-						 int begin_length, int  end_length,
-						 int attack_length, int fade_length);
+	int begin_length, int end_length,
+	int attack_length, int fade_length);
 
 /*
  * Deletes one sample from OpenAL
@@ -374,7 +374,7 @@ void AL_Update(void);
  * Plays raw samples
  */
 void AL_RawSamples(int samples, int rate, int width,
-		int channels, const byte *data, float volume);
+	int channels, const byte *data, float volume);
 
 /*
  * Unqueues any raw samples

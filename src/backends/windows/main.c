@@ -129,7 +129,6 @@ main(int argc, char **argv)
 				printf("-cfgdir needs an argument\n");
 				return 1;
 			}
-
 		}
 	}
 

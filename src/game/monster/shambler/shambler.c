@@ -45,26 +45,24 @@ static int sound_boom;
 //
 
 void
-shambler_sight(edict_t* self, edict_t* other)
+shambler_sight(edict_t *self, edict_t *other)
 {
 	gi.sound(self, CHAN_VOICE, sound_sight, 1, ATTN_NORM, 0);
 }
 
 static vec3_t lightning_left_hand[] = {
-	{ 44, 36, 25},
-	{ 10, 44, 57},
-	{ -1, 40, 70},
-	{ -10, 34, 75},
-	{ 7.4f, 24, 89 }
-};
+	{44, 36, 25},
+	{10, 44, 57},
+	{-1, 40, 70},
+	{-10, 34, 75},
+	{7.4f, 24, 89}};
 
 static vec3_t lightning_right_hand[] = {
-	{ 28, -38, 25},
-	{ 31, -7, 70},
-	{ 20, 0, 80},
-	{ 16, 1.2f, 81},
-	{ 27, -11, 83 }
-};
+	{28, -38, 25},
+	{31, -7, 70},
+	{20, 0, 80},
+	{16, 1.2f, 81},
+	{27, -11, 83}};
 
 static void
 shambler_lightning_update(edict_t *self)
@@ -89,7 +87,7 @@ shambler_lightning_update(edict_t *self)
 }
 
 static void
-shambler_windup(edict_t* self)
+shambler_windup(edict_t *self)
 {
 	gi.sound(self, CHAN_WEAPON, sound_windup, 1, ATTN_NORM, 0);
 
@@ -97,13 +95,13 @@ shambler_windup(edict_t* self)
 }
 
 void
-shambler_idle(edict_t* self)
+shambler_idle(edict_t *self)
 {
 	gi.sound(self, CHAN_VOICE, sound_idle, 1, ATTN_IDLE, 0);
 }
 
 static void
-shambler_maybe_idle(edict_t* self)
+shambler_maybe_idle(edict_t *self)
 {
 	if (random() > 0.8)
 	{
@@ -115,7 +113,7 @@ shambler_maybe_idle(edict_t* self)
 // stand
 //
 void
-shambler_stand(edict_t* self)
+shambler_stand(edict_t *self)
 {
 	if (!self)
 	{
@@ -131,7 +129,7 @@ shambler_stand(edict_t* self)
 // walk
 //
 
-void shambler_walk(edict_t* self);
+void shambler_walk(edict_t *self);
 
 static mframe_t shambler_frames_walk[] = {
 	{ai_walk, 10, NULL}, /* FIXME: add footsteps? */
@@ -152,11 +150,10 @@ mmove_t shambler_move_walk = {
 	FRAME_walk01,
 	FRAME_walk12,
 	shambler_frames_walk,
-	NULL
-};
+	NULL};
 
 void
-shambler_walk(edict_t* self)
+shambler_walk(edict_t *self)
 {
 	if (!self)
 	{
@@ -170,27 +167,26 @@ shambler_walk(edict_t* self)
 // run
 //
 
-void shambler_run(edict_t* self);
+void shambler_run(edict_t *self);
 
 static mframe_t shambler_frames_run[] =
-{
-	{ai_run, 20, NULL}, /* FIXME: add footsteps? */
-	{ai_run, 24, NULL},
-	{ai_run, 20, NULL},
-	{ai_run, 20, NULL},
-	{ai_run, 24, NULL},
-	{ai_run, 20, shambler_maybe_idle},
+	{
+		{ai_run, 20, NULL}, /* FIXME: add footsteps? */
+		{ai_run, 24, NULL},
+		{ai_run, 20, NULL},
+		{ai_run, 20, NULL},
+		{ai_run, 24, NULL},
+		{ai_run, 20, shambler_maybe_idle},
 };
 
 mmove_t shambler_move_run = {
 	FRAME_run01,
 	FRAME_run06,
 	shambler_frames_run,
-	NULL
-};
+	NULL};
 
 void
-shambler_run(edict_t* self)
+shambler_run(edict_t *self)
 {
 	if (!self)
 	{
@@ -221,7 +217,7 @@ shambler_run(edict_t* self)
 
 void
 shambler_pain(edict_t *self, edict_t *other /* unused */,
-		float kick /* unused */, int damage /* unused */)
+	float kick /* unused */, int damage /* unused */)
 {
 	if (!self)
 	{
@@ -275,7 +271,7 @@ shambler_pain(edict_t *self, edict_t *other /* unused */,
  */
 
 static void
-ShamblerSaveLoc(edict_t* self)
+ShamblerSaveLoc(edict_t *self)
 {
 	/* save for aiming the shot */
 	VectorCopy(self->enemy->s.origin, self->pos1);
@@ -287,10 +283,10 @@ ShamblerSaveLoc(edict_t* self)
 }
 
 static void
-ShamblerCastLightning(edict_t* self)
+ShamblerCastLightning(edict_t *self)
 {
-	vec3_t			start, dir, end;
-	trace_t			tr;
+	vec3_t start, dir, end;
+	trace_t tr;
 
 	if (!self->enemy)
 	{
@@ -361,11 +357,10 @@ mmove_t shambler_attack_magic = {
 	FRAME_magic01,
 	FRAME_magic12,
 	shambler_frames_magic,
-	shambler_run
-};
+	shambler_run};
 
 void
-shambler_attack(edict_t* self)
+shambler_attack(edict_t *self)
 {
 	if (!self)
 	{
@@ -380,22 +375,22 @@ shambler_attack(edict_t* self)
 //
 
 static void
-shambler_melee1(edict_t* self)
+shambler_melee1(edict_t *self)
 {
 	gi.sound(self, CHAN_WEAPON, sound_melee1, 1, ATTN_NORM, 0);
 }
 
 static void
-shambler_melee2(edict_t* self)
+shambler_melee2(edict_t *self)
 {
 	gi.sound(self, CHAN_WEAPON, sound_melee2, 1, ATTN_NORM, 0);
 }
 
-static void sham_swingl9_step(edict_t* self);
-static void sham_swingr9_step(edict_t* self);
+static void sham_swingl9_step(edict_t *self);
+static void sham_swingr9_step(edict_t *self);
 
 static void
-sham_smash10_step(edict_t* self)
+sham_smash10_step(edict_t *self)
 {
 	if (!self->enemy)
 		return;
@@ -405,7 +400,7 @@ sham_smash10_step(edict_t* self)
 	if (!CanDamage(self->enemy, self))
 		return;
 
-	vec3_t aim = { MELEE_DISTANCE, self->mins[0], -4 };
+	vec3_t aim = {MELEE_DISTANCE, self->mins[0], -4};
 	if (fire_hit(self, aim, (110 + (randk() % 10)), 120))
 	{
 		/* Slower attack */
@@ -414,7 +409,7 @@ sham_smash10_step(edict_t* self)
 };
 
 static void
-ShamClaw(edict_t* self)
+ShamClaw(edict_t *self)
 {
 	if (!self->enemy)
 		return;
@@ -424,7 +419,7 @@ ShamClaw(edict_t* self)
 	if (!CanDamage(self->enemy, self))
 		return;
 
-	vec3_t aim = { MELEE_DISTANCE, self->mins[0], -4 };
+	vec3_t aim = {MELEE_DISTANCE, self->mins[0], -4};
 	if (fire_hit(self, aim, (70 + (randk() % 10)), 80))
 	{
 		/* Slower attack */
@@ -451,8 +446,7 @@ mmove_t shambler_attack_smash = {
 	FRAME_smash01,
 	FRAME_smash12,
 	shambler_frames_smash,
-	shambler_run
-};
+	shambler_run};
 
 static mframe_t shambler_frames_swingl[] = {
 	{ai_charge, 5, shambler_melee1},
@@ -470,8 +464,7 @@ mmove_t shambler_attack_swingl = {
 	FRAME_swingl01,
 	FRAME_swingl09,
 	shambler_frames_swingl,
-	shambler_run
-};
+	shambler_run};
 
 static mframe_t shambler_frames_swingr[] = {
 	{ai_charge, 1, shambler_melee2},
@@ -489,11 +482,10 @@ mmove_t shambler_attack_swingr = {
 	FRAME_swingr01,
 	FRAME_swingr09,
 	shambler_frames_swingr,
-	shambler_run
-};
+	shambler_run};
 
 static void
-sham_swingl9_step(edict_t* self)
+sham_swingl9_step(edict_t *self)
 {
 	if (!self)
 	{
@@ -516,7 +508,7 @@ sham_swingl9_step(edict_t* self)
 }
 
 static void
-sham_swingr9_step(edict_t* self)
+sham_swingr9_step(edict_t *self)
 {
 	if (!self)
 	{
@@ -540,7 +532,7 @@ sham_swingr9_step(edict_t* self)
 }
 
 void
-shambler_melee(edict_t* self)
+shambler_melee(edict_t *self)
 {
 	float chance = random();
 	if (chance > 0.6 || self->health == 600)
@@ -562,7 +554,7 @@ shambler_melee(edict_t* self)
 //
 
 static void
-shambler_dead(edict_t* self)
+shambler_dead(edict_t *self)
 {
 	if (!self)
 	{
@@ -576,7 +568,7 @@ shambler_dead(edict_t* self)
 }
 
 static void
-shambler_shrink(edict_t* self)
+shambler_shrink(edict_t *self)
 {
 	self->maxs[2] = 0;
 	self->svflags |= SVF_DEADMONSTER;
@@ -601,12 +593,11 @@ mmove_t shambler_move_death = {
 	FRAME_death01,
 	FRAME_death11,
 	shambler_frames_death,
-	shambler_dead
-};
+	shambler_dead};
 
 void
 shambler_die(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker /* unused */,
-		int damage, const vec3_t point /* unused */)
+	int damage, const vec3_t point /* unused */)
 {
 	/* check for gib */
 	if (self->health <= self->gib_health)
@@ -616,7 +607,7 @@ shambler_die(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker /
 		/* FIXME: better gibs for shambler, shambler head */
 		ThrowGib(self, NULL, damage, GIB_ORGANIC);
 		ThrowGib(self, "models/objects/gibs/chest/tris.md2",
-				damage, GIB_ORGANIC);
+			damage, GIB_ORGANIC);
 
 		ThrowHead(self, NULL, damage, GIB_ORGANIC);
 
@@ -641,7 +632,7 @@ shambler_die(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker /
  * QUAKED monster_shambler (1 .5 0) (-32, -32, -24) (32, 32, 64) Ambush Trigger_Spawn Sight
  */
 void
-SP_monster_shambler(edict_t* self)
+SP_monster_shambler(edict_t *self)
 {
 	if (!self)
 	{

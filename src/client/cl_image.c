@@ -48,7 +48,7 @@ typedef struct
 	int height;
 	int bilinear;
 	int clamp;
-	char* type;
+	char *type;
 	atd_bitmap_t *bitmaps;
 	size_t bitmap_count;
 	atd_frame_t *frames;
@@ -67,7 +67,7 @@ Convert24to8(const byte *d_8to24table, const int rgb[3])
 	best = 255;
 	diff = 1 << 20;
 
-	for (i = 0; i < 256; i ++)
+	for (i = 0; i < 256; i++)
 	{
 		int j, curr_diff;
 
@@ -123,7 +123,7 @@ GenerateColormap(const byte *palette, byte *out_colormap)
 			else
 			{
 				/* this colour is a fullbright, just keep the original colour */
-				out_colormap[y*256 + x] = x;
+				out_colormap[y * 256 + x] = x;
 			}
 		}
 	}
@@ -137,21 +137,21 @@ Convert24to32(unsigned *d_8to24table, const byte *pal)
 	for (i = 0; i < 256; i++)
 	{
 		unsigned v;
-		int	r, g, b;
+		int r, g, b;
 
-		r = pal[i*3+0];
-		g = pal[i*3+1];
-		b = pal[i*3+2];
+		r = pal[i * 3 + 0];
+		g = pal[i * 3 + 1];
+		b = pal[i * 3 + 2];
 
-		v = (255U<<24) + (r<<0) + (g<<8) + (b<<16);
+		v = (255U << 24) + (r << 0) + (g << 8) + (b << 16);
 		d_8to24table[i] = LittleLong(v);
 	}
 
-	d_8to24table[255] &= LittleLong(0xffffff);	// 255 is transparent
+	d_8to24table[255] &= LittleLong(0xffffff); // 255 is transparent
 }
 
 static void
-LoadImageATDFree(atd_sprites_t* anim)
+LoadImageATDFree(atd_sprites_t *anim)
 {
 	for (size_t i = 0; i < anim->bitmap_count; i++)
 	{
@@ -163,13 +163,13 @@ LoadImageATDFree(atd_sprites_t* anim)
 }
 
 static void
-LoadImageATD(atd_sprites_t* anim, char *tmp_buf, int len)
+LoadImageATD(atd_sprites_t *anim, char *tmp_buf, int len)
 {
 	char *curr_buff;
 
 	/* get lines count */
 	curr_buff = tmp_buf;
-	while(curr_buff && *curr_buff && (curr_buff < (tmp_buf + len)))
+	while (curr_buff && *curr_buff && (curr_buff < (tmp_buf + len)))
 	{
 		const char *token;
 
@@ -290,7 +290,7 @@ LoadImageATD(atd_sprites_t* anim, char *tmp_buf, int len)
 			frame->x = frame->y = 0;
 			frame->bitmap = -1;
 
-			while(curr_buff && *curr_buff && (curr_buff < (tmp_buf + len)))
+			while (curr_buff && *curr_buff && (curr_buff < (tmp_buf + len)))
 			{
 				size_t linesize;
 
@@ -368,7 +368,7 @@ static void
 LoadImageWithPalette(const char *filename, byte **pic, byte **palette,
 	int *width, int *height, int *bitsPerPixel)
 {
-	const char* ext;
+	const char *ext;
 
 	ext = COM_FileExtension(filename);
 
@@ -393,7 +393,7 @@ LoadImageWithPalette(const char *filename, byte **pic, byte **palette,
 			return;
 		}
 
-		lindent = LittleLong(*((int*)raw));
+		lindent = LittleLong(*((int *)raw));
 		len -= 4;
 
 		if (lindent == IDATDSPRITEHEADER)
@@ -470,7 +470,7 @@ SCR_LoadImageWithPalette(const char *filename, byte **pic, byte **palette,
 static void
 LoadPalette(byte **colormap, unsigned *d_8to24table)
 {
-	const char * filename;
+	const char *filename;
 	int bitsPerPixel;
 	byte *pal = NULL;
 
@@ -492,7 +492,7 @@ LoadPalette(byte **colormap, unsigned *d_8to24table)
 			int i;
 
 			memcpy(d_8to24table, pic, 256 * 4);
-			d_8to24table[255] &= LittleLong(0xffffff);	/* 255 is transparent */
+			d_8to24table[255] &= LittleLong(0xffffff); /* 255 is transparent */
 
 			/* generate colormap */
 			*colormap = malloc(256 * 320);
@@ -503,11 +503,11 @@ LoadPalette(byte **colormap, unsigned *d_8to24table)
 				return;
 			}
 
-			for (i = 0; i < (256 * 320); i ++)
+			for (i = 0; i < (256 * 320); i++)
 			{
 				int j, rgb[3];
 
-				for(j = 0; j < 3; j++)
+				for (j = 0; j < 3; j++)
 				{
 					rgb[j] = pic[i * 4 + j];
 				}
@@ -537,13 +537,13 @@ LoadPalette(byte **colormap, unsigned *d_8to24table)
 		{
 			unsigned v;
 
-			v = (255U<<24) + (((i >> 0) & 0x3) << (6 + 0)) +
-							 (((i >> 2) & 0x7) << (5 + 8)) +
-							 (((i >> 5) & 0x7) << (5 + 16));
+			v = (255U << 24) + (((i >> 0) & 0x3) << (6 + 0)) +
+				(((i >> 2) & 0x7) << (5 + 8)) +
+				(((i >> 5) & 0x7) << (5 + 16));
 			d_8to24table[i] = LittleLong(v);
 		}
 
-		d_8to24table[255] &= LittleLong(0xffffff);	/* 255 is transparent */
+		d_8to24table[255] &= LittleLong(0xffffff); /* 255 is transparent */
 
 		/* generate colormap */
 		*colormap = malloc(256 * 320);
@@ -617,7 +617,7 @@ VID_ImageInit(void)
 	for (i = 0; i < 256; i++)
 	{
 		/* fake grey colors */
-		d_8to24table_cache[i] = (255U<<24) + (i << 16) + (i << 8) + (i << 0);
+		d_8to24table_cache[i] = (255U << 24) + (i << 16) + (i << 8) + (i << 0);
 	}
 }
 
@@ -631,10 +631,10 @@ VID_ImageDestroy(void)
 }
 
 void
-VID_GetPalette24to8(const byte *d_8to24table, byte** d_16to8table)
+VID_GetPalette24to8(const byte *d_8to24table, byte **d_16to8table)
 {
 	const char tablefile[] = "pics/16to8.dat";
-	unsigned char * table16to8;
+	unsigned char *table16to8;
 	size_t filesize;
 
 	*d_16to8table = NULL;
@@ -684,7 +684,7 @@ VID_GetPalette24to8(const byte *d_8to24table, byte** d_16to8table)
 					rgb[1] = g << 2;
 					rgb[2] = b << 3;
 
-					c = r | ( g << 5 ) | ( b << 11 );
+					c = r | (g << 5) | (b << 11);
 
 					// set color with minimal difference
 					(*d_16to8table)[c & 0xFFFF] = Convert24to8(d_8to24table, rgb);

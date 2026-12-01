@@ -142,10 +142,10 @@ SV_BroadcastCommand(const char *fmt, ...)
  */
 static qboolean
 SV_WereConnected(int cluster, int area2, const byte *mask, int area1,
-		 size_t mask_size, qboolean underwater, int water_cluster, int water_area)
+	size_t mask_size, qboolean underwater, int water_cluster, int water_area)
 {
 	if (cluster >= 0 && ((cluster >> 3) < mask_size) &&
-	    (mask[cluster >> 3] & (1 << (cluster & 7))))
+		(mask[cluster >> 3] & (1 << (cluster & 7))))
 	{
 		if (CM_AreasConnected(area1, area2))
 		{
@@ -154,7 +154,7 @@ SV_WereConnected(int cluster, int area2, const byte *mask, int area1,
 	}
 
 	if (underwater && water_cluster >= 0 && ((water_cluster >> 3) < mask_size) &&
-	    (mask[water_cluster >> 3] & (1 << (water_cluster & 7))))
+		(mask[water_cluster >> 3] & (1 << (water_cluster & 7))))
 	{
 		if (CM_AreasConnected(area1, water_area))
 		{
@@ -171,7 +171,7 @@ SV_GetClientLeafCache(client_t *client, int *area, int *cluster)
 	edict_t *e = CL_EDICT(client);
 
 	if (client->cached_framenum != sv.framenum ||
-	    !VectorCompare(client->cached_origin, e->s.origin))
+		!VectorCompare(client->cached_origin, e->s.origin))
 	{
 		VectorCopy(e->s.origin, client->cached_origin);
 		client->cached_leafnum = CM_PointLeafnum(e->s.origin);
@@ -273,7 +273,7 @@ SV_Multicast(const vec3_t origin, multicast_t to)
 		}
 
 		SZ_Write(reliable ? &client->netchan.message : &client->datagram,
-				sv.multicast.data, sv.multicast.cursize);
+			sv.multicast.data, sv.multicast.cursize);
 	}
 
 	SZ_Clear(&sv.multicast);
@@ -300,7 +300,7 @@ SV_Multicast(const vec3_t origin, multicast_t to)
  */
 void
 SV_StartSound(const vec3_t origin, const edict_t *entity, int channel, int soundindex,
-		float volume, float attenuation, float timeofs)
+	float volume, float attenuation, float timeofs)
 {
 	int flags, ent, protocol;
 	vec3_t origin_v;
@@ -376,7 +376,7 @@ SV_StartSound(const vec3_t origin, const edict_t *entity, int channel, int sound
 			for (i = 0; i < 3; i++)
 			{
 				origin_v[i] = entity->s.origin[i] + 0.5f *
-							  (entity->mins[i] + entity->maxs[i]);
+														(entity->mins[i] + entity->maxs[i]);
 			}
 		}
 		else

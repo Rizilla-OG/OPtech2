@@ -101,4 +101,3 @@ randk_seed(void)
 		randk();
 	}
 }
-

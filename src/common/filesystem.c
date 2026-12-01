@@ -45,9 +45,9 @@
 #define MAX_PAKS 100
 
 #ifdef SYSTEMWIDE
- #ifndef SYSTEMDIR
-  #define SYSTEMDIR "/usr/share/games/quake2"
- #endif
+#ifndef SYSTEMDIR
+#define SYSTEMDIR "/usr/share/games/quake2"
+#endif
 #endif
 
 typedef enum
@@ -61,8 +61,8 @@ typedef struct
 {
 	char name[MAX_FILENAME];
 	fsMode_t mode;
-	FILE *file;           /* Only one will be used. */
-	unzFile *zip;        /* (file or zip) */
+	FILE *file; /* Only one will be used. */
+	unzFile *zip; /* (file or zip) */
 	int compressed_size; /* Should be zero for original PAK files */
 	fsPackCompress_t format;
 } fsHandle_t;
@@ -79,7 +79,7 @@ typedef struct
 {
 	char name[MAX_FILENAME];
 	size_t size;
-	size_t offset;     /* Ignored in PK3 files. */
+	size_t offset; /* Ignored in PK3 files. */
 	size_t compressed_size; /* Should be zero for original PAK files */
 	fsPackCompress_t format;
 } fsPackFile_t;
@@ -125,8 +125,7 @@ fsPackTypes_t fs_packtypes[] = {
 	{"pk2", PK3},
 	{"pk3", PK3},
 	{"pkz", PK3},
-	{"zip", PK3}
-};
+	{"zip", PK3}};
 
 char datadir[MAX_OSPATH];
 char fs_gamedir[MAX_OSPATH];
@@ -145,7 +144,8 @@ fsHandle_t *FS_GetFileByHandle(fileHandle_t f);
 
 // Raw search path, the actual search
 // bath is build from this one.
-typedef struct fsRawPath_s {
+typedef struct fsRawPath_s
+{
 	char path[MAX_OSPATH];
 	qboolean create;
 	struct fsRawPath_s *next;
@@ -170,9 +170,10 @@ fsRawPath_t *fs_rawPath;
 
 zlib_filefunc_def zlib_file_api;
 
-static voidpf ZCALLBACK fopen_file_func_utf(voidpf opaque, const char *filename, int mode)
+static voidpf ZCALLBACK
+fopen_file_func_utf(voidpf opaque, const char *filename, int mode)
 {
-	FILE* file = NULL;
+	FILE *file = NULL;
 	WCHAR *mode_fopen = NULL;
 	WCHAR wfilename[MAX_OSPATH * 2];
 
@@ -192,7 +193,7 @@ static voidpf ZCALLBACK fopen_file_func_utf(voidpf opaque, const char *filename,
 	if (!((filename == NULL) || (mode_fopen == NULL)))
 	{
 		MultiByteToWideChar(CP_UTF8, 0, filename, -1, wfilename, ARRLEN(wfilename));
-		file = _wfopen((const wchar_t *) wfilename, mode_fopen);
+		file = _wfopen((const wchar_t *)wfilename, mode_fopen);
 	}
 
 	return file;
@@ -386,8 +387,8 @@ FS_SortPackCompare(const void *p1, const void *p2)
 {
 	const fsPackFile_t *file1, *file2;
 
-	file1 = (fsPackFile_t*)p1;
-	file2 = (fsPackFile_t*)p2;
+	file1 = (fsPackFile_t *)p1;
+	file2 = (fsPackFile_t *)p2;
 	return Q_stricmp(file1->name, file2->name);
 }
 
@@ -753,8 +754,7 @@ FS_DecompressFile(void *buffer, int size, const fsHandle_t *handle)
 						return 0;
 					}
 
-					memmove((byte *)buffer + written, ((byte *)buffer + written) - (
-						(int)compressed_buffer[read] + 2), x - 190);
+					memmove((byte *)buffer + written, ((byte *)buffer + written) - ((int)compressed_buffer[read] + 2), x - 190);
 
 					++read;
 					written += x - 190;
@@ -767,7 +767,9 @@ FS_DecompressFile(void *buffer, int size, const fsHandle_t *handle)
 			}
 
 			free(compressed_buffer);
-		} else {
+		}
+		else
+		{
 			free(compressed_buffer);
 			Com_Error(ERR_FATAL, "%s: unknown compression format '%s'",
 				__func__, handle->name);
@@ -784,11 +786,11 @@ FS_DecompressFile(void *buffer, int size, const fsHandle_t *handle)
 int
 FS_Read(void *buffer, int size, fileHandle_t f)
 {
-	qboolean tried = false;    /* Tried to read from a CD. */
-	byte *buf, *compressed_buf;        /* Buffer. */
-	int r;         /* Number of bytes read. */
-	int remaining;        /* Remaining bytes. */
-	fsHandle_t *handle;  /* File handle. */
+	qboolean tried = false; /* Tried to read from a CD. */
+	byte *buf, *compressed_buf; /* Buffer. */
+	int r; /* Number of bytes read. */
+	int remaining; /* Remaining bytes. */
+	fsHandle_t *handle; /* File handle. */
 
 	handle = FS_GetFileByHandle(f);
 
@@ -806,7 +808,7 @@ FS_Read(void *buffer, int size, fileHandle_t f)
 			if (!compressed_buf)
 			{
 				Com_Error(ERR_DROP, "%s: can't allocate compressed buffer\n",
-				__func__);
+					__func__);
 				return 0;
 			}
 
@@ -890,12 +892,12 @@ FS_Read(void *buffer, int size, fileHandle_t f)
 int
 FS_FRead(void *buffer, int size, int count, fileHandle_t f)
 {
-	qboolean tried = false;    /* Tried to read from a CD. */
-	byte *buf, *compressed_buf;        /* Buffer. */
-	int loops;         /* Loop indicator. */
-	int r;         /* Number of bytes read. */
-	int remaining;         /* Remaining bytes. */
-	fsHandle_t *handle;  /* File handle. */
+	qboolean tried = false; /* Tried to read from a CD. */
+	byte *buf, *compressed_buf; /* Buffer. */
+	int loops; /* Loop indicator. */
+	int r; /* Number of bytes read. */
+	int remaining; /* Remaining bytes. */
+	fsHandle_t *handle; /* File handle. */
 
 	handle = FS_GetFileByHandle(f);
 
@@ -911,7 +913,7 @@ FS_FRead(void *buffer, int size, int count, fileHandle_t f)
 		if (!compressed_buf)
 		{
 			Com_Error(ERR_DROP, "%s: can't allocate compressed buffer\n",
-			__func__);
+				__func__);
 			return 0;
 		}
 
@@ -976,8 +978,8 @@ FS_FRead(void *buffer, int size, int count, fileHandle_t f)
 				}
 
 				Com_Error(ERR_FATAL,
-						"%s: -1 bytes read from '%s'",
-						__func__, handle->name);
+					"%s: -1 bytes read from '%s'",
+					__func__, handle->name);
 				return 0;
 			}
 
@@ -1124,7 +1126,7 @@ FS_LoadPAKQ2(dpackheader_t *header, FILE *handle, const char *packPath)
 	{
 		fclose(handle);
 		Com_Error(ERR_FATAL, "%s: '%s' is too short.",
-				__func__, packPath);
+			__func__, packPath);
 		return NULL;
 	}
 
@@ -1133,7 +1135,7 @@ FS_LoadPAKQ2(dpackheader_t *header, FILE *handle, const char *packPath)
 	{
 		fclose(handle);
 		Com_Error(ERR_FATAL, "%s: '%s' is to big for read %d",
-				__func__, packPath, header->dirlen);
+			__func__, packPath, header->dirlen);
 		return NULL;
 	}
 
@@ -1223,7 +1225,7 @@ FS_LoadPAK(const char *packPath)
 	{
 		fclose(handle);
 		Com_Error(ERR_FATAL, "%s: '%s' is too short.",
-				__func__, packPath);
+			__func__, packPath);
 		return NULL;
 	}
 
@@ -1235,7 +1237,7 @@ FS_LoadPAK(const char *packPath)
 	fclose(handle);
 
 	Com_Printf("WARNING: skipped unsupported '%s' PAK format.\n",
-			packPath);
+		packPath);
 
 	return NULL;
 }
@@ -1280,7 +1282,7 @@ FS_LoadPK3(const char *packPath)
 	{
 		unzClose(handle);
 		Com_Error(ERR_FATAL, "%s: '%s' has " YQ2_COM_PRIdS " files",
-				__func__, packPath, global.number_entry);
+			__func__, packPath, global.number_entry);
 		return NULL;
 	}
 
@@ -1295,7 +1297,7 @@ FS_LoadPK3(const char *packPath)
 		char fileName[MAX_FILENAME] = {0}; /* File name. */
 
 		unzGetCurrentFileInfo(handle, &info, fileName, sizeof(fileName),
-				NULL, 0, NULL, 0);
+			NULL, 0, NULL, 0);
 		Q_strlcpy(files[i].name, fileName, sizeof(files[i].name));
 		files[i].offset = -1; /* Not used in ZIP files */
 		files[i].size = info.uncompressed_size;
@@ -1366,7 +1368,7 @@ FS_Path_f(void)
 		if (search->pack != NULL)
 		{
 			Com_Printf("%s (" YQ2_COM_PRIdS " files)\n", search->pack->name,
-					search->pack->numFiles);
+				search->pack->numFiles);
 			totalFiles += search->pack->numFiles;
 		}
 		else
@@ -1378,7 +1380,7 @@ FS_Path_f(void)
 	Com_Printf("\n");
 
 	Com_Printf("Raw search paths:\n");
-	for (fsRawPath_t* raw = fs_rawPath; raw != NULL; raw = raw->next)
+	for (fsRawPath_t *raw = fs_rawPath; raw != NULL; raw = raw->next)
 	{
 		Com_Printf("%s\n", raw->path);
 	}
@@ -1456,7 +1458,7 @@ FS_Link_f(void)
  */
 strlist_t
 FS_ListFiles(const char *findname,
-		unsigned musthave, unsigned canthave)
+	unsigned musthave, unsigned canthave)
 {
 	strlist_t list;
 	const char *s;
@@ -1488,7 +1490,7 @@ FS_ListFiles(const char *findname,
  */
 static qboolean
 ComparePackFiles(const char *findname, const char *name, unsigned musthave,
-		unsigned canthave, char *output, int size)
+	unsigned canthave, char *output, int size)
 {
 	qboolean retval;
 	char *ptr;
@@ -1549,7 +1551,7 @@ ComparePackFiles(const char *findname, const char *name, unsigned musthave,
  */
 strlist_t
 FS_ListFiles2(const char *findname,
-		unsigned musthave, unsigned canthave)
+	unsigned musthave, unsigned canthave)
 {
 	strlist_t list;
 	fsSearchPath_t *search;
@@ -1573,7 +1575,7 @@ FS_ListFiles2(const char *findname,
 			for (i = 0; i < search->pack->numFiles; i++)
 			{
 				if (ComparePackFiles(findname, search->pack->files[i].name,
-							musthave, canthave, path, sizeof(path)))
+						musthave, canthave, path, sizeof(path)))
 				{
 					if (!StrList_Contains(&list, path))
 					{
@@ -1620,8 +1622,8 @@ Q_sort_modcmp(const void *p1, const void *p2)
 	static const char *first_mods[] = {BASEDIRNAME, "xatrix", "rogue", "ctf"};
 	static const unsigned short int first_mods_qty = ARRLEN(first_mods);
 
-	const char * s1 = * (char * const *)p1;
-	const char * s2 = * (char * const *)p2;
+	const char *s1 = *(char *const *)p1;
+	const char *s2 = *(char *const *)p2;
 
 	for (unsigned short int i = 0; i < first_mods_qty; i++)
 	{
@@ -1830,7 +1832,7 @@ FS_FileInGamedir(const char *file)
 
 		if (!path)
 		{
-			return false;     /* couldn't find one anywhere */
+			return false; /* couldn't find one anywhere */
 		}
 
 		Com_sprintf(name, MAX_OSPATH, "%s/%s", path, file);
@@ -1862,7 +1864,8 @@ FS_AddPAKFromGamedir(const char *pak)
 
 	if ((fd = Q_fopen(path, "rb")) == NULL)
 	{
-		assert(fd && "FS_AddPAKfromGamedir() called with nonexisting file");;
+		assert(fd && "FS_AddPAKfromGamedir() called with nonexisting file");
+		;
 	}
 	else
 	{
@@ -1915,8 +1918,8 @@ FS_AddPAKFromGamedir(const char *pak)
 	return false;
 }
 
-const char*
-FS_GetNextRawPath(const char* lastRawPath)
+const char *
+FS_GetNextRawPath(const char *lastRawPath)
 {
 	assert(fs_rawPath != NULL && "Don't call this if before FS_InitFilesystem()");
 
@@ -1925,7 +1928,7 @@ FS_GetNextRawPath(const char* lastRawPath)
 		return fs_rawPath->path;
 	}
 
-	for (fsRawPath_t* rp = fs_rawPath; rp != NULL; rp = rp->next)
+	for (fsRawPath_t *rp = fs_rawPath; rp != NULL; rp = rp->next)
 	{
 		if (rp->path == lastRawPath)
 		{
@@ -1939,7 +1942,8 @@ FS_GetNextRawPath(const char* lastRawPath)
 #ifdef _MSC_VER // looks like MSVC/the Windows CRT doesn't have basename()
 // returns the last part of the given pathname, after last (back)slash
 // if the last character is a (back)slash, it's removed (set to '\0')
-static char* basename( char* n )
+static char *
+basename(char *n)
 {
 	size_t l = strlen(n);
 	while (n[l - 1] == '\\' || n[l - 1] == '/') // cut off trailing (back)slashes, if any
@@ -1947,8 +1951,8 @@ static char* basename( char* n )
 		--l;
 		n[l] = '\0';
 	}
-	char* r1 = strrchr(n, '\\');
-	char* r2 = strrchr(n, '/');
+	char *r1 = strrchr(n, '\\');
+	char *r2 = strrchr(n, '/');
 	if (r1 != NULL)
 		return (r2 == NULL || r1 > r2) ? (r1 + 1) : (r2 + 1);
 	return (r2 != NULL) ? (r2 + 1) : n;
@@ -2158,7 +2162,8 @@ FS_BuildGenericSearchPath(void)
 
 	fsRawPath_t *search = fs_rawPath;
 
-	while (search != NULL) {
+	while (search != NULL)
+	{
 		Com_sprintf(path, sizeof(path), "%s/%s", search->path, BASEDIRNAME);
 		FS_AddDirToSearchPath(path, search->create);
 
@@ -2411,10 +2416,10 @@ FS_BuildGameSpecificSearchPath(const char *dir)
 
 // returns the filename used to open f, but (if opened from pack) in correct case
 // returns NULL if f is no valid handle
-const char*
+const char *
 FS_GetFilenameForHandle(fileHandle_t f)
 {
-	const fsHandle_t* fsh = FS_GetFileByHandle(f);
+	const fsHandle_t *fsh = FS_GetFileByHandle(f);
 
 	if (fsh)
 	{
@@ -2426,7 +2431,9 @@ FS_GetFilenameForHandle(fileHandle_t f)
 
 // --------
 
-static void FS_AddDirToRawPath (const char *rawdir, qboolean create, qboolean required) {
+static void
+FS_AddDirToRawPath(const char *rawdir, qboolean create, qboolean required)
+{
 	char dir[MAX_OSPATH] = {0};
 
 	// Get the realpath.
@@ -2473,16 +2480,17 @@ static void FS_AddDirToRawPath (const char *rawdir, qboolean create, qboolean re
 	fs_rawPath = search;
 }
 
-
 static void
 FS_BuildRawPath(void)
 {
 	// Add homedir, MUST be the last dir! Required,
 	// otherwise the config cannot be written.
-	if (!is_portable) {
+	if (!is_portable)
+	{
 		const char *homedir = Sys_GetHomeDir();
 
-		if (homedir != NULL) {
+		if (homedir != NULL)
+		{
 			FS_AddDirToRawPath(homedir, true, true);
 		}
 	}
@@ -2512,7 +2520,8 @@ FS_BuildRawPath(void)
 	// stream the videos from the CD. Required, if the
 	// user sets a CD path, he expects data getting
 	// read from the CD.
-	if (fs_cddir->string[0] != '\0') {
+	if (fs_cddir->string[0] != '\0')
+	{
 		FS_AddDirToRawPath(fs_cddir->string, false, true);
 	}
 }
@@ -2571,7 +2580,6 @@ FS_InitFilesystem(void)
 	// Debug output
 	Com_Printf("Using '%s' for writing.\n", fs_gamedir);
 }
-
 
 void
 FS_ShutdownFilesystem(void)

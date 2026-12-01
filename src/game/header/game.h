@@ -39,11 +39,11 @@
 #define GAME_API_VERSION 4
 
 /* edict->svflags */
-#define SVF_NOCLIENT 0x00000001             /* don't send entity to clients, even if it has effects */
-#define SVF_DEADMONSTER 0x00000002          /* treat as CONTENTS_DEADMONSTER for collision */
-#define SVF_MONSTER 0x00000004              /* treat as CONTENTS_MONSTER for collision */
+#define SVF_NOCLIENT 0x00000001 /* don't send entity to clients, even if it has effects */
+#define SVF_DEADMONSTER 0x00000002 /* treat as CONTENTS_DEADMONSTER for collision */
+#define SVF_MONSTER 0x00000004 /* treat as CONTENTS_MONSTER for collision */
 #define SVF_DAMAGEABLE 0x00000008
-#define SVF_PROJECTILE 0x00000010           /* entity is simple projectile, used for network optimization */
+#define SVF_PROJECTILE 0x00000010 /* entity is simple projectile, used for network optimization */
 #define SVF_LOCKED_DOOR 0x00000020 /* optech2: a door locked for monster navigation (paths avoid it) */
 
 #define MAX_ENT_CLUSTERS 16
@@ -51,10 +51,10 @@
 /* edict->solid values */
 typedef enum
 {
-	SOLID_NOT,      /* no interaction with other objects */
-	SOLID_TRIGGER,  /* only touch when inside, after moving */
-	SOLID_BBOX,     /* touch on edge */
-	SOLID_BSP       /* bsp clip, touch on edge */
+	SOLID_NOT, /* no interaction with other objects */
+	SOLID_TRIGGER, /* only touch when inside, after moving */
+	SOLID_BBOX, /* touch on edge */
+	SOLID_BSP /* bsp clip, touch on edge */
 } solid_t;
 
 typedef enum
@@ -84,11 +84,11 @@ typedef struct gclient_s gclient_t;
 
 struct gclient_s
 {
-	player_state_t ps;      /* communicated by server to clients */
+	player_state_t ps; /* communicated by server to clients */
 	int ping;
 
 	/* ReRelease stats */
-	short ps_rrstats[MAX_XSTATS];     /* fast status bar updates */
+	short ps_rrstats[MAX_XSTATS]; /* fast status bar updates */
 
 	/* the game dll can add anything it wants
 	   after this point in the structure */
@@ -101,16 +101,16 @@ struct edict_s
 	qboolean inuse;
 	int linkcount;
 
-	link_t area;                    /* linked to a division node or leaf */
+	link_t area; /* linked to a division node or leaf */
 
-	int num_clusters;               /* if -1, use headnode instead */
+	int num_clusters; /* if -1, use headnode instead */
 	int clusternums[MAX_ENT_CLUSTERS];
-	int headnode;                   /* unused if num_clusters != -1 */
+	int headnode; /* unused if num_clusters != -1 */
 	int areanum, areanum2;
 
 	/* ================================ */
 
-	int svflags;                    /* SVF_NOCLIENT, SVF_DEADMONSTER, SVF_MONSTER, etc */
+	int svflags; /* SVF_NOCLIENT, SVF_DEADMONSTER, SVF_MONSTER, etc */
 	vec3_t mins, maxs;
 	vec3_t absmin, absmax, size;
 	solid_t solid;
@@ -136,9 +136,9 @@ typedef struct
 	void (*cprintf)(const edict_t *ent, int printlevel, const char *fmt, ...);
 	void (*centerprintf)(const edict_t *ent, const char *fmt, ...);
 	void (*sound)(const edict_t *ent, int channel, int soundindex, float volume,
-			float attenuation, float timeofs);
+		float attenuation, float timeofs);
 	void (*positioned_sound)(const vec3_t origin, const edict_t *ent, int channel,
-			int soundinedex, float volume, float attenuation, float timeofs);
+		int soundinedex, float volume, float attenuation, float timeofs);
 
 	/* config strings hold all the index strings, the lightstyles,
 	   and misc data like the sky definition and cdtrack.
@@ -158,7 +158,7 @@ typedef struct
 
 	/* collision detection */
 	trace_t (*trace)(const vec3_t start, const vec3_t mins, const vec3_t maxs,
-			const vec3_t end, const edict_t *passent, int contentmask);
+		const vec3_t end, const edict_t *passent, int contentmask);
 	int (*pointcontents)(const vec3_t point);
 	qboolean (*inPVS)(vec3_t p1, vec3_t p2);
 	qboolean (*inPHS)(vec3_t p1, vec3_t p2);
@@ -171,8 +171,8 @@ typedef struct
 	void (*linkentity)(edict_t *ent);
 	void (*unlinkentity)(edict_t *ent); /* call before removing an interactive edict */
 	int (*BoxEdicts)(const vec3_t mins, const vec3_t maxs, edict_t **list, int maxcount,
-			int areatype);
-	void (*Pmove)(pmove_t *pmove);				/* player movement code common with client prediction */
+		int areatype);
+	void (*Pmove)(pmove_t *pmove); /* player movement code common with client prediction */
 
 	/* network messaging */
 	void (*multicast)(const vec3_t origin, multicast_t to);
@@ -183,8 +183,8 @@ typedef struct
 	void (*WriteLong)(int c);
 	void (*WriteFloat)(float f);
 	void (*WriteString)(const char *s);
-	void (*WritePosition)(const vec3_t pos);      /* some fractional bits */
-	void (*WriteDir)(const vec3_t pos);           /* single byte encoded, very coarse */
+	void (*WritePosition)(const vec3_t pos); /* some fractional bits */
+	void (*WriteDir)(const vec3_t pos); /* single byte encoded, very coarse */
 	void (*WriteAngle)(float f);
 
 	/* managed memory allocation */
@@ -200,7 +200,7 @@ typedef struct
 	/* ClientCommand and ServerCommand parameter access */
 	int (*argc)(void);
 	char *(*argv)(int n);
-	char *(*args)(void);					/* concatenation of all argv >= 1 */
+	char *(*args)(void); /* concatenation of all argv >= 1 */
 
 	/* add commands to the server console as if
 	   they were typed in for map changing, etc */
@@ -216,16 +216,16 @@ typedef struct
 	   NULL can be passed for buf to just determine existance */
 	int (*LoadFile)(const char *name, void **buf);
 	void (*FreeFile)(void *buf);
-	const char * (*Gamedir)(void);
+	const char *(*Gamedir)(void);
 	void (*CreatePath)(const char *path);
-	const char * (*GetConfigString)(int num);
-	const dmdxframegroup_t * (*GetModelInfo)(int index, int *num, float *mins, float *maxs);
+	const char *(*GetConfigString)(int num);
+	const dmdxframegroup_t *(*GetModelInfo)(int index, int *num, float *mins, float *maxs);
 	void (*GetModelFrameInfo)(int index, int num, float *mins, float *maxs);
 	void (*PmoveEx)(pmove_t *pmove, int *origin);
-	void * (*TagRealloc)(void *ptr, size_t size, unsigned short tag);
+	void *(*TagRealloc)(void *ptr, size_t size, unsigned short tag);
 
-	const char* (*LocalizationMessage)(const char *message, int *sound_index);
-	const char* (*LocalizationUIMessage)(const char *message, const char *default_message);
+	const char *(*LocalizationMessage)(const char *message, int *sound_index);
+	const char *(*LocalizationUIMessage)(const char *message, const char *default_message);
 } game_import_t;
 
 /* functions exported by the game subsystem */
@@ -277,6 +277,6 @@ typedef struct
 	   The size will be fixed when ge->Init() is called */
 	struct edict_s *edicts;
 	int edict_size;
-	int num_edicts;             /* current number, <= max_edicts */
+	int num_edicts; /* current number, <= max_edicts */
 	int max_edicts;
 } game_export_t;

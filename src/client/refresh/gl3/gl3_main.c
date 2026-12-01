@@ -51,7 +51,7 @@ unsigned gl3_rawpalette[256];
 static size_t r_time1;
 model_t *r_worldmodel;
 
-float gl3depthmin=0.0f, gl3depthmax=1.0f;
+float gl3depthmin = 0.0f, gl3depthmax = 1.0f;
 
 /* view origin */
 vec3_t vup;
@@ -64,10 +64,10 @@ int c_brush_polys, c_alias_polys;
 static float v_blend[4]; /* final blending color */
 
 const hmm_mat4 gl3_identityMat4 = {{
-		{1, 0, 0, 0},
-		{0, 1, 0, 0},
-		{0, 0, 1, 0},
-		{0, 0, 0, 1},
+	{1, 0, 0, 0},
+	{0, 1, 0, 0},
+	{0, 0, 1, 0},
+	{0, 0, 0, 1},
 }};
 
 GLenum drawBuf = GL_COLOR_ATTACHMENT0;
@@ -104,7 +104,8 @@ static Mat4Array_t transModelMats = {0};
 
 // Yaw-Pitch-Roll
 // equivalent to R_z * R_y * R_x where R_x is the trans matrix for rotating around X axis for aroundXdeg
-static hmm_mat4 rotAroundAxisZYX(float aroundZdeg, float aroundYdeg, float aroundXdeg)
+static hmm_mat4
+rotAroundAxisZYX(float aroundZdeg, float aroundYdeg, float aroundXdeg)
 {
 	// Naming of variables is consistent with http://planning.cs.uiuc.edu/node102.html
 	// and https://de.wikipedia.org/wiki/Roll-Nick-Gier-Winkel#.E2.80.9EZY.E2.80.B2X.E2.80.B3-Konvention.E2.80.9C
@@ -120,12 +121,10 @@ static hmm_mat4 rotAroundAxisZYX(float aroundZdeg, float aroundYdeg, float aroun
 	float sinG = HMM_SinF(gamma);
 	float cosG = HMM_CosF(gamma);
 
-	hmm_mat4 ret = {{
-		{ cosA*cosB,                  sinA*cosB,                   -sinB,    0 }, // first *column*
-		{ cosA*sinB*sinG - sinA*cosG, sinA*sinB*sinG + cosA*cosG, cosB*sinG, 0 },
-		{ cosA*sinB*cosG + sinA*sinG, sinA*sinB*cosG - cosA*sinG, cosB*cosG, 0 },
-		{  0,                          0,                          0,        1 }
-	}};
+	hmm_mat4 ret = {{{cosA * cosB, sinA * cosB, -sinB, 0}, // first *column*
+		{cosA * sinB * sinG - sinA * cosG, sinA * sinB * sinG + cosA * cosG, cosB * sinG, 0},
+		{cosA * sinB * cosG + sinA * sinG, sinA * sinB * cosG - cosA * sinG, cosB * cosG, 0},
+		{0, 0, 0, 1}}};
 
 	return ret;
 }
@@ -137,7 +136,7 @@ GL3_RotateUni3DforEntity(entity_t *e)
 	// rot matrices to be multiplied in order Z, Y, X (yaw, pitch, roll)
 	hmm_mat4 transMat = rotAroundAxisZYX(e->angles[1], -e->angles[0], -e->angles[2]);
 
-	for (int i=0; i<3; ++i)
+	for (int i = 0; i < 3; ++i)
 	{
 		transMat.Elements[3][i] = e->origin[i]; // set translation
 	}
@@ -150,7 +149,7 @@ GL3_RotateUni3DforEntity(entity_t *e)
 // if replaceTransModelMat is true, the existing value of drawCmd->transModelMat
 // is ignored and it's replaced with the one calculated here (otherwise they're multiplied)
 void
-GL3_RotateForEntity(entity_t *e, gl3drawCmd_t* drawCmd)
+GL3_RotateForEntity(entity_t *e, gl3drawCmd_t *drawCmd)
 {
 	// TODO: shortcut for "not rotated at all"?
 
@@ -158,7 +157,7 @@ GL3_RotateForEntity(entity_t *e, gl3drawCmd_t* drawCmd)
 	// rot matrices to be multiplied in order Z, Y, X (yaw, pitch, roll)
 	hmm_mat4 transMat = rotAroundAxisZYX(e->angles[1], -e->angles[0], -e->angles[2]);
 
-	for (int i=0; i<3; ++i)
+	for (int i = 0; i < 3; ++i)
 	{
 		transMat.Elements[3][i] = e->origin[i]; // set translation
 	}
@@ -166,12 +165,11 @@ GL3_RotateForEntity(entity_t *e, gl3drawCmd_t* drawCmd)
 	GL3_SetDrawCmdTransMatrix(drawCmd, transMat);
 }
 
-
 static void
 GL3_Strings(qboolean show_ext)
 {
 	void (*Printf_Ext)(const char *msg, ...) =
-		(show_ext) ? Com_Printf : Com_DPrintf ;
+		(show_ext) ? Com_Printf : Com_DPrintf;
 	GLint i, numExtensions;
 
 	Com_Printf("GL_VENDOR: %s\n", gl3config.vendor_string);
@@ -184,7 +182,7 @@ GL3_Strings(qboolean show_ext)
 	Printf_Ext("GL_EXTENSIONS:");
 	for (i = 0; i < numExtensions; i++)
 	{
-		Printf_Ext(" %s", (const char*)glGetStringi(GL_EXTENSIONS, i));
+		Printf_Ext(" %s", (const char *)glGetStringi(GL_EXTENSIONS, i));
 	}
 	Printf_Ext("\n");
 
@@ -203,7 +201,7 @@ GL3_Register(void)
 	R_InitCvar();
 
 	gl_drawbuffer = ri.Cvar_Get("gl_drawbuffer", "GL_BACK", 0);
-	gl_version_override = ri.Cvar_Get("gl_version_override", "0", CVAR_ARCHIVE );
+	gl_version_override = ri.Cvar_Get("gl_version_override", "0", CVAR_ARCHIVE);
 	gl3_debugcontext = ri.Cvar_Get("gl3_debugcontext", "0", 0);
 	gl3_particle_size = ri.Cvar_Get("gl3_particle_size", "40", CVAR_ARCHIVE);
 	gl3_particle_fade_factor = ri.Cvar_Get("gl3_particle_fade_factor", "1.2", CVAR_ARCHIVE);
@@ -279,7 +277,7 @@ SetMode_impl(int *pwidth, int *pheight, int mode, int fullscreen)
 	{
 		if (!ri.GLimp_GetDesktopMode(pwidth, pheight))
 		{
-			Com_Printf(" can't detect mode\n" );
+			Com_Printf(" can't detect mode\n");
 			return rserr_invalid_mode;
 		}
 	}
@@ -408,7 +406,7 @@ GL3_SetMode(void)
 static void
 GL3_ResetClearColor(void)
 {
-		glClearColor(1, 0, 0.5, 0.5);
+	glClearColor(1, 0, 0.5, 0.5);
 }
 
 static qboolean
@@ -438,7 +436,7 @@ GL3_Init(void)
 
 	/* set our "safe" mode */
 	gl3state.prev_mode = 4;
-	//gl_state.stereo_mode = gl1_stereo->value;
+	// gl_state.stereo_mode = gl1_stereo->value;
 
 	/* create the window and set up the context */
 	if (!GL3_SetMode())
@@ -450,10 +448,10 @@ GL3_Init(void)
 	ri.Vid_MenuInit();
 
 	/* get our various GL strings */
-	gl3config.vendor_string = (const char*)glGetString(GL_VENDOR);
-	gl3config.renderer_string = (const char*)glGetString(GL_RENDERER);
-	gl3config.version_string = (const char*)glGetString(GL_VERSION);
-	gl3config.glsl_version_string = (const char*)glGetString(GL_SHADING_LANGUAGE_VERSION);
+	gl3config.vendor_string = (const char *)glGetString(GL_VENDOR);
+	gl3config.renderer_string = (const char *)glGetString(GL_RENDERER);
+	gl3config.version_string = (const char *)glGetString(GL_VERSION);
+	gl3config.glsl_version_string = (const char *)glGetString(GL_SHADING_LANGUAGE_VERSION);
 
 	Com_Printf("\nOpenGL features:\n");
 	GL3_Strings(false);
@@ -509,7 +507,7 @@ GL3_Init(void)
 	}
 
 	// generate texture handles for all possible lightmaps
-	glGenTextures(MAX_LIGHTMAPS*MAX_LIGHTMAPS_PER_SURFACE, gl3state.lightmap_textureIDs[0]);
+	glGenTextures(MAX_LIGHTMAPS * MAX_LIGHTMAPS_PER_SURFACE, gl3state.lightmap_textureIDs[0]);
 
 	GL3_ResetClearColor();
 	GL3_SetDefaultState();
@@ -604,7 +602,7 @@ colorsEqual(const byte c1[3], const byte c2[3])
 static inline qboolean
 lmstylesEqual(const byte st1[MAXLIGHTMAPS], const byte st2[MAXLIGHTMAPS])
 {
-	for (int i=0; i<MAXLIGHTMAPS; ++i)
+	for (int i = 0; i < MAXLIGHTMAPS; ++i)
 	{
 		byte astyle = st1[i];
 		if (astyle != st2[i])
@@ -618,21 +616,18 @@ lmstylesEqual(const byte st1[MAXLIGHTMAPS], const byte st2[MAXLIGHTMAPS])
 }
 
 static void
-UpdateLMscales(const hmm_vec4 lmScales[MAX_LIGHTMAPS_PER_SURFACE], gl3ShaderInfo_t* si)
+UpdateLMscales(const hmm_vec4 lmScales[MAX_LIGHTMAPS_PER_SURFACE], gl3ShaderInfo_t *si)
 {
 	int i;
 	qboolean hasChanged = false;
 
-	for (i=0; i<MAX_LIGHTMAPS_PER_SURFACE; ++i)
+	for (i = 0; i < MAX_LIGHTMAPS_PER_SURFACE; ++i)
 	{
 		if (hasChanged)
 		{
 			si->lmScales[i] = lmScales[i];
 		}
-		else if (   si->lmScales[i].R != lmScales[i].R
-		        || si->lmScales[i].G != lmScales[i].G
-		        || si->lmScales[i].B != lmScales[i].B
-		        || si->lmScales[i].A != lmScales[i].A )
+		else if (si->lmScales[i].R != lmScales[i].R || si->lmScales[i].G != lmScales[i].G || si->lmScales[i].B != lmScales[i].B || si->lmScales[i].A != lmScales[i].A)
 		{
 			si->lmScales[i] = lmScales[i];
 			hasChanged = true;
@@ -645,7 +640,8 @@ UpdateLMscales(const hmm_vec4 lmScales[MAX_LIGHTMAPS_PER_SURFACE], gl3ShaderInfo
 	}
 }
 
-void GL3_Draw3DBatchesNow()
+void
+GL3_Draw3DBatchesNow()
 {
 	if (da_count(drawCmds) == 0)
 		return;
@@ -691,11 +687,11 @@ void GL3_Draw3DBatchesNow()
 	curState.flags = ~drawCmds.p[0].flags; // just the opposite flags of the first element
 	curState.transModelMatIdx = drawCmds.p[0].transModelMatIdx + 1;
 
-	gl3ShaderInfo_t* shader = NULL;
+	gl3ShaderInfo_t *shader = NULL;
 
-	for (int i=0, n=da_count(drawCmds); i < n; ++i)
+	for (int i = 0, n = da_count(drawCmds); i < n; ++i)
 	{
-		gl3drawCmd_t* cmd = da_getptr(drawCmds, i);
+		gl3drawCmd_t *cmd = da_getptr(drawCmds, i);
 
 		int flags = cmd->flags;
 		int curFlags = curState.flags;
@@ -704,7 +700,7 @@ void GL3_Draw3DBatchesNow()
 		if (cmd->shaderIdx != curState.shaderIdx)
 		{
 			shader = GL3_GetDrawCmdShader(cmd);
-			GL3_UseProgram( shader->shaderProgram );
+			GL3_UseProgram(shader->shaderProgram);
 		}
 		if (cmd->texnum != gl3state.currenttexture)
 			GL3_Bind(cmd->texnum);
@@ -738,17 +734,15 @@ void GL3_Draw3DBatchesNow()
 				glDisable(GL_POLYGON_OFFSET_FILL);
 		}
 
-		if ((flags & DCFlag_UseScroll) && (
-			cmd->sscroll != gl3state.uni3DData.sscroll ||
-			cmd->tscroll != gl3state.uni3DData.tscroll))
+		if ((flags & DCFlag_UseScroll) && (cmd->sscroll != gl3state.uni3DData.sscroll ||
+											  cmd->tscroll != gl3state.uni3DData.tscroll))
 		{
 			gl3state.uni3DData.sscroll = cmd->sscroll;
 			gl3state.uni3DData.tscroll = cmd->tscroll;
 			updateUni3D = true;
 		}
 
-		if ((flags & DCFlag_UseLightScaleForTurb)
-		   && cmd->lightScaleForTurb != gl3state.uni3DData.lightScaleForTurb)
+		if ((flags & DCFlag_UseLightScaleForTurb) && cmd->lightScaleForTurb != gl3state.uni3DData.lightScaleForTurb)
 		{
 			gl3state.uni3DData.lightScaleForTurb = cmd->lightScaleForTurb;
 			updateUni3D = true;
@@ -772,9 +766,9 @@ void GL3_Draw3DBatchesNow()
 		{
 			if (cmd->alpha != curState.alpha || !colorsEqual(cmd->color, curState.color))
 			{
-				gl3state.uniCommonData.color.R = cmd->color[0] * (1.0f/255.0f);
-				gl3state.uniCommonData.color.G = cmd->color[1] * (1.0f/255.0f);
-				gl3state.uniCommonData.color.B = cmd->color[2] * (1.0f/255.0f);
+				gl3state.uniCommonData.color.R = cmd->color[0] * (1.0f / 255.0f);
+				gl3state.uniCommonData.color.G = cmd->color[1] * (1.0f / 255.0f);
+				gl3state.uniCommonData.color.B = cmd->color[2] * (1.0f / 255.0f);
 				gl3state.uniCommonData.color.A = cmd->alpha;
 				GL3_UpdateUBOCommon();
 			}
@@ -854,14 +848,12 @@ void GL3_Draw3DBatchesNow()
 }
 
 static qboolean
-drawStateEqual(const gl3drawCmd_t* a, const gl3drawCmd_t* b)
+drawStateEqual(const gl3drawCmd_t *a, const gl3drawCmd_t *b)
 {
 	if (a->fromStatic != b->fromStatic) // optech2 (M3): separate index buffers
 		return false;
 
-	if ( a->flags != b->flags || a->shaderIdx != b->shaderIdx
-	   || a->texnum != b->texnum || a->lmtexnum != b->lmtexnum
-	   || a->transModelMatIdx != b->transModelMatIdx )
+	if (a->flags != b->flags || a->shaderIdx != b->shaderIdx || a->texnum != b->texnum || a->lmtexnum != b->lmtexnum || a->transModelMatIdx != b->transModelMatIdx)
 		return false;
 
 	int flags = a->flags; // at this point we know the flags are identical
@@ -872,7 +864,7 @@ drawStateEqual(const gl3drawCmd_t* a, const gl3drawCmd_t* b)
 	if ((flags & DCFlag_UseLightScaleForTurb) && a->lightScaleForTurb != b->lightScaleForTurb)
 		return false;
 
-	if ( (flags & DCFlag_UseColor) && !colorsEqual(a->color, b->color) )
+	if ((flags & DCFlag_UseColor) && !colorsEqual(a->color, b->color))
 		return false;
 
 	if (a->alpha != b->alpha)
@@ -885,7 +877,7 @@ drawStateEqual(const gl3drawCmd_t* a, const gl3drawCmd_t* b)
 }
 
 void
-GL3_SetDrawCmdTransMatrix(gl3drawCmd_t* drawCmd, hmm_mat4 mat)
+GL3_SetDrawCmdTransMatrix(gl3drawCmd_t *drawCmd, hmm_mat4 mat)
 {
 	int idx = da_count(transModelMats);
 	da_add(transModelMats, mat);
@@ -896,9 +888,9 @@ GL3_SetDrawCmdTransMatrix(gl3drawCmd_t* drawCmd, hmm_mat4 mat)
 // buffers and draws mvtx_t vertices
 // drawMode is something like GL_TRIANGLE_STRIP or GL_TRIANGLE_FAN or whatever
 void
-GL3_Add3DdrawCmdToBatch(const mvtx_t* verts, int numVerts, GLenum drawMode, gl3drawCmd_t drawCmd)
+GL3_Add3DdrawCmdToBatch(const mvtx_t *verts, int numVerts, GLenum drawMode, gl3drawCmd_t drawCmd)
 {
-	if(numVerts > UINT16_MAX)
+	if (numVerts > UINT16_MAX)
 	{
 		Com_Printf("WARNING: Discarding a draw command with %d vertices (max %d allowed)!\n",
 			numVerts, UINT16_MAX);
@@ -976,7 +968,7 @@ GL3_Add3DdrawCmdToBatch(const mvtx_t* verts, int numVerts, GLenum drawMode, gl3d
 
 	int numAddedIndices = da_count(idxBuf) - drawCmd.idxBufOffset;
 
-	gl3drawCmd_t* lastDrawCmd = da_lastptr(drawCmds);
+	gl3drawCmd_t *lastDrawCmd = da_lastptr(drawCmds);
 	if (lastDrawCmd != NULL && drawStateEqual(lastDrawCmd, &drawCmd))
 	{
 		lastDrawCmd->numElements += numAddedIndices;
@@ -1029,7 +1021,10 @@ static void
 GL3_DrawBeam(entity_t *e)
 {
 	int i;
-	enum { NUM_BEAM_SEGS = 6 };
+	enum
+	{
+		NUM_BEAM_SEGS = 6
+	};
 
 	gl3drawCmd_t drawCmd = GL3_CreateDrawCmd();
 
@@ -1063,12 +1058,12 @@ GL3_DrawBeam(entity_t *e)
 	for (i = 0; i < 6; i++)
 	{
 		RotatePointAroundVector(start_points[i], normalized_direction, perpvec,
-		                        (360.0 / NUM_BEAM_SEGS) * i);
+			(360.0 / NUM_BEAM_SEGS) * i);
 		VectorAdd(start_points[i], origin, start_points[i]);
 		VectorAdd(start_points[i], direction, end_points[i]);
 	}
 
-	//glDisable(GL_TEXTURE_2D);
+	// glDisable(GL_TEXTURE_2D);
 	drawCmd.flags |= (DCFlag_Blend | DCFlag_DisableDepthMask | DCFlag_UseColor);
 
 	GL3_SetDrawCmdShader(&drawCmd, &gl3state.si3DcolorOnly);
@@ -1078,17 +1073,17 @@ GL3_DrawBeam(entity_t *e)
 	drawCmd.color[2] = (LittleLong(d_8to24table[e->skinnum & 0xFF]) >> 16) & 0xFF;
 	drawCmd.alpha = e->alpha;
 
-	for ( i = 0; i < NUM_BEAM_SEGS; i++ )
+	for (i = 0; i < NUM_BEAM_SEGS; i++)
 	{
 		unsigned int pointb;
 
-		VectorCopy(start_points[i], verts[4*i+0].pos);
-		VectorCopy(end_points[i], verts[4*i+1].pos);
+		VectorCopy(start_points[i], verts[4 * i + 0].pos);
+		VectorCopy(end_points[i], verts[4 * i + 1].pos);
 
-		pointb = ( i + 1 ) % NUM_BEAM_SEGS;
+		pointb = (i + 1) % NUM_BEAM_SEGS;
 
-		VectorCopy(start_points[pointb], verts[4*i+2].pos);
-		VectorCopy(end_points[pointb], verts[4*i+3].pos);
+		VectorCopy(start_points[pointb], verts[4 * i + 2].pos);
+		VectorCopy(end_points[pointb], verts[4 * i + 3].pos);
 	}
 
 	GL3_Add3DdrawCmdToBatch(verts, NUM_BEAM_SEGS * 4, GL_TRIANGLE_STRIP, drawCmd);
@@ -1166,17 +1161,17 @@ GL3_DrawSpriteModel(entity_t *e, const model_t *currentmodel)
 	verts[3].texCoord[0] = 1;
 	verts[3].texCoord[1] = 1;
 
-	VectorMA( e->origin, -frame->origin_y * scale[0], up, verts[0].pos );
-	VectorMA( verts[0].pos, -frame->origin_x * scale[1], right, verts[0].pos );
+	VectorMA(e->origin, -frame->origin_y * scale[0], up, verts[0].pos);
+	VectorMA(verts[0].pos, -frame->origin_x * scale[1], right, verts[0].pos);
 
-	VectorMA( e->origin, (frame->height - frame->origin_y) * scale[0], up, verts[1].pos );
-	VectorMA( verts[1].pos, -frame->origin_x * scale[1], right, verts[1].pos );
+	VectorMA(e->origin, (frame->height - frame->origin_y) * scale[0], up, verts[1].pos);
+	VectorMA(verts[1].pos, -frame->origin_x * scale[1], right, verts[1].pos);
 
-	VectorMA( e->origin, (frame->height - frame->origin_y) * scale[0], up, verts[2].pos );
-	VectorMA( verts[2].pos, (frame->width - frame->origin_x) * scale[1], right, verts[2].pos );
+	VectorMA(e->origin, (frame->height - frame->origin_y) * scale[0], up, verts[2].pos);
+	VectorMA(verts[2].pos, (frame->width - frame->origin_x) * scale[1], right, verts[2].pos);
 
-	VectorMA( e->origin, -frame->origin_y * scale[0], up, verts[3].pos );
-	VectorMA( verts[3].pos, (frame->width - frame->origin_x) * scale[1], right, verts[3].pos );
+	VectorMA(e->origin, -frame->origin_y * scale[0], up, verts[3].pos);
+	VectorMA(verts[3].pos, (frame->width - frame->origin_x) * scale[1], right, verts[3].pos);
 
 	GL3_Add3DdrawCmdToBatch(verts, 4, GL_TRIANGLE_FAN, drawCmd);
 }
@@ -1203,7 +1198,7 @@ GL3_DrawNullModel(entity_t *currententity)
 	GL3_RotateForEntity(currententity, &drawCmd);
 
 	drawCmd.alpha = 1.0f;
-	for (int i=0; i<3; ++i)
+	for (int i = 0; i < 3; ++i)
 	{
 		int c = shadelight[i] * 255.0f;
 		drawCmd.color[i] = c & 255;
@@ -1213,33 +1208,32 @@ GL3_DrawNullModel(entity_t *currententity)
 	GL3_SetDrawCmdShader(&drawCmd, &gl3state.si3DcolorOnly);
 
 	mvtx_t vtxA[6] = {
-		{{0, 0, -16}, {0,0}, {0,0}},
-		{{16 * cos( 0 * M_PI / 2 ), 16 * sin( 0 * M_PI / 2 ), 0}, {0,0}, {0,0}},
-		{{16 * cos( 1 * M_PI / 2 ), 16 * sin( 1 * M_PI / 2 ), 0}, {0,0}, {0,0}},
-		{{16 * cos( 2 * M_PI / 2 ), 16 * sin( 2 * M_PI / 2 ), 0}, {0,0}, {0,0}},
-		{{16 * cos( 3 * M_PI / 2 ), 16 * sin( 3 * M_PI / 2 ), 0}, {0,0}, {0,0}},
-		{{16 * cos( 4 * M_PI / 2 ), 16 * sin( 4 * M_PI / 2 ), 0}, {0,0}, {0,0}}
-	};
+		{{0, 0, -16}, {0, 0}, {0, 0}},
+		{{16 * cos(0 * M_PI / 2), 16 * sin(0 * M_PI / 2), 0}, {0, 0}, {0, 0}},
+		{{16 * cos(1 * M_PI / 2), 16 * sin(1 * M_PI / 2), 0}, {0, 0}, {0, 0}},
+		{{16 * cos(2 * M_PI / 2), 16 * sin(2 * M_PI / 2), 0}, {0, 0}, {0, 0}},
+		{{16 * cos(3 * M_PI / 2), 16 * sin(3 * M_PI / 2), 0}, {0, 0}, {0, 0}},
+		{{16 * cos(4 * M_PI / 2), 16 * sin(4 * M_PI / 2), 0}, {0, 0}, {0, 0}}};
 
 	GL3_Add3DdrawCmdToBatch(vtxA, 6, GL_TRIANGLE_FAN, drawCmd);
 
 	mvtx_t vtxB[6] = {
-		{{0, 0, 16}, {0,0}, {0,0}},
-		vtxA[5], vtxA[4], vtxA[3], vtxA[2], vtxA[1]
-	};
+		{{0, 0, 16}, {0, 0}, {0, 0}},
+		vtxA[5], vtxA[4], vtxA[3], vtxA[2], vtxA[1]};
 
 	GL3_Add3DdrawCmdToBatch(vtxB, 6, GL_TRIANGLE_FAN, drawCmd);
-
 }
 
-typedef struct part_vtx {
+typedef struct part_vtx
+{
 	GLfloat pos[3];
 	GLfloat size;
 	GLfloat dist;
 	GLfloat color[4];
 } part_vtx;
 
-typedef struct {
+typedef struct
+{
 	const particle_t *particles;
 	part_vtx *buf;
 	vec3_t viewOrg;
@@ -1255,7 +1249,8 @@ GL3_DrawParticles_Worker(size_t start, size_t end, void *user)
 	for (i = start; i < end; i++)
 	{
 		const particle_t *p = &job->particles[i];
-		YQ2_ALIGNAS_TYPE(unsigned) byte color[4];
+		YQ2_ALIGNAS_TYPE(unsigned)
+		byte color[4];
 		part_vtx *cur = &job->buf[i];
 		vec3_t offset;
 
@@ -1279,14 +1274,14 @@ static void
 GL3_DrawParticles(void)
 {
 	// TODO: stereo
-	//qboolean stereo_split_tb = ((gl_state.stereo_mode == STEREO_SPLIT_VERTICAL) && gl_state.camera_separation);
-	//qboolean stereo_split_lr = ((gl_state.stereo_mode == STEREO_SPLIT_HORIZONTAL) && gl_state.camera_separation);
+	// qboolean stereo_split_tb = ((gl_state.stereo_mode == STEREO_SPLIT_VERTICAL) && gl_state.camera_separation);
+	// qboolean stereo_split_lr = ((gl_state.stereo_mode == STEREO_SPLIT_HORIZONTAL) && gl_state.camera_separation);
 
-	//if (!(stereo_split_tb || stereo_split_lr))
+	// if (!(stereo_split_tb || stereo_split_lr))
 	{
 		int numParticles = r_newrefdef.num_particles;
 		// assume the size looks good with window height 480px and scale according to real resolution
-		float pointSize = gl3_particle_size->value * (float)r_newrefdef.height/480.0f;
+		float pointSize = gl3_particle_size->value * (float)r_newrefdef.height / 480.0f;
 
 		/* optech2: the view may be drawn into a smaller target (r_renderscale)
 		   and scaled up after: keep particles the same size on screen */
@@ -1296,7 +1291,7 @@ GL3_DrawParticles(void)
 		}
 		gl3_particle_job_t job;
 
-		YQ2_STATIC_ASSERT(sizeof(part_vtx)==9*sizeof(float), "invalid part_vtx size"); // remember to update GL3_SurfInit() if this changes!
+		YQ2_STATIC_ASSERT(sizeof(part_vtx) == 9 * sizeof(float), "invalid part_vtx size"); // remember to update GL3_SurfInit() if this changes!
 
 		// Don't try to draw particles if there aren't any.
 		if (numParticles == 0)
@@ -1328,7 +1323,7 @@ GL3_DrawParticles(void)
 
 		GL3_BindVAO(gl3state.vaoParticle);
 		GL3_BindVBO(gl3state.vboParticle);
-		glBufferData(GL_ARRAY_BUFFER, sizeof(part_vtx)*numParticles, buf, GL_STREAM_DRAW);
+		glBufferData(GL_ARRAY_BUFFER, sizeof(part_vtx) * numParticles, buf, GL_STREAM_DRAW);
 		glDrawArrays(GL_POINTS, 0, numParticles);
 		++gl3_num3Ddraws;
 		++gl3_numBufferVtxData;
@@ -1499,8 +1494,8 @@ SetupFrame(void)
 		glEnable(GL_SCISSOR_TEST);
 		glClearColor(0.3, 0.3, 0.3, 1);
 		glScissor(r_newrefdef.x,
-				vid.height - r_newrefdef.height - r_newrefdef.y,
-				r_newrefdef.width, r_newrefdef.height);
+			vid.height - r_newrefdef.height - r_newrefdef.y,
+			r_newrefdef.width, r_newrefdef.height);
 		glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 		GL3_ResetClearColor();
 		glDisable(GL_SCISSOR_TEST);
@@ -1546,7 +1541,8 @@ GL3_SetGL2D(void)
 }
 
 // equivalent to R_x * R_y * R_z where R_x is the trans matrix for rotating around X axis for aroundXdeg
-static hmm_mat4 rotAroundAxisXYZ(float aroundXdeg, float aroundYdeg, float aroundZdeg)
+static hmm_mat4
+rotAroundAxisXYZ(float aroundXdeg, float aroundYdeg, float aroundZdeg)
 {
 	float alpha = HMM_ToRadians(aroundXdeg);
 	float beta = HMM_ToRadians(aroundYdeg);
@@ -1559,12 +1555,10 @@ static hmm_mat4 rotAroundAxisXYZ(float aroundXdeg, float aroundYdeg, float aroun
 	float sinG = HMM_SinF(gamma);
 	float cosG = HMM_CosF(gamma);
 
-	hmm_mat4 ret = {{
-		{  cosB*cosG,  sinA*sinB*cosG + cosA*sinG, -cosA*sinB*cosG + sinA*sinG, 0 }, // first *column*
-		{ -cosB*sinG, -sinA*sinB*sinG + cosA*cosG,  cosA*sinB*sinG + sinA*cosG, 0 },
-		{  sinB,      -sinA*cosB,                   cosA*cosB,                  0 },
-		{  0,          0,                           0,                          1 }
-	}};
+	hmm_mat4 ret = {{{cosB * cosG, sinA * sinB * cosG + cosA * sinG, -cosA * sinB * cosG + sinA * sinG, 0}, // first *column*
+		{-cosB * sinG, -sinA * sinB * sinG + cosA * cosG, cosA * sinB * sinG + sinA * cosG, 0},
+		{sinB, -sinA * cosB, cosA * cosB, 0},
+		{0, 0, 0, 1}}};
 
 	return ret;
 }
@@ -1597,17 +1591,15 @@ GL3_SetPerspective(GLdouble fovy)
 	// the following emulates glFrustum(left, right, bottom, top, zNear, zFar)
 	// see https://www.khronos.org/registry/OpenGL-Refpages/gl2.1/xhtml/glFrustum.xml
 	//  or http://docs.gl/gl2/glFrustum#description (looks better in non-Firefox browsers)
-	A = (right+left)/(right-left);
-	B = (top+bottom)/(top-bottom);
-	C = -(zFar+zNear)/(zFar-zNear);
-	D = -(2.0*zFar*zNear)/(zFar-zNear);
+	A = (right + left) / (right - left);
+	B = (top + bottom) / (top - bottom);
+	C = -(zFar + zNear) / (zFar - zNear);
+	D = -(2.0 * zFar * zNear) / (zFar - zNear);
 
-	hmm_mat4 ret = {{
-		{ (2.0*zNear)/(right-left), 0, 0, 0 }, // first *column*
-		{ 0, (2.0*zNear)/(top-bottom), 0, 0 },
-		{ A, B, C, -1.0 },
-		{ 0, 0, D, 0 }
-	}};
+	hmm_mat4 ret = {{{(2.0 * zNear) / (right - left), 0, 0, 0}, // first *column*
+		{0, (2.0 * zNear) / (top - bottom), 0, 0},
+		{A, B, C, -1.0},
+		{0, 0, D, 0}}};
 
 	return ret;
 }
@@ -1687,7 +1679,7 @@ SetupGL(void)
 			GL3_Bind(gl3state.ppFBtex);
 			// create texture for FBO with size of the viewport
 			glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, w, h, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
-			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR );
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 			GL3_Bind(0);
 			// attach it to currently bound FBO
@@ -1745,21 +1737,19 @@ SetupGL(void)
 	/* set up view matrix (world coordinates -> eye coordinates) */
 	{
 		// first put Z axis going up
-		hmm_mat4 viewMat = {{
-			{  0, 0, -1, 0 }, // first *column* (the matrix is column-major)
-			{ -1, 0,  0, 0 },
-			{  0, 1,  0, 0 },
-			{  0, 0,  0, 1 }
-		}};
+		hmm_mat4 viewMat = {{{0, 0, -1, 0}, // first *column* (the matrix is column-major)
+			{-1, 0, 0, 0},
+			{0, 1, 0, 0},
+			{0, 0, 0, 1}}};
 
 		// now rotate by view angles
 		hmm_mat4 rotMat = rotAroundAxisXYZ(-r_newrefdef.viewangles[2], -r_newrefdef.viewangles[0], -r_newrefdef.viewangles[1]);
 
-		viewMat = HMM_MultiplyMat4( viewMat, rotMat );
+		viewMat = HMM_MultiplyMat4(viewMat, rotMat);
 
 		// .. and apply translation for current position
 		hmm_vec3 trans = HMM_Vec3(-r_newrefdef.vieworg[0], -r_newrefdef.vieworg[1], -r_newrefdef.vieworg[2]);
-		viewMat = HMM_MultiplyMat4( viewMat, HMM_Translate(trans) );
+		viewMat = HMM_MultiplyMat4(viewMat, HMM_Translate(trans));
 
 		gl3state.viewMat3D = viewMat;
 	}
@@ -1777,23 +1767,20 @@ SetupGL(void)
 		r_newrefdef.fog.red / 255.0f,
 		r_newrefdef.fog.green / 255.0f,
 		r_newrefdef.fog.blue / 255.0f,
-		r_newrefdef.fog.density / 64.0f
-	);
+		r_newrefdef.fog.density / 64.0f);
 
 	/* Height fog parameters */
 	gl3state.uni3DData.heightfog_start = HMM_Vec4(
 		r_newrefdef.fog.hf_start_r / 255.0f,
 		r_newrefdef.fog.hf_start_g / 255.0f,
 		r_newrefdef.fog.hf_start_b / 255.0f,
-		(float)r_newrefdef.fog.hf_start_dist
-	);
+		(float)r_newrefdef.fog.hf_start_dist);
 
 	gl3state.uni3DData.heightfog_end = HMM_Vec4(
 		r_newrefdef.fog.hf_end_r / 255.0f,
 		r_newrefdef.fog.hf_end_g / 255.0f,
 		r_newrefdef.fog.hf_end_b / 255.0f,
-		(float)r_newrefdef.fog.hf_end_dist
-	);
+		(float)r_newrefdef.fog.hf_end_dist);
 
 	gl3state.uni3DData.heightfog_density = r_newrefdef.fog.hf_density;
 	gl3state.uni3DData.heightfog_falloff = r_newrefdef.fog.hf_falloff;
@@ -1815,7 +1802,7 @@ SetupGL(void)
 
 extern int c_visible_textures;
 
-const char*
+const char *
 R_GetSpeedString(void)
 {
 	int ms, num3D, num2D, numBufVtx, numBufUni;
@@ -2113,8 +2100,8 @@ GL3_RenderFrame(const refdef_t *fd)
 
 	GL3_SetGL2D();
 
-	int x = (vid.width - r_newrefdef.width)/2;
-	int y = (vid.height - r_newrefdef.height)/2;
+	int x = (vid.width - r_newrefdef.width) / 2;
+	int y = (vid.height - r_newrefdef.height) / 2;
 
 	if (usedFBO)
 	{
@@ -2151,7 +2138,6 @@ GL3_Clear(void)
 		clearFlags |= GL_STENCIL_BUFFER_BIT;
 	}
 #endif // 0
-
 
 	glClear(clearFlags);
 
@@ -2199,7 +2185,7 @@ GL3_BeginFrame(float camera_separation)
 		gl3_intensity->modified = false;
 		gl3_intensity_2D->modified = false;
 
-		gl3state.uniCommonData.gamma = 1.0f/vid_gamma->value;
+		gl3state.uniCommonData.gamma = 1.0f / vid_gamma->value;
 		gl3state.uniCommonData.intensity = gl3_intensity->value;
 		gl3state.uniCommonData.intensity2D = gl3_intensity_2D->value;
 		GL3_UpdateUBOCommon();
@@ -2244,7 +2230,6 @@ GL3_BeginFrame(float camera_separation)
 		GL3_RecreateShaders();
 	}
 
-
 	/* go into 2D mode */
 
 	GL3_SetGL2D();
@@ -2255,7 +2240,7 @@ GL3_BeginFrame(float camera_separation)
 		gl_drawbuffer->modified = false;
 
 		// TODO: stereo stuff
-		//if ((gl3state.camera_separation == 0) || gl3state.stereo_mode != STEREO_MODE_OPENGL)
+		// if ((gl3state.camera_separation == 0) || gl3state.stereo_mode != STEREO_MODE_OPENGL)
 		{
 			GLenum drawBuffer = GL_BACK;
 			if (Q_stricmp(gl_drawbuffer->string, "GL_FRONT") == 0)
@@ -2267,9 +2252,7 @@ GL3_BeginFrame(float camera_separation)
 	}
 
 	/* texturemode stuff */
-	if (gl_texturemode->modified || (gl3config.anisotropic && r_anisotropic->modified)
-	    || r_nolerp_list->modified || r_lerp_list->modified
-		|| r_2D_unfiltered->modified || r_videos_unfiltered->modified)
+	if (gl_texturemode->modified || (gl3config.anisotropic && r_anisotropic->modified) || r_nolerp_list->modified || r_lerp_list->modified || r_2D_unfiltered->modified || r_videos_unfiltered->modified)
 	{
 		GL3_TextureMode(gl_texturemode->string);
 		gl_texturemode->modified = false;
@@ -2328,7 +2311,7 @@ GL3_EndWorldRenderpass
 =====================
 */
 static qboolean
-GL3_EndWorldRenderpass( void )
+GL3_EndWorldRenderpass(void)
 {
 	return true;
 }

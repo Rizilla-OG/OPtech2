@@ -213,4 +213,3 @@ CL_AddDLights(void)
 		V_AddLight(dl->origin, dl->radius, dl->color[0], dl->color[1], dl->color[2]);
 	}
 }
-

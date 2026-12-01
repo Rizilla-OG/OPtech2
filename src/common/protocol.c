@@ -28,18 +28,18 @@
 #include "header/common.h"
 
 /* per-level limits Quake 2 Protocol version 26 */
-#define MAX_CLIENTS_Q2DEMO 256             /* absolute limit */
+#define MAX_CLIENTS_Q2DEMO 256 /* absolute limit */
 #define MAX_LIGHTSTYLES_Q2DEMO 256
-#define MAX_MODELS_Q2DEMO 256              /* these are sent over the net as bytes */
-#define MAX_SOUNDS_Q2DEMO 256              /* so they cannot be blindly increased */
+#define MAX_MODELS_Q2DEMO 256 /* these are sent over the net as bytes */
+#define MAX_SOUNDS_Q2DEMO 256 /* so they cannot be blindly increased */
 #define MAX_IMAGES_Q2DEMO 256
 #define MAX_ITEMS_Q2DEMO 256
-#define MAX_GENERAL_Q2DEMO (MAX_CLIENTS_Q2DEMO * 2)       /* general config strings */
+#define MAX_GENERAL_Q2DEMO (MAX_CLIENTS_Q2DEMO * 2) /* general config strings */
 
 /* CS structure Quake 2 Protocol version 26 */
-#define CS_AIRACCEL_Q2DEMO 29              /* air acceleration control */
+#define CS_AIRACCEL_Q2DEMO 29 /* air acceleration control */
 #define CS_MAXCLIENTS_Q2DEMO 30
-#define CS_MAPCHECKSUM_Q2DEMO 31           /* for catching cheater maps */
+#define CS_MAPCHECKSUM_Q2DEMO 31 /* for catching cheater maps */
 #define CS_MODELS_Q2DEMO 32
 #define CS_SOUNDS_Q2DEMO (CS_MODELS_Q2DEMO + MAX_MODELS_Q2DEMO)
 #define CS_IMAGES_Q2DEMO (CS_SOUNDS_Q2DEMO + MAX_SOUNDS_Q2DEMO)
@@ -51,18 +51,18 @@
 #define MAX_STATS_Q2DEMO 32
 
 /* per-level limits Quake 2 ReRelease Protocol version 2022 */
-#define MAX_CLIENTS_RR22DEMO 256             /* absolute limit */
+#define MAX_CLIENTS_RR22DEMO 256 /* absolute limit */
 #define MAX_LIGHTSTYLES_RR22DEMO 256
-#define MAX_MODELS_RR22DEMO 8192             /* these are sent over the net as bytes */
-#define MAX_SOUNDS_RR22DEMO 2048             /* so they cannot be blindly increased */
+#define MAX_MODELS_RR22DEMO 8192 /* these are sent over the net as bytes */
+#define MAX_SOUNDS_RR22DEMO 2048 /* so they cannot be blindly increased */
 #define MAX_IMAGES_RR22DEMO 512
 #define MAX_ITEMS_RR22DEMO 256
-#define MAX_GENERAL_RR22DEMO (MAX_CLIENTS_RR22DEMO * 2)       /* general config strings */
+#define MAX_GENERAL_RR22DEMO (MAX_CLIENTS_RR22DEMO * 2) /* general config strings */
 #define MAX_WHEEL_ITEMS_RR22DEMO 32
 #define MAX_SHADOW_LIGHTS_RR22DEMO 256
 
 /* CS structure Quake 2 ReRelease Protocol version 2022 */
-#define CS_AIRACCEL_RR22DEMO 59    /* air acceleration control */
+#define CS_AIRACCEL_RR22DEMO 59 /* air acceleration control */
 #define CS_MAXCLIENTS_RR22DEMO 60
 #define CS_MAPCHECKSUM_RR22DEMO 61 /* for catching cheater maps */
 #define CS_MODELS_RR22DEMO 62

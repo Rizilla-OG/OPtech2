@@ -32,13 +32,15 @@
 #define IWADHEADER (('D' << 24) + ('A' << 16) + ('W' << 8) + 'I') /* little-endian "IWAD" */
 #define PWADHEADER (('D' << 24) + ('A' << 16) + ('W' << 8) + 'P') /* little-endian "PWAD" */
 
-typedef struct {
-	int ident;	 /* == IWADHEADER | PWADHEADER */
+typedef struct
+{
+	int ident; /* == IWADHEADER | PWADHEADER */
 	int dirlen;
 	int dirofs;
 } dwadheader_t;
 
-typedef struct {
+typedef struct
+{
 	int filepos;
 	int filelen;
 	char name[8];
@@ -72,7 +74,8 @@ typedef struct
 /* Unsupported SiN Reloaded Assets format */
 #define SINRHEADER (('K' << 24) + ('P' << 16) + ('R' << 8) + 'S') /* little-endian "SRPK" */
 
-typedef struct {
+typedef struct
+{
 	int ident;
 	int version;
 	int64_t dirofs;
@@ -117,7 +120,6 @@ typedef struct
 	int dirlen;
 } dpackheader_t;
 
-
 /* PCX files are used for as many images as possible */
 
 typedef struct
@@ -134,7 +136,7 @@ typedef struct
 	unsigned short bytes_per_line;
 	unsigned short palette_type;
 	char filler[58];
-	unsigned char data;   /* unbounded */
+	unsigned char data; /* unbounded */
 } pcx_t;
 
 /* .MDL triangle model file format */
@@ -153,32 +155,32 @@ typedef struct mdl_texcoord_s
 /* Triangle info */
 typedef struct mdl_triangle_s
 {
-	int facesfront;  /* 0 = backface, 1 = frontface */
-	int vertex[3];   /* vertex indices */
+	int facesfront; /* 0 = backface, 1 = frontface */
+	int vertex[3]; /* vertex indices */
 } mdl_triangle_t;
 
 /* MDL header */
 typedef struct mdl_header_s
 {
-	int ident;            /* magic number: "IDPO" */
-	int version;          /* version: 6 */
+	int ident; /* magic number: "IDPO" */
+	int version; /* version: 6 */
 
-	vec3_t scale;         /* scale factor */
-	vec3_t translate;     /* translation vector */
+	vec3_t scale; /* scale factor */
+	vec3_t translate; /* translation vector */
 	float boundingradius;
-	vec3_t eyeposition;   /* eyes' position */
+	vec3_t eyeposition; /* eyes' position */
 
-	int num_skins;        /* number of textures */
-	int skinwidth;        /* texture width */
-	int skinheight;       /* texture height */
+	int num_skins; /* number of textures */
+	int skinwidth; /* texture width */
+	int skinheight; /* texture height */
 
-	int num_xyz;          /* number of vertices */
-	int num_tris;         /* number of triangles */
-	int num_frames;       /* number of frames */
+	int num_xyz; /* number of vertices */
+	int num_tris; /* number of triangles */
+	int num_frames; /* number of frames */
 
-	int synctype;         /* 0 = synchron, 1 = random */
-	int flags;            /* state flag */
-	float size;           /* average size of triangles */
+	int synctype; /* 0 = synchron, 1 = random */
+	int flags; /* state flag */
+	float size; /* average size of triangles */
 } mdl_header_t;
 
 /* .MDL (Half-Life) triangle model file format */
@@ -187,95 +189,95 @@ typedef struct mdl_header_s
 
 typedef struct hlmdl_header_s
 {
-	int ident;               /* magic number: "IDST" */
-	int version;             /* version: 10 */
-	char name[64];           /* Model name */
-	int ofs_end;             /* end of file */
-	vec3_t eyeposition;      /* eyes' position */
-	vec3_t mins;             /* Hull min extent. */
-	vec3_t maxs;             /* Hull max extent. */
-	vec3_t bbmin;            /* Clipping box min extent. */
-	vec3_t bbmax;            /* Clipping box max extent. */
-	int flags;               /* state flag */
-	int num_bones;           /* The number of bones. */
-	int ofs_bones;           /* The offset of the first bone chunk. */
+	int ident; /* magic number: "IDST" */
+	int version; /* version: 10 */
+	char name[64]; /* Model name */
+	int ofs_end; /* end of file */
+	vec3_t eyeposition; /* eyes' position */
+	vec3_t mins; /* Hull min extent. */
+	vec3_t maxs; /* Hull max extent. */
+	vec3_t bbmin; /* Clipping box min extent. */
+	vec3_t bbmax; /* Clipping box max extent. */
+	int flags; /* state flag */
+	int num_bones; /* The number of bones. */
+	int ofs_bones; /* The offset of the first bone chunk. */
 	int num_bonecontrollers; /* The number of bone controllers. */
-	int ofs_bonecontroller;  /* The offset of the first bone controller chunk. */
-	int num_hitboxes;        /* The number of hitboxes. */
-	int ofs_hitbox;          /* The offset of the first hitbox chunk. */
-	int num_seq;             /* The number of sequences. */
-	int ofs_seq;             /* The offset of the first sequence chunk. */
-	int num_seqgroups;       /* The number of sequence groups. */
-	int ofs_seqgroup;        /* The offset of the first sequence group chunk. */
-	int num_skins;           /* number of textures */
-	int ofs_texture;         /* The offset of the first texture chunk. */
-	int ofs_texturedata;     /* The offset of the pixel data of the first
-								texture chunk. */
-	int num_skinref;         /* The number of replacable textures. */
-	int num_skinfamilies;    /* The number of skin families. */
-	int ofs_skins;           /* The offset of the first skin value. */
-	int num_bodyparts;       /* The number of bodyparts. */
-	int ofs_bodyparts;       /* The offset of the first bodypart chunk. */
-	int num_attachments;     /* The number of attachments. */
-	int ofs_attachment;      /* The offset of the first attachment chunk. */
+	int ofs_bonecontroller; /* The offset of the first bone controller chunk. */
+	int num_hitboxes; /* The number of hitboxes. */
+	int ofs_hitbox; /* The offset of the first hitbox chunk. */
+	int num_seq; /* The number of sequences. */
+	int ofs_seq; /* The offset of the first sequence chunk. */
+	int num_seqgroups; /* The number of sequence groups. */
+	int ofs_seqgroup; /* The offset of the first sequence group chunk. */
+	int num_skins; /* number of textures */
+	int ofs_texture; /* The offset of the first texture chunk. */
+	int ofs_texturedata; /* The offset of the pixel data of the first
+							texture chunk. */
+	int num_skinref; /* The number of replacable textures. */
+	int num_skinfamilies; /* The number of skin families. */
+	int ofs_skins; /* The offset of the first skin value. */
+	int num_bodyparts; /* The number of bodyparts. */
+	int ofs_bodyparts; /* The offset of the first bodypart chunk. */
+	int num_attachments; /* The number of attachments. */
+	int ofs_attachment; /* The offset of the first attachment chunk. */
 	int soundtable;
 	int ofs_sound;
 	int soundgroups;
 	int ofs_soundgroup;
-	int num_transitions;     /* The number of nodes in the sequence transition
-								graph. */
+	int num_transitions; /* The number of nodes in the sequence transition
+							graph. */
 	int ofs_transitionindex; /* The offset of the first transition value of
 								the sequence transition graph. */
 } hlmdl_header_t;
 
 typedef struct hlmdl_texture_s
 {
-	char name[64];           /* The texture name. */
-	int flags;               /* One or more texture flags. */
-	int width;               /* Width in pixel. */
-	int height;              /* Height in pixel. */
-	int offset;              /* The offset of the pixel data from file start:
-								width * height + palette. */
+	char name[64]; /* The texture name. */
+	int flags; /* One or more texture flags. */
+	int width; /* Width in pixel. */
+	int height; /* Height in pixel. */
+	int offset; /* The offset of the pixel data from file start:
+				   width * height + palette. */
 } hlmdl_texture_t;
 
 typedef struct hlmdl_framegroup_s
 {
-	char label[32];          /* The sequence group name. */
-	char name[64];           /* The sequence group file name. */
+	char label[32]; /* The sequence group name. */
+	char name[64]; /* The sequence group file name. */
 	int unused[2];
 } hlmdl_framegroup_t;
 
 typedef struct hlmdl_bodypart_s
 {
-	char name[64];           /* The name of the bodypart. */
-	int num_models;           /* The number of Models. */
+	char name[64]; /* The name of the bodypart. */
+	int num_models; /* The number of Models. */
 	int base;
-	int ofs_model;           /* The offset of the first model chunk. */
+	int ofs_model; /* The offset of the first model chunk. */
 } hlmdl_bodypart_t;
 
 typedef struct hlmdl_bodymodel_s
 {
-	char name[64];           /* The name of the model.
-								This is also the name of the SMD file. */
-	int	type;                /* Unused. */
-	float boundingradius;    /* Unused. */
-	int num_mesh;            /* The number of meshes. */
-	int ofs_mesh;            /* The offset of the first mesh chunk. */
-	int num_verts;           /* The number of vertex positions. */
-	int ofs_vertinfo;        /* The offset to the first vertexinfoindex value. */
-	int ofs_vert;            /* The offset to the first vertex position. */
-	int num_norms;           /* The number of vertex normals. */
-	int ofs_norminfo;        /* The offset to the first norminfoindex value. */
-	int ofs_norm;            /* The offset to the first vertex normal. */
-	int num_groups;          /* Unused. */
-	int ofs_groups;          /* Unused. */
+	char name[64]; /* The name of the model.
+					  This is also the name of the SMD file. */
+	int type; /* Unused. */
+	float boundingradius; /* Unused. */
+	int num_mesh; /* The number of meshes. */
+	int ofs_mesh; /* The offset of the first mesh chunk. */
+	int num_verts; /* The number of vertex positions. */
+	int ofs_vertinfo; /* The offset to the first vertexinfoindex value. */
+	int ofs_vert; /* The offset to the first vertex position. */
+	int num_norms; /* The number of vertex normals. */
+	int ofs_norminfo; /* The offset to the first norminfoindex value. */
+	int ofs_norm; /* The offset to the first vertex normal. */
+	int num_groups; /* Unused. */
+	int ofs_groups; /* Unused. */
 } hlmdl_bodymodel_t;
 
 typedef struct hlmdl_bodymesh_s
 {
-	int num_tris;            /* The number of triverts. */
-	int ofs_tris;            /* The offset of the first trivert. */
-	int skinref;             /* The texture index. */
+	int num_tris; /* The number of triverts. */
+	int ofs_tris; /* The offset of the first trivert. */
+	int skinref; /* The texture index. */
 	int num_norms;
 	int ofs_norm;
 } hlmdl_bodymesh_t;
@@ -283,8 +285,8 @@ typedef struct hlmdl_bodymesh_s
 typedef struct hlmdl_bone_s
 {
 	char name[32]; /* The name of the bone. */
-	int parent;    /* The bone's parent index. */
-	int flags;     /* Unused. */
+	int parent; /* The bone's parent index. */
+	int flags; /* Unused. */
 	int bonecontroller[6];
 	float value[6];
 	float scale[6];
@@ -292,40 +294,39 @@ typedef struct hlmdl_bone_s
 
 typedef struct hlmdl_sequence_s
 {
-	char name[32];          /* The sequence name. */
-	float fps;              /* Frames per second. */
-	int flags;              /* One or more sequence flags. */
-	int activity;           /* The activity. */
-	int actweight;          /* The activity weight. */
-	int numevents;          /* The number of animation events. */
-	int eventindex;         /* The offset of the first animation event chunk. */
-	int num_frames;         /* The number of frames */
-	int numpivots;          /* Unused. */
-	int pivotindex;         /* Unused. */
-	int motiontype;         /* The motion type. */
-	int motionbone;         /* The motion bone index. */
-	vec3_t linearmovement;  /* The motion bone's displacement from the first
-							   frame to the last frame of this sequence. */
-	int automoveposindex;   /* Unused. */
+	char name[32]; /* The sequence name. */
+	float fps; /* Frames per second. */
+	int flags; /* One or more sequence flags. */
+	int activity; /* The activity. */
+	int actweight; /* The activity weight. */
+	int numevents; /* The number of animation events. */
+	int eventindex; /* The offset of the first animation event chunk. */
+	int num_frames; /* The number of frames */
+	int numpivots; /* Unused. */
+	int pivotindex; /* Unused. */
+	int motiontype; /* The motion type. */
+	int motionbone; /* The motion bone index. */
+	vec3_t linearmovement; /* The motion bone's displacement from the first
+							  frame to the last frame of this sequence. */
+	int automoveposindex; /* Unused. */
 	int automoveangleindex; /* Unused. */
-	vec3_t bbmin;           /* The sequence bounds min extent. */
-	vec3_t bbmax;           /* The sequence bounds max extent. */
-	int numblends;          /* The number of blend controllers. */
-	int animindex;          /* The offset of the first animation frame offsets
-							   chunk. */
-	int blendtype[2];       /* The motion type. One per blend controller. */
-	float blendstart[2];    /* The start value. One per blend controller. */
-	float blendend[2];      /* The end value. One per blend controller. */
-	int blendparent;        /* Unused. */
-	int seqgroup;           /* The sequence group index. */
-	int entrynode;          /* The entry value in the sequence transition
-							   graph. */
-	int exitnode;           /* The exit value in the sequence transition
-							   graph. */
-	int nodeflags;          /* One or more node flags. */
-	int nextseq;            /* Unused. */
+	vec3_t bbmin; /* The sequence bounds min extent. */
+	vec3_t bbmax; /* The sequence bounds max extent. */
+	int numblends; /* The number of blend controllers. */
+	int animindex; /* The offset of the first animation frame offsets
+					  chunk. */
+	int blendtype[2]; /* The motion type. One per blend controller. */
+	float blendstart[2]; /* The start value. One per blend controller. */
+	float blendend[2]; /* The end value. One per blend controller. */
+	int blendparent; /* Unused. */
+	int seqgroup; /* The sequence group index. */
+	int entrynode; /* The entry value in the sequence transition
+					  graph. */
+	int exitnode; /* The exit value in the sequence transition
+					 graph. */
+	int nodeflags; /* One or more node flags. */
+	int nextseq; /* Unused. */
 } hlmdl_sequence_t;
-
 
 /* .MD2 triangle model file format */
 
@@ -407,9 +408,9 @@ typedef struct
 
 typedef struct
 {
-	float scale[3];       /* multiply byte verts by this */
-	float translate[3];   /* then add this */
-	char name[16];        /* frame name from grabbing */
+	float scale[3]; /* multiply byte verts by this */
+	float translate[3]; /* then add this */
+	char name[16]; /* frame name from grabbing */
 	dtrivertx_t verts[1]; /* variable sized */
 } daliasframe_t;
 
@@ -428,21 +429,21 @@ typedef struct
 
 	int skinwidth;
 	int skinheight;
-	int framesize;  /* byte size of each frame */
+	int framesize; /* byte size of each frame */
 
 	int num_skins;
 	int num_xyz;
-	int num_st;     /* greater than num_xyz for seams */
+	int num_st; /* greater than num_xyz for seams */
 	int num_tris;
 	int num_glcmds; /* dwords in strip/fan command list */
 	int num_frames;
 
-	int ofs_skins;  /* each skin is a MAX_SKINNAME string */
-	int ofs_st;     /* byte offset from start for stverts */
-	int ofs_tris;   /* offset for dtriangles */
+	int ofs_skins; /* each skin is a MAX_SKINNAME string */
+	int ofs_st; /* byte offset from start for stverts */
+	int ofs_tris; /* offset for dtriangles */
 	int ofs_frames; /* offset for first frame */
 	int ofs_glcmds;
-	int ofs_end;    /* end of file */
+	int ofs_end; /* end of file */
 } dmdl_t;
 
 /* .MD2 Anachronox triangle model file format */
@@ -459,21 +460,21 @@ typedef struct
 
 	int skinwidth;
 	int skinheight;
-	int framesize;  /* byte size of each frame */
+	int framesize; /* byte size of each frame */
 
 	int num_skins;
 	int num_xyz;
-	int num_st;     /* greater than num_xyz for seams */
+	int num_st; /* greater than num_xyz for seams */
 	int num_tris;
 	int num_glcmds; /* dwords in strip/fan command list */
 	int num_frames;
 
-	int ofs_skins;  /* each skin is a MAX_SKINNAME string */
-	int ofs_st;     /* byte offset from start for stverts */
-	int ofs_tris;   /* offset for dtriangles */
+	int ofs_skins; /* each skin is a MAX_SKINNAME string */
+	int ofs_st; /* byte offset from start for stverts */
+	int ofs_tris; /* offset for dtriangles */
 	int ofs_frames; /* offset for first frame */
 	int ofs_glcmds;
-	int ofs_end;    /* end of file */
+	int ofs_end; /* end of file */
 
 	/* Multiple surfaces */
 	int num_surfaces;
@@ -489,93 +490,93 @@ typedef struct
 
 /* .FM triangle model file format */
 
-#define RAVENFMHEADER		(('d' << 24) + ('a' << 16) + ('e' << 8) + 'h') /* little-endian "head" */
+#define RAVENFMHEADER (('d' << 24) + ('a' << 16) + ('e' << 8) + 'h') /* little-endian "head" */
 
 typedef struct fmheader_s
 {
 	int skinwidth;
 	int skinheight;
-	int framesize;		// byte size of each frame
+	int framesize; // byte size of each frame
 
 	int num_skins;
 	int num_xyz;
-	int num_st;			// greater than num_xyz for seams
+	int num_st; // greater than num_xyz for seams
 	int num_tris;
-	int num_glcmds;		// dwords in strip/fan command list
+	int num_glcmds; // dwords in strip/fan command list
 	int num_frames;
 	int num_mesh_nodes;
 } fmheader_t;
 
 /* Daikatana dkm format */
-#define DKMHEADER			(('D' << 24) + ('M' << 16) + ('K' << 8) + 'D') /* little-endian "DKMD" */
+#define DKMHEADER (('D' << 24) + ('M' << 16) + ('K' << 8) + 'D') /* little-endian "DKMD" */
 
-#define DKM1_VERSION		1
-#define DKM2_VERSION		2
+#define DKM1_VERSION 1
+#define DKM2_VERSION 2
 
 typedef struct dkmtriangle_s
 {
 	short mesh_id;
-	short num_uvframes;  /* no idea */
+	short num_uvframes; /* no idea */
 	short index_xyz[3];
 	short index_st[3];
 } dkmtriangle_t;
 
 typedef struct dkm_header_s
 {
-	int ident;            /* magic number: "DKMD" */
-	int version;          /* version: 1 or 2 */
-	vec3_t translate;     /* translation vector */
-	int framesize;        /* byte size of each frame */
+	int ident; /* magic number: "DKMD" */
+	int version; /* version: 1 or 2 */
+	vec3_t translate; /* translation vector */
+	int framesize; /* byte size of each frame */
 
 	int num_skins;
 	int num_xyz;
-	int num_st;           /* greater than num_xyz for seams */
+	int num_st; /* greater than num_xyz for seams */
 	int num_tris;
-	int num_glcmds;        /* dwords in strip/fan command list */
+	int num_glcmds; /* dwords in strip/fan command list */
 	int num_frames;
-	int num_surf;          /* num meshes */
+	int num_surf; /* num meshes */
 
-	int ofs_skins;         /* each skin is a MAX_SKINNAME string */
-	int ofs_st;            /* byte offset from start for stverts */
-	int ofs_tris;          /* offset for dtriangles */
-	int ofs_frames;        /* offset for first frame */
+	int ofs_skins; /* each skin is a MAX_SKINNAME string */
+	int ofs_st; /* byte offset from start for stverts */
+	int ofs_tris; /* offset for dtriangles */
+	int ofs_frames; /* offset for first frame */
 	int ofs_glcmds;
 	/* has 52 * num_surf */
-	int ofs_surf;          /* meshes */
-	int ofs_end;           /* end of file */
+	int ofs_surf; /* meshes */
+	int ofs_end; /* end of file */
 	/* has additional 24 * num_animgroup structures */
-	int num_animgroup;     /* num of animation group */
-	int ofs_animgroup;     /* offset of animation group */
+	int num_animgroup; /* num of animation group */
+	int ofs_animgroup; /* offset of animation group */
 } dkm_header_t;
 
 /* Kingpin mdx format */
-#define MDXHEADER			 (('X' << 24) + ('P' << 16) + ('D' << 8) + 'I') /* little-endian "IDPX" */
-#define MDX_VERSION		4
+#define MDXHEADER (('X' << 24) + ('P' << 16) + ('D' << 8) + 'I') /* little-endian "IDPX" */
+#define MDX_VERSION 4
 
 typedef struct mdx_header_s
 {
-	int ident;            /* magic number: "DKMD" */
-	int version;          /* version: 1 or 2 */
+	int ident; /* magic number: "DKMD" */
+	int version; /* version: 1 or 2 */
 
 	int skinwidth;
 	int skinheight;
 
-	int framesize;        /* byte size of each frame */
+	int framesize; /* byte size of each frame */
 
 	int num_skins;
 	int num_xyz;
 	int num_tris;
-	int num_glcmds;        /* dwords in strip/fan command list */
+	int num_glcmds; /* dwords in strip/fan command list */
 	int num_frames;
 	int num_sfxdef;
 	int num_sfxent;
 	int num_subobj;
 
-	int ofs_skins;         /* each skin is a MAX_SKINNAME string */
-	int ofs_tris;          /* offset for dtriangles */
-	int ofs_frames;        /* offset for first frame */
+	int ofs_skins; /* each skin is a MAX_SKINNAME string */
+	int ofs_tris; /* offset for dtriangles */
+	int ofs_frames; /* offset for first frame */
 	int ofs_glcmds;
-	int ofs_verts;         /* link vert to subobj */
+	int ofs_verts; /* link vert to subobj */
 	int ofs_sfxdef;
 	int ofs_sfxent;
 	int ofs_bbox;
@@ -671,9 +672,9 @@ typedef struct
 
 typedef struct
 {
-	vec3_t scale;       /* multiply short verts by this */
-	vec3_t translate;   /* then add this */
-	char name[16];        /* frame name from grabbing */
+	vec3_t scale; /* multiply short verts by this */
+	vec3_t translate; /* then add this */
+	char name[16]; /* frame name from grabbing */
 	dxtrivertx_t verts[1]; /* variable sized */
 } daliasxframe_t;
 
@@ -724,14 +725,14 @@ typedef struct dmdx_vertex_s
 typedef struct
 {
 	int ident;
-	int version;    /* version should be 0 */
+	int version; /* version should be 0 */
 	int skinwidth;
 	int skinheight;
-	int framesize;  /* byte size of each frame */
+	int framesize; /* byte size of each frame */
 
 	int num_skins;
 	int num_xyz;
-	int num_st;     /* greater than num_xyz for seams */
+	int num_st; /* greater than num_xyz for seams */
 	int num_tris;
 	int num_glcmds; /* dwords in strip/fan command list */
 	int num_frames;
@@ -741,9 +742,9 @@ typedef struct
 	int num_joints;
 	int num_weights;
 
-	int ofs_skins;  /* each skin is a MAX_SKINNAME string */
-	int ofs_st;     /* byte offset from start for stverts */
-	int ofs_tris;   /* offset for dtriangles */
+	int ofs_skins; /* each skin is a MAX_SKINNAME string */
+	int ofs_st; /* byte offset from start for stverts */
+	int ofs_tris; /* offset for dtriangles */
 	int ofs_frames; /* offset for first frame */
 	int ofs_glcmds;
 	int ofs_meshes;
@@ -753,7 +754,7 @@ typedef struct
 	int ofs_weights;
 	int ofs_mesh_verteces;
 	int ofs_baseframe_joints; /* dmdx_baseframe_joint_t[num_frames * num_joints], 0 if absent */
-	int ofs_end;    /* end of file */
+	int ofs_end; /* end of file */
 } dmdx_t;
 
 /* .OBJ Wavefront model file format */
@@ -771,7 +772,7 @@ typedef struct
 typedef struct
 {
 	int width, height;
-	int origin_x, origin_y;  /* raster coordinates inside pic */
+	int origin_x, origin_y; /* raster coordinates inside pic */
 	char name[MAX_SKINNAME]; /* name of pcx file */
 } dsprframe_t;
 
@@ -798,7 +799,7 @@ typedef struct
 	int ident;
 	int version;
 	int numframes;
-	int width;            /* Additional fields to dsprite_t */
+	int width; /* Additional fields to dsprite_t */
 	int height;
 	dbksprframe_t frames[1]; /* variable sized */
 } dbksprite_t;
@@ -813,13 +814,13 @@ typedef struct
 	int ident;
 	int version;
 
-	int type;                   /* See below */
-	float radius;               /* Bounding Radius */
-	int maxwidth;               /* Width of the largest frame */
-	int maxheight;              /* Height of the largest frame */
-	int nframes;                /* Number of frames */
+	int type; /* See below */
+	float radius; /* Bounding Radius */
+	int maxwidth; /* Width of the largest frame */
+	int maxheight; /* Height of the largest frame */
+	int nframes; /* Number of frames */
 	float beamlength;
-	int synchtype;              /* 0 = synchron 1 = random */
+	int synchtype; /* 0 = synchron 1 = random */
 } dq1sprite_t;
 
 /* .WAL texture file format */
@@ -830,7 +831,7 @@ typedef struct miptex_s
 	char name[32];
 	unsigned width, height;
 	unsigned offsets[MIPLEVELS]; /* four mip maps stored */
-	char animname[32];           /* next frame in animation chain */
+	char animname[32]; /* next frame in animation chain */
 	int flags;
 	int contents;
 	int value;
@@ -841,7 +842,8 @@ typedef struct miptex_s
 #define M8_MIP_LEVELS 16
 #define M8_VERSION 0x2
 
-typedef struct {
+typedef struct
+{
 	unsigned char r;
 	unsigned char g;
 	unsigned char b;
@@ -854,7 +856,7 @@ typedef struct m8tex_s
 	unsigned width[M8_MIP_LEVELS];
 	unsigned height[M8_MIP_LEVELS];
 	unsigned offsets[M8_MIP_LEVELS]; /* 16 mip maps stored */
-	char animname[32];           /* next frame in animation chain */
+	char animname[32]; /* next frame in animation chain */
 	rgb_t palette[256];
 	int flags;
 	int contents;
@@ -863,16 +865,16 @@ typedef struct m8tex_s
 
 /* .M32 texture file format */
 
-#define M32_VERSION     0x4
-#define M32_MIP_LEVELS  16
+#define M32_VERSION 0x4
+#define M32_MIP_LEVELS 16
 
 typedef struct m32tex_s
 {
 	int version;
 	char name[128];
-	char altname[128];                   // texture substitution
-	char animname[128];                  // next frame in animation chain
-	char damagename[128];                // image that should be shown when damaged
+	char altname[128]; // texture substitution
+	char animname[128]; // next frame in animation chain
+	char damagename[128]; // image that should be shown when damaged
 	unsigned width[M32_MIP_LEVELS], height[M32_MIP_LEVELS];
 	unsigned offsets[M32_MIP_LEVELS];
 	int flags;
@@ -882,26 +884,27 @@ typedef struct m32tex_s
 	int mip_scale;
 
 	// detail texturing info
-	char dt_name[128];                  // detailed texture name
+	char dt_name[128]; // detailed texture name
 	float dt_scale_x, dt_scale_y;
 	float dt_u, dt_v;
 	float dt_alpha;
 	int dt_src_blend_mode, dt_dst_blend_mode;
 
-	int unused[20];                     // future expansion to maintain compatibility with h2
+	int unused[20]; // future expansion to maintain compatibility with h2
 } m32tex_t;
 
 /* .WAL Daikana texture file format */
 
 #define DKM_MIP_LEVELS 9
 #define DKM_WAL_VERSION 3
-typedef struct {
+typedef struct
+{
 	byte version;
 	byte padding[3];
 	char name[32];
 	unsigned width, height;
-	unsigned offsets[DKM_MIP_LEVELS];   /* nine mip maps stored */
-	char animname[32];                  /* next frame in animation chain */
+	unsigned offsets[DKM_MIP_LEVELS]; /* nine mip maps stored */
+	char animname[32]; /* next frame in animation chain */
 	int flags;
 	int contents;
 	rgb_t palette[256];
@@ -918,8 +921,8 @@ typedef struct
 	int width, height;
 	byte palette[SIN_PALETTE_SIZE];
 	short palcrc;
-	int offsets[MIPLEVELS];		// four mip maps stored
-	char animname[64];			// next frame in animation chain
+	int offsets[MIPLEVELS]; // four mip maps stored
+	char animname[64]; // next frame in animation chain
 	int flags;
 	int contents;
 	short value;
@@ -988,12 +991,14 @@ typedef struct
 	lump_t lumps[HEADER_LUMPS];
 } dheader_t;
 
-typedef struct bspx_header_s {
-	int ident;  // 'BSPX'
+typedef struct bspx_header_s
+{
+	int ident; // 'BSPX'
 	int numlumps;
 } bspx_header_t;
 
-typedef struct {
+typedef struct
+{
 	char lumpname[24];
 	int fileofs;
 	int filelen;
@@ -1002,10 +1007,10 @@ typedef struct {
 typedef struct
 {
 	float mins[3], maxs[3];
-	float origin[3];         /* for sounds or lights */
+	float origin[3]; /* for sounds or lights */
 	int headnode;
 	int firstface, numfaces; /* submodels just draw faces without
-							    walking the bsp tree */
+								walking the bsp tree */
 } dmodel_t;
 
 typedef struct
@@ -1037,7 +1042,7 @@ typedef struct
  * - multiple brushes can be in a single leaf */
 
 /* lower bits are stronger, and will eat weaker brushes completely */
-#define CONTENTS_SOLID 1  /* an eye is never valid in a solid */
+#define CONTENTS_SOLID 1 /* an eye is never valid in a solid */
 #define CONTENTS_WINDOW 2 /* translucent, but not watery */
 #define CONTENTS_AUX 4
 #define CONTENTS_LAVA 8
@@ -1060,31 +1065,31 @@ typedef struct
 #define CONTENTS_CURRENT_UP 0x400000
 #define CONTENTS_CURRENT_DOWN 0x800000
 
-#define CONTENTS_ORIGIN 0x1000000       /* removed before bsping an entity */
+#define CONTENTS_ORIGIN 0x1000000 /* removed before bsping an entity */
 
-#define CONTENTS_MONSTER 0x2000000      /* should never be on a brush, only in game */
+#define CONTENTS_MONSTER 0x2000000 /* should never be on a brush, only in game */
 #define CONTENTS_DEADMONSTER 0x4000000
-#define CONTENTS_DETAIL 0x8000000       /* brushes to be added after vis leafs */
+#define CONTENTS_DETAIL 0x8000000 /* brushes to be added after vis leafs */
 #define CONTENTS_TRANSLUCENT 0x10000000 /* auto set if any surface has trans */
 #define CONTENTS_LADDER 0x20000000
 
-#define SURF_LIGHT 0x1    /* value will hold the light strength */
+#define SURF_LIGHT 0x1 /* value will hold the light strength */
 
-#define SURF_SLICK 0x2    /* effects game physics */
+#define SURF_SLICK 0x2 /* effects game physics */
 
-#define SURF_SKY 0x4      /* don't draw, but add to skybox */
-#define SURF_WARP 0x8     /* turbulent water warp */
+#define SURF_SKY 0x4 /* don't draw, but add to skybox */
+#define SURF_WARP 0x8 /* turbulent water warp */
 #define SURF_TRANS33 0x10
 #define SURF_TRANS66 0x20
 #define SURF_FLOWING 0x40 /* scroll towards angle */
-#define SURF_NODRAW 0x80  /* don't bother referencing the texture */
+#define SURF_NODRAW 0x80 /* don't bother referencing the texture */
 #define SURF_ALPHATEST 0x02000000
 
 typedef struct
 {
 	unsigned int planenum;
-	int children[2];         /* negative numbers are -(leafs+1), not nodes */
-	short mins[3];           /* for frustom culling */
+	int children[2]; /* negative numbers are -(leafs+1), not nodes */
+	short mins[3]; /* for frustom culling */
 	short maxs[3];
 	unsigned short firstface;
 	unsigned short numfaces; /* counting both sides */
@@ -1093,8 +1098,8 @@ typedef struct
 typedef struct
 {
 	unsigned int planenum;
-	int children[2];         /* negative numbers are -(leafs+1), not nodes */
-	float mins[3];           /* for frustom culling */
+	int children[2]; /* negative numbers are -(leafs+1), not nodes */
+	float mins[3]; /* for frustom culling */
 	float maxs[3];
 	unsigned int firstface;
 	unsigned int numfaces; /* counting both sides */
@@ -1103,21 +1108,21 @@ typedef struct
 typedef struct
 {
 	float vecs[2][4]; /* [s/t][xyz offset] */
-	int flags;        /* miptex flags + overrides light emission, etc */
-	int value;        /* used with some flags, unused in Quake2 */
+	int flags; /* miptex flags + overrides light emission, etc */
+	int value; /* used with some flags, unused in Quake2 */
 	char texture[32]; /* texture name (textures*.wal) */
-	int nexttexinfo;  /* for animations, -1 = end of chain */
+	int nexttexinfo; /* for animations, -1 = end of chain */
 } texinfo_t;
 
 /* custom extended textinfo */
 typedef struct
 {
 	float vecs[2][4]; /* [s/t][xyz offset] */
-	int flags;        /* miptex flags + overrides light emission, etc */
-	int value;        /* used with some flags, unused in Quake2 */
-	char material[16];     /* used material */
+	int flags; /* miptex flags + overrides light emission, etc */
+	int value; /* used with some flags, unused in Quake2 */
+	char material[16]; /* used material */
 	char texture[64]; /* texture name (textures*.wal) */
-	int nexttexinfo;  /* for animations, -1 = end of chain */
+	int nexttexinfo; /* for animations, -1 = end of chain */
 } xtexinfo_t;
 
 /* note that edge 0 is never used, because negative edge
@@ -1162,7 +1167,8 @@ typedef struct
 	int lightofs; /* start of [numstyles*surfsize] samples */
 } dqface_t;
 
-typedef struct {
+typedef struct
+{
 	unsigned short lmwidth;
 	unsigned short lmheight;
 	int lightofs;
@@ -1283,9 +1289,9 @@ typedef struct
 typedef struct texsininfo_s
 {
 	float vecs[2][4]; /* [s/t][xyz offset] */
-	int flags;        /* miptex flags + overrides light emission, etc */
+	int flags; /* miptex flags + overrides light emission, etc */
 	char texture[64]; /* texture name (textures*.wal) */
-	int nexttexinfo;  /* for animations, -1 = end of chain */
+	int nexttexinfo; /* for animations, -1 = end of chain */
 	char unknown[76]; /* no idea what is it */
 } texrinfo_t;
 
@@ -1302,14 +1308,14 @@ typedef struct
 	/* lighting info */
 	byte styles[MAXSINLIGHTMAPS];
 	int lightofs; /* start of [numstyles*surfsize] samples */
-	int unknown;  /* no idea what is it */
+	int unknown; /* no idea what is it */
 } drface_t;
 
 typedef struct
 {
 	unsigned short planenum; /* facing out of the leaf */
 	short texinfo;
-	int unknown;  /* no idea what is it */
+	int unknown; /* no idea what is it */
 } drbrushside_t;
 
 #define SDEFHEADER (('F' << 24) + ('E' << 16) + ('D' << 8) + 'S') /* little-endian "SDEF" */
@@ -1319,7 +1325,7 @@ typedef struct
 
 typedef struct
 {
-	float s,t;
+	float s, t;
 } st_vert_t;
 
 typedef struct
@@ -1333,7 +1339,7 @@ typedef struct
 {
 	int id;
 	int num_tris;
-	int num_glcmds;		// dwords in strip/fan command list
+	int num_glcmds; // dwords in strip/fan command list
 	int ofs_glcmds;
 	int ofs_tris;
 	int ofs_end;
@@ -1345,19 +1351,19 @@ typedef struct
 	int version;
 
 	int num_xyz;
-	int num_st;			// greater than num_xyz for seams
-	int num_groups;		// groups should be exactly after it as sin_trigroup_t
+	int num_st; // greater than num_xyz for seams
+	int num_groups; // groups should be exactly after it as sin_trigroup_t
 
-	int ofs_st;			// byte offset from start for stverts
-	int ofs_end;		// end of file
+	int ofs_st; // byte offset from start for stverts
+	int ofs_end; // end of file
 } sin_sbm_header_t;
 
 typedef struct
 {
 	float movedelta[3]; // used for driving the model around
 	float frametime;
-	float scale[3];	// multiply byte verts by this
-	float translate[3];	// then add this
+	float scale[3]; // multiply byte verts by this
+	float translate[3]; // then add this
 	int ofs_verts;
 } sin_frame_t;
 
@@ -1391,23 +1397,26 @@ typedef struct
  * - Thilo Schulz (arny@ats.s.bawue.de)
  */
 
-#define MDR_IDENT (('5'<<24)+('M'<<16)+('D'<<8)+'R')
+#define MDR_IDENT (('5' << 24) + ('M' << 16) + ('D' << 8) + 'R')
 #define MDR_VERSION 2
 
-typedef struct {
+typedef struct
+{
 	int bone_index; // these are indexes into the boneReferences,
 	float bone_weight; // not the global per-frame bone list
 	vec3_t offset;
 } mdr_weight_t;
 
-typedef struct {
+typedef struct
+{
 	vec3_t normal;
 	vec2_t texcoords;
 	int num_weights;
 	mdr_weight_t weights[1]; // variable sized
 } mdr_vertex_t;
 
-typedef struct {
+typedef struct
+{
 	int ident;
 
 	char name[MAX_QPATH]; // polyset name
@@ -1433,11 +1442,13 @@ typedef struct {
 	int ofs_end; // next surface follows
 } mdr_surface_t;
 
-typedef struct {
+typedef struct
+{
 	float matrix[3][4];
 } mdr_bone_t;
 
-typedef struct {
+typedef struct
+{
 	vec3_t bounds[2]; // bounds of all surfaces of all LOD's for this frame
 	vec3_t origin; // midpoint of bounds, used for sphere cull
 	float radius; // dist from origin to corner
@@ -1445,29 +1456,34 @@ typedef struct {
 	mdr_bone_t bones[1]; // [num_bones]
 } mdr_frame_t;
 
-typedef struct {
+typedef struct
+{
 	unsigned char Comp[24]; // MC_COMP_BYTES is in MatComp.h, but don't want to couple
 } mdr_compbone_t;
 
-typedef struct {
+typedef struct
+{
 	vec3_t bounds[2]; // bounds of all surfaces of all LOD's for this frame
 	vec3_t origin; // midpoint of bounds, used for sphere cull
 	float radius; // dist from origin to corner
 	mdr_compbone_t bones[1]; // [num_bones]
 } mdr_compframe_t;
 
-typedef struct {
+typedef struct
+{
 	int num_surfaces;
 	int ofs_surfaces; // first surface, others follow
 	int ofs_end; // next lod follows
 } mdr_lod_t;
 
-typedef struct {
+typedef struct
+{
 	int bone_index;
 	char name[32];
 } mdr_tag_t;
 
-typedef struct {
+typedef struct
+{
 	int ident;
 	int version;
 
@@ -1531,26 +1547,26 @@ typedef struct {
 typedef struct
 {
 	int planenum;
-	short children[2];         /* negative numbers are -(leafs+1), not nodes */
-	short mins[3];             /* for frustom culling */
+	short children[2]; /* negative numbers are -(leafs+1), not nodes */
+	short mins[3]; /* for frustom culling */
 	short maxs[3];
 	unsigned short firstface;
-	unsigned short numfaces;   /* counting both sides */
+	unsigned short numfaces; /* counting both sides */
 } dq1node_t;
 
 typedef struct
 {
-	int type;                  /* Special type of leaf */
-	int vislist;               /* Beginning of visibility lists
-							      must be -1 or in [0,numvislist] */
-	short mins[3];             /* for frustum culling */
+	int type; /* Special type of leaf */
+	int vislist; /* Beginning of visibility lists
+					must be -1 or in [0,numvislist] */
+	short mins[3]; /* for frustum culling */
 	short maxs[3];
 	unsigned short firstleafface;
 	unsigned short numleaffaces;
 
-	byte sndwater;             /* level of the four ambient sounds: */
-	byte sndsky;               /*   0    is no sound */
-	byte sndslime;             /*   0xFF is maximum volume */
+	byte sndwater; /* level of the four ambient sounds: */
+	byte sndsky; /*   0    is no sound */
+	byte sndslime; /*   0xFF is maximum volume */
 	byte sndlava;
 } dq1leaf_t;
 
@@ -1559,61 +1575,61 @@ typedef struct
 	unsigned short planenum;
 	short side;
 
-	int firstedge;             /* we must support > 64k edges */
+	int firstedge; /* we must support > 64k edges */
 	short numedges;
 	short texinfo;
 
-	byte typelight;            /* type of lighting, for the face */
-	byte baselight;            /* from 0xFF (dark) to 0 (bright) */
-	byte light[2];             /* two additional light models */
-	int lightofs;              /* Pointer inside the general light map, or -1 */
-							   /* this define the start of the face light map */
+	byte typelight; /* type of lighting, for the face */
+	byte baselight; /* from 0xFF (dark) to 0 (bright) */
+	byte light[2]; /* two additional light models */
+	int lightofs; /* Pointer inside the general light map, or -1 */
+	/* this define the start of the face light map */
 } q1face_t;
 
 typedef struct
 {
-	int numtex;                /* Number of textures in Mip Texture list */
-	int offset[1];             /* Offset to each of the individual texture */
-							   /*  from the beginning of dq1mipheader_t */
+	int numtex; /* Number of textures in Mip Texture list */
+	int offset[1]; /* Offset to each of the individual texture */
+	/*  from the beginning of dq1mipheader_t */
 } dq1mipheader_t;
 
 typedef struct
 {
-	char name[16];             /* Name of the texture. */
-	unsigned width;            /* width of picture, must be a multiple of 8 */
-	unsigned height;           /* height of picture, must be a multiple of 8 */
-	unsigned offset1;          /* offset to u_char Pix[width   * height] */
-	unsigned offset2;          /* offset to u_char Pix[width/2 * height/2] */
-	unsigned offset4;          /* offset to u_char Pix[width/4 * height/4] */
-	unsigned offset8;          /* offset to u_char Pix[width/8 * height/8] */
+	char name[16]; /* Name of the texture. */
+	unsigned width; /* width of picture, must be a multiple of 8 */
+	unsigned height; /* height of picture, must be a multiple of 8 */
+	unsigned offset1; /* offset to u_char Pix[width   * height] */
+	unsigned offset2; /* offset to u_char Pix[width/2 * height/2] */
+	unsigned offset4; /* offset to u_char Pix[width/4 * height/4] */
+	unsigned offset8; /* offset to u_char Pix[width/8 * height/8] */
 } dq1miptex_t;
 
 typedef struct
 {
-	float vecs[2][4];          /* [s/t][xyz offset] */
-	int texture_id;            /* Index of Mip Texture */
-	int animated;              /* 0 for ordinary textures, 1 for water */
+	float vecs[2][4]; /* [s/t][xyz offset] */
+	int texture_id; /* Index of Mip Texture */
+	int animated; /* 0 for ordinary textures, 1 for water */
 } dq1texinfo_t;
 
 typedef struct
 {
 	float mins[3], maxs[3];
-	float origin[3];           /* for sounds or lights */
-	int headnode[4];           /* 4 for backward compat, only 3 hulls exist */
-	int numleafs;              /* number of BSP leaves */
-	int firstface, numfaces;   /* submodels just draw faces without
-							      walking the bsp tree */
+	float origin[3]; /* for sounds or lights */
+	int headnode[4]; /* 4 for backward compat, only 3 hulls exist */
+	int numleafs; /* number of BSP leaves */
+	int firstface, numfaces; /* submodels just draw faces without
+								walking the bsp tree */
 } dq1model_t;
 
 /* Hexen 2 */
 typedef struct
 {
 	float mins[3], maxs[3];
-	float origin[3];           /* for sounds or lights */
-	int headnode[8];           /* hexen2 only uses 6 */
-	int visleafs;              /* not including the solid leaf 0 */
-	int firstface, numfaces;   /* submodels just draw faces without
-							      walking the bsp tree */
+	float origin[3]; /* for sounds or lights */
+	int headnode[8]; /* hexen2 only uses 6 */
+	int visleafs; /* not including the solid leaf 0 */
+	int firstface, numfaces; /* submodels just draw faces without
+								walking the bsp tree */
 } dh2model_t;
 
 /* HalfLife 1 BSP */
@@ -1641,33 +1657,38 @@ typedef struct
 #define LUMP_BSP46_LIGHTGRID 15
 #define LUMP_BSP46_VISIBILITY 16
 
-typedef struct {
+typedef struct
+{
 	float mins[3], maxs[3];
 	int firstface, numfaces; /* submodels just draw faces without
-							    walking the bsp tree */
+								walking the bsp tree */
 	int firstbrush, numbrushes;
 } dq3model_t;
 
-typedef struct {
+typedef struct
+{
 	char shader[64];
 	int surface_flags;
 	int content_flags;
 } dshader_t;
 
 /* planes x^1 is allways the opposite of plane x */
-typedef struct {
+typedef struct
+{
 	vec3_t normal;
 	float dist;
 } dq3plane_t;
 
-typedef struct {
+typedef struct
+{
 	unsigned int planenum;
-	int children[2];         /* negative numbers are -(leafs+1), not nodes */
-	int mins[3];             /* for frustom culling */
+	int children[2]; /* negative numbers are -(leafs+1), not nodes */
+	int mins[3]; /* for frustom culling */
 	int maxs[3];
 } dq3node_t;
 
-typedef struct {
+typedef struct
+{
 	int cluster; /* -1 = opaque cluster */
 	int area;
 
@@ -1681,21 +1702,24 @@ typedef struct {
 	unsigned int numleafbrushes;
 } dq3leaf_t;
 
-typedef struct {
+typedef struct
+{
 	unsigned int firstside;
 	unsigned int numsides;
 	unsigned int shader_index; /* the shader that determines the contents flags */
 } dq3brush_t;
 
-typedef struct {
-	vec3_t		xyz;
-	float		st[2];
-	float		lightmap[2];
-	vec3_t		normal;
-	byte		color[4];
+typedef struct
+{
+	vec3_t xyz;
+	float st[2];
+	float lightmap[2];
+	vec3_t normal;
+	byte color[4];
 } q3drawvert_t;
 
-typedef struct {
+typedef struct
+{
 	int texinfo;
 	int fog;
 	int type;
@@ -1711,7 +1735,7 @@ typedef struct {
 	int lightmap_width, lightmap_height;
 
 	vec3_t lightmap_origin;
-	vec3_t lightmap_vecs[3];	// for patches, [0] and [1] are lodbounds
+	vec3_t lightmap_vecs[3]; // for patches, [0] and [1] are lodbounds
 
 	int patch_width;
 	int patch_height;

@@ -54,38 +54,36 @@ rotfish_bite_step(edict_t *self)
 }
 
 // Melee
-static mframe_t rotfish_frames_melee [] =
-{
-	{ai_run, 10, NULL},
-	{ai_run, 10, NULL},
-	{ai_run, 0,  rotfish_bite_step},
-	{ai_run, 10, NULL},
+static mframe_t rotfish_frames_melee[] =
+	{
+		{ai_run, 10, NULL},
+		{ai_run, 10, NULL},
+		{ai_run, 0, rotfish_bite_step},
+		{ai_run, 10, NULL},
 
-	{ai_run, 10, NULL},
-	{ai_run, 10, NULL},
-	{ai_run, 10, NULL},
-	{ai_run, 10, NULL},
+		{ai_run, 10, NULL},
+		{ai_run, 10, NULL},
+		{ai_run, 10, NULL},
+		{ai_run, 10, NULL},
 
-	{ai_run, 0,  rotfish_bite_step},
-	{ai_run, 10, NULL},
-	{ai_run, 10, NULL},
-	{ai_run, 10, NULL},
+		{ai_run, 0, rotfish_bite_step},
+		{ai_run, 10, NULL},
+		{ai_run, 10, NULL},
+		{ai_run, 10, NULL},
 
-	{ai_run, 10, NULL},
-	{ai_run, 10, NULL},
-	{ai_run, 0,  rotfish_bite_step},
-	{ai_run, 10, NULL},
+		{ai_run, 10, NULL},
+		{ai_run, 10, NULL},
+		{ai_run, 0, rotfish_bite_step},
+		{ai_run, 10, NULL},
 
-	{ai_run, 10, NULL},
-	{ai_run, 10, NULL}
-};
+		{ai_run, 10, NULL},
+		{ai_run, 10, NULL}};
 
 mmove_t rotfish_move_melee = {
 	FRAME_attack1,
 	FRAME_attack18,
 	rotfish_frames_melee,
-	monster_dynamic_run
-};
+	monster_dynamic_run};
 
 void
 rotfish_melee(edict_t *self)
@@ -114,42 +112,40 @@ rotfish_dead(edict_t *self)
 }
 
 // Death
-static mframe_t rotfish_frames_death [] =
-{
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+static mframe_t rotfish_frames_death[] =
+	{
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL}
-};
+		{ai_move, 0, NULL}};
 
 mmove_t rotfish_move_death = {
 	FRAME_death1,
 	FRAME_death21,
 	rotfish_frames_death,
-	rotfish_dead
-};
+	rotfish_dead};
 
 void
 rotfish_die(edict_t *self, edict_t *inflictor, edict_t *attacker, int damage, const vec3_t point)
@@ -190,7 +186,7 @@ rotfish_die(edict_t *self, edict_t *inflictor, edict_t *attacker, int damage, co
 /* Pain */
 void
 rotfish_pain(edict_t *self, edict_t *other /* unused */,
-		float kick /* unused */, int damage)
+	float kick /* unused */, int damage)
 {
 	if (level.time < self->pain_debounce_time)
 	{

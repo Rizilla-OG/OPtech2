@@ -115,7 +115,7 @@ CL_DrawInventory(void)
 	Draw_StringScaled(x, y, scale, false, "hotkey ### item");
 	Draw_StringScaled(x, y + scale * 8, scale, false, "------ --- ----");
 
-	y += scale*16;
+	y += scale * 16;
 
 	for (i = top; i < num && i < top + DISPLAY_ITEMS; i++)
 	{
@@ -125,12 +125,12 @@ CL_DrawInventory(void)
 		item = index[i];
 		/* search for a binding */
 		Com_sprintf(binding, sizeof(binding), "use %s",
-				cl.configstrings[CS_ITEMS + item]);
+			cl.configstrings[CS_ITEMS + item]);
 
 		bind = CL_GetBindByAction(binding);
 
 		Com_sprintf(string, sizeof(string), "%6.6s %3i %s", bind,
-				cl.inventory[item], cl.configstrings[CS_ITEMS + item]);
+			cl.inventory[item], cl.configstrings[CS_ITEMS + item]);
 
 		if (item == selected)
 		{

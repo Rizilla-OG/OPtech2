@@ -22,22 +22,27 @@
 #include "header/local.h"
 
 /* internal helper */
-static const char *presentModeString(VkPresentModeKHR presentMode)
+static const char *
+presentModeString(VkPresentModeKHR presentMode)
 {
-#define PMSTR(r) case VK_ ##r: return "VK_"#r
+#define PMSTR(r) \
+	case VK_##r: \
+		return "VK_" #r
 	switch (presentMode)
 	{
 		PMSTR(PRESENT_MODE_IMMEDIATE_KHR);
 		PMSTR(PRESENT_MODE_MAILBOX_KHR);
 		PMSTR(PRESENT_MODE_FIFO_KHR);
 		PMSTR(PRESENT_MODE_FIFO_RELAXED_KHR);
-		default: return "<unknown>";
+		default:
+			return "<unknown>";
 	}
 #undef PMSTR
 }
 
 /* internal helper */
-static VkSurfaceFormatKHR getSwapSurfaceFormat(const VkSurfaceFormatKHR *surfaceFormats, uint32_t formatCount)
+static VkSurfaceFormatKHR
+getSwapSurfaceFormat(const VkSurfaceFormatKHR *surfaceFormats, uint32_t formatCount)
 {
 	VkSurfaceFormatKHR swapSurfaceFormat;
 	memset(&swapSurfaceFormat, 0, sizeof(swapSurfaceFormat));
@@ -76,7 +81,8 @@ PickedPresentMode(VkPresentModeKHR mode)
 
 /* internal helper */
 // look to https://www.khronos.org/registry/vulkan/specs/1.2-extensions/man/html/VkPresentModeKHR.html for more information
-static VkPresentModeKHR getSwapPresentMode(const VkPresentModeKHR *presentModes, uint32_t presentModesCount, VkPresentModeKHR desiredMode)
+static VkPresentModeKHR
+getSwapPresentMode(const VkPresentModeKHR *presentModes, uint32_t presentModesCount, VkPresentModeKHR desiredMode)
 {
 	// PRESENT_MODE_FIFO_KHR is guaranteed to exist due to spec requirements
 	VkPresentModeKHR usedPresentMode = VK_PRESENT_MODE_FIFO_KHR;
@@ -133,11 +139,11 @@ static const VkCompositeAlphaFlagBitsKHR compositeAlphaFlags[] = {
 	VK_COMPOSITE_ALPHA_OPAQUE_BIT_KHR,
 	VK_COMPOSITE_ALPHA_PRE_MULTIPLIED_BIT_KHR,
 	VK_COMPOSITE_ALPHA_POST_MULTIPLIED_BIT_KHR,
-	VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR
-};
+	VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR};
 
 /* internal helper */
-static VkCompositeAlphaFlagBitsKHR getSupportedCompositeAlpha(VkCompositeAlphaFlagsKHR supportedFlags)
+static VkCompositeAlphaFlagBitsKHR
+getSupportedCompositeAlpha(VkCompositeAlphaFlagsKHR supportedFlags)
 {
 	for (int i = 0; i < 4; ++i)
 	{
@@ -148,7 +154,8 @@ static VkCompositeAlphaFlagBitsKHR getSupportedCompositeAlpha(VkCompositeAlphaFl
 	return VK_COMPOSITE_ALPHA_INHERIT_BIT_KHR;
 }
 
-qboolean QVk_CheckExtent(void)
+qboolean
+QVk_CheckExtent(void)
 {
 	VkSurfaceCapabilitiesKHR surfaceCaps;
 	VK_VERIFY(vkGetPhysicalDeviceSurfaceCapabilitiesKHR(vk_device.physical, vk_surface, &surfaceCaps));
@@ -161,7 +168,8 @@ qboolean QVk_CheckExtent(void)
 	return true;
 }
 
-VkResult QVk_CreateSwapchain()
+VkResult
+QVk_CreateSwapchain()
 {
 	VkSurfaceCapabilitiesKHR surfaceCaps;
 	VkSurfaceFormatKHR *surfaceFormats = NULL;
@@ -232,7 +240,7 @@ VkResult QVk_CreateSwapchain()
 	free(presentModes);
 
 	VkExtent2D extent = surfaceCaps.currentExtent;
-	if(extent.width == UINT32_MAX || extent.height == UINT32_MAX)
+	if (extent.width == UINT32_MAX || extent.height == UINT32_MAX)
 	{
 		extent.width = Q_max(surfaceCaps.minImageExtent.width,
 			Q_min(surfaceCaps.maxImageExtent.width, vid.width));
@@ -278,10 +286,9 @@ VkResult QVk_CreateSwapchain()
 		.compositeAlpha = getSupportedCompositeAlpha(surfaceCaps.supportedCompositeAlpha),
 		.presentMode = swapPresentMode,
 		.clipped = VK_TRUE,
-		.oldSwapchain = oldSwapchain
-	};
+		.oldSwapchain = oldSwapchain};
 
-	uint32_t queueFamilyIndices[] = { (uint32_t)vk_device.gfxFamilyIndex, (uint32_t)vk_device.presentFamilyIndex };
+	uint32_t queueFamilyIndices[] = {(uint32_t)vk_device.gfxFamilyIndex, (uint32_t)vk_device.presentFamilyIndex};
 	if (vk_device.presentFamilyIndex != vk_device.gfxFamilyIndex)
 	{
 		scCreateInfo.imageSharingMode = VK_SHARING_MODE_CONCURRENT;

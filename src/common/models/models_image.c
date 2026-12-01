@@ -28,7 +28,7 @@
 #include "models.h"
 
 static void
-Mod_LoadPicReplaceTile(byte *pic, int line, const char* name,
+Mod_LoadPicReplaceTile(byte *pic, int line, const char *name,
 	int width, int height, int offset_x, int offset_y)
 {
 	byte *raw;
@@ -54,7 +54,7 @@ Mod_LoadPicReplaceTile(byte *pic, int line, const char* name,
 
 				src = sub_pic;
 
-				for (y = 0; y < height; y ++)
+				for (y = 0; y < height; y++)
 				{
 					byte *pos;
 					int x;
@@ -87,7 +87,7 @@ Mod_LoadPicReplaceTile(byte *pic, int line, const char* name,
 
 				src = sub_pic;
 
-				for (y = 0; y < height; y ++)
+				for (y = 0; y < height; y++)
 				{
 					byte *pos;
 
@@ -124,7 +124,7 @@ Mod_LoadBKImage(const char *mod_name, int texture_index, byte *buffer, int modfi
 	if (modfilelen < (int)sizeof(*sprin))
 	{
 		Com_Printf("%s: %s has incorrect header size (%i should be " YQ2_COM_PRIdS ")\n",
-				__func__, mod_name, modfilelen, sizeof(*sprin));
+			__func__, mod_name, modfilelen, sizeof(*sprin));
 		return NULL;
 	}
 
@@ -134,14 +134,14 @@ Mod_LoadBKImage(const char *mod_name, int texture_index, byte *buffer, int modfi
 	if (header.version != SPRITE_VERSION)
 	{
 		Com_Printf("%s has wrong version number (%i should be %i)\n",
-				mod_name, header.version, SPRITE_VERSION);
+			mod_name, header.version, SPRITE_VERSION);
 		return NULL;
 	}
 
 	if (header.numframes < 1)
 	{
 		Com_Printf("%s has wrong number of frames %d\n",
-				mod_name, header.numframes);
+			mod_name, header.numframes);
 		return NULL;
 	}
 
@@ -150,14 +150,14 @@ Mod_LoadBKImage(const char *mod_name, int texture_index, byte *buffer, int modfi
 	if (size > modfilelen)
 	{
 		Com_Printf("%s has wrong size %d > %d\n",
-				mod_name, size, modfilelen);
+			mod_name, size, modfilelen);
 		return NULL;
 	}
 
 	sprin = (dbksprite_t *)buffer;
 
 	Com_DPrintf("%s: %s has %dx%d size\n",
-			__func__, mod_name, header.width, header.height);
+		__func__, mod_name, header.width, header.height);
 
 	*pwidth = header.width;
 	*pheight = header.height;
@@ -187,8 +187,8 @@ Mod_LoadBKImage(const char *mod_name, int texture_index, byte *buffer, int modfi
 			(offset_y + height > header.height))
 		{
 			Com_DPrintf("%s:#%d %s incorrect coordinates %dx%d -> %dx%d\n",
-					mod_name, i, sprin->frames[i].name,
-					offset_x, offset_y, width, height);
+				mod_name, i, sprin->frames[i].name,
+				offset_x, offset_y, width, height);
 			continue;
 		}
 
@@ -210,7 +210,7 @@ Mod_LoadSPRImage(const char *mod_name, int texture_index, byte *buffer, int modf
 	if (modfilelen < sizeof(pinsprite))
 	{
 		Com_Printf("%s: %s has incorrect header size (%i should be " YQ2_COM_PRIdS ")\n",
-				__func__, mod_name, modfilelen, sizeof(pinsprite));
+			__func__, mod_name, modfilelen, sizeof(pinsprite));
 		return NULL;
 	}
 
@@ -220,7 +220,7 @@ Mod_LoadSPRImage(const char *mod_name, int texture_index, byte *buffer, int modf
 	if (pinsprite.version != IDQ1SPRITE_VERSION)
 	{
 		Com_Printf("%s: %s has wrong version number (%i should be %i)\n",
-				__func__, mod_name, pinsprite.version, ALIAS_VERSION);
+			__func__, mod_name, pinsprite.version, ALIAS_VERSION);
 		return NULL;
 	}
 
@@ -231,7 +231,7 @@ Mod_LoadSPRImage(const char *mod_name, int texture_index, byte *buffer, int modf
 		return NULL;
 	}
 
-	curr_pos = (byte*)buffer + sizeof(dq1sprite_t);
+	curr_pos = (byte *)buffer + sizeof(dq1sprite_t);
 	for (i = 0; i < pinsprite.nframes; i++)
 	{
 		int skin_type;

@@ -71,12 +71,12 @@ typedef struct
 
 typedef struct
 {
-	int parent;						/* 1 + parent index, or 0 for root */
+	int parent; /* 1 + parent index, or 0 for root */
 	int pad_0x4;
 	int pad_0x8;
 	float pad_0xc[6];
 	vec4_t pad_0x24[4];
-	vec4_t base_transform[4];		/* inverse/base pose matrix */
+	vec4_t base_transform[4]; /* inverse/base pose matrix */
 } ctc_bone_t;
 
 typedef struct
@@ -193,11 +193,10 @@ static void
 Mod_CTCConvertMatrix(const vec4_t matrix[4], float out[3][4])
 {
 	static const float coordinate[3][3] =
-	{
-		{ 0.0f, 0.0f, -1.0f },
-		{ 1.0f, 0.0f,  0.0f },
-		{ 0.0f, 1.0f,  0.0f }
-	};
+		{
+			{0.0f, 0.0f, -1.0f},
+			{1.0f, 0.0f, 0.0f},
+			{0.0f, 1.0f, 0.0f}};
 	int row, col, k, l;
 
 	for (row = 0; row < 3; ++row)
@@ -212,13 +211,13 @@ Mod_CTCConvertMatrix(const vec4_t matrix[4], float out[3][4])
 					for (l = 0; l < 3; ++l)
 					{
 						out[row][col] += coordinate[row][k] *
-							matrix[k][l] * coordinate[col][l];
+										 matrix[k][l] * coordinate[col][l];
 					}
 				}
 				else
 				{
 					out[row][col] += coordinate[row][k] *
-						matrix[k][3];
+									 matrix[k][3];
 				}
 			}
 		}
@@ -235,10 +234,10 @@ Mod_CTCLoadFrames(const char *mod_name, const dctc_header_t *input,
 	for (i = 0; i < input->num_frames; ++i)
 	{
 		const byte *frame_data = src + input->ofs_frames +
-			(size_t)i * framesize;
+								 (size_t)i * framesize;
 		vec4_t root_transform[4];
 		daliasxframe_t *frame = (daliasxframe_t *)((byte *)pheader +
-			pheader->ofs_frames + (size_t)i * pheader->framesize);
+												   pheader->ofs_frames + (size_t)i * pheader->framesize);
 		dmdx_vert_t *posed_vertices;
 		int j;
 
@@ -260,12 +259,12 @@ Mod_CTCLoadFrames(const char *mod_name, const dctc_header_t *input,
 					vec4_t key_transform[4], pose_transform[4];
 					vec4_t skin_transform[4];
 					const byte *key = frame_data +
-						((size_t)j + 1) *
-						sizeof(ctc_frame_key_t);
+									  ((size_t)j + 1) *
+										  sizeof(ctc_frame_key_t);
 
 					if (temp->bone_ready[j] ||
 						(temp->bones[j].parent >= 0 &&
-						 !temp->bone_ready[temp->bones[j].parent]))
+							!temp->bone_ready[temp->bones[j].parent]))
 					{
 						continue;
 					}
@@ -307,7 +306,7 @@ Mod_CTCLoadFrames(const char *mod_name, const dctc_header_t *input,
 			{
 				dmdx_baseframe_joint_t *pose_row =
 					(dmdx_baseframe_joint_t *)((byte *)pheader +
-						pheader->ofs_baseframe_joints) +
+											   pheader->ofs_baseframe_joints) +
 					(size_t)i * pheader->num_joints;
 
 				for (j = 0; j < input->num_bones; ++j)
@@ -325,7 +324,7 @@ Mod_CTCLoadFrames(const char *mod_name, const dctc_header_t *input,
 					{
 						dmdx_joint_t *out_joints =
 							(dmdx_joint_t *)((byte *)pheader +
-								pheader->ofs_joints);
+											 pheader->ofs_joints);
 
 						VectorCopy(pose_row[j].pos,
 							out_joints[j].pos);
@@ -475,8 +474,7 @@ Mod_CTCBuildGeometry(const char *mod_name, const dctc_header_t *input,
 
 	if (input->num_animgroup)
 	{
-		dmdxframegroup_t *framegroups = (dmdxframegroup_t *)
-			((byte *)pheader + pheader->ofs_animgroup);
+		dmdxframegroup_t *framegroups = (dmdxframegroup_t *)((byte *)pheader + pheader->ofs_animgroup);
 		int frame_offset = 0;
 
 		for (i = 0; i < input->num_animgroup; ++i)
@@ -512,7 +510,7 @@ Mod_LoadModel_CTC(const char *mod_name, const void *buffer, int modfilelen)
 	dctc_header_t input;
 	dmdx_t dmdxheader;
 	dmdx_t *pheader = NULL;
-	ctc_temp_data_t temp = { 0 };
+	ctc_temp_data_t temp = {0};
 	const byte *src = buffer;
 	void *extradata = NULL;
 	size_t file_size, framesize, frame_key_count, num_weights = 0;
@@ -609,9 +607,9 @@ Mod_LoadModel_CTC(const char *mod_name, const void *buffer, int modfilelen)
 
 	if (input.num_skins &&
 		(input.ofs_skins < 0 ||
-		 (size_t)input.ofs_skins > file_size ||
-		 (size_t)input.num_skins >
-			(file_size - (size_t)input.ofs_skins) / MAX_SKINNAME))
+			(size_t)input.ofs_skins > file_size ||
+			(size_t)input.num_skins >
+				(file_size - (size_t)input.ofs_skins) / MAX_SKINNAME))
 	{
 		Com_Printf("%s: %s has an invalid CTC skin section range\n",
 			__func__, mod_name);
@@ -650,10 +648,10 @@ Mod_LoadModel_CTC(const char *mod_name, const void *buffer, int modfilelen)
 
 	if (input.num_bones &&
 		(input.ofs_bones < 0 ||
-		 (size_t)input.ofs_bones > file_size ||
-		 (size_t)input.num_bones >
-			(file_size - (size_t)input.ofs_bones) /
-				sizeof(ctc_bone_t)))
+			(size_t)input.ofs_bones > file_size ||
+			(size_t)input.num_bones >
+				(file_size - (size_t)input.ofs_bones) /
+					sizeof(ctc_bone_t)))
 	{
 		Com_Printf("%s: %s has an invalid CTC bone section range\n",
 			__func__, mod_name);
@@ -662,9 +660,9 @@ Mod_LoadModel_CTC(const char *mod_name, const void *buffer, int modfilelen)
 
 	if (input.num_bones &&
 		(input.ofs_skeletal < 0 ||
-		 (size_t)input.ofs_skeletal > file_size ||
-		 sizeof(ctc_skeletal_data_t) >
-			file_size - (size_t)input.ofs_skeletal))
+			(size_t)input.ofs_skeletal > file_size ||
+			sizeof(ctc_skeletal_data_t) >
+				file_size - (size_t)input.ofs_skeletal))
 	{
 		Com_Printf("%s: %s has an invalid CTC skeletal data range\n",
 			__func__, mod_name);
@@ -673,10 +671,10 @@ Mod_LoadModel_CTC(const char *mod_name, const void *buffer, int modfilelen)
 
 	if (input.num_animgroup &&
 		(input.ofs_animgroup < 0 ||
-		 (size_t)input.ofs_animgroup > file_size ||
-		 (size_t)input.num_animgroup >
-			(file_size - (size_t)input.ofs_animgroup) /
-				sizeof(ctc_animation_input_t)))
+			(size_t)input.ofs_animgroup > file_size ||
+			(size_t)input.num_animgroup >
+				(file_size - (size_t)input.ofs_animgroup) /
+					sizeof(ctc_animation_input_t)))
 	{
 		Com_Printf("%s: %s has an invalid CTC animation group range\n",
 			__func__, mod_name);
@@ -704,7 +702,7 @@ Mod_LoadModel_CTC(const char *mod_name, const void *buffer, int modfilelen)
 
 		animation_frames = (size_t)(last_frame - first_frame) + 1;
 		if (animation_frames > (size_t)input.num_frames -
-			animation_frame_count)
+								   animation_frame_count)
 		{
 			Com_Printf("%s: %s CTC animation ranges exceed the frame count\n",
 				__func__, mod_name);
@@ -889,7 +887,7 @@ Mod_LoadModel_CTC(const char *mod_name, const void *buffer, int modfilelen)
 			temp.vertex_weights[i].count = count;
 			num_weights += (size_t)count;
 			cursor += sizeof(input_weights->num_weights) +
-				(size_t)count * sizeof(ctc_weight_t);
+					  (size_t)count * sizeof(ctc_weight_t);
 		}
 
 		if (num_weights > (size_t)-1 / sizeof(*temp.weights) ||
@@ -953,7 +951,7 @@ Mod_LoadModel_CTC(const char *mod_name, const void *buffer, int modfilelen)
 					++num_weights;
 				}
 				cursor += sizeof(input_weights->num_weights) +
-					(size_t)count * sizeof(ctc_weight_t);
+						  (size_t)count * sizeof(ctc_weight_t);
 			}
 		}
 	}
@@ -962,7 +960,7 @@ Mod_LoadModel_CTC(const char *mod_name, const void *buffer, int modfilelen)
 	dmdxheader.skinwidth = input.skinwidth;
 	dmdxheader.skinheight = input.skinheight;
 	dmdxheader.framesize = sizeof(daliasxframe_t) +
-		(input.num_xyz - 1) * sizeof(dxtrivertx_t);
+						   (input.num_xyz - 1) * sizeof(dxtrivertx_t);
 	dmdxheader.num_meshes = 1;
 	dmdxheader.num_skins = input.num_skins;
 	dmdxheader.num_xyz = input.num_xyz;
@@ -970,8 +968,7 @@ Mod_LoadModel_CTC(const char *mod_name, const void *buffer, int modfilelen)
 	dmdxheader.num_tris = input.num_tris;
 	dmdxheader.num_glcmds = input.num_tris * 10 + 1;
 	dmdxheader.num_frames = input.num_frames;
-	dmdxheader.num_animgroup = input.num_animgroup ?
-		input.num_animgroup : 1;
+	dmdxheader.num_animgroup = input.num_animgroup ? input.num_animgroup : 1;
 	dmdxheader.num_joints = input.num_bones;
 	dmdxheader.num_weights = (int)num_weights;
 
@@ -1035,10 +1032,9 @@ Mod_LoadModel_CTC(const char *mod_name, const void *buffer, int modfilelen)
 	Mod_LoadCmdGenerate(pheader);
 	Mod_LoadFixImages(mod_name, pheader, false);
 	Com_DPrintf("%s: loaded %s as %d-frame CTC geometry "
-		"(%d animation groups, %d vertices, %d triangles)\n",
+				"(%d animation groups, %d vertices, %d triangles)\n",
 		__func__, mod_name, input.num_frames, pheader->num_animgroup,
 		input.num_xyz, input.num_tris);
 	Mod_CTCFreeTempData(&temp);
 	return extradata;
 }
-

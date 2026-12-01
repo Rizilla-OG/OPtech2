@@ -31,7 +31,7 @@
 #include "../header/local.h"
 #include "ai_local.h"
 
-//ACE
+// ACE
 
 //==========================================
 // AI_CanMove
@@ -39,42 +39,43 @@
 // Also, this is not a real accurate check, but does a
 // pretty good job and looks for lava/slime.
 //==========================================
-qboolean AI_CanMove(edict_t *self, int direction)
+qboolean
+AI_CanMove(edict_t *self, int direction)
 {
 	vec3_t forward, right;
-	vec3_t offset,start,end;
+	vec3_t offset, start, end;
 	vec3_t angles;
 	trace_t tr;
 
 	// Now check to see if move will move us off an edge
-	VectorCopy(self->s.angles,angles);
+	VectorCopy(self->s.angles, angles);
 
 	if (direction == BOT_MOVE_LEFT)
 		angles[1] += 90;
 	else if (direction == BOT_MOVE_RIGHT)
 		angles[1] -= 90;
 	else if (direction == BOT_MOVE_BACK)
-		angles[1] -=180;
+		angles[1] -= 180;
 
 	// Set up the vectors
 	AngleVectors(angles, forward, right, NULL);
 
 	VectorSet(offset, 36, 0, 24);
-	G_ProjectSource (self->s.origin, offset, forward, right, start);
+	G_ProjectSource(self->s.origin, offset, forward, right, start);
 
 	VectorSet(offset, 36, 0, -100);
-	G_ProjectSource (self->s.origin, offset, forward, right, end);
+	G_ProjectSource(self->s.origin, offset, forward, right, end);
 
-	tr = gi.trace( start, NULL, NULL, end, self, MASK_AISOLID );
+	tr = gi.trace(start, NULL, NULL, end, self, MASK_AISOLID);
 
-	if (tr.fraction == 1.0 || tr.contents & (CONTENTS_LAVA|CONTENTS_SLIME))
+	if (tr.fraction == 1.0 || tr.contents & (CONTENTS_LAVA | CONTENTS_SLIME))
 	{
-		//if (AIDevel.debugChased)	//jal: is too spammy. Temporary disabled
+		// if (AIDevel.debugChased)	//jal: is too spammy. Temporary disabled
 		//	gi.cprintf(NULL, PRINT_HIGH, "%s: move blocked\n", self->bot.botStatus.netname);
 		return false;
 	}
 
-	return true;// yup, can move
+	return true; // yup, can move
 }
 
 //===================
@@ -82,24 +83,25 @@ qboolean AI_CanMove(edict_t *self, int direction)
 //  Checks the floor one step below the player. Used to detect
 //  if the player is really falling or just walking down a stair.
 //===================
-qboolean AI_IsStep (edict_t *ent)
+qboolean
+AI_IsStep(edict_t *ent)
 {
-	vec3_t		point;
-	trace_t		trace;
+	vec3_t point;
+	trace_t trace;
 
-	//determine a point below
+	// determine a point below
 	point[0] = ent->s.origin[0];
 	point[1] = ent->s.origin[1];
-	point[2] = ent->s.origin[2] - (1.6*STEPSIZE);
+	point[2] = ent->s.origin[2] - (1.6 * STEPSIZE);
 
-	//trace to point
-//	trap_Trace (&trace, ent->s.origin, ent->mins, ent->maxs, point, ent, MASK_PLAYERSOLID);
-	trace = gi.trace( ent->s.origin, ent->mins, ent->maxs, point, ent, MASK_PLAYERSOLID);
+	// trace to point
+	//	trap_Trace (&trace, ent->s.origin, ent->mins, ent->maxs, point, ent, MASK_PLAYERSOLID);
+	trace = gi.trace(ent->s.origin, ent->mins, ent->maxs, point, ent, MASK_PLAYERSOLID);
 
 	if (trace.plane.normal[2] < 0.7 && !trace.startsolid)
 		return false;
 
-	//found solid.
+	// found solid.
 	return true;
 }
 
@@ -107,19 +109,20 @@ qboolean AI_IsStep (edict_t *ent)
 // AI_IsLadder
 // check if entity is touching in front of a ladder
 //==========================================
-qboolean AI_IsLadder(vec3_t origin, vec3_t v_angle, vec3_t mins, vec3_t maxs, edict_t *passent)
+qboolean
+AI_IsLadder(vec3_t origin, vec3_t v_angle, vec3_t mins, vec3_t maxs, edict_t *passent)
 {
-	vec3_t	spot;
-	vec3_t	flatforward, zforward;
-	trace_t	trace;
+	vec3_t spot;
+	vec3_t flatforward, zforward;
+	trace_t trace;
 
-	AngleVectors( v_angle, zforward, NULL, NULL);
+	AngleVectors(v_angle, zforward, NULL, NULL);
 
 	// check for ladder
 	flatforward[0] = zforward[0];
 	flatforward[1] = zforward[1];
 	flatforward[2] = 0;
-	VectorNormalize (flatforward);
+	VectorNormalize(flatforward);
 
 	VectorMA(origin, 1, flatforward, spot);
 
@@ -141,34 +144,34 @@ qboolean AI_IsLadder(vec3_t origin, vec3_t v_angle, vec3_t mins, vec3_t maxs, ed
 static qboolean
 AI_CheckEyes(edict_t *self, usercmd_t *ucmd)
 {
-	vec3_t  forward, right;
-	vec3_t  leftstart, rightstart,focalpoint;
-	vec3_t  dir,offset;
+	vec3_t forward, right;
+	vec3_t leftstart, rightstart, focalpoint;
+	vec3_t dir, offset;
 	trace_t traceRight;
 	trace_t traceLeft;
 
 	// Get current angle and set up "eyes"
-	VectorCopy(self->s.angles,dir);
+	VectorCopy(self->s.angles, dir);
 	AngleVectors(dir, forward, right, NULL);
 
 	if (!self->movetarget)
 	{
-		VectorSet(offset,200, 0, self->maxs[2] * 0.5); // focalpoint
+		VectorSet(offset, 200, 0, self->maxs[2] * 0.5); // focalpoint
 	}
 	else
 	{
-		VectorSet(offset, 64,0, self->maxs[2] * 0.5); // wander focalpoint
+		VectorSet(offset, 64, 0, self->maxs[2] * 0.5); // wander focalpoint
 	}
 
-	G_ProjectSource (self->s.origin, offset, forward, right, focalpoint);
+	G_ProjectSource(self->s.origin, offset, forward, right, focalpoint);
 
 	VectorSet(offset, 0, 18, self->maxs[2] * 0.5);
-	G_ProjectSource (self->s.origin, offset, forward, right, leftstart);
-	offset[1] -= 36; //VectorSet(offset, 0, -18, self->maxs[2]*0.5);
-	G_ProjectSource (self->s.origin, offset, forward, right, rightstart);
+	G_ProjectSource(self->s.origin, offset, forward, right, leftstart);
+	offset[1] -= 36; // VectorSet(offset, 0, -18, self->maxs[2]*0.5);
+	G_ProjectSource(self->s.origin, offset, forward, right, rightstart);
 
-	traceRight = gi.trace( rightstart, NULL, NULL, focalpoint, self, MASK_AISOLID);
-	traceLeft = gi.trace( leftstart, NULL, NULL, focalpoint, self, MASK_AISOLID);
+	traceRight = gi.trace(rightstart, NULL, NULL, focalpoint, self, MASK_AISOLID);
+	traceLeft = gi.trace(leftstart, NULL, NULL, focalpoint, self, MASK_AISOLID);
 
 	// Find the side with more open space and turn
 	if (traceRight.fraction != 1 || traceLeft.fraction != 1)
@@ -190,38 +193,39 @@ AI_CheckEyes(edict_t *self, usercmd_t *ucmd)
 // Handle special cases of crouch/jump
 // If the move is resolved here, this function returns true.
 //==========================================
-qboolean AI_SpecialMove(edict_t *self, usercmd_t *ucmd)
+qboolean
+AI_SpecialMove(edict_t *self, usercmd_t *ucmd)
 {
 	vec3_t forward;
 	trace_t tr;
-	vec3_t	boxmins, boxmaxs, boxorigin;
+	vec3_t boxmins, boxmaxs, boxorigin;
 
 	// Get current direction
-	AngleVectors( tv(0, self->s.angles[YAW], 0), forward, NULL, NULL );
+	AngleVectors(tv(0, self->s.angles[YAW], 0), forward, NULL, NULL);
 
-	//make sure we are bloqued
-	VectorCopy( self->s.origin, boxorigin );
-	VectorMA( boxorigin, 8, forward, boxorigin ); //move box by 8 to front
-	tr = gi.trace( self->s.origin, self->mins, self->maxs, boxorigin, self, MASK_AISOLID);
+	// make sure we are bloqued
+	VectorCopy(self->s.origin, boxorigin);
+	VectorMA(boxorigin, 8, forward, boxorigin); // move box by 8 to front
+	tr = gi.trace(self->s.origin, self->mins, self->maxs, boxorigin, self, MASK_AISOLID);
 	if (!tr.startsolid && tr.fraction == 1.0) // not bloqued
 		return false;
 
 	if (self->ai->pers.moveTypesMask & LINK_JUMP && self->groundentity)
 	{
-		//jump box
-		VectorCopy( self->s.origin, boxorigin );
-		VectorCopy( self->mins, boxmins );
-		VectorCopy( self->maxs, boxmaxs );
-		VectorMA( boxorigin, 8, forward, boxorigin );	//move box by 8 to front
+		// jump box
+		VectorCopy(self->s.origin, boxorigin);
+		VectorCopy(self->mins, boxmins);
+		VectorCopy(self->maxs, boxmaxs);
+		VectorMA(boxorigin, 8, forward, boxorigin); // move box by 8 to front
 		//
-		boxorigin[2] += ( boxmins[2] + AI_JUMPABLE_HEIGHT );	//put at bottom + jumpable height
-		boxmaxs[2] = boxmaxs[2] - boxmins[2];	//total player box height in boxmaxs
+		boxorigin[2] += (boxmins[2] + AI_JUMPABLE_HEIGHT); // put at bottom + jumpable height
+		boxmaxs[2] = boxmaxs[2] - boxmins[2]; // total player box height in boxmaxs
 		boxmins[2] = 0;
-		if (boxmaxs[2] > AI_JUMPABLE_HEIGHT) //the player is smaller than AI_JUMPABLE_HEIGHT
+		if (boxmaxs[2] > AI_JUMPABLE_HEIGHT) // the player is smaller than AI_JUMPABLE_HEIGHT
 		{
 			boxmaxs[2] -= AI_JUMPABLE_HEIGHT;
-			tr = gi.trace( boxorigin, boxmins, boxmaxs, boxorigin, self, MASK_AISOLID);
-			if (!tr.startsolid)	//can move by jumping
+			tr = gi.trace(boxorigin, boxmins, boxmaxs, boxorigin, self, MASK_AISOLID);
+			if (!tr.startsolid) // can move by jumping
 			{
 				ucmd->forwardmove = 400;
 				ucmd->upmove = 400;
@@ -233,14 +237,14 @@ qboolean AI_SpecialMove(edict_t *self, usercmd_t *ucmd)
 
 	if (self->ai->pers.moveTypesMask & LINK_CROUCH || self->is_swim)
 	{
-		//crouch box
-		VectorCopy( self->s.origin, boxorigin );
-		VectorCopy( self->mins, boxmins );
-		VectorCopy( self->maxs, boxmaxs );
-		boxmaxs[2] = 14;	//crouched size
-		VectorMA( boxorigin, 8, forward, boxorigin ); //move box by 8 to front
-		//see if bloqued
-		tr = gi.trace( boxorigin, boxmins, boxmaxs, boxorigin, self, MASK_AISOLID);
+		// crouch box
+		VectorCopy(self->s.origin, boxorigin);
+		VectorCopy(self->mins, boxmins);
+		VectorCopy(self->maxs, boxmaxs);
+		boxmaxs[2] = 14; // crouched size
+		VectorMA(boxorigin, 8, forward, boxorigin); // move box by 8 to front
+		// see if bloqued
+		tr = gi.trace(boxorigin, boxmins, boxmaxs, boxorigin, self, MASK_AISOLID);
 		if (!tr.startsolid) // can move by crouching
 		{
 			ucmd->forwardmove = 400;
@@ -249,7 +253,7 @@ qboolean AI_SpecialMove(edict_t *self, usercmd_t *ucmd)
 		}
 	}
 
-	//nothing worked, check for turning
+	// nothing worked, check for turning
 	return AI_CheckEyes(self, ucmd);
 }
 
@@ -260,15 +264,16 @@ qboolean AI_SpecialMove(edict_t *self, usercmd_t *ucmd)
 //
 // Modified from the original id ChangeYaw code...
 //==========================================
-void AI_ChangeAngle (edict_t *ent)
+void
+AI_ChangeAngle(edict_t *ent)
 {
-	float	ideal_yaw;
-	float   ideal_pitch;
-	float	current_yaw;
-	float   current_pitch;
-	float	move;
-	float	speed;
-	vec3_t  ideal_angle;
+	float ideal_yaw;
+	float ideal_pitch;
+	float current_yaw;
+	float current_pitch;
+	float move;
+	float speed;
+	vec3_t ideal_angle;
 
 	// Normalize the move angle first
 	VectorNormalize(ent->ai->move_vector);
@@ -276,7 +281,7 @@ void AI_ChangeAngle (edict_t *ent)
 	current_yaw = anglemod(ent->s.angles[YAW]);
 	current_pitch = anglemod(ent->s.angles[PITCH]);
 
-	vectoangles (ent->ai->move_vector, ideal_angle);
+	vectoangles(ent->ai->move_vector, ideal_angle);
 
 	ideal_yaw = anglemod(ideal_angle[YAW]);
 	ideal_pitch = anglemod(ideal_angle[PITCH]);
@@ -306,7 +311,7 @@ void AI_ChangeAngle (edict_t *ent)
 			if (move < -speed)
 				move = -speed;
 		}
-		ent->s.angles[YAW] = anglemod (current_yaw + move);
+		ent->s.angles[YAW] = anglemod(current_yaw + move);
 	}
 
 	// Pitch
@@ -351,7 +356,8 @@ void AI_ChangeAngle (edict_t *ent)
 // AI_MoveToGoalEntity
 // Set bot to move to it's movetarget. Short range goals
 //==========================================
-qboolean AI_MoveToGoalEntity(edict_t *self, usercmd_t *ucmd)
+qboolean
+AI_MoveToGoalEntity(edict_t *self, usercmd_t *ucmd)
 {
 	if (!self->movetarget || !self->client)
 	{
@@ -360,14 +366,14 @@ qboolean AI_MoveToGoalEntity(edict_t *self, usercmd_t *ucmd)
 
 	/* If a rocket or grenade is around deal with it
 	 * Simple, but effective (could be rewritten to be more accurate) */
-	if (!Q_stricmp(self->movetarget->classname,"rocket") ||
-	   !Q_stricmp(self->movetarget->classname,"grenade") ||
-	   !Q_stricmp(self->movetarget->classname,"hgrenade"))
+	if (!Q_stricmp(self->movetarget->classname, "rocket") ||
+		!Q_stricmp(self->movetarget->classname, "grenade") ||
+		!Q_stricmp(self->movetarget->classname, "hgrenade"))
 	{
-		VectorSubtract (self->movetarget->s.origin, self->s.origin, self->ai->move_vector);
+		VectorSubtract(self->movetarget->s.origin, self->s.origin, self->ai->move_vector);
 		AI_ChangeAngle(self);
-//		if (AIDevel.debugChased && bot_showcombat->value)
-//			gi.cprintf(NULL, PRINT_HIGH, "%s: Oh crap a rocket!\n",self->ai.pers.netname);
+		//		if (AIDevel.debugChased && bot_showcombat->value)
+		//			gi.cprintf(NULL, PRINT_HIGH, "%s: Oh crap a rocket!\n",self->ai.pers.netname);
 
 		/* strafe left/right */
 		if ((randk() % 2) && AI_CanMove(self, BOT_MOVE_LEFT))

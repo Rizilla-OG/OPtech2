@@ -32,22 +32,23 @@
 
 #ifdef _MSC_VER
 
-	#include <malloc.h>
+#include <malloc.h>
 
-	#define YQ2_VLA(TYPE, VARNAME, NUMELEMS) \
-		TYPE * VARNAME = (TYPE *) _malloca(sizeof(TYPE) * NUMELEMS)
-	#define YQ2_VLAFREE(VARNAME) \
-		_freea(VARNAME); VARNAME=NULL;
+#define YQ2_VLA(TYPE, VARNAME, NUMELEMS) \
+	TYPE *VARNAME = (TYPE *)_malloca(sizeof(TYPE) * NUMELEMS)
+#define YQ2_VLAFREE(VARNAME) \
+	_freea(VARNAME);         \
+	VARNAME = NULL;
 
 #else // other compilers hopefully support C99 VLAs (gcc/mingw and clang do)
 
-	#define YQ2_VLA(TYPE, VARNAME, NUMELEMS) \
-		TYPE VARNAME[NUMELEMS]
-	#define YQ2_VLAFREE(VARNAME)
+#define YQ2_VLA(TYPE, VARNAME, NUMELEMS) \
+	TYPE VARNAME[NUMELEMS]
+#define YQ2_VLAFREE(VARNAME)
 
 #endif
 
-#define ROUNDUP(a, b) (((a) + ((b)-1)) & ~((b)-1))
+#define ROUNDUP(a, b) (((a) + ((b) - 1)) & ~((b) - 1))
 
 /*
  * skins will be outline flood filled and mip mapped
@@ -86,16 +87,16 @@ typedef enum
 #define MAX_LBM_WIDTH 512
 #define DEFAULT_NOLERP_LIST "pics/conchars.* pics/ch1.* pics/ch2. pics/ch3.*"
 #define DEFAULT_LMSHIFT 4
-#define BACKFACE_EPSILON	0.01
+#define BACKFACE_EPSILON 0.01
 
 #define MAX_MOD_KNOWN (MAX_MODELS * 2)
 #define MAX_TEXTURES (MAX_IMAGES * 4)
 #define MAX_FONTCODE 0x2000
 
-extern void R_Printf(int level, const char* msg, ...) PRINTF_ATTR(2, 3);
+extern void R_Printf(int level, const char *msg, ...) PRINTF_ATTR(2, 3);
 
 /* Shared images load */
-typedef struct image_s* (*loadimage_t)(const char *name, byte *pic, int width, int realwidth,
+typedef struct image_s *(*loadimage_t)(const char *name, byte *pic, int width, int realwidth,
 	int height, int realheight, size_t data_size, imagetype_t type, int bits);
 extern void FixFileExt(const char *origname, const char *ext, char *filename, size_t size);
 extern void GetPCXInfo(const char *origname, int *width, int *height);
@@ -104,23 +105,25 @@ extern void GetM8Info(const char *name, int *width, int *height);
 extern void GetM32Info(const char *name, int *width, int *height);
 extern void GetSWLInfo(const char *name, int *width, int *height);
 
-extern qboolean LoadSTB(const char *origname, const char* type, byte **pic, int *width, int *height);
+extern qboolean LoadSTB(const char *origname, const char *type, byte **pic, int *width, int *height);
 extern qboolean ResizeSTB(const byte *input_pixels, int input_width, int input_height,
-			  byte *output_pixels, int output_width, int output_height);
+	byte *output_pixels, int output_width, int output_height);
 extern void SmoothColorImage(unsigned *dst, size_t width, size_t height, size_t rstep);
 extern void scale2x(const byte *src, byte *dst, int width, int height);
 extern void scale3x(const byte *src, byte *dst, int width, int height);
 
 /* Shared models struct */
 
-enum {
+enum
+{
 	SIDE_FRONT = 0,
 	SIDE_BACK = 1,
 	SIDE_ON = 2
 };
 
 // FIXME: differentiate from texinfo SURF_ flags
-enum {
+enum
+{
 	SURF_PLANEBACK = 0x02,
 	SURF_DRAWSKY = 0x04, // sky brush face
 	SURF_DRAWTURB = 0x10,
@@ -132,61 +135,61 @@ enum {
 
 typedef struct mvertex_s
 {
-	vec3_t	position;
+	vec3_t position;
 } mvertex_t;
 
 typedef struct medge_s
 {
-	unsigned int	v[2];
+	unsigned int v[2];
 	/* used in soft only */
-	unsigned int	cachededgeoffset;
+	unsigned int cachededgeoffset;
 } medge_t;
 
 typedef struct mtexinfo_s
 {
-	float	vecs[2][4];
-	int	flags;
-	int	numframes;
-	struct mtexinfo_s	*next; /* animation chain */
-	struct image_s	*image;
+	float vecs[2][4];
+	int flags;
+	int numframes;
+	struct mtexinfo_s *next; /* animation chain */
+	struct image_s *image;
 } mtexinfo_t;
 
-#define	CONTENTS_NODE	-1
+#define CONTENTS_NODE -1
 typedef struct mnode_s
 {
 	/* common with leaf */
-	int		contents;	/* CONTENTS_NODE, to differentiate from leafs */
-	int		visframe;	/* node needs to be traversed if current */
+	int contents; /* CONTENTS_NODE, to differentiate from leafs */
+	int visframe; /* node needs to be traversed if current */
 
-	float		minmaxs[6];	/* for bounding box culling */
+	float minmaxs[6]; /* for bounding box culling */
 
-	struct mnode_s	*parent;
+	struct mnode_s *parent;
 
 	/* node specific */
-	cplane_t	*plane;
-	struct mnode_s	*children[2];
+	cplane_t *plane;
+	struct mnode_s *children[2];
 
-	unsigned int	firstsurface;
-	unsigned int	numsurfaces;
+	unsigned int firstsurface;
+	unsigned int numsurfaces;
 } mnode_t;
 
 typedef struct mleaf_s
 {
 	/* common with leaf */
-	int		contents;	/* CONTENTS_NODE, to differentiate from leafs */
-	int		visframe;	/* node needs to be traversed if current */
+	int contents; /* CONTENTS_NODE, to differentiate from leafs */
+	int visframe; /* node needs to be traversed if current */
 
-	float		minmaxs[6];	/* for bounding box culling */
+	float minmaxs[6]; /* for bounding box culling */
 
-	struct mnode_s	*parent;
+	struct mnode_s *parent;
 
 	/* leaf specific */
-	int		cluster;
-	int		area;
+	int cluster;
+	int area;
 
-	struct msurface_s	**firstmarksurface;
+	struct msurface_s **firstmarksurface;
 	unsigned int nummarksurfaces;
-	int		key;	/* BSP sequence number for leaf's contents */
+	int key; /* BSP sequence number for leaf's contents */
 } mleaf_t;
 
 /*
@@ -202,81 +205,82 @@ typedef struct mleaf_s
 #define DLIGHT_MASK_HAS(mask, lightIndex) ((mask)[(lightIndex) >> 5] & (1u << ((lightIndex) & 31)))
 #define DLIGHT_MASK_ADD(mask, lightIndex) ((mask)[(lightIndex) >> 5] |= (1u << ((lightIndex) & 31)))
 
-typedef struct mvtx_s {
-	vec3_t	pos;
-	float	texCoord[2];
-	float	lmTexCoord[2]; /* lightmap texture coordinate (sometimes unused) */
-	vec3_t	normal;
+typedef struct mvtx_s
+{
+	vec3_t pos;
+	float texCoord[2];
+	float lmTexCoord[2]; /* lightmap texture coordinate (sometimes unused) */
+	vec3_t normal;
 	unsigned int lightFlags[DLIGHT_MASK_WORDS]; /* optech2: bit i set means: dynlight i affects surface */
 } mvtx_t;
 
 typedef struct mpoly_s
 {
-	struct mpoly_s	*next;
-	struct mpoly_s	*chain;
-	int	numverts;
-	int	flags; /* for SURF_UNDERWATER (not needed anymore?) */
-	mvtx_t	verts[4]; /* variable sized */
+	struct mpoly_s *next;
+	struct mpoly_s *chain;
+	int numverts;
+	int flags; /* for SURF_UNDERWATER (not needed anymore?) */
+	mvtx_t verts[4]; /* variable sized */
 } mpoly_t;
 
 /* soft render specific surface cache */
 typedef struct surfcache_s
 {
-	struct surfcache_s	*next;
-	struct surfcache_s	**owner;   /* NULL is an empty chunk of memory */
-	int	lightadj[MAXLIGHTMAPS];    /* checked for strobe flush */
-	int	dlight;
-	int	size;                      /* including header */
-	unsigned	width;
-	unsigned	height;            /* DEBUG only needed for debug */
-	float	mipscale;
-	struct image_s	*image;
-	byte	data[4];               /* width * height elements */
+	struct surfcache_s *next;
+	struct surfcache_s **owner; /* NULL is an empty chunk of memory */
+	int lightadj[MAXLIGHTMAPS]; /* checked for strobe flush */
+	int dlight;
+	int size; /* including header */
+	unsigned width;
+	unsigned height; /* DEBUG only needed for debug */
+	float mipscale;
+	struct image_s *image;
+	byte data[4]; /* width * height elements */
 } surfcache_t;
 
 typedef struct msurface_s
 {
-	int	visframe;                  /* should be drawn when node is crossed */
+	int visframe; /* should be drawn when node is crossed */
 
-	cplane_t	*plane;
-	int	flags;
+	cplane_t *plane;
+	int flags;
 
-	int	firstedge;                 /* look up in model->surfedges[], negative numbers */
-	int	numedges;                  /* are backwards edges */
+	int firstedge; /* look up in model->surfedges[], negative numbers */
+	int numedges; /* are backwards edges */
 
-	short	texturemins[2];
-	short	extents[2];
-	short	lmshift;
+	short texturemins[2];
+	short extents[2];
+	short lmshift;
 
-	int	light_s, light_t;           /* lightmap coordinates */
-	int	dlight_s, dlight_t;         /* lightmap coordinates for dynamic lightmaps */
+	int light_s, light_t; /* lightmap coordinates */
+	int dlight_s, dlight_t; /* lightmap coordinates for dynamic lightmaps */
 
-	mpoly_t	*polys;                 /* multiple if warped */
-	struct msurface_s	*texturechain;
-	struct msurface_s	*lightmapchain;
-	int lmchain_frame;	// avoids adding this surface twice to the lightmap chain
+	mpoly_t *polys; /* multiple if warped */
+	struct msurface_s *texturechain;
+	struct msurface_s *lightmapchain;
+	int lmchain_frame; // avoids adding this surface twice to the lightmap chain
 
-	mtexinfo_t	*texinfo;
+	mtexinfo_t *texinfo;
 
 	/* decoupled lm */
-	float	lmvecs[2][4];
-	float	lmvlen[2];
+	float lmvecs[2][4];
+	float lmvlen[2];
 
 	/* lighting info */
-	int	dlightframe;
+	int dlightframe;
 	unsigned int dlightbits[DLIGHT_MASK_WORDS]; /* optech2: was one int (32 lights) */
-	qboolean dirty_lightmap;	// lightmap has dynamic lights from previous frame (mtex only)
+	qboolean dirty_lightmap; // lightmap has dynamic lights from previous frame (mtex only)
 
-	int	lightmaptexturenum;
-	byte	styles[MAXLIGHTMAPS];
+	int lightmaptexturenum;
+	byte styles[MAXLIGHTMAPS];
 
 	/* optech2: Vulkan: where this surface's vertices start in the static world
 	   buffer (built at map load), -1 when it isn't in it */
 	int static_first_vertex;
-	byte	*samples;                /* [numstyles*surfsize] */
+	byte *samples; /* [numstyles*surfsize] */
 
 	/* unused in gl* renders */
-	float	cached_light[MAXLIGHTMAPS];       /* values currently used in lightmap */
+	float cached_light[MAXLIGHTMAPS]; /* values currently used in lightmap */
 	/* optech2: Vulkan: the light style values (and modulate) its copy on the
 	   dynamic lightmap page was built with; dyn_built 0 until it has one */
 	float dyn_cached_light[MAXLIGHTMAPS];
@@ -284,14 +288,14 @@ typedef struct msurface_s
 	qboolean dyn_built;
 
 	/* used in soft only */
-	struct msurface_s	*nextalphasurface;
-	struct surfcache_s	*cachespots[MIPLEVELS]; /* surface generation data */
+	struct msurface_s *nextalphasurface;
+	struct surfcache_s *cachespots[MIPLEVELS]; /* surface generation data */
 } msurface_t;
 
-#define LIGHTMAP_BYTES	4
+#define LIGHTMAP_BYTES 4
 /* BSPX Light octtree */
-#define LGNODE_LEAF		(1u<<31)
-#define LGNODE_MISSING	(1u<<30)
+#define LGNODE_LEAF (1u << 31)
+#define LGNODE_MISSING (1u << 30)
 
 /* this uses an octtree to trim samples. */
 typedef struct bspxlgnode_s
@@ -399,7 +403,7 @@ typedef struct model_s
 	void *gpumodel; /* optech2: the renderer's GPU copy for animation (vk_gpumodel.c) */
 
 	/* submodules */
-	vec3_t origin;	/* for sounds or lights */
+	vec3_t origin; /* for sounds or lights */
 
 	/* octree  */
 	bspxlightgrid_t *grid;
@@ -445,13 +449,13 @@ int Scrap_AllocBlock(unsigned w, unsigned h, int *x, int *y, const unsigned *pic
 void Scrap_Init(void);
 
 /* Shared models func */
-typedef struct image_s* (*findimage_t)(const char *name, imagetype_t type);
+typedef struct image_s *(*findimage_t)(const char *name, imagetype_t type);
 extern void *Mod_LoadModel(const char *mod_name, const void *buffer, int modfilelen,
 	vec3_t mins, vec3_t maxs, struct image_s ***skins, int *numskins,
 	findimage_t find_image, modtype_t *type);
 extern int Mod_ReLoadSkins(const char *name, struct image_s **skins, findimage_t find_image,
 	void *extradata, modtype_t type);
-extern struct image_s *GetSkyImage(const char *skyname, const char* surfname,
+extern struct image_s *GetSkyImage(const char *skyname, const char *surfname,
 	qboolean palettedtexture, findimage_t find_image);
 extern struct image_s *GetTexImage(const char *name, findimage_t find_image);
 extern struct image_s *R_FindPic(const char *name, findimage_t find_image);
@@ -486,7 +490,7 @@ extern void R_FloodFillSkin(byte *skin, int skinwidth, int skinheight, const uns
 extern unsigned *R_Convert8to32(const byte *data, size_t width, size_t height, const unsigned *table_8to24);
 extern void R_Convert8to32Solid(const byte *src, unsigned *dst, size_t size,
 	const unsigned *table_8to24);
-extern struct image_s *R_LoadImage(const char *name, const char* namewe, const char *ext,
+extern struct image_s *R_LoadImage(const char *name, const char *namewe, const char *ext,
 	imagetype_t type, loadimage_t load_image);
 extern void Mod_LoadQBSPNodes(const char *name, cplane_t *planes, int numplanes,
 	mleaf_t *leafs, int numleafs, mnode_t **nodes, int *numnodes, vec3_t mins, vec3_t maxs,
@@ -502,7 +506,7 @@ extern mleaf_t *Mod_PointInLeaf(const vec3_t p, mnode_t *node);
 extern const void *Mod_LoadBSPXFindLump(const bspx_header_t *bspx_header,
 	const char *lumpname, int *plumpsize, const byte *mod_base);
 extern const bspx_header_t *Mod_LoadBSPX(int filesize, const byte *mod_base);
-extern int Mod_LoadBSPXDecoupledLM(const dlminfo_t* lminfos, int surfnum, msurface_t *out);
+extern int Mod_LoadBSPXDecoupledLM(const dlminfo_t *lminfos, int surfnum, msurface_t *out);
 extern int Mod_CalcNonModelLumpHunkSize(const byte *mod_base, const dheader_t *header);
 extern void Mod_VisInit(void);
 extern const byte *Mod_ClusterPVS(int cluster, const model_t *model);
@@ -510,17 +514,17 @@ extern void Mod_VisRealloc(const model_t *mod);
 extern void Mod_VisFree(void);
 
 /* Surface logic */
-#define ALIAS_XY_CLIP_MASK	0x000F
+#define ALIAS_XY_CLIP_MASK 0x000F
 #define XCENTERING (1.0 / 2.0)
 #define YCENTERING (1.0 / 2.0)
 
 typedef struct clipplane_s
 {
-	vec3_t	normal;
-	float	dist;
+	vec3_t normal;
+	float dist;
 	struct clipplane_s *next;
-	byte	leftedge;
-	byte	rightedge;
+	byte leftedge;
+	byte rightedge;
 } clipplane_t;
 
 extern clipplane_t view_clipplanes[4];
@@ -587,13 +591,13 @@ extern void R_AddSkySurface(msurface_t *fa,
 extern void R_ClearSkyBox(float skymins[2][6], float skymaxs[2][6]);
 extern float R_GetNearValue(void);
 extern float R_GetFarValue(const model_t *r_worldmodel);
-extern void R_MakeSkyVec(float s, float t, int axis, mvtx_t* vert,
+extern void R_MakeSkyVec(float s, float t, int axis, mvtx_t *vert,
 	const model_t *r_worldmodel, float sky_min, float sky_max);
 extern void R_FlowingScroll(const refdef_t *newrefdef, int flags,
 	float *sscroll, float *tscroll);
 
 /* GL only code */
-extern const char* glshader_version(int major_version, int minor_version);
+extern const char *glshader_version(int major_version, int minor_version);
 
 /* Shared common code */
 extern cvar_t *r_2D_unfiltered;
@@ -657,7 +661,7 @@ Q2_DLL_EXPORTED refexport_t GetRefAPI(refimport_t imp);
 extern void R_CombineBlendWithFog(float *v_blend, qboolean native_fog);
 extern void R_InitCvar(void);
 extern void R_ParallelTasksShutdown(void); /* optech2: stops the worker pool (threads.c) */
-extern void R_ParallelTasks(size_t rows, size_t  min_rows_per_task,
-	void (*fn)(size_t, size_t, void*), void* user, const char *func_name);
+extern void R_ParallelTasks(size_t rows, size_t min_rows_per_task,
+	void (*fn)(size_t, size_t, void *), void *user, const char *func_name);
 
 #endif /* SRC_CLIENT_REFRESH_REF_SHARED_H_ */

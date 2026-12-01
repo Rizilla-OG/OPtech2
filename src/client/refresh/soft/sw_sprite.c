@@ -23,7 +23,7 @@
 
 extern polydesc_t r_polydesc;
 
-extern vec5_t	r_clip_verts[2][MAXWORKINGVERTS+2];
+extern vec5_t r_clip_verts[2][MAXWORKINGVERTS + 2];
 
 /*
 ** R_DrawSprite
@@ -34,11 +34,11 @@ extern vec5_t	r_clip_verts[2][MAXWORKINGVERTS+2];
 void
 R_DrawSprite(entity_t *currententity, const model_t *currentmodel)
 {
-	vec5_t		*pverts;
-	vec3_t		left, up, right, down, scale;
-	dsprite_t	*psprite;
-	dsprframe_t	*frame;
-	image_t		*skin = NULL;
+	vec5_t *pverts;
+	vec3_t left, up, right, down, scale;
+	dsprite_t *psprite;
+	dsprframe_t *frame;
+	image_t *skin = NULL;
 
 	VectorCopy(currententity->scale, scale);
 
@@ -57,10 +57,10 @@ R_DrawSprite(entity_t *currententity, const model_t *currentmodel)
 		skin = r_notexture_mip;
 	}
 
-	r_polydesc.pixels       = skin->pixels[0];
-	r_polydesc.pixel_width  = Q_min(frame->width, skin->width);
+	r_polydesc.pixels = skin->pixels[0];
+	r_polydesc.pixel_width = Q_min(frame->width, skin->width);
 	r_polydesc.pixel_height = Q_min(frame->height, skin->height);
-	r_polydesc.dist         = 0;
+	r_polydesc.dist = 0;
 
 	// generate the sprite's axes, completely parallel to the viewplane.
 	VectorCopy(vup, r_polydesc.vup);
@@ -68,17 +68,17 @@ R_DrawSprite(entity_t *currententity, const model_t *currentmodel)
 	VectorCopy(vpn, r_polydesc.vpn);
 
 	// build the sprite poster in worldspace
-	VectorScale (r_polydesc.vright,
+	VectorScale(r_polydesc.vright,
 		(frame->width - frame->origin_x) * scale[0], right);
-	VectorScale (r_polydesc.vup,
+	VectorScale(r_polydesc.vup,
 		(frame->height - frame->origin_y) * scale[1], up);
-	VectorScale (r_polydesc.vright,
+	VectorScale(r_polydesc.vright,
 		-frame->origin_x * scale[0], left);
-	VectorScale (r_polydesc.vup,
+	VectorScale(r_polydesc.vup,
 		-frame->origin_y * scale[1], down);
 
 	// invert UP vector for sprites
-	VectorInverse( r_polydesc.vup );
+	VectorInverse(r_polydesc.vup);
 
 	pverts = r_clip_verts[0];
 
@@ -107,18 +107,18 @@ R_DrawSprite(entity_t *currententity, const model_t *currentmodel)
 	pverts[3][4] = frame->height;
 
 	r_polydesc.nump = 4;
-	r_polydesc.s_offset = ( r_polydesc.pixel_width  >> 1);
-	r_polydesc.t_offset = ( r_polydesc.pixel_height >> 1);
-	VectorCopy( modelorg, r_polydesc.viewer_position );
+	r_polydesc.s_offset = (r_polydesc.pixel_width >> 1);
+	r_polydesc.t_offset = (r_polydesc.pixel_height >> 1);
+	VectorCopy(modelorg, r_polydesc.viewer_position);
 
 	r_polydesc.stipple_parity = 1;
-	if ( currententity->flags & RF_TRANSLUCENT )
+	if (currententity->flags & RF_TRANSLUCENT)
 	{
-		R_ClipAndDrawPoly ( currententity->alpha, false, true );
+		R_ClipAndDrawPoly(currententity->alpha, false, true);
 	}
 	else
 	{
-		R_ClipAndDrawPoly ( 1.0F, false, true );
+		R_ClipAndDrawPoly(1.0F, false, true);
 	}
 
 	r_polydesc.stipple_parity = 0;

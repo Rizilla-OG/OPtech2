@@ -374,15 +374,13 @@ static mframe_t turret_frames_ready_gun[] = {
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
 
-	{ai_stand, 0, NULL}
-};
+	{ai_stand, 0, NULL}};
 
 mmove_t turret_move_ready_gun = {
 	FRAME_active01,
 	FRAME_run01,
 	turret_frames_ready_gun,
-	turret_run
-};
+	turret_run};
 
 void
 turret_ready_gun(edict_t *self)
@@ -397,15 +395,13 @@ turret_ready_gun(edict_t *self)
 
 static mframe_t turret_frames_seek[] = {
 	{ai_walk, 0, TurretAim},
-	{ai_walk, 0, TurretAim}
-};
+	{ai_walk, 0, TurretAim}};
 
 mmove_t turret_move_seek = {
 	FRAME_run01,
 	FRAME_run02,
 	turret_frames_seek,
-	NULL
-};
+	NULL};
 
 void
 turret_walk(edict_t *self)
@@ -427,15 +423,13 @@ turret_walk(edict_t *self)
 
 static mframe_t turret_frames_run[] = {
 	{ai_run, 0, TurretAim},
-	{ai_run, 0, TurretAim}
-};
+	{ai_run, 0, TurretAim}};
 
 mmove_t turret_move_run = {
 	FRAME_run01,
 	FRAME_run02,
 	turret_frames_run,
-	turret_run
-};
+	turret_run};
 
 void
 turret_run(edict_t *self)
@@ -563,13 +557,13 @@ TurretFire(edict_t *self)
 			if (self->spawnflags & SPAWN_BLASTER)
 			{
 				monster_fire_blaster(self, start, dir, 20, rocketSpeed,
-						MZ2_TURRET_BLASTER, EF_BLASTER);
+					MZ2_TURRET_BLASTER, EF_BLASTER);
 			}
 			else if (self->spawnflags & SPAWN_MACHINEGUN)
 			{
 				monster_fire_bullet(self, start, dir, TURRET_BULLET_DAMAGE,
-						0, DEFAULT_BULLET_HSPREAD, DEFAULT_BULLET_VSPREAD,
-						MZ2_TURRET_MACHINEGUN);
+					0, DEFAULT_BULLET_HSPREAD, DEFAULT_BULLET_VSPREAD,
+					MZ2_TURRET_MACHINEGUN);
 			}
 			else if (self->spawnflags & SPAWN_ROCKET)
 			{
@@ -644,12 +638,12 @@ TurretFireBlind(edict_t *self)
 	if (self->spawnflags & SPAWN_BLASTER)
 	{
 		monster_fire_blaster(self, start, dir, 20, 1000,
-				MZ2_TURRET_BLASTER, EF_BLASTER);
+			MZ2_TURRET_BLASTER, EF_BLASTER);
 	}
 	else if (self->spawnflags & SPAWN_ROCKET)
 	{
 		monster_fire_rocket(self, start, dir, 50, rocketSpeed,
-				MZ2_TURRET_ROCKET);
+			MZ2_TURRET_ROCKET);
 	}
 }
 
@@ -657,30 +651,26 @@ static mframe_t turret_frames_fire[] = {
 	{ai_run, 0, TurretFire},
 	{ai_run, 0, TurretAim},
 	{ai_run, 0, TurretAim},
-	{ai_run, 0, TurretAim}
-};
+	{ai_run, 0, TurretAim}};
 
 mmove_t turret_move_fire = {
 	FRAME_pow01,
 	FRAME_pow04,
 	turret_frames_fire,
-	turret_run
-};
+	turret_run};
 
 /* the blind frames need to aim first */
 static mframe_t turret_frames_fire_blind[] = {
 	{ai_run, 0, TurretAim},
 	{ai_run, 0, TurretAim},
 	{ai_run, 0, TurretAim},
-	{ai_run, 0, TurretFireBlind}
-};
+	{ai_run, 0, TurretFireBlind}};
 
 mmove_t turret_move_fire_blind = {
 	FRAME_pow01,
 	FRAME_pow04,
 	turret_frames_fire_blind,
-	turret_run
-};
+	turret_run};
 
 void
 turret_attack(edict_t *self)
@@ -741,7 +731,7 @@ turret_attack(edict_t *self)
 
 void
 turret_die(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker /* unused */,
-		int damage /* unused */, const vec3_t point /* unused */)
+	int damage /* unused */, const vec3_t point /* unused */)
 {
 	vec3_t forward;
 	vec3_t start;
@@ -1007,7 +997,7 @@ turret_checkattack(edict_t *self)
 		spot2[2] += self->enemy->viewheight;
 
 		tr = gi.trace(spot1, NULL, NULL, spot2, self,
-				CONTENTS_SOLID | CONTENTS_MONSTER | CONTENTS_SLIME | CONTENTS_LAVA |
+			CONTENTS_SOLID | CONTENTS_MONSTER | CONTENTS_SLIME | CONTENTS_LAVA |
 				CONTENTS_WINDOW);
 
 		/* do we have a clear shot? */
@@ -1035,7 +1025,7 @@ turret_checkattack(edict_t *self)
 						{
 							/* make sure we're not going to shoot something we don't want to shoot */
 							tr = gi.trace(spot1, NULL, NULL, self->monsterinfo.blind_fire_target,
-									self, CONTENTS_MONSTER);
+								self, CONTENTS_MONSTER);
 
 							if (tr.allsolid || tr.startsolid || ((tr.fraction < 1.0) && (tr.ent != self->enemy)))
 							{
@@ -1180,12 +1170,12 @@ SP_monster_turret(edict_t *self)
 
 	switch (angle)
 	{
-		case -1:                    /* up */
+		case -1: /* up */
 			self->s.angles[PITCH] = 270;
 			self->s.angles[YAW] = 0;
 			self->s.origin[2] += 2;
 			break;
-		case -2:                    /* down */
+		case -2: /* down */
 			self->s.angles[PITCH] = 90;
 			self->s.angles[YAW] = 0;
 			self->s.origin[2] -= 2;

@@ -42,8 +42,8 @@ LocalizationSort(const void *p1, const void *p2)
 {
 	const localmessages_t *msg1, *msg2;
 
-	msg1 = (localmessages_t*)p1;
-	msg2 = (localmessages_t*)p2;
+	msg1 = (localmessages_t *)p1;
+	msg2 = (localmessages_t *)p2;
 	return Q_stricmp(msg1->key, msg2->key);
 }
 
@@ -81,12 +81,11 @@ SV_LocalizationInit(void)
 
 /* Lookup table for Windows-1252 to Unicode code points (only special range 0x80–0x9F) */
 static const unsigned short win1252_table[32] =
-{
-	0x20AC, 0xFFFD, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021,
-	0x02C6, 0x2030, 0x0160, 0x2039, 0x0152, 0xFFFD, 0x017D, 0xFFFD,
-	0xFFFD, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014,
-	0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0xFFFD, 0x017E, 0x0178
-};
+	{
+		0x20AC, 0xFFFD, 0x201A, 0x0192, 0x201E, 0x2026, 0x2020, 0x2021,
+		0x02C6, 0x2030, 0x0160, 0x2039, 0x0152, 0xFFFD, 0x017D, 0xFFFD,
+		0xFFFD, 0x2018, 0x2019, 0x201C, 0x201D, 0x2022, 0x2013, 0x2014,
+		0x02DC, 0x2122, 0x0161, 0x203A, 0x0153, 0xFFFD, 0x017E, 0x0178};
 
 /* Encode one Unicode code point to UTF-8 */
 static size_t
@@ -134,7 +133,7 @@ LocalizationConvertWIN1252ToUTF8(char *in_buf)
 		return in_buf;
 	}
 
-	in = (const byte*)in_buf;
+	in = (const byte *)in_buf;
 	while (*in)
 	{
 		unsigned cp;
@@ -168,7 +167,6 @@ LocalizationConvertWIN1252ToUTF8(char *in_buf)
 
 	return out;
 }
-
 
 static void
 SV_LocalizationReload(void)
@@ -212,7 +210,7 @@ SV_LocalizationReload(void)
 			linesize = strcspn(curr, "\n\r");
 			if (strncmp(curr, "//", 2) && *curr != '\n' && *curr != '\r')
 			{
-				nlocalmessages ++;
+				nlocalmessages++;
 			}
 			curr += linesize;
 			if (curr >= (buf_local + len_local))
@@ -239,7 +237,7 @@ SV_LocalizationReload(void)
 			/* skip lines with both endline codes */
 			if (*curr != ';')
 			{
-				nlocalmessages ++;
+				nlocalmessages++;
 			}
 			curr += linesize;
 			if (curr >= (buf_level + len_level))
@@ -263,7 +261,7 @@ SV_LocalizationReload(void)
 			size_t linesize = 0;
 
 			linesize = strcspn(curr, "\n");
-			nlocalmessages ++;
+			nlocalmessages++;
 			curr += linesize;
 			if (curr >= (buf_strings + len_strings))
 			{
@@ -322,10 +320,10 @@ SV_LocalizationReload(void)
 					{
 						*signend = 0;
 						/* go back */
-						signend --;
+						signend--;
 					}
 					*sign = 0;
-					sign ++;
+					sign++;
 				}
 
 				/* skip value prefix */
@@ -346,7 +344,7 @@ SV_LocalizationReload(void)
 				{
 					char *currend, *out;
 
-					sign ++;
+					sign++;
 
 					/* optech2: unescape in place (\n new line, \" and \\ the
 					   character itself); the backslash used to become a space,
@@ -389,7 +387,7 @@ SV_LocalizationReload(void)
 
 					/* ReRelease does not have merged sound files to message */
 					localmessages[curr_pos].sound = NULL;
-					curr_pos ++;
+					curr_pos++;
 				}
 			}
 			curr += linesize;
@@ -436,7 +434,7 @@ SV_LocalizationReload(void)
 				if (sign)
 				{
 					*sign = 0;
-					sign ++;
+					sign++;
 
 					/* replace '\' with '/' in sound path */
 					currend = sign;
@@ -495,9 +493,9 @@ SV_LocalizationReload(void)
 					strcpy(localmessages[curr_pos].sound, sign);
 				}
 
-				curr_pos ++;
+				curr_pos++;
 			}
-			i ++;
+			i++;
 
 			curr += linesize;
 			if (curr >= (buf_level + len_level))
@@ -568,8 +566,8 @@ SV_LocalizationReload(void)
 			/* Some Heretic message could have no sound effects */
 			localmessages[curr_pos].sound = NULL;
 
-			curr_pos ++;
-			i ++;
+			curr_pos++;
+			i++;
 
 			curr += linesize;
 			if (curr >= (buf_strings + len_strings))
@@ -694,7 +692,7 @@ SV_LocalizationUIMessage(const char *message, const char *default_message)
 	return default_message;
 }
 
-const char*
+const char *
 SV_LocalizationMessage(const char *message, const char **sound)
 {
 	SV_LocalizationReload();

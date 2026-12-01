@@ -40,8 +40,7 @@ glmode_t modes[] = {
 	{"GL_NEAREST_MIPMAP_NEAREST", GL_NEAREST_MIPMAP_NEAREST, GL_NEAREST},
 	{"GL_LINEAR_MIPMAP_NEAREST", GL_LINEAR_MIPMAP_NEAREST, GL_LINEAR},
 	{"GL_NEAREST_MIPMAP_LINEAR", GL_NEAREST_MIPMAP_LINEAR, GL_NEAREST},
-	{"GL_LINEAR_MIPMAP_LINEAR", GL_LINEAR_MIPMAP_LINEAR, GL_LINEAR}
-};
+	{"GL_LINEAR_MIPMAP_LINEAR", GL_LINEAR_MIPMAP_LINEAR, GL_LINEAR}};
 
 int gl_filter_min = GL_LINEAR_MIPMAP_NEAREST;
 int gl_filter_max = GL_LINEAR;
@@ -102,14 +101,14 @@ GL3_Scrap_Upload(void)
 
 			/* Upload scrap texture data */
 			glTexImage2D(GL_TEXTURE_2D, 0, gl3_tex_alpha_format, SCRAP_WIDTH,
-					SCRAP_HEIGHT, 0, GL_RGBA, GL_UNSIGNED_BYTE, scrap_data);
+				SCRAP_HEIGHT, 0, GL_RGBA, GL_UNSIGNED_BYTE, scrap_data);
 		}
 		else
 		{
 			/* Update existing scrap texture with new data */
 			glBindTexture(GL_TEXTURE_2D, gl3_scrap_textures[texnum]);
 			glTexSubImage2D(GL_TEXTURE_2D, 0, 0, 0, SCRAP_WIDTH, SCRAP_HEIGHT,
-					GL_RGBA, GL_UNSIGNED_BYTE, scrap_data);
+				GL_RGBA, GL_UNSIGNED_BYTE, scrap_data);
 		}
 	}
 }
@@ -151,8 +150,8 @@ GL3_TextureMode(const char *string)
 		ri.Cvar_SetValue("r_anisotropic", 0.0);
 	}
 
-	const char* nolerplist = r_nolerp_list->string;
-	const char* lerplist = r_lerp_list->string;
+	const char *nolerplist = r_nolerp_list->string;
+	const char *lerplist = r_lerp_list->string;
 	qboolean unfiltered2D = r_2D_unfiltered->value != 0;
 	GL3_SelectTMU(GL_TEXTURE0);
 
@@ -171,9 +170,9 @@ GL3_TextureMode(const char *string)
 			nolerp = true;
 		}
 
-		if ( !GL3_Bind(glt->texnum) )
+		if (!GL3_Bind(glt->texnum))
 		{
-			continue;	// don't bother changing anything if texture was already set
+			continue; // don't bother changing anything if texture was already set
 		}
 
 		if ((glt->type != it_pic) && (glt->type != it_sky)) /* mipmapped texture */
@@ -304,12 +303,10 @@ GL3_ImageList_f(void)
 	gl3image_t *image;
 	const char *formatstrings[2] = {
 		"RGB ",
-		"RGBA"
-	};
+		"RGBA"};
 
-	const char* potstrings[2] = {
-		" POT", "NPOT"
-	};
+	const char *potstrings[2] = {
+		" POT", "NPOT"};
 
 	Com_Printf("------------------\n");
 	texels = 0;
@@ -371,7 +368,7 @@ GL3_ImageList_f(void)
 	}
 
 	Com_Printf("Total texel count (not counting mipmaps): %i\n",
-			texels);
+		texels);
 	freeup = GL3_ImageHasFreeSpace();
 	Com_Printf("Used %d of %d / %d images%s.\n",
 		used, image_max, MAX_TEXTURES, freeup ? ", has free space" : "");
@@ -429,12 +426,11 @@ GL3_Upload32(unsigned *data, int width, int height, qboolean mipmap)
 	if (mipmap && gl3config.anisotropic && r_anisotropic->value)
 	{
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAX_ANISOTROPY_EXT,
-				Q_max(r_anisotropic->value, 1.f));
+			Q_max(r_anisotropic->value, 1.f));
 	}
 
 	return res;
 }
-
 
 /*
  * Returns has_alpha
@@ -461,14 +457,14 @@ GL3_Upload8(const byte *data, size_t width, size_t height, qboolean mipmap)
  */
 gl3image_t *
 GL3_LoadPic(const char *name, byte *pic, int width, int realwidth,
-            int height, int realheight, size_t data_size,
-            imagetype_t type, int bits)
+	int height, int realheight, size_t data_size,
+	imagetype_t type, int bits)
 {
-	const char* nolerplist = r_nolerp_list->string;
-	const char* lerplist = r_lerp_list->string;
+	const char *nolerplist = r_nolerp_list->string;
+	const char *lerplist = r_lerp_list->string;
 	qboolean nolerp = false;
 	gl3image_t *image = NULL;
-	GLuint texNum=0;
+	GLuint texNum = 0;
 	int i;
 
 	qboolean default2Dnolerp = r_2D_unfiltered->value != 0.0f;
@@ -536,8 +532,8 @@ GL3_LoadPic(const char *name, byte *pic, int width, int realwidth,
 	   multiplication produces the correct hue regardless of the
 	   original palette color used in the crosshair PCX. */
 	if (bits == 8 && (strcmp(name, "pics/ch1.pcx") == 0 ||
-			strcmp(name, "pics/ch2.pcx") == 0 ||
-			strcmp(name, "pics/ch3.pcx") == 0))
+						 strcmp(name, "pics/ch2.pcx") == 0 ||
+						 strcmp(name, "pics/ch3.pcx") == 0))
 	{
 		int best = 0;
 		float best_lum = 0;
@@ -573,7 +569,7 @@ GL3_LoadPic(const char *name, byte *pic, int width, int realwidth,
 
 		if (bits == 32)
 		{
-			texnum = Scrap_AllocBlock(width, height, &x, &y, (unsigned*)pic, nolerp ? 0 : MAX_SCRAPS_NOLERP);
+			texnum = Scrap_AllocBlock(width, height, &x, &y, (unsigned *)pic, nolerp ? 0 : MAX_SCRAPS_NOLERP);
 		}
 		else if (bits == 8)
 		{
@@ -657,9 +653,12 @@ GL3_LoadPic(const char *name, byte *pic, int width, int realwidth,
 				if (!image_converted)
 					return NULL;
 
-				if (scale == 3) {
+				if (scale == 3)
+				{
 					scale3x(pic, image_converted, width, height);
-				} else {
+				}
+				else
+				{
 					scale2x(pic, image_converted, width, height);
 				}
 
@@ -670,13 +669,13 @@ GL3_LoadPic(const char *name, byte *pic, int width, int realwidth,
 			else
 			{
 				image->has_alpha = GL3_Upload8(pic, width, height,
-							(image->type != it_pic && image->type != it_sky));
+					(image->type != it_pic && image->type != it_sky));
 			}
 		}
 		else
 		{
 			image->has_alpha = GL3_Upload32((unsigned *)pic, width, height,
-						(image->type != it_pic && image->type != it_sky));
+				(image->type != it_pic && image->type != it_sky));
 		}
 
 		image->upload_width = width; /* after power of 2 and scales */
@@ -704,8 +703,8 @@ GL3_LoadPic(const char *name, byte *pic, int width, int realwidth,
 		else
 		{
 			Com_DPrintf(
-					"Warning, image '%s' has hi-res replacement smaller than the original! (%d x %d) < (%d x %d)\n",
-					name, image->width, image->height, realwidth, realheight);
+				"Warning, image '%s' has hi-res replacement smaller than the original! (%d x %d) < (%d x %d)\n",
+				name, image->width, image->height, realwidth, realheight);
 		}
 	}
 
@@ -719,7 +718,7 @@ gl3image_t *
 GL3_FindImage(const char *originname, imagetype_t type)
 {
 	char namewe[256], name[256] = {0};
-	const char* ext;
+	const char *ext;
 	gl3image_t *image;
 	size_t len;
 	int i;
@@ -823,8 +822,8 @@ GL3_FreeUnusedImages(void)
 qboolean
 GL3_ImageHasFreeSpace(void)
 {
-	int		i, used;
-	gl3image_t	*image;
+	int i, used;
+	gl3image_t *image;
 
 	used = 0;
 
@@ -834,7 +833,7 @@ GL3_ImageHasFreeSpace(void)
 			continue;
 		if (image->registration_sequence == registration_sequence)
 		{
-			used ++;
+			used++;
 		}
 	}
 

@@ -37,26 +37,25 @@ ogre_idle(edict_t *self)
 }
 
 // Stand
-static mframe_t ogre_frames_stand [] =
-{
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
+static mframe_t ogre_frames_stand[] =
+	{
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
 
-	{ai_stand, 0, ogre_idle},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL},
+		{ai_stand, 0, ogre_idle},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
 
-	{ai_stand, 0, NULL},
+		{ai_stand, 0, NULL},
 };
 mmove_t ogre_move_stand = {
 	FRAME_stand1,
 	FRAME_stand9,
 	ogre_frames_stand,
-	NULL
-};
+	NULL};
 
 void
 ogre_stand(edict_t *self)
@@ -65,25 +64,23 @@ ogre_stand(edict_t *self)
 }
 
 // Run
-static mframe_t ogre_frames_run [] =
-{
-	{ai_run, 9, NULL},
-	{ai_run, 12, NULL},
-	{ai_run, 8, NULL},
-	{ai_run, 22, NULL},
-	{ai_run, 16, NULL},
+static mframe_t ogre_frames_run[] =
+	{
+		{ai_run, 9, NULL},
+		{ai_run, 12, NULL},
+		{ai_run, 8, NULL},
+		{ai_run, 22, NULL},
+		{ai_run, 16, NULL},
 
-	{ai_run, 4, NULL},
-	{ai_run, 13, NULL},
-	{ai_run, 24, NULL}
-};
+		{ai_run, 4, NULL},
+		{ai_run, 13, NULL},
+		{ai_run, 24, NULL}};
 
 mmove_t ogre_move_run = {
 	FRAME_run1,
 	FRAME_run8,
 	ogre_frames_run,
-	NULL
-};
+	NULL};
 
 void
 ogre_run(edict_t *self)
@@ -92,62 +89,58 @@ ogre_run(edict_t *self)
 }
 
 // Smash
-static mframe_t ogre_frames_smash [] =
-{
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 1, NULL},
-	{ai_charge, 4, NULL},
+static mframe_t ogre_frames_smash[] =
+	{
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 1, NULL},
+		{ai_charge, 4, NULL},
 
-	{ai_charge, 14, monster_dynamic_damage},
-	{ai_charge, 14, monster_dynamic_damage},
-	{ai_charge, 20, monster_dynamic_damage},
-	{ai_charge, 23, monster_dynamic_damage},
+		{ai_charge, 14, monster_dynamic_damage},
+		{ai_charge, 14, monster_dynamic_damage},
+		{ai_charge, 20, monster_dynamic_damage},
+		{ai_charge, 23, monster_dynamic_damage},
 
-	{ai_charge, 10, monster_dynamic_damage},
-	{ai_charge, 12, monster_dynamic_damage},
-	{ai_charge, 1, NULL},
-	{ai_charge, 4, NULL},
+		{ai_charge, 10, monster_dynamic_damage},
+		{ai_charge, 12, monster_dynamic_damage},
+		{ai_charge, 1, NULL},
+		{ai_charge, 4, NULL},
 
-	{ai_charge, 12, NULL},
-	{ai_charge, 0, NULL}
-};
+		{ai_charge, 12, NULL},
+		{ai_charge, 0, NULL}};
 
 mmove_t ogre_move_smash = {
 	FRAME_smash1,
 	FRAME_smash14,
 	ogre_frames_smash,
-	ogre_run
-};
+	ogre_run};
 
 // Swing
-static mframe_t ogre_frames_swing [] =
-{
-	{ai_charge, 11, NULL},
-	{ai_charge, 1, NULL},
-	{ai_charge, 4, NULL},
-	{ai_charge, 19, monster_dynamic_damage},
+static mframe_t ogre_frames_swing[] =
+	{
+		{ai_charge, 11, NULL},
+		{ai_charge, 1, NULL},
+		{ai_charge, 4, NULL},
+		{ai_charge, 19, monster_dynamic_damage},
 
-	{ai_charge, 13, monster_dynamic_damage},
-	{ai_charge, 10, monster_dynamic_damage},
-	{ai_charge, 10, monster_dynamic_damage},
-	{ai_charge, 10, monster_dynamic_damage},
+		{ai_charge, 13, monster_dynamic_damage},
+		{ai_charge, 10, monster_dynamic_damage},
+		{ai_charge, 10, monster_dynamic_damage},
+		{ai_charge, 10, monster_dynamic_damage},
 
-	{ai_charge, 10, monster_dynamic_damage},
-	{ai_charge, 10, monster_dynamic_damage},
-	{ai_charge, 3, NULL},
-	{ai_charge, 8, NULL},
+		{ai_charge, 10, monster_dynamic_damage},
+		{ai_charge, 10, monster_dynamic_damage},
+		{ai_charge, 3, NULL},
+		{ai_charge, 8, NULL},
 
-	{ai_charge, 9, NULL},
-	{ai_charge, 0, NULL}
-};
+		{ai_charge, 9, NULL},
+		{ai_charge, 0, NULL}};
 
 mmove_t ogre_move_swing = {
 	FRAME_swing1,
 	FRAME_swing14,
 	ogre_frames_swing,
-	ogre_run
-};
+	ogre_run};
 
 // Melee
 void
@@ -163,9 +156,9 @@ ogre_melee(edict_t *self)
 static void
 FireOgreGrenade(edict_t *self)
 {
-	vec3_t	start;
-	vec3_t	forward, right;
-	vec3_t	aim;
+	vec3_t start;
+	vec3_t forward, right;
+	vec3_t aim;
 	vec3_t offset = {0, 0, 16};
 
 	AngleVectors(self->s.angles, forward, right, NULL);
@@ -176,23 +169,21 @@ FireOgreGrenade(edict_t *self)
 }
 
 // Grenade
-static mframe_t ogre_frames_attack [] =
-{
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, FireOgreGrenade},
+static mframe_t ogre_frames_attack[] =
+	{
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, FireOgreGrenade},
 
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}
-};
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL}};
 
 mmove_t ogre_move_attack = {
 	FRAME_shoot1,
 	FRAME_shoot6,
 	ogre_frames_attack,
-	ogre_run
-};
+	ogre_run};
 
 void
 ogre_attack(edict_t *self)
@@ -201,38 +192,36 @@ ogre_attack(edict_t *self)
 }
 
 // Pain (4)
-static mframe_t ogre_frames_pain4 [] =
-{
-	{ai_move, 0, NULL},
-	{ai_move, 10, NULL},
-	{ai_move, 9, NULL},
-	{ai_move, 4, NULL},
+static mframe_t ogre_frames_pain4[] =
+	{
+		{ai_move, 0, NULL},
+		{ai_move, 10, NULL},
+		{ai_move, 9, NULL},
+		{ai_move, 4, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL}};
 
 mmove_t ogre_move_pain4 = {
 	FRAME_paind1,
 	FRAME_paind16,
 	ogre_frames_pain4,
-	ogre_run
-};
+	ogre_run};
 
 // Pain (5)
-static mframe_t ogre_frames_pain5 [] = {
+static mframe_t ogre_frames_pain5[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 10, NULL},
 	{ai_move, 9, NULL},
@@ -250,20 +239,18 @@ static mframe_t ogre_frames_pain5 [] = {
 
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t ogre_move_pain5 = {
 	FRAME_paine1,
 	FRAME_paine15,
 	ogre_frames_pain5,
-	ogre_run
-};
+	ogre_run};
 
 // Pain
 void
 ogre_pain(edict_t *self, edict_t *other /* unused */,
-		float kick /* unused */, int damage)
+	float kick /* unused */, int damage)
 {
 	float r;
 
@@ -318,7 +305,7 @@ ogre_dead(edict_t *self)
 }
 
 // Death (1)
-static mframe_t ogre_frames_death1 [] = {
+static mframe_t ogre_frames_death1[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
@@ -335,39 +322,35 @@ static mframe_t ogre_frames_death1 [] = {
 	{ai_move, 0, NULL},
 
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t ogre_move_death1 = {
 	FRAME_death1,
 	FRAME_death14,
 	ogre_frames_death1,
-	ogre_dead
-};
+	ogre_dead};
 
 // Death (2)
-static mframe_t ogre_frames_death2 [] =
-{
-	{ai_move, 0, NULL},
-	{ai_move, 5, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 1, NULL},
+static mframe_t ogre_frames_death2[] =
+	{
+		{ai_move, 0, NULL},
+		{ai_move, 5, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 1, NULL},
 
-	{ai_move, 3, NULL},
-	{ai_move, 7, NULL},
-	{ai_move, 25, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 3, NULL},
+		{ai_move, 7, NULL},
+		{ai_move, 25, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL}};
 
 mmove_t ogre_move_death2 = {
 	FRAME_bdeath1,
 	FRAME_bdeath10,
 	ogre_frames_death2,
-	ogre_dead
-};
+	ogre_dead};
 
 // Death
 void

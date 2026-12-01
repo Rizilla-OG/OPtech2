@@ -29,7 +29,6 @@ static int vk_rawTexture_width = 0;
 static image_t *draw_chars = NULL;
 static qboolean draw_chars_has_alt;
 
-
 void
 Draw_InitLocal(void)
 {
@@ -37,9 +36,8 @@ Draw_InitLocal(void)
 
 	draw_chars = R_LoadConsoleChars((findimage_t)Vk_FindImage);
 	/* Heretic 2 uses more than 128 symbols in image */
-	draw_chars_has_alt = (draw_chars && (
-		strcmp(draw_chars->name, "pics/misc/conchars.m8") &&
-		strcmp(draw_chars->name, "pics/misc/conchars.m32")));
+	draw_chars_has_alt = (draw_chars && (strcmp(draw_chars->name, "pics/misc/conchars.m8") &&
+											strcmp(draw_chars->name, "pics/misc/conchars.m32")));
 }
 
 void
@@ -105,12 +103,12 @@ RE_Draw_CharScaled(int x, int y, int num, float scale)
 	}
 
 	QVk_DrawTexRect((float)x / vid.width, (float)y / vid.height,
-					scaledSize / vid.width, scaledSize / vid.height,
-					draw_chars->sl + fcol * (draw_chars->sh - draw_chars->sl),
-					draw_chars->tl + frow * (draw_chars->th - draw_chars->tl),
-					size * (draw_chars->sh - draw_chars->sl),
-					size * (draw_chars->th - draw_chars->tl),
-					&draw_chars->vk_texture);
+		scaledSize / vid.width, scaledSize / vid.height,
+		draw_chars->sl + fcol * (draw_chars->sh - draw_chars->sl),
+		draw_chars->tl + frow * (draw_chars->th - draw_chars->tl),
+		size * (draw_chars->sh - draw_chars->sl),
+		size * (draw_chars->th - draw_chars->tl),
+		&draw_chars->vk_texture);
 }
 
 /* optech2: one glyph of the scalable font, its box at the pen */
@@ -258,10 +256,10 @@ RE_Draw_StretchPic(int x, int y, int w, int h, const char *name)
 	}
 
 	QVk_DrawTexRect((float)x / vid.width, (float)y / vid.height,
-					(float)w / vid.width, (float)h / vid.height,
-					vk->sl, vk->tl,
-					vk->sh - vk->sl, vk->th - vk->tl,
-					&vk->vk_texture);
+		(float)w / vid.width, (float)h / vid.height,
+		vk->sl, vk->tl,
+		vk->sh - vk->sl, vk->th - vk->tl,
+		&vk->vk_texture);
 }
 
 void
@@ -405,12 +403,12 @@ RE_Draw_TileClear(int x, int y, int w, int h, const char *name)
 			tile_uv_h = full_uv_h * ((float)tile_base_h / base_h);
 
 			QVk_DrawTexRect((float)(x + x2) / vid.width,
-							(float)(y + y2) / vid.height,
-							(float)tile_base_w / vid.width,
-							(float)tile_base_h / vid.height,
-							image->sl, image->tl,
-							tile_uv_w, tile_uv_h,
-							&image->vk_texture);
+				(float)(y + y2) / vid.height,
+				(float)tile_base_w / vid.width,
+				(float)tile_base_h / vid.height,
+				image->sl, image->tl,
+				tile_uv_w, tile_uv_h,
+				&image->vk_texture);
 		}
 	}
 
@@ -420,7 +418,6 @@ RE_Draw_TileClear(int x, int y, int w, int h, const char *name)
 	// Restore viewport and scissor.
 	vkCmdSetViewport(vk_activeCmdbuffer, 0u, 1u, &vk_viewport);
 	vkCmdSetScissor(vk_activeCmdbuffer, 0u, 1u, &vk_scissor);
-
 }
 
 /*
@@ -586,7 +583,7 @@ RE_Draw_StretchRaw(int x, int y, int w, int h, int cols, int rows, const byte *d
 	}
 
 	if (vk_rawTexture.resource.image != VK_NULL_HANDLE &&
-	    (vk_rawTexture_width != cols || vk_rawTexture_height != rows))
+		(vk_rawTexture_width != cols || vk_rawTexture_height != rows))
 	{
 		QVk_ReleaseTexture(&vk_rawTexture, true);
 		QVVKTEXTURE_CLEAR(vk_rawTexture);
@@ -594,7 +591,7 @@ RE_Draw_StretchRaw(int x, int y, int w, int h, int cols, int rows, const byte *d
 
 	if (vk_rawTexture.resource.image != VK_NULL_HANDLE)
 	{
-		QVk_UpdateTextureData(&vk_rawTexture, (byte*)raw_image32, 0, 0, cols, rows);
+		QVk_UpdateTextureData(&vk_rawTexture, (byte *)raw_image32, 0, 0, cols, rows);
 	}
 	else
 	{
@@ -602,7 +599,7 @@ RE_Draw_StretchRaw(int x, int y, int w, int h, int cols, int rows, const byte *d
 		vk_rawTexture_height = rows;
 
 		QVVKTEXTURE_CLEAR(vk_rawTexture);
-		QVk_CreateTexture(&vk_rawTexture, (byte*)raw_image32, cols, rows,
+		QVk_CreateTexture(&vk_rawTexture, (byte *)raw_image32, cols, rows,
 			(r_videos_unfiltered->value == 0) ? vk_current_sampler : S_NEAREST,
 			false);
 		QVk_DebugSetObjectName((uint64_t)vk_rawTexture.resource.image,
@@ -618,8 +615,8 @@ RE_Draw_StretchRaw(int x, int y, int w, int h, int cols, int rows, const byte *d
 	free(raw_image32);
 
 	QVk_DrawTexRect((float)x / vid.width, (float)y / vid.height,
-					(float)w / vid.width, (float)h / vid.height,
-					0.f, 0.f, 1.f, 1.0f, &vk_rawTexture);
+		(float)w / vid.width, (float)h / vid.height,
+		0.f, 0.f, 1.f, 1.0f, &vk_rawTexture);
 	QVk_Draw2DCallsRender();
 }
 

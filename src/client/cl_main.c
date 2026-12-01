@@ -83,9 +83,9 @@ cvar_t *hand;
 cvar_t *gender;
 cvar_t *gender_auto;
 
-cvar_t	*gl1_stereo;
-cvar_t	*gl1_stereo_separation;
-cvar_t	*gl1_stereo_convergence;
+cvar_t *gl1_stereo;
+cvar_t *gl1_stereo_separation;
+cvar_t *gl1_stereo_convergence;
 
 cvar_t *cl_vwep;
 
@@ -140,8 +140,7 @@ CL_AllocEntity(int entnum)
 	{
 		int nextpow2;
 
-		nextpow2 = (cl_numentities || (entnum >= ALLOC_ENTITIES_MIN)) ?
-			(int)NextPow2gt(entnum) : ALLOC_ENTITIES_MIN;
+		nextpow2 = (cl_numentities || (entnum >= ALLOC_ENTITIES_MIN)) ? (int)NextPow2gt(entnum) : ALLOC_ENTITIES_MIN;
 
 		cl_entities = Z_Realloc(cl_entities, nextpow2 * sizeof(centity_t));
 		cl_numentities = nextpow2;
@@ -261,7 +260,7 @@ CL_Record_f(void)
 	MSG_WriteByte(&buf, svc_serverdata);
 	MSG_WriteLong(&buf, cls.serverProtocol);
 	MSG_WriteLong(&buf, 0x10000 + cl.servercount);
-	MSG_WriteByte(&buf, 1);  /* demos are always attract loops */
+	MSG_WriteByte(&buf, 1); /* demos are always attract loops */
 	if ((cls.serverProtocol == PROTOCOL_RR22_VERSION) || (cls.serverProtocol == PROTOCOL_VERSION)) /* optech2 */
 	{
 		MSG_WriteByte(&buf, cl.tickrate);
@@ -330,7 +329,7 @@ CL_Record_f(void)
 		MSG_WriteByte(&buf, svc_spawnbaseline);
 
 		MSG_WriteDeltaEntity(NULL, &cl_entities[i].baseline,
-				&buf, true, true, PROTOCOL_VERSION);
+			&buf, true, true, PROTOCOL_VERSION);
 	}
 
 	MSG_WriteByte(&buf, svc_stufftext);
@@ -398,14 +397,14 @@ CL_Pause_f(void)
 	Cvar_SetValue("paused", !cl_paused->value);
 
 	if (Cvar_VariableValue("ogg_pausewithgame") == 1 &&
-	    OGG_Status() == PAUSE && cl_paused->value == 0)			/* play music */
+		OGG_Status() == PAUSE && cl_paused->value == 0) /* play music */
 	{
-	    Cbuf_AddText("ogg toggle\n");
+		Cbuf_AddText("ogg toggle\n");
 	}
 	else if (Cvar_VariableValue("ogg_pausewithgame") == 1 &&
-	    OGG_Status() == PLAY && cl_paused->value == 1)			/* pause music */
+			 OGG_Status() == PLAY && cl_paused->value == 1) /* pause music */
 	{
-	    Cbuf_AddText("ogg toggle\n");
+		Cbuf_AddText("ogg toggle\n");
 	}
 }
 
@@ -502,7 +501,7 @@ CL_Skins_f(void)
 
 		SCR_UpdateScreen();
 
-		IN_Update();  /* pump message loop */
+		IN_Update(); /* pump message loop */
 
 		CL_ParseClientinfo(i);
 	}
@@ -642,7 +641,8 @@ int precache_tex;
 int precache_model_skin;
 byte *precache_model;
 
-void CL_ResetPrecacheCheck (void)
+void
+CL_ResetPrecacheCheck(void)
 {
 	precache_check = CS_MODELS;
 	precache_model = 0;
@@ -659,7 +659,7 @@ CL_Precache_f(void)
 	/* Yet another hack to let old demos work */
 	if (Cmd_Argc() < 2)
 	{
-		unsigned map_checksum;    /* for detecting cheater maps */
+		unsigned map_checksum; /* for detecting cheater maps */
 
 		CM_LoadMap(cl.configstrings[CS_MODELS + 1], true, &map_checksum);
 		CL_RegisterSounds();
@@ -818,9 +818,9 @@ CL_InitLocal(void)
 	cl_audiopaused = Cvar_Get("cl_audiopaused", "1", CVAR_ARCHIVE);
 	cl_unpaused_scvis = Cvar_Get("cl_unpaused_scvis", "1", CVAR_ARCHIVE);
 
-	gl1_stereo = Cvar_Get( "gl1_stereo", "0", CVAR_ARCHIVE );
-	gl1_stereo_separation = Cvar_Get( "gl1_stereo_separation", "1", CVAR_ARCHIVE );
-	gl1_stereo_convergence = Cvar_Get( "gl1_stereo_convergence", "1.4", CVAR_ARCHIVE );
+	gl1_stereo = Cvar_Get("gl1_stereo", "0", CVAR_ARCHIVE);
+	gl1_stereo_separation = Cvar_Get("gl1_stereo_separation", "1", CVAR_ARCHIVE);
+	gl1_stereo_convergence = Cvar_Get("gl1_stereo_convergence", "1.4", CVAR_ARCHIVE);
 
 	rcon_client_password = Cvar_Get("rcon_password", "", 0);
 	rcon_address = Cvar_Get("rcon_address", "", 0);
@@ -982,8 +982,7 @@ cheatvar_t cheatvars[] = {
 	{"g_footsteps", "1"},
 	{"g_machinegun_norecoil", "0"},
 	{"g_swap_speed", "1"},
-	{NULL, NULL}
-};
+	{NULL, NULL}};
 
 static int numcheatvars;
 
@@ -1005,7 +1004,7 @@ CL_FixCvarCheats(void)
 		while (cheatvars[numcheatvars].name)
 		{
 			cheatvars[numcheatvars].var = Cvar_Get(cheatvars[numcheatvars].name,
-					cheatvars[numcheatvars].value, 0);
+				cheatvars[numcheatvars].value, 0);
 			numcheatvars++;
 		}
 	}

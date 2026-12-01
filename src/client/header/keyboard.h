@@ -48,7 +48,8 @@ extern qboolean joy_altselector_pressed;
 
 /* these are the key numbers that should be passed to Key_Event
    they must be matched by the low level key event processing! */
-enum QKEYS {
+enum QKEYS
+{
 	K_TAB = 9,
 	K_ENTER = 13,
 	K_ESCAPE = 27,
@@ -229,13 +230,13 @@ enum QKEYS {
 	K_PADDLE_LEFT_1,
 	K_PADDLE_RIGHT_2,
 	K_PADDLE_LEFT_2,
-	K_TOUCHPAD,	// SDL_CONTROLLER_BUTTON_MAX - 1, SDL2 limit
+	K_TOUCHPAD, // SDL_CONTROLLER_BUTTON_MAX - 1, SDL2 limit
 	K_BTN_MISC2,
 	K_BTN_MISC3,
 	K_BTN_MISC4,
 	K_BTN_MISC5,
-	K_BTN_MISC6,	// SDL_GAMEPAD_BUTTON_COUNT - 1, current SDL3 count
-	K_TRIG_LEFT,	// buttons for triggers (axes)
+	K_BTN_MISC6, // SDL_GAMEPAD_BUTTON_COUNT - 1, current SDL3 count
+	K_TRIG_LEFT, // buttons for triggers (axes)
 	K_TRIG_RIGHT,
 
 	// Add other gamepad keys before this one, adjust from SDL 2/3 definitions, and
@@ -275,14 +276,14 @@ enum QKEYS {
 	K_LAST
 };
 
-extern char		*keybindings[K_LAST];
-extern int		key_repeats[K_LAST];
-extern qboolean	keydown[K_LAST];
-extern int		anykeydown;
-extern char		chat_buffer[];
-extern int		chat_bufferlen;
-extern int		chat_cursorpos;
-extern qboolean	chat_team;
+extern char *keybindings[K_LAST];
+extern int key_repeats[K_LAST];
+extern qboolean keydown[K_LAST];
+extern int anykeydown;
+extern char chat_buffer[];
+extern int chat_bufferlen;
+extern int chat_cursorpos;
+extern qboolean chat_team;
 
 qboolean IN_NumpadIsOn();
 void Char_Event(int key);
@@ -296,10 +297,10 @@ void Key_WriteConsoleHistory();
 void Key_SetBinding(int keynum, const char *binding);
 void Key_MarkAllUp(void);
 void Controller_Rumble(const char *name, vec3_t source, qboolean from_player,
-				unsigned int duration, unsigned short int volume);
+	unsigned int duration, unsigned short int volume);
 void Haptic_Feedback(const char *name, int effect_volume, int effect_duration,
-				int effect_delay, int effect_attack, int effect_fade,
-				int effect_x, int effect_y, int effect_z, float effect_distance);
+	int effect_delay, int effect_attack, int effect_fade,
+	int effect_x, int effect_y, int effect_z, float effect_distance);
 int Key_GetMenuKey(int key);
 
 #endif

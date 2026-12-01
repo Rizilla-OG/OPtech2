@@ -85,7 +85,6 @@ static int rr_extra_configstrings_count;
 static void RR_SetAsidePending(void);
 static void RR_RestorePending(void);
 
-
 /* ======================================================================= */
 
 /* edict numbers <-> the game's edicts and the shadows */

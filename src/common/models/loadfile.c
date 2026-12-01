@@ -54,7 +54,7 @@ Mod_LoadSkinList_MD2(const char *mod_name, const void *buffer, int modfilelen,
 	if (modfilelen < sizeof(pinmodel))
 	{
 		Com_Printf("%s: %s has incorrect header size (%i should be " YQ2_COM_PRIdS ")\n",
-				__func__, mod_name, modfilelen, sizeof(pinmodel));
+			__func__, mod_name, modfilelen, sizeof(pinmodel));
 		return;
 	}
 
@@ -64,19 +64,19 @@ Mod_LoadSkinList_MD2(const char *mod_name, const void *buffer, int modfilelen,
 	if (pinmodel.version != ALIAS_VERSION)
 	{
 		Com_Printf("%s: %s has wrong version number (%i should be %i)\n",
-				__func__, mod_name, pinmodel.version, ALIAS_VERSION);
+			__func__, mod_name, pinmodel.version, ALIAS_VERSION);
 	}
 
 	if (pinmodel.ofs_end < 0 || pinmodel.ofs_end > modfilelen)
 	{
 		Com_Printf("%s: model %s file size(%d) too small, should be %d\n",
-				__func__, mod_name, modfilelen, pinmodel.ofs_end);
+			__func__, mod_name, modfilelen, pinmodel.ofs_end);
 	}
 
 	if (pinmodel.num_skins < 0)
 	{
 		Com_Printf("%s: model %s file has incorrect skins count %d\n",
-				__func__, mod_name, pinmodel.num_skins);
+			__func__, mod_name, pinmodel.num_skins);
 	}
 
 	/* list of skins */
@@ -196,7 +196,7 @@ Mod_LoadFileMD5Merge(const char *namewe, void **buffer)
 		 * 25 -> numFramenames <num> | framename <num> 16 + md5
 		 */
 		skins_list = malloc((numskins + 1) * (MAX_SKINNAME + 20) +
-			(numframes + 1) * (16 + 25));
+							(numframes + 1) * (16 + 25));
 		if (!skins_list)
 		{
 			YQ2_COM_CHECK_OOM(skins_list, "malloc()",
@@ -205,7 +205,7 @@ Mod_LoadFileMD5Merge(const char *namewe, void **buffer)
 		}
 
 		sprintf(skins_list, "\nnumSkins %d\n", numskins);
-		for(i = 0; i < numskins; i++)
+		for (i = 0; i < numskins; i++)
 		{
 			const char *skinname = skins + MAX_SKINNAME * i;
 
@@ -226,7 +226,7 @@ Mod_LoadFileMD5Merge(const char *namewe, void **buffer)
 		}
 
 		sprintf(skins_list + strlen(skins_list), "\nnumFramenames %d\n", numframes);
-		for(i = 0; i < numframes; i++)
+		for (i = 0; i < numframes; i++)
 		{
 			const char *framename = frames + 16 * i;
 
@@ -351,8 +351,8 @@ ModelSort(const void *p1, const void *p2)
 {
 	const model_t *ent1, *ent2;
 
-	ent1 = (model_t*)p1;
-	ent2 = (model_t*)p2;
+	ent1 = (model_t *)p1;
+	ent2 = (model_t *)p2;
 	return Q_stricmp(ent1->name, ent2->name);
 }
 
@@ -385,7 +385,7 @@ Mod_StoreModel(const char *mod_name, int modfilelen, const void *buffer)
 		if (!mod_known[i].extradatasize)
 		{
 			mod = &mod_known[i];
-			model_used ++;
+			model_used++;
 			break;
 		}
 	}
@@ -620,7 +620,7 @@ static const model_t *
 Mod_LoadAndStoreModel(const char *name)
 {
 	char namewe[256];
-	const char* ext;
+	const char *ext;
 	int filesize;
 	void *buffer;
 	size_t len;
@@ -914,7 +914,7 @@ Mod_LoadFile(const char *name, void **buffer)
 {
 	char newname[256];
 	char namewe[256];
-	const char* ext;
+	const char *ext;
 	size_t len;
 
 	if (!buffer)

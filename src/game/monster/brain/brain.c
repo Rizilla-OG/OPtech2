@@ -46,8 +46,8 @@ static int sound_melee3;
 void brain_run(edict_t *self);
 static void brain_dead(edict_t *self);
 
-static int  sound_step;
-static int  sound_step2;
+static int sound_step;
+static int sound_step2;
 
 static void
 brain_footstep(edict_t *self)
@@ -71,7 +71,6 @@ brain_footstep(edict_t *self)
 		gi.sound(self, CHAN_BODY, sound_step2, 1, ATTN_NORM, 0);
 	}
 }
-
 
 void
 brain_sight(edict_t *self, edict_t *other /* unused */)
@@ -143,15 +142,13 @@ static mframe_t brain_frames_idle[] = {
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL}
-};
+	{ai_stand, 0, NULL}};
 
 mmove_t brain_move_idle = {
 	FRAME_stand31,
 	FRAME_stand60,
 	brain_frames_idle,
-	brain_stand
-};
+	brain_stand};
 
 void
 brain_idle(edict_t *self)
@@ -190,15 +187,13 @@ static mframe_t brain_frames_walk1[] = {
 	{ai_walk, 9, NULL},
 	{ai_walk, -4, NULL},
 	{ai_walk, -1, brain_footstep},
-	{ai_walk, 2, NULL}
-};
+	{ai_walk, 2, NULL}};
 
 mmove_t brain_move_walk1 = {
 	FRAME_walk101,
 	FRAME_walk111,
 	brain_frames_walk1,
-	NULL
-};
+	NULL};
 
 void
 brain_walk(edict_t *self)
@@ -220,15 +215,13 @@ static mframe_t brain_frames_defense[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t brain_move_defense = {
 	FRAME_defens01,
 	FRAME_defens08,
 	brain_frames_defense,
-	NULL
-};
+	NULL};
 
 static mframe_t brain_frames_pain3[] = {
 	{ai_move, -2, NULL},
@@ -236,15 +229,13 @@ static mframe_t brain_frames_pain3[] = {
 	{ai_move, 1, NULL},
 	{ai_move, 3, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, -4, NULL}
-};
+	{ai_move, -4, NULL}};
 
 mmove_t brain_move_pain3 = {
 	FRAME_pain301,
 	FRAME_pain306,
 	brain_frames_pain3,
-	brain_run
-};
+	brain_run};
 
 static mframe_t brain_frames_pain2[] = {
 	{ai_move, -2, NULL},
@@ -254,15 +245,13 @@ static mframe_t brain_frames_pain2[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 3, NULL},
 	{ai_move, 1, NULL},
-	{ai_move, -2, NULL}
-};
+	{ai_move, -2, NULL}};
 
 mmove_t brain_move_pain2 = {
 	FRAME_pain201,
 	FRAME_pain208,
 	brain_frames_pain2,
-	brain_run
-};
+	brain_run};
 
 static mframe_t brain_frames_pain1[] = {
 	{ai_move, -6, NULL},
@@ -285,15 +274,13 @@ static mframe_t brain_frames_pain1[] = {
 	{ai_move, 7, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 3, brain_footstep},
-	{ai_move, -1, NULL}
-};
+	{ai_move, -1, NULL}};
 
 mmove_t brain_move_pain1 = {
 	FRAME_pain101,
 	FRAME_pain121,
 	brain_frames_pain1,
-	brain_run
-};
+	brain_run};
 
 /* DUCK */
 
@@ -356,15 +343,13 @@ static mframe_t brain_frames_duck[] = {
 	{ai_move, -1, brain_duck_up},
 	{ai_move, -5, NULL},
 	{ai_move, -6, NULL},
-	{ai_move, -6, brain_footstep}
-};
+	{ai_move, -6, brain_footstep}};
 
 mmove_t brain_move_duck = {
 	FRAME_duck01,
 	FRAME_duck08,
 	brain_frames_duck,
-	brain_run
-};
+	brain_run};
 
 void
 brain_dodge(edict_t *self, edict_t *attacker, float eta,
@@ -395,15 +380,13 @@ static mframe_t brain_frames_death2[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 9, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t brain_move_death2 = {
 	FRAME_death201,
 	FRAME_death205,
 	brain_frames_death2,
-	brain_dead
-};
+	brain_dead};
 
 static mframe_t brain_frames_death1[] = {
 	{ai_move, 0, NULL},
@@ -423,15 +406,13 @@ static mframe_t brain_frames_death1[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t brain_move_death1 = {
 	FRAME_death101,
 	FRAME_death118,
 	brain_frames_death1,
-	brain_dead
-};
+	brain_dead};
 
 /* MELEE */
 
@@ -511,15 +492,13 @@ static mframe_t brain_frames_attack1[] = {
 	{ai_charge, -1, NULL},
 	{ai_charge, -3, NULL},
 	{ai_charge, 2, NULL},
-	{ai_charge, -11, brain_footstep}
-};
+	{ai_charge, -11, brain_footstep}};
 
 mmove_t brain_move_attack1 = {
 	FRAME_attak101,
 	FRAME_attak118,
 	brain_frames_attack1,
-	brain_run
-};
+	brain_run};
 
 static void
 brain_chest_open(edict_t *self)
@@ -588,15 +567,13 @@ static mframe_t brain_frames_attack2[] = {
 	{ai_charge, 3, NULL},
 	{ai_charge, 2, NULL},
 	{ai_charge, -3, NULL},
-	{ai_charge, -6, NULL}
-};
+	{ai_charge, -6, NULL}};
 
 mmove_t brain_move_attack2 = {
 	FRAME_attak201,
 	FRAME_attak217,
 	brain_frames_attack2,
-	brain_run
-};
+	brain_run};
 
 void
 brain_melee(edict_t *self)
@@ -699,7 +676,7 @@ brain_tounge_attack(edict_t *self)
 
 	VectorSubtract(start, end, dir);
 	T_Damage(self->enemy, self, self, dir, self->enemy->s.origin,
-			vec3_origin, damage, 0, DAMAGE_NO_KNOCKBACK, MOD_BRAINTENTACLE);
+		vec3_origin, damage, 0, DAMAGE_NO_KNOCKBACK, MOD_BRAINTENTACLE);
 
 	/* pull the enemy in */
 	vec3_t forward;
@@ -725,8 +702,7 @@ struct r_eyeball
 	{-7.915740, 0.638800, 33.176189},
 	{-3.915390, 8.285730, 33.976349},
 	{-0.913540, 10.933030, 34.141811},
-	{-0.369900, 8.923900, 34.189079}
-};
+	{-0.369900, 8.923900, 34.189079}};
 
 /* Brain left eye center */
 struct l_eyeball
@@ -745,8 +721,7 @@ struct l_eyeball
 	{-11.004110, 1.936930, 32.395260},
 	{-7.878310, 7.648190, 33.148151},
 	{-4.947370, 11.430050, 33.313610},
-	{-4.332820, 9.444570, 33.526340}
-};
+	{-4.332820, 9.444570, 33.526340}};
 
 static void
 brain_laserbeam(edict_t *self)
@@ -764,7 +739,7 @@ brain_laserbeam(edict_t *self)
 	if (random() > 0.8)
 	{
 		gi.sound(self, CHAN_AUTO, gi.soundindex("misc/lasfly.wav"),
-				1, ATTN_STATIC, 0);
+			1, ATTN_STATIC, 0);
 	}
 
 	/* check for max distance */
@@ -843,15 +818,13 @@ static mframe_t brain_frames_attack3[] = {
 	{ai_charge, 3, NULL},
 	{ai_charge, 2, NULL},
 	{ai_charge, -3, NULL},
-	{ai_charge, -6, NULL}
-};
+	{ai_charge, -6, NULL}};
 
 mmove_t brain_move_attack3 = {
 	FRAME_attak201,
 	FRAME_attak217,
 	brain_frames_attack3,
-	brain_run
-};
+	brain_run};
 
 static mframe_t brain_frames_attack4[] = {
 	{ai_charge, 9, brain_laserbeam},
@@ -864,15 +837,13 @@ static mframe_t brain_frames_attack4[] = {
 	{ai_charge, 10, brain_laserbeam},
 	{ai_charge, -4, brain_laserbeam},
 	{ai_charge, -1, brain_laserbeam},
-	{ai_charge, 2, brain_laserbeam_reattack}
-};
+	{ai_charge, 2, brain_laserbeam_reattack}};
 
 mmove_t brain_move_attack4 = {
 	FRAME_walk101,
 	FRAME_walk111,
 	brain_frames_attack4,
-	brain_run
-};
+	brain_run};
 
 void
 brain_attack(edict_t *self)
@@ -919,15 +890,13 @@ static mframe_t brain_frames_run[] = {
 	{ai_run, 10, NULL},
 	{ai_run, -4, NULL},
 	{ai_run, -1, brain_footstep},
-	{ai_run, 2, NULL}
-};
+	{ai_run, 2, NULL}};
 
 mmove_t brain_move_run = {
 	FRAME_walk101,
 	FRAME_walk111,
 	brain_frames_run,
-	NULL
-};
+	NULL};
 
 void
 brain_run(edict_t *self)
@@ -951,7 +920,7 @@ brain_run(edict_t *self)
 
 void
 brain_pain(edict_t *self, edict_t *other /* unused */,
-		float kick /* unused */, int damage /* unused */)
+	float kick /* unused */, int damage /* unused */)
 {
 	float r;
 
@@ -1018,7 +987,7 @@ brain_dead(edict_t *self)
 
 void
 brain_die(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker /* unused */,
-		int damage, const vec3_t point /* unused */)
+	int damage, const vec3_t point /* unused */)
 {
 	if (!self)
 	{
@@ -1034,12 +1003,12 @@ brain_die(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker /* u
 		int n;
 
 		gi.sound(self, CHAN_VOICE, gi.soundindex("misc/udeath.wav"),
-				1, ATTN_NORM, 0);
+			1, ATTN_NORM, 0);
 
 		for (n = 0; n < 2; n++)
 		{
 			ThrowGib(self, "models/objects/gibs/bone/tris.md2",
-					damage, GIB_ORGANIC);
+				damage, GIB_ORGANIC);
 		}
 
 		for (n = 0; n < 4; n++)

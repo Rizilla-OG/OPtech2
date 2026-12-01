@@ -40,8 +40,8 @@
 #define GAMEVERSION "baseq2"
 
 /* player box */
-#define PLAYER_MINS { -16, -16, -24 }
-#define PLAYER_MAXS { 16, 16, 32 }
+#define PLAYER_MINS {-16, -16, -24}
+#define PLAYER_MAXS {16, 16, 32}
 
 /* world model */
 #define MODELINDEX_WORLD 1
@@ -76,26 +76,26 @@
 
 /* edict->flags */
 #define FL_FLY 0x00000001
-#define FL_SWIM 0x00000002                  /* implied immunity to drowining */
+#define FL_SWIM 0x00000002 /* implied immunity to drowining */
 #define FL_IMMUNE_LASER 0x00000004
 #define FL_INWATER 0x00000008
 #define FL_GODMODE 0x00000010
 #define FL_NOTARGET 0x00000020
 #define FL_IMMUNE_SLIME 0x00000040
 #define FL_IMMUNE_LAVA 0x00000080
-#define FL_PARTIALGROUND 0x00000100         /* not all corners are valid */
-#define FL_WATERJUMP 0x00000200             /* player jumping out of water */
-#define FL_TEAMSLAVE 0x00000400             /* not the first on the team */
+#define FL_PARTIALGROUND 0x00000100 /* not all corners are valid */
+#define FL_WATERJUMP 0x00000200 /* player jumping out of water */
+#define FL_TEAMSLAVE 0x00000400 /* not the first on the team */
 #define FL_NO_KNOCKBACK 0x00000800
-#define FL_POWER_ARMOR 0x00001000           /* power armor (if any) is active */
-#define FL_COOP_TAKEN 0x00002000            /* Another client has already taken it */
-#define FL_RESPAWN 0x80000000               /* used for item respawning */
+#define FL_POWER_ARMOR 0x00001000 /* power armor (if any) is active */
+#define FL_COOP_TAKEN 0x00002000 /* Another client has already taken it */
+#define FL_RESPAWN 0x80000000 /* used for item respawning */
 
-#define FL_MECHANICAL 0x00002000            /* entity is mechanical, use sparks not blood */
-#define FL_SAM_RAIMI 0x00004000             /* entity is in sam raimi cam mode */
-#define FL_DISGUISED 0x00008000             /* entity is in disguise, monsters will not recognize. */
-#define FL_NOGIB 0x00010000                 /* player has been vaporized by a nuke, drop no gibs */
-#define FL_FLASHLIGHT 0x00020000            /* enable flashlight */
+#define FL_MECHANICAL 0x00002000 /* entity is mechanical, use sparks not blood */
+#define FL_SAM_RAIMI 0x00004000 /* entity is in sam raimi cam mode */
+#define FL_DISGUISED 0x00008000 /* entity is in disguise, monsters will not recognize. */
+#define FL_NOGIB 0x00010000 /* player has been vaporized by a nuke, drop no gibs */
+#define FL_FLASHLIGHT 0x00020000 /* enable flashlight */
 #define FL_DODGE 0x00040000 /* optech2: a projectile monsters try to dodge (re-release) */
 #define MAX_HEALTH_BARS 2 /* optech2: re-release boss health bars (target_healthbar) */
 #define FL_LOCKED 0x00080000 /* optech2: locked for navigation (re-release info_nav_lock toggles it) */
@@ -116,8 +116,8 @@
 #define SPAWNFLAG_CHANGELEVEL_IMMEDIATE_LEAVE 64 /* with 16: leave at once */
 
 /* memory tags to allow dynamic memory to be cleaned up */
-#define TAG_GAME 765        /* clear when unloading the dll */
-#define TAG_LEVEL 766       /* clear when loading a new level */
+#define TAG_GAME 765 /* clear when unloading the dll */
+#define TAG_LEVEL 766 /* clear when loading a new level */
 
 #define MELEE_DISTANCE 80
 #define BODY_QUEUE_SIZE 8
@@ -126,8 +126,8 @@
 typedef enum
 {
 	DAMAGE_NO,
-	DAMAGE_YES,         /* will take damage if hit */
-	DAMAGE_AIM          /* auto targeting recognizes this */
+	DAMAGE_YES, /* will take damage if hit */
+	DAMAGE_AIM /* auto targeting recognizes this */
 } damage_t;
 
 typedef enum
@@ -213,13 +213,13 @@ typedef enum
 #define AI_CHARGING 0x00080000
 #define AI_HINT_PATH 0x00100000
 #define AI_IGNORE_SHOTS 0x00200000
-#define AI_DO_NOT_COUNT 0x00400000          /* set for healed monsters */
-#define AI_SPAWNED_CARRIER 0x00800000       /* both do_not_count and spawned are set for spawned monsters */
-#define AI_SPAWNED_MEDIC_C 0x01000000       /* both do_not_count and spawned are set for spawned monsters */
-#define AI_SPAWNED_WIDOW 0x02000000         /* both do_not_count and spawned are set for spawned monsters */
-#define AI_SPAWNED_MASK 0x03800000          /* mask to catch all three flavors of spawned */
-#define AI_BLOCKED 0x04000000               /* used by blocked_checkattack: set to say I'm attacking while blocked */
-                                            /* (prevents run-attacks) */
+#define AI_DO_NOT_COUNT 0x00400000 /* set for healed monsters */
+#define AI_SPAWNED_CARRIER 0x00800000 /* both do_not_count and spawned are set for spawned monsters */
+#define AI_SPAWNED_MEDIC_C 0x01000000 /* both do_not_count and spawned are set for spawned monsters */
+#define AI_SPAWNED_WIDOW 0x02000000 /* both do_not_count and spawned are set for spawned monsters */
+#define AI_SPAWNED_MASK 0x03800000 /* mask to catch all three flavors of spawned */
+#define AI_BLOCKED 0x04000000 /* used by blocked_checkattack: set to say I'm attacking while blocked */
+/* (prevents run-attacks) */
 /* monster attack state */
 #define AS_STRAIGHT 1
 #define AS_SLIDING 2
@@ -263,15 +263,15 @@ typedef enum
 /* edict->movetype values */
 typedef enum
 {
-	MOVETYPE_NONE,      /* never moves */
-	MOVETYPE_NOCLIP,    /* origin and angles change with no interaction */
-	MOVETYPE_PUSH,      /* no clip to world, push on box contact */
-	MOVETYPE_STOP,      /* no clip to world, stops on box contact */
+	MOVETYPE_NONE, /* never moves */
+	MOVETYPE_NOCLIP, /* origin and angles change with no interaction */
+	MOVETYPE_PUSH, /* no clip to world, push on box contact */
+	MOVETYPE_STOP, /* no clip to world, stops on box contact */
 
-	MOVETYPE_WALK,      /* gravity */
-	MOVETYPE_STEP,      /* gravity, special edge handling */
+	MOVETYPE_WALK, /* gravity */
+	MOVETYPE_STEP, /* gravity, special edge handling */
 	MOVETYPE_FLY,
-	MOVETYPE_TOSS,      /* gravity */
+	MOVETYPE_TOSS, /* gravity */
 	MOVETYPE_FLYMISSILE, /* extra size to monsters */
 	MOVETYPE_BOUNCE, /* added this (the comma at the end of line) */
 	MOVETYPE_WALLBOUNCE,
@@ -289,20 +289,20 @@ typedef struct
 } gitem_armor_t;
 
 /* gitem_t->flags */
-#define IT_WEAPON 0x00000001                /* use makes active weapon */
+#define IT_WEAPON 0x00000001 /* use makes active weapon */
 #define IT_AMMO 0x00000002
 #define IT_ARMOR 0x00000004
 #define IT_STAY_COOP 0x00000008
 #define IT_KEY 0x00000010
 #define IT_POWERUP 0x00000020
 #define IT_MELEE 0x00000040
-#define IT_NOT_GIVEABLE 0x00000080      /* item can not be given */
-#define IT_INSTANT_USE 0x000000100		/* item is insta-used on pickup if dmflag is set */
+#define IT_NOT_GIVEABLE 0x00000080 /* item can not be given */
+#define IT_INSTANT_USE 0x000000100 /* item is insta-used on pickup if dmflag is set */
 #define IT_TECH 0x000000200 /* CTF */
 
 /* gitem_t->weapmodel for weapons indicates model index */
 #define IT_HEALTH 0x000000400 /* JABot */
-#define IT_FLAG	0x000000800 /* JABot */
+#define IT_FLAG 0x000000800 /* JABot */
 
 /* gitem_t->weapmodel for weapons indicates model index,
  * update MAX_CLIENTWEAPONMODELS on client side if changed */
@@ -373,19 +373,19 @@ typedef struct gitem_s
 
 	/* client side info */
 	const char *icon;
-	const char *pickup_name;          /* for printing on pickup */
-	int count_width;            /* number of digits to display by icon */
+	const char *pickup_name; /* for printing on pickup */
+	int count_width; /* number of digits to display by icon */
 
-	int quantity;               /* for ammo how much, for weapons how much is used per shot */
-	const char *ammo;                 /* for weapons */
-	int flags;                  /* IT_* flags */
+	int quantity; /* for ammo how much, for weapons how much is used per shot */
+	const char *ammo; /* for weapons */
+	int flags; /* IT_* flags */
 
-	weapmodel_t weapmodel;      /* weapon model index (for weapons) */
+	weapmodel_t weapmodel; /* weapon model index (for weapons) */
 
 	void *info;
 	int tag;
 
-	const char *precaches;            /* string of all models, sounds, and images this item will use */
+	const char *precaches; /* string of all models, sounds, and images this item will use */
 
 	const char *gives; /* optech2: ammo pickups add to this item instead (its pickup name) */
 	weapon_def_t weapon; /* optech2: weapon numbers from the item definition */
@@ -416,15 +416,15 @@ typedef struct
 {
 	char helpmessage1[512];
 	char helpmessage2[512];
-	int helpchanged;            /* flash F1 icon if non 0, play sound */
-	                            /* and increment only if 1, 2, or 3 */
+	int helpchanged; /* flash F1 icon if non 0, play sound */
+	/* and increment only if 1, 2, or 3 */
 
-	gclient_t *clients;         /* [maxclients] */
+	gclient_t *clients; /* [maxclients] */
 
 	/* can't store spawnpoint in level, because
 	   it would get overwritten by the savegame
 	   restore */
-	char spawnpoint[512];       /* needed for coop respawns */
+	char spawnpoint[512]; /* needed for coop respawns */
 
 	/* store latched cvars here that we want to get at often */
 	int maxclients;
@@ -451,10 +451,10 @@ typedef struct
 	int tickrate; /* optech2: server frames per second */
 	qboolean thinkframe; /* optech2: true on the server frames where framenum advanced (every 0.1 s) */
 
-	char level_name[MAX_QPATH];         /* the descriptive name (Outer Base, etc) */
-	char mapname[MAX_QPATH];            /* the server name (base1, etc) */
-	char nextmap[MAX_QPATH];            /* go here when fraglimit is hit */
-	char forcemap[MAX_QPATH];           /* go here */
+	char level_name[MAX_QPATH]; /* the descriptive name (Outer Base, etc) */
+	char mapname[MAX_QPATH]; /* the server name (base1, etc) */
+	char nextmap[MAX_QPATH]; /* go here when fraglimit is hit */
+	char forcemap[MAX_QPATH]; /* go here */
 
 	/* intermission state */
 	float intermissiontime; /* time the intermission was started */
@@ -477,7 +477,7 @@ typedef struct
 	int current_poi_stage;
 	edict_t *current_dynamic_poi;
 
-	edict_t *sight_client;			     /* changed once each frame for coop games */
+	edict_t *sight_client; /* changed once each frame for coop games */
 
 	edict_t *sight_entity;
 	int sight_entity_framenum;
@@ -497,18 +497,18 @@ typedef struct
 	int total_monsters;
 	int killed_monsters;
 
-	edict_t *current_entity;        /* entity running from G_RunFrame */
-	int body_que;                   /* dead bodies */
+	edict_t *current_entity; /* entity running from G_RunFrame */
+	int body_que; /* dead bodies */
 
-	int power_cubes;                /* ugly necessity for coop */
-	int shadow_light_count;          /* number of shadow lights in level */
+	int power_cubes; /* ugly necessity for coop */
+	int shadow_light_count; /* number of shadow lights in level */
 
 	edict_t *disguise_violator;
 	int disguise_violation_framenum;
 
-	char *start_items;             /* level start items */
+	char *start_items; /* level start items */
 	char *achievement; /* optech2: the re-release's worldspawn "achievement", given at the end of the unit */
-	float next_auto_save;          /* target_autosave */
+	float next_auto_save; /* target_autosave */
 
 	qboolean is_n64;
 	qboolean story_active;
@@ -521,7 +521,7 @@ typedef struct
 typedef enum
 {
 	SHADOW_LIGHT_POINT = 0,
-	SHADOW_LIGHT_CONE  = 1
+	SHADOW_LIGHT_CONE = 1
 } shadow_light_type_t;
 
 typedef struct
@@ -585,20 +585,20 @@ typedef struct
 	int renderfx;
 
 	/* shadow/light specific spawn fields */
-	float sl_radius;           /* shadow map resolution */
-	int sl_resolution;         /* shadow map resolution */
-	float sl_intensity;        /* shadow light intensity */
-	float sl_fade_start;       /* start fade distance */
-	float sl_fade_end;         /* end fade distance */
-	int sl_lightstyle;         /* index to bind lightstyle */
-	float sl_coneangle;        /* _cone key for spotlights */
+	float sl_radius; /* shadow map resolution */
+	int sl_resolution; /* shadow map resolution */
+	float sl_intensity; /* shadow light intensity */
+	float sl_fade_start; /* start fade distance */
+	float sl_fade_end; /* end fade distance */
+	int sl_lightstyle; /* index to bind lightstyle */
+	float sl_coneangle; /* _cone key for spotlights */
 	char *sl_lightstyletarget; /* target used to bind a lightstyle */
 
 	/* Addional fields for models */
 	vec3_t scale;
 	float health_multiplier;
 
-	int weight;//JABot
+	int weight; // JABot
 
 	/* optech2: the re-release's mover sound overrides ("" or "0": silent) */
 	char *noise_start;
@@ -658,7 +658,7 @@ typedef struct
 typedef struct
 {
 	mmove_t *currentmove;
-	unsigned int aiflags;           /* unsigned, since we're close to the max */
+	unsigned int aiflags; /* unsigned, since we're close to the max */
 	int nextframe;
 	float scale;
 	int dead_frame;
@@ -698,11 +698,11 @@ typedef struct
 	int power_armor_power;
 
 	qboolean (*blocked)(edict_t *self, float dist);
-	float last_hint_time;           /* last time the monster checked for hintpaths. */
-	edict_t *goal_hint;             /* which hint_path we're trying to get to */
+	float last_hint_time; /* last time the monster checked for hintpaths. */
+	edict_t *goal_hint; /* which hint_path we're trying to get to */
 	int medicTries;
 	edict_t *badMedic1, *badMedic2; /* these medics have declared this monster "unhealable" */
-	edict_t *healer;				/* this is who is healing this monster */
+	edict_t *healer; /* this is who is healing this monster */
 	void (*duck)(edict_t *self, float eta);
 	void (*unduck)(edict_t *self);
 	void (*sidestep)(edict_t *self);
@@ -712,7 +712,7 @@ typedef struct
 	float dodge_time; /* optech2: no new dodge before this (re-release) */
 	float melee_debounce_time; /* optech2: no new melee before this (re-release) */
 	edict_t *last_player_enemy;
-	qboolean blindfire;				/* will the monster blindfire? */
+	qboolean blindfire; /* will the monster blindfire? */
 	float blind_fire_delay;
 	vec3_t blind_fire_target;
 
@@ -861,7 +861,7 @@ extern edict_t *g_edicts;
 extern cvar_t *maxentities;
 extern cvar_t *deathmatch;
 extern cvar_t *coop;
-extern cvar_t *coop_baseq2;	/* treat spawnflags according to baseq2 rules */
+extern cvar_t *coop_baseq2; /* treat spawnflags according to baseq2 rules */
 extern cvar_t *coop_elevator_delay;
 extern cvar_t *coop_pickup_weapons;
 extern cvar_t *dmflags;
@@ -938,12 +938,12 @@ extern cvar_t *ai_model_scale;
 extern cvar_t *g_game;
 
 /* this is for the count of monsters */
-#define ENT_SLOTS_LEFT \
+#define ENT_SLOTS_LEFT                \
 	(ent->monsterinfo.monster_slots - \
-	 ent->monsterinfo.monster_used)
-#define SELF_SLOTS_LEFT \
+		ent->monsterinfo.monster_used)
+#define SELF_SLOTS_LEFT                \
 	(self->monsterinfo.monster_slots - \
-	 self->monsterinfo.monster_used)
+		self->monsterinfo.monster_used)
 
 #define world (&g_edicts[0])
 
@@ -1117,14 +1117,14 @@ gitem_t *GetItemByIndex(int index);
 int GetWeaponAmmoIndex(const gitem_t *weap);
 qboolean Add_Ammo(edict_t *ent, const gitem_t *item, int count);
 void Touch_Item(edict_t *ent, edict_t *other, const cplane_t *plane,
-		const csurface_t *surf);
+	const csurface_t *surf);
 void Use_Quad(edict_t *ent, const gitem_t *item);
 void Use_QuadFire(edict_t *ent, const gitem_t *item);
 
 /* g_utils.c */
 qboolean KillBox(edict_t *ent);
 void G_ProjectSource(const vec3_t point, const vec3_t distance, const vec3_t forward,
-		const vec3_t right, vec3_t result);
+	const vec3_t right, vec3_t result);
 edict_t *G_Find(edict_t *from, int fieldofs, const char *match);
 edict_t *findradius(edict_t *from, const vec3_t org, float rad);
 edict_t *G_PickTarget(const char *targetname);
@@ -1150,7 +1150,7 @@ float vectoyaw(vec3_t vec);
 void vectoangles(const vec3_t value, vec3_t angles);
 
 void G_ProjectSource2(const vec3_t point, const vec3_t distance, const vec3_t forward,
-		const vec3_t right, const vec3_t up, vec3_t result);
+	const vec3_t right, const vec3_t up, vec3_t result);
 float vectoyaw2(vec3_t vec);
 void vectoangles2(vec3_t value, vec3_t angles);
 
@@ -1159,25 +1159,25 @@ qboolean OnSameTeam(const edict_t *ent1, const edict_t *ent2);
 qboolean CanDamage(edict_t *targ, edict_t *inflictor);
 qboolean CheckTeamDamage(const edict_t *targ, const edict_t *attacker);
 void T_Damage(edict_t *targ, edict_t *inflictor, edict_t *attacker,
-		vec3_t dir, vec3_t point, const vec3_t normal, int damage,
-		int knockback, int dflags, int mod);
+	vec3_t dir, vec3_t point, const vec3_t normal, int damage,
+	int knockback, int dflags, int mod);
 void T_RadiusDamage(edict_t *inflictor, edict_t *attacker,
-		float damage, const edict_t *ignore, float radius,
-		int mod);
+	float damage, const edict_t *ignore, float radius,
+	int mod);
 void T_RadiusNukeDamage(edict_t *inflictor, edict_t *attacker, float damage,
-		edict_t *ignore, float radius, int mod);
+	edict_t *ignore, float radius, int mod);
 void cleanupHealTarget(edict_t *ent);
 
 /* damage flags */
-#define DAMAGE_RADIUS 0x00000001            /* damage was indirect */
-#define DAMAGE_NO_ARMOR 0x00000002          /* armour does not protect from this damage */
-#define DAMAGE_ENERGY 0x00000004            /* damage is from an energy based weapon */
-#define DAMAGE_NO_KNOCKBACK 0x00000008      /* do not affect velocity, just view angles */
-#define DAMAGE_BULLET 0x00000010            /* damage is from a bullet (used for ricochets) */
-#define DAMAGE_NO_PROTECTION 0x00000020     /* armor, shields, invulnerability, and godmode have no effect */
-#define DAMAGE_DESTROY_ARMOR 0x00000040     /* damage is done to armor and health. */
-#define DAMAGE_NO_REG_ARMOR 0x00000080      /* damage skips regular armor */
-#define DAMAGE_NO_POWER_ARMOR 0x00000100    /* damage skips power armor */
+#define DAMAGE_RADIUS 0x00000001 /* damage was indirect */
+#define DAMAGE_NO_ARMOR 0x00000002 /* armour does not protect from this damage */
+#define DAMAGE_ENERGY 0x00000004 /* damage is from an energy based weapon */
+#define DAMAGE_NO_KNOCKBACK 0x00000008 /* do not affect velocity, just view angles */
+#define DAMAGE_BULLET 0x00000010 /* damage is from a bullet (used for ricochets) */
+#define DAMAGE_NO_PROTECTION 0x00000020 /* armor, shields, invulnerability, and godmode have no effect */
+#define DAMAGE_DESTROY_ARMOR 0x00000040 /* damage is done to armor and health. */
+#define DAMAGE_NO_REG_ARMOR 0x00000080 /* damage skips regular armor */
+#define DAMAGE_NO_POWER_ARMOR 0x00000100 /* damage skips power armor */
 
 #define DEFAULT_BULLET_HSPREAD 300
 #define DEFAULT_BULLET_VSPREAD 500
@@ -1201,35 +1201,34 @@ void cleanupHealTarget(edict_t *ent);
 #define SPAWNFLAG_FIXBOT_LANDING 16
 #define SPAWNFLAG_FIXBOT_WORKING 32
 
-
 void monster_fire_bullet(edict_t *self, vec3_t start, vec3_t dir, int damage,
-		int kick, int hspread, int vspread, int flashtype);
+	int kick, int hspread, int vspread, int flashtype);
 void monster_fire_shotgun(edict_t *self, vec3_t start, vec3_t aimdir,
-		int damage, int kick, int hspread, int vspread, int count,
-		int flashtype);
+	int damage, int kick, int hspread, int vspread, int count,
+	int flashtype);
 void monster_fire_blaster(edict_t *self, const vec3_t start, const vec3_t dir,
-		int damage, int speed, int flashtype, int effect);
+	int damage, int speed, int flashtype, int effect);
 void monster_fire_grenade(edict_t *self, vec3_t start, vec3_t aimdir,
-		int damage, int speed, int flashtype);
+	int damage, int speed, int flashtype);
 void monster_fire_rocket(edict_t *self, vec3_t start, vec3_t dir,
-		int damage, int speed, int flashtype);
+	int damage, int speed, int flashtype);
 void monster_fire_railgun(edict_t *self, vec3_t start, vec3_t aimdir,
-		int damage, int kick, int flashtype);
+	int damage, int kick, int flashtype);
 void monster_fire_bfg(edict_t *self, vec3_t start, vec3_t aimdir,
-		int damage, int speed, int kick, float damage_radius,
-		int flashtype);
+	int damage, int speed, int kick, float damage_radius,
+	int flashtype);
 qboolean guncmdr_model_ok(edict_t *self); /* optech2: guncmdr.c */
 void SP_monster_guncmdr_rerelease(edict_t *self); /* optech2: guncmdr.c */
 void monster_muzzleflash2(const edict_t *self, const vec3_t start, int flashtype); /* optech2 */
 void monster_fire_ionripper(edict_t *self, vec3_t start, vec3_t dir, int damage,
-		int speed, int flashtype, int effect);
+	int speed, int flashtype, int effect);
 void monster_fire_heat(edict_t *self, vec3_t start, vec3_t dir, int damage,
-		int speed, int flashtype);
+	int speed, int flashtype);
 void monster_fire_heatbeam(edict_t *self, vec3_t start, vec3_t dir, vec3_t offset,
-		int damage, int kick, int flashtype);
+	int damage, int kick, int flashtype);
 void monster_dabeam(edict_t *self);
 void monster_fire_blueblaster(edict_t *self, const vec3_t start, const vec3_t aimdir, int damage,
-		int speed, int flashtype, int effect);
+	int speed, int flashtype, int effect);
 
 void M_droptofloor(edict_t *ent);
 void monster_dynamic_action(edict_t *self, const char *action, int select);
@@ -1250,9 +1249,9 @@ void monster_dynamic_die_noanim(edict_t *self, edict_t *inflictor, edict_t *atta
 void monster_dynamic_dead(edict_t *self);
 void monster_dynamic_attack(edict_t *self);
 void monster_dynamic_pain(edict_t *self, edict_t *other /* unused */,
-		float kick /* unused */, int damage);
+	float kick /* unused */, int damage);
 void monster_dynamic_pain_noanim(edict_t *self, edict_t *other /* unused */,
-		float kick /* unused */, int damage);
+	float kick /* unused */, int damage);
 void monster_dynamic_sight(edict_t *self, edict_t *other /* unused */);
 void monster_think(edict_t *self);
 void monster_sync_scale_mins_maxs(edict_t *self);
@@ -1275,9 +1274,9 @@ void M_ProjectFlashSource(const edict_t *self, const vec3_t offset, const vec3_t
 qboolean M_CheckClearShot(edict_t *self, const vec3_t offset, vec3_t start); /* optech2 */
 
 void monster_fire_blaster2(edict_t *self, vec3_t start, vec3_t dir, int damage,
-		int speed, int flashtype, int effect);
+	int speed, int flashtype, int effect);
 void monster_fire_tracker(edict_t *self, vec3_t start, vec3_t dir, int damage,
-		int speed, edict_t *enemy, int flashtype);
+	int speed, edict_t *enemy, int flashtype);
 void stationarymonster_start(edict_t *self);
 void monster_done_dodge(edict_t *self);
 
@@ -1288,7 +1287,7 @@ edict_t *ThrowGib(edict_t *self, const char *gibname, int damage, gibtype_t type
 void BecomeExplosion1(edict_t *self);
 void ThrowHeadACID(edict_t *self, const char *gibname, int damage, gibtype_t type);
 void ThrowGibACID(edict_t *self, const char *gibname, int damage, gibtype_t type);
-void barrel_delay (edict_t *self, edict_t *inflictor, edict_t *attacker, int damage, const vec3_t point);
+void barrel_delay(edict_t *self, edict_t *inflictor, edict_t *attacker, int damage, const vec3_t point);
 void SP_misc_teleporter_dest(edict_t *ent);
 void barrel_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
 	const csurface_t *surf /*unused */);
@@ -1317,44 +1316,44 @@ qboolean ai_checkattack(edict_t *self);
 void ThrowDebris(edict_t *self, char *modelname, float speed, vec3_t origin);
 qboolean fire_hit(edict_t *self, vec3_t aim, int damage, int kick);
 void fire_bullet(edict_t *self, vec3_t start, vec3_t aimdir, int damage,
-		int kick, int hspread, int vspread, int mod);
+	int kick, int hspread, int vspread, int mod);
 void fire_pistol_bolt(edict_t *self, vec3_t start, vec3_t dir, int damage, int speed);
 void fire_shotgun(edict_t *self, vec3_t start, vec3_t aimdir, int damage,
-		int kick, int hspread, int vspread, int count, int mod);
+	int kick, int hspread, int vspread, int count, int mod);
 void fire_blaster(edict_t *self, const vec3_t start, const vec3_t aimdir, int damage,
-		int speed, int effect, qboolean hyper);
+	int speed, int effect, qboolean hyper);
 void fire_grenade(edict_t *self, vec3_t start, vec3_t aimdir, int damage,
-		int speed, float timer, float damage_radius, qboolean monster);
+	int speed, float timer, float damage_radius, qboolean monster);
 void fire_grenade2(edict_t *self, vec3_t start, vec3_t aimdir, int damage,
-		int speed, float timer, float damage_radius, qboolean held);
+	int speed, float timer, float damage_radius, qboolean held);
 void fire_rocket(edict_t *self, vec3_t start, vec3_t dir, int damage,
-		int speed, float damage_radius, int radius_damage);
+	int speed, float damage_radius, int radius_damage);
 void fire_rail(edict_t *self, vec3_t start, vec3_t aimdir, int damage, int kick);
 void fire_bfg(edict_t *self, vec3_t start, vec3_t dir, int damage,
-		int speed, float damage_radius);
+	int speed, float damage_radius);
 void fire_ionripper(edict_t *self, vec3_t start, vec3_t dir, int damage,
-		int speed, int effect);
+	int speed, int effect);
 void fire_heat(edict_t *self, vec3_t start, vec3_t dir, int damage, int speed,
-		float damage_radius, int radius_damage);
+	float damage_radius, int radius_damage);
 void fire_heatbeam(edict_t *self, vec3_t start, vec3_t aimdir, vec3_t offset,
-		int damage, int kick, qboolean monster);
+	int damage, int kick, qboolean monster);
 void fire_blueblaster(edict_t *self, const vec3_t start, const vec3_t aimdir, int damage,
-		int speed, int effect);
+	int speed, int effect);
 void fire_plasma(edict_t *self, vec3_t start, vec3_t dir, int damage, int speed,
-		float damage_radius, int radius_damage);
+	float damage_radius, int radius_damage);
 void fire_trap(edict_t *self, vec3_t start, vec3_t aimdir, int damage,
-		int speed, float timer, float damage_radius, qboolean held);
+	int speed, float timer, float damage_radius, qboolean held);
 void fire_flaregun(edict_t *self, vec3_t start, vec3_t aimdir, int damage,
-		int speed, float timer, float damage_radius);
+	int speed, float timer, float damage_radius);
 void fire_deatom(edict_t *self, const vec3_t start, vec3_t aimdir, int damage,
-		int speed);
+	int speed);
 void fire_plasma_bolt(edict_t *self, const vec3_t start, const vec3_t aimdir, int damage,
-		int speed, int plasma_type);
+	int speed, int plasma_type);
 void fire_hellfury_projectile(edict_t *self, const vec3_t start, const vec3_t aimdir, int damage,
-		int speed, float damage_radius, int radius_damage);
+	int speed, float damage_radius, int radius_damage);
 void detpack_detonate(edict_t *self);
 edict_t *fire_detpack(edict_t *self, vec3_t start, vec3_t aimdir, int damage,
-			float damage_radius, float speed, float timer);
+	float damage_radius, float speed, float timer);
 void fire_proximity_mine(edict_t *self, vec3_t start, vec3_t aimdir, int speed);
 void fire_dod(edict_t *self, vec3_t start, vec3_t dir);
 qboolean fire_iredlaser(edict_t *self, vec3_t start, vec3_t dir, float timer,
@@ -1398,7 +1397,7 @@ void ClientBeginServerFrame(edict_t *ent);
 /* g_player.c */
 void player_pain(edict_t *self, edict_t *other, float kick, int damage);
 void player_die(edict_t *self, edict_t *inflictor, edict_t *attacker,
-		int damage, const vec3_t point);
+	int damage, const vec3_t point);
 
 /* g_svcmds.c */
 void ServerCommand(void);
@@ -1427,10 +1426,10 @@ void Move_Calc(edict_t *ent, vec3_t dest, void (*func)(edict_t *));
 /* g_pweapon.c */
 void PlayerNoise(edict_t *who, vec3_t where, int type);
 void P_ProjectSource(const edict_t *ent, const vec3_t distance,
-		vec3_t forward, const vec3_t right, vec3_t result);
+	vec3_t forward, const vec3_t right, vec3_t result);
 void Weapon_Generic(edict_t *ent, int FRAME_ACTIVATE_LAST, int FRAME_FIRE_LAST,
-		int FRAME_IDLE_LAST, int FRAME_DEACTIVATE_LAST, const int *pause_frames,
-		const int *fire_frames, void (*fire)(edict_t *ent));
+	int FRAME_IDLE_LAST, int FRAME_DEACTIVATE_LAST, const int *pause_frames,
+	const int *fire_frames, void (*fire)(edict_t *ent));
 qboolean Pickup_Weapon(edict_t *ent, edict_t *other);
 void Use_Weapon(edict_t *ent, const gitem_t *item);
 void Use_Weapon2(edict_t *ent, const gitem_t *item);
@@ -1502,26 +1501,26 @@ void SpawnEntities(const char *mapname, char *entities, const char *spawnpoint);
 void ReinitGameEntities(int ent_cnt);
 
 void fire_flechette(edict_t *self, vec3_t start, vec3_t dir, int damage,
-		int speed, int kick);
+	int speed, int kick);
 void fire_prox(edict_t *self, vec3_t start, vec3_t aimdir, int damage_multiplier,
-		int speed);
+	int speed);
 void fire_nuke(edict_t *self, vec3_t start, vec3_t aimdir, int speed);
 void fire_flame(edict_t *self, vec3_t start, vec3_t aimdir, int damage,
-		int speed);
+	int speed);
 void fire_burst(edict_t *self, vec3_t start, vec3_t aimdir, int damage,
-		int speed);
+	int speed);
 void fire_maintain(edict_t *, edict_t *, vec3_t start, vec3_t aimdir,
-		int damage, int speed);
+	int damage, int speed);
 void fire_incendiary_grenade(edict_t *self, vec3_t start, vec3_t aimdir,
-		int damage, int speed, float timer, float damage_radius);
+	int damage, int speed, float timer, float damage_radius);
 void fire_player_melee(edict_t *self, vec3_t start, vec3_t aim, int reach,
-		int damage, int kick, int quiet, int mod);
+	int damage, int kick, int quiet, int mod);
 void fire_tesla(edict_t *self, vec3_t start, vec3_t aimdir, int damage_multiplier,
-		int speed);
+	int speed);
 void fire_blaster2(edict_t *self, vec3_t start, vec3_t dir, int damage,
-		int speed, int effect, qboolean hyper);
+	int speed, int effect, qboolean hyper);
 void fire_tracker(edict_t *self, vec3_t start, vec3_t dir, int damage,
-		int speed, edict_t *enemy);
+	int speed, edict_t *enemy);
 
 /* g_newai.c */
 qboolean blind_rocket_ok(edict_t *self, vec3_t start, vec3_t right, vec3_t target, float ofs,
@@ -1541,7 +1540,7 @@ edict_t *CheckForBadArea(edict_t *ent);
 qboolean MarkTeslaArea(const edict_t *self, edict_t *tesla);
 void InitHintPaths(void);
 void PredictAim(edict_t *target, vec3_t start, float bolt_speed, qboolean eye_height,
-		float offset, vec3_t aimdir, vec3_t aimpoint);
+	float offset, vec3_t aimdir, vec3_t aimpoint);
 qboolean below(edict_t *self, edict_t *other);
 void drawbbox(edict_t *self);
 void M_MonsterDodge(edict_t *self, edict_t *attacker, float eta, trace_t *tr, qboolean gravity);
@@ -1584,19 +1583,19 @@ void P_ToggleFlashlight(edict_t *ent, qboolean state);
 void P_SetAnimGroup(edict_t *ent, const char *animname,
 	int firstframe, int lastframe, int select);
 edict_t *CreateFlyMonster(vec3_t origin, vec3_t angles, vec3_t mins,
-		vec3_t maxs, const char *classname);
+	vec3_t maxs, const char *classname);
 edict_t *CreateGroundMonster(vec3_t origin, vec3_t angles, vec3_t entMins,
-		vec3_t entMaxs, const char *classname, int height);
+	vec3_t entMaxs, const char *classname, int height);
 qboolean FindSpawnPoint(vec3_t startpoint, const vec3_t mins, const vec3_t maxs,
-		vec3_t spawnpoint, float maxMoveUp);
+	vec3_t spawnpoint, float maxMoveUp);
 qboolean CheckSpawnPoint(const vec3_t origin, const vec3_t mins, const vec3_t maxs);
 qboolean CheckGroundSpawnPoint(const vec3_t origin, const vec3_t entMins, const vec3_t entMaxs,
-		float height, float gravity);
+	float height, float gravity);
 void SpawnGrow_Spawn(const vec3_t startpos, int size);
 void Widowlegs_Spawn(const vec3_t startpos, vec3_t angles);
 void ThrowSmallStuff(edict_t *self, const vec3_t point);
 void ThrowWidowGibSized(edict_t *self, char *gibname, int damage, gibtype_t type,
-		const vec3_t startpos, int hitsound, qboolean fade);
+	const vec3_t startpos, int hitsound, qboolean fade);
 void spawngrow_think(edict_t *self);
 
 /* p_client.c */
@@ -1617,7 +1616,7 @@ void MakronToss(edict_t *self);
 void MakronPrecache(void);
 
 /* boss3 */
-void Use_Boss3(edict_t * ent, edict_t * other, edict_t * activator);
+void Use_Boss3(edict_t *ent, edict_t *other, edict_t *activator);
 
 /* boss5 */
 void BossExplode2(edict_t *self);
@@ -1627,10 +1626,10 @@ void BossExplode(edict_t *self);
 
 /* ============================================================================ */
 
-#include "ai.h"//JABot
+#include "ai.h" //JABot
 
 /* client_t->anim_priority */
-#define ANIM_BASIC 0            /* stand / run */
+#define ANIM_BASIC 0 /* stand / run */
 #define ANIM_WAVE 1
 #define ANIM_JUMP 2
 #define ANIM_PAIN 3
@@ -1655,8 +1654,8 @@ typedef struct
 	char netname[16];
 	int hand;
 
-	qboolean connected;             /* a loadgame will leave valid entities that
-	                                   just don't have a connection yet */
+	qboolean connected; /* a loadgame will leave valid entities that
+						   just don't have a connection yet */
 
 	/* values saved and restored from
 	   edicts when changing levels */
@@ -1680,14 +1679,14 @@ typedef struct
 	const gitem_t *weapon;
 	const gitem_t *lastweapon;
 
-	int power_cubes;            /* used for tracking the cubes in coop games */
-	int score;                  /* for calculating total unit score in coop games */
+	int power_cubes; /* used for tracking the cubes in coop games */
+	int score; /* for calculating total unit score in coop games */
 
 	int game_helpchanged;
 	int helpchanged;
 
-	qboolean spectator;         /* client is a spectator */
-	int chasetoggle;       /* Chasetoggle */
+	qboolean spectator; /* client is a spectator */
+	int chasetoggle; /* Chasetoggle */
 
 	int max_tesla;
 	int max_prox;
@@ -1706,10 +1705,10 @@ typedef struct
 /* client data that stays across deathmatch respawns */
 typedef struct
 {
-	client_persistant_t coop_respawn;   /* what to set client->pers to on a respawn */
-	int enterframe;                 /* level.framenum the client entered the game */
-	int score;                      /* frags, etc */
-	int ctf_team;                   /* CTF team */
+	client_persistant_t coop_respawn; /* what to set client->pers to on a respawn */
+	int enterframe; /* level.framenum the client entered the game */
+	int score; /* frags, etc */
+	int ctf_team; /* CTF team */
 	int ctf_state;
 	float ctf_lasthurtcarrier;
 	float ctf_lastreturnedflag;
@@ -1717,14 +1716,14 @@ typedef struct
 	float ctf_lastfraggedcarrier;
 	qboolean id_state;
 	float lastidtime;
-	qboolean voted;    /* for elections */
+	qboolean voted; /* for elections */
 	qboolean ready;
 	qboolean admin;
 	struct ghost_s *ghost; /* for ghost codes */
-	vec3_t cmd_angles;              /* angles sent over in the last command */
+	vec3_t cmd_angles; /* angles sent over in the last command */
 	int game_helpchanged;
 	int helpchanged;
-	qboolean spectator;             /* client is a spectator */
+	qboolean spectator; /* client is a spectator */
 } client_respawn_t;
 
 /*
@@ -1743,19 +1742,19 @@ typedef struct pmenuhnd_s
 struct gclient_s
 {
 	/* known to server */
-	player_state_t ps;              /* communicated by server to clients */
+	player_state_t ps; /* communicated by server to clients */
 	int ping;
 
 	/* private to game */
-	short ps_rrstats[MAX_XSTATS];     /* fast status bar updates */
+	short ps_rrstats[MAX_XSTATS]; /* fast status bar updates */
 	client_persistant_t pers;
 	client_respawn_t resp;
-	pmove_state_t old_pmove;        /* for detecting out-of-pmove changes */
+	pmove_state_t old_pmove; /* for detecting out-of-pmove changes */
 
-	qboolean showscores;            /* set layout stat */
-	qboolean inmenu;                /* in menu */
-	pmenuhnd_t *menu;               /* current menu */
-	qboolean showinventory;         /* set layout stat */
+	qboolean showscores; /* set layout stat */
+	qboolean inmenu; /* in menu */
+	pmenuhnd_t *menu; /* current menu */
+	qboolean showinventory; /* set layout stat */
 	qboolean showhelp;
 	qboolean showradar;
 	qboolean showhelpicon;
@@ -1783,24 +1782,24 @@ struct gclient_s
 
 	/* sum up damage over an entire frame, so
 	   shotgun blasts give a single big kick */
-	int damage_armor;               /* damage absorbed by armor */
-	int damage_parmor;              /* damage absorbed by power armor */
-	int damage_blood;               /* damage taken out of health */
-	int damage_knockback;           /* impact damage */
-	vec3_t damage_from;             /* origin for vector calculation */
+	int damage_armor; /* damage absorbed by armor */
+	int damage_parmor; /* damage absorbed by power armor */
+	int damage_blood; /* damage taken out of health */
+	int damage_knockback; /* impact damage */
+	vec3_t damage_from; /* origin for vector calculation */
 
-	float killer_yaw;               /* when dead, look at killer */
+	float killer_yaw; /* when dead, look at killer */
 
 	weaponstate_t weaponstate;
-	vec3_t kick_angles;				/* weapon kicks */
+	vec3_t kick_angles; /* weapon kicks */
 	vec3_t kick_origin;
-	float v_dmg_roll, v_dmg_pitch, v_dmg_time;          /* damage kicks */
-	float fall_time, fall_value;    /* for view drop on fall */
+	float v_dmg_roll, v_dmg_pitch, v_dmg_time; /* damage kicks */
+	float fall_time, fall_value; /* for view drop on fall */
 	float damage_alpha;
 	float bonus_alpha;
 	vec3_t damage_blend;
-	vec3_t v_angle;                 /* aiming direction */
-	float bobtime;                  /* so off-ground doesn't change it */
+	vec3_t v_angle; /* aiming direction */
+	float bobtime; /* so off-ground doesn't change it */
 	vec3_t oldviewangles;
 	vec3_t gun_sway; /* optech2: view turn over 0.1 s, smoothed across server frames, for gun sway */
 	vec3_t oldvelocity;
@@ -1809,7 +1808,7 @@ struct gclient_s
 	int old_waterlevel;
 	int breather_sound;
 
-	int machinegun_shots;           /* for weapon raising */
+	int machinegun_shots; /* for weapon raising */
 
 	/* animation vars */
 	int anim_end;
@@ -1835,25 +1834,25 @@ struct gclient_s
 
 	float pickup_msg_time;
 
-	float flood_locktill;           /* locked from talking */
-	float flood_when[10];           /* when messages were said */
-	int flood_whenhead;             /* head pointer for when said */
+	float flood_locktill; /* locked from talking */
+	float flood_when[10]; /* when messages were said */
+	int flood_whenhead; /* head pointer for when said */
 
-	float respawn_time;             /* can respawn when time > this */
+	float respawn_time; /* can respawn when time > this */
 	int coop_respawn_state; /* optech2: why a dead coop player waits (COOP_RESPAWN_) */
 	float last_damage_time; /* optech2: hurt recently until this (coop squad respawn) */
 	float last_firing_time; /* optech2: fired recently until this (coop squad respawn) */
 
-	edict_t *chase_target;          /* player we are chasing */
-	qboolean update_chase;          /* need to update chase info? */
+	edict_t *chase_target; /* player we are chasing */
+	qboolean update_chase; /* need to update chase info? */
 
-	void *ctf_grapple;              /* entity of grapple */
-	int ctf_grapplestate;               /* true if pulling */
-	float ctf_grapplereleasetime;       /* time of grapple release */
-	float ctf_regentime;            /* regen tech */
+	void *ctf_grapple; /* entity of grapple */
+	int ctf_grapplestate; /* true if pulling */
+	float ctf_grapplereleasetime; /* time of grapple release */
+	float ctf_regentime; /* regen tech */
 	float ctf_techsndtime;
 	float ctf_lasttechmsg;
-	float menutime;                 /* time to update menu */
+	float menutime; /* time to update menu */
 	qboolean menudirty;
 
 	float double_framenum;
@@ -1861,7 +1860,7 @@ struct gclient_s
 	float nuke_framenum;
 	float tracker_pain_framenum;
 
-	edict_t *owned_sphere;          /* this points to the player's sphere */
+	edict_t *owned_sphere; /* this points to the player's sphere */
 
 	/* Third person view */
 	int chasetoggle;
@@ -1876,7 +1875,7 @@ struct gclient_s
 	height_fog_t heightfog;
 
 	/* ReRelease landmark */
-	const char* landmark_name;
+	const char *landmark_name;
 
 	/* optech2: the re-release's free fall: one landing without damage
 	   (trigger_safe_fall), and quiet landings until landmark_noise_time */
@@ -1884,7 +1883,8 @@ struct gclient_s
 	float landmark_noise_time;
 };
 
-typedef struct {
+typedef struct
+{
 	vec3_t color;
 	float density;
 	float sky_factor;
@@ -1899,7 +1899,8 @@ typedef struct {
 	char *afog;
 } edictfog_t;
 
-typedef struct {
+typedef struct
+{
 	float falloff;
 	float density;
 	vec3_t start_color;
@@ -1957,18 +1958,18 @@ typedef struct
 struct edict_s
 {
 	entity_state_t s;
-	struct gclient_s *client;       /* NULL if not a player the server expects the first part
-	                                   of gclient_s to be a player_state_t but the rest of it is
-									   opaque */
+	struct gclient_s *client; /* NULL if not a player the server expects the first part
+								 of gclient_s to be a player_state_t but the rest of it is
+								 opaque */
 
 	qboolean inuse;
 	int linkcount;
 
-	link_t area;                    /* linked to a division node or leaf */
+	link_t area; /* linked to a division node or leaf */
 
-	int num_clusters;               /* if -1, use headnode instead */
+	int num_clusters; /* if -1, use headnode instead */
 	int clusternums[MAX_ENT_CLUSTERS];
-	int headnode;                   /* unused if num_clusters != -1 */
+	int headnode; /* unused if num_clusters != -1 */
 	int areanum, areanum2;
 
 	/* ================================ */
@@ -1992,7 +1993,7 @@ struct edict_s
 	int flags;
 
 	char *model;
-	float freetime;                 /* sv.time when the object was freed */
+	float freetime; /* sv.time when the object was freed */
 
 	/* only used locally in game, not by server */
 	char *message;
@@ -2001,7 +2002,7 @@ struct edict_s
 
 	float timestamp;
 
-	float angle;					/* set in qe3, -1 = up, -2 = down */
+	float angle; /* set in qe3, -1 = up, -2 = down */
 	char *target;
 	const char *targetname;
 	char *killtarget;
@@ -2030,8 +2031,8 @@ struct edict_s
 	vec3_t push_remainder; /* optech2: part of the last push lost to 1/8 unit rounding, added to the next one */
 	int mass;
 	float air_finished;
-	float gravity;              /* per entity gravity multiplier (1.0 is normal) */
-	                            /* use for lowgrav artifact, flares */
+	float gravity; /* per entity gravity multiplier (1.0 is normal) */
+	/* use for lowgrav artifact, flares */
 
 	edict_t *goalentity;
 	edict_t *movetarget;
@@ -2043,17 +2044,17 @@ struct edict_s
 	void (*think)(edict_t *self);
 	void (*blocked)(edict_t *self, edict_t *other);
 	void (*touch)(edict_t *self, edict_t *other, const cplane_t *plane,
-			const csurface_t *surf);
+		const csurface_t *surf);
 	void (*use)(edict_t *self, edict_t *other, edict_t *activator);
 	void (*pain)(edict_t *self, edict_t *other, float kick, int damage);
 	void (*die)(edict_t *self, edict_t *inflictor, edict_t *attacker,
-			int damage, const vec3_t point);
+		int damage, const vec3_t point);
 
-	float touch_debounce_time;		/* now also used by fixbots for timeouts when getting stuck */
+	float touch_debounce_time; /* now also used by fixbots for timeouts when getting stuck */
 	float pain_debounce_time;
 	float damage_debounce_time;
-	float fly_sound_debounce_time;	/* now also used by insane marines to store pain sound timeout */
-									/* and by fixbots for storing object_repair timeout when getting stuck */
+	float fly_sound_debounce_time; /* now also used by insane marines to store pain sound timeout */
+	/* and by fixbots for storing object_repair timeout when getting stuck */
 	float last_move_time;
 
 	int health;
@@ -2077,18 +2078,18 @@ struct edict_s
 	float show_hostile;
 	float powerarmor_time;
 
-	const char *map;                  /* target_changelevel */
+	const char *map; /* target_changelevel */
 
-	int viewheight;             /* height above origin where eyesight is determined */
+	int viewheight; /* height above origin where eyesight is determined */
 	int takedamage;
-	int dmg;                    /* base damage */
-	int dmg_range;              /* additional damage range */
-	vec3_t damage_aim;          /* aim for dynamic animation damage */
-	gibtype_t gib;              /* default gib type */
-	const char *gibtype;        /* gib value from level entity */
+	int dmg; /* base damage */
+	int dmg_range; /* additional damage range */
+	vec3_t damage_aim; /* aim for dynamic animation damage */
+	gibtype_t gib; /* default gib type */
+	const char *gibtype; /* gib value from level entity */
 	int radius_dmg;
 	float dmg_radius;
-	int sounds;                 /* now also used for player death sound aggregation */
+	int sounds; /* now also used for player death sound aggregation */
 	int count;
 
 	edict_t *chain;
@@ -2100,7 +2101,7 @@ struct edict_s
 	edict_t *teamchain;
 	edict_t *teammaster;
 
-	edict_t *mynoise;           /* can go in client only */
+	edict_t *mynoise; /* can go in client only */
 	edict_t *mynoise2;
 
 	int noise_index;
@@ -2110,7 +2111,7 @@ struct edict_s
 
 	/* timing variables */
 	float wait;
-	float delay;                /* before firing targets */
+	float delay; /* before firing targets */
 	float random;
 
 	float last_sound_time;
@@ -2124,9 +2125,9 @@ struct edict_s
 	/* move this to clientinfo? */
 	int light_level;
 
-	int style;                  /* also used as areaportal number */
+	int style; /* also used as areaportal number */
 
-	const gitem_t *item;              /* for bonus items */
+	const gitem_t *item; /* for bonus items */
 
 	/* common data blocks */
 	moveinfo_t moveinfo;
@@ -2190,8 +2191,8 @@ struct edict_s
 #define SPHERE_FLAGS 0xFF00
 
 /* deathmatch games */
-#define     RDM_TAG 2
-#define     RDM_DEATHBALL 3
+#define RDM_TAG 2
+#define RDM_DEATHBALL 3
 
 typedef struct dm_game_rs
 {
@@ -2247,15 +2248,15 @@ typedef struct pmenu_s
 } pmenu_t;
 
 pmenuhnd_t *PMenu_Open(edict_t *ent,
-		pmenu_t *entries,
-		int cur,
-		int num,
-		void *arg);
+	pmenu_t *entries,
+	int cur,
+	int num,
+	void *arg);
 void PMenu_Close(edict_t *ent);
 void PMenu_UpdateEntry(pmenu_t *entry,
-		const char *text,
-		int align,
-		SelectFunc_t SelectFunc);
+	const char *text,
+	int align,
+	SelectFunc_t SelectFunc);
 void PMenu_Do_Update(edict_t *ent);
 void PMenu_Update(edict_t *ent);
 void PMenu_Next(edict_t *ent);
@@ -2267,7 +2268,7 @@ void PMenu_Select(edict_t *ent);
  */
 
 #define CTF_VERSION 1.52
-#define CTF_VSTRING2(x) # x
+#define CTF_VSTRING2(x) #x
 #define CTF_VSTRING(x) CTF_VSTRING2(x)
 #define CTF_STRING_VERSION CTF_VSTRING(CTF_VERSION)
 
@@ -2362,32 +2363,32 @@ extern char *ctf_statusbar;
 #define DF_ARMOR_PROTECT 262144
 #define DF_CTF_NO_TECH 524288
 
-#define CTF_CAPTURE_BONUS 15        /* what you get for capture */
-#define CTF_TEAM_BONUS 10           /* what your team gets for capture */
-#define CTF_RECOVERY_BONUS 1        /* what you get for recovery */
-#define CTF_FLAG_BONUS 0            /* what you get for picking up enemy flag */
-#define CTF_FRAG_CARRIER_BONUS 2    /* what you get for fragging enemy flag carrier */
-#define CTF_FLAG_RETURN_TIME 40     /* seconds until auto return */
+#define CTF_CAPTURE_BONUS 15 /* what you get for capture */
+#define CTF_TEAM_BONUS 10 /* what your team gets for capture */
+#define CTF_RECOVERY_BONUS 1 /* what you get for recovery */
+#define CTF_FLAG_BONUS 0 /* what you get for picking up enemy flag */
+#define CTF_FRAG_CARRIER_BONUS 2 /* what you get for fragging enemy flag carrier */
+#define CTF_FLAG_RETURN_TIME 40 /* seconds until auto return */
 
-#define CTF_CARRIER_DANGER_PROTECT_BONUS 2      /* bonus for fraggin someone who has recently hurt your flag carrier */
-#define CTF_CARRIER_PROTECT_BONUS 1             /* bonus for fraggin someone while either you or your target are near your flag carrier */
-#define CTF_FLAG_DEFENSE_BONUS 1                /* bonus for fraggin someone while either you or your target are near your flag */
-#define CTF_RETURN_FLAG_ASSIST_BONUS 1          /* awarded for returning a flag that causes a capture to happen almost immediately */
-#define CTF_FRAG_CARRIER_ASSIST_BONUS 2         /* award for fragging a flag carrier if a capture happens almost immediately */
+#define CTF_CARRIER_DANGER_PROTECT_BONUS 2 /* bonus for fraggin someone who has recently hurt your flag carrier */
+#define CTF_CARRIER_PROTECT_BONUS 1 /* bonus for fraggin someone while either you or your target are near your flag carrier */
+#define CTF_FLAG_DEFENSE_BONUS 1 /* bonus for fraggin someone while either you or your target are near your flag */
+#define CTF_RETURN_FLAG_ASSIST_BONUS 1 /* awarded for returning a flag that causes a capture to happen almost immediately */
+#define CTF_FRAG_CARRIER_ASSIST_BONUS 2 /* award for fragging a flag carrier if a capture happens almost immediately */
 
-#define CTF_TARGET_PROTECT_RADIUS 400           /* the radius around an object being defended where a target will be worth extra frags */
-#define CTF_ATTACKER_PROTECT_RADIUS 400         /* the radius around an object being defended where an attacker will get extra frags when making kills */
+#define CTF_TARGET_PROTECT_RADIUS 400 /* the radius around an object being defended where a target will be worth extra frags */
+#define CTF_ATTACKER_PROTECT_RADIUS 400 /* the radius around an object being defended where an attacker will get extra frags when making kills */
 
 #define CTF_CARRIER_DANGER_PROTECT_TIMEOUT 8
 #define CTF_FRAG_CARRIER_ASSIST_TIMEOUT 10
 #define CTF_RETURN_FLAG_ASSIST_TIMEOUT 10
 
-#define CTF_AUTO_FLAG_RETURN_TIMEOUT 30         /* number of seconds before dropped flag auto-returns */
+#define CTF_AUTO_FLAG_RETURN_TIMEOUT 30 /* number of seconds before dropped flag auto-returns */
 
-#define CTF_TECH_TIMEOUT 60                     /* seconds before techs spawn again */
+#define CTF_TECH_TIMEOUT 60 /* seconds before techs spawn again */
 
-#define CTF_GRAPPLE_SPEED 650                   /* speed of grapple in flight */
-#define CTF_GRAPPLE_PULL_SPEED 650              /* speed player is pulled at */
+#define CTF_GRAPPLE_SPEED 650 /* speed of grapple in flight */
+#define CTF_GRAPPLE_PULL_SPEED 650 /* speed player is pulled at */
 
 void CTFInit(void);
 void CTFSpawn(void);
@@ -2474,13 +2475,13 @@ void SP_info_teleport_destination(edict_t *self);
 void CTFSetPowerUpEffect(edict_t *ent, int def);
 
 edict_t *Sphere_Spawn(edict_t *owner, int spawnflags);
-qboolean Pickup_Adrenaline(edict_t * ent, edict_t * other);
-qboolean Pickup_Armor(edict_t * ent, edict_t * other);
-qboolean Pickup_Doppleganger(edict_t * ent, edict_t * other);
-qboolean Pickup_Health(edict_t * ent, edict_t * other);
-qboolean Pickup_Nuke(edict_t * ent, edict_t * other);
-qboolean Pickup_PowerArmor(edict_t * ent, edict_t * other);
-qboolean Pickup_Sphere(edict_t * ent, edict_t * other);
+qboolean Pickup_Adrenaline(edict_t *ent, edict_t *other);
+qboolean Pickup_Armor(edict_t *ent, edict_t *other);
+qboolean Pickup_Doppleganger(edict_t *ent, edict_t *other);
+qboolean Pickup_Health(edict_t *ent, edict_t *other);
+qboolean Pickup_Nuke(edict_t *ent, edict_t *other);
+qboolean Pickup_PowerArmor(edict_t *ent, edict_t *other);
+qboolean Pickup_Sphere(edict_t *ent, edict_t *other);
 
 void CopyToBodyQue(edict_t *ent);
 void Use_Plat(edict_t *ent, edict_t *other, edict_t *activator);

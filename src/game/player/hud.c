@@ -608,7 +608,7 @@ DeathmatchScoreboardMessage(edict_t *ent, edict_t *killer)
 		if (tag)
 		{
 			Com_sprintf(entry, sizeof(entry),
-					"xv %i yv %i picn %s ", x + 32, y, tag);
+				"xv %i yv %i picn %s ", x + 32, y, tag);
 			j = strlen(entry);
 
 			if (stringlength + j > 1024)
@@ -622,9 +622,9 @@ DeathmatchScoreboardMessage(edict_t *ent, edict_t *killer)
 
 		/* send the layout */
 		Com_sprintf(entry, sizeof(entry),
-				"client %i %i %i %i %i %i ",
-				x, y, sorted[i], cl->resp.score, cl->ping,
-				(level.framenum - cl->resp.enterframe) / 600);
+			"client %i %i %i %i %i %i ",
+			x, y, sorted[i], cl->resp.score, cl->ping,
+			(level.framenum - cl->resp.enterframe) / 600);
 		j = strlen(entry);
 
 		if (stringlength + j > 1024)
@@ -673,25 +673,25 @@ HelpComputerMessage(edict_t *ent)
 
 	/* send the layout */
 	Com_sprintf(string, sizeof(string),
-			"xv 32 yv 8 picn help " /* background */
-			"xv 202 yv 12 string2 \"%s\" " /* skill */
-			"xv 0 yv 24 cstring2 \"%s\" " /* level name */
-			"xv 0 yv 54 cstring2 \"%s\" " /* help 1 */
-			"xv 0 yv 110 cstring2 \"%s\" " /* help 2 */
-			"xv 50 yv 164 string2 \" %-9s %-8s %-9s\" "
-			"xv 50 yv 172 string2 \"%3i/%3i     %i/%i       %i/%i\" "
-			"%s", /* story */
-			sk,
-			level.level_name,
-			gi.LocalizationMessage(game.helpmessage1, NULL),
-			gi.LocalizationMessage(game.helpmessage2, NULL),
-			gi.LocalizationUIMessage("$g_pc_kills", "kills"),
-			gi.LocalizationUIMessage("$g_pc_goals", "goals"),
-			gi.LocalizationUIMessage("$g_pc_secrets", "secrets"),
-			level.killed_monsters, level.total_monsters,
-			level.found_goals, level.total_goals,
-			level.found_secrets, level.total_secrets,
-			level.story_active ? " story ": "");
+		"xv 32 yv 8 picn help " /* background */
+		"xv 202 yv 12 string2 \"%s\" " /* skill */
+		"xv 0 yv 24 cstring2 \"%s\" " /* level name */
+		"xv 0 yv 54 cstring2 \"%s\" " /* help 1 */
+		"xv 0 yv 110 cstring2 \"%s\" " /* help 2 */
+		"xv 50 yv 164 string2 \" %-9s %-8s %-9s\" "
+		"xv 50 yv 172 string2 \"%3i/%3i     %i/%i       %i/%i\" "
+		"%s", /* story */
+		sk,
+		level.level_name,
+		gi.LocalizationMessage(game.helpmessage1, NULL),
+		gi.LocalizationMessage(game.helpmessage2, NULL),
+		gi.LocalizationUIMessage("$g_pc_kills", "kills"),
+		gi.LocalizationUIMessage("$g_pc_goals", "goals"),
+		gi.LocalizationUIMessage("$g_pc_secrets", "secrets"),
+		level.killed_monsters, level.total_monsters,
+		level.found_goals, level.total_goals,
+		level.found_secrets, level.total_secrets,
+		level.story_active ? " story " : "");
 
 	gi.WriteByte(svc_layout);
 	gi.WriteString(string);
@@ -736,8 +736,7 @@ G_SetStats_SelectedItem(gclient_t *cl)
 	}
 
 	cl->ps_rrstats[STAT_SELECTED_ITEM] = si;
-	cl->ps_rrstats[STAT_SELECTED_ICON] = (it && it->icon) ?
-		gi.imageindex(it->icon) : 0;
+	cl->ps_rrstats[STAT_SELECTED_ICON] = (it && it->icon) ? gi.imageindex(it->icon) : 0;
 }
 
 /*
@@ -875,8 +874,7 @@ G_SetStats(edict_t *ent)
 		{
 			/* ran out of cells for power armor */
 			ent->flags &= ~FL_POWER_ARMOR;
-			gi.sound(ent, CHAN_ITEM, gi.soundindex(
-							"misc/power2.wav"), 1, ATTN_NORM, 0);
+			gi.sound(ent, CHAN_ITEM, gi.soundindex("misc/power2.wav"), 1, ATTN_NORM, 0);
 			power_armor_type = 0;
 		}
 	}
@@ -924,20 +922,19 @@ G_SetStats(edict_t *ent)
 	else if (ent->client->quadfire_framenum > level.framenum)
 	{
 		ent->client->ps_rrstats[STAT_TIMER_ICON] = gi.imageindex("p_quadfire");
-		ent->client->ps_rrstats[STAT_TIMER] = (ent->client->quadfire_framenum
-				- level.framenum) / 10;
+		ent->client->ps_rrstats[STAT_TIMER] = (ent->client->quadfire_framenum - level.framenum) / 10;
 	}
 	else if (ent->client->invincible_framenum > level.framenum)
 	{
 		ent->client->ps_rrstats[STAT_TIMER_ICON] = gi.imageindex(
-				"p_invulnerability");
+			"p_invulnerability");
 		ent->client->ps_rrstats[STAT_TIMER] =
 			(ent->client->invincible_framenum - level.framenum) / 10;
 	}
 	else if (ent->client->invisible_framenum > level.framenum)
 	{
 		ent->client->ps_rrstats[STAT_TIMER_ICON] = gi.imageindex(
-				"p_cloaker");
+			"p_cloaker");
 		ent->client->ps_rrstats[STAT_TIMER] =
 			(ent->client->invisible_framenum - level.framenum) / 10;
 	}
@@ -981,7 +978,8 @@ G_SetStats(edict_t *ent)
 	{
 		ent->client->ps_rrstats[STAT_TIMER_ICON] = gi.imageindex("p_ir");
 		ent->client->ps_rrstats[STAT_TIMER] =
-			(ent->client->ir_framenum - level.framenum) / 10; }
+			(ent->client->ir_framenum - level.framenum) / 10;
+	}
 	else
 	{
 		ent->client->ps_rrstats[STAT_TIMER_ICON] = 0;
@@ -1160,8 +1158,8 @@ G_SetStats(edict_t *ent)
 		ent->client->ps_rrstats[STAT_HELPICON] = gi.imageindex("i_help");
 	}
 	else if (((ent->client->pers.hand == CENTER_HANDED) ||
-			  (ent->client->ps.fov > 91) ||
-			  (ent->client->chasetoggle)) &&
+				 (ent->client->ps.fov > 91) ||
+				 (ent->client->chasetoggle)) &&
 			 ent->client->pers.weapon)
 	{
 		const cvar_t *gun;
@@ -1170,7 +1168,7 @@ G_SetStats(edict_t *ent)
 		if (gun->value != 2)
 		{
 			ent->client->ps_rrstats[STAT_HELPICON] = FirstPersonWeaponIcon(
-					ent->client->pers.weapon);
+				ent->client->pers.weapon);
 		}
 		else
 		{
@@ -1259,7 +1257,7 @@ G_SetSpectatorStats(edict_t *ent)
 	if (cl->chase_target && cl->chase_target->inuse)
 	{
 		cl->ps_rrstats[STAT_CHASE] = CS_PLAYERSKINS +
-								   (cl->chase_target - g_edicts) - 1;
+									 (cl->chase_target - g_edicts) - 1;
 	}
 	else
 	{

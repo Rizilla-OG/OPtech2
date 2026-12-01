@@ -38,10 +38,10 @@ static qboolean draw_chars_has_alt;
 
 static GLuint vbo2D = 0, ebo2D = 0, vao2D = 0, vao2Dcolor = 0; // vao2D is for textured rendering, vao2Dcolor for color-only
 
-
 int gl3_num3Ddraws = 0, gl3_num2Ddraws = 0, gl3_numBufferVtxData = 0, gl3_numBufferUniforms = 0;
 
-typedef struct gl3_drawVert2D_s {
+typedef struct gl3_drawVert2D_s
+{
 	float x, y, s, t;
 } gl3_drawVert2D;
 
@@ -59,9 +59,8 @@ GL3_Draw_InitLocal(void)
 
 	draw_chars = R_LoadConsoleChars((findimage_t)GL3_FindImage);
 	/* Heretic 2 uses more than 128 symbols in image */
-	draw_chars_has_alt = (draw_chars && (
-		strcmp(draw_chars->name, "pics/misc/conchars.m8") &&
-		strcmp(draw_chars->name, "pics/misc/conchars.m32")));
+	draw_chars_has_alt = (draw_chars && (strcmp(draw_chars->name, "pics/misc/conchars.m8") &&
+											strcmp(draw_chars->name, "pics/misc/conchars.m32")));
 
 	// set up attribute layout for 2D textured rendering
 	glGenVertexArrays(1, &vao2D);
@@ -76,10 +75,10 @@ GL3_Draw_InitLocal(void)
 	glEnableVertexAttribArray(GL3_ATTRIB_POSITION);
 	// Note: the glVertexAttribPointer() configuration is stored in the VAO, not the shader or sth
 	//       (that's why I use one VAO per 2D shader)
-	qglVertexAttribPointer(GL3_ATTRIB_POSITION, 2, GL_FLOAT, GL_FALSE, 4*sizeof(float), 0);
+	qglVertexAttribPointer(GL3_ATTRIB_POSITION, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), 0);
 
 	glEnableVertexAttribArray(GL3_ATTRIB_TEXCOORD);
-	qglVertexAttribPointer(GL3_ATTRIB_TEXCOORD, 2, GL_FLOAT, GL_FALSE, 4*sizeof(float), 2*sizeof(float));
+	qglVertexAttribPointer(GL3_ATTRIB_TEXCOORD, 2, GL_FLOAT, GL_FALSE, 4 * sizeof(float), 2 * sizeof(float));
 
 	// set up attribute layout for 2D flat color rendering
 
@@ -91,7 +90,7 @@ GL3_Draw_InitLocal(void)
 	GL3_UseProgram(gl3state.si2Dcolor.shaderProgram);
 
 	glEnableVertexAttribArray(GL3_ATTRIB_POSITION);
-	qglVertexAttribPointer(GL3_ATTRIB_POSITION, 2, GL_FLOAT, GL_FALSE, 2*sizeof(float), 0);
+	qglVertexAttribPointer(GL3_ATTRIB_POSITION, 2, GL_FLOAT, GL_FALSE, 2 * sizeof(float), 0);
 
 	GL3_BindVAO(0);
 }
@@ -136,10 +135,10 @@ GL3_DrawCurrent2Dbatch()
 	// Note: while vao2D "remembers" its vbo for drawing, binding the vao does *not*
 	//       implicitly bind the vbo, so I need to explicitly bind it before glBufferData()
 	GL3_BindVBO(vbo2D);
-	glBufferData(GL_ARRAY_BUFFER, sizeof(gl3_drawVert2D)*numVtx, vtxBuf.p, GL_STREAM_DRAW);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(gl3_drawVert2D) * numVtx, vtxBuf.p, GL_STREAM_DRAW);
 
 	GL3_BindEBO(ebo2D);
-	glBufferData(GL_ELEMENT_ARRAY_BUFFER, da_count(idxBuf)*sizeof(GLushort), idxBuf.p, GL_STREAM_DRAW);
+	glBufferData(GL_ELEMENT_ARRAY_BUFFER, da_count(idxBuf) * sizeof(GLushort), idxBuf.p, GL_STREAM_DRAW);
 	glDrawElements(GL_TRIANGLES, da_count(idxBuf), GL_UNSIGNED_SHORT, NULL);
 
 	++gl3_numBufferVtxData;
@@ -152,7 +151,7 @@ GL3_DrawCurrent2Dbatch()
 
 static void
 drawTexturedRectangle(GLuint texNum, float x, float y, float w, float h,
-                      float sl, float tl, float sh, float th)
+	float sl, float tl, float sh, float th)
 {
 	/*
 	 *  x,y+h      x+w,y+h
@@ -173,26 +172,26 @@ drawTexturedRectangle(GLuint texNum, float x, float y, float w, float h,
 
 	GLushort firstIdx = da_count(vtxBuf);
 
-	gl3_drawVert2D* addVtx = da_addn_uninit(vtxBuf, 4);
+	gl3_drawVert2D *addVtx = da_addn_uninit(vtxBuf, 4);
 	//                            X,   Y,   S,  T
-	addVtx[0] = (gl3_drawVert2D){ x,   y+h, sl, th };
-	addVtx[1] = (gl3_drawVert2D){ x,   y,   sl, tl };
-	addVtx[2] = (gl3_drawVert2D){ x+w, y+h, sh, th };
-	addVtx[3] = (gl3_drawVert2D){ x+w, y,   sh, tl };
+	addVtx[0] = (gl3_drawVert2D){x, y + h, sl, th};
+	addVtx[1] = (gl3_drawVert2D){x, y, sl, tl};
+	addVtx[2] = (gl3_drawVert2D){x + w, y + h, sh, th};
+	addVtx[3] = (gl3_drawVert2D){x + w, y, sh, tl};
 
-	GLushort* addIdx = da_addn_uninit(idxBuf, 6);
-	addIdx[0] = firstIdx;  // first triangle of rectangle
-	addIdx[1] = firstIdx+1;
-	addIdx[2] = firstIdx+2;
-	addIdx[3] = firstIdx+1; // second triangle
-	addIdx[4] = firstIdx+3;
-	addIdx[5] = firstIdx+2;
+	GLushort *addIdx = da_addn_uninit(idxBuf, 6);
+	addIdx[0] = firstIdx; // first triangle of rectangle
+	addIdx[1] = firstIdx + 1;
+	addIdx[2] = firstIdx + 2;
+	addIdx[3] = firstIdx + 1; // second triangle
+	addIdx[4] = firstIdx + 3;
+	addIdx[5] = firstIdx + 2;
 }
 
 // bind the texture before calling this
 static void
 drawTexturedRectangleNow(float x, float y, float w, float h,
-                      float sl, float tl, float sh, float th)
+	float sl, float tl, float sh, float th)
 {
 	/*
 	 *  x,y+h      x+w,y+h
@@ -209,12 +208,11 @@ drawTexturedRectangleNow(float x, float y, float w, float h,
 	GL3_DrawCurrent2Dbatch();
 
 	gl3_drawVert2D vBuf[4] = {
-	//    X,   Y,   S,  T
-		{ x,   y+h, sl, th },
-		{ x,   y,   sl, tl },
-		{ x+w, y+h, sh, th },
-		{ x+w, y,   sh, tl }
-	};
+		//    X,   Y,   S,  T
+		{x, y + h, sl, th},
+		{x, y, sl, tl},
+		{x + w, y + h, sh, th},
+		{x + w, y, sh, tl}};
 
 	GL3_BindVAO(vao2D);
 
@@ -226,7 +224,7 @@ drawTexturedRectangleNow(float x, float y, float w, float h,
 	++gl3_numBufferVtxData;
 	++gl3_num2Ddraws;
 
-	//glMultiDrawArrays(mode, first, count, drawcount) ??
+	// glMultiDrawArrays(mode, first, count, drawcount) ??
 }
 
 /*
@@ -494,7 +492,7 @@ GL3_Draw_PicScaledCol(int x, int y, const char *pic, float factor, const vec3_t 
 
 	// NOTE: this function (and this shader) are only used for the crosshair
 	//       so use the simple immediate (unbatched) draw function
-	drawTexturedRectangleNow(x, y, gl->width * factor, gl->height*factor, gl->sl, gl->tl, gl->sh, gl->th);
+	drawTexturedRectangleNow(x, y, gl->width * factor, gl->height * factor, gl->sl, gl->tl, gl->sh, gl->th);
 
 	gl3state.uniCommonData.color = HMM_Vec4(1, 1, 1, 1);
 	GL3_UpdateUBOCommon();
@@ -539,7 +537,7 @@ GL3_Draw_TileClear(int x, int y, int w, int h, const char *pic)
 
 		tile_w = (x2 + image->width > w) ? (w - x2) : image->width;
 		tile_sh = image->sl +
-			(image->sh - image->sl) * ((float)tile_w / image->width);
+				  (image->sh - image->sl) * ((float)tile_w / image->width);
 
 		for (y2 = 0; y2 < h; y2 += image->height)
 		{
@@ -548,14 +546,13 @@ GL3_Draw_TileClear(int x, int y, int w, int h, const char *pic)
 
 			tile_h = (y2 + image->height > h) ? (h - y2) : image->height;
 			tile_th = image->tl +
-				(image->th - image->tl) * ((float)tile_h / image->height);
+					  (image->th - image->tl) * ((float)tile_h / image->height);
 
 			drawTexturedRectangle(image->texnum, x + x2, y + y2,
 				tile_w,
 				tile_h,
 				image->sl, image->tl,
-				tile_sh, tile_th
-			);
+				tile_sh, tile_th);
 		}
 	}
 }
@@ -654,16 +651,15 @@ GL3_ApplyBloomPass(GLuint sceneTex, int w, int h)
 
 	/* fullscreen quads for downsampled and full sizes (X,Y,S,T) */
 	GLfloat fsQuadDown[16] = {
-		-1.0f,  1.0f, 0.0f, 1.0f,
+		-1.0f, 1.0f, 0.0f, 1.0f,
 		-1.0f, -1.0f, 0.0f, 0.0f,
-		1.0f,  1.0f, 1.0f, 1.0f,
-		1.0f, -1.0f, 1.0f, 0.0f
-	};
+		1.0f, 1.0f, 1.0f, 1.0f,
+		1.0f, -1.0f, 1.0f, 0.0f};
 	GLfloat fsQuadFull[16] = {
-		0.0f, (GLfloat)h, 0.0f, 0.0f,        // Bottom-Left of Screen -> Bottom-Left of Texture
-		0.0f, 0.0f, 0.0f, 1.0f,              // Top-Left of Screen    -> Top-Left of Texture
-		(GLfloat)w, (GLfloat)h, 1.0f, 0.0f,  // Bottom-Right of Screen -> Bottom-Right of Texture
-		(GLfloat)w, 0.0f, 1.0f, 1.0f         // Top-Right of Screen    -> Top-Right of Texture
+		0.0f, (GLfloat)h, 0.0f, 0.0f, // Bottom-Left of Screen -> Bottom-Left of Texture
+		0.0f, 0.0f, 0.0f, 1.0f, // Top-Left of Screen    -> Top-Left of Texture
+		(GLfloat)w, (GLfloat)h, 1.0f, 0.0f, // Bottom-Right of Screen -> Bottom-Right of Texture
+		(GLfloat)w, 0.0f, 1.0f, 1.0f // Top-Right of Screen    -> Top-Right of Texture
 	};
 
 	/* Bright pass */
@@ -1330,8 +1326,8 @@ GL3_DrawFrameBufferObject(int x, int y, int w, int h, GLuint fboTexture, const f
 		}
 	}
 
-	gl3ShaderInfo_t* shader = underwater ? &gl3state.si2DpostProcessWater
-	                                     : &gl3state.si2DpostProcess;
+	gl3ShaderInfo_t *shader = underwater ? &gl3state.si2DpostProcessWater
+										 : &gl3state.si2DpostProcess;
 
 	/* select shader and bind scene texture */
 	GL3_UseProgram(shader->shaderProgram);
@@ -1392,16 +1388,15 @@ GL3_Draw_Fill(int x, int y, int w, int h, int c)
 	GL3_DrawCurrent2Dbatch();
 
 	GLfloat vBuf[8] = {
-	//  X,   Y
-		x,   y+h,
-		x,   y,
-		x+w, y+h,
-		x+w, y
-	};
+		//  X,   Y
+		x, y + h,
+		x, y,
+		x + w, y + h,
+		x + w, y};
 
 	for (i = 0; i < 3; ++i)
 	{
-		gl3state.uniCommonData.color.Elements[i] = color.v[i] * (1.0f/255.0f);
+		gl3state.uniCommonData.color.Elements[i] = color.v[i] * (1.0f / 255.0f);
 	}
 
 	gl3state.uniCommonData.color.A = 1.0f;
@@ -1438,12 +1433,11 @@ GL3_Draw_Flash(const float color[4], float x, float y, float w, float h)
 	GL3_DrawCurrent2Dbatch();
 
 	GLfloat vBuf[8] = {
-	//  X,   Y
-		x,   y+h,
-		x,   y,
-		x+w, y+h,
-		x+w, y
-	};
+		//  X,   Y
+		x, y + h,
+		x, y,
+		x + w, y + h,
+		x + w, y};
 
 	glEnable(GL_BLEND);
 
@@ -1490,7 +1484,7 @@ GL3_Draw_StretchRaw(int x, int y, int w, int h, int cols, int rows, const byte *
 
 	static unsigned image32[320 * 240]; /* was 256 * 256, but we want a bit more space */
 
-	unsigned* img = image32;
+	unsigned *img = image32;
 
 	if (bits == 32)
 	{
@@ -1504,7 +1498,7 @@ GL3_Draw_StretchRaw(int x, int y, int w, int h, int cols, int rows, const byte *
 		{
 			/* in case there is a bigger video after all,
 			 * malloc enough space to hold the frame */
-			img = (unsigned*)malloc((size_t)cols * rows * sizeof(*img));
+			img = (unsigned *)malloc((size_t)cols * rows * sizeof(*img));
 		}
 
 		for (i = 0; i < rows; ++i)
@@ -1515,8 +1509,8 @@ GL3_Draw_StretchRaw(int x, int y, int w, int h, int cols, int rows, const byte *
 
 			for (j = 0; j < cols; ++j)
 			{
-				byte palIdx = data[rowOffset+j];
-				img[rowOffset+j] = gl3_rawpalette[palIdx];
+				byte palIdx = data[rowOffset + j];
+				img[rowOffset + j] = gl3_rawpalette[palIdx];
 			}
 		}
 	}
@@ -1529,7 +1523,7 @@ GL3_Draw_StretchRaw(int x, int y, int w, int h, int cols, int rows, const byte *
 	glBindTexture(GL_TEXTURE_2D, glTex);
 
 	glTexImage2D(GL_TEXTURE_2D, 0, gl3_tex_solid_format,
-	             cols, rows, 0, GL_RGBA, GL_UNSIGNED_BYTE, img);
+		cols, rows, 0, GL_RGBA, GL_UNSIGNED_BYTE, img);
 
 	if (img != image32 && img != (unsigned *)data)
 	{
@@ -1577,7 +1571,6 @@ GL3_EndFrame(void)
 		Com_DPrintf("%s\n", msg);
 		GL3_DrawCurrent2Dbatch();
 	}
-
 
 	GL3_CapturePendingScreenShot(); // optech2: must run before the swap
 	GL3_SwapWindow();

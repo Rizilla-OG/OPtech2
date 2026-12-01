@@ -62,15 +62,13 @@ static mframe_t spider_frames_walk[] = {
 	{ai_walk, 4.0f, NULL},
 	{ai_walk, 6.0f, NULL},
 	{ai_walk, 4.0f, NULL},
-	{ai_walk, 2.0f, NULL}
-};
+	{ai_walk, 2.0f, NULL}};
 
 mmove_t spider_move_walk = {
 	FRAME_walkA1,
 	FRAME_walkA10,
 	spider_frames_walk,
-	NULL
-};
+	NULL};
 
 static mframe_t spider_frames_run1[] = {
 	{ai_run, 0.0f, NULL},
@@ -82,15 +80,13 @@ static mframe_t spider_frames_run1[] = {
 	{ai_run, 0.0f, NULL},
 	{ai_run, 0.0f, spider_charge_end},
 	{ai_run, 0.0f, NULL},
-	{ai_run, 0.0f, NULL}
-};
+	{ai_run, 0.0f, NULL}};
 
 mmove_t spider_move_run1 = {
 	FRAME_runA1,
 	FRAME_runA10,
 	spider_frames_run1,
-	spider_run
-};
+	spider_run};
 
 static mframe_t spider_frames_run2[] = {
 	{ai_run, 16.0f, NULL},
@@ -98,45 +94,39 @@ static mframe_t spider_frames_run2[] = {
 	{ai_run, 16.0f, NULL},
 	{ai_run, 16.0f, NULL},
 	{ai_run, 16.0f, NULL},
-	{ai_run, 16.0f, NULL}
-};
+	{ai_run, 16.0f, NULL}};
 
 mmove_t spider_move_run2 = {
 	FRAME_runB1,
 	FRAME_runB6,
 	spider_frames_run2,
-	NULL
-};
+	NULL};
 
 static mframe_t spider_frames_attack_left[] = {
 	{ai_charge, 0.0f, NULL},
 	{ai_charge, 0.0f, NULL},
 	{ai_charge, 0.0f, spider_rocket_left},
 	{ai_charge, 0.0f, NULL},
-	{ai_charge, 0.0f, NULL}
-};
+	{ai_charge, 0.0f, NULL}};
 
 mmove_t spider_move_attack_left = {
 	FRAME_attackL1,
 	FRAME_attackL5,
 	spider_frames_attack_left,
-	spider_run
-};
+	spider_run};
 
 static mframe_t spider_frames_attack_right[] = {
 	{ai_charge, 0.0f, NULL},
 	{ai_charge, 0.0f, NULL},
 	{ai_charge, 0.0f, spider_rocket_right},
 	{ai_charge, 0.0f, NULL},
-	{ai_charge, 0.0f, NULL}
-};
+	{ai_charge, 0.0f, NULL}};
 
 mmove_t spider_move_attack_right = {
 	FRAME_attackR1,
 	FRAME_attackR5,
 	spider_frames_attack_right,
-	spider_run
-};
+	spider_run};
 
 static mframe_t spider_frames_attack_dual[] = {
 	{ai_charge, 0.0f, NULL},
@@ -146,30 +136,26 @@ static mframe_t spider_frames_attack_dual[] = {
 	{ai_charge, 0.0f, NULL},
 	{ai_charge, 0.0f, spider_rocket_right},
 	{ai_charge, 0.0f, NULL},
-	{ai_charge, 0.0f, NULL}
-};
+	{ai_charge, 0.0f, NULL}};
 
 mmove_t spider_move_attack_dual = {
 	FRAME_attackB1,
 	FRAME_attackB8,
 	spider_frames_attack_dual,
-	spider_run
-};
+	spider_run};
 
 static mframe_t spider_frames_melee_primary[] = {
 	{ai_charge, 0.0f, NULL},
 	{ai_charge, 0.0f, NULL},
 	{ai_charge, 0.0f, NULL},
 	{ai_charge, 0.0f, spider_melee_swing},
-	{ai_charge, 0.0f, spider_melee_hit}
-};
+	{ai_charge, 0.0f, spider_melee_hit}};
 
 mmove_t spider_move_melee_primary = {
 	FRAME_meleeA1,
 	FRAME_meleeA5,
 	spider_frames_melee_primary,
-	spider_run
-};
+	spider_run};
 
 static mframe_t spider_frames_melee_secondary[] = {
 	{ai_charge, 0.0f, NULL},
@@ -178,15 +164,13 @@ static mframe_t spider_frames_melee_secondary[] = {
 	{ai_charge, 0.0f, NULL},
 	{ai_charge, 0.0f, spider_melee_swing},
 	{ai_charge, 0.0f, spider_melee_hit},
-	{ai_charge, 0.0f, spider_melee_hit}
-};
+	{ai_charge, 0.0f, spider_melee_hit}};
 
 mmove_t spider_move_melee_secondary = {
 	FRAME_meleeB1,
 	FRAME_meleeB7,
 	spider_frames_melee_secondary,
-	spider_run
-};
+	spider_run};
 
 static mframe_t spider_frames_pain2[] = {
 	{ai_move, -16.0f, NULL},
@@ -196,15 +180,13 @@ static mframe_t spider_frames_pain2[] = {
 	{ai_move, 0.0f, NULL},
 	{ai_move, 0.0f, NULL},
 	{ai_move, 0.0f, NULL},
-	{ai_move, 0.0f, NULL}
-};
+	{ai_move, 0.0f, NULL}};
 
 mmove_t spider_move_pain2 = {
 	FRAME_painB1,
 	FRAME_painB8,
 	spider_frames_pain2,
-	spider_run
-};
+	spider_run};
 
 static mframe_t spider_frames_death1[] = {
 	{ai_move, -8.0f, NULL},
@@ -226,15 +208,13 @@ static mframe_t spider_frames_death1[] = {
 	{ai_move, 0.0f, NULL},
 	{ai_move, 0.0f, NULL},
 	{ai_move, 0.0f, NULL},
-	{ai_move, 0.0f, NULL}
-};
+	{ai_move, 0.0f, NULL}};
 
 mmove_t spider_move_death1 = {
 	FRAME_deathA1,
 	FRAME_deathA20,
 	spider_frames_death1,
-	spider_dead
-};
+	spider_dead};
 
 static mframe_t spider_frames_death2[] = {
 	{ai_move, -24.0f, NULL},
@@ -256,15 +236,13 @@ static mframe_t spider_frames_death2[] = {
 	{ai_move, 0.0f, NULL},
 	{ai_move, 0.0f, NULL},
 	{ai_move, 0.0f, NULL},
-	{ai_move, 0.0f, NULL}
-};
+	{ai_move, 0.0f, NULL}};
 
 mmove_t spider_move_death2 = {
 	FRAME_deathB1,
 	FRAME_deathB20,
 	spider_frames_death2,
-	spider_dead
-};
+	spider_dead};
 
 void
 spider_idle(edict_t *self)
@@ -603,7 +581,7 @@ spider_checkattack(edict_t *self)
 
 		tr = gi.trace(spot1, NULL, NULL, spot2, self,
 			CONTENTS_SOLID | CONTENTS_MONSTER | CONTENTS_SLIME |
-			CONTENTS_LAVA | CONTENTS_WINDOW);
+				CONTENTS_LAVA | CONTENTS_WINDOW);
 		if (tr.ent != self->enemy)
 		{
 			return false;

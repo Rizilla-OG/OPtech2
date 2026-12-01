@@ -61,25 +61,23 @@ arachnid_footstep(edict_t *self)
 //
 
 static mframe_t arachnid_frames_walk[] =
-{
-	{ai_walk, 8, arachnid_footstep},
-	{ai_walk, 8, NULL},
-	{ai_walk, 8, NULL},
-	{ai_walk, 8, NULL},
-	{ai_walk, 8, NULL},
-	{ai_walk, 8, arachnid_footstep},
-	{ai_walk, 8, NULL},
-	{ai_walk, 8, NULL},
-	{ai_walk, 8, NULL},
-	{ai_walk, 8, NULL}
-};
+	{
+		{ai_walk, 8, arachnid_footstep},
+		{ai_walk, 8, NULL},
+		{ai_walk, 8, NULL},
+		{ai_walk, 8, NULL},
+		{ai_walk, 8, NULL},
+		{ai_walk, 8, arachnid_footstep},
+		{ai_walk, 8, NULL},
+		{ai_walk, 8, NULL},
+		{ai_walk, 8, NULL},
+		{ai_walk, 8, NULL}};
 
 mmove_t arachnid_move_walk = {
 	FRAME_walk1,
 	FRAME_walk10,
 	arachnid_frames_walk,
-	NULL
-};
+	NULL};
 
 void
 arachnid_walk(edict_t *self)
@@ -97,25 +95,23 @@ arachnid_walk(edict_t *self)
 //
 
 static mframe_t arachnid_frames_run[] =
-{
-	{ai_run, 8, arachnid_footstep},
-	{ai_run, 8, NULL},
-	{ai_run, 8, NULL},
-	{ai_run, 8, NULL},
-	{ai_run, 8, NULL},
-	{ai_run, 8, arachnid_footstep},
-	{ai_run, 8, NULL},
-	{ai_run, 8, NULL},
-	{ai_run, 8, NULL},
-	{ai_run, 8, NULL}
-};
+	{
+		{ai_run, 8, arachnid_footstep},
+		{ai_run, 8, NULL},
+		{ai_run, 8, NULL},
+		{ai_run, 8, NULL},
+		{ai_run, 8, NULL},
+		{ai_run, 8, arachnid_footstep},
+		{ai_run, 8, NULL},
+		{ai_run, 8, NULL},
+		{ai_run, 8, NULL},
+		{ai_run, 8, NULL}};
 
 mmove_t arachnid_move_run = {
 	FRAME_walk1,
 	FRAME_walk10,
 	arachnid_frames_run,
-	NULL
-};
+	NULL};
 
 void
 arachnid_run(edict_t *self)
@@ -136,7 +132,7 @@ arachnid_run(edict_t *self)
 //
 void
 arachnid_pain(edict_t *self, edict_t *other /* other */,
-		float kick /* other */, int damage)
+	float kick /* other */, int damage)
 {
 	if (!self)
 	{
@@ -180,7 +176,7 @@ arachnid_charge_rail(edict_t *self)
 
 	gi.sound(self, CHAN_WEAPON, sound_charge, 1.f, ATTN_NORM, 0.f);
 
-	VectorCopy(self->enemy->s.origin, self->pos1);  /* save for aiming the shot */
+	VectorCopy(self->enemy->s.origin, self->pos1); /* save for aiming the shot */
 	self->pos1[2] += self->enemy->viewheight;
 }
 
@@ -219,26 +215,24 @@ arachnid_rail(edict_t *self)
 }
 
 static mframe_t arachnid_frames_attack1[] =
-{
-	{ai_charge, 0, arachnid_charge_rail},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, arachnid_rail},
-	{ai_charge, 0, arachnid_charge_rail},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, arachnid_rail},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}
-};
+	{
+		{ai_charge, 0, arachnid_charge_rail},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, arachnid_rail},
+		{ai_charge, 0, arachnid_charge_rail},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, arachnid_rail},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL}};
 
 mmove_t arachnid_attack1 = {
 	FRAME_rails1,
 	FRAME_rails11,
 	arachnid_frames_attack1,
-	arachnid_run
-};
+	arachnid_run};
 
 static mframe_t arachnid_frames_attack_up1[] = {
 	{ai_charge, 0, NULL},
@@ -263,8 +257,7 @@ mmove_t arachnid_attack_up1 = {
 	FRAME_rails_up1,
 	FRAME_rails_up16,
 	arachnid_frames_attack_up1,
-	arachnid_run
-};
+	arachnid_run};
 
 static int sound_melee, sound_melee_hit;
 
@@ -299,15 +292,13 @@ static mframe_t arachnid_frames_melee[] = {
 	{ai_charge, 0, arachnid_melee_charge},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, arachnid_melee_hit},
-	{ai_charge, 0, NULL}
-};
+	{ai_charge, 0, NULL}};
 
 mmove_t arachnid_melee = {
 	FRAME_melee_atk1,
 	FRAME_melee_atk12,
 	arachnid_frames_melee,
-	arachnid_run
-};
+	arachnid_run};
 
 void
 arachnid_attack(edict_t *self)
@@ -354,40 +345,39 @@ arachnid_dead(edict_t *self)
 }
 
 static mframe_t arachnid_frames_death1[] =
-{
-	{ai_move, 0, NULL},
-	{ai_move, -1.23f, NULL},
-	{ai_move, -1.23f, NULL},
-	{ai_move, -1.23f, NULL},
-	{ai_move, -1.23f, NULL},
-	{ai_move, -1.64f, NULL},
-	{ai_move, -1.64f, NULL},
-	{ai_move, -2.45f, NULL},
-	{ai_move, -8.63f, NULL},
-	{ai_move, -4.0f, NULL},
-	{ai_move, -4.5f, NULL},
-	{ai_move, -6.8f, NULL},
-	{ai_move, -8.0f, NULL},
-	{ai_move, -5.4f, NULL},
-	{ai_move, -3.4f, NULL},
-	{ai_move, -1.9f, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+	{
+		{ai_move, 0, NULL},
+		{ai_move, -1.23f, NULL},
+		{ai_move, -1.23f, NULL},
+		{ai_move, -1.23f, NULL},
+		{ai_move, -1.23f, NULL},
+		{ai_move, -1.64f, NULL},
+		{ai_move, -1.64f, NULL},
+		{ai_move, -2.45f, NULL},
+		{ai_move, -8.63f, NULL},
+		{ai_move, -4.0f, NULL},
+		{ai_move, -4.5f, NULL},
+		{ai_move, -6.8f, NULL},
+		{ai_move, -8.0f, NULL},
+		{ai_move, -5.4f, NULL},
+		{ai_move, -3.4f, NULL},
+		{ai_move, -1.9f, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 };
 
 mmove_t arachnid_move_death = {
 	FRAME_death1,
 	FRAME_death20,
 	arachnid_frames_death1,
-	arachnid_dead
-};
+	arachnid_dead};
 
 void
 arachnid_die(edict_t *self, edict_t *inflictor /* unused */,
-		edict_t *attacker /* unused */, int damage,
-		const vec3_t point /* unused */)
+	edict_t *attacker /* unused */, int damage,
+	const vec3_t point /* unused */)
 {
 	if (!self)
 	{
@@ -404,7 +394,7 @@ arachnid_die(edict_t *self, edict_t *inflictor /* unused */,
 		for (n = 0; n < 2; n++)
 		{
 			ThrowGib(self, "models/objects/gibs/bone/tris.md2",
-					damage, GIB_ORGANIC);
+				damage, GIB_ORGANIC);
 		}
 
 		for (n = 0; n < 4; n++)

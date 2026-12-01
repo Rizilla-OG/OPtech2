@@ -14,9 +14,9 @@
 #include "../../header/local.h"
 #include "carrier.h"
 
-#define CARRIER_ROCKET_TIME 2           /* number of seconds between rocket shots */
+#define CARRIER_ROCKET_TIME 2 /* number of seconds between rocket shots */
 #define CARRIER_ROCKET_SPEED 750
-#define NUM_FLYERS_SPAWNED 6            /* max # of flyers he can spawn */
+#define NUM_FLYERS_SPAWNED 6 /* max # of flyers he can spawn */
 #define RAIL_FIRE_TIME 3
 
 void carrier_run(edict_t *self);
@@ -96,7 +96,7 @@ CarrierCoopCheck(edict_t *self)
 		if (inback(self, ent) || below(self, ent))
 		{
 			tr = gi.trace(self->s.origin, NULL, NULL, ent->s.origin,
-					self, MASK_SOLID);
+				self, MASK_SOLID);
 
 			if (tr.fraction == 1.0)
 			{
@@ -197,7 +197,7 @@ CarrierGrenade(edict_t *self)
 
 	AngleVectors(self->s.angles, forward, right, up);
 	M_ProjectFlashSource(self, monster_flash_offset[MZ2_CARRIER_GRENADE],
-			forward, right, start);
+		forward, right, start);
 
 	VectorSubtract(self->enemy->s.origin, start, aim);
 	VectorNormalize(aim);
@@ -234,25 +234,25 @@ CarrierPredictiveRocket(edict_t *self)
 
 	/* 1 */
 	M_ProjectFlashSource(self, monster_flash_offset[MZ2_CARRIER_ROCKET_1],
-			forward, right, start);
+		forward, right, start);
 	PredictAim(self->enemy, start, CARRIER_ROCKET_SPEED, false, -0.3, dir, NULL);
 	monster_fire_rocket(self, start, dir, 50, CARRIER_ROCKET_SPEED, MZ2_CARRIER_ROCKET_1);
 
 	/* 2 */
 	M_ProjectFlashSource(self, monster_flash_offset[MZ2_CARRIER_ROCKET_2],
-			forward, right, start);
+		forward, right, start);
 	PredictAim(self->enemy, start, CARRIER_ROCKET_SPEED, false, -0.15, dir, NULL);
 	monster_fire_rocket(self, start, dir, 50, CARRIER_ROCKET_SPEED, MZ2_CARRIER_ROCKET_2);
 
 	/* 3 */
 	M_ProjectFlashSource(self, monster_flash_offset[MZ2_CARRIER_ROCKET_3], forward,
-			right, start);
+		right, start);
 	PredictAim(self->enemy, start, CARRIER_ROCKET_SPEED, false, 0, dir, NULL);
 	monster_fire_rocket(self, start, dir, 50, CARRIER_ROCKET_SPEED, MZ2_CARRIER_ROCKET_3);
 
 	/* 4 */
 	M_ProjectFlashSource(self, monster_flash_offset[MZ2_CARRIER_ROCKET_4], forward,
-			right, start);
+		right, start);
 	PredictAim(self->enemy, start, CARRIER_ROCKET_SPEED, false, 0.15, dir, NULL);
 	monster_fire_rocket(self, start, dir, 50, CARRIER_ROCKET_SPEED, MZ2_CARRIER_ROCKET_4);
 }
@@ -287,7 +287,7 @@ CarrierRocket(edict_t *self)
 
 	/* 1 */
 	M_ProjectFlashSource(self, monster_flash_offset[MZ2_CARRIER_ROCKET_1],
-			forward, right, start);
+		forward, right, start);
 	VectorCopy(self->enemy->s.origin, vec);
 	vec[2] -= 15;
 	VectorSubtract(vec, start, dir);
@@ -298,7 +298,7 @@ CarrierRocket(edict_t *self)
 
 	/* 2 */
 	M_ProjectFlashSource(self, monster_flash_offset[MZ2_CARRIER_ROCKET_2],
-			forward, right, start);
+		forward, right, start);
 	VectorCopy(self->enemy->s.origin, vec);
 	VectorSubtract(vec, start, dir);
 	VectorNormalize(dir);
@@ -308,7 +308,7 @@ CarrierRocket(edict_t *self)
 
 	/* 3 */
 	M_ProjectFlashSource(self, monster_flash_offset[MZ2_CARRIER_ROCKET_3],
-			forward, right, start);
+		forward, right, start);
 	VectorCopy(self->enemy->s.origin, vec);
 	VectorSubtract(vec, start, dir);
 	VectorNormalize(dir);
@@ -318,7 +318,7 @@ CarrierRocket(edict_t *self)
 
 	/* 4 */
 	M_ProjectFlashSource(self, monster_flash_offset[MZ2_CARRIER_ROCKET_4],
-			forward, right, start);
+		forward, right, start);
 	VectorCopy(self->enemy->s.origin, vec);
 	vec[2] -= 15;
 	VectorSubtract(vec, start, dir);
@@ -359,7 +359,7 @@ carrier_firebullet_right(edict_t *self)
 	VectorNormalize(forward);
 
 	monster_fire_bullet(self, start, forward, 6, 4, DEFAULT_BULLET_HSPREAD * 3,
-			DEFAULT_BULLET_VSPREAD, flashnum);
+		DEFAULT_BULLET_VSPREAD, flashnum);
 }
 
 static void
@@ -386,7 +386,7 @@ carrier_firebullet_left(edict_t *self)
 
 	AngleVectors(self->s.angles, forward, right, NULL);
 	M_ProjectFlashSource(self, monster_flash_offset[flashnum],
-			forward, right, start);
+		forward, right, start);
 
 	VectorMA(self->enemy->s.origin, -0.2, self->enemy->velocity, target);
 
@@ -395,7 +395,7 @@ carrier_firebullet_left(edict_t *self)
 	VectorNormalize(forward);
 
 	monster_fire_bullet(self, start, forward, 6, 4, DEFAULT_BULLET_HSPREAD * 3,
-			DEFAULT_BULLET_VSPREAD, flashnum);
+		DEFAULT_BULLET_VSPREAD, flashnum);
 }
 
 static void
@@ -526,7 +526,7 @@ carrier_spawn_check(edict_t *self)
 	CarrierMachineGun(self);
 	CarrierSpawn(self);
 
-	if (level.time > (self->timestamp + 1.1))  /* 0.5 seconds per flyer.  this gets three */
+	if (level.time > (self->timestamp + 1.1)) /* 0.5 seconds per flyer.  this gets three */
 	{
 		self->monsterinfo.aiflags &= ~AI_MANUAL_STEERING;
 		self->yaw_speed = orig_yaw_speed;
@@ -632,15 +632,13 @@ static mframe_t carrier_frames_stand[] = {
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL}
-};
+	{ai_stand, 0, NULL}};
 
 mmove_t carrier_move_stand = {
 	FRAME_search01,
 	FRAME_search13,
 	carrier_frames_stand,
-	NULL
-};
+	NULL};
 
 static mframe_t carrier_frames_walk[] = {
 	{ai_walk, 4, NULL},
@@ -655,15 +653,13 @@ static mframe_t carrier_frames_walk[] = {
 	{ai_walk, 4, NULL},
 	{ai_walk, 4, NULL},
 	{ai_walk, 4, NULL},
-	{ai_walk, 4, NULL}
-};
+	{ai_walk, 4, NULL}};
 
 mmove_t carrier_move_walk = {
 	FRAME_search01,
 	FRAME_search13,
 	carrier_frames_walk,
-	NULL
-};
+	NULL};
 
 static mframe_t carrier_frames_run[] = {
 	{ai_run, 6, CarrierCoopCheck},
@@ -678,15 +674,13 @@ static mframe_t carrier_frames_run[] = {
 	{ai_run, 6, CarrierCoopCheck},
 	{ai_run, 6, CarrierCoopCheck},
 	{ai_run, 6, CarrierCoopCheck},
-	{ai_run, 6, CarrierCoopCheck}
-};
+	{ai_run, 6, CarrierCoopCheck}};
 
 mmove_t carrier_move_run = {
 	FRAME_search01,
 	FRAME_search13,
 	carrier_frames_run,
-	NULL
-};
+	NULL};
 
 static mframe_t carrier_frames_attack_pre_mg[] = {
 	{ai_charge, 4, CarrierCoopCheck},
@@ -696,43 +690,37 @@ static mframe_t carrier_frames_attack_pre_mg[] = {
 	{ai_charge, 4, CarrierCoopCheck},
 	{ai_charge, 4, CarrierCoopCheck},
 	{ai_charge, 4, CarrierCoopCheck},
-	{ai_charge, 4, carrier_attack_mg}
-};
+	{ai_charge, 4, carrier_attack_mg}};
 
 mmove_t carrier_move_attack_pre_mg = {
 	FRAME_firea01,
 	FRAME_firea08,
 	carrier_frames_attack_pre_mg,
-	NULL
-};
+	NULL};
 
 /* Loop this */
 static mframe_t carrier_frames_attack_mg[] = {
 	{ai_charge, -2, CarrierMachineGun},
 	{ai_charge, -2, CarrierMachineGun},
-	{ai_charge, -2, carrier_reattack_mg}
-};
+	{ai_charge, -2, carrier_reattack_mg}};
 
 mmove_t carrier_move_attack_mg = {
 	FRAME_firea09,
 	FRAME_firea11,
 	carrier_frames_attack_mg,
-	NULL
-};
+	NULL};
 
 static mframe_t carrier_frames_attack_post_mg[] = {
 	{ai_charge, 4, CarrierCoopCheck},
 	{ai_charge, 4, CarrierCoopCheck},
 	{ai_charge, 4, CarrierCoopCheck},
-	{ai_charge, 4, CarrierCoopCheck}
-};
+	{ai_charge, 4, CarrierCoopCheck}};
 
 mmove_t carrier_move_attack_post_mg = {
 	FRAME_firea12,
 	FRAME_firea15,
 	carrier_frames_attack_post_mg,
-	carrier_run
-};
+	carrier_run};
 
 static mframe_t carrier_frames_attack_pre_gren[] = {
 	{ai_charge, 4, CarrierCoopCheck},
@@ -740,29 +728,25 @@ static mframe_t carrier_frames_attack_pre_gren[] = {
 	{ai_charge, 4, CarrierCoopCheck},
 	{ai_charge, 4, CarrierCoopCheck},
 	{ai_charge, 4, CarrierCoopCheck},
-	{ai_charge, 4, carrier_attack_gren}
-};
+	{ai_charge, 4, carrier_attack_gren}};
 
 mmove_t carrier_move_attack_pre_gren = {
 	FRAME_fireb01,
 	FRAME_fireb06,
 	carrier_frames_attack_pre_gren,
-	NULL
-};
+	NULL};
 
 static mframe_t carrier_frames_attack_gren[] = {
 	{ai_charge, -15, CarrierGrenade},
 	{ai_charge, 4, CarrierCoopCheck},
 	{ai_charge, 4, CarrierCoopCheck},
-	{ai_charge, 4, carrier_reattack_gren}
-};
+	{ai_charge, 4, carrier_reattack_gren}};
 
 mmove_t carrier_move_attack_gren = {
 	FRAME_fireb07,
 	FRAME_fireb10,
 	carrier_frames_attack_gren,
-	NULL
-};
+	NULL};
 
 static mframe_t carrier_frames_attack_post_gren[] = {
 	{ai_charge, 4, CarrierCoopCheck},
@@ -770,26 +754,22 @@ static mframe_t carrier_frames_attack_post_gren[] = {
 	{ai_charge, 4, CarrierCoopCheck},
 	{ai_charge, 4, CarrierCoopCheck},
 	{ai_charge, 4, CarrierCoopCheck},
-	{ai_charge, 4, CarrierCoopCheck}
-};
+	{ai_charge, 4, CarrierCoopCheck}};
 
 mmove_t carrier_move_attack_post_gren = {
 	FRAME_fireb11,
 	FRAME_fireb16,
 	carrier_frames_attack_post_gren,
-	carrier_run
-};
+	carrier_run};
 
 static mframe_t carrier_frames_attack_rocket[] = {
-	{ai_charge, 15, CarrierRocket}
-};
+	{ai_charge, 15, CarrierRocket}};
 
 mmove_t carrier_move_attack_rocket = {
 	FRAME_fireb01,
 	FRAME_fireb01,
 	carrier_frames_attack_rocket,
-	carrier_run
-};
+	carrier_run};
 
 static void
 CarrierRail(edict_t *self)
@@ -806,7 +786,7 @@ CarrierRail(edict_t *self)
 	CarrierCoopCheck(self);
 	AngleVectors(self->s.angles, forward, right, NULL);
 	M_ProjectFlashSource(self, monster_flash_offset[MZ2_CARRIER_RAILGUN],
-			forward, right, start);
+		forward, right, start);
 
 	/* calc direction to where we targeted */
 	VectorSubtract(self->pos1, start, dir);
@@ -825,7 +805,7 @@ CarrierSaveLoc(edict_t *self)
 	}
 
 	CarrierCoopCheck(self);
-	VectorCopy(self->enemy->s.origin, self->pos1);  /* save for aiming the shot */
+	VectorCopy(self->enemy->s.origin, self->pos1); /* save for aiming the shot */
 	self->pos1[2] += self->enemy->viewheight;
 }
 
@@ -838,15 +818,13 @@ static mframe_t carrier_frames_attack_rail[] = {
 	{ai_charge, 2, CarrierCoopCheck},
 	{ai_charge, 2, CarrierCoopCheck},
 	{ai_charge, 2, CarrierCoopCheck},
-	{ai_charge, 2, CarrierCoopCheck}
-};
+	{ai_charge, 2, CarrierCoopCheck}};
 
 mmove_t carrier_move_attack_rail = {
 	FRAME_search01,
 	FRAME_search09,
 	carrier_frames_attack_rail,
-	carrier_run
-};
+	carrier_run};
 
 static mframe_t carrier_frames_spawn[] = {
 	{ai_charge, -2, CarrierMachineGun},
@@ -855,26 +833,25 @@ static mframe_t carrier_frames_spawn[] = {
 	{ai_charge, -2, CarrierMachineGun},
 	{ai_charge, -2, CarrierMachineGun},
 	{ai_charge, -2, CarrierMachineGun},
-	{ai_charge, -2, carrier_prep_spawn},        /* 7 - end of wind down */
-	{ai_charge, -2, carrier_start_spawn},       /* 8 - start of spawn */
+	{ai_charge, -2, carrier_prep_spawn}, /* 7 - end of wind down */
+	{ai_charge, -2, carrier_start_spawn}, /* 8 - start of spawn */
 	{ai_charge, -2, carrier_ready_spawn},
 	{ai_charge, -2, CarrierMachineGun},
 	{ai_charge, -2, CarrierMachineGun},
-	{ai_charge, -10, carrier_spawn_check},      /* 12 - actual spawn */
-	{ai_charge, -2, CarrierMachineGun},			/* 13 - begin of wind down */
+	{ai_charge, -10, carrier_spawn_check}, /* 12 - actual spawn */
+	{ai_charge, -2, CarrierMachineGun}, /* 13 - begin of wind down */
 	{ai_charge, -2, CarrierMachineGun},
 	{ai_charge, -2, CarrierMachineGun},
 	{ai_charge, -2, CarrierMachineGun},
 	{ai_charge, -2, CarrierMachineGun},
-	{ai_charge, -2, carrier_reattack_mg}        /* 18 - end of wind down */
+	{ai_charge, -2, carrier_reattack_mg} /* 18 - end of wind down */
 };
 
 mmove_t carrier_move_spawn = {
 	FRAME_spawn01,
 	FRAME_spawn18,
 	carrier_frames_spawn,
-	NULL
-};
+	NULL};
 
 static mframe_t carrier_frames_pain_heavy[] = {
 	{ai_move, 0, NULL},
@@ -886,29 +863,25 @@ static mframe_t carrier_frames_pain_heavy[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t carrier_move_pain_heavy = {
 	FRAME_death01,
 	FRAME_death10,
 	carrier_frames_pain_heavy,
-	carrier_run
-};
+	carrier_run};
 
 static mframe_t carrier_frames_pain_light[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t carrier_move_pain_light = {
 	FRAME_spawn01,
 	FRAME_spawn04,
 	carrier_frames_pain_light,
-	carrier_run
-};
+	carrier_run};
 
 static mframe_t carrier_frames_death[] = {
 	{ai_move, 0, NULL},
@@ -926,15 +899,13 @@ static mframe_t carrier_frames_death[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, BossExplode}
-};
+	{ai_move, 0, BossExplode}};
 
 mmove_t carrier_move_death = {
 	FRAME_death01,
 	FRAME_death16,
 	carrier_frames_death,
-	carrier_dead
-};
+	carrier_dead};
 
 void
 carrier_stand(edict_t *self)
@@ -1127,7 +1098,7 @@ carrier_attack(edict_t *self)
 				else if ((luck < 0.65) && !(level.time < self->monsterinfo.attack_finished))
 				{
 					gi.sound(self, CHAN_WEAPON, sound_rail, 1, ATTN_NORM, 0);
-					VectorCopy(self->enemy->s.origin, self->pos1);  /* save for aiming the shot */
+					VectorCopy(self->enemy->s.origin, self->pos1); /* save for aiming the shot */
 					self->pos1[2] += self->enemy->viewheight;
 					self->monsterinfo.currentmove = &carrier_move_attack_rail;
 				}
@@ -1228,7 +1199,7 @@ carrier_reattack_gren(edict_t *self)
 
 	if (infront(self, self->enemy))
 	{
-		if (self->timestamp + 1.3 > level.time)  /* four grenades */
+		if (self->timestamp + 1.3 > level.time) /* four grenades */
 		{
 			self->monsterinfo.currentmove = &carrier_move_attack_gren;
 			return;
@@ -1310,7 +1281,7 @@ carrier_dead(edict_t *self)
 
 void
 carrier_die(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker /* unused */,
-		int damage /* unused */, const vec3_t point /* unused */)
+	int damage /* unused */, const vec3_t point /* unused */)
 {
 	if (!self)
 	{
@@ -1350,7 +1321,7 @@ Carrier_CheckAttack(edict_t *self)
 		spot2[2] += self->enemy->viewheight;
 
 		tr = gi.trace(spot1, NULL, NULL, spot2, self,
-				CONTENTS_SOLID | CONTENTS_MONSTER | CONTENTS_SLIME |
+			CONTENTS_SOLID | CONTENTS_MONSTER | CONTENTS_SLIME |
 				CONTENTS_LAVA);
 
 		/* do we have a clear shot? */

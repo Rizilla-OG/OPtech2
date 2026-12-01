@@ -228,7 +228,7 @@ static float accel_accum[3];
 static float gyro_accum[3];
 static unsigned int num_accel[3];
 static unsigned int num_gyro[3];
-static SDL_Joystick *imu_joystick = NULL;	// gyro "joystick"
+static SDL_Joystick *imu_joystick = NULL; // gyro "joystick"
 // Accelerometer values reported as 4096 digits per g.
 #define IMU_JOY_ACCEL_SCALE (1.0f / 4096.0f)
 #define IMU_JOY_AXIS_ACCEL_Y 1
@@ -251,10 +251,10 @@ static unsigned short int updates_countdown = 30;
 static updates_countdown_reasons countdown_reason = REASON_CONTROLLERINIT;
 
 // Flick Stick
-#define FLICK_TIME 100		// time it takes for a flick to execute, in ms
-static float target_angle;	// angle to end up facing at the end of a flick
-static float flick_progress = 1.0f;	// from 0.0 to 1.0
-static int started_flick;	// time of flick start
+#define FLICK_TIME 100 // time it takes for a flick to execute, in ms
+static float target_angle; // angle to end up facing at the end of a flick
+static float flick_progress = 1.0f; // from 0.0 to 1.0
+static int started_flick; // time of flick start
 
 // Flick Stick's rotation input samples to smooth out
 #define MAX_SMOOTH_SAMPLES 8
@@ -492,9 +492,11 @@ static int
 IN_TranslateScancodeToQ2Key(SDL_Scancode sc)
 {
 
-#define MY_SC_CASE(X) case SDL_SCANCODE_ ## X : return K_SC_ ## X;
+#define MY_SC_CASE(X)      \
+	case SDL_SCANCODE_##X: \
+		return K_SC_##X;
 
-	switch( (int)sc ) // cast to int to shut -Wswitch up
+	switch ((int)sc) // cast to int to shut -Wswitch up
 	{
 		// case SDL_SCANCODE_A : return K_SC_A;
 		MY_SC_CASE(A)
@@ -600,10 +602,10 @@ IN_GamepadLabels_Changed(void)
 	}
 	else
 #endif // SDL_VERSION_ATLEAST(2, 0, 12)
-	if (requested >= LBL_SDL && requested < LBL_MAX_COUNT)
-	{
-		joy_current_lbls = (gamepad_labels_t)requested;
-	}
+		if (requested >= LBL_SDL && requested < LBL_MAX_COUNT)
+		{
+			joy_current_lbls = (gamepad_labels_t)requested;
+		}
 }
 
 /*
@@ -633,10 +635,10 @@ IN_GamepadConfirm_Changed(void)
 	}
 	else
 #endif // SDL_VERSION_ATLEAST(2, 0, 12)
-	if (requested == 1)
-	{
-		japanese_confirm = true;
-	}
+		if (requested == 1)
+		{
+			japanese_confirm = true;
+		}
 }
 
 /*
@@ -648,7 +650,7 @@ IN_GamepadTrigger_Changed(void)
 	float thresh = joy_trigger->value;
 	joy_trigger->modified = false;
 	thresh = Q_clamp(thresh, 0.001f, 1.0f);
-	trig_thresh = 32766.0f * thresh;	// max value = 32767
+	trig_thresh = 32766.0f * thresh; // max value = 32767
 }
 
 #ifdef NO_SDL_GYRO
@@ -775,7 +777,7 @@ IN_CheckGyroModified(void)
 	if (gyro_accel_lower_thresh->modified || gyro_accel_upper_thresh->modified)
 	{
 		IN_GYRO_UpdateAccelThresh(gyro_accel_lower_thresh->value,
-								  gyro_accel_upper_thresh->value);
+			gyro_accel_upper_thresh->value);
 		gyro_accel_lower_thresh->modified = false;
 		gyro_accel_upper_thresh->modified = false;
 	}
@@ -783,7 +785,7 @@ IN_CheckGyroModified(void)
 	if (gyro_pitchsensitivity->modified || gyro_yawsensitivity->modified)
 	{
 		IN_GYRO_UpdateSensitivity(gyro_pitchsensitivity->value,
-								  gyro_yawsensitivity->value);
+			gyro_yawsensitivity->value);
 		gyro_pitchsensitivity->modified = false;
 		gyro_yawsensitivity->modified = false;
 	}
@@ -794,8 +796,7 @@ IN_CheckGyroModified(void)
 	}
 
 	// Set if gyro can be used
-	gyro_enabled = (show_gyro && gyro_active && !cl_paused->value
-		&& cls.key_dest == key_game && countdown_reason == REASON_NONE);
+	gyro_enabled = (show_gyro && gyro_active && !cl_paused->value && cls.key_dest == key_game && countdown_reason == REASON_NONE);
 }
 
 static void
@@ -808,7 +809,8 @@ IN_VirtualKeyEvent(int keynum, qboolean *state_store, qboolean new_state)
 	}
 }
 
-qboolean IN_NumpadIsOn()
+qboolean
+IN_NumpadIsOn()
 {
 	SDL_Keymod mod = SDL_GetModState();
 
@@ -836,7 +838,7 @@ IN_Update(void)
 
 	static qboolean left_trigger = false;
 	static qboolean right_trigger = false;
-	static qboolean left_stick[4] = {false, false, false, false};   // left, right, up, down virtual keys
+	static qboolean left_stick[4] = {false, false, false, false}; // left, right, up, down virtual keys
 
 	static int consoleKeyCode = 0;
 
@@ -878,7 +880,7 @@ IN_Update(void)
 				break;
 
 			case SDL_MOUSEMOTION:
-				if (cls.key_dest == key_game && (int) cl_paused->value == 0)
+				if (cls.key_dest == key_game && (int)cl_paused->value == 0)
 				{
 					mouse_x += event.motion.xrel;
 					mouse_y += event.motion.yrel;
@@ -900,7 +902,7 @@ IN_Update(void)
 				}
 			}
 
-				break;
+			break;
 
 			case SDL_KEYDOWN:
 			case SDL_KEYUP:
@@ -929,13 +931,13 @@ IN_Update(void)
 				else
 				{
 					SDL_Keycode kc = event.key.keysym.sym;
-					if(sc == SDL_SCANCODE_GRAVE && kc != '\'' && kc != '"')
+					if (sc == SDL_SCANCODE_GRAVE && kc != '\'' && kc != '"')
 					{
 						// special case/hack: open the console with the "console key"
 						// (beneath Esc, left of 1, above Tab)
 						// but not if the keycode for this is a quote (like on Brazilian
 						// keyboards) - otherwise you couldn't type them in the console
-						if((event.key.keysym.mod & (KMOD_CAPS|KMOD_SHIFT|KMOD_ALT|KMOD_CTRL|KMOD_GUI)) == 0)
+						if ((event.key.keysym.mod & (KMOD_CAPS | KMOD_SHIFT | KMOD_ALT | KMOD_CTRL | KMOD_GUI)) == 0)
 						{
 							// also, only do this if no modifiers like shift or AltGr or whatever are pressed
 							// so kc will most likely be the ascii char generated by this and can be ignored
@@ -1051,12 +1053,12 @@ IN_Update(void)
 			{
 				unsigned char btn = event.cbutton.button;
 
-				Key_Event( (btn == SDL_CONTROLLER_BUTTON_START)? K_ESCAPE : K_JOY_FIRST_BTN + btn,
-					(event.type == SDL_CONTROLLERBUTTONDOWN), true );
+				Key_Event((btn == SDL_CONTROLLER_BUTTON_START) ? K_ESCAPE : K_JOY_FIRST_BTN + btn,
+					(event.type == SDL_CONTROLLERBUTTONDOWN), true);
 				break;
 			}
 
-			case SDL_CONTROLLERAXISMOTION:  /* Handle Controller Motion */
+			case SDL_CONTROLLERAXISMOTION: /* Handle Controller Motion */
 			{
 				int axis_value = event.caxis.value;
 
@@ -1110,7 +1112,7 @@ IN_Update(void)
 				break;
 			}
 
-#ifndef NO_SDL_GYRO	// gamepad sensors' reading is supported (gyro, accelerometer)
+#ifndef NO_SDL_GYRO // gamepad sensors' reading is supported (gyro, accelerometer)
 			case SDL_CONTROLLERSENSORUPDATE:
 				switch (event.csensor.sensor)
 				{
@@ -1136,7 +1138,7 @@ IN_Update(void)
 						break;
 				}
 				break;
-#else	// gyro read from a "secondary joystick" (usually with name ending in "IMU")
+#else // gyro read from a "secondary joystick" (usually with name ending in "IMU")
 			case SDL_JOYAXISMOTION:
 				if (imu_joystick && event.cdevice.which == SDL_JoystickInstanceID(imu_joystick))
 				{
@@ -1170,10 +1172,11 @@ IN_Update(void)
 					}
 				}
 				break;
-#endif	// !NO_SDL_GYRO
+#endif // !NO_SDL_GYRO
 
 			case SDL_CONTROLLERDEVICEREMOVED:
-				if (controller && event.cdevice.which == SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(controller))) {
+				if (controller && event.cdevice.which == SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(controller)))
+				{
 					Cvar_SetValue("paused", 1);
 					IN_Controller_Shutdown(true);
 					IN_Controller_Init(false);
@@ -1189,11 +1192,9 @@ IN_Update(void)
 				}
 				break;
 
-#if SDL_VERSION_ATLEAST(2, 24, 0)	// support for battery status changes
+#if SDL_VERSION_ATLEAST(2, 24, 0) // support for battery status changes
 			case SDL_JOYBATTERYUPDATED:
-				if ( !controller || event.jbattery.which != SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(controller))
-					|| event.jbattery.level < SDL_JOYSTICK_POWER_EMPTY
-					|| event.jbattery.level > SDL_JOYSTICK_POWER_LOW )
+				if (!controller || event.jbattery.which != SDL_JoystickInstanceID(SDL_GameControllerGetJoystick(controller)) || event.jbattery.level < SDL_JOYSTICK_POWER_EMPTY || event.jbattery.level > SDL_JOYSTICK_POWER_LOW)
 				{
 					break;
 				}
@@ -1201,12 +1202,12 @@ IN_Update(void)
 				{
 					SCR_CenterPrint("ALERT: Gamepad battery almost Empty.\n");
 				}
-				else	// event.jbattery.level == SDL_JOYSTICK_POWER_LOW
+				else // event.jbattery.level == SDL_JOYSTICK_POWER_LOW
 				{
 					Com_Printf("WARNING: Gamepad battery Low, it is recommended to connect it by cable.\n");
 				}
 				break;
-#endif	// SDL_VERSION_ATLEAST(2, 24, 0)
+#endif // SDL_VERSION_ATLEAST(2, 24, 0)
 
 			case SDL_QUIT:
 				Com_Quit();
@@ -1222,7 +1223,7 @@ IN_Update(void)
 	else
 	{
 		want_grab = (vid_fullscreen->value || in_grab->value == 1 ||
-			(in_grab->value == 2 && windowed_mouse->value));
+					 (in_grab->value == 2 && windowed_mouse->value));
 	}
 
 	// calling GLimp_GrabInput() each frame is a bit ugly but simple and should work.
@@ -1241,7 +1242,7 @@ IN_Update(void)
 	if (updates_countdown)
 	{
 		updates_countdown--;
-		if (!updates_countdown)		// Countdown finished, apply needed action by reason
+		if (!updates_countdown) // Countdown finished, apply needed action by reason
 		{
 			switch (countdown_reason)
 			{
@@ -1257,43 +1258,44 @@ IN_Update(void)
 					}
 					break;
 
-				case REASON_GYROCALIBRATION:	// finish and save calibration
-					{
-						float accel_cal = 0.0f;
-						vec3_t gyro_cal = {0.0f, 0.0f, 0.0f};
+				case REASON_GYROCALIBRATION: // finish and save calibration
+				{
+					float accel_cal = 0.0f;
+					vec3_t gyro_cal = {0.0f, 0.0f, 0.0f};
 #ifndef NO_SDL_GYRO
-						accel_cal = IN_GYRO_AverageAccelSamples() - GYRO_DEFAULT_ACCEL;
-						IN_GYRO_AverageGyroSamples(gyro_cal);
+					accel_cal = IN_GYRO_AverageAccelSamples() - GYRO_DEFAULT_ACCEL;
+					IN_GYRO_AverageGyroSamples(gyro_cal);
 #else
-						if (num_accel[0] && num_accel[1] && num_accel[2])
-						{
-							vec3_t accel_avg;
-							ImuJoy_AverageAccelSamples(accel_avg);
-							VectorScale(accel_avg, IMU_JOY_ACCEL_SCALE, accel_avg);
-							accel_cal = VectorLength(accel_avg) - GYRO_DEFAULT_ACCEL;
-						}
-						if (num_gyro[0] && num_gyro[1] && num_gyro[2])
-						{
-							ImuJoy_AverageGyroSamples(gyro_cal);
-							VectorScale(gyro_cal, IMU_JOY_GYRO_SCALE, gyro_cal);
-						}
-						ImuJoy_ResetSamples();
-#endif
-						IN_GYRO_ResetSamples();
-						IN_GYRO_UpdateCalibration(
-							accel_cal + GYRO_DEFAULT_ACCEL, gyro_cal);
-						Cvar_SetValue("gyro_calibration_a", accel_cal);
-						Cvar_SetValue("gyro_calibration_x", gyro_cal[0]);
-						Cvar_SetValue("gyro_calibration_y", gyro_cal[1]);
-						Cvar_SetValue("gyro_calibration_z", gyro_cal[2]);
-						Com_Printf("Calibration results:\n A=%f X=%f Y=%f Z=%f\n",
-							gyro_calibration_a->value, gyro_calibration_x->value,
-							gyro_calibration_y->value, gyro_calibration_z->value);
-						CalibrationFinishedCallback();
-						break;
+					if (num_accel[0] && num_accel[1] && num_accel[2])
+					{
+						vec3_t accel_avg;
+						ImuJoy_AverageAccelSamples(accel_avg);
+						VectorScale(accel_avg, IMU_JOY_ACCEL_SCALE, accel_avg);
+						accel_cal = VectorLength(accel_avg) - GYRO_DEFAULT_ACCEL;
 					}
+					if (num_gyro[0] && num_gyro[1] && num_gyro[2])
+					{
+						ImuJoy_AverageGyroSamples(gyro_cal);
+						VectorScale(gyro_cal, IMU_JOY_GYRO_SCALE, gyro_cal);
+					}
+					ImuJoy_ResetSamples();
+#endif
+					IN_GYRO_ResetSamples();
+					IN_GYRO_UpdateCalibration(
+						accel_cal + GYRO_DEFAULT_ACCEL, gyro_cal);
+					Cvar_SetValue("gyro_calibration_a", accel_cal);
+					Cvar_SetValue("gyro_calibration_x", gyro_cal[0]);
+					Cvar_SetValue("gyro_calibration_y", gyro_cal[1]);
+					Cvar_SetValue("gyro_calibration_z", gyro_cal[2]);
+					Com_Printf("Calibration results:\n A=%f X=%f Y=%f Z=%f\n",
+						gyro_calibration_a->value, gyro_calibration_x->value,
+						gyro_calibration_y->value, gyro_calibration_z->value);
+					CalibrationFinishedCallback();
+					break;
+				}
 
-				default: break;	// avoiding compiler warning
+				default:
+					break; // avoiding compiler warning
 			}
 			countdown_reason = REASON_NONE;
 		}
@@ -1373,8 +1375,8 @@ IN_SlopedAxialDeadzone(thumbstick_t stick, float deadzone)
 	float abs_y = fabsf(stick.y);
 	float sign_x = copysignf(1.0f, stick.x);
 	float sign_y = copysignf(1.0f, stick.y);
-	float deadzone_x = deadzone * abs_y;	// deadzone of one axis depends...
-	float deadzone_y = deadzone * abs_x;	// ...on the value of the other axis
+	float deadzone_x = deadzone * abs_y; // deadzone of one axis depends...
+	float deadzone_y = deadzone * abs_x; // ...on the value of the other axis
 
 	if (abs_x > deadzone_x)
 	{
@@ -1441,8 +1443,7 @@ IN_SmoothedStickRotation(float value)
 	//				0 gets put into the smoothing buffer
 	// if input < bottom threshold, it'll all be put in the smoothing buffer
 	//				0 for immediate consumption
-	float immediate_weight = (fabsf(value) - bottom_threshold)
-					/ (top_threshold - bottom_threshold);
+	float immediate_weight = (fabsf(value) - bottom_threshold) / (top_threshold - bottom_threshold);
 	immediate_weight = Q_clamp(immediate_weight, 0.0f, 1.0f);
 
 	// now we can push the smooth sample
@@ -1471,7 +1472,7 @@ IN_FlickStick(thumbstick_t stick, float axial_deadzone)
 	static qboolean is_flicking;
 	float angle_change = 0;
 
-	if (IN_StickMagnitude(stick) > Q_min(joy_flick_threshold->value, 1.0f))	// flick!
+	if (IN_StickMagnitude(stick) > Q_min(joy_flick_threshold->value, 1.0f)) // flick!
 	{
 		static float last_stick_angle;
 		thumbstick_t processed = stick;
@@ -1577,15 +1578,15 @@ IN_UpdateStickLayout(joystate_t *joy)
 		case LAYOUT_FLICK_STICK:
 			joy->forwardmove = &joy->left.y;
 			joy->sidemove = &joy->left.x;
-			joy->yaw = &joy->right.x;			// Unused, must be zero
-			joy->pitch = &joy->right.y;			// Unused, must be zero
+			joy->yaw = &joy->right.x; // Unused, must be zero
+			joy->pitch = &joy->right.y; // Unused, must be zero
 			break;
 
 		case LAYOUT_FLICK_STICK_SOUTHPAW:
 			joy->forwardmove = &joy->right.y;
 			joy->sidemove = &joy->right.x;
-			joy->yaw = &joy->left.x;			// Unused, must be zero
-			joy->pitch = &joy->left.y;			// Unused, must be zero
+			joy->yaw = &joy->left.x; // Unused, must be zero
+			joy->pitch = &joy->left.y; // Unused, must be zero
 			break;
 
 		default: // LAYOUT_DEFAULT or LAYOUT_NONE
@@ -1607,9 +1608,7 @@ IN_CrossedThreshold(const joystate_t *joy, float outer_threshold)
 static void
 IN_UpdateExtraSpeed(float delta_time, float outer_threshold, joystate_t *joy)
 {
-	if ((joy_extra_yawspeed->value > 0.0f || joy_extra_pitchspeed->value > 0.0f)
-		&& joy_active_layout < LAYOUT_FLICK_STICK
-		&& IN_CrossedThreshold(joy, outer_threshold))
+	if ((joy_extra_yawspeed->value > 0.0f || joy_extra_pitchspeed->value > 0.0f) && joy_active_layout < LAYOUT_FLICK_STICK && IN_CrossedThreshold(joy, outer_threshold))
 	{
 		const float ramp_time = Q_clamp(joy_ramp_time->value, 0.0f, 1.0f);
 
@@ -1675,7 +1674,7 @@ IN_GamepadMove(usercmd_t *cmd)
 
 	// Update stick layout
 	const int layout = lroundf(Q_clamp(joy_layout->value, LAYOUT_DEFAULT,
-									   LAYOUT_FLICK_STICK_SOUTHPAW));
+		LAYOUT_FLICK_STICK_SOUTHPAW));
 	if (joy_active_layout != layout)
 	{
 		joy_active_layout = layout;
@@ -1742,25 +1741,20 @@ IN_GamepadMove(usercmd_t *cmd)
 
 	if (*joy.pitch)
 	{
-		const float speed = joy_pitchspeed->value
-							+ joy.extra_scale * joy_extra_pitchspeed->value
-								  * Q_signf(joy_pitchspeed->value);
+		const float speed = joy_pitchspeed->value + joy.extra_scale * joy_extra_pitchspeed->value * Q_signf(joy_pitchspeed->value);
 		cl.viewangles[PITCH] += (*joy.pitch) * speed * cls.rframetime;
 	}
 
 	if (*joy.forwardmove)
 	{
 		// We need to be twice as fast because with joystick we run...
-		cmd->forwardmove -= m_forward->value * joy_forwardsensitivity->value
-							* cl_forwardspeed->value * 2.0f
-							* (*joy.forwardmove);
+		cmd->forwardmove -= m_forward->value * joy_forwardsensitivity->value * cl_forwardspeed->value * 2.0f * (*joy.forwardmove);
 	}
 
 	if (*joy.sidemove)
 	{
 		// We need to be twice as fast because with joystick we run...
-		cmd->sidemove += m_side->value * joy_sidesensitivity->value
-						 * cl_sidespeed->value * 2.0f * (*joy.sidemove);
+		cmd->sidemove += m_side->value * joy_sidesensitivity->value * cl_sidespeed->value * 2.0f * (*joy.sidemove);
 	}
 }
 
@@ -1962,8 +1956,8 @@ In_FlushQueue(void)
  */
 static int
 IN_Haptic_Effect_Init(int effect_x, int effect_y, int effect_z,
-				 int period, int magnitude,
-				 int delay, int attack, int fade)
+	int period, int magnitude,
+	int delay, int attack, int fade)
 {
 	static SDL_HapticEffect haptic_effect;
 
@@ -1997,10 +1991,10 @@ IN_Haptic_Effect_Init(int effect_x, int effect_y, int effect_z,
 static void
 IN_Haptic_Effects_Info(void)
 {
-	Com_Printf ("Joystick/Mouse haptic:\n");
-	Com_Printf (" * %d effects\n", SDL_HapticNumEffects(joystick_haptic));
-	Com_Printf (" * %d haptic effects at the same time\n", SDL_HapticNumEffectsPlaying(joystick_haptic));
-	Com_Printf (" * %d haptic axis\n", SDL_HapticNumAxes(joystick_haptic));
+	Com_Printf("Joystick/Mouse haptic:\n");
+	Com_Printf(" * %d effects\n", SDL_HapticNumEffects(joystick_haptic));
+	Com_Printf(" * %d haptic effects at the same time\n", SDL_HapticNumEffectsPlaying(joystick_haptic));
+	Com_Printf(" * %d haptic axis\n", SDL_HapticNumAxes(joystick_haptic));
 }
 
 static void
@@ -2014,7 +2008,7 @@ IN_Haptic_Effects_Init(void)
 	}
 
 	memset(&last_haptic_effect, 0, sizeof(last_haptic_effect));
-	for (int i=0; i<HAPTIC_EFFECT_LIST_SIZE; i++)
+	for (int i = 0; i < HAPTIC_EFFECT_LIST_SIZE; i++)
 	{
 		last_haptic_effect[i].effect_id = -1;
 	}
@@ -2024,7 +2018,7 @@ IN_Haptic_Effects_Init(void)
  * Shuts the backend down
  */
 static void
-IN_Haptic_Effect_Shutdown(int * effect_id)
+IN_Haptic_Effect_Shutdown(int *effect_id)
 {
 	if (!effect_id)
 	{
@@ -2042,7 +2036,7 @@ IN_Haptic_Effect_Shutdown(int * effect_id)
 static void
 IN_Haptic_Effects_Shutdown(void)
 {
-	for (int i=0; i<HAPTIC_EFFECT_LIST_SIZE; i++)
+	for (int i = 0; i < HAPTIC_EFFECT_LIST_SIZE; i++)
 	{
 		last_haptic_effect[i].effect_volume = 0;
 		last_haptic_effect[i].effect_duration = 0;
@@ -2059,13 +2053,13 @@ IN_Haptic_Effects_Shutdown(void)
 
 static int
 IN_Haptic_GetEffectId(int effect_volume, int effect_duration,
-				int effect_delay, int effect_attack, int effect_fade,
-				int effect_x, int effect_y, int effect_z)
+	int effect_delay, int effect_attack, int effect_fade,
+	int effect_x, int effect_y, int effect_z)
 {
 	int i, haptic_volume;
 
 	// check effects for reuse
-	for (i=0; i < last_haptic_effect_size; i++)
+	for (i = 0; i < last_haptic_effect_size; i++)
 	{
 		if (
 			last_haptic_effect[i].effect_volume != effect_volume ||
@@ -2116,14 +2110,14 @@ IN_Haptic_GetEffectId(int effect_volume, int effect_duration,
 // filtering in Controller_Rumble
 static char *default_haptic_filter = (
 	// skipped files should be before wider rule
-	"!weapons/*grenlb "     // bouncing grenades don't have feedback
-	"!weapons/*hgrenb "     // bouncing grenades don't have feedback
-	"!weapons/*open "       // rogue's items don't have feedback
-	"!weapons/*warn "       // rogue's items don't have feedback
+	"!weapons/*grenlb " // bouncing grenades don't have feedback
+	"!weapons/*hgrenb " // bouncing grenades don't have feedback
+	"!weapons/*open " // rogue's items don't have feedback
+	"!weapons/*warn " // rogue's items don't have feedback
 	// any weapons that are not in previous list
 	"weapons/ "
 	// player{,s} effects
-	"player/*land "         // fall without injury
+	"player/*land " // fall without injury
 	"player/*burn "
 	"player/*pain "
 	"player/*fall "
@@ -2142,8 +2136,7 @@ static char *default_haptic_filter = (
 	"world/*rocks "
 	"world/*rumble  "
 	"world/*quake  "
-	"world/*train2 "
-);
+	"world/*train2 ");
 
 /*
  * Haptic Feedback:
@@ -2155,8 +2148,8 @@ static char *default_haptic_filter = (
  */
 void
 Haptic_Feedback(const char *name, int effect_volume, int effect_duration,
-				int effect_delay, int effect_attack, int effect_fade,
-				int effect_x, int effect_y, int effect_z, float effect_distance)
+	int effect_delay, int effect_attack, int effect_fade,
+	int effect_x, int effect_y, int effect_z, float effect_distance)
 {
 	float max_distance = joy_haptic_distance->value;
 
@@ -2193,7 +2186,7 @@ Haptic_Feedback(const char *name, int effect_volume, int effect_duration,
 			/* have rumble used some slots in haptic effect list?,
 			 * ok, use little bit less haptic effects at the same time*/
 			IN_Haptic_Effects_Shutdown();
-			last_haptic_effect_size --;
+			last_haptic_effect_size--;
 			Com_Printf("%d haptic effects at the same time\n", last_haptic_effect_size);
 			return;
 		}
@@ -2212,14 +2205,13 @@ Haptic_Feedback(const char *name, int effect_volume, int effect_duration,
  */
 void
 Controller_Rumble(const char *name, vec3_t source, qboolean from_player,
-		unsigned int duration, unsigned short int volume)
+	unsigned int duration, unsigned short int volume)
 {
 	vec_t intens = 0.0f, low_freq = 1.0f, hi_freq = 1.0f, dist_prop;
 	unsigned short int max_distance = 4;
 	unsigned int effect_volume;
 
-	if (!show_haptic || !controller || joy_haptic_magnitude->value <= 0
-		|| volume == 0 || duration == 0)
+	if (!show_haptic || !controller || joy_haptic_magnitude->value <= 0 || volume == 0 || duration == 0)
 	{
 		return;
 	}
@@ -2230,41 +2222,41 @@ Controller_Rumble(const char *name, vec3_t source, qboolean from_player,
 
 		if (strstr(name, "/blastf") || strstr(name, "/hyprbf") || strstr(name, "/nail"))
 		{
-			intens = 0.125f;	// dampen blasters and nailgun's fire
+			intens = 0.125f; // dampen blasters and nailgun's fire
 			low_freq = 0.7f;
 			hi_freq = 1.2f;
 		}
 		else if (strstr(name, "/shotgf") || strstr(name, "/rocklf"))
 		{
-			low_freq = 1.1f;	// shotgun & RL shouldn't feel so weak
+			low_freq = 1.1f; // shotgun & RL shouldn't feel so weak
 			duration *= 0.7;
 		}
 		else if (strstr(name, "/sshotf"))
 		{
-			duration *= 0.6;	// the opposite for super shotgun
+			duration *= 0.6; // the opposite for super shotgun
 		}
 		else if (strstr(name, "/machgf") || strstr(name, "/disint"))
 		{
-			intens = 1.125f;	// machine gun & disruptor fire
+			intens = 1.125f; // machine gun & disruptor fire
 		}
-		else if (strstr(name, "/grenlb") || strstr(name, "/hgrenb")	// bouncing grenades
-			|| strstr(name, "open") || strstr(name, "warn"))	// rogue's items
+		else if (strstr(name, "/grenlb") || strstr(name, "/hgrenb") // bouncing grenades
+				 || strstr(name, "open") || strstr(name, "warn")) // rogue's items
 		{
-			return;	// ... don't have feedback
+			return; // ... don't have feedback
 		}
-		else if (strstr(name, "/plasshot"))	// phalanx cannon
+		else if (strstr(name, "/plasshot")) // phalanx cannon
 		{
 			intens = 1.0f;
 			hi_freq = 0.3f;
 			duration *= 0.5;
 		}
-		else if (strstr(name, "x"))		// explosions...
+		else if (strstr(name, "x")) // explosions...
 		{
 			low_freq = 1.1f;
 			hi_freq = 0.9f;
-			max_distance = 550;		// can be felt far away
+			max_distance = 550; // can be felt far away
 		}
-		else if (strstr(name, "r"))		// reloads & ion ripper fire
+		else if (strstr(name, "r")) // reloads & ion ripper fire
 		{
 			low_freq = 0.1f;
 			hi_freq = 0.6f;
@@ -2272,12 +2264,12 @@ Controller_Rumble(const char *name, vec3_t source, qboolean from_player,
 	}
 	else if (strstr(name, "player/land"))
 	{
-		intens = 2.2f;	// fall without injury
+		intens = 2.2f; // fall without injury
 		low_freq = 1.1f;
 	}
 	else if (strstr(name, "player/") || strstr(name, "players/"))
 	{
-		low_freq = 1.2f;	// exaggerate player damage
+		low_freq = 1.2f; // exaggerate player damage
 		if (strstr(name, "/burn") || strstr(name, "/pain100") || strstr(name, "/pain75"))
 		{
 			intens = 2.4f;
@@ -2299,28 +2291,26 @@ Controller_Rumble(const char *name, vec3_t source, qboolean from_player,
 	}
 	else if (strstr(name, "plats/"))
 	{
-		intens = 1.0f;			// platforms rumble...
-		max_distance = 200;		// when player near them
+		intens = 1.0f; // platforms rumble...
+		max_distance = 200; // when player near them
 	}
 	else if (strstr(name, "world/"))
 	{
-		max_distance = 3500;	// ambient events
-		if (strstr(name, "/dish") || strstr(name, "/drill2a") || strstr(name, "/dr_")
-			|| strstr(name, "/explod1") || strstr(name, "/rocks")
-			|| strstr(name, "/rumble"))
+		max_distance = 3500; // ambient events
+		if (strstr(name, "/dish") || strstr(name, "/drill2a") || strstr(name, "/dr_") || strstr(name, "/explod1") || strstr(name, "/rocks") || strstr(name, "/rumble"))
 		{
 			intens = 0.28f;
 			low_freq = 0.7f;
 		}
 		else if (strstr(name, "/quake"))
 		{
-			intens = 0.67f;		// (earth)quakes are more evident
+			intens = 0.67f; // (earth)quakes are more evident
 			low_freq = 1.2f;
 		}
 		else if (strstr(name, "/train2"))
 		{
 			intens = 0.28f;
-			max_distance = 290;	// just machinery
+			max_distance = 290; // just machinery
 		}
 	}
 
@@ -2407,12 +2397,12 @@ IN_InitGyro(void)
 	IN_GYRO_UpdateAcceleration(gyro_acceleration->value);
 	IN_GYRO_UpdateAccelMult(gyro_accel_multiplier->value);
 	IN_GYRO_UpdateAccelThresh(gyro_accel_lower_thresh->value,
-							  gyro_accel_upper_thresh->value);
+		gyro_accel_upper_thresh->value);
 	IN_GYRO_UpdateSensitivity(gyro_pitchsensitivity->value,
-							  gyro_yawsensitivity->value);
+		gyro_yawsensitivity->value);
 	float accel_magnitude = gyro_calibration_a->value + GYRO_DEFAULT_ACCEL;
 	vec3_t gyro_offset = {gyro_calibration_x->value, gyro_calibration_y->value,
-						  gyro_calibration_z->value};
+		gyro_calibration_z->value};
 	IN_GYRO_UpdateCalibration(accel_magnitude, gyro_offset);
 }
 
@@ -2445,26 +2435,25 @@ IN_Haptic_Prepare(void)
 #ifndef NO_SDL_GYRO
 
 static inline void
-IN_Joy_IMU_Treatment(SDL_Joystick *joystick, const char* joystick_name, int joy_num)
+IN_Joy_IMU_Treatment(SDL_Joystick *joystick, const char *joystick_name, int joy_num)
 {
 	SDL_JoystickClose(joystick);
-	Com_Printf ("Skipping IMU device.\n");
+	Com_Printf("Skipping IMU device.\n");
 }
 
 static inline void
 IN_Gyro_and_LED_Enabling(void)
 {
-	if (!controller) return;
+	if (!controller)
+		return;
 
 	const qboolean found_gyro =
-		SDL_GameControllerHasSensor(controller, SDL_SENSOR_GYRO)
-		&& !SDL_GameControllerSetSensorEnabled(
-			controller, SDL_SENSOR_GYRO, SDL_TRUE);
+		SDL_GameControllerHasSensor(controller, SDL_SENSOR_GYRO) && !SDL_GameControllerSetSensorEnabled(
+																		controller, SDL_SENSOR_GYRO, SDL_TRUE);
 
 	const qboolean found_accel =
-		SDL_GameControllerHasSensor(controller, SDL_SENSOR_ACCEL)
-		&& !SDL_GameControllerSetSensorEnabled(
-			controller, SDL_SENSOR_ACCEL, SDL_TRUE);
+		SDL_GameControllerHasSensor(controller, SDL_SENSOR_ACCEL) && !SDL_GameControllerSetSensorEnabled(
+																		 controller, SDL_SENSOR_ACCEL, SDL_TRUE);
 
 	if (found_gyro && found_accel)
 	{
@@ -2475,14 +2464,17 @@ IN_Gyro_and_LED_Enabling(void)
 			SDL_GameControllerGetSensorDataRate(controller, SDL_SENSOR_ACCEL));
 #else
 		Com_Printf("Gyro and accelerometer sensors enabled.\n");
-#endif	// #if SDL_VERSION_ATLEAST(2, 0, 16)
+#endif // #if SDL_VERSION_ATLEAST(2, 0, 16)
 	}
 	else
 	{
 		Com_Printf("Sensors not found:");
-		if (!found_gyro)	Com_Printf(" Gyro");
-		if (!found_gyro && !found_accel)	Com_Printf(",");
-		if (!found_accel)	Com_Printf(" Accelerometer");
+		if (!found_gyro)
+			Com_Printf(" Gyro");
+		if (!found_gyro && !found_accel)
+			Com_Printf(",");
+		if (!found_accel)
+			Com_Printf(" Accelerometer");
 		Com_Printf("\n");
 
 		// Both are required for gyro support, so disable them completely.
@@ -2490,9 +2482,9 @@ IN_Gyro_and_LED_Enabling(void)
 		SDL_GameControllerSetSensorEnabled(controller, SDL_SENSOR_ACCEL, SDL_FALSE);
 	}
 
-	if ( SDL_GameControllerHasLED(controller) )
+	if (SDL_GameControllerHasLED(controller))
 	{
-		SDL_GameControllerSetLED(controller, 0, 80, 0);	// green light
+		SDL_GameControllerSetLED(controller, 0, 80, 0); // green light
 	}
 }
 
@@ -2502,15 +2494,15 @@ IN_GameController_Verify_Init_Complete(void)
 	return show_gamepad;
 }
 
-#else	// with NO_SDL_GYRO
+#else // with NO_SDL_GYRO
 
 static inline void
-IN_Joy_IMU_Treatment(SDL_Joystick *joystick, const char* joystick_name, int joy_num)
+IN_Joy_IMU_Treatment(SDL_Joystick *joystick, const char *joystick_name, int joy_num)
 {
 	// If it's not a Left JoyCon, use it as Gyro
 	const qboolean using_imu = !imu_joystick &&
-		!( strstr(joystick_name, "Joy-Con") && strstr(joystick_name, "L") );
-	Com_Printf ("IMU device found... ");
+							   !(strstr(joystick_name, "Joy-Con") && strstr(joystick_name, "L"));
+	Com_Printf("IMU device found... ");
 	SDL_JoystickClose(joystick);
 	joystick = NULL;
 
@@ -2520,16 +2512,16 @@ IN_Joy_IMU_Treatment(SDL_Joystick *joystick, const char* joystick_name, int joy_
 		if (imu_joystick)
 		{
 			show_gyro = true;
-			Com_Printf ("using it as Gyro sensor.\n");
+			Com_Printf("using it as Gyro sensor.\n");
 		}
 		else
 		{
-			Com_Printf ("\nCouldn't open IMU: %s.\n", SDL_GetError());
+			Com_Printf("\nCouldn't open IMU: %s.\n", SDL_GetError());
 		}
 	}
 	else
 	{
-		Com_Printf ("skipping.\n");
+		Com_Printf("skipping.\n");
 	}
 }
 
@@ -2545,7 +2537,7 @@ IN_GameController_Verify_Init_Complete(void)
 	return (show_gamepad && show_gyro);
 }
 
-#endif	// NO_SDL_GYRO
+#endif // NO_SDL_GYRO
 
 /*
  * Game Controller initialization
@@ -2560,32 +2552,34 @@ IN_Controller_Init(qboolean notify_user)
 
 	const cvar_t *cvar = Cvar_Get("in_initjoy", "1", CVAR_NOSET);
 	joy_num = (int)cvar->value;
-	if (joy_num < 1) return;
+	if (joy_num < 1)
+		return;
 
-	if (notify_user) Com_Printf("- Game Controller init attempt -\n");
+	if (notify_user)
+		Com_Printf("- Game Controller init attempt -\n");
 
 	if (!SDL_WasInit(SDL_INIT_GAMECONTROLLER))
 	{
 
-#ifdef SDL_HINT_JOYSTICK_HIDAPI_PS4_RUMBLE	// extended input reports on PS controllers (enables gyro thru bluetooth)
-		SDL_SetHint( SDL_HINT_JOYSTICK_HIDAPI_PS4_RUMBLE, "1" );
+#ifdef SDL_HINT_JOYSTICK_HIDAPI_PS4_RUMBLE // extended input reports on PS controllers (enables gyro thru bluetooth)
+		SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI_PS4_RUMBLE, "1");
 #endif
 #ifdef SDL_HINT_JOYSTICK_HIDAPI_PS5_RUMBLE
-		SDL_SetHint( SDL_HINT_JOYSTICK_HIDAPI_PS5_RUMBLE, "1" );
+		SDL_SetHint(SDL_HINT_JOYSTICK_HIDAPI_PS5_RUMBLE, "1");
 #endif
-#ifdef SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS	// use button positions instead of labels, like SDL3
-		SDL_SetHint( SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS, "0" );
+#ifdef SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS // use button positions instead of labels, like SDL3
+		SDL_SetHint(SDL_HINT_GAMECONTROLLER_USE_BUTTON_LABELS, "0");
 #endif
 
 		if (SDL_Init(SDL_INIT_GAMECONTROLLER | SDL_INIT_HAPTIC) == -1)
 		{
-			Com_Printf ("Couldn't init SDL Game Controller: %s.\n", SDL_GetError());
+			Com_Printf("Couldn't init SDL Game Controller: %s.\n", SDL_GetError());
 			return;
 		}
 	}
 
 	numjoysticks = SDL_NumJoysticks();
-	Com_Printf ("%i joysticks were found.\n", numjoysticks);
+	Com_Printf("%i joysticks were found.\n", numjoysticks);
 
 	if (numjoysticks == 0)
 	{
@@ -2594,15 +2588,16 @@ IN_Controller_Init(qboolean notify_user)
 		return;
 	}
 
-	for (const char* rawPath = FS_GetNextRawPath(NULL); rawPath != NULL; rawPath = FS_GetNextRawPath(rawPath))
+	for (const char *rawPath = FS_GetNextRawPath(NULL); rawPath != NULL; rawPath = FS_GetNextRawPath(rawPath))
 	{
 		snprintf(controllerdb, MAX_OSPATH, "%s/gamecontrollerdb.txt", rawPath);
 		int nummappings = SDL_GameControllerAddMappingsFromFile(controllerdb);
 		if (nummappings > 0)
-			Com_Printf ("%d mappings loaded from gamecontrollerdb.txt\n", nummappings);
+			Com_Printf("%d mappings loaded from gamecontrollerdb.txt\n", nummappings);
 	}
 
-	if (joy_num > numjoysticks) joy_num = 1;
+	if (joy_num > numjoysticks)
+		joy_num = 1;
 	joy_num--;
 	i = joy_num;
 	do
@@ -2610,23 +2605,23 @@ IN_Controller_Init(qboolean notify_user)
 		joystick = SDL_JoystickOpen(i);
 		if (!joystick)
 		{
-			Com_Printf ("Couldn't open joystick %d: %s.\n", i+1, SDL_GetError());
-			goto next_joy;	// try next joystick
+			Com_Printf("Couldn't open joystick %d: %s.\n", i + 1, SDL_GetError());
+			goto next_joy; // try next joystick
 		}
 
-		const char* joystick_name = SDL_JoystickName(joystick);
+		const char *joystick_name = SDL_JoystickName(joystick);
 		const size_t name_len = strlen(joystick_name);
 
-		Com_Printf ("Trying joystick %d, '%s'\n", i+1, joystick_name);
+		Com_Printf("Trying joystick %d, '%s'\n", i + 1, joystick_name);
 
 		// Ugly hack to detect IMU-only devices - works for Switch controllers at least
-		if ( name_len > 6 && strstr(joystick_name + name_len - 6, "IMU") )
+		if (name_len > 6 && strstr(joystick_name + name_len - 6, "IMU"))
 		{
 			IN_Joy_IMU_Treatment(joystick, joystick_name, i);
 			goto next_joy;
 		}
 
-		Com_DPrintf ("Buttons = %d, Axes = %d, Hats = %d\n", SDL_JoystickNumButtons(joystick),
+		Com_DPrintf("Buttons = %d, Axes = %d, Hats = %d\n", SDL_JoystickNumButtons(joystick),
 			SDL_JoystickNumAxes(joystick), SDL_JoystickNumHats(joystick));
 		is_controller = SDL_IsGameController(i);
 
@@ -2636,10 +2631,10 @@ IN_Controller_Init(qboolean notify_user)
 			SDL_JoystickGUID guid = SDL_JoystickGetDeviceGUID(i);
 			SDL_JoystickGetGUIDString(guid, joystick_guid, 64);
 
-			Com_Printf ("To use joystick as game controller, provide its config by either:\n"
-				" * Putting 'gamecontrollerdb.txt' file in your game directory.\n"
-				" * Or setting SDL_GAMECONTROLLERCONFIG environment variable. E.g.:\n");
-			Com_Printf ("SDL_GAMECONTROLLERCONFIG='%s,%s,leftx:a0,lefty:a1,rightx:a2,righty:a3,back:b1,...'\n", joystick_guid, joystick_name);
+			Com_Printf("To use joystick as game controller, provide its config by either:\n"
+					   " * Putting 'gamecontrollerdb.txt' file in your game directory.\n"
+					   " * Or setting SDL_GAMECONTROLLERCONFIG environment variable. E.g.:\n");
+			Com_Printf("SDL_GAMECONTROLLERCONFIG='%s,%s,leftx:a0,lefty:a1,rightx:a2,righty:a3,back:b1,...'\n", joystick_guid, joystick_name);
 		}
 
 		SDL_JoystickClose(joystick);
@@ -2650,17 +2645,17 @@ IN_Controller_Init(qboolean notify_user)
 			if (!controller)
 			{
 				Com_Printf("SDL Controller error: %s.\n", SDL_GetError());
-				goto next_joy;	// try next joystick
+				goto next_joy; // try next joystick
 			}
 
 			show_gamepad = true;
 			Com_Printf("Enabled as Game Controller, ");
 
-#if SDL_VERSION_ATLEAST(2, 0, 18)	// support for query on features from controller
+#if SDL_VERSION_ATLEAST(2, 0, 18) // support for query on features from controller
 			if (SDL_GameControllerHasRumble(controller))
-#elif SDL_VERSION_ATLEAST(2, 0, 9)	// support for rumble
+#elif SDL_VERSION_ATLEAST(2, 0, 9) // support for rumble
 			if (SDL_GameControllerRumble(controller, 1, 1, 1) == 0)
-#else					// no rumble support on SDL < 2.0.9
+#else // no rumble support on SDL < 2.0.9
 			if (false)
 #endif
 			{
@@ -2678,14 +2673,16 @@ IN_Controller_Init(qboolean notify_user)
 			IN_Gyro_and_LED_Enabling();
 		}
 
-next_joy:
-		if (IN_GameController_Verify_Init_Complete()) break;
+	next_joy:
+		if (IN_GameController_Verify_Init_Complete())
+			break;
 		i++;
-		if (i == numjoysticks) i = 0;
-	}
-	while (i != joy_num);
+		if (i == numjoysticks)
+			i = 0;
+	} while (i != joy_num);
 
-	if (show_gyro && IsCalibrationZero()) Com_Printf("NOTE: Gyro calibration might be required!\n");
+	if (show_gyro && IsCalibrationZero())
+		Com_Printf("NOTE: Gyro calibration might be required!\n");
 
 	IN_GamepadLabels_Changed();
 	IN_GamepadConfirm_Changed();
@@ -2703,15 +2700,15 @@ typedef struct
 } joy_preset_t;
 
 static const joy_preset_t joy_presets[] = {
-	[0] = {   0.0f,   0.0f,   0.0f,   0.0f, 0.00f },
-	[1] = {  50.0f,  50.0f,  60.0f,   0.0f, 0.50f },
-	[2] = {  80.0f,  50.0f, 150.0f, 120.0f, 0.30f },
-	[3] = { 160.0f, 120.0f, 220.0f,   0.0f, 0.35f }, // Default
-	[4] = { 240.0f, 200.0f, 220.0f,   0.0f, 0.30f },
-	[5] = { 380.0f, 240.0f,   0.0f,   0.0f, 0.00f },
-	[6] = { 450.0f, 300.0f,   0.0f,   0.0f, 0.00f },
-	[7] = { 500.0f, 500.0f,   0.0f,   0.0f, 0.00f },
-	[8] = { 720.0f, 720.0f,   0.0f,   0.0f, 0.00f },
+	[0] = {0.0f, 0.0f, 0.0f, 0.0f, 0.00f},
+	[1] = {50.0f, 50.0f, 60.0f, 0.0f, 0.50f},
+	[2] = {80.0f, 50.0f, 150.0f, 120.0f, 0.30f},
+	[3] = {160.0f, 120.0f, 220.0f, 0.0f, 0.35f}, // Default
+	[4] = {240.0f, 200.0f, 220.0f, 0.0f, 0.30f},
+	[5] = {380.0f, 240.0f, 0.0f, 0.0f, 0.00f},
+	[6] = {450.0f, 300.0f, 0.0f, 0.0f, 0.00f},
+	[7] = {500.0f, 500.0f, 0.0f, 0.0f, 0.00f},
+	[8] = {720.0f, 720.0f, 0.0f, 0.0f, 0.00f},
 };
 
 void
@@ -2721,11 +2718,12 @@ IN_ApplyJoyPreset(void)
 	const int i = lroundf(Q_clamp(joy_sensitivity->value, 0, final_preset));
 
 	joy_sensitivity->modified = false;
-	if (first_init) return;
+	if (first_init)
+		return;
 
 	Cvar_SetValue("joy_yawspeed", joy_presets[i].yawspeed);
 	Cvar_SetValue("joy_pitchspeed",
-				  joy_presets[i].pitchspeed * Q_signf(joy_pitchspeed->value));
+		joy_presets[i].pitchspeed * Q_signf(joy_pitchspeed->value));
 	Cvar_SetValue("joy_extra_yawspeed", joy_presets[i].extra_yawspeed);
 	Cvar_SetValue("joy_extra_pitchspeed", joy_presets[i].extra_pitchspeed);
 	Cvar_SetValue("joy_ramp_time", joy_presets[i].ramp_time);
@@ -2739,11 +2737,7 @@ IN_MatchJoyPreset(void)
 
 	for (int i = 0; i < num_presets; i++)
 	{
-		if (EQF(joy_presets[i].yawspeed, joy_yawspeed->value)
-			&& EQF(joy_presets[i].pitchspeed, fabsf(joy_pitchspeed->value))
-			&& EQF(joy_presets[i].extra_yawspeed, joy_extra_yawspeed->value)
-			&& EQF(joy_presets[i].extra_pitchspeed, joy_extra_pitchspeed->value)
-			&& EQF(joy_presets[i].ramp_time, joy_ramp_time->value))
+		if (EQF(joy_presets[i].yawspeed, joy_yawspeed->value) && EQF(joy_presets[i].pitchspeed, fabsf(joy_pitchspeed->value)) && EQF(joy_presets[i].extra_yawspeed, joy_extra_yawspeed->value) && EQF(joy_presets[i].extra_pitchspeed, joy_extra_pitchspeed->value) && EQF(joy_presets[i].ramp_time, joy_ramp_time->value))
 		{
 			Cvar_SetValue("joy_sensitivity", i);
 			joy_sensitivity->modified = false;

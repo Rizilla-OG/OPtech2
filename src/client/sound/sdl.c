@@ -64,7 +64,8 @@ static int soundtime;
 
 /* ------------------------------------------------------------------ */
 
-typedef struct {
+typedef struct
+{
 	float a;
 	float gain_hf;
 	portable_samplepair_t history[2];
@@ -106,8 +107,7 @@ lpf_initialize(LpfContext *lpf, float gain_hf, int target_frequency)
 
 	if (g < 0.9999F)
 	{
-		a = (1.0F - (g * cw) - sqrtf((2.0F * g * (1.0F - cw)) -
-			(g * g * (1.0F - (cw * cw))))) / (1.0F - g);
+		a = (1.0F - (g * cw) - sqrtf((2.0F * g * (1.0F - cw)) - (g * g * (1.0F - (cw * cw))))) / (1.0F - g);
 	}
 
 	lpf->a = a;
@@ -125,7 +125,7 @@ lpf_update_samples(LpfContext *lpf, int sample_count, portable_samplepair_t *sam
 	int s;
 	float a;
 	portable_samplepair_t y;
-	portable_samplepair_t* history;
+	portable_samplepair_t *history;
 
 	if (sample_count <= 0)
 	{
@@ -156,7 +156,6 @@ lpf_update_samples(LpfContext *lpf, int sample_count, portable_samplepair_t *sam
 
 		y.left = (int)(y.left + a * (history[1].left - y.left));
 		history[1].left = y.left;
-
 
 		/* Update right channel */
 		y.right = samples[s].right;
@@ -426,7 +425,7 @@ SDL_PaintChannels(int endtime)
 		}
 
 		/* start any playsounds */
-		for ( ; ; )
+		for (;;)
 		{
 			ps = s_pendingplays.next;
 
@@ -685,7 +684,7 @@ SDL_AddLoopSounds(void)
 	int sounds[MAX_EDICTS];
 
 	if ((cls.state != ca_active) || (cl_paused->value && cl_audiopaused->value) ||
-	    !cl.sound_prepped || !s_ambient->value)
+		!cl.sound_prepped || !s_ambient->value)
 	{
 		return;
 	}
@@ -922,8 +921,8 @@ SDL_UpdateScaletable(void)
  */
 qboolean
 SDL_Cache(sfx_t *sfx, const wavinfo_t *info, byte *data, short volume,
-		  int begin_length, int  end_length,
-		  int attack_length, int fade_length)
+	int begin_length, int end_length,
+	int attack_length, int fade_length)
 {
 	float stepscale;
 	int i;
@@ -1033,7 +1032,7 @@ SDL_RawSamples(int samples, int rate, int width, int num_channels, const byte *d
 
 	if ((num_channels == 2) && (width == 2))
 	{
-		for (i = 0; ; i++)
+		for (i = 0;; i++)
 		{
 			src = (int)(i * scale);
 
@@ -1050,7 +1049,7 @@ SDL_RawSamples(int samples, int rate, int width, int num_channels, const byte *d
 	}
 	else if ((num_channels == 1) && (width == 2))
 	{
-		for (i = 0; ; i++)
+		for (i = 0;; i++)
 		{
 			src = (int)(i * scale);
 
@@ -1069,7 +1068,7 @@ SDL_RawSamples(int samples, int rate, int width, int num_channels, const byte *d
 	{
 		intVolume *= 256;
 
-		for (i = 0; ; i++)
+		for (i = 0;; i++)
 		{
 			src = (int)(i * scale);
 
@@ -1090,7 +1089,7 @@ SDL_RawSamples(int samples, int rate, int width, int num_channels, const byte *d
 	{
 		intVolume *= 256;
 
-		for (i = 0; ; i++)
+		for (i = 0;; i++)
 		{
 			src = (int)(i * scale);
 
@@ -1120,12 +1119,14 @@ SDL_Update(void)
 	int samps;
 	unsigned int endtime;
 
-	if (s_underwater->modified) {
+	if (s_underwater->modified)
+	{
 		s_underwater->modified = false;
 		lpf_is_enabled = ((int)s_underwater->value != 0);
 	}
 
-	if (s_underwater_gain_hf->modified) {
+	if (s_underwater_gain_hf->modified)
+	{
 		s_underwater_gain_hf->modified = false;
 
 		lpf_initialize(
@@ -1194,7 +1195,7 @@ SDL_Update(void)
 			if (ch->sfx && (ch->leftvol || ch->rightvol))
 			{
 				Com_Printf("%3i %3i %s\n", ch->leftvol,
-						ch->rightvol, ch->sfx->name);
+					ch->rightvol, ch->sfx->name);
 				total++;
 			}
 		}
@@ -1301,7 +1302,7 @@ SDL_Callback(void *data, Uint8 *stream, int length)
 	}
 	else
 	{
-		length1= length;
+		length1 = length;
 		length2 = 0;
 	}
 
@@ -1335,9 +1336,11 @@ static SDL_AudioStream *stream;
 static void
 SDL_SDL3Callback(void *userdata, SDL_AudioStream *stream, int additional_amount, int total_amount)
 {
-	if (additional_amount > 0) {
+	if (additional_amount > 0)
+	{
 		Uint8 *data = SDL_stack_alloc(Uint8, additional_amount);
-		if (data) {
+		if (data)
+		{
 			SDL_Callback(userdata, data, additional_amount);
 			SDL_PutAudioStreamData(stream, data, additional_amount);
 			SDL_stack_free(data);
@@ -1389,12 +1392,12 @@ SDL_BackendInit(void)
 		if (SDL_Init(SDL_INIT_AUDIO) == -1)
 #endif
 		{
-			Com_Printf ("Couldn't init SDL audio: %s.\n", SDL_GetError ());
+			Com_Printf("Couldn't init SDL audio: %s.\n", SDL_GetError());
 			return false;
 		}
 	}
 
-	const char* drivername = SDL_GetCurrentAudioDriver();
+	const char *drivername = SDL_GetCurrentAudioDriver();
 	if (drivername == NULL)
 	{
 		drivername = "(UNKNOWN)";
@@ -1558,12 +1561,12 @@ SDL_BackendInit(void)
 	{
 		if (SDL_Init(SDL_INIT_AUDIO) == -1)
 		{
-			Com_Printf ("Couldn't init SDL audio: %s.\n", SDL_GetError ());
+			Com_Printf("Couldn't init SDL audio: %s.\n", SDL_GetError());
 			return false;
 		}
 	}
-	const char* drivername = SDL_GetCurrentAudioDriver();
-	if(drivername == NULL)
+	const char *drivername = SDL_GetCurrentAudioDriver();
+	if (drivername == NULL)
 	{
 		drivername = "(UNKNOWN)";
 	}

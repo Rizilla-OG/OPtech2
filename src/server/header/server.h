@@ -62,9 +62,9 @@
 
 typedef enum
 {
-	ss_dead,            /* no map loaded */
-	ss_loading,         /* spawning level edicts */
-	ss_game,            /* actively running */
+	ss_dead, /* no map loaded */
+	ss_loading, /* spawning level edicts */
+	ss_game, /* actively running */
 	ss_cinematic,
 	ss_demo,
 	ss_pic
@@ -72,16 +72,16 @@ typedef enum
 
 typedef struct
 {
-	server_state_t state;           /* precache commands are only valid during load */
+	server_state_t state; /* precache commands are only valid during load */
 
-	qboolean attractloop;           /* running cinematics and demos for the local system only */
-	qboolean loadgame;              /* client begins should reuse existing entity */
+	qboolean attractloop; /* running cinematics and demos for the local system only */
+	qboolean loadgame; /* client begins should reuse existing entity */
 
 	unsigned time; /* optech2: sv.framenum * 1000 / sv.tickrate msec */
 	int framenum;
 	int tickrate; /* optech2: server frames per second (was frame_msec, always 100 ms) */
 
-	char name[MAX_QPATH];           /* map name, or cinematic name */
+	char name[MAX_QPATH]; /* map name, or cinematic name */
 	struct cmodel_s *models[MAX_MODELS];
 
 	stringlist_t configstrings_overflow;
@@ -102,42 +102,42 @@ typedef struct
 
 typedef enum
 {
-	cs_free,        /* can be reused for a new connection */
-	cs_zombie,      /* client has been disconnected, but don't reuse
-					   connection for a couple seconds */
-	cs_connected,   /* has been assigned to a client_t, but not in game yet */
-	cs_spawned      /* client is fully in game */
+	cs_free, /* can be reused for a new connection */
+	cs_zombie, /* client has been disconnected, but don't reuse
+				  connection for a couple seconds */
+	cs_connected, /* has been assigned to a client_t, but not in game yet */
+	cs_spawned /* client is fully in game */
 } client_state_t;
 
 typedef struct
 {
 	int areabytes;
-	byte areabits[MAX_MAP_AREAS / 8];       /* portalarea visibility bits */
+	byte areabits[MAX_MAP_AREAS / 8]; /* portalarea visibility bits */
 	player_xstate_t ps;
-	int origin[3];                          /* extended ps.origin to 28.3 format */
+	int origin[3]; /* extended ps.origin to 28.3 format */
 	int num_entities;
-	int first_entity;                       /* into the circular sv_packet_entities[] */
-	int senttime;                           /* for ping calculations */
+	int first_entity; /* into the circular sv_packet_entities[] */
+	int senttime; /* for ping calculations */
 } client_frame_t;
 
 typedef struct client_s
 {
 	client_state_t state;
 
-	char userinfo[MAX_INFO_STRING];     /* name, etc */
+	char userinfo[MAX_INFO_STRING]; /* name, etc */
 
-	int lastframe;                      /* for delta compression */
-	usercmd_t lastcmd;                  /* for filling in big drops */
+	int lastframe; /* for delta compression */
+	usercmd_t lastcmd; /* for filling in big drops */
 
-	int commandMsec;                    /* every seconds this is reset, if user */
-										/* commands exhaust it, assume time cheating */
+	int commandMsec; /* every seconds this is reset, if user */
+	/* commands exhaust it, assume time cheating */
 
 	int frame_latency[LATENCY_COUNTS];
 	int ping;
 
-	int message_size[RATE_MESSAGES];    /* used to rate drop packets */
+	int message_size[RATE_MESSAGES]; /* used to rate drop packets */
 	int rate;
-	int surpressCount;                  /* number of messages rate supressed */
+	int surpressCount; /* number of messages rate supressed */
 	int stats_rate_drops; /* optech2: frames held back by the rate limiter, total */
 	int stats_last_bytes_sent; /* optech2: counters at the last sv_netstats print */
 	int stats_last_packets_sent;
@@ -146,23 +146,23 @@ typedef struct client_s
 	int stats_last_rate_drops;
 	int stats_last_fragmented_sent;
 
-	char name[32];                      /* extracted from userinfo, high bits masked */
+	char name[32]; /* extracted from userinfo, high bits masked */
 
 	/* The datagram is written to by sound calls, prints,
 	   temp ents, etc. It can be harmlessly overflowed. */
 	sizebuf_t datagram;
 	byte datagram_buf[MAX_MSGLEN];
 
-	client_frame_t frames[UPDATE_BACKUP];     /* updates can be delta'd from here */
+	client_frame_t frames[UPDATE_BACKUP]; /* updates can be delta'd from here */
 
-	byte *download;                     /* file being downloaded */
-	int downloadsize;                   /* total bytes (can't use EOF because of paks) */
-	int downloadcount;                  /* bytes sent */
+	byte *download; /* file being downloaded */
+	int downloadsize; /* total bytes (can't use EOF because of paks) */
+	int downloadcount; /* bytes sent */
 
-	int lastmessage;                    /* sv.framenum when packet was last received */
+	int lastmessage; /* sv.framenum when packet was last received */
 	int lastconnect;
 
-	int challenge;                      /* challenge of this user, randomly generated */
+	int challenge; /* challenge of this user, randomly generated */
 
 	netchan_t netchan;
 	int protocol;
@@ -184,23 +184,23 @@ typedef struct
 
 typedef struct
 {
-	qboolean initialized;               /* sv_init has completed */
-	int realtime;                       /* always increasing, no clamping, etc */
+	qboolean initialized; /* sv_init has completed */
+	int realtime; /* always increasing, no clamping, etc */
 
-	char mapcmd[MAX_SAVE_TOKEN_CHARS];  /* ie: *intro.cin+base */
+	char mapcmd[MAX_SAVE_TOKEN_CHARS]; /* ie: *intro.cin+base */
 
-	int spawncount;                     /* incremented each server start */
-										/* used to check late spawns */
+	int spawncount; /* incremented each server start */
+	/* used to check late spawns */
 
-	client_t *clients;                  /* [maxclients->value]; */
+	client_t *clients; /* [maxclients->value]; */
 	int num_client_entities; /* maxclients->value * UPDATE_BACKUP * packet_entities */
 	int packet_entities; /* optech2: a frame's entity cap: MAX_PACKET_ENTITIES, less on big servers */
-	int next_client_entities;           /* next client_entity to use */
-	entity_xstate_t *client_entities;    /* [num_client_entities] */
+	int next_client_entities; /* next client_entity to use */
+	entity_xstate_t *client_entities; /* [num_client_entities] */
 
 	int last_heartbeat;
 
-	challenge_t challenges[MAX_CHALLENGES];    /* to prevent invalid IPs from connecting */
+	challenge_t challenges[MAX_CHALLENGES]; /* to prevent invalid IPs from connecting */
 
 	/* serverrecord values */
 	FILE *demofile;
@@ -217,21 +217,21 @@ typedef struct
 extern netadr_t net_from;
 extern sizebuf_t net_message;
 
-extern netadr_t master_adr[MAX_MASTERS];    /* address of the master server */
+extern netadr_t master_adr[MAX_MASTERS]; /* address of the master server */
 
-extern server_static_t svs;                 /* persistant server info */
-extern server_t sv;                         /* local server */
+extern server_static_t svs; /* persistant server info */
+extern server_t sv; /* local server */
 
 extern cvar_t *sv_paused;
 extern cvar_t *sv_tickrate; /* optech2: server frames per second for new maps */
 extern cvar_t *sv_netstats; /* optech2: 1 = print traffic per client once a second */
 extern cvar_t *maxclients;
-extern cvar_t *sv_noreload;                 /* don't reload level state when reentering */
-extern cvar_t *sv_airaccelerate;            /* don't reload level state when reentering */
-											/* development tool */
+extern cvar_t *sv_noreload; /* don't reload level state when reentering */
+extern cvar_t *sv_airaccelerate; /* don't reload level state when reentering */
+/* development tool */
 extern cvar_t *sv_enforcetime;
-extern cvar_t *sv_downloadserver;			/* Download server. */
-extern cvar_t *sv_language;			/* Localization. */
+extern cvar_t *sv_downloadserver; /* Download server. */
+extern cvar_t *sv_language; /* Localization. */
 
 extern client_t *sv_client;
 extern edict_t *sv_player;
@@ -263,7 +263,12 @@ void SV_SendFreeBuffers(void);
 
 void SV_PrepWorldFrame(void);
 
-typedef enum {RD_NONE, RD_CLIENT, RD_PACKET} redirect_t;
+typedef enum
+{
+	RD_NONE,
+	RD_CLIENT,
+	RD_PACKET
+} redirect_t;
 
 extern char sv_outputbuf[SV_OUTPUTBUF_LENGTH];
 
@@ -274,8 +279,8 @@ void SV_SendPrepClientMessages(void);
 
 void SV_Multicast(const vec3_t origin, multicast_t to);
 void SV_StartSound(const vec3_t origin, const edict_t *entity, int channel,
-		int soundindex, float volume, float attenuation,
-		float timeofs);
+	int soundindex, float volume, float attenuation,
+	float timeofs);
 void SV_ClientPrintf(client_t *cl, int level, const char *fmt, ...);
 void SV_BroadcastPrintf(int level, const char *fmt, ...);
 void SV_BroadcastCommand(const char *fmt, ...);
@@ -326,12 +331,12 @@ void SV_LinkEdict(edict_t *ent);
    ent->v.absmax sets ent->leafnums[] for pvs determination even if
    the entity is not solid */
 int SV_AreaEdicts(const vec3_t mins, const vec3_t maxs, edict_t **list,
-		int maxcount, int areatype);
+	int maxcount, int areatype);
 
 int SV_PointContents(const vec3_t p);
 
 trace_t SV_Trace(const vec3_t start, const vec3_t mins, const vec3_t maxs,
-		const vec3_t end, const edict_t *passedict, int contentmask);
+	const vec3_t end, const edict_t *passedict, int contentmask);
 
 /* optech2: like SV_Trace, against one entity only (SOLID_TRIGGER by its own model too) */
 trace_t SV_ClipToEntity(const vec3_t start, const vec3_t mins, const vec3_t maxs,
@@ -377,4 +382,3 @@ extern qboolean sv_level_transition;
 int SV_Optimizations(void);
 
 #endif
-

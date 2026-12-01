@@ -23,18 +23,18 @@
 
 #include "header/local.h"
 
-static int		sourcetstep;
-static void		*prowdestbase;
-static byte	*pbasesource;
-static int		r_stepback;
-static int		r_lightwidth;
-static int		r_numvblocks;
-static byte	*r_source, *r_sourcemax;
-static light_t		*r_lightptr;
+static int sourcetstep;
+static void *prowdestbase;
+static byte *pbasesource;
+static int r_stepback;
+static int r_lightwidth;
+static int r_numvblocks;
+static byte *r_source, *r_sourcemax;
+static light_t *r_lightptr;
 
-static int	sc_size;
-static surfcache_t	*sc_rover;
-surfcache_t	*sc_base;
+static int sc_size;
+static surfcache_t *sc_rover;
+surfcache_t *sc_base;
 
 /*
  * Color light apply is not required
@@ -55,8 +55,8 @@ R_GreyscaledLight(const light3_t light)
 }
 
 static void
-R_DrawSurfaceBlock_Light (pixel_t *prowdest, const pixel_t *psource, size_t size,
-						int level, light3_t lightleft, light3_t lightright)
+R_DrawSurfaceBlock_Light(pixel_t *prowdest, const pixel_t *psource, size_t size,
+	int level, light3_t lightleft, light3_t lightright)
 {
 	int light_masked_right, light_masked_left;
 
@@ -118,39 +118,38 @@ R_DrawSurfaceBlock_Light (pixel_t *prowdest, const pixel_t *psource, size_t size
 	}
 }
 
-
 /*
 ================
 R_DrawSurfaceBlock8_anymip
 ================
 */
 static void
-R_DrawSurfaceBlock8_anymip (int level, int surfrowbytes)
+R_DrawSurfaceBlock8_anymip(int level, int surfrowbytes)
 {
-	int		v, i, size;
-	pixel_t	*psource, *prowdest;
+	int v, i, size;
+	pixel_t *psource, *prowdest;
 
 	size = 1 << level;
 	psource = pbasesource;
 	prowdest = prowdestbase;
 
-	for (v=0 ; v<r_numvblocks ; v++)
+	for (v = 0; v < r_numvblocks; v++)
 	{
-		light3_t	lightleft, lightright;
-		light3_t	lightleftstep, lightrightstep;
+		light3_t lightleft, lightright;
+		light3_t lightleftstep, lightrightstep;
 
 		// FIXME: use delta rather than both right and left, like ASM?
 		memcpy(lightleft, r_lightptr, sizeof(light3_t));
 		memcpy(lightright, r_lightptr + 3, sizeof(light3_t));
 
 		r_lightptr += r_lightwidth * 3;
-		for (i=0; i<3; i++)
+		for (i = 0; i < 3; i++)
 		{
 			lightleftstep[i] = (r_lightptr[i] - lightleft[i]) >> level;
 			lightrightstep[i] = (r_lightptr[i + 3] - lightright[i]) >> level;
 		}
 
-		for (i=0 ; i<size ; i++)
+		for (i = 0; i < size; i++)
 		{
 			int j;
 
@@ -158,7 +157,7 @@ R_DrawSurfaceBlock8_anymip (int level, int surfrowbytes)
 
 			psource += sourcetstep;
 
-			for (j=0; j<3; j++)
+			for (j = 0; j < 3; j++)
 			{
 				lightright[j] += lightrightstep[j];
 				lightleft[j] += lightleftstep[j];
@@ -172,7 +171,6 @@ R_DrawSurfaceBlock8_anymip (int level, int surfrowbytes)
 	}
 }
 
-
 /*
 ===============
 R_DrawSurface
@@ -181,15 +179,15 @@ R_DrawSurface
 static void
 R_DrawSurface(drawsurf_t *drawsurf, light_t *lights, const light_t *lights_max)
 {
-	byte	*basetptr;
-	int		smax, tmax, twidth;
-	int		u;
-	int		soffset, basetoffset, texwidth;
-	int		blocksize;
-	byte	*pcolumndest;
-	image_t		*mt;
-	int		blockdivshift;
-	int		r_numhblocks;
+	byte *basetptr;
+	int smax, tmax, twidth;
+	int u;
+	int soffset, basetoffset, texwidth;
+	int blocksize;
+	byte *pcolumndest;
+	image_t *mt;
+	int blockdivshift;
+	int r_numhblocks;
 
 	mt = drawsurf->image;
 
@@ -223,12 +221,11 @@ R_DrawSurface(drawsurf_t *drawsurf, light_t *lights, const light_t *lights_max)
 
 	// << 16 components are to guarantee positive values for %
 	soffset = ((soffset >> drawsurf->surfmip) + (smax << SHIFT16XYZ)) % smax;
-	basetptr = &r_source[((((basetoffset >> drawsurf->surfmip)
-		+ (tmax << SHIFT16XYZ)) % tmax) * twidth)];
+	basetptr = &r_source[((((basetoffset >> drawsurf->surfmip) + (tmax << SHIFT16XYZ)) % tmax) * twidth)];
 
 	pcolumndest = drawsurf->surfdat;
 
-	for (u=0 ; u<r_numhblocks; u++)
+	for (u = 0; u < r_numhblocks; u++)
 	{
 		r_lightptr = lights + u * 3;
 
@@ -252,7 +249,6 @@ R_DrawSurface(drawsurf_t *drawsurf, light_t *lights, const light_t *lights_max)
 	}
 }
 
-
 //=============================================================================
 
 /*
@@ -264,14 +260,14 @@ R_InitCaches
 void
 R_InitCaches(void)
 {
-	int		size;
+	int size;
 	// calculate size to allocate
 	int pix;
 
 	// surface cache size at 320X240
-	size = 1024*768;
+	size = 1024 * 768;
 
-	pix = vid_buffer_width*vid_buffer_height;
+	pix = vid_buffer_width * vid_buffer_height;
 	if (pix > 64000)
 	{
 		size += (pix - 64000) * 3;
@@ -319,12 +315,12 @@ D_FlushCaches
 void
 D_FlushCaches(void)
 {
-	surfcache_t     *c;
+	surfcache_t *c;
 
 	if (!sc_base)
 		return;
 
-	for (c = sc_base ; c ; c = c->next)
+	for (c = sc_base; c; c = c->next)
 	{
 		if (c->owner)
 			*c->owner = NULL;
@@ -368,7 +364,7 @@ D_SCAlloc
 static surfcache_t *
 D_SCAlloc(int width, int size)
 {
-	surfcache_t	*new;
+	surfcache_t *new;
 
 	/* optech2: big re-release surfaces go past the old 256 wide / 64 KB
 	   blocks; the cache size check below is the real limit */
@@ -385,7 +381,7 @@ D_SCAlloc(int width, int size)
 	}
 
 	/* Add header size */
-	size += ((char*)sc_base->data - (char*)sc_base);
+	size += ((char *)sc_base->data - (char *)sc_base);
 	size = (size + 3) & ~3;
 	if (size > sc_size)
 	{
@@ -395,7 +391,7 @@ D_SCAlloc(int width, int size)
 	}
 
 	/* if there is not size bytes after the rover, reset to the start */
-	if ( !sc_rover || (byte *)sc_rover - (byte *)sc_base > sc_size - size)
+	if (!sc_rover || (byte *)sc_rover - (byte *)sc_base > sc_size - size)
 	{
 		sc_rover = sc_base;
 	}
@@ -430,7 +426,7 @@ D_SCAlloc(int width, int size)
 	// create a fragment out of any leftovers
 	if (new->size - size > 256)
 	{
-		sc_rover = (surfcache_t *)( (byte *)new + size);
+		sc_rover = (surfcache_t *)((byte *)new + size);
 		sc_rover->size = new->size - size;
 		sc_rover->next = new->next;
 		sc_rover->width = 0;
@@ -458,7 +454,7 @@ D_SCAlloc(int width, int size)
 
 //=============================================================================
 
-static drawsurf_t	r_drawsurf;
+static drawsurf_t r_drawsurf;
 
 /*
 ================
@@ -468,29 +464,24 @@ D_CacheSurface
 surfcache_t *
 D_CacheSurface(const entity_t *currententity, msurface_t *surface, int miplevel)
 {
-	surfcache_t	*cache;
-	float		surfscale;
+	surfcache_t *cache;
+	float surfscale;
 
 	//
 	// if the surface is animating or flashing, flush the cache
 	//
-	r_drawsurf.image = R_TextureAnimation (currententity, surface->texinfo);
-	r_drawsurf.lightadj[0] = r_newrefdef.lightstyles[surface->styles[0]].white*128;
-	r_drawsurf.lightadj[1] = r_newrefdef.lightstyles[surface->styles[1]].white*128;
-	r_drawsurf.lightadj[2] = r_newrefdef.lightstyles[surface->styles[2]].white*128;
-	r_drawsurf.lightadj[3] = r_newrefdef.lightstyles[surface->styles[3]].white*128;
+	r_drawsurf.image = R_TextureAnimation(currententity, surface->texinfo);
+	r_drawsurf.lightadj[0] = r_newrefdef.lightstyles[surface->styles[0]].white * 128;
+	r_drawsurf.lightadj[1] = r_newrefdef.lightstyles[surface->styles[1]].white * 128;
+	r_drawsurf.lightadj[2] = r_newrefdef.lightstyles[surface->styles[2]].white * 128;
+	r_drawsurf.lightadj[3] = r_newrefdef.lightstyles[surface->styles[3]].white * 128;
 
 	//
 	// see if the cache holds apropriate data
 	//
 	cache = surface->cachespots[miplevel];
 
-	if (cache && !cache->dlight && surface->dlightframe != r_framecount
-			&& cache->image == r_drawsurf.image
-			&& cache->lightadj[0] == r_drawsurf.lightadj[0]
-			&& cache->lightadj[1] == r_drawsurf.lightadj[1]
-			&& cache->lightadj[2] == r_drawsurf.lightadj[2]
-			&& cache->lightadj[3] == r_drawsurf.lightadj[3] )
+	if (cache && !cache->dlight && surface->dlightframe != r_framecount && cache->image == r_drawsurf.image && cache->lightadj[0] == r_drawsurf.lightadj[0] && cache->lightadj[1] == r_drawsurf.lightadj[1] && cache->lightadj[2] == r_drawsurf.lightadj[2] && cache->lightadj[3] == r_drawsurf.lightadj[3])
 		return cache;
 
 	//
@@ -507,8 +498,8 @@ D_CacheSurface(const entity_t *currententity, msurface_t *surface, int miplevel)
 	//
 	if (!cache) // if a texture just animated, don't reallocate it
 	{
-		cache = D_SCAlloc (r_drawsurf.surfwidth,
-						   r_drawsurf.surfwidth * r_drawsurf.surfheight);
+		cache = D_SCAlloc(r_drawsurf.surfwidth,
+			r_drawsurf.surfwidth * r_drawsurf.surfheight);
 		surface->cachespots[miplevel] = cache;
 		cache->owner = &surface->cachespots[miplevel];
 		cache->mipscale = surfscale;

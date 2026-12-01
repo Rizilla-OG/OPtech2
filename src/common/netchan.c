@@ -305,7 +305,7 @@ Netchan_Transmit(netchan_t *chan, int length, const byte *data)
 	{
 		chan->fatal_error = true;
 		Com_Printf("%s:Outgoing message overflow\n",
-				NET_AdrToString(chan->remote_address));
+			NET_AdrToString(chan->remote_address));
 		return;
 	}
 
@@ -384,16 +384,16 @@ Netchan_Transmit(netchan_t *chan, int length, const byte *data)
 		if (send_reliable)
 		{
 			Com_Printf("send %4i : s=%i reliable=%i ack=%i rack=%i\n",
-					send.cursize, chan->outgoing_sequence - 1,
-					chan->reliable_sequence, chan->incoming_sequence,
-					chan->incoming_reliable_sequence);
+				send.cursize, chan->outgoing_sequence - 1,
+				chan->reliable_sequence, chan->incoming_sequence,
+				chan->incoming_reliable_sequence);
 		}
 		else
 		{
 			Com_Printf("send %4i : s=%i ack=%i rack=%i\n",
-					send.cursize, chan->outgoing_sequence - 1,
-					chan->incoming_sequence,
-					chan->incoming_reliable_sequence);
+				send.cursize, chan->outgoing_sequence - 1,
+				chan->incoming_sequence,
+				chan->incoming_reliable_sequence);
 		}
 	}
 }
@@ -435,15 +435,15 @@ Netchan_Process(netchan_t *chan, sizebuf_t *msg)
 		if (reliable_message)
 		{
 			Com_Printf("recv %4i : s=%i reliable=%i ack=%i rack=%i\n",
-					msg->cursize, sequence,
-					chan->incoming_reliable_sequence ^ 1,
-					sequence_ack, reliable_ack);
+				msg->cursize, sequence,
+				chan->incoming_reliable_sequence ^ 1,
+				sequence_ack, reliable_ack);
 		}
 		else
 		{
 			Com_Printf("recv %4i : s=%i ack=%i rack=%i\n",
-					msg->cursize, sequence, sequence_ack,
-					reliable_ack);
+				msg->cursize, sequence, sequence_ack,
+				reliable_ack);
 		}
 	}
 
@@ -453,8 +453,8 @@ Netchan_Process(netchan_t *chan, sizebuf_t *msg)
 		if (showdrop->value)
 		{
 			Com_Printf("%s:Out of order packet %i at %i\n",
-					NET_AdrToString(chan->remote_address),
-					sequence, chan->incoming_sequence);
+				NET_AdrToString(chan->remote_address),
+				sequence, chan->incoming_sequence);
 		}
 
 		return false;
@@ -526,8 +526,8 @@ Netchan_Process(netchan_t *chan, sizebuf_t *msg)
 		if (showdrop->value)
 		{
 			Com_Printf("%s:Dropped %i packets at %i\n",
-					NET_AdrToString(chan->remote_address),
-					chan->dropped, sequence);
+				NET_AdrToString(chan->remote_address),
+				chan->dropped, sequence);
 		}
 	}
 
@@ -560,4 +560,3 @@ Netchan_Process(netchan_t *chan, sizebuf_t *msg)
 
 	return true;
 }
-

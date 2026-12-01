@@ -63,7 +63,7 @@ extern void Mod_LoadPlanes(const char *name, cplane_t **planes, int *numplanes,
 extern byte *Mod_Load2QBSP(const char *name, byte *inbuf, size_t filesize,
 	size_t *out_len, maptype_t *maptype);
 extern float Mod_RadiusFromBounds(const vec3_t mins, const vec3_t maxs);
-extern void Mod_DecompressVis(const byte *in, byte *out, const byte* numvisibility,
+extern void Mod_DecompressVis(const byte *in, byte *out, const byte *numvisibility,
 	int row);
 void Mod_UpdateMinMaxByFrames(const dmdx_t *paliashdr, int from, int to,
 	float *mins, float *maxs);

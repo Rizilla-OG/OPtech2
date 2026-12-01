@@ -50,7 +50,7 @@ BOT_Respawn(edict_t *self)
 	// add a teleportation effect
 	self->s.event = EV_PLAYER_TELEPORT;
 
-		// hold in place briefly
+	// hold in place briefly
 	self->client->ps.pmove.pm_flags = PMF_TIME_TELEPORT;
 	self->client->ps.pmove.pm_time = 14;
 
@@ -67,9 +67,9 @@ static edict_t *
 BOT_FindFreeClient(void)
 {
 	edict_t *bot;
-	edict_t	*ent;
-	int	i;
-	int max_count=0;
+	edict_t *ent;
+	int i;
+	int max_count = 0;
 
 	bot = NULL;
 	for (i = 0, ent = g_edicts + 1; i < game.maxclients; i++, ent++)
@@ -79,14 +79,14 @@ BOT_FindFreeClient(void)
 			bot = ent;
 		}
 
-		//count bots for bot names
+		// count bots for bot names
 		if (ent->count > max_count)
 		{
 			max_count = ent->count;
 		}
 	}
 
-	if (bot == NULL || (max_count + 2) >= game.maxclients) //always leave room for 1 player
+	if (bot == NULL || (max_count + 2) >= game.maxclients) // always leave room for 1 player
 	{
 		return NULL;
 	}
@@ -115,8 +115,7 @@ static const char *bot_skin_table[] = {
 	"male/pointman",
 	"male/psycho",
 	"male/razor",
-	"male/sniper"
-};
+	"male/sniper"};
 
 ///////////////////////////////////////////////////////////////////////
 // Set the name of the bot and update the userinfo
@@ -171,9 +170,9 @@ BOT_SetName(edict_t *bot, const char *name, const char *skin, char *team)
 static int
 BOT_NextCTFTeam()
 {
-	int	i;
-	int	onteam1 = 0;
-	int	onteam2 = 0;
+	int i;
+	int onteam1 = 0;
+	int onteam2 = 0;
 
 	// Only use in CTF games
 	if (!ctf->value)
@@ -185,7 +184,7 @@ BOT_NextCTFTeam()
 	{
 		const edict_t *self;
 
-		self = g_edicts +i + 1;
+		self = g_edicts + i + 1;
 		if (self->inuse && self->client)
 		{
 			if (self->client->resp.ctf_team == CTF_TEAM1)
@@ -235,11 +234,11 @@ BOT_JoinCTFTeam(edict_t *ent, const char *team_name)
 		return false;
 	}
 
-	//join ctf team
+	// join ctf team
 	ent->svflags &= ~SVF_NOCLIENT;
-	ent->client->resp.ctf_state = 1;//0?
+	ent->client->resp.ctf_state = 1; // 0?
 	ent->client->resp.ctf_team = team;
-	s = Info_ValueForKey (ent->client->pers.userinfo, "skin");
+	s = Info_ValueForKey(ent->client->pers.userinfo, "skin");
 	CTFAssignSkin(ent, s);
 
 	PutClientInServer(ent);
@@ -248,7 +247,7 @@ BOT_JoinCTFTeam(edict_t *ent, const char *team_name)
 	ent->client->ps.pmove.pm_flags = PMF_TIME_TELEPORT;
 	ent->client->ps.pmove.pm_time = 14;
 
-	Com_Printf ( "%s joined the %s team.\n",
+	Com_Printf("%s joined the %s team.\n",
 		ent->client->pers.netname, CTFTeamName(ent->client->resp.ctf_team));
 
 	return true;
@@ -270,16 +269,16 @@ BOT_DMClass_JoinGame(edict_t *ent, const char *team_name)
 	ent->think = AI_Think;
 	ent->nextthink = level.time + FRAMETIME;
 
-	//join game
+	// join game
 	ent->movetype = MOVETYPE_WALK;
 	ent->solid = SOLID_BBOX;
 	ent->svflags &= ~SVF_NOCLIENT;
 	ent->client->ps.gunindex = 0;
 
-	if (!KillBox (ent))
-	{	// could't spawn in?
+	if (!KillBox(ent))
+	{ // could't spawn in?
 	}
-	gi.linkentity (ent);
+	gi.linkentity(ent);
 }
 
 //==========================================
@@ -294,7 +293,7 @@ BOT_StartAsSpectator(edict_t *ent)
 	ent->svflags |= SVF_NOCLIENT;
 	ent->client->resp.ctf_team = CTF_NOTEAM;
 	ent->client->ps.gunindex = 0;
-	gi.linkentity (ent);
+	gi.linkentity(ent);
 }
 
 //==========================================
@@ -323,7 +322,7 @@ BOT_JoinGame(edict_t *ent)
 // Spawn the bot
 ///////////////////////////////////////////////////////////////////////
 void
-BOT_SpawnBot (char *team, const char *name, const char *skin, char *userinfo)
+BOT_SpawnBot(char *team, const char *name, const char *skin, char *userinfo)
 {
 	edict_t *bot;
 
@@ -368,11 +367,11 @@ BOT_SpawnBot (char *team, const char *name, const char *skin, char *userinfo)
 	if (bot->ai->pers.skillLevel > MAX_BOT_SKILL)
 	{
 		/* fix if off-limits */
-		bot->ai->pers.skillLevel =  MAX_BOT_SKILL;
+		bot->ai->pers.skillLevel = MAX_BOT_SKILL;
 	}
 	else if (bot->ai->pers.skillLevel < 0)
 	{
-		bot->ai->pers.skillLevel =  0;
+		bot->ai->pers.skillLevel = 0;
 	}
 
 	BOT_DMclass_InitPersistant(bot);
@@ -387,7 +386,7 @@ BOT_SpawnBot (char *team, const char *name, const char *skin, char *userinfo)
 		{
 			bot->think = BOT_JoinBlue;
 		}
-		else if (!Q_stricmp( team, "red"))
+		else if (!Q_stricmp(team, "red"))
 		{
 			bot->think = BOT_JoinRed;
 		}
@@ -415,10 +414,10 @@ BOT_RemoveBot(const char *name)
 		}
 
 		if (bot->ai->is_bot &&
-			(!strcmp(bot->client->pers.netname,name) || !strcmp(name,"all")))
+			(!strcmp(bot->client->pers.netname, name) || !strcmp(name, "all")))
 		{
 			bot->health = 0;
-			player_die (bot, bot, bot, 100000, vec3_origin);
+			player_die(bot, bot, bot, 100000, vec3_origin);
 
 			/* don't even bother waiting for death frames */
 			bot->deadflag = DEAD_DEAD;

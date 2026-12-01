@@ -110,15 +110,13 @@ static mframe_t hover_frames_stop1[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t hover_move_stop1 = {
 	FRAME_stop101,
 	FRAME_stop109,
 	hover_frames_stop1,
-	NULL
-};
+	NULL};
 
 static mframe_t hover_frames_stop2[] = {
 	{ai_move, 0, NULL},
@@ -128,15 +126,13 @@ static mframe_t hover_frames_stop2[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t hover_move_stop2 = {
 	FRAME_stop201,
 	FRAME_stop208,
 	hover_frames_stop2,
-	NULL
-};
+	NULL};
 
 static mframe_t hover_frames_takeoff[] = {
 	{ai_move, 0, NULL},
@@ -168,15 +164,13 @@ static mframe_t hover_frames_takeoff[] = {
 	{ai_move, 2, NULL},
 	{ai_move, 3, NULL},
 	{ai_move, 2, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t hover_move_takeoff = {
 	FRAME_takeof01,
 	FRAME_takeof30,
 	hover_frames_takeoff,
-	NULL
-};
+	NULL};
 
 static mframe_t hover_frames_pain3[] = {
 	{ai_move, 0, NULL},
@@ -187,15 +181,13 @@ static mframe_t hover_frames_pain3[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t hover_move_pain3 = {
 	FRAME_pain301,
 	FRAME_pain309,
 	hover_frames_pain3,
-	hover_run
-};
+	hover_run};
 
 static mframe_t hover_frames_pain2[] = {
 	{ai_move, 0, NULL},
@@ -209,15 +201,13 @@ static mframe_t hover_frames_pain2[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t hover_move_pain2 = {
 	FRAME_pain201,
 	FRAME_pain212,
 	hover_frames_pain2,
-	hover_run
-};
+	hover_run};
 
 static mframe_t hover_frames_pain1[] = {
 	{ai_move, 0, NULL},
@@ -247,26 +237,22 @@ static mframe_t hover_frames_pain1[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 5, NULL},
 	{ai_move, 3, NULL},
-	{ai_move, 4, NULL}
-};
+	{ai_move, 4, NULL}};
 
 mmove_t hover_move_pain1 = {
 	FRAME_pain101,
 	FRAME_pain128,
 	hover_frames_pain1,
-	hover_run
-};
+	hover_run};
 
 static mframe_t hover_frames_land[] = {
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t hover_move_land = {
 	FRAME_land01,
 	FRAME_land01,
 	hover_frames_land,
-	NULL
-};
+	NULL};
 
 static mframe_t hover_frames_forward[] = {
 	{ai_move, 0, NULL},
@@ -303,15 +289,13 @@ static mframe_t hover_frames_forward[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t hover_move_forward = {
 	FRAME_forwrd01,
 	FRAME_forwrd35,
 	hover_frames_forward,
-	NULL
-};
+	NULL};
 
 static mframe_t hover_frames_walk[] = {
 	{ai_walk, 4, NULL},
@@ -348,15 +332,13 @@ static mframe_t hover_frames_walk[] = {
 	{ai_walk, 4, NULL},
 	{ai_walk, 4, NULL},
 	{ai_walk, 4, NULL},
-	{ai_walk, 4, NULL}
-};
+	{ai_walk, 4, NULL}};
 
 mmove_t hover_move_walk = {
 	FRAME_forwrd01,
 	FRAME_forwrd35,
 	hover_frames_walk,
-	NULL
-};
+	NULL};
 
 static mframe_t hover_frames_run[] = {
 	{ai_run, 10, NULL},
@@ -393,15 +375,13 @@ static mframe_t hover_frames_run[] = {
 	{ai_run, 10, NULL},
 	{ai_run, 10, NULL},
 	{ai_run, 10, NULL},
-	{ai_run, 10, NULL}
-};
+	{ai_run, 10, NULL}};
 
 mmove_t hover_move_run = {
 	FRAME_forwrd01,
 	FRAME_forwrd35,
 	hover_frames_run,
-	NULL
-};
+	NULL};
 
 static mframe_t hover_frames_death1[] = {
 	{ai_move, 0, NULL},
@@ -414,15 +394,13 @@ static mframe_t hover_frames_death1[] = {
 	{ai_move, 3, NULL},
 	{ai_move, 5, NULL},
 	{ai_move, 4, NULL},
-	{ai_move, 7, NULL}
-};
+	{ai_move, 7, NULL}};
 
 mmove_t hover_move_death1 = {
 	FRAME_death101,
 	FRAME_death111,
 	hover_frames_death1,
-	hover_dead
-};
+	hover_dead};
 
 static mframe_t hover_frames_backward[] = {
 	{ai_move, 0, NULL},
@@ -448,28 +426,24 @@ static mframe_t hover_frames_backward[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t hover_move_backward = {
 	FRAME_backwd01,
 	FRAME_backwd24,
 	hover_frames_backward,
-	NULL
-};
+	NULL};
 
 static mframe_t hover_frames_start_attack[] = {
 	{ai_charge, 1, NULL},
 	{ai_charge, 1, NULL},
-	{ai_charge, 1, NULL}
-};
+	{ai_charge, 1, NULL}};
 
 mmove_t hover_move_start_attack = {
 	FRAME_attak101,
 	FRAME_attak103,
 	hover_frames_start_attack,
-	hover_attack
-};
+	hover_attack};
 
 static mframe_t hover_frames_attack1[] = {
 	{ai_charge, -10, hover_fire_blaster},
@@ -481,33 +455,28 @@ mmove_t hover_move_attack1 = {
 	FRAME_attak104,
 	FRAME_attak106,
 	hover_frames_attack1,
-	NULL
-};
+	NULL};
 
 static mframe_t hover_frames_end_attack[] = {
 	{ai_charge, 1, NULL},
-	{ai_charge, 1, NULL}
-};
+	{ai_charge, 1, NULL}};
 
 mmove_t hover_move_end_attack = {
 	FRAME_attak107,
 	FRAME_attak108,
 	hover_frames_end_attack,
-	hover_run
-};
+	hover_run};
 
 static mframe_t hover_frames_start_attack2[] = {
 	{ai_charge, 15, NULL},
 	{ai_charge, 15, NULL},
-	{ai_charge, 15, NULL}
-};
+	{ai_charge, 15, NULL}};
 
 mmove_t hover_move_start_attack2 = {
 	FRAME_attak101,
 	FRAME_attak103,
 	hover_frames_start_attack2,
-	hover_attack
-};
+	hover_attack};
 
 static mframe_t hover_frames_attack2[] = {
 	{ai_charge, 10, hover_fire_blaster},
@@ -519,20 +488,17 @@ mmove_t hover_move_attack2 = {
 	FRAME_attak104,
 	FRAME_attak106,
 	hover_frames_attack2,
-	NULL
-};
+	NULL};
 
 static mframe_t hover_frames_end_attack2[] = {
 	{ai_charge, 15, NULL},
-	{ai_charge, 15, NULL}
-};
+	{ai_charge, 15, NULL}};
 
 mmove_t hover_move_end_attack2 = {
 	FRAME_attak107,
 	FRAME_attak108,
 	hover_frames_end_attack2,
-	hover_run
-};
+	hover_run};
 
 static void
 hover_reattack(edict_t *self)
@@ -599,7 +565,7 @@ hover_fire_blaster(edict_t *self)
 
 	AngleVectors(self->s.angles, forward, right, NULL);
 	M_ProjectFlashSource(self, monster_flash_offset[MZ2_HOVER_BLASTER_1],
-			forward, right, start);
+		forward, right, start);
 
 	VectorCopy(self->enemy->s.origin, end);
 	end[2] += self->enemy->viewheight;
@@ -608,12 +574,12 @@ hover_fire_blaster(edict_t *self)
 	if (self->mass < 200)
 	{
 		monster_fire_blaster(self, start, dir, 1, 1000,
-				(self->s.frame & 1) ? MZ2_HOVER_BLASTER_2 : MZ2_HOVER_BLASTER_1, effect);
+			(self->s.frame & 1) ? MZ2_HOVER_BLASTER_2 : MZ2_HOVER_BLASTER_1, effect);
 	}
 	else
 	{
 		monster_fire_blaster2(self, start, dir, 1, 1000,
-				(self->s.frame & 1) ? MZ2_DAEDALUS_BLASTER_2 : MZ2_DAEDALUS_BLASTER, EF_BLASTER);
+			(self->s.frame & 1) ? MZ2_DAEDALUS_BLASTER_2 : MZ2_DAEDALUS_BLASTER, EF_BLASTER);
 	}
 }
 
@@ -689,7 +655,7 @@ hover_attack(edict_t *self)
 		chance = 1.0 - (0.5 / (float)(skill->value));
 	}
 
-	if (self->mass > 150)  /* the daedalus strafes more */
+	if (self->mass > 150) /* the daedalus strafes more */
 	{
 		chance += 0.1;
 	}
@@ -701,7 +667,7 @@ hover_attack(edict_t *self)
 	}
 	else /* circle strafe */
 	{
-		if (random() <= 0.5)  /* switch directions */
+		if (random() <= 0.5) /* switch directions */
 		{
 			self->monsterinfo.lefty = 1 - self->monsterinfo.lefty;
 		}
@@ -713,7 +679,7 @@ hover_attack(edict_t *self)
 
 void
 hover_pain(edict_t *self, edict_t *other /* unused */,
-		float kick /* unused */, int damage)
+	float kick /* unused */, int damage)
 {
 	if (!self)
 	{
@@ -837,8 +803,8 @@ hover_dead(edict_t *self)
 
 void
 hover_die(edict_t *self, edict_t *inflictor /* unused */,
-		edict_t *attacker /* unused */, int damage,
-		const vec3_t point /* unused */)
+	edict_t *attacker /* unused */, int damage,
+	const vec3_t point /* unused */)
 {
 	if (!self)
 	{
@@ -853,15 +819,14 @@ hover_die(edict_t *self, edict_t *inflictor /* unused */,
 	{
 		int n;
 
-		gi.sound(self, CHAN_VOICE, gi.soundindex(
-						"misc/udeath.wav"), 1, ATTN_NORM, 0);
+		gi.sound(self, CHAN_VOICE, gi.soundindex("misc/udeath.wav"), 1, ATTN_NORM, 0);
 
 		for (n = 0; n < 2; n++)
 		{
 			ThrowGib(self,
-					"models/objects/gibs/bone/tris.md2",
-					damage,
-					GIB_ORGANIC);
+				"models/objects/gibs/bone/tris.md2",
+				damage,
+				GIB_ORGANIC);
 		}
 
 		for (n = 0; n < 2; n++)
@@ -870,9 +835,9 @@ hover_die(edict_t *self, edict_t *inflictor /* unused */,
 		}
 
 		ThrowHead(self,
-				"models/objects/gibs/sm_meat/tris.md2",
-				damage,
-				GIB_ORGANIC);
+			"models/objects/gibs/sm_meat/tris.md2",
+			damage,
+			GIB_ORGANIC);
 		self->deadflag = DEAD_DEAD;
 		return;
 	}
@@ -916,7 +881,6 @@ hover_blocked(edict_t *self, float dist)
 {
 	return false;
 }
-
 
 /*
  * QUAKED monster_hover (1 .5 0) (-16 -16 -24) (16 16 32) Ambush Trigger_Spawn Sight

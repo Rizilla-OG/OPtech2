@@ -139,7 +139,7 @@ Use_Target_Speaker(edict_t *ent, edict_t *other /* unused */, edict_t *activator
 		/* use a positioned_sound, because this entity won't
 		   normally be sent to any clients because it is invisible */
 		gi.positioned_sound(ent->s.origin, ent, chan, ent->noise_index,
-				ent->volume, ent->attenuation, 0);
+			ent->volume, ent->attenuation, 0);
 	}
 }
 
@@ -156,7 +156,7 @@ SP_target_speaker(edict_t *ent)
 	if (!st.noise)
 	{
 		gi.dprintf("target_speaker with no noise set at %s\n",
-				vtos(ent->s.origin));
+			vtos(ent->s.origin));
 		return;
 	}
 
@@ -214,12 +214,12 @@ Target_Help_Apply(const char *msg, int is_primary)
 	if (is_primary)
 	{
 		curr = game.helpmessage1;
-		sz = sizeof (game.helpmessage1);
+		sz = sizeof(game.helpmessage1);
 	}
 	else
 	{
 		curr = game.helpmessage2;
-		sz = sizeof (game.helpmessage2);
+		sz = sizeof(game.helpmessage2);
 	}
 
 	if (strcmp(curr, msg) == 0)
@@ -233,7 +233,7 @@ Target_Help_Apply(const char *msg, int is_primary)
 }
 
 void
-Target_Help_Think (edict_t *ent)
+Target_Help_Think(edict_t *ent)
 {
 	if (!ent)
 	{
@@ -296,7 +296,7 @@ SP_target_help(edict_t *ent)
 	if (!ent->message)
 	{
 		gi.dprintf("%s with no message at %s\n", ent->classname,
-				vtos(ent->s.origin));
+			vtos(ent->s.origin));
 		G_FreeEdict(ent);
 		return;
 	}
@@ -446,7 +446,7 @@ target_explosion_explode(edict_t *self)
 	gi.multicast(self->s.origin, MULTICAST_PHS);
 
 	T_RadiusDamage(self, self->activator, self->dmg, NULL,
-			self->dmg + 40, MOD_EXPLOSIVE);
+		self->dmg + 40, MOD_EXPLOSIVE);
 
 	save = self->delay;
 	self->delay = 0;
@@ -527,8 +527,8 @@ use_target_changelevel(edict_t *self, edict_t *other, edict_t *activator)
 		(other != world))
 	{
 		T_Damage(other, self, self, vec3_origin, other->s.origin,
-				vec3_origin, 10 * other->max_health, 1000,
-				0, MOD_EXIT);
+			vec3_origin, 10 * other->max_health, 1000,
+			0, MOD_EXIT);
 		return;
 	}
 
@@ -538,7 +538,7 @@ use_target_changelevel(edict_t *self, edict_t *other, edict_t *activator)
 		if (activator && activator->client)
 		{
 			gi.bprintf(PRINT_HIGH, "%s exited the level.\n",
-					activator->client->pers.netname);
+				activator->client->pers.netname);
 		}
 	}
 
@@ -631,7 +631,7 @@ use_target_splash(edict_t *self, edict_t *other /* unused */, edict_t *activator
 	if (self->dmg)
 	{
 		T_RadiusDamage(self, activator, self->dmg, NULL,
-				self->dmg + 40, MOD_SPLASH);
+			self->dmg + 40, MOD_SPLASH);
 	}
 }
 
@@ -706,7 +706,7 @@ use_target_spawner(edict_t *self, edict_t *other /* unused */, edict_t *activato
 void
 SP_target_spawner(edict_t *self)
 {
-	vec3_t	fact2spawnpoint1 = {-1504, 512, 72};
+	vec3_t fact2spawnpoint1 = {-1504, 512, 72};
 
 	if (!self)
 	{
@@ -718,13 +718,12 @@ SP_target_spawner(edict_t *self)
 
 	/* Maphack for the insane spawner in Mobs-Egerlings
 	   beloved fact2. Found in KMQuake2 */
-	if (!Q_stricmp(level.mapname, "fact2")
-		&& VectorCompare(self->s.origin, fact2spawnpoint1) )
+	if (!Q_stricmp(level.mapname, "fact2") && VectorCompare(self->s.origin, fact2spawnpoint1))
 	{
-		vec3_t	forward;
+		vec3_t forward;
 
 		VectorSet(forward, 0, 0, 1);
-		VectorMA (self->s.origin, -8, forward, self->s.origin);
+		VectorMA(self->s.origin, -8, forward, self->s.origin);
 	}
 
 	if (self->speed)
@@ -753,7 +752,7 @@ use_target_blaster(edict_t *self, edict_t *other /* unused */, edict_t *activato
 	}
 
 	fire_blaster(self, self->s.origin, self->movedir, self->dmg,
-			self->speed, EF_BLASTER, MOD_TARGET_BLASTER);
+		self->speed, EF_BLASTER, MOD_TARGET_BLASTER);
 	gi.sound(self, CHAN_VOICE, self->noise_index, 1, ATTN_NORM, 0);
 }
 
@@ -846,7 +845,7 @@ use_target_rocket(edict_t *self, edict_t *other /* unused */, edict_t *activator
 
 	fire_rocket(self, self->s.origin, self->movedir, self->dmg, self->speed,
 		self->dmg_radius, self->count);
-	gi.sound (self, CHAN_VOICE, self->noise_index, 1, ATTN_NORM, 0);
+	gi.sound(self, CHAN_VOICE, self->noise_index, 1, ATTN_NORM, 0);
 }
 
 void
@@ -859,7 +858,7 @@ SP_target_rocket(edict_t *self)
 
 	self->use = use_target_rocket;
 	G_SetMovedir(self->s.angles, self->movedir);
-	self->noise_index = gi.soundindex ("weapons/rocklf1a.wav");
+	self->noise_index = gi.soundindex("weapons/rocklf1a.wav");
 
 	if (!self->dmg)
 	{
@@ -896,7 +895,7 @@ SP_target_rocket(edict_t *self)
  */
 void
 trigger_crosslevel_trigger_use(edict_t *self, edict_t *other /* unused */,
-		edict_t *activator)
+	edict_t *activator)
 {
 	if (!self || !activator)
 	{
@@ -904,7 +903,7 @@ trigger_crosslevel_trigger_use(edict_t *self, edict_t *other /* unused */,
 	}
 
 	game.serverflags |= self->spawnflags;
-	G_UseTargets (self, activator);
+	G_UseTargets(self, activator);
 	G_FreeEdict(self);
 }
 
@@ -1026,7 +1025,7 @@ target_laser_think(edict_t *self)
 		else
 		{
 			tr = gi.trace(start, NULL, NULL, end, ignore,
-					CONTENTS_SOLID | CONTENTS_MONSTER | CONTENTS_DEADMONSTER);
+				CONTENTS_SOLID | CONTENTS_MONSTER | CONTENTS_DEADMONSTER);
 		}
 
 		if (!tr.ent)
@@ -1038,15 +1037,15 @@ target_laser_think(edict_t *self)
 		if ((tr.ent->takedamage) && !(tr.ent->flags & FL_IMMUNE_LASER))
 		{
 			T_Damage(tr.ent,
-					self,
-					self->activator,
-					self->movedir,
-					tr.endpos,
-					vec3_origin,
-					self->dmg,
-					1,
-					DAMAGE_ENERGY,
-					MOD_TARGET_LASER);
+				self,
+				self->activator,
+				self->movedir,
+				tr.endpos,
+				vec3_origin,
+				self->dmg,
+				1,
+				DAMAGE_ENERGY,
+				MOD_TARGET_LASER);
 		}
 
 		/* if we hit something that's not a monster
@@ -1210,8 +1209,8 @@ target_laser_start(edict_t *self)
 			if (!ent)
 			{
 				gi.dprintf("%s at %s: %s is a bad target\n",
-						self->classname, vtos(self->s.origin),
-						self->target);
+					self->classname, vtos(self->s.origin),
+					self->target);
 			}
 			else
 			{
@@ -1221,8 +1220,8 @@ target_laser_start(edict_t *self)
 				 * FIXME: which map was this for again? oops
 				 */
 				if (level.is_n64 &&
-				    !strcmp(self->enemy->classname, "func_train") &&
-				    !(self->enemy->spawnflags & SPAWNFLAG_TRAIN_START_ON))
+					!strcmp(self->enemy->classname, "func_train") &&
+					!(self->enemy->spawnflags & SPAWNFLAG_TRAIN_START_ON))
 				{
 					self->enemy->use(self->enemy, self, self);
 				}
@@ -1485,7 +1484,7 @@ target_lightramp_use(edict_t *self, edict_t *other /* unused */, edict_t *activa
 			{
 				gi.dprintf("%s at %s ", self->classname, vtos(self->s.origin));
 				gi.dprintf("target %s (%s at %s) is not a light\n",
-						self->target, e->classname, vtos(e->s.origin));
+					self->target, e->classname, vtos(e->s.origin));
 			}
 			else
 			{
@@ -1496,8 +1495,8 @@ target_lightramp_use(edict_t *self, edict_t *other /* unused */, edict_t *activa
 		if (!self->enemy)
 		{
 			gi.dprintf("%s target %s not found at %s\n",
-					self->classname, self->target,
-					vtos(self->s.origin));
+				self->classname, self->target,
+				vtos(self->s.origin));
 			G_FreeEdict(self);
 			return;
 		}
@@ -1521,7 +1520,7 @@ SP_target_lightramp(edict_t *self)
 		(self->message[0] == self->message[1]))
 	{
 		gi.dprintf("target_lightramp has bad ramp (%s) at %s\n",
-				self->message, vtos(self->s.origin));
+			self->message, vtos(self->s.origin));
 		G_FreeEdict(self);
 		return;
 	}
@@ -1535,7 +1534,7 @@ SP_target_lightramp(edict_t *self)
 	if (!self->target)
 	{
 		gi.dprintf("%s with no target at %s\n", self->classname,
-				vtos(self->s.origin));
+			vtos(self->s.origin));
 		G_FreeEdict(self);
 		return;
 	}
@@ -1561,7 +1560,7 @@ SP_target_lightramp(edict_t *self)
  * "count"		duration of the quake (default:5)
  */
 
-#define SPAWNFLAGS_EARTHQUAKE_SILENT  1
+#define SPAWNFLAGS_EARTHQUAKE_SILENT 1
 #define SPAWNFLAGS_EARTHQUAKE_TOGGLE 2
 #define SPAWNFLAGS_EARTHQUAKE_ONE_SHOT 8
 
@@ -1581,12 +1580,12 @@ target_earthquake_think(edict_t *self)
 		if (self->last_move_time < level.time)
 		{
 			gi.positioned_sound(self->s.origin,
-					self,
-					CHAN_AUTO,
-					self->noise_index,
-					1.0,
-					ATTN_NONE,
-					0);
+				self,
+				CHAN_AUTO,
+				self->noise_index,
+				1.0,
+				ATTN_NONE,
+				0);
 			self->last_move_time = level.time + 0.5;
 		}
 	}
@@ -1650,7 +1649,7 @@ SP_target_earthquake(edict_t *self)
 	if (!self->targetname)
 	{
 		gi.dprintf("untargeted %s at %s\n", self->classname,
-				vtos(self->s.origin));
+			vtos(self->s.origin));
 	}
 
 	if (level.is_n64)
@@ -1685,11 +1684,11 @@ SP_target_earthquake(edict_t *self)
  * ReRelease: Creates a camera path as seen in the N64 version.
  */
 static void
-camera_lookat_pathtarget(const edict_t* self, vec3_t origin, vec3_t* dest)
+camera_lookat_pathtarget(const edict_t *self, vec3_t origin, vec3_t *dest)
 {
 	if (self->pathtarget)
 	{
-		edict_t* pt = NULL;
+		edict_t *pt = NULL;
 
 		pt = G_Find(pt, FOFS(targetname), self->pathtarget);
 		if (pt)
@@ -1856,8 +1855,8 @@ target_camera_dummy_think(edict_t *self)
 	 */
 	self->client = self->owner->client;
 	G_SetClientFrame(self, sqrtf(
-		self->velocity[0] * self->velocity[0] +
-		self->velocity[1] * self->velocity[1]));
+							   self->velocity[0] * self->velocity[0] +
+							   self->velocity[1] * self->velocity[1]));
 	self->client = NULL;
 
 	/* optech2: fading out after a teleport (re-release hackflags 2) */
@@ -1940,7 +1939,7 @@ use_target_camera(edict_t *self, edict_t *other, edict_t *activator)
 	/* move all clients to the intermission point */
 	for (i = 0; i < game.maxclients; i++)
 	{
-		edict_t* client = g_edicts + 1 + i;
+		edict_t *client = g_edicts + 1 + i;
 		if (!client->inuse)
 		{
 			continue;
@@ -1960,7 +1959,7 @@ use_target_camera(edict_t *self, edict_t *other, edict_t *activator)
 	self->nextthink = level.time + self->wait;
 	self->moveinfo.move_speed = self->speed;
 
-	VectorSubtract(self->movetarget->s.origin, self->s.origin,  diff);
+	VectorSubtract(self->movetarget->s.origin, self->s.origin, diff);
 
 	self->moveinfo.remaining_distance = VectorNormalize(diff);
 	self->moveinfo.distance = self->moveinfo.remaining_distance;
@@ -1975,7 +1974,7 @@ use_target_camera(edict_t *self, edict_t *other, edict_t *activator)
 }
 
 void
-SP_target_camera(edict_t* self)
+SP_target_camera(edict_t *self)
 {
 	if (deathmatch->value)
 	{
@@ -2000,7 +1999,7 @@ use_target_gravity(edict_t *self, edict_t *other, edict_t *activator)
 }
 
 void
-SP_target_gravity(edict_t* self)
+SP_target_gravity(edict_t *self)
 {
 	self->use = use_target_gravity;
 	self->gravity = atof(st.gravity);
@@ -2026,7 +2025,7 @@ use_target_soundfx(edict_t *self, edict_t *other, edict_t *activator)
 }
 
 void
-SP_target_soundfx(edict_t* self)
+SP_target_soundfx(edict_t *self)
 {
 	if (!self->volume)
 	{
@@ -2047,24 +2046,24 @@ SP_target_soundfx(edict_t* self)
 
 	switch (self->noise_index)
 	{
-	case 1:
-		self->noise_index = gi.soundindex("world/x_alarm.wav");
-		break;
-	case 2:
-		self->noise_index = gi.soundindex("world/flyby1.wav");
-		break;
-	case 4:
-		self->noise_index = gi.soundindex("world/amb12.wav");
-		break;
-	case 5:
-		self->noise_index = gi.soundindex("world/amb17.wav");
-		break;
-	case 7:
-		self->noise_index = gi.soundindex("world/bigpump2.wav");
-		break;
-	default:
-		gi.dprintf("%s: unknown noise %d\n", self->classname, self->noise_index);
-		return;
+		case 1:
+			self->noise_index = gi.soundindex("world/x_alarm.wav");
+			break;
+		case 2:
+			self->noise_index = gi.soundindex("world/flyby1.wav");
+			break;
+		case 4:
+			self->noise_index = gi.soundindex("world/amb12.wav");
+			break;
+		case 5:
+			self->noise_index = gi.soundindex("world/amb17.wav");
+			break;
+		case 7:
+			self->noise_index = gi.soundindex("world/bigpump2.wav");
+			break;
+		default:
+			gi.dprintf("%s: unknown noise %d\n", self->classname, self->noise_index);
+			return;
 	}
 
 	self->use = use_target_soundfx;
@@ -2116,9 +2115,9 @@ target_light_think(edict_t *self)
 
 	self->delay += self->speed;
 
-	index = ((int) self->delay) % strlen(style);
+	index = ((int)self->delay) % strlen(style);
 	style_value = style[index];
-	current_lerp = (float) (style_value - 'a') / (float) ('z' - 'a');
+	current_lerp = (float)(style_value - 'a') / (float)('z' - 'a');
 
 	if (!(self->spawnflags & SPAWNFLAG_TARGET_LIGHT_NO_LERP))
 	{
@@ -2129,7 +2128,7 @@ target_light_think(edict_t *self)
 		next_index = (index + 1) % strlen(style);
 		next_style_value = style[next_index];
 
-		next_lerp = (float) (next_style_value - 'a') / (float) ('z' - 'a');
+		next_lerp = (float)(next_style_value - 'a') / (float)('z' - 'a');
 
 		mod_lerp = fmod(self->delay, 1.0f);
 		lerp = (next_lerp * mod_lerp) + (current_lerp * (1.f - mod_lerp));
@@ -2142,11 +2141,11 @@ target_light_think(edict_t *self)
 	my_rgb = self->count;
 	target_rgb = self->chain->s.skinnum;
 
-	my_b = ((my_rgb >> 8 ) & 0xff);
+	my_b = ((my_rgb >> 8) & 0xff);
 	my_g = ((my_rgb >> 16) & 0xff);
 	my_r = ((my_rgb >> 24) & 0xff);
 
-	target_b = ((target_rgb >> 8 ) & 0xff);
+	target_b = ((target_rgb >> 8) & 0xff);
 	target_g = ((target_rgb >> 16) & 0xff);
 	target_r = ((target_rgb >> 24) & 0xff);
 
@@ -2255,7 +2254,7 @@ target_music_use(edict_t *self, edict_t *other, edict_t *activator)
 }
 
 void
-SP_target_music(edict_t* self)
+SP_target_music(edict_t *self)
 {
 	if (!self)
 	{
@@ -2344,7 +2343,7 @@ target_sky_use(edict_t *self, edict_t *other, edict_t *activator)
 	if (self->count & 4)
 	{
 		gi.configstring(CS_SKYAXIS, va("%f %f %f",
-			self->movedir[0], self->movedir[1], self->movedir[2]));
+										self->movedir[0], self->movedir[1], self->movedir[2]));
 	}
 }
 
@@ -2365,7 +2364,7 @@ spawn_ent_has_key(const edict_t *self, const char *key)
 }
 
 void
-SP_target_sky(edict_t* self)
+SP_target_sky(edict_t *self)
 {
 	if (!self)
 	{
@@ -2436,8 +2435,7 @@ SP_target_crossunit_trigger(edict_t *self)
 void
 target_crossunit_target_think(edict_t *self)
 {
-	if (self->spawnflags == (
-		game.cross_unit_flags & SFL_CROSS_TRIGGER_MASK & self->spawnflags))
+	if (self->spawnflags == (game.cross_unit_flags & SFL_CROSS_TRIGGER_MASK & self->spawnflags))
 	{
 		G_UseTargets(self, self);
 		G_FreeEdict(self);

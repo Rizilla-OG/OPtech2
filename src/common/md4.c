@@ -11,24 +11,24 @@
 
 #define ROTATELEFT32(x, s) (((x) << (s)) | ((x) >> (32 - (s))))
 
-#define F(X, Y, Z) (((X)&(Y)) | ((~X) & (Z)))
-#define G(X, Y, Z) (((X)&(Y)) | ((X)&(Z)) | ((Y)&(Z)))
+#define F(X, Y, Z) (((X) & (Y)) | ((~X) & (Z)))
+#define G(X, Y, Z) (((X) & (Y)) | ((X) & (Z)) | ((Y) & (Z)))
 #define H(X, Y, Z) ((X) ^ (Y) ^ (Z))
 
-#define S(a, b, c, d, k, s)	\
-	{ \
+#define S(a, b, c, d, k, s)               \
+	{                                     \
 		a += (F((b), (c), (d)) + X[(k)]); \
-		a = ROTATELEFT32(a, s);	\
+		a = ROTATELEFT32(a, s);           \
 	}
-#define T(a, b, c, d, k, s)	\
-	{ \
+#define T(a, b, c, d, k, s)                            \
+	{                                                  \
 		a += (G((b), (c), (d)) + X[(k)] + 0x5A827999); \
-		a = ROTATELEFT32(a, s);	\
+		a = ROTATELEFT32(a, s);                        \
 	}
-#define U(a, b, c, d, k, s)	\
-	{ \
+#define U(a, b, c, d, k, s)                            \
+	{                                                  \
 		a += (H((b), (c), (d)) + X[(k)] + 0x6ED9EBA1); \
-		a = ROTATELEFT32(a, s);	\
+		a = ROTATELEFT32(a, s);                        \
 	}
 
 static uint32_t X[16];
@@ -153,8 +153,7 @@ PerformMD4(const unsigned char *buf, int length, unsigned char *digest)
 			break;
 		case 3:
 			X[j] =
-				((ptr[0] <<
-				  0) | (ptr[1] << 8) | (ptr[2] << 16) | ((0x80U) << 24));
+				((ptr[0] << 0) | (ptr[1] << 8) | (ptr[2] << 16) | ((0x80U) << 24));
 			break;
 	}
 
@@ -162,7 +161,7 @@ PerformMD4(const unsigned char *buf, int length, unsigned char *digest)
 
 	if (j > 14)
 	{
-		for ( ; j < 16; j++)
+		for (; j < 16; j++)
 		{
 			X[j] = 0;
 		}
@@ -172,7 +171,7 @@ PerformMD4(const unsigned char *buf, int length, unsigned char *digest)
 		j = 0;
 	}
 
-	for ( ; j < 14; j++)
+	for (; j < 14; j++)
 	{
 		X[j] = 0;
 	}
@@ -222,4 +221,3 @@ Com_BlockChecksum(const void *buffer, int length)
 
 	return val;
 }
-

@@ -27,34 +27,35 @@
 RE_InitParticleTexture
 ==================
 */
-static byte	dottexture[8][8] =
-{
-	{0,0,0,0,0,0,0,0},
-	{0,0,1,1,0,0,0,0},
-	{0,1,1,1,1,0,0,0},
-	{0,1,1,1,1,0,0,0},
-	{0,0,1,1,0,0,0,0},
-	{0,0,0,0,0,0,0,0},
-	{0,0,0,0,0,0,0,0},
-	{0,0,0,0,0,0,0,0},
+static byte dottexture[8][8] =
+	{
+		{0, 0, 0, 0, 0, 0, 0, 0},
+		{0, 0, 1, 1, 0, 0, 0, 0},
+		{0, 1, 1, 1, 1, 0, 0, 0},
+		{0, 1, 1, 1, 1, 0, 0, 0},
+		{0, 0, 1, 1, 0, 0, 0, 0},
+		{0, 0, 0, 0, 0, 0, 0, 0},
+		{0, 0, 0, 0, 0, 0, 0, 0},
+		{0, 0, 0, 0, 0, 0, 0, 0},
 };
 
-void RE_InitParticleTexture (void)
+void
+RE_InitParticleTexture(void)
 {
-	int		x,y,i;
-	byte	data[8][8][4];
+	int x, y, i;
+	byte data[8][8][4];
 
 	//
 	// particle texture
 	//
-	for (x=0 ; x<8 ; x++)
+	for (x = 0; x < 8; x++)
 	{
-		for (y=0 ; y<8 ; y++)
+		for (y = 0; y < 8; y++)
 		{
 			data[y][x][0] = 255;
 			data[y][x][1] = 255;
 			data[y][x][2] = 255;
-			data[y][x][3] = dottexture[x][y]*255;
+			data[y][x][3] = dottexture[x][y] * 255;
 		}
 	}
 	r_particletexture = Vk_LoadPic("***particle***", (byte *)data,
@@ -63,11 +64,11 @@ void RE_InitParticleTexture (void)
 	//
 	// particle texture
 	//
-	for (x=0 ; x<8 ; x++)
+	for (x = 0; x < 8; x++)
 	{
-		for (y=0 ; y<8 ; y++)
+		for (y = 0; y < 8; y++)
 		{
-			for (i=0 ; i<4 ; i++)
+			for (i = 0; i < 4; i++)
 			{
 				data[y][x][i] = ((y < 4) && (x < 4)) ? 255 : 0;
 			}
@@ -79,11 +80,11 @@ void RE_InitParticleTexture (void)
 	//
 	// also use this for bad textures, but without alpha
 	//
-	for (x=0 ; x<8 ; x++)
+	for (x = 0; x < 8; x++)
 	{
-		for (y=0 ; y<8 ; y++)
+		for (y = 0; y < 8; y++)
 		{
-			data[y][x][0] = dottexture[x&3][y&3]*255;
+			data[y][x][0] = dottexture[x & 3][y & 3] * 255;
 			data[y][x][1] = 0;
 			data[y][x][2] = 0;
 			data[y][x][3] = 255;
@@ -92,7 +93,6 @@ void RE_InitParticleTexture (void)
 	r_notexture = Vk_LoadPic("***r_notexture***", (byte *)data,
 		8, 8, 8, 8, 8 * 8, it_wall, 32);
 }
-
 
 /*
 ==============================================================================
@@ -107,11 +107,12 @@ void RE_InitParticleTexture (void)
 Vk_ScreenShot_f
 ==================
 */
-void Vk_ScreenShot_f (void)
+void
+Vk_ScreenShot_f(void)
 {
-	byte		*buffer;
-	size_t		i;
-	size_t		buffSize = (size_t)vid.width * vid.height * 4;
+	byte *buffer;
+	size_t i;
+	size_t buffSize = (size_t)vid.width * vid.height * 4;
 
 	if (!vk_device.screenshotSupported)
 	{
@@ -140,7 +141,7 @@ void Vk_ScreenShot_f (void)
 
 	// swap rgb to bgr
 	if (vk_swapchain.format == VK_FORMAT_R8G8B8A8_UNORM ||
-	    vk_swapchain.format == VK_FORMAT_R8G8B8A8_SRGB)
+		vk_swapchain.format == VK_FORMAT_R8G8B8A8_SRGB)
 	{
 		for (i = 0; i < (buffSize - 3); i += 4)
 		{
@@ -151,7 +152,7 @@ void Vk_ScreenShot_f (void)
 	{
 		for (i = 0; i < (buffSize - 3); i += 4)
 		{
-			int	temp;
+			int temp;
 
 			temp = buffer[i];
 			buffer[i] = buffer[i + 2];
@@ -168,7 +169,8 @@ void Vk_ScreenShot_f (void)
 /*
 ** Vk_Strings_f
 */
-void Vk_Strings_f(void)
+void
+Vk_Strings_f(void)
 {
 	int i = 0;
 
@@ -212,8 +214,8 @@ void Vk_Strings_f(void)
 	}
 
 	Com_Printf("------------------------------------\n");
-	Com_Printf("Vulkan API: %d.%d\n",  VK_VERSION_MAJOR(vk_config.vk_version),
-				VK_VERSION_MINOR(vk_config.vk_version));
+	Com_Printf("Vulkan API: %d.%d\n", VK_VERSION_MAJOR(vk_config.vk_version),
+		VK_VERSION_MINOR(vk_config.vk_version));
 	Com_Printf("Header version: %d\n", VK_HEADER_VERSION);
 	Com_Printf("Devices found:\n");
 	for (i = 0; i < numDevices; ++i)
@@ -221,11 +223,10 @@ void Vk_Strings_f(void)
 		qboolean isPreferred = false;
 
 		vkGetPhysicalDeviceProperties(physicalDevices[i], &deviceProperties);
-		isPreferred = (preferredDevice == i) || (
-			preferredDevice < 0 &&
-			deviceProperties.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU
-		);
-		if (isPreferred) {
+		isPreferred = (preferredDevice == i) || (preferredDevice < 0 &&
+													deviceProperties.deviceType == VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU);
+		if (isPreferred)
+		{
 			usedDevice = i;
 		}
 		Com_Printf("%s#%d: %s\n",
@@ -284,7 +285,7 @@ void Vk_Strings_f(void)
 
 	Com_Printf("Supported present modes: ");
 	i = 0;
-	while(vk_config.supported_present_modes[i])
+	while (vk_config.supported_present_modes[i])
 	{
 		Com_Printf("%s ", vk_config.supported_present_modes[i++]);
 	}
@@ -292,7 +293,7 @@ void Vk_Strings_f(void)
 
 	Com_Printf("Enabled extensions: ");
 	i = 0;
-	while(vk_config.extensions[i])
+	while (vk_config.extensions[i])
 	{
 		Com_Printf("%s ", vk_config.extensions[i++]);
 	}
@@ -300,7 +301,7 @@ void Vk_Strings_f(void)
 
 	Com_Printf("Enabled layers: ");
 	i = 0;
-	while(vk_config.layers[i])
+	while (vk_config.layers[i])
 	{
 		Com_Printf("%s ", vk_config.layers[i++]);
 	}
@@ -310,7 +311,8 @@ void Vk_Strings_f(void)
 /*
 ** Vk_Mem_f
 */
-void Vk_Mem_f(void)
+void
+Vk_Mem_f(void)
 {
 	Com_Printf("\nDynamic buffer stats: \n");
 	Com_Printf("Vertex : %u/%ukB (%.1f%% max: %ukB)\n",

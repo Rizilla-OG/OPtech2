@@ -194,4 +194,3 @@ Info_Print(const char *s)
 		Com_Printf("%s\n", value);
 	}
 }
-

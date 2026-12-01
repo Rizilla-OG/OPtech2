@@ -43,7 +43,7 @@ cvar_t *goallimit;
 extern float PlayersRangeFromSpot(edict_t *spot);
 
 void DBall_BallDie(edict_t *self, edict_t *inflictor, edict_t *attacker,
-		int damage, const vec3_t point);
+	int damage, const vec3_t point);
 void DBall_BallRespawn(edict_t *self);
 
 int
@@ -350,7 +350,7 @@ DBall_ChangeKnockback(const edict_t *targ, const edict_t *attacker, int knockbac
 
 void
 DBall_GoalTouch(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	int team_score;
 	int scorechange;
@@ -517,7 +517,7 @@ DBall_BallTouch(edict_t *ent, edict_t *other, const cplane_t *plane, const csurf
 			if (dot > 0.7)
 			{
 				T_Damage(other, ent, ent, vec3_origin, ent->s.origin, vec3_origin,
-						speed / 10, speed / 10, 0, MOD_DBALL_CRUSH);
+					speed / 10, speed / 10, 0, MOD_DBALL_CRUSH);
 			}
 		}
 	}
@@ -537,7 +537,7 @@ DBall_BallPain(edict_t *self, edict_t *other, float kick, int damage)
 
 void
 DBall_BallDie(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker /* unused */,
-		int damage, const vec3_t point)
+	int damage, const vec3_t point)
 {
 	if (!self)
 	{
@@ -603,7 +603,7 @@ DBall_BallRespawn(edict_t *self)
 
 void
 DBall_SpeedTouch(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	vec3_t vel;
 

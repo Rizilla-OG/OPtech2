@@ -29,11 +29,11 @@ void fd_secret_done(edict_t *self);
  * =============================================================================
  */
 
-#define SEC_OPEN_ONCE 1     /* stays open */
-#define SEC_1ST_LEFT 2      /* 1st move is left of arrow */
-#define SEC_1ST_DOWN 4      /* 1st move is down from arrow */
-#define SEC_NO_SHOOT 8      /* only opened by trigger */
-#define SEC_YES_SHOOT 16    /* shootable even if targeted */
+#define SEC_OPEN_ONCE 1 /* stays open */
+#define SEC_1ST_LEFT 2 /* 1st move is left of arrow */
+#define SEC_1ST_DOWN 4 /* 1st move is down from arrow */
+#define SEC_NO_SHOOT 8 /* only opened by trigger */
+#define SEC_YES_SHOOT 16 /* shootable even if targeted */
 #define SEC_MOVE_RIGHT 32
 #define SEC_MOVE_FORWARD 64
 
@@ -61,7 +61,7 @@ fd_secret_use(edict_t *self, edict_t *other /* unused */, edict_t *activator /* 
 
 void
 fd_secret_killed(edict_t *self, edict_t *inflictor, edict_t *attacker,
-		int damage, const vec3_t point)
+	int damage, const vec3_t point)
 {
 	if (!self || !inflictor || !attacker)
 	{
@@ -198,7 +198,7 @@ secret_blocked(edict_t *self, edict_t *other)
 	if (!(self->flags & FL_TEAMSLAVE))
 	{
 		T_Damage(other, self, self, vec3_origin, other->s.origin,
-				vec3_origin, self->dmg, 0, 0, MOD_CRUSH);
+			vec3_origin, self->dmg, 0, 0, MOD_CRUSH);
 	}
 }
 
@@ -386,7 +386,7 @@ force_wall_think(edict_t *self)
 
 void
 force_wall_use(edict_t *self, edict_t *other /* activator */,
-		edict_t *activator /* activator */)
+	edict_t *activator /* activator */)
 {
 	if (!self)
 	{

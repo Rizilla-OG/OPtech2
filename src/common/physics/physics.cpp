@@ -50,15 +50,16 @@
 
 #include "../header/physics.h"
 
-extern "C" {
-void Com_Printf(const char *fmt, ...);
-float Cvar_VariableValue(const char *var_name);
-int CM_ForEachSolidTriangle(int contents_mask, void (*emit)(const float *a, const float *b, const float *c, void *user),
-	void *user);
-int CM_ForEachModelTriangle(int model, const float *offset, int contents_mask,
-	void (*emit)(const float *a, const float *b, const float *c, void *user), void *user);
-float CM_NavTrace(const float *start, const float *end, const float *mins, const float *maxs, int contents_mask,
-	float *endpos);
+extern "C"
+{
+	void Com_Printf(const char *fmt, ...);
+	float Cvar_VariableValue(const char *var_name);
+	int CM_ForEachSolidTriangle(int contents_mask, void (*emit)(const float *a, const float *b, const float *c, void *user),
+		void *user);
+	int CM_ForEachModelTriangle(int model, const float *offset, int contents_mask,
+		void (*emit)(const float *a, const float *b, const float *c, void *user), void *user);
+	float CM_NavTrace(const float *start, const float *end, const float *mins, const float *maxs, int contents_mask,
+		float *endpos);
 }
 
 /* the contents that stop bodies: solid and windows (as MASK_SOLID) */
@@ -71,196 +72,207 @@ using namespace JPH;
 
 namespace
 {
-	namespace Layers
+namespace Layers
+{
+constexpr ObjectLayer WORLD = 0;
+constexpr ObjectLayer LOOSE = 1;
+constexpr ObjectLayer MOVER = 2;
+constexpr ObjectLayer COUNT = 3;
+} // namespace Layers
+
+namespace BroadLayers
+{
+constexpr BroadPhaseLayer WORLD(0);
+constexpr BroadPhaseLayer MOVING(1);
+constexpr uint COUNT = 2;
+} // namespace BroadLayers
+
+class BroadPhaseLayers final : public BroadPhaseLayerInterface
+{
+  public:
+	uint GetNumBroadPhaseLayers() const override
 	{
-		constexpr ObjectLayer WORLD = 0;
-		constexpr ObjectLayer LOOSE = 1;
-		constexpr ObjectLayer MOVER = 2;
-		constexpr ObjectLayer COUNT = 3;
+		return BroadLayers::COUNT;
 	}
 
-	namespace BroadLayers
+	BroadPhaseLayer GetBroadPhaseLayer(ObjectLayer layer) const override
 	{
-		constexpr BroadPhaseLayer WORLD(0);
-		constexpr BroadPhaseLayer MOVING(1);
-		constexpr uint COUNT = 2;
+		return (layer == Layers::WORLD) ? BroadLayers::WORLD : BroadLayers::MOVING;
 	}
-
-	class BroadPhaseLayers final : public BroadPhaseLayerInterface
-	{
-	public:
-		uint GetNumBroadPhaseLayers() const override
-		{
-			return BroadLayers::COUNT;
-		}
-
-		BroadPhaseLayer GetBroadPhaseLayer(ObjectLayer layer) const override
-		{
-			return (layer == Layers::WORLD) ? BroadLayers::WORLD : BroadLayers::MOVING;
-		}
 
 #if defined(JPH_EXTERNAL_PROFILE) || defined(JPH_PROFILE_ENABLED)
-		const char *GetBroadPhaseLayerName(BroadPhaseLayer layer) const override
-		{
-			return (layer == BroadLayers::WORLD) ? "world" : "moving";
-		}
+	const char *GetBroadPhaseLayerName(BroadPhaseLayer layer) const override
+	{
+		return (layer == BroadLayers::WORLD) ? "world" : "moving";
+	}
 #endif
-	};
+};
 
-	/* which object layers meet */
-	bool LayersCollide(ObjectLayer a, ObjectLayer b)
+/* which object layers meet */
+bool
+LayersCollide(ObjectLayer a, ObjectLayer b)
+{
+	if (a == Layers::LOOSE || b == Layers::LOOSE)
 	{
-		if (a == Layers::LOOSE || b == Layers::LOOSE)
-		{
-			return true; /* loose bodies hit everything */
-		}
-
-		return false; /* the world and movers never touch each other */
+		return true; /* loose bodies hit everything */
 	}
 
-	class ObjectVsBroadPhase final : public ObjectVsBroadPhaseLayerFilter
+	return false; /* the world and movers never touch each other */
+}
+
+class ObjectVsBroadPhase final : public ObjectVsBroadPhaseLayerFilter
+{
+  public:
+	bool ShouldCollide(ObjectLayer layer, BroadPhaseLayer broad) const override
 	{
-	public:
-		bool ShouldCollide(ObjectLayer layer, BroadPhaseLayer broad) const override
+		if (layer == Layers::LOOSE)
 		{
-			if (layer == Layers::LOOSE)
-			{
-				return true;
-			}
-
-			/* the world and movers only look for loose bodies, which are
-			   in the moving broad phase layer */
-			return broad == BroadLayers::MOVING;
+			return true;
 		}
-	};
 
-	class ObjectPairs final : public ObjectLayerPairFilter
-	{
-	public:
-		bool ShouldCollide(ObjectLayer a, ObjectLayer b) const override
-		{
-			return LayersCollide(a, b);
-		}
-	};
-
-	struct Mover
-	{
-		BodyID body;
-		Vec3 half_size;
-		Vec3 target; /* its middle at the end of this step (metres) */
-		bool teleport = true; /* it jumped there (a teleporter, a respawn): placed, not swept */
-		bool seen = true; /* set again since the last step */
-		Quat rotation = Quat::sIdentity(); /* pushers turn (rotating doors) */
-		int model = 0; /* pushers: the inline model */
-	};
-
-	bool initialized;
-	TempAllocatorImpl *temp_allocator;
-	JobSystemThreadPool *job_system;
-	BroadPhaseLayers broad_phase_layers;
-	ObjectVsBroadPhase object_vs_broad_phase;
-	ObjectPairs object_pairs;
-	PhysicsSystem *physics;
-	bool world_loaded;
-	std::vector<BodyID> world_bodies;
-	std::unordered_map<int, BodyID> bodies; /* body number -> Jolt body */
-	std::unordered_map<int, Vec3> last_places; /* body number -> its middle after the last step (Quake units) */
-	std::unordered_map<int, Mover> movers; /* entity number -> mover */
-	std::unordered_map<int, Mover> pushers; /* entity number -> brush entity */
-	std::unordered_map<int, RefConst<Shape>> model_shapes; /* inline model -> its mesh (nullptr: none) */
-	int next_body_number = 1;
-
-	void JoltTrace(const char *format, ...)
-	{
-		char text[1024];
-		va_list arguments;
-
-		va_start(arguments, format);
-		vsnprintf(text, sizeof(text), format, arguments);
-		va_end(arguments);
-		Com_Printf("Jolt: %s\n", text);
+		/* the world and movers only look for loose bodies, which are
+		   in the moving broad phase layer */
+		return broad == BroadLayers::MOVING;
 	}
+};
+
+class ObjectPairs final : public ObjectLayerPairFilter
+{
+  public:
+	bool ShouldCollide(ObjectLayer a, ObjectLayer b) const override
+	{
+		return LayersCollide(a, b);
+	}
+};
+
+struct Mover
+{
+	BodyID body;
+	Vec3 half_size;
+	Vec3 target; /* its middle at the end of this step (metres) */
+	bool teleport = true; /* it jumped there (a teleporter, a respawn): placed, not swept */
+	bool seen = true; /* set again since the last step */
+	Quat rotation = Quat::sIdentity(); /* pushers turn (rotating doors) */
+	int model = 0; /* pushers: the inline model */
+};
+
+bool initialized;
+TempAllocatorImpl *temp_allocator;
+JobSystemThreadPool *job_system;
+BroadPhaseLayers broad_phase_layers;
+ObjectVsBroadPhase object_vs_broad_phase;
+ObjectPairs object_pairs;
+PhysicsSystem *physics;
+bool world_loaded;
+std::vector<BodyID> world_bodies;
+std::unordered_map<int, BodyID> bodies; /* body number -> Jolt body */
+std::unordered_map<int, Vec3> last_places; /* body number -> its middle after the last step (Quake units) */
+std::unordered_map<int, Mover> movers; /* entity number -> mover */
+std::unordered_map<int, Mover> pushers; /* entity number -> brush entity */
+std::unordered_map<int, RefConst<Shape>> model_shapes; /* inline model -> its mesh (nullptr: none) */
+int next_body_number = 1;
+
+void
+JoltTrace(const char *format, ...)
+{
+	char text[1024];
+	va_list arguments;
+
+	va_start(arguments, format);
+	vsnprintf(text, sizeof(text), format, arguments);
+	va_end(arguments);
+	Com_Printf("Jolt: %s\n", text);
+}
 
 #ifdef JPH_ENABLE_ASSERTS
-	bool JoltAssert(const char *expression, const char *message, const char *file, uint line)
-	{
-		Com_Printf("Jolt assert %s:%u: %s %s\n", file, line, expression, message ? message : "");
-		return false; /* don't break into a debugger */
-	}
+bool
+JoltAssert(const char *expression, const char *message, const char *file, uint line)
+{
+	Com_Printf("Jolt assert %s:%u: %s %s\n", file, line, expression, message ? message : "");
+	return false; /* don't break into a debugger */
+}
 #endif
 
-	Vec3 ToJolt(const float *quake)
-	{
-		return Vec3(quake[0], quake[1], quake[2]) * PHYS_METRES_PER_UNIT;
-	}
-
-	void FromJolt(Vec3Arg jolt, float *quake)
-	{
-		quake[0] = jolt.GetX() / PHYS_METRES_PER_UNIT;
-		quake[1] = jolt.GetY() / PHYS_METRES_PER_UNIT;
-		quake[2] = jolt.GetZ() / PHYS_METRES_PER_UNIT;
-	}
-
-	constexpr float RadiansPerDegree = 3.14159265358979323846f / 180.0f;
-
-	/* an alias model's angles as drawn (yaw about z, then pitch about y with
-	   positive nose down, then roll about x the other way round) */
-	Quat AnglesToQuat(const float *angles)
-	{
-		if (!angles)
-		{
-			return Quat::sIdentity();
-		}
-
-		return Quat::sRotation(Vec3::sAxisZ(), angles[1] * RadiansPerDegree) *
-			   Quat::sRotation(Vec3::sAxisY(), angles[0] * RadiansPerDegree) *
-			   Quat::sRotation(Vec3::sAxisX(), -angles[2] * RadiansPerDegree);
-	}
-
-	/* a brush model's angles as drawn and clipped (yaw about z, pitch about y
-	   with positive nose up, roll the other way round) */
-	Quat BrushAnglesToQuat(const float *angles)
-	{
-		return Quat::sRotation(Vec3::sAxisZ(), angles[1] * RadiansPerDegree) *
-			   Quat::sRotation(Vec3::sAxisY(), -angles[0] * RadiansPerDegree) *
-			   Quat::sRotation(Vec3::sAxisX(), -angles[2] * RadiansPerDegree);
-	}
-
-	void QuatToAngles(QuatArg rotation, float *angles)
-	{
-		Mat44 matrix = Mat44::sRotation(rotation);
-		Vec3 forward = matrix.GetAxisX(), left = matrix.GetAxisY(), up = matrix.GetAxisZ();
-		float pitch = std::asin(std::clamp(-forward.GetZ(), -1.0f, 1.0f));
-
-		angles[0] = pitch / RadiansPerDegree;
-		angles[1] = std::atan2(forward.GetY(), forward.GetX()) / RadiansPerDegree;
-		angles[2] = -std::atan2(left.GetZ(), up.GetZ()) / RadiansPerDegree;
-	}
-
-	void CollectTriangle(const float *a, const float *b, const float *c, void *user)
-	{
-		TriangleList *triangles = static_cast<TriangleList *>(user);
-		Vec3 ja = ToJolt(a), jb = ToJolt(b), jc = ToJolt(c);
-
-		triangles->push_back(Triangle(Float3(ja.GetX(), ja.GetY(), ja.GetZ()), Float3(jb.GetX(), jb.GetY(), jb.GetZ()),
-			Float3(jc.GetX(), jc.GetY(), jc.GetZ())));
-	}
-
-	void RemoveBodyID(BodyID id)
-	{
-		BodyInterface &body_interface = physics->GetBodyInterface();
-
-		body_interface.RemoveBody(id);
-		body_interface.DestroyBody(id);
-	}
-
-	void UpdateGravity(void)
-	{
-		float gravity = Cvar_VariableValue("sv_gravity");
-
-		physics->SetGravity(Vec3(0, 0, -(gravity > 0 ? gravity : 800.0f) * PHYS_METRES_PER_UNIT));
-	}
+Vec3
+ToJolt(const float *quake)
+{
+	return Vec3(quake[0], quake[1], quake[2]) * PHYS_METRES_PER_UNIT;
 }
+
+void
+FromJolt(Vec3Arg jolt, float *quake)
+{
+	quake[0] = jolt.GetX() / PHYS_METRES_PER_UNIT;
+	quake[1] = jolt.GetY() / PHYS_METRES_PER_UNIT;
+	quake[2] = jolt.GetZ() / PHYS_METRES_PER_UNIT;
+}
+
+constexpr float RadiansPerDegree = 3.14159265358979323846f / 180.0f;
+
+/* an alias model's angles as drawn (yaw about z, then pitch about y with
+   positive nose down, then roll about x the other way round) */
+Quat
+AnglesToQuat(const float *angles)
+{
+	if (!angles)
+	{
+		return Quat::sIdentity();
+	}
+
+	return Quat::sRotation(Vec3::sAxisZ(), angles[1] * RadiansPerDegree) *
+		   Quat::sRotation(Vec3::sAxisY(), angles[0] * RadiansPerDegree) *
+		   Quat::sRotation(Vec3::sAxisX(), -angles[2] * RadiansPerDegree);
+}
+
+/* a brush model's angles as drawn and clipped (yaw about z, pitch about y
+   with positive nose up, roll the other way round) */
+Quat
+BrushAnglesToQuat(const float *angles)
+{
+	return Quat::sRotation(Vec3::sAxisZ(), angles[1] * RadiansPerDegree) *
+		   Quat::sRotation(Vec3::sAxisY(), -angles[0] * RadiansPerDegree) *
+		   Quat::sRotation(Vec3::sAxisX(), -angles[2] * RadiansPerDegree);
+}
+
+void
+QuatToAngles(QuatArg rotation, float *angles)
+{
+	Mat44 matrix = Mat44::sRotation(rotation);
+	Vec3 forward = matrix.GetAxisX(), left = matrix.GetAxisY(), up = matrix.GetAxisZ();
+	float pitch = std::asin(std::clamp(-forward.GetZ(), -1.0f, 1.0f));
+
+	angles[0] = pitch / RadiansPerDegree;
+	angles[1] = std::atan2(forward.GetY(), forward.GetX()) / RadiansPerDegree;
+	angles[2] = -std::atan2(left.GetZ(), up.GetZ()) / RadiansPerDegree;
+}
+
+void
+CollectTriangle(const float *a, const float *b, const float *c, void *user)
+{
+	TriangleList *triangles = static_cast<TriangleList *>(user);
+	Vec3 ja = ToJolt(a), jb = ToJolt(b), jc = ToJolt(c);
+
+	triangles->push_back(Triangle(Float3(ja.GetX(), ja.GetY(), ja.GetZ()), Float3(jb.GetX(), jb.GetY(), jb.GetZ()),
+		Float3(jc.GetX(), jc.GetY(), jc.GetZ())));
+}
+
+void
+RemoveBodyID(BodyID id)
+{
+	BodyInterface &body_interface = physics->GetBodyInterface();
+
+	body_interface.RemoveBody(id);
+	body_interface.DestroyBody(id);
+}
+
+void
+UpdateGravity(void)
+{
+	float gravity = Cvar_VariableValue("sv_gravity");
+
+	physics->SetGravity(Vec3(0, 0, -(gravity > 0 ? gravity : 800.0f) * PHYS_METRES_PER_UNIT));
+}
+} // namespace
 
 extern "C" void
 Phys_Init(void)
@@ -660,7 +672,7 @@ Phys_RadialPush(const float *center, float radius, float strength)
 		body_interface.ActivateBody(entry.second); /* a sleeping body ignores velocity */
 		body_interface.AddLinearVelocity(entry.second, direction * speed);
 		body_interface.SetAngularVelocity(entry.second, body_interface.GetAngularVelocity(entry.second) +
-			Vec3(direction.GetY(), -direction.GetX(), 0) * speed * 0.25f); /* a tumble, not a spin */
+															Vec3(direction.GetY(), -direction.GetX(), 0) * speed * 0.25f); /* a tumble, not a spin */
 	}
 }
 
@@ -822,9 +834,11 @@ Phys_PrintInfo(void)
 
 	BodyInterface &body_interface = physics->GetBodyInterface();
 	int awake = (int)std::count_if(bodies.begin(), bodies.end(),
-		[&body_interface](const auto &entry) { return body_interface.IsActive(entry.second); });
+		[&body_interface](const auto &entry)
+		{ return body_interface.IsActive(entry.second); });
 
 	Com_Printf("Physics: %d loose bodies (%d awake), %d players and monsters, %d doors, lifts and other brush "
-		"entities, %d brush models built\n", (int)bodies.size(), awake, (int)movers.size(), (int)pushers.size(),
+			   "entities, %d brush models built\n",
+		(int)bodies.size(), awake, (int)movers.size(), (int)pushers.size(),
 		(int)model_shapes.size());
 }

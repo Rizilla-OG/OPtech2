@@ -36,7 +36,7 @@ Mod_LoadMDLCountFrames(const char *mod_name, const byte *buffer,
 	const byte *curr_pos;
 	int i, frame_count;
 
-	curr_pos = (byte*)buffer + sizeof(mdl_header_t);
+	curr_pos = (byte *)buffer + sizeof(mdl_header_t);
 
 	/* check all skins */
 	for (i = 0; i < num_skins; ++i)
@@ -96,13 +96,12 @@ Mod_LoadMDLCountFrames(const char *mod_name, const byte *buffer,
 
 		/* next frames in frame group is unsupported */
 		curr_pos += frames_skip * (
-			/* bouding box */
-			sizeof(dtrivertx_t) * 2 +
-			/* name */
-			16 +
-			/* verts */
-			sizeof(dtrivertx_t) * num_xyz
-		);
+									  /* bouding box */
+									  sizeof(dtrivertx_t) * 2 +
+									  /* name */
+									  16 +
+									  /* verts */
+									  sizeof(dtrivertx_t) * num_xyz);
 
 		frame_count += frames_skip;
 	}
@@ -121,7 +120,7 @@ Mod_LoadMDLSkins(const char *mod_name, dmdx_t *pheader, const byte *curr_pos)
 		char *out_pos;
 		int skin_type;
 
-		out_pos = (char*)pheader + pheader->ofs_skins;
+		out_pos = (char *)pheader + pheader->ofs_skins;
 		snprintf(out_pos + MAX_SKINNAME * i, MAX_SKINNAME, "%s#%d.lmp", mod_name, i);
 
 		/* skip type / int */
@@ -132,7 +131,7 @@ Mod_LoadMDLSkins(const char *mod_name, dmdx_t *pheader, const byte *curr_pos)
 		if (skin_type)
 		{
 			Com_Printf("%s: model %s has unsupported skin type %d\n",
-					__func__, mod_name, skin_type);
+				__func__, mod_name, skin_type);
 			return NULL;
 		}
 
@@ -172,7 +171,7 @@ Mod_LoadModel_MDL(const char *mod_name, const void *buffer, int modfilelen)
 	if (version != MDL_VERSION)
 	{
 		Com_Printf("%s: %s has wrong version number (%i should be %i)\n",
-				__func__, mod_name, version, MDL_VERSION);
+			__func__, mod_name, version, MDL_VERSION);
 		return NULL;
 	}
 
@@ -195,27 +194,27 @@ Mod_LoadModel_MDL(const char *mod_name, const void *buffer, int modfilelen)
 	if (num_xyz <= 0)
 	{
 		Com_Printf("%s: model %s has no vertices\n",
-				__func__, mod_name);
+			__func__, mod_name);
 		return NULL;
 	}
 
 	if (num_xyz > MAX_VERTS)
 	{
 		Com_Printf("%s: model %s has too many vertices\n",
-				__func__, mod_name);
+			__func__, mod_name);
 	}
 
 	if (num_tris <= 0)
 	{
 		Com_Printf("%s: model %s has no triangles\n",
-				__func__, mod_name);
+			__func__, mod_name);
 		return NULL;
 	}
 
 	if (num_frames <= 0)
 	{
 		Com_Printf("%s: model %s has no frames\n",
-				__func__, mod_name);
+			__func__, mod_name);
 		return NULL;
 	}
 
@@ -225,7 +224,7 @@ Mod_LoadModel_MDL(const char *mod_name, const void *buffer, int modfilelen)
 	if (frame_count <= 0)
 	{
 		Com_Printf("%s: model %s has issues with frame count\n",
-				__func__, mod_name);
+			__func__, mod_name);
 		return NULL;
 	}
 
@@ -256,7 +255,7 @@ Mod_LoadModel_MDL(const char *mod_name, const void *buffer, int modfilelen)
 		int i;
 		const byte *curr_pos;
 
-		curr_pos = (byte*)buffer + sizeof(mdl_header_t);
+		curr_pos = (byte *)buffer + sizeof(mdl_header_t);
 
 		curr_pos = Mod_LoadMDLSkins(mod_name, pheader, curr_pos);
 		if (!curr_pos)
@@ -269,12 +268,12 @@ Mod_LoadModel_MDL(const char *mod_name, const void *buffer, int modfilelen)
 			const mdl_texcoord_t *texcoords;
 			dstvert_t *poutst;
 
-			poutst = (dstvert_t *) ((byte *)pheader + pheader->ofs_st);
+			poutst = (dstvert_t *)((byte *)pheader + pheader->ofs_st);
 
 			texcoords = (mdl_texcoord_t *)curr_pos;
 			curr_pos += sizeof(mdl_texcoord_t) * num_st;
 
-			for(i = 0; i < num_st; i++)
+			for (i = 0; i < num_st; i++)
 			{
 				int s, t;
 
@@ -300,9 +299,9 @@ Mod_LoadModel_MDL(const char *mod_name, const void *buffer, int modfilelen)
 			const mdl_triangle_t *triangles;
 			dtriangle_t *pouttri;
 
-			pouttri = (dtriangle_t *) ((byte *)pheader + pheader->ofs_tris);
+			pouttri = (dtriangle_t *)((byte *)pheader + pheader->ofs_tris);
 
-			triangles = (mdl_triangle_t *) curr_pos;
+			triangles = (mdl_triangle_t *)curr_pos;
 			curr_pos += sizeof(mdl_triangle_t) * num_tris;
 
 			for (i = 0; i < num_tris; i++)
@@ -326,7 +325,7 @@ Mod_LoadModel_MDL(const char *mod_name, const void *buffer, int modfilelen)
 
 					if (!triangles[i].facesfront)
 					{
-						pouttri[i].index_st[j] ++;
+						pouttri[i].index_st[j]++;
 					}
 				}
 			}
@@ -370,15 +369,15 @@ Mod_LoadModel_MDL(const char *mod_name, const void *buffer, int modfilelen)
 				curr_pos += frames_skip * sizeof(float);
 			}
 
-			for (k = 0; k < frames_skip; k ++)
+			for (k = 0; k < frames_skip; k++)
 			{
 				const dtrivertx_t *pinvertx;
-				dxtrivertx_t* poutvertx;
+				dxtrivertx_t *poutvertx;
 				daliasframe_t *frame;
 				int j;
 
-				frame = (daliasframe_t *) ((byte *)pheader + pheader->ofs_frames +
-					frame_count * framesize);
+				frame = (daliasframe_t *)((byte *)pheader + pheader->ofs_frames +
+										  frame_count * framesize);
 				frame->scale[0] = scale[0];
 				frame->scale[1] = scale[1];
 				frame->scale[2] = scale[2];
@@ -395,11 +394,11 @@ Mod_LoadModel_MDL(const char *mod_name, const void *buffer, int modfilelen)
 				memcpy(&frame->name, curr_pos, sizeof(char) * 16);
 				curr_pos += sizeof(char) * 16;
 
-				poutvertx = (dxtrivertx_t*)&frame->verts[0];
-				pinvertx = (dtrivertx_t*)curr_pos;
+				poutvertx = (dxtrivertx_t *)&frame->verts[0];
+				pinvertx = (dtrivertx_t *)curr_pos;
 
 				/* verts are all 8 bit, so no swapping needed */
-				for (j=0; j < num_xyz; j ++)
+				for (j = 0; j < num_xyz; j++)
 				{
 					Mod_LoadFrames_VertMD2(poutvertx + j, pinvertx[j].v);
 					Mod_ConvertNormalMDL(pinvertx[j].lightnormalindex,

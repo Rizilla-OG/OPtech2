@@ -20,15 +20,16 @@
  *
  */
 
-#ifndef  __VK_UTIL_H__
-#define  __VK_UTIL_H__
+#ifndef __VK_UTIL_H__
+#define __VK_UTIL_H__
 
 #ifdef __APPLE__
 #define VOLK_VULKAN_H_PATH <MoltenVK/vk_mvk_moltenvk.h>
 #endif
 #include "../volk/volk.h"
 
-typedef struct BufferResource_s {
+typedef struct BufferResource_s
+{
 	VkBuffer buffer;
 	/* shared memory used for buffer */
 	VkDeviceMemory memory;
@@ -42,7 +43,8 @@ typedef struct BufferResource_s {
 	VkMemoryPropertyFlags flags;
 } BufferResource_t;
 
-typedef struct ImageResource_s {
+typedef struct ImageResource_s
+{
 	VkImage image;
 	/* shared memory used for image */
 	VkDeviceMemory memory;
@@ -53,10 +55,10 @@ typedef struct ImageResource_s {
 } ImageResource_t;
 
 VkResult buffer_create(BufferResource_t *buf,
-		VkBufferCreateInfo buf_create_info,
-		VkMemoryPropertyFlags mem_properties,
-		VkMemoryPropertyFlags mem_preferences,
-		VkMemoryPropertyFlags mem_skip);
+	VkBufferCreateInfo buf_create_info,
+	VkMemoryPropertyFlags mem_properties,
+	VkMemoryPropertyFlags mem_preferences,
+	VkMemoryPropertyFlags mem_skip);
 
 VkResult buffer_destroy(BufferResource_t *buf);
 void buffer_unmap(BufferResource_t *buf);
@@ -65,10 +67,10 @@ VkResult buffer_flush(const BufferResource_t *buf);
 VkResult buffer_invalidate(const BufferResource_t *buf);
 
 VkResult image_create(ImageResource_t *img,
-		VkImageCreateInfo img_create_info,
-		VkMemoryPropertyFlags mem_properties,
-		VkMemoryPropertyFlags mem_preferences,
-		VkMemoryPropertyFlags mem_skip);
+	VkImageCreateInfo img_create_info,
+	VkMemoryPropertyFlags mem_properties,
+	VkMemoryPropertyFlags mem_preferences,
+	VkMemoryPropertyFlags mem_skip);
 VkResult image_destroy(ImageResource_t *img);
 
 void vulkan_memory_init(void);
@@ -76,4 +78,4 @@ void vulkan_memory_types_show(void);
 void vulkan_memory_free_unused(void);
 void vulkan_memory_delete(void);
 
-#endif  /*__VK_UTIL_H__*/
+#endif /*__VK_UTIL_H__*/

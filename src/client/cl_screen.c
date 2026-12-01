@@ -146,7 +146,7 @@ SCR_DrawDebugGraph(void)
 	x = scr_vrect.x;
 	y = scr_vrect.y + scr_vrect.height;
 	Draw_Fill(x, y - scr_graphheight->value,
-			w, scr_graphheight->value, 8);
+		w, scr_graphheight->value, 8);
 
 	for (a = 0; a < w; a++)
 	{
@@ -210,11 +210,11 @@ SCR_CopyUtf8(const char *src, char *dst, int limit)
 		for (i = 0; i < size; i++)
 		{
 			*dst = *src;
-			dst ++;
-			src ++;
+			dst++;
+			src++;
 		}
 
-		symbols ++;
+		symbols++;
 	}
 
 	*dst = 0;
@@ -276,8 +276,7 @@ SCR_CenterPrintOnScreenAndConsole(const char *str)
 		}
 
 		s++; /* skip the \n */
-	}
-	while (1);
+	} while (1);
 
 	Com_Printf("\n\n\35\36\36\36\36\36\36\36\36\36\36\36\36\36\36\36\36\36\36\36\36\36\36\36\36\36\36\36\36\36\36\36\36\36\36\36\37\n\n");
 	Con_ClearNotify();
@@ -385,8 +384,7 @@ SCR_DrawCenterString(void)
 		}
 
 		start++; /* skip the \n */
-	}
-	while (1);
+	} while (1);
 }
 
 static void
@@ -901,7 +899,7 @@ SCR_TileClear(void)
 			/* clear above view screen */
 			i = clear.y2 < top - 1 ? clear.y2 : top - 1;
 			Draw_TileClear(clear.x1, clear.y1,
-					clear.x2 - clear.x1 + 1, i - clear.y1 + 1, "backtile");
+				clear.x2 - clear.x1 + 1, i - clear.y1 + 1, "backtile");
 			clear.y1 = top;
 		}
 
@@ -910,7 +908,7 @@ SCR_TileClear(void)
 			/* clear below view screen */
 			i = clear.y1 > bottom + 1 ? clear.y1 : bottom + 1;
 			Draw_TileClear(clear.x1, i,
-					clear.x2 - clear.x1 + 1, clear.y2 - i + 1, "backtile");
+				clear.x2 - clear.x1 + 1, clear.y2 - i + 1, "backtile");
 			clear.y2 = bottom;
 		}
 
@@ -919,7 +917,7 @@ SCR_TileClear(void)
 			/* clear left of view screen */
 			i = clear.x2 < left - 1 ? clear.x2 : left - 1;
 			Draw_TileClear(clear.x1, clear.y1,
-					i - clear.x1 + 1, clear.y2 - clear.y1 + 1, "backtile");
+				i - clear.x1 + 1, clear.y2 - clear.y1 + 1, "backtile");
 			clear.x1 = left;
 		}
 
@@ -928,22 +926,17 @@ SCR_TileClear(void)
 			/* clear left of view screen */
 			i = clear.x1 > right + 1 ? clear.x1 : right + 1;
 			Draw_TileClear(i, clear.y1,
-					clear.x2 - i + 1, clear.y2 - clear.y1 + 1, "backtile");
+				clear.x2 - i + 1, clear.y2 - clear.y1 + 1, "backtile");
 		}
 	}
 }
 
 #define STAT_MINUS 10
 static char *sb_nums[2][11] = {
-	{
-		"num_0", "num_1", "num_2", "num_3", "num_4", "num_5",
-		"num_6", "num_7", "num_8", "num_9", "num_minus"
-	},
-	{
-		"anum_0", "anum_1", "anum_2", "anum_3", "anum_4", "anum_5",
-		"anum_6", "anum_7", "anum_8", "anum_9", "anum_minus"
-	}
-};
+	{"num_0", "num_1", "num_2", "num_3", "num_4", "num_5",
+		"num_6", "num_7", "num_8", "num_9", "num_minus"},
+	{"anum_0", "anum_1", "anum_2", "anum_3", "anum_4", "anum_5",
+		"anum_6", "anum_7", "anum_8", "anum_9", "anum_minus"}};
 
 #define ICON_WIDTH 24
 #define ICON_HEIGHT 24
@@ -1069,7 +1062,7 @@ SCR_TouchPics(void)
 		}
 
 		Com_sprintf(crosshair_pic, sizeof(crosshair_pic), "ch%i",
-				(int)(crosshair->value));
+			(int)(crosshair->value));
 		Draw_GetPicSize(&crosshair_width, &crosshair_height, crosshair_pic);
 
 		if (crosshair_width <= 0)
@@ -1244,9 +1237,9 @@ SCR_ExecuteLayoutString(char *s)
 			char block[80];
 
 			token = COM_Parse(&s);
-			x = viddef.width / 2 - scale * 160 + scale*(int)strtol(token, (char **)NULL, 10);
+			x = viddef.width / 2 - scale * 160 + scale * (int)strtol(token, (char **)NULL, 10);
 			token = COM_Parse(&s);
-			y = viddef.height / 2 - scale * 120 + scale*(int)strtol(token, (char **)NULL, 10);
+			y = viddef.height / 2 - scale * 120 + scale * (int)strtol(token, (char **)NULL, 10);
 			SCR_AddDirtyPoint(x, y);
 			SCR_AddDirtyPoint(x + scale * 159, y + scale * 31);
 
@@ -1324,7 +1317,7 @@ SCR_ExecuteLayoutString(char *s)
 
 			if (value > 25)
 			{
-				color = 0;  /* green */
+				color = 0; /* green */
 			}
 			else if (value > 0)
 			{
@@ -1533,7 +1526,7 @@ SCR_DrawLayout(void)
 static void
 SCR_DrawSpeed(void)
 {
-	if (cl_showspeed->value < 1)  //Disabled, do nothing
+	if (cl_showspeed->value < 1) // Disabled, do nothing
 		return;
 
 	char spd_str[32];
@@ -1548,11 +1541,11 @@ SCR_DrawSpeed(void)
 	snprintf(spd_str, sizeof(spd_str), "%6.2f (%6.2f) QU/s", speed, speedxy);
 	str_len = scale * (strlen(spd_str) * CHAR_SIZE + 2);
 
-	if (cl_showspeed->value == 1) //Draw speed and xy speed at top right
+	if (cl_showspeed->value == 1) // Draw speed and xy speed at top right
 	{
 		xPos = viddef.width - str_len;
 
-		if (cl_showfps->value == 1 || cl_showfps->value == 2)  // If showfps is enabled, draw it underneath
+		if (cl_showfps->value == 1 || cl_showfps->value == 2) // If showfps is enabled, draw it underneath
 		{
 			yPos = scale * 10;
 		}
@@ -1566,9 +1559,9 @@ SCR_DrawSpeed(void)
 		SCR_AddDirtyPoint(viddef.width, yPos);
 	}
 
-	else if (cl_showspeed->value > 1) //Draw only xy speed under the crosshair
+	else if (cl_showspeed->value > 1) // Draw only xy speed under the crosshair
 	{
-		if (scale != 1)  // Check if low resolution
+		if (scale != 1) // Check if low resolution
 		{
 			scale -= 1;
 		}
@@ -1617,8 +1610,10 @@ SCR_Framecounter(void)
 		int avg = 0;
 		int num = 0;
 
-		for (int i = 0; i < 60; i++) {
-			if (frametimes[i] != 0) {
+		for (int i = 0; i < 60; i++)
+		{
+			if (frametimes[i] != 0)
+			{
 				avg += frametimes[i];
 				num++;
 			}
@@ -1636,8 +1631,10 @@ SCR_Framecounter(void)
 		int num = 0;
 		char str[64];
 
-		for (int i = 0; i < 60; i++) {
-			if (frametimes[i] != 0) {
+		for (int i = 0; i < 60; i++)
+		{
+			if (frametimes[i] != 0)
+			{
 				avg += frametimes[i];
 				num++;
 			}
@@ -1649,7 +1646,7 @@ SCR_Framecounter(void)
 
 		for (int i = 1; i < 60; i++)
 		{
-			if ((frametimes[i] > 0) &&  (min < frametimes[i]))
+			if ((frametimes[i] > 0) && (min < frametimes[i]))
 			{
 				min = frametimes[i];
 			}
@@ -1661,7 +1658,7 @@ SCR_Framecounter(void)
 		}
 
 		snprintf(str, sizeof(str), "Min: %7.2ffps, Max: %7.2ffps, Avg: %7.2ffps",
-		         (1000.0 * 1000.0) / min, (1000.0 * 1000.0) / max, (1000.0 * 1000.0) / (avg / num));
+			(1000.0 * 1000.0) / min, (1000.0 * 1000.0) / max, (1000.0 * 1000.0) / (avg / num));
 		Draw_StringScaled(viddef.width - scale * (strlen(str) * CHAR_SIZE + 2), 0, scale, false, str);
 		SCR_AddDirtyPoint(viddef.width - scale * (strlen(str) * CHAR_SIZE + 2), 0);
 		SCR_AddDirtyPoint(viddef.width, 0);
@@ -1669,7 +1666,7 @@ SCR_Framecounter(void)
 		if (cl_showfps->value > 2)
 		{
 			snprintf(str, sizeof(str), "Max: %5.2fms, Min: %5.2fms, Avg: %5.2fms",
-			         0.001f * min, 0.001f * max, 0.001f * ((float)avg / num));
+				0.001f * min, 0.001f * max, 0.001f * ((float)avg / num));
 			Draw_StringScaled(viddef.width - scale * (strlen(str) * CHAR_SIZE + 2), scale * 10, scale, false, str);
 			SCR_AddDirtyPoint(viddef.width - scale * (strlen(str) * CHAR_SIZE + 2), scale * 10);
 			SCR_AddDirtyPoint(viddef.width, scale + 10);
@@ -1812,7 +1809,7 @@ SCR_UpdateScreen(void)
 		return; /* not initialized yet */
 	}
 
-	if ( gl1_stereo->value )
+	if (gl1_stereo->value)
 	{
 		numframes = 2;
 		separation[0] = -gl1_stereo_separation->value / 2;
@@ -1840,11 +1837,13 @@ SCR_UpdateScreen(void)
 			int w, h;
 
 			R_EndWorldRenderpass();
-			if(i == 0){
+			if (i == 0)
+			{
 				R_SetPalette(NULL);
 			}
 
-			if(i == numframes - 1){
+			if (i == numframes - 1)
+			{
 				scr_draw_loading = false;
 			}
 
@@ -2054,8 +2053,8 @@ SCR_DrawCrosshair(void)
 	color[2] = crosshair_color_b->value;
 
 	Draw_PicScaledCol(scr_vrect.x + (scr_vrect.width - crosshair_width * scale) / 2,
-			scr_vrect.y + (scr_vrect.height - crosshair_height * scale) / 2,
-			crosshair_pic, scale, color, "+");
+		scr_vrect.y + (scr_vrect.height - crosshair_height * scale) / 2,
+		crosshair_pic, scale, color, "+");
 }
 
 float

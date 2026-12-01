@@ -408,7 +408,8 @@ V_LightStyleWhite(int style)
 void
 V_AddLightShadow(cl_shadow_light_t *light)
 {
-	YQ2_ALIGNAS_TYPE(unsigned) byte color[4];
+	YQ2_ALIGNAS_TYPE(unsigned)
+	byte color[4];
 	dlight_t *dl;
 	float fade;
 
@@ -436,7 +437,7 @@ V_AddLightShadow(cl_shadow_light_t *light)
 		dl->intensity *= r_lightstyles[light->lightstyle].white;
 	}
 
-	*(int *) color = light->color;
+	*(int *)color = light->color;
 	dl->color[0] = color[0] / 255.f;
 	dl->color[1] = color[1] / 255.f;
 	dl->color[2] = color[2] / 255.f;
@@ -601,8 +602,7 @@ V_Listlights_f(void)
 
 		Com_Printf("%d: intensity: %.2f rgb: (%.2f, %.2f, %.2f) origin: (%.2f, %.2f, %.2f)\n",
 			i, dl->intensity, dl->color[0], dl->color[1], dl->color[2],
-			dl->origin[0], dl->origin[1], dl->origin[2]
-		);
+			dl->origin[0], dl->origin[1], dl->origin[2]);
 	}
 
 	Com_Printf("DLigths: %d\n", r_numdlights);
@@ -742,8 +742,8 @@ CL_PrepRefresh(void)
 			if (num_cl_weaponmodels < MAX_CLIENTWEAPONMODELS)
 			{
 				Q_strlcpy(cl_weaponmodels[num_cl_weaponmodels],
-						cl.configstrings[CS_MODELS + i] + 1,
-						sizeof(cl_weaponmodels[num_cl_weaponmodels]));
+					cl.configstrings[CS_MODELS + i] + 1,
+					sizeof(cl_weaponmodels[num_cl_weaponmodels]));
 
 				num_cl_weaponmodels++;
 			}
@@ -752,9 +752,7 @@ CL_PrepRefresh(void)
 		{
 			cl.model_draw[i] = R_RegisterModel(cl.configstrings[CS_MODELS + i]);
 
-			cl.model_clip[i] = (*name == '*') ?
-				CM_InlineModel(name) :
-				NULL;
+			cl.model_clip[i] = (*name == '*') ? CM_InlineModel(name) : NULL;
 		}
 	}
 
@@ -899,8 +897,8 @@ entitycmpfnc(const entity_t *a, const entity_t *b)
 	/* all other models are sorted by model then skin */
 	if (a->model == b->model)
 	{
-		return (a->skin == b->skin) ? 0 :
-			(a->skin > b->skin) ? 1 : -1;
+		return (a->skin == b->skin) ? 0 : (a->skin > b->skin) ? 1
+															  : -1;
 	}
 	else
 	{
@@ -914,7 +912,7 @@ V_Render3dCrosshair(void)
 	crosshair_3d = Cvar_Get("crosshair_3d", "0", CVAR_ARCHIVE);
 	crosshair_3d_glow = Cvar_Get("crosshair_3d_glow", "0", CVAR_ARCHIVE);
 
-	if(crosshair_3d->value || crosshair_3d_glow->value)
+	if (crosshair_3d->value || crosshair_3d_glow->value)
 	{
 		trace_t crosshair_trace;
 		vec3_t end;
@@ -922,7 +920,8 @@ V_Render3dCrosshair(void)
 		VectorMA(cl.refdef.vieworg, 8192, cl.v_forward, end);
 		crosshair_trace = CL_PMTrace(cl.refdef.vieworg, vec3_origin, vec3_origin, end);
 
-		if(crosshair_3d_glow->value){
+		if (crosshair_3d_glow->value)
+		{
 			crosshair_3d_glow_r = Cvar_Get("crosshair_3d_glow_r", "5", CVAR_ARCHIVE);
 			crosshair_3d_glow_g = Cvar_Get("crosshair_3d_glow_g", "1", CVAR_ARCHIVE);
 			crosshair_3d_glow_b = Cvar_Get("crosshair_3d_glow_b", "4", CVAR_ARCHIVE);
@@ -932,11 +931,11 @@ V_Render3dCrosshair(void)
 				crosshair_3d_glow->value,
 				crosshair_3d_glow_r->value,
 				crosshair_3d_glow_g->value,
-				crosshair_3d_glow_b->value
-			);
+				crosshair_3d_glow_b->value);
 		}
 
-		if(crosshair_3d->value){
+		if (crosshair_3d->value)
+		{
 			entity_t crosshair_ent = {0};
 
 			crosshair_ent.origin[0] = crosshair_trace.endpos[0];
@@ -944,7 +943,7 @@ V_Render3dCrosshair(void)
 			crosshair_ent.origin[2] = crosshair_trace.endpos[2];
 
 			crosshair_ent.model = R_RegisterModel("models/crosshair/tris.md2");
-			//crosshair_ent.skin = R_RegisterSkin("models/crosshair/skin.pcx");
+			// crosshair_ent.skin = R_RegisterSkin("models/crosshair/skin.pcx");
 
 			AngleVectors2(crosshair_trace.plane.normal, crosshair_ent.angles);
 			crosshair_ent.flags = RF_DEPTHHACK | RF_FULLBRIGHT | RF_NOSHADOW;
@@ -966,7 +965,7 @@ V_RenderView(float stereo_separation)
 	if (!cl.refresh_prepped)
 	{
 		R_EndWorldRenderpass();
-		return;			// still loading
+		return; // still loading
 	}
 
 	if (cl_timedemo->value)
@@ -1077,20 +1076,21 @@ V_RenderView(float stereo_separation)
 
 		/* sort entities for better cache locality */
 		qsort(cl.refdef.entities, cl.refdef.num_entities,
-				sizeof(cl.refdef.entities[0]), (int (*)(const void *, const void *))
-				entitycmpfnc);
-	} else if (cl.frame.valid && cl_paused->value && gl1_stereo->value) {
+			sizeof(cl.refdef.entities[0]), (int (*)(const void *, const void *))entitycmpfnc);
+	}
+	else if (cl.frame.valid && cl_paused->value && gl1_stereo->value)
+	{
 		// We need to adjust the refdef in stereo mode when paused.
 		vec3_t tmp;
 		CL_CalcViewValues();
-		VectorScale( cl.v_right, stereo_separation, tmp );
-		VectorAdd( cl.refdef.vieworg, tmp, cl.refdef.vieworg );
+		VectorScale(cl.v_right, stereo_separation, tmp);
+		VectorAdd(cl.refdef.vieworg, tmp, cl.refdef.vieworg);
 
-		cl.refdef.vieworg[0] += 1.0/16;
-		cl.refdef.vieworg[1] += 1.0/16;
-		cl.refdef.vieworg[2] += 1.0/16;
+		cl.refdef.vieworg[0] += 1.0 / 16;
+		cl.refdef.vieworg[1] += 1.0 / 16;
+		cl.refdef.vieworg[2] += 1.0 / 16;
 
-		cl.refdef.time = cl.time*0.001;
+		cl.refdef.time = cl.time * 0.001;
 	}
 
 	/* optech2: the in-game editor flies its own camera */
@@ -1105,25 +1105,25 @@ V_RenderView(float stereo_separation)
 	cl.refdef.width = scr_vrect.width;
 	cl.refdef.height = scr_vrect.height;
 	cl.refdef.fov_y = CalcFov(cl.refdef.fov_x, (float)cl.refdef.width,
-				(float)cl.refdef.height);
+		(float)cl.refdef.height);
 
 	R_RenderFrame(&cl.refdef);
 
 	if (cl_stats->value)
 	{
 		Com_Printf("ent:%i  lt:%i  part:%i\n", r_numentities,
-				r_numdlights, r_numparticles);
+			r_numdlights, r_numparticles);
 	}
 
 	if (log_stats->value && (log_stats_file != 0))
 	{
 		fprintf(log_stats_file, "%i,%i,%i,", r_numentities,
-				r_numdlights, r_numparticles);
+			r_numdlights, r_numparticles);
 	}
 
 	SCR_AddDirtyPoint(scr_vrect.x, scr_vrect.y);
 	SCR_AddDirtyPoint(scr_vrect.x + scr_vrect.width - 1,
-			scr_vrect.y + scr_vrect.height - 1);
+		scr_vrect.y + scr_vrect.height - 1);
 
 	SCR_DrawCrosshair();
 }
@@ -1132,10 +1132,10 @@ static void
 V_Viewpos_f(void)
 {
 	Com_Printf("position: %i %i %i, angles: %i %i %i\n",
-			(int)cl.refdef.vieworg[0], (int)cl.refdef.vieworg[1],
-			(int)cl.refdef.vieworg[2],
-			(int)cl.refdef.viewangles[PITCH], (int)cl.refdef.viewangles[YAW],
-			(int)cl.refdef.viewangles[ROLL]);
+		(int)cl.refdef.vieworg[0], (int)cl.refdef.vieworg[1],
+		(int)cl.refdef.vieworg[2],
+		(int)cl.refdef.viewangles[PITCH], (int)cl.refdef.viewangles[YAW],
+		(int)cl.refdef.viewangles[ROLL]);
 }
 
 /* optech2: material, the surface under the crosshair: its texture and
@@ -1192,7 +1192,6 @@ V_Init(void)
 
 	cl_stats = Cvar_Get("cl_stats", "0", 0);
 }
-
 
 /* optech2: frame-time stats for timedemo benchmarks. Durations are kept in
    microseconds; frames past the buffer size are ignored. */

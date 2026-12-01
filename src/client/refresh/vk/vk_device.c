@@ -23,7 +23,7 @@
 
 /* internal helper */
 static qboolean
-deviceExtensionsSupported(const VkPhysicalDevice *physicalDevice, const char* extensionName)
+deviceExtensionsSupported(const VkPhysicalDevice *physicalDevice, const char *extensionName)
 {
 	uint32_t availableExtCount = 0;
 	qboolean vk_extension_available = false;
@@ -184,15 +184,15 @@ getBestPhysicalDevice(const VkPhysicalDevice *devices, int preferredIdx,
 }
 
 /* internal helper */
-static qboolean selectPhysicalDevice(int preferredDeviceIdx)
+static qboolean
+selectPhysicalDevice(int preferredDeviceIdx)
 {
 	VkPhysicalDeviceType typePriorities[] = {
 		VK_PHYSICAL_DEVICE_TYPE_DISCRETE_GPU,
 		VK_PHYSICAL_DEVICE_TYPE_VIRTUAL_GPU,
 		VK_PHYSICAL_DEVICE_TYPE_INTEGRATED_GPU,
 		VK_PHYSICAL_DEVICE_TYPE_CPU,
-		VK_PHYSICAL_DEVICE_TYPE_OTHER
-	};
+		VK_PHYSICAL_DEVICE_TYPE_OTHER};
 	uint32_t physicalDeviceCount = 0;
 	int i;
 
@@ -209,10 +209,10 @@ static qboolean selectPhysicalDevice(int preferredDeviceIdx)
 	VkPhysicalDevice *physicalDevices = (VkPhysicalDevice *)malloc(physicalDeviceCount * sizeof(VkPhysicalDevice));
 	VK_VERIFY(vkEnumeratePhysicalDevices(vk_instance, &physicalDeviceCount, physicalDevices));
 
-	for (i=0; i < sizeof(typePriorities) / sizeof(*typePriorities); i ++)
+	for (i = 0; i < sizeof(typePriorities) / sizeof(*typePriorities); i++)
 	{
 		getBestPhysicalDevice(physicalDevices, preferredDeviceIdx < physicalDeviceCount ? preferredDeviceIdx : -1,
-							  physicalDeviceCount, typePriorities[i]);
+			physicalDeviceCount, typePriorities[i]);
 		if (vk_device.physical != VK_NULL_HANDLE)
 			break;
 	}
@@ -234,7 +234,8 @@ static qboolean selectPhysicalDevice(int preferredDeviceIdx)
 }
 
 /* internal helper */
-static VkResult createLogicalDevice()
+static VkResult
+createLogicalDevice()
 {
 	// at least one queue (graphics and present combined) has to be present
 	uint32_t numQueues = 1;
@@ -261,7 +262,7 @@ static VkResult createLogicalDevice()
 
 	VkPhysicalDeviceFeatures wantedDeviceFeatures = {
 		.samplerAnisotropy = vk_device.features.samplerAnisotropy,
-		.fillModeNonSolid  = vk_device.features.fillModeNonSolid,  // for wireframe rendering
+		.fillModeNonSolid = vk_device.features.fillModeNonSolid, // for wireframe rendering
 		.sampleRateShading = vk_device.features.sampleRateShading, // for sample shading
 	};
 
@@ -332,9 +333,12 @@ static VkResult createLogicalDevice()
 }
 
 /* internal helper */
-static const char *deviceTypeString(VkPhysicalDeviceType dType)
+static const char *
+deviceTypeString(VkPhysicalDeviceType dType)
 {
-#define DEVTYPESTR(r) case VK_ ##r: return "VK_"#r
+#define DEVTYPESTR(r) \
+	case VK_##r:      \
+		return "VK_" #r
 	switch (dType)
 	{
 		DEVTYPESTR(PHYSICAL_DEVICE_TYPE_OTHER);
@@ -342,36 +346,53 @@ static const char *deviceTypeString(VkPhysicalDeviceType dType)
 		DEVTYPESTR(PHYSICAL_DEVICE_TYPE_DISCRETE_GPU);
 		DEVTYPESTR(PHYSICAL_DEVICE_TYPE_VIRTUAL_GPU);
 		DEVTYPESTR(PHYSICAL_DEVICE_TYPE_CPU);
-		default: return "<unknown>";
+		default:
+			return "<unknown>";
 	}
 #undef DEVTYPESTR
 }
 
 /* internal helper */
-static const char *vendorNameString(uint32_t vendorId)
+static const char *
+vendorNameString(uint32_t vendorId)
 {
 	switch (vendorId)
 	{
-	/* PCI vendor ID */
-	case 0x1002:	return "AMD";
-	case 0x1010:	return "ImgTec";
-	case 0x106B:	return "Apple";
-	case 0x10DE:	return "NVIDIA";
-	case 0x13B5:	return "ARM";
-	case 0x5143:	return "Qualcomm";
-	case 0x8086:	return "Intel";
-	/* Khronos vendor ID */
-	case 0x10001:	return "VIV";
-	case 0x10002:	return "VSI";
-	case 0x10003:	return "KAZAN";
-	case 0x10004:	return "CODEPLAY";
-	case 0x10005:	return "MESA";
-	case 0x10006:	return "POCL";
-	default:		return "unknown";
+		/* PCI vendor ID */
+		case 0x1002:
+			return "AMD";
+		case 0x1010:
+			return "ImgTec";
+		case 0x106B:
+			return "Apple";
+		case 0x10DE:
+			return "NVIDIA";
+		case 0x13B5:
+			return "ARM";
+		case 0x5143:
+			return "Qualcomm";
+		case 0x8086:
+			return "Intel";
+		/* Khronos vendor ID */
+		case 0x10001:
+			return "VIV";
+		case 0x10002:
+			return "VSI";
+		case 0x10003:
+			return "KAZAN";
+		case 0x10004:
+			return "CODEPLAY";
+		case 0x10005:
+			return "MESA";
+		case 0x10006:
+			return "POCL";
+		default:
+			return "unknown";
 	}
 }
 
-qboolean QVk_CreateDevice(int preferredDeviceIdx)
+qboolean
+QVk_CreateDevice(int preferredDeviceIdx)
 {
 	if (!selectPhysicalDevice(preferredDeviceIdx))
 		return false;
@@ -397,7 +418,8 @@ qboolean QVk_CreateDevice(int preferredDeviceIdx)
 }
 
 // debug label related functions
-void QVk_DebugSetObjectName(uint64_t obj, VkObjectType objType, const char *objName)
+void
+QVk_DebugSetObjectName(uint64_t obj, VkObjectType objType, const char *objName)
 {
 	if (qvkSetDebugUtilsObjectNameEXT)
 	{
@@ -406,15 +428,15 @@ void QVk_DebugSetObjectName(uint64_t obj, VkObjectType objType, const char *objN
 			.pNext = NULL,
 			.objectType = objType,
 			.objectHandle = obj,
-			.pObjectName = objName
-		};
+			.pObjectName = objName};
 
 		qvkSetDebugUtilsObjectNameEXT(vk_device.logical, &oNameInf);
 	}
 }
 
-void QVk_DebugSetObjectTag(uint64_t obj, VkObjectType objType, uint64_t tagName,
-							size_t tagSize, const void *tagData)
+void
+QVk_DebugSetObjectTag(uint64_t obj, VkObjectType objType, uint64_t tagName,
+	size_t tagSize, const void *tagData)
 {
 	if (qvkSetDebugUtilsObjectTagEXT)
 	{
@@ -425,14 +447,14 @@ void QVk_DebugSetObjectTag(uint64_t obj, VkObjectType objType, uint64_t tagName,
 			.objectHandle = obj,
 			.tagName = tagName,
 			.tagSize = tagSize,
-			.pTag = tagData
-		};
+			.pTag = tagData};
 
 		qvkSetDebugUtilsObjectTagEXT(vk_device.logical, &oTagInf);
 	}
 }
 
-void QVk_DebugLabelBegin(const VkCommandBuffer *cmdBuffer, const char *labelName, const float r, const float g, const float b)
+void
+QVk_DebugLabelBegin(const VkCommandBuffer *cmdBuffer, const char *labelName, const float r, const float g, const float b)
 {
 	if (qvkCmdBeginDebugUtilsLabelEXT)
 	{
@@ -440,14 +462,14 @@ void QVk_DebugLabelBegin(const VkCommandBuffer *cmdBuffer, const char *labelName
 			.sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_LABEL_EXT,
 			.pNext = NULL,
 			.pLabelName = labelName,
-			.color = { r, g, b, 1.f }
-		};
+			.color = {r, g, b, 1.f}};
 
 		qvkCmdBeginDebugUtilsLabelEXT(*cmdBuffer, &labelInfo);
 	}
 }
 
-void QVk_DebugLabelEnd(const VkCommandBuffer *cmdBuffer)
+void
+QVk_DebugLabelEnd(const VkCommandBuffer *cmdBuffer)
 {
 	if (qvkCmdEndDebugUtilsLabelEXT)
 	{
@@ -455,7 +477,8 @@ void QVk_DebugLabelEnd(const VkCommandBuffer *cmdBuffer)
 	}
 }
 
-void QVk_DebugLabelInsert(const VkCommandBuffer *cmdBuffer, const char *labelName, const float r, const float g, const float b)
+void
+QVk_DebugLabelInsert(const VkCommandBuffer *cmdBuffer, const char *labelName, const float r, const float g, const float b)
 {
 	if (qvkInsertDebugUtilsLabelEXT)
 	{
@@ -463,8 +486,7 @@ void QVk_DebugLabelInsert(const VkCommandBuffer *cmdBuffer, const char *labelNam
 			.sType = VK_STRUCTURE_TYPE_DEBUG_UTILS_LABEL_EXT,
 			.pNext = NULL,
 			.pLabelName = labelName,
-			.color = { r, g, b, 1.f }
-		};
+			.color = {r, g, b, 1.f}};
 
 		qvkInsertDebugUtilsLabelEXT(*cmdBuffer, &labelInfo);
 	}

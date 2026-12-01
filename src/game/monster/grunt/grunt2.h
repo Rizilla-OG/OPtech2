@@ -249,4 +249,4 @@
 #define FRAME_raildeath9 226
 #define FRAME_raildeath10 227
 
-#define MODEL_SCALE		1.000000
+#define MODEL_SCALE 1.000000

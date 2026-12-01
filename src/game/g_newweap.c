@@ -70,8 +70,8 @@ flechette_touch(edict_t *self, edict_t *other, const cplane_t *plane, const csur
 	if (other->takedamage)
 	{
 		T_Damage(other, self, self->owner, self->velocity, self->s.origin,
-				normal, self->dmg, self->dmg_radius, DAMAGE_NO_REG_ARMOR,
-				MOD_ETF_RIFLE);
+			normal, self->dmg, self->dmg_radius, DAMAGE_NO_REG_ARMOR,
+			MOD_ETF_RIFLE);
 	}
 	else
 	{
@@ -91,7 +91,7 @@ flechette_touch(edict_t *self, edict_t *other, const cplane_t *plane, const csur
 
 void
 fire_flechette(edict_t *self, vec3_t start, vec3_t dir, int damage,
-		int speed, int kick)
+	int speed, int kick)
 {
 	edict_t *flechette;
 
@@ -188,7 +188,7 @@ Prox_Explode(edict_t *ent)
 
 void
 prox_die(edict_t *self, edict_t *inflictor, edict_t *attacker /* unused */,
-		int damage, const vec3_t point)
+	int damage, const vec3_t point)
 {
 	if (!self || !inflictor)
 	{
@@ -210,7 +210,7 @@ prox_die(edict_t *self, edict_t *inflictor, edict_t *attacker /* unused */,
 
 void
 Prox_Field_Touch(edict_t *ent, edict_t *other, const cplane_t *plane /* unused */,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	edict_t *prox;
 
@@ -311,12 +311,13 @@ prox_open(edict_t *ent)
 			   or it's a player start point and we can see it
 			   blow up */
 			if (((((search->svflags & SVF_MONSTER) ||
-				   (search->client)) && (search->health > 0)) ||
-				   ((deathmatch->value) &&((!strcmp(search->classname, "info_player_deathmatch")) ||
-				   (!strcmp(search->classname, "info_player_start")) ||
-				   (!strcmp(search->classname, "info_player_coop")) ||
-				   (!strcmp(search->classname, "misc_teleporter_dest"))))) &&
-				   (visible(search, ent)))
+					  (search->client)) &&
+					 (search->health > 0)) ||
+					((deathmatch->value) && ((!strcmp(search->classname, "info_player_deathmatch")) ||
+												(!strcmp(search->classname, "info_player_start")) ||
+												(!strcmp(search->classname, "info_player_coop")) ||
+												(!strcmp(search->classname, "misc_teleporter_dest"))))) &&
+				(visible(search, ent)))
 			{
 				gi.sound(ent, CHAN_VOICE, gi.soundindex("weapons/proxwarn.wav"), 1, ATTN_NORM, 0);
 				Prox_Explode(ent);
@@ -400,7 +401,7 @@ prox_land(edict_t *ent, edict_t *other, const cplane_t *plane, const csurface_t 
 		return;
 	}
 
-	if ((other->svflags & (SVF_MONSTER|SVF_DAMAGEABLE)) || other->client)
+	if ((other->svflags & (SVF_MONSTER | SVF_DAMAGEABLE)) || other->client)
 	{
 		if (other != ent->teammaster)
 		{
@@ -579,7 +580,7 @@ fire_prox(edict_t *self, vec3_t start, vec3_t aimdir, int damage_multiplier, int
 
 void
 fire_player_melee(edict_t *self, vec3_t start, vec3_t aim, int reach,
-		int damage, int kick, int quiet, int mod)
+	int damage, int kick, int quiet, int mod)
 {
 	vec3_t forward, right, up;
 	vec3_t v;
@@ -620,12 +621,12 @@ fire_player_melee(edict_t *self, vec3_t start, vec3_t aim, int reach,
 		if (mod == MOD_CHAINFIST)
 		{
 			T_Damage(tr.ent, self, self, vec3_origin, tr.ent->s.origin, vec3_origin,
-					damage, kick / 2, DAMAGE_DESTROY_ARMOR | DAMAGE_NO_KNOCKBACK, mod);
+				damage, kick / 2, DAMAGE_DESTROY_ARMOR | DAMAGE_NO_KNOCKBACK, mod);
 		}
 		else
 		{
 			T_Damage(tr.ent, self, self, vec3_origin, tr.ent->s.origin, vec3_origin,
-					damage, kick / 2, DAMAGE_NO_KNOCKBACK, mod);
+				damage, kick / 2, DAMAGE_NO_KNOCKBACK, mod);
 		}
 
 		if (!quiet)
@@ -663,7 +664,7 @@ Nuke_Quake(edict_t *self)
 	if (self->last_move_time < level.time)
 	{
 		gi.positioned_sound(self->s.origin, self, CHAN_AUTO, self->noise_index,
-				0.75, ATTN_NONE, 0);
+			0.75, ATTN_NONE, 0);
 		self->last_move_time = level.time + 0.5;
 	}
 
@@ -714,7 +715,7 @@ Nuke_Explode(edict_t *ent)
 	}
 
 	T_RadiusNukeDamage(ent, ent->teammaster, ent->dmg,
-			ent, ent->dmg_radius, MOD_NUKE);
+		ent, ent->dmg_radius, MOD_NUKE);
 
 	if (ent->dmg >= (NUKE_DAMAGE * 4))
 	{
@@ -749,7 +750,7 @@ Nuke_Explode(edict_t *ent)
 
 void
 nuke_die(edict_t *self, edict_t *inflictor /* unused */,
-		edict_t *attacker, int damage, const vec3_t point)
+	edict_t *attacker, int damage, const vec3_t point)
 {
 	if (!self)
 	{
@@ -861,7 +862,7 @@ Nuke_Think(edict_t *ent)
 
 void
 nuke_bounce(edict_t *ent, edict_t *other /* unused */, const cplane_t *plane /* unused */,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	if (!ent)
 	{
@@ -988,7 +989,7 @@ tesla_remove(edict_t *self)
 
 void
 tesla_die(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker /* unused */,
-		int damage /* unused */, const vec3_t point /* unused */)
+	int damage /* unused */, const vec3_t point /* unused */)
 {
 	if (!self)
 	{
@@ -1039,7 +1040,7 @@ tesla_think_active(edict_t *self)
 	start[2] += 16;
 
 	num = gi.BoxEdicts(self->teamchain->absmin, self->teamchain->absmax,
-			touch, MAX_EDICTS, AREA_SOLID);
+		touch, MAX_EDICTS, AREA_SOLID);
 
 	for (i = 0; i < num; i++)
 	{
@@ -1081,7 +1082,7 @@ tesla_think_active(edict_t *self)
 		}
 
 		tr = gi.trace(start, vec3_origin, vec3_origin, hit->s.origin,
-				self, MASK_SHOT);
+			self, MASK_SHOT);
 
 		if ((tr.fraction == 1) || (tr.ent == hit))
 		{
@@ -1102,12 +1103,12 @@ tesla_think_active(edict_t *self)
 				!(hit->flags & (FL_FLY | FL_SWIM)))
 			{
 				T_Damage(hit, self, self->teammaster, dir, tr.endpos,
-						tr.plane.normal, self->dmg, 0, 0, MOD_TESLA);
+					tr.plane.normal, self->dmg, 0, 0, MOD_TESLA);
 			}
 			else
 			{
 				T_Damage(hit, self, self->teammaster, dir, tr.endpos, tr.plane.normal,
-						self->dmg, TESLA_KNOCKBACK, 0, MOD_TESLA);
+					self->dmg, TESLA_KNOCKBACK, 0, MOD_TESLA);
 			}
 
 			gi.WriteByte(svc_temp_entity);
@@ -1154,10 +1155,10 @@ tesla_activate(edict_t *self)
 			if (search->classname)
 			{
 				if (((!strcmp(search->classname, "info_player_deathmatch")) ||
-					 (!strcmp(search->classname, "info_player_start")) ||
-					 (!strcmp(search->classname, "info_player_coop")) ||
-					 (!strcmp(search->classname, "misc_teleporter_dest"))) &&
-						(visible(search, self)))
+						(!strcmp(search->classname, "info_player_start")) ||
+						(!strcmp(search->classname, "info_player_coop")) ||
+						(!strcmp(search->classname, "misc_teleporter_dest"))) &&
+					(visible(search, self)))
 				{
 					tesla_remove(self);
 					return;
@@ -1230,7 +1231,7 @@ tesla_think(edict_t *ent)
 			{
 				if (ent->owner && ent->owner->client)
 				{
-					PlayerNoise(ent->owner, ent->s.origin, PNOISE_WEAPON);      /* PGM */
+					PlayerNoise(ent->owner, ent->s.origin, PNOISE_WEAPON); /* PGM */
 				}
 
 				ent->s.skinnum = 1;
@@ -1283,7 +1284,7 @@ tesla_lava(edict_t *ent, edict_t *other /* unused */, const cplane_t *plane, con
 
 void
 fire_tesla(edict_t *self, vec3_t start, vec3_t aimdir,
-		int damage_multiplier, int speed)
+	int damage_multiplier, int speed)
 {
 	edict_t *tesla;
 	vec3_t dir;
@@ -1343,7 +1344,7 @@ fire_tesla(edict_t *self, vec3_t start, vec3_t aimdir,
 
 static void
 fire_beams(edict_t *self, vec3_t start, vec3_t aimdir, vec3_t offset,
-		int damage, int kick, int te_beam, int te_impact, int mod)
+	int damage, int kick, int te_beam, int te_impact, int mod)
 {
 	trace_t tr;
 	vec3_t dir;
@@ -1408,7 +1409,7 @@ fire_beams(edict_t *self, vec3_t start, vec3_t aimdir, vec3_t offset,
 			if (tr.ent->takedamage)
 			{
 				T_Damage(tr.ent, self, self, aimdir, tr.endpos, tr.plane.normal,
-						damage, kick, DAMAGE_ENERGY, mod);
+					damage, kick, DAMAGE_ENERGY, mod);
 			}
 			else
 			{
@@ -1477,7 +1478,7 @@ fire_beams(edict_t *self, vec3_t start, vec3_t aimdir, vec3_t offset,
 
 void
 fire_heatbeam(edict_t *self, vec3_t start, vec3_t aimdir, vec3_t offset,
-		int damage, int kick, qboolean monster)
+	int damage, int kick, qboolean monster)
 {
 	if (!self)
 	{
@@ -1487,12 +1488,12 @@ fire_heatbeam(edict_t *self, vec3_t start, vec3_t aimdir, vec3_t offset,
 	if (monster)
 	{
 		fire_beams(self, start, aimdir, offset, damage, kick,
-				TE_MONSTER_HEATBEAM, TE_HEATBEAM_SPARKS, MOD_HEATBEAM);
+			TE_MONSTER_HEATBEAM, TE_HEATBEAM_SPARKS, MOD_HEATBEAM);
 	}
 	else
 	{
 		fire_beams(self, start, aimdir, offset, damage,
-				kick, TE_HEATBEAM, TE_HEATBEAM_SPARKS, MOD_HEATBEAM);
+			kick, TE_HEATBEAM, TE_HEATBEAM_SPARKS, MOD_HEATBEAM);
 	}
 }
 
@@ -1550,11 +1551,11 @@ blaster2_touch(edict_t *self, edict_t *other, const cplane_t *plane, const csurf
 			if (self->dmg >= 5)
 			{
 				T_RadiusDamage(self, self->owner, self->dmg * 3, other,
-						self->dmg_radius, 0);
+					self->dmg_radius, 0);
 			}
 
 			T_Damage(other, self, self->owner, self->velocity, self->s.origin, normal,
-					self->dmg, 1, DAMAGE_ENERGY, mod);
+				self->dmg, 1, DAMAGE_ENERGY, mod);
 
 			self->owner->takedamage = damagestat;
 		}
@@ -1563,11 +1564,11 @@ blaster2_touch(edict_t *self, edict_t *other, const cplane_t *plane, const csurf
 			if (self->dmg >= 5)
 			{
 				T_RadiusDamage(self, self->owner, self->dmg * 3, other,
-						self->dmg_radius, 0);
+					self->dmg_radius, 0);
 			}
 
 			T_Damage(other, self, self->owner, self->velocity, self->s.origin,
-					normal, self->dmg, 1, DAMAGE_ENERGY, mod);
+				normal, self->dmg, 1, DAMAGE_ENERGY, mod);
 		}
 	}
 	else
@@ -1576,7 +1577,7 @@ blaster2_touch(edict_t *self, edict_t *other, const cplane_t *plane, const csurf
 		if (self->dmg >= 5)
 		{
 			T_RadiusDamage(self, self->owner, self->dmg * 3, self->owner,
-					self->dmg_radius, 0);
+				self->dmg_radius, 0);
 		}
 
 		gi.WriteByte(svc_temp_entity);
@@ -1591,7 +1592,7 @@ blaster2_touch(edict_t *self, edict_t *other, const cplane_t *plane, const csurf
 
 void
 fire_blaster2(edict_t *self, vec3_t start, vec3_t dir, int damage,
-		int speed, int effect, qboolean hyper)
+	int speed, int effect, qboolean hyper)
 {
 	edict_t *bolt;
 	trace_t tr;
@@ -1672,7 +1673,7 @@ tracker_pain_daemon_think(edict_t *self)
 			static const vec3_t pain_normal = {0, 0, 1};
 
 			T_Damage(self->enemy, self, self->owner, vec3_origin, self->enemy->s.origin,
-					pain_normal, self->dmg, 0, TRACKER_DAMAGE_FLAGS, MOD_TRACKER);
+				pain_normal, self->dmg, 0, TRACKER_DAMAGE_FLAGS, MOD_TRACKER);
 
 			/* if we kill the player, we'll be removed. */
 			if (self->inuse)
@@ -1692,7 +1693,7 @@ tracker_pain_daemon_think(edict_t *self)
 					}
 
 					T_Damage(self->enemy, self, self->owner, vec3_origin, self->enemy->s.origin,
-							pain_normal, hurt, 0, TRACKER_DAMAGE_FLAGS, MOD_TRACKER);
+						pain_normal, hurt, 0, TRACKER_DAMAGE_FLAGS, MOD_TRACKER);
 				}
 
 				if (self->enemy->client)
@@ -1792,8 +1793,8 @@ tracker_touch(edict_t *self, edict_t *other, const cplane_t *plane, const csurfa
 				float damagetime;
 
 				T_Damage(other, self, self->owner, self->velocity, self->s.origin,
-						normal, 0, (self->dmg * 3), TRACKER_IMPACT_FLAGS,
-						MOD_TRACKER);
+					normal, 0, (self->dmg * 3), TRACKER_IMPACT_FLAGS,
+					MOD_TRACKER);
 
 				if (!(other->flags & (FL_FLY | FL_SWIM)))
 				{
@@ -1808,13 +1809,13 @@ tracker_touch(edict_t *self, edict_t *other, const cplane_t *plane, const csurfa
 			else /* lots of damage (almost autogib) for dead bodies */
 			{
 				T_Damage(other, self, self->owner, self->velocity, self->s.origin, normal,
-						self->dmg * 4, (self->dmg * 3), TRACKER_IMPACT_FLAGS, MOD_TRACKER);
+					self->dmg * 4, (self->dmg * 3), TRACKER_IMPACT_FLAGS, MOD_TRACKER);
 			}
 		}
 		else /* full damage in one shot for inanimate objects */
 		{
 			T_Damage(other, self, self->owner, self->velocity, self->s.origin, normal,
-					self->dmg, (self->dmg * 3), TRACKER_IMPACT_FLAGS, MOD_TRACKER);
+				self->dmg, (self->dmg * 3), TRACKER_IMPACT_FLAGS, MOD_TRACKER);
 		}
 	}
 
@@ -1868,7 +1869,7 @@ tracker_fly(edict_t *self)
 
 void
 fire_tracker(edict_t *self, vec3_t start, vec3_t dir, int damage,
-		int speed, edict_t *enemy)
+	int speed, edict_t *enemy)
 {
 	edict_t *bolt;
 	trace_t tr;

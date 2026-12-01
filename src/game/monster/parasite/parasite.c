@@ -144,15 +144,13 @@ static mframe_t parasite_frames_start_fidget[] = {
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL}
-};
+	{ai_stand, 0, NULL}};
 
 static const mmove_t parasite_move_start_fidget_static = {
 	FRAME_stand18,
 	FRAME_stand21,
 	parasite_frames_start_fidget,
-	parasite_do_fidget
-};
+	parasite_do_fidget};
 
 static mframe_t parasite_frames_fidget[] = {
 	{ai_stand, 0, parasite_scratch},
@@ -160,15 +158,13 @@ static mframe_t parasite_frames_fidget[] = {
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, parasite_scratch},
 	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL}
-};
+	{ai_stand, 0, NULL}};
 
 static const mmove_t parasite_move_fidget_static = {
 	FRAME_stand22,
 	FRAME_stand27,
 	parasite_frames_fidget,
-	parasite_refidget
-};
+	parasite_refidget};
 
 static mframe_t parasite_frames_end_fidget[] = {
 	{ai_stand, 0, parasite_scratch},
@@ -178,15 +174,13 @@ static mframe_t parasite_frames_end_fidget[] = {
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL}
-};
+	{ai_stand, 0, NULL}};
 
-static const mmove_t parasite_move_end_fidget_static  = {
+static const mmove_t parasite_move_end_fidget_static = {
 	FRAME_stand28,
 	FRAME_stand35,
 	parasite_frames_end_fidget,
-	parasite_stand
-};
+	parasite_stand};
 
 static void
 parasite_do_fidget(edict_t *self)
@@ -245,15 +239,13 @@ static mframe_t parasite_frames_stand[] = {
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, parasite_tap},
 	{ai_stand, 0, NULL},
-	{ai_stand, 0, parasite_tap}
-};
+	{ai_stand, 0, parasite_tap}};
 
 static const mmove_t parasite_move_stand_static = {
 	FRAME_stand01,
 	FRAME_stand17,
 	parasite_frames_stand,
-	parasite_stand
-};
+	parasite_stand};
 
 void
 parasite_stand(edict_t *self)
@@ -273,15 +265,13 @@ static mframe_t parasite_frames_run[] = {
 	{ai_run, 19, parasite_footstep},
 	{ai_run, 24, NULL},
 	{ai_run, 28, parasite_footstep},
-	{ai_run, 25, NULL}
-};
+	{ai_run, 25, NULL}};
 
 static const mmove_t parasite_move_run_static = {
 	FRAME_run03,
 	FRAME_run09,
 	parasite_frames_run,
-	NULL
-};
+	NULL};
 
 static mframe_t parasite_frames_start_run[] = {
 	{ai_run, 0, NULL},
@@ -292,8 +282,7 @@ static const mmove_t parasite_move_start_run_static = {
 	FRAME_run01,
 	FRAME_run02,
 	parasite_frames_start_run,
-	parasite_run
-};
+	parasite_run};
 
 static mframe_t parasite_frames_stop_run[] = {
 	{ai_run, 20, NULL},
@@ -301,15 +290,13 @@ static mframe_t parasite_frames_stop_run[] = {
 	{ai_run, 12, parasite_footstep},
 	{ai_run, 10, NULL},
 	{ai_run, 0, NULL},
-	{ai_run, 0, NULL}
-};
+	{ai_run, 0, NULL}};
 
 static const mmove_t parasite_move_stop_run_static = {
 	FRAME_run10,
 	FRAME_run15,
 	parasite_frames_stop_run,
-	NULL
-};
+	NULL};
 
 void
 parasite_start_run(edict_t *self)
@@ -354,27 +341,23 @@ static mframe_t parasite_frames_walk[] = {
 	{ai_walk, 19, NULL},
 	{ai_walk, 24, parasite_footstep},
 	{ai_walk, 28, parasite_footstep},
-	{ai_walk, 25, NULL}
-};
+	{ai_walk, 25, NULL}};
 
 static const mmove_t parasite_move_walk_static = {
 	FRAME_run03,
 	FRAME_run09,
 	parasite_frames_walk,
-	parasite_walk
-};
+	parasite_walk};
 
 static mframe_t parasite_frames_start_walk[] = {
 	{ai_walk, 0, NULL},
-	{ai_walk, 30, parasite_walk}
-};
+	{ai_walk, 30, parasite_walk}};
 
 static const mmove_t parasite_move_start_walk_static = {
 	FRAME_run01,
 	FRAME_run02,
 	parasite_frames_start_walk,
-	NULL
-};
+	NULL};
 
 static mframe_t parasite_frames_stop_walk[] = {
 	{ai_walk, 20, NULL},
@@ -382,15 +365,13 @@ static mframe_t parasite_frames_stop_walk[] = {
 	{ai_walk, 12, parasite_footstep},
 	{ai_walk, 10, NULL},
 	{ai_walk, 0, NULL},
-	{ai_walk, 0, NULL}
-};
+	{ai_walk, 0, NULL}};
 
 static const mmove_t parasite_move_stop_walk_static = {
 	FRAME_run10,
 	FRAME_run15,
 	parasite_frames_stop_walk,
-	NULL
-};
+	NULL};
 
 void
 parasite_start_walk(edict_t *self)
@@ -425,19 +406,17 @@ static mframe_t parasite_frames_pain1[] = {
 	{ai_move, 16, NULL},
 	{ai_move, -6, NULL},
 	{ai_move, -7, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t parasite_move_pain1_static = {
 	FRAME_pain101,
 	FRAME_pain111,
 	parasite_frames_pain1,
-	parasite_start_run
-};
+	parasite_start_run};
 
 void
 parasite_pain(edict_t *self, edict_t *other /* unused */,
-		float kick /* unused */, int damage /* unused */)
+	float kick /* unused */, int damage /* unused */)
 {
 	if (!self)
 	{
@@ -580,7 +559,7 @@ parasite_drain_attack(edict_t *self)
 	gi.multicast(self->s.origin, MULTICAST_PVS);
 
 	T_Damage(self->enemy, self, self, dir, self->enemy->s.origin,
-			vec3_origin, damage, 0, DAMAGE_NO_KNOCKBACK, MOD_UNKNOWN);
+		vec3_origin, damage, 0, DAMAGE_NO_KNOCKBACK, MOD_UNKNOWN);
 }
 
 static mframe_t parasite_frames_drain[] = {
@@ -601,15 +580,13 @@ static mframe_t parasite_frames_drain[] = {
 	{ai_charge, -2, NULL},
 	{ai_charge, -2, NULL},
 	{ai_charge, -3, NULL},
-	{ai_charge, 0, NULL}
-};
+	{ai_charge, 0, NULL}};
 
 static const mmove_t parasite_move_drain_static = {
 	FRAME_drain01,
 	FRAME_drain18,
 	parasite_frames_drain,
-	parasite_start_run
-};
+	parasite_start_run};
 
 static mframe_t parasite_frames_break[] = {
 	{ai_charge, 0, NULL},
@@ -643,15 +620,13 @@ static mframe_t parasite_frames_break[] = {
 	{ai_charge, 11, NULL},
 	{ai_charge, -2, NULL},
 	{ai_charge, -5, NULL},
-	{ai_charge, 1, NULL}
-};
+	{ai_charge, 1, NULL}};
 
 static const mmove_t parasite_move_break_static = {
 	FRAME_break01,
 	FRAME_break32,
 	parasite_frames_break,
-	parasite_start_run
-};
+	parasite_start_run};
 
 void
 parasite_attack(edict_t *self)
@@ -748,15 +723,13 @@ static mframe_t parasite_frames_jump_up[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, parasite_jump_wait_land},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t parasite_move_jump_up_static = {
 	FRAME_jump01,
 	FRAME_jump08,
 	parasite_frames_jump_up,
-	parasite_run
-};
+	parasite_run};
 
 static mframe_t parasite_frames_jump_down[] = {
 	{ai_move, 0, NULL},
@@ -766,15 +739,13 @@ static mframe_t parasite_frames_jump_down[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, parasite_jump_wait_land},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t parasite_move_jump_down_static = {
 	FRAME_jump01,
 	FRAME_jump08,
 	parasite_frames_jump_down,
-	parasite_run
-};
+	parasite_run};
 
 static void
 parasite_jump(edict_t *self)
@@ -936,20 +907,18 @@ static mframe_t parasite_frames_death[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t parasite_move_death_static = {
 	FRAME_death101,
 	FRAME_death107,
 	parasite_frames_death,
-	parasite_dead
-};
+	parasite_dead};
 
 void
 parasite_die(edict_t *self, edict_t *inflictor /* unused */,
-		edict_t *attacker /* unused */, int damage,
-		const vec3_t point /* unused */)
+	edict_t *attacker /* unused */, int damage,
+	const vec3_t point /* unused */)
 {
 	if (!self)
 	{
@@ -966,7 +935,7 @@ parasite_die(edict_t *self, edict_t *inflictor /* unused */,
 		for (n = 0; n < 2; n++)
 		{
 			ThrowGib(self, "models/objects/gibs/bone/tris.md2",
-					damage, GIB_ORGANIC);
+				damage, GIB_ORGANIC);
 		}
 
 		for (n = 0; n < 4; n++)

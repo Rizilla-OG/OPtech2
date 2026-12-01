@@ -113,7 +113,7 @@ realcheck:
 	}
 
 	trace = gi.trace(start, vec3_origin, vec3_origin,
-			stop, ent, MASK_MONSTERSOLID);
+		stop, ent, MASK_MONSTERSOLID);
 
 	if (trace.fraction == 1.0)
 	{
@@ -131,7 +131,7 @@ realcheck:
 			start[1] = stop[1] = y ? maxs[1] : mins[1];
 
 			trace = gi.trace(start, vec3_origin, vec3_origin,
-					stop, ent, MASK_MONSTERSOLID);
+				stop, ent, MASK_MONSTERSOLID);
 
 			if (ent->gravityVector[2] > 0)
 			{
@@ -372,7 +372,7 @@ SV_movestep(edict_t *ent, vec3_t move, qboolean relink)
 			}
 
 			trace = gi.trace(ent->s.origin, ent->mins, ent->maxs,
-					neworg, ent, MASK_MONSTERSOLID);
+				neworg, ent, MASK_MONSTERSOLID);
 
 			/* fly monsters don't enter water voluntarily */
 			if (ent->flags & FL_FLY)
@@ -462,7 +462,7 @@ SV_movestep(edict_t *ent, vec3_t move, qboolean relink)
 	{
 		neworg[2] -= stepsize;
 		trace = gi.trace(neworg, ent->mins, ent->maxs,
-				end, ent, MASK_MONSTERSOLID);
+			end, ent, MASK_MONSTERSOLID);
 
 		if (trace.allsolid || trace.startsolid)
 		{
@@ -533,7 +533,7 @@ SV_movestep(edict_t *ent, vec3_t move, qboolean relink)
 				   condition inherited when the chain was collapsed. */
 				if (!ent->enemy || !ent->enemy->inuse ||
 					(strcmp(ent->enemy->classname, "tesla") &&
-					 (!ent->enemy->client || !visible(ent, ent->enemy))))
+						(!ent->enemy->client || !visible(ent, ent->enemy))))
 				{
 					TargetTesla(ent, new_bad->owner);
 					ent->monsterinfo.aiflags |= AI_BLOCKED;

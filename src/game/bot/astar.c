@@ -31,10 +31,11 @@
 //
 //==========================================
 
-static int alist[MAX_NODES];	//list contains all studied nodes, Open and Closed together
+static int alist[MAX_NODES]; // list contains all studied nodes, Open and Closed together
 static int alist_nodesnum;
 
-typedef enum {
+typedef enum
+{
 	NOLIST,
 	OPENLIST,
 	CLOSEDLIST
@@ -49,7 +50,7 @@ typedef struct
 	astarnodelist_e list;
 } astarnode_t;
 
-static astarnode_t	astar_nodes[MAX_NODES];
+static astarnode_t astar_nodes[MAX_NODES];
 
 //==========================================
 //
@@ -61,13 +62,13 @@ static int currentNode;
 
 static int ValidLinksMask;
 #define DEFAULT_MOVETYPES_MASK ( \
-	LINK_MOVE | \
-	LINK_STAIRS | \
-	LINK_FALL | \
-	LINK_WATER | \
-	LINK_WATERJUMP | \
-	LINK_JUMPPAD | \
-	LINK_PLATFORM | \
+	LINK_MOVE |                  \
+	LINK_STAIRS |                \
+	LINK_FALL |                  \
+	LINK_WATER |                 \
+	LINK_WATERJUMP |             \
+	LINK_JUMPPAD |               \
+	LINK_PLATFORM |              \
 	LINK_TELEPORT)
 //==========================================
 //
@@ -163,13 +164,13 @@ Astar_HDist_ManhatanGuess(int node)
 		return -1;
 	}
 
-	//teleporters are exceptional
+	// teleporters are exceptional
 	if (nodes[node].flags & NODEFLAGS_TELEPORTER_IN)
 	{
-		node++; //it's tele out is stored in the next node in the array
+		node++; // it's tele out is stored in the next node in the array
 	}
 
-	for (i = 0 ; i < 3 ; i++)
+	for (i = 0; i < 3; i++)
 	{
 		DistVec[i] = fabs(nodes[goalNode].origin[i] - nodes[node].origin[i]);
 	}
@@ -263,7 +264,7 @@ AStar_PutAdjacentsInOpen(int node)
 			// just put it in
 			int plink_dist;
 
-			plink_dist = AStar_PlinkDistance( node, addnode );
+			plink_dist = AStar_PlinkDistance(node, addnode);
 			if (plink_dist < 0)
 			{
 				plink_dist = AStar_PlinkDistance(addnode, node);
@@ -288,7 +289,7 @@ AStar_PutAdjacentsInOpen(int node)
 
 			astar_nodes[addnode].parent = node;
 			astar_nodes[addnode].g = astar_nodes[node].g + plink_dist;
-			astar_nodes[addnode].h = Astar_HDist_ManhatanGuess( addnode );
+			astar_nodes[addnode].h = Astar_HDist_ManhatanGuess(addnode);
 			astar_nodes[addnode].list = OPENLIST;
 		}
 	}
@@ -298,7 +299,7 @@ static int
 AStar_FindInOpen_BestF(void)
 {
 	size_t i;
-	int	bestF = -1;
+	int bestF = -1;
 	int best = -1;
 
 	for (i = 0; i < alist_nodesnum; i++)
@@ -362,7 +363,7 @@ AStar_FillLists(void)
 	// find best adjacent and make it our current
 	currentNode = AStar_FindInOpen_BestF();
 
-	return (currentNode != -1);	//if -1 path is bloqued
+	return (currentNode != -1); // if -1 path is bloqued
 }
 
 static qboolean
@@ -388,7 +389,7 @@ AStar_ResolvePath(int origin, int goal, int movetypes, struct astarpath_s *path)
 	{
 		if (!AStar_FillLists())
 		{
-			return false;	//failed
+			return false; // failed
 		}
 	}
 

@@ -99,7 +99,7 @@ CL_Drop(void)
 	/* drop loading plaque unless this is the initial game start */
 	if (cls.disable_servercount != -1)
 	{
-		SCR_EndLoadingPlaque();  /* get rid of loading plaque */
+		SCR_EndLoadingPlaque(); /* get rid of loading plaque */
 	}
 }
 
@@ -132,7 +132,7 @@ CL_SendConnectPacket(void)
 	userinfo_modified = false;
 
 	Netchan_OutOfBandPrint(NS_CLIENT, adr, "connect %i %i %i \"%s\"\n",
-			PROTOCOL_VERSION, port, cls.challenge, Cvar_Userinfo());
+		PROTOCOL_VERSION, port, cls.challenge, Cvar_Userinfo());
 }
 
 /*
@@ -240,7 +240,7 @@ CL_Rcon_f(void)
 	message[3] = (char)255;
 	message[4] = 0;
 
-	NET_Config(true);  /* allow remote */
+	NET_Config(true); /* allow remote */
 
 	Q_strlcat(message, "rcon ", sizeof(message));
 
@@ -306,8 +306,8 @@ CL_Disconnect(void)
 		if (time > 0)
 		{
 			Com_Printf("%i frames, %3.1f seconds: %3.1f fps\n",
-					cl.timedemo_frames, time / 1000.0,
-					cl.timedemo_frames * 1000.0 / time);
+				cl.timedemo_frames, time / 1000.0,
+				cl.timedemo_frames * 1000.0 / time);
 			CL_TimedemoPrintFrameStats(); // optech2
 		}
 	}
@@ -332,11 +332,11 @@ CL_Disconnect(void)
 	/* send a disconnect message to the server */
 	final[0] = clc_stringcmd;
 
-	strcpy((char *)final + 1, "disconnect");
+	strcpy((char *) final + 1, "disconnect");
 
-	Netchan_Transmit(&cls.netchan, strlen((const char *)final), final);
-	Netchan_Transmit(&cls.netchan, strlen((const char *)final), final);
-	Netchan_Transmit(&cls.netchan, strlen((const char *)final), final);
+	Netchan_Transmit(&cls.netchan, strlen((const char *) final), final);
+	Netchan_Transmit(&cls.netchan, strlen((const char *) final), final);
+	Netchan_Transmit(&cls.netchan, strlen((const char *) final), final);
 
 	CL_ClearState();
 
@@ -392,7 +392,7 @@ CL_Packet_f(void)
 		return;
 	}
 
-	NET_Config(true);  /* allow remote */
+	NET_Config(true); /* allow remote */
 
 	if (!NET_StringToAdr(Cmd_Argv(1), &adr))
 	{
@@ -520,7 +520,7 @@ CL_PingServers_f(void)
 	const cvar_t *noipx;
 
 	memset(&adr, 0, sizeof(adr));
-	NET_Config(true);  /* allow remote but do we even need lokal pings? */
+	NET_Config(true); /* allow remote but do we even need lokal pings? */
 
 	/* send a broadcast packet */
 	Com_Printf("pinging broadcast...\n");
@@ -616,16 +616,16 @@ CL_ConnectionlessPacket(void)
 		char *buff = NET_AdrToString(cls.netchan.remote_address);
 #endif
 
-		for(int i = 1; i < Cmd_Argc(); i++)
+		for (int i = 1; i < Cmd_Argc(); i++)
 		{
 			const char *p = Cmd_Argv(i);
 
-			if(!strncmp(p, "dlserver=", 9))
+			if (!strncmp(p, "dlserver=", 9))
 			{
 #ifdef USE_CURL
 				p += 9;
 				Com_sprintf(cls.downloadReferer, sizeof(cls.downloadReferer), "quake2://%s", buff);
-				CL_SetHTTPServer (p);
+				CL_SetHTTPServer(p);
 
 				if (cls.downloadServer[0])
 				{
@@ -764,7 +764,7 @@ CL_ReadPackets(void)
 		if (!NET_CompareAdr(net_from, cls.netchan.remote_address))
 		{
 			Com_DPrintf("%s:sequenced packet without connection\n",
-					NET_AdrToString(net_from));
+				NET_AdrToString(net_from));
 			continue;
 		}
 
@@ -793,4 +793,3 @@ CL_ReadPackets(void)
 		cl.timeoutcount = 0;
 	}
 }
-

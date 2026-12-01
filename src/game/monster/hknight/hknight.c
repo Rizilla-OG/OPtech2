@@ -32,34 +32,33 @@ static int sound_pain;
 void hknight_run(edict_t *self);
 
 // Charge
-static mframe_t hknight_frames_charge [] =
-{
-	{ai_charge, 20,	NULL},
-	{ai_charge, 25,	NULL},
-	{ai_charge, 18,	NULL},
-	{ai_charge, 16,	NULL},
+static mframe_t hknight_frames_charge[] =
+	{
+		{ai_charge, 20, NULL},
+		{ai_charge, 25, NULL},
+		{ai_charge, 18, NULL},
+		{ai_charge, 16, NULL},
 
-	{ai_charge, 14,	NULL},
-	{ai_charge, 20,	monster_dynamic_damage},
-	{ai_charge, 21,	monster_dynamic_damage},
-	{ai_charge, 13,	monster_dynamic_damage},
+		{ai_charge, 14, NULL},
+		{ai_charge, 20, monster_dynamic_damage},
+		{ai_charge, 21, monster_dynamic_damage},
+		{ai_charge, 13, monster_dynamic_damage},
 
-	{ai_charge, 20,	monster_dynamic_damage},
-	{ai_charge, 20,	monster_dynamic_damage},
-	{ai_charge, 18,	monster_dynamic_damage},
-	{ai_charge, 16,	NULL},
+		{ai_charge, 20, monster_dynamic_damage},
+		{ai_charge, 20, monster_dynamic_damage},
+		{ai_charge, 18, monster_dynamic_damage},
+		{ai_charge, 16, NULL},
 
-	{ai_charge, 20,	NULL},
-	{ai_charge, 14,	NULL},
-	{ai_charge, 25,	NULL},
-	{ai_charge, 21,	NULL},
+		{ai_charge, 20, NULL},
+		{ai_charge, 14, NULL},
+		{ai_charge, 25, NULL},
+		{ai_charge, 21, NULL},
 };
 mmove_t hknight_move_charge = {
 	FRAME_char_a1,
 	FRAME_char_a16,
 	hknight_frames_charge,
-	hknight_run
-};
+	hknight_run};
 
 static qboolean
 check_for_charge(edict_t *self)
@@ -76,24 +75,22 @@ check_for_charge(edict_t *self)
 }
 
 // Run
-static mframe_t hknight_frames_run [] =
-{
-	{ai_run, 20, NULL},
-	{ai_run, 18, NULL},
-	{ai_run, 25, NULL},
-	{ai_run, 16, NULL},
+static mframe_t hknight_frames_run[] =
+	{
+		{ai_run, 20, NULL},
+		{ai_run, 18, NULL},
+		{ai_run, 25, NULL},
+		{ai_run, 16, NULL},
 
-	{ai_run, 14, NULL},
-	{ai_run, 25, NULL},
-	{ai_run, 21, NULL},
-	{ai_run, 13, NULL}
-};
+		{ai_run, 14, NULL},
+		{ai_run, 25, NULL},
+		{ai_run, 21, NULL},
+		{ai_run, 13, NULL}};
 mmove_t hknight_move_run = {
 	FRAME_run1,
 	FRAME_run8,
 	hknight_frames_run,
-	NULL
-};
+	NULL};
 
 void
 hknight_run(edict_t *self)
@@ -150,8 +147,8 @@ magic_touch(edict_t *self, edict_t *other, const cplane_t *plane, const csurface
 static void
 fire_magic(edict_t *self, vec3_t start, vec3_t dir, int damage, int speed)
 {
-	edict_t	*magic;
-	trace_t	tr;
+	edict_t *magic;
+	trace_t tr;
 
 	if (!self)
 	{
@@ -181,7 +178,7 @@ fire_magic(edict_t *self, vec3_t start, vec3_t dir, int damage, int speed)
 	magic->classname = "fireball";
 	gi.linkentity(magic);
 
-	tr = gi.trace (magic->s.origin, NULL, NULL, magic->s.origin, magic, MASK_SHOT);
+	tr = gi.trace(magic->s.origin, NULL, NULL, magic->s.origin, magic, MASK_SHOT);
 
 	if (tr.fraction < 1.0)
 	{
@@ -205,28 +202,26 @@ fire_magic_step(edict_t *self)
 }
 
 // Attack
-static mframe_t hknight_frames_attack [] =
-{
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
+static mframe_t hknight_frames_attack[] =
+	{
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
 
-	{ai_charge, 0, hknight_reset_magic},
-	{ai_charge, 0, fire_magic_step},
-	{ai_charge, 0, fire_magic_step},
-	{ai_charge, 0, fire_magic_step},
+		{ai_charge, 0, hknight_reset_magic},
+		{ai_charge, 0, fire_magic_step},
+		{ai_charge, 0, fire_magic_step},
+		{ai_charge, 0, fire_magic_step},
 
-	{ai_charge, 0, fire_magic_step},
-	{ai_charge, 0, fire_magic_step},
-	{ai_charge, 0, fire_magic_step}
-};
+		{ai_charge, 0, fire_magic_step},
+		{ai_charge, 0, fire_magic_step},
+		{ai_charge, 0, fire_magic_step}};
 mmove_t hknight_move_attack = {
 	FRAME_magicc1,
 	FRAME_magicc11,
 	hknight_frames_attack,
-	hknight_run
-};
+	hknight_run};
 
 void
 hknight_attack(edict_t *self)
@@ -240,90 +235,85 @@ hknight_attack(edict_t *self)
 }
 
 // Slice
-static mframe_t hknight_frames_slice [] =
-{
-	{ai_charge, 9, NULL},
-	{ai_charge, 6, NULL},
-	{ai_charge, 13, NULL},
-	{ai_charge, 4, NULL},
+static mframe_t hknight_frames_slice[] =
+	{
+		{ai_charge, 9, NULL},
+		{ai_charge, 6, NULL},
+		{ai_charge, 13, NULL},
+		{ai_charge, 4, NULL},
 
-	{ai_charge, 7, monster_dynamic_damage},
-	{ai_charge, 15, monster_dynamic_damage},
-	{ai_charge, 8, monster_dynamic_damage},
-	{ai_charge, 2, monster_dynamic_damage},
+		{ai_charge, 7, monster_dynamic_damage},
+		{ai_charge, 15, monster_dynamic_damage},
+		{ai_charge, 8, monster_dynamic_damage},
+		{ai_charge, 2, monster_dynamic_damage},
 
-	{ai_charge, 0, monster_dynamic_damage},
-	{ai_charge, 3, NULL}
-};
+		{ai_charge, 0, monster_dynamic_damage},
+		{ai_charge, 3, NULL}};
 mmove_t hknight_move_slice = {
 	FRAME_slice1,
 	FRAME_slice10,
 	hknight_frames_slice,
-	hknight_run
-};
+	hknight_run};
 
 // Smash
-static mframe_t hknight_frames_smash [] =
-{
-	{ai_charge, 1, NULL},
-	{ai_charge, 13, NULL},
-	{ai_charge, 9, NULL},
-	{ai_charge, 11, NULL},
+static mframe_t hknight_frames_smash[] =
+	{
+		{ai_charge, 1, NULL},
+		{ai_charge, 13, NULL},
+		{ai_charge, 9, NULL},
+		{ai_charge, 11, NULL},
 
-	{ai_charge, 10, monster_dynamic_damage},
-	{ai_charge, 7, monster_dynamic_damage},
-	{ai_charge, 12, monster_dynamic_damage},
-	{ai_charge, 2, monster_dynamic_damage},
+		{ai_charge, 10, monster_dynamic_damage},
+		{ai_charge, 7, monster_dynamic_damage},
+		{ai_charge, 12, monster_dynamic_damage},
+		{ai_charge, 2, monster_dynamic_damage},
 
-	{ai_charge, 3, monster_dynamic_damage},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}
-};
+		{ai_charge, 3, monster_dynamic_damage},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL}};
 mmove_t hknight_move_smash = {
 	FRAME_smash1,
 	FRAME_smash11,
 	hknight_frames_smash,
-	hknight_run
-};
+	hknight_run};
 
 // Watk
-static mframe_t hknight_frames_watk [] =
-{
-	{ai_charge, 2, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, monster_dynamic_damage},
+static mframe_t hknight_frames_watk[] =
+	{
+		{ai_charge, 2, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, monster_dynamic_damage},
 
-	{ai_charge, 0, monster_dynamic_damage},
-	{ai_charge, 0, monster_dynamic_damage},
-	{ai_charge, 1, NULL},
-	{ai_charge, 4, NULL},
+		{ai_charge, 0, monster_dynamic_damage},
+		{ai_charge, 0, monster_dynamic_damage},
+		{ai_charge, 1, NULL},
+		{ai_charge, 4, NULL},
 
-	{ai_charge, 5, NULL},
-	{ai_charge, 3, monster_dynamic_damage},
-	{ai_charge, 2, monster_dynamic_damage},
-	{ai_charge, 2, monster_dynamic_damage},
+		{ai_charge, 5, NULL},
+		{ai_charge, 3, monster_dynamic_damage},
+		{ai_charge, 2, monster_dynamic_damage},
+		{ai_charge, 2, monster_dynamic_damage},
 
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 1, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 1, NULL},
 
-	{ai_charge, 1, monster_dynamic_damage},
-	{ai_charge, 3, monster_dynamic_damage},
-	{ai_charge, 4, monster_dynamic_damage},
-	{ai_charge, 6, NULL},
+		{ai_charge, 1, monster_dynamic_damage},
+		{ai_charge, 3, monster_dynamic_damage},
+		{ai_charge, 4, monster_dynamic_damage},
+		{ai_charge, 6, NULL},
 
-	{ai_charge, 7, NULL},
-	{ai_charge, 3, NULL},
+		{ai_charge, 7, NULL},
+		{ai_charge, 3, NULL},
 
 };
 mmove_t hknight_move_watk = {
 	FRAME_w_attack1,
 	FRAME_w_attack22,
 	hknight_frames_watk,
-	hknight_run
-};
+	hknight_run};
 
 // Melee
 void
@@ -361,7 +351,7 @@ hknight_pain(edict_t *self, edict_t *other, float kick, int damage)
 		gi.sound(self, CHAN_VOICE, sound_pain, 1, ATTN_NORM, 0);
 		return;
 	}
-	if ((random() * 30 > damage) )
+	if ((random() * 30 > damage))
 		return;
 	self->monsterinfo.firstframe = FRAME_pain1;
 	self->monsterinfo.numframes = FRAME_pain5 - FRAME_pain1 + 1;
@@ -379,58 +369,54 @@ hknight_dead(edict_t *self)
 }
 
 // Death (1)
-static mframe_t hknight_frames_die1 [] =
-{
-	{ai_move, 0, NULL},
-	{ai_move, 10, NULL},
-	{ai_move, 8, NULL},
-	{ai_move, 0, NULL},
+static mframe_t hknight_frames_die1[] =
+	{
+		{ai_move, 0, NULL},
+		{ai_move, 10, NULL},
+		{ai_move, 8, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 10, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 10, NULL},
 
-	{ai_move, 11, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+		{ai_move, 11, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL}};
 mmove_t hknight_move_die1 = {
 	FRAME_death1,
 	FRAME_death12,
 	hknight_frames_die1,
-	hknight_dead
-};
+	hknight_dead};
 
 // Death (2)
-static mframe_t hknight_frames_die2 [] =
-{
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+static mframe_t hknight_frames_die2[] =
+	{
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL}
-};
+		{ai_move, 0, NULL}};
 mmove_t hknight_move_die2 = {
 	FRAME_deathb1,
 	FRAME_deathb9,
 	hknight_frames_die2,
-	hknight_dead
-};
+	hknight_dead};
 
 void
 hknight_die(edict_t *self, edict_t *inflictor, edict_t *attacker, int damage, const vec3_t point)
 {
 	if (self->health <= self->gib_health)
 	{
-		int		n;
+		int n;
 
 		gi.sound(self, CHAN_VOICE, gi.soundindex("misc/udeath.wav"), 1, ATTN_NORM, 0);
 

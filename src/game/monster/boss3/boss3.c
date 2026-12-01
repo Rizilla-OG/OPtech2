@@ -30,7 +30,7 @@
 
 void
 Use_Boss3(edict_t *ent, edict_t *other /* unused */,
-		edict_t *activator /* unused */)
+	edict_t *activator /* unused */)
 {
 	if (!ent)
 	{

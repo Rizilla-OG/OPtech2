@@ -31,7 +31,7 @@ pfv0 is the unclipped vertex, pfv1 is the z-clipped vertex
 ================
 */
 static void
-R_Alias_clip_z (const finalvert_t *pfv0, const finalvert_t *pfv1, finalvert_t *out)
+R_Alias_clip_z(const finalvert_t *pfv0, const finalvert_t *pfv1, finalvert_t *out)
 {
 	float scale;
 	int i;
@@ -43,126 +43,124 @@ R_Alias_clip_z (const finalvert_t *pfv0, const finalvert_t *pfv1, finalvert_t *o
 	out->xyz[1] = pfv0->xyz[1] + (pfv1->xyz[1] - pfv0->xyz[1]) * scale;
 	out->xyz[2] = ALIAS_Z_CLIP_PLANE;
 
-	out->cv.s =	pfv0->cv.s + (pfv1->cv.s - pfv0->cv.s) * scale;
-	out->cv.t =	pfv0->cv.t + (pfv1->cv.t - pfv0->cv.t) * scale;
+	out->cv.s = pfv0->cv.s + (pfv1->cv.s - pfv0->cv.s) * scale;
+	out->cv.t = pfv0->cv.t + (pfv1->cv.t - pfv0->cv.t) * scale;
 
-	for (i=0; i<3; i++)
-		out->cv.l[i] =	pfv0->cv.l[i] + (pfv1->cv.l[i] - pfv0->cv.l[i]) * scale;
+	for (i = 0; i < 3; i++)
+		out->cv.l[i] = pfv0->cv.l[i] + (pfv1->cv.l[i] - pfv0->cv.l[i]) * scale;
 
-	R_AliasProjectAndClipTestFinalVert (out);
+	R_AliasProjectAndClipTestFinalVert(out);
 }
 
 static void
-R_Alias_clip_scale (const finalvert_t *pfv0, const finalvert_t *pfv1, float scale, finalvert_t *out)
+R_Alias_clip_scale(const finalvert_t *pfv0, const finalvert_t *pfv1, float scale, finalvert_t *out)
 {
 	int i;
 
-	out->cv.u  = pfv1->cv.u  + ( pfv0->cv.u  - pfv1->cv.u ) * scale + 0.5;
-	out->cv.v  = pfv1->cv.v  + ( pfv0->cv.v  - pfv1->cv.v ) * scale + 0.5;
-	out->cv.s  = pfv1->cv.s  + ( pfv0->cv.s  - pfv1->cv.s ) * scale + 0.5;
-	out->cv.t  = pfv1->cv.t  + ( pfv0->cv.t  - pfv1->cv.t ) * scale + 0.5;
+	out->cv.u = pfv1->cv.u + (pfv0->cv.u - pfv1->cv.u) * scale + 0.5;
+	out->cv.v = pfv1->cv.v + (pfv0->cv.v - pfv1->cv.v) * scale + 0.5;
+	out->cv.s = pfv1->cv.s + (pfv0->cv.s - pfv1->cv.s) * scale + 0.5;
+	out->cv.t = pfv1->cv.t + (pfv0->cv.t - pfv1->cv.t) * scale + 0.5;
 
-	for (i=0; i<3; i++)
-		out->cv.l[i]  = pfv1->cv.l[i]  + ( pfv0->cv.l[i]  - pfv1->cv.l[i] ) * scale + 0.5;
+	for (i = 0; i < 3; i++)
+		out->cv.l[i] = pfv1->cv.l[i] + (pfv0->cv.l[i] - pfv1->cv.l[i]) * scale + 0.5;
 
-	out->cv.zi = pfv1->cv.zi + ( pfv0->cv.zi - pfv1->cv.zi) * scale + 0.5;
+	out->cv.zi = pfv1->cv.zi + (pfv0->cv.zi - pfv1->cv.zi) * scale + 0.5;
 }
 
 static void
-R_Alias_clip_left (const finalvert_t *pfv0, const finalvert_t *pfv1, finalvert_t *out)
+R_Alias_clip_left(const finalvert_t *pfv0, const finalvert_t *pfv1, finalvert_t *out)
 {
-	float		scale;
+	float scale;
 
-	if (pfv0->cv.v >= pfv1->cv.v )
+	if (pfv0->cv.v >= pfv1->cv.v)
 	{
 		scale = (float)(r_refdef.aliasvrect.x - pfv0->cv.u) /
 				(pfv1->cv.u - pfv0->cv.u);
 
-		R_Alias_clip_scale (pfv1, pfv0, scale, out);
+		R_Alias_clip_scale(pfv1, pfv0, scale, out);
 	}
 	else
 	{
 		scale = (float)(r_refdef.aliasvrect.x - pfv1->cv.u) /
 				(pfv0->cv.u - pfv1->cv.u);
 
-		R_Alias_clip_scale (pfv0, pfv1, scale, out);
+		R_Alias_clip_scale(pfv0, pfv1, scale, out);
 	}
 }
 
 static void
-R_Alias_clip_right (const finalvert_t *pfv0, const finalvert_t *pfv1, finalvert_t *out)
+R_Alias_clip_right(const finalvert_t *pfv0, const finalvert_t *pfv1, finalvert_t *out)
 {
 	float scale;
 
-	if ( pfv0->cv.v >= pfv1->cv.v )
+	if (pfv0->cv.v >= pfv1->cv.v)
 	{
-		scale = (float)(r_refdef.aliasvrectright - pfv0->cv.u ) /
-				(pfv1->cv.u - pfv0->cv.u );
+		scale = (float)(r_refdef.aliasvrectright - pfv0->cv.u) /
+				(pfv1->cv.u - pfv0->cv.u);
 
-		R_Alias_clip_scale (pfv1, pfv0, scale, out);
+		R_Alias_clip_scale(pfv1, pfv0, scale, out);
 	}
 	else
 	{
-		scale = (float)(r_refdef.aliasvrectright - pfv1->cv.u ) /
-				(pfv0->cv.u - pfv1->cv.u );
+		scale = (float)(r_refdef.aliasvrectright - pfv1->cv.u) /
+				(pfv0->cv.u - pfv1->cv.u);
 
-		R_Alias_clip_scale (pfv0, pfv1, scale, out);
+		R_Alias_clip_scale(pfv0, pfv1, scale, out);
 	}
 }
 
 static void
-R_Alias_clip_top (const finalvert_t *pfv0, const finalvert_t *pfv1, finalvert_t *out)
+R_Alias_clip_top(const finalvert_t *pfv0, const finalvert_t *pfv1, finalvert_t *out)
 {
-	float		scale;
+	float scale;
 
 	if (pfv0->cv.v >= pfv1->cv.v)
 	{
 		scale = (float)(r_refdef.aliasvrect.y - pfv0->cv.v) /
 				(pfv1->cv.v - pfv0->cv.v);
 
-		R_Alias_clip_scale (pfv1, pfv0, scale, out);
+		R_Alias_clip_scale(pfv1, pfv0, scale, out);
 	}
 	else
 	{
 		scale = (float)(r_refdef.aliasvrect.y - pfv1->cv.v) /
 				(pfv0->cv.v - pfv1->cv.v);
 
-		R_Alias_clip_scale (pfv0, pfv1, scale, out);
+		R_Alias_clip_scale(pfv0, pfv1, scale, out);
 	}
 }
 
-
 static void
-R_Alias_clip_bottom (const finalvert_t *pfv0, const finalvert_t *pfv1, finalvert_t *out)
+R_Alias_clip_bottom(const finalvert_t *pfv0, const finalvert_t *pfv1, finalvert_t *out)
 {
-	float		scale;
+	float scale;
 
 	if (pfv0->cv.v >= pfv1->cv.v)
 	{
 		scale = (float)(r_refdef.aliasvrectbottom - pfv0->cv.v) /
 				(pfv1->cv.v - pfv0->cv.v);
 
-		R_Alias_clip_scale (pfv1, pfv0, scale, out);
+		R_Alias_clip_scale(pfv1, pfv0, scale, out);
 	}
 	else
 	{
 		scale = (float)(r_refdef.aliasvrectbottom - pfv1->cv.v) /
 				(pfv0->cv.v - pfv1->cv.v);
 
-		R_Alias_clip_scale (pfv0, pfv1, scale, out);
+		R_Alias_clip_scale(pfv0, pfv1, scale, out);
 	}
 }
 
-
 static int
-R_AliasClip (const finalvert_t *in, finalvert_t *out, int flag, int count,
-	void(*clip)(const finalvert_t *pfv0, const finalvert_t *pfv1, finalvert_t *out) )
+R_AliasClip(const finalvert_t *in, finalvert_t *out, int flag, int count,
+	void (*clip)(const finalvert_t *pfv0, const finalvert_t *pfv1, finalvert_t *out))
 {
-	int			i,j,k;
+	int i, j, k;
 
-	j = count-1;
+	j = count - 1;
 	k = 0;
-	for (i=0 ; i<count ; i++)
+	for (i = 0; i < count; i++)
 	{
 		int flags, oldflags;
 
@@ -176,7 +174,7 @@ R_AliasClip (const finalvert_t *in, finalvert_t *out, int flag, int count,
 		}
 		if (oldflags ^ flags)
 		{
-			clip (&in[j], &in[i], &out[k]);
+			clip(&in[j], &in[i], &out[k]);
 			out[k].flags = 0;
 			if (out[k].cv.u < r_refdef.aliasvrect.x)
 				out[k].flags |= ALIAS_LEFT_CLIP;
@@ -199,7 +197,6 @@ R_AliasClip (const finalvert_t *in, finalvert_t *out, int flag, int count,
 	return k;
 }
 
-
 /*
 ================
 R_AliasClipTriangle
@@ -208,9 +205,9 @@ R_AliasClipTriangle
 void
 R_AliasClipTriangle(const entity_t *currententity, const finalvert_t *index0, const finalvert_t *index1, const finalvert_t *index2)
 {
-	int				i, k, pingpong;
-	unsigned		clipflags;
-	finalvert_t		fv[2][8];
+	int i, k, pingpong;
+	unsigned clipflags;
+	finalvert_t fv[2][8];
 
 	// copy vertexes and fix seam texture coordinates
 	fv[0][0] = *index0;
@@ -222,7 +219,7 @@ R_AliasClipTriangle(const entity_t *currententity, const finalvert_t *index0, co
 
 	if (clipflags & ALIAS_Z_CLIP)
 	{
-		k = R_AliasClip (fv[0], fv[1], ALIAS_Z_CLIP, 3, R_Alias_clip_z);
+		k = R_AliasClip(fv[0], fv[1], ALIAS_Z_CLIP, 3, R_Alias_clip_z);
 		if (k == 0)
 			return;
 
@@ -237,8 +234,8 @@ R_AliasClipTriangle(const entity_t *currententity, const finalvert_t *index0, co
 
 	if (clipflags & ALIAS_LEFT_CLIP)
 	{
-		k = R_AliasClip (fv[pingpong], fv[pingpong ^ 1],
-							ALIAS_LEFT_CLIP, k, R_Alias_clip_left);
+		k = R_AliasClip(fv[pingpong], fv[pingpong ^ 1],
+			ALIAS_LEFT_CLIP, k, R_Alias_clip_left);
 		if (k == 0)
 			return;
 
@@ -247,8 +244,8 @@ R_AliasClipTriangle(const entity_t *currententity, const finalvert_t *index0, co
 
 	if (clipflags & ALIAS_RIGHT_CLIP)
 	{
-		k = R_AliasClip (fv[pingpong], fv[pingpong ^ 1],
-							ALIAS_RIGHT_CLIP, k, R_Alias_clip_right);
+		k = R_AliasClip(fv[pingpong], fv[pingpong ^ 1],
+			ALIAS_RIGHT_CLIP, k, R_Alias_clip_right);
 		if (k == 0)
 			return;
 
@@ -257,8 +254,8 @@ R_AliasClipTriangle(const entity_t *currententity, const finalvert_t *index0, co
 
 	if (clipflags & ALIAS_BOTTOM_CLIP)
 	{
-		k = R_AliasClip (fv[pingpong], fv[pingpong ^ 1],
-							ALIAS_BOTTOM_CLIP, k, R_Alias_clip_bottom);
+		k = R_AliasClip(fv[pingpong], fv[pingpong ^ 1],
+			ALIAS_BOTTOM_CLIP, k, R_Alias_clip_bottom);
 		if (k == 0)
 			return;
 
@@ -267,15 +264,15 @@ R_AliasClipTriangle(const entity_t *currententity, const finalvert_t *index0, co
 
 	if (clipflags & ALIAS_TOP_CLIP)
 	{
-		k = R_AliasClip (fv[pingpong], fv[pingpong ^ 1],
-							ALIAS_TOP_CLIP, k, R_Alias_clip_top);
+		k = R_AliasClip(fv[pingpong], fv[pingpong ^ 1],
+			ALIAS_TOP_CLIP, k, R_Alias_clip_top);
 		if (k == 0)
 			return;
 
 		pingpong ^= 1;
 	}
 
-	for (i=0 ; i<k ; i++)
+	for (i = 0; i < k; i++)
 	{
 		if (fv[pingpong][i].cv.u < r_refdef.aliasvrect.x)
 			fv[pingpong][i].cv.u = r_refdef.aliasvrect.x;
@@ -291,8 +288,8 @@ R_AliasClipTriangle(const entity_t *currententity, const finalvert_t *index0, co
 	}
 
 	// draw triangles
-	for (i=1 ; i<k-1 ; i++)
+	for (i = 1; i < k - 1; i++)
 	{
-		R_DrawTriangle(currententity, &fv[pingpong][0], &fv[pingpong][i], &fv[pingpong][i+1]);
+		R_DrawTriangle(currententity, &fv[pingpong][0], &fv[pingpong][i], &fv[pingpong][i + 1]);
 	}
 }

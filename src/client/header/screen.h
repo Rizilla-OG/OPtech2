@@ -27,32 +27,32 @@
 #ifndef CL_SCREEN_H
 #define CL_SCREEN_H
 
-void	SCR_Init(void);
+void SCR_Init(void);
 
-void	SCR_UpdateScreen(void);
+void SCR_UpdateScreen(void);
 void SCR_BeginSplash(const char *then_command); /* optech2: the startup splash */
 qboolean SCR_SplashActive(void);
 void SCR_EndSplash(void);
 void SCR_DrawStatsOverlay(void); /* optech2: cl_perf */
 
-void	SCR_SizeUp(void);
-void	SCR_SizeDown(void);
-void	SCR_CenterPrint(const char *str);
-void	SCR_BeginLoadingPlaque(void);
-void	SCR_EndLoadingPlaque(void);
+void SCR_SizeUp(void);
+void SCR_SizeDown(void);
+void SCR_CenterPrint(const char *str);
+void SCR_BeginLoadingPlaque(void);
+void SCR_EndLoadingPlaque(void);
 
-void	SCR_DebugGraph(float value, int color);
+void SCR_DebugGraph(float value, int color);
 
-void	SCR_TouchPics(void);
+void SCR_TouchPics(void);
 
-void	SCR_RunConsole(void);
+void SCR_RunConsole(void);
 
-extern	int			sb_lines;
+extern int sb_lines;
 
-extern	cvar_t		*scr_viewsize;
-extern	cvar_t		*crosshair;
+extern cvar_t *scr_viewsize;
+extern cvar_t *crosshair;
 
-extern	vrect_t		scr_vrect; /* position of render window */
+extern vrect_t scr_vrect; /* position of render window */
 
 void SCR_AddDirtyPoint(int x, int y);
 void SCR_DirtyScreen(void);

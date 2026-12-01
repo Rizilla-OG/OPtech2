@@ -66,7 +66,7 @@ SVC_Info(void)
 		(version != PROTOCOL_R97_VERSION))
 	{
 		Com_sprintf(string, sizeof(string), "%s: wrong %d version\n",
-				hostname->string, version);
+			hostname->string, version);
 	}
 	else
 	{
@@ -83,8 +83,8 @@ SVC_Info(void)
 		}
 
 		Com_sprintf(string, sizeof(string), "%16s %8s %2i/%2i\n",
-				hostname->string, sv.name, count,
-				(int)maxclients->value);
+			hostname->string, sv.name, count,
+			(int)maxclients->value);
 	}
 
 	Netchan_OutOfBandPrint(NS_SERVER, net_from, "info\n%s", string);
@@ -142,7 +142,7 @@ SVC_GetChallenge(void)
 
 	/* send it back */
 	Netchan_OutOfBandPrint(NS_SERVER, net_from, "challenge %i p=34",
-			svs.challenges[i].challenge);
+		svs.challenges[i].challenge);
 }
 
 /*
@@ -193,7 +193,7 @@ SVC_DirectConnect(void)
 		{
 			Com_Printf("Remote connect in attract loop.  Ignored.\n");
 			Netchan_OutOfBandPrint(NS_SERVER, adr,
-					"print\nConnection refused.\n");
+				"print\nConnection refused.\n");
 			return;
 		}
 	}
@@ -211,7 +211,7 @@ SVC_DirectConnect(void)
 				}
 
 				Netchan_OutOfBandPrint(NS_SERVER, adr,
-						"print\nBad challenge.\n");
+					"print\nBad challenge.\n");
 				return;
 			}
 		}
@@ -219,7 +219,7 @@ SVC_DirectConnect(void)
 		if (i == MAX_CHALLENGES)
 		{
 			Netchan_OutOfBandPrint(NS_SERVER, adr,
-					"print\nNo challenge for address.\n");
+				"print\nNo challenge for address.\n");
 			return;
 		}
 	}
@@ -237,12 +237,12 @@ SVC_DirectConnect(void)
 
 		if (NET_CompareBaseAdr(adr, cl->netchan.remote_address) &&
 			((cl->netchan.qport == qport) ||
-			 (adr.port == cl->netchan.remote_address.port)))
+				(adr.port == cl->netchan.remote_address.port)))
 		{
 			if (!NET_IsLocalAddress(adr))
 			{
 				Com_DPrintf("%s:reconnect rejected : too soon\n",
-						NET_AdrToString(adr));
+					NET_AdrToString(adr));
 				return;
 			}
 
@@ -294,13 +294,13 @@ gotnewcl:
 		if (*Info_ValueForKey(userinfo, "rejmsg"))
 		{
 			Netchan_OutOfBandPrint(NS_SERVER, adr,
-					"print\n%s\nConnection refused.\n",
-					Info_ValueForKey(userinfo, "rejmsg"));
+				"print\n%s\nConnection refused.\n",
+				Info_ValueForKey(userinfo, "rejmsg"));
 		}
 		else
 		{
 			Netchan_OutOfBandPrint(NS_SERVER, adr,
-					"print\nConnection refused.\n");
+				"print\nConnection refused.\n");
 		}
 
 		Com_DPrintf("Game rejected a connection.\n");
@@ -331,7 +331,7 @@ gotnewcl:
 
 	SZ_Init(&newcl->datagram, newcl->datagram_buf, sizeof(newcl->datagram_buf));
 	newcl->datagram.allowoverflow = true;
-	newcl->lastmessage = svs.realtime;  /* don't timeout */
+	newcl->lastmessage = svs.realtime; /* don't timeout */
 	newcl->lastconnect = svs.realtime;
 }
 
@@ -365,17 +365,15 @@ SVC_RemoteCommand(void)
 
 	if (i == 0)
 	{
-		Com_Printf("Bad rcon from %s:\n%s\n", NET_AdrToString(
-						net_from), net_message.data + 4);
+		Com_Printf("Bad rcon from %s:\n%s\n", NET_AdrToString(net_from), net_message.data + 4);
 	}
 	else
 	{
-		Com_Printf("Rcon from %s:\n%s\n", NET_AdrToString(
-						net_from), net_message.data + 4);
+		Com_Printf("Rcon from %s:\n%s\n", NET_AdrToString(net_from), net_message.data + 4);
 	}
 
 	Com_BeginRedirect(RD_PACKET, sv_outputbuf,
-			SV_OUTPUTBUF_LENGTH, SV_FlushRedirect);
+		SV_OUTPUTBUF_LENGTH, SV_FlushRedirect);
 
 	if (!Rcon_Validate())
 	{
@@ -452,7 +450,6 @@ SV_ConnectionlessPacket(void)
 	else
 	{
 		Com_Printf("bad connectionless packet from %s:\n%s\n",
-				NET_AdrToString(net_from), s);
+			NET_AdrToString(net_from), s);
 	}
 }
-

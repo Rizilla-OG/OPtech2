@@ -101,7 +101,7 @@ ChasecamRemove(edict_t *ent)
 
 	/* Make the weapon model of the player appear on screen for 1st
 	 * person reality and aiming */
-	//Don't turn back on during intermission!
+	// Don't turn back on during intermission!
 	if (!level.intermissiontime)
 	{
 		ent->client->ps.gunindex = FirstPersonWeaponModel(ent->client->pers.weapon);
@@ -126,7 +126,7 @@ ChasecamTrack(edict_t *ent)
 	/* Create tempory vectors and trace variables */
 	trace_t tr;
 	vec3_t spot1, spot2, dir;
-	vec3_t forward, right, up,angles;
+	vec3_t forward, right, up, angles;
 	int distance;
 
 	ent->nextthink = level.time + 0.100;
@@ -358,4 +358,3 @@ CheckChasecam_Viewent(edict_t *ent)
 		gi.linkentity(ent->client->oldplayer);
 	}
 }
-

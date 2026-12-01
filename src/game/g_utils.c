@@ -36,7 +36,7 @@ static vec3_t MOVEDIR_DOWN = {0, 0, -1};
 
 void
 G_ProjectSource(const vec3_t point, const vec3_t distance, const vec3_t forward,
-		const vec3_t right, vec3_t result)
+	const vec3_t right, vec3_t result)
 {
 	result[0] = point[0] + forward[0] * distance[0] + right[0] * distance[1];
 	result[1] = point[1] + forward[1] * distance[0] + right[1] * distance[1];
@@ -46,7 +46,7 @@ G_ProjectSource(const vec3_t point, const vec3_t distance, const vec3_t forward,
 
 void
 G_ProjectSource2(const vec3_t point, const vec3_t distance, const vec3_t forward,
-		const vec3_t right, const vec3_t up, vec3_t result)
+	const vec3_t right, const vec3_t up, vec3_t result)
 {
 	result[0] = point[0] + forward[0] * distance[0] + right[0] * distance[1] +
 				up[0] * distance[2];
@@ -84,7 +84,7 @@ G_Find(edict_t *from, int fieldofs, const char *match)
 		from++;
 	}
 
-	for ( ; from < &g_edicts[globals.num_edicts]; from++)
+	for (; from < &g_edicts[globals.num_edicts]; from++)
 	{
 		if (!from->inuse)
 		{
@@ -126,7 +126,7 @@ findradius(edict_t *from, const vec3_t org, float rad)
 		from++;
 	}
 
-	for ( ; from < &g_edicts[globals.num_edicts]; from++)
+	for (; from < &g_edicts[globals.num_edicts]; from++)
 	{
 		if (!from->inuse)
 		{
@@ -141,7 +141,7 @@ findradius(edict_t *from, const vec3_t org, float rad)
 		for (j = 0; j < 3; j++)
 		{
 			eorg[j] = org[j] - (from->s.origin[j] +
-					   (from->mins[j] + from->maxs[j]) * 0.5);
+								   (from->mins[j] + from->maxs[j]) * 0.5);
 		}
 
 		if (VectorLengthSquared(eorg) > rad * rad)
@@ -275,8 +275,7 @@ G_UseTargets(edict_t *ent, edict_t *activator)
 			sound_index = gi.soundindex("misc/talk1.wav");
 		}
 
-		gi.centerprintf(activator, "%s", gi.LocalizationMessage(
-			ent->message, &sound_index));
+		gi.centerprintf(activator, "%s", gi.LocalizationMessage(ent->message, &sound_index));
 		gi.sound(activator, CHAN_AUTO, sound_index, 1, ATTN_NORM, 0);
 	}
 
@@ -288,19 +287,19 @@ G_UseTargets(edict_t *ent, edict_t *activator)
 		while ((t = G_Find(t, FOFS(targetname), ent->killtarget)))
 		{
 			/* decrement secret count if target_secret is removed */
-			if (!Q_stricmp(t->classname,"target_secret"))
+			if (!Q_stricmp(t->classname, "target_secret"))
 			{
 				level.total_secrets--;
 			}
 
 			/* same deal with target_goal, but also turn off CD music if applicable */
-			else if (!Q_stricmp(t->classname,"target_goal"))
+			else if (!Q_stricmp(t->classname, "target_goal"))
 			{
 				level.total_goals--;
 
 				if (level.found_goals >= level.total_goals)
 				{
-					gi.configstring (CS_CDTRACK, "0");
+					gi.configstring(CS_CDTRACK, "0");
 				}
 			}
 
@@ -322,7 +321,7 @@ G_UseTargets(edict_t *ent, edict_t *activator)
 			}
 
 			/* correct killcounter if a living monster gets killtargeted */
-			if ((t->monsterinfo.checkattack || strcmp (t->classname, "turret_driver") == 0) &&
+			if ((t->monsterinfo.checkattack || strcmp(t->classname, "turret_driver") == 0) &&
 				!(t->monsterinfo.aiflags & (AI_GOOD_GUY | AI_DO_NOT_COUNT)) &&
 				t->deadflag != DEAD_DEAD && !(t->spawnflags & SPAWNFLAG_MONSTER_DEAD))
 			{
@@ -349,7 +348,7 @@ G_UseTargets(edict_t *ent, edict_t *activator)
 			/* doors fire area portals in a specific way */
 			if (!Q_stricmp(t->classname, "func_areaportal") &&
 				(!Q_stricmp(ent->classname, "func_door") ||
-				 !Q_stricmp(ent->classname, "func_door_rotating")))
+					!Q_stricmp(ent->classname, "func_door_rotating")))
 			{
 				continue;
 			}
@@ -672,15 +671,15 @@ G_InitEdict(edict_t *e)
  * being removed and recreated, which can
  * cause interpolated angles and bad trails.
  */
-#define POLICY_DEFAULT		0
-#define POLICY_DESPERATE	1
+#define POLICY_DEFAULT 0
+#define POLICY_DESPERATE 1
 
 static edict_t *
 G_FindFreeEdict(int policy)
 {
 	edict_t *e;
 
-	for (e = g_edicts + game.maxclients + 1 ; e < &g_edicts[globals.num_edicts] ; e++)
+	for (e = g_edicts + game.maxclients + 1; e < &g_edicts[globals.num_edicts]; e++)
 	{
 		/* the first couple seconds of server time can involve a lot of
 		   freeing and allocating, so relax the replacement policy
@@ -698,7 +697,7 @@ G_FindFreeEdict(int policy)
 edict_t *
 G_SpawnOptional(void)
 {
-	edict_t	*e = G_FindFreeEdict (POLICY_DEFAULT);
+	edict_t *e = G_FindFreeEdict(POLICY_DEFAULT);
 
 	if (e)
 	{
@@ -707,7 +706,7 @@ G_SpawnOptional(void)
 
 	if (globals.num_edicts >= game.maxentities)
 	{
-		return G_FindFreeEdict (POLICY_DESPERATE);
+		return G_FindFreeEdict(POLICY_DESPERATE);
 	}
 
 	e = &g_edicts[globals.num_edicts++];
@@ -784,7 +783,7 @@ G_TouchTriggers(edict_t *ent)
 	}
 
 	num = gi.BoxEdicts(ent->absmin, ent->absmax, touch,
-			MAX_EDICTS, AREA_TRIGGERS);
+		MAX_EDICTS, AREA_TRIGGERS);
 
 	/* be careful, it is possible to have an entity in this
 	   list removed before we get to it (killtriggered) */
@@ -826,7 +825,7 @@ G_TouchSolids(edict_t *ent)
 	}
 
 	num = gi.BoxEdicts(ent->absmin, ent->absmax, touch,
-			MAX_EDICTS, AREA_SOLID);
+		MAX_EDICTS, AREA_SOLID);
 
 	/* be careful, it is possible to have an entity in this
 	   list removed before we get to it (killtriggered) */
@@ -879,7 +878,7 @@ KillBox(edict_t *ent)
 		trace_t tr;
 
 		tr = gi.trace(ent->s.origin, ent->mins, ent->maxs, ent->s.origin,
-				NULL, MASK_PLAYERSOLID);
+			NULL, MASK_PLAYERSOLID);
 
 		if (!tr.ent)
 		{
@@ -888,7 +887,7 @@ KillBox(edict_t *ent)
 
 		/* nail it */
 		T_Damage(tr.ent, ent, ent, vec3_origin, ent->s.origin, vec3_origin,
-				100000, 0, DAMAGE_NO_PROTECTION, MOD_TELEFRAG);
+			100000, 0, DAMAGE_NO_PROTECTION, MOD_TELEFRAG);
 
 		/* if we didn't kill it, fail */
 		if (tr.ent->solid)

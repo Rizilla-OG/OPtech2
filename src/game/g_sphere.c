@@ -37,7 +37,7 @@ sphere_think_explode(edict_t *self)
 
 void
 sphere_explode(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker /* unused */,
-		int damage /* unused */, const vec3_t point /* unused */)
+	int damage /* unused */, const vec3_t point /* unused */)
 {
 	if (!self)
 	{
@@ -49,7 +49,7 @@ sphere_explode(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker
 
 void
 sphere_if_idle_die(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker /* unused */,
-		int damage /* unused */, const vec3_t point /* unused */)
+	int damage /* unused */, const vec3_t point /* unused */)
 {
 	if (!self)
 	{
@@ -191,7 +191,7 @@ sphere_chase(edict_t *self, int stupidChase)
 
 static void
 sphere_touch(edict_t *self, edict_t *other, const cplane_t *plane,
-		const csurface_t *surf, int mod)
+	const csurface_t *surf, int mod)
 {
 	if (!self || !other)
 	{
@@ -236,7 +236,7 @@ sphere_touch(edict_t *self, edict_t *other, const cplane_t *plane,
 		get_normal_vector(plane, normal);
 
 		T_Damage(other, self, self->owner, self->velocity, self->s.origin,
-				normal, 10000, 1, DAMAGE_DESTROY_ARMOR, mod);
+			normal, 10000, 1, DAMAGE_DESTROY_ARMOR, mod);
 	}
 	else
 	{
@@ -248,7 +248,7 @@ sphere_touch(edict_t *self, edict_t *other, const cplane_t *plane,
 
 void
 vengeance_touch(edict_t *self, edict_t *other, const cplane_t *plane,
-		const csurface_t *surf)
+	const csurface_t *surf)
 {
 	if (!self || !other)
 	{

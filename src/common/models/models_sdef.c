@@ -54,7 +54,7 @@ Mod_LoadFrames_SAM(dmdx_t *pheader, sin_sam_header_t **anims, const def_entry_t 
 		framegroups[i].ofs = curr_frame;
 		framegroups[i].num = anims[i]->num_frames;
 
-		pinframe = (sin_frame_t *) ((char *)anims[i] + anims[i]->ofs_frames);
+		pinframe = (sin_frame_t *)((char *)anims[i] + anims[i]->ofs_frames);
 
 		for (k = 0; k < anims[i]->num_frames; k++)
 		{
@@ -62,8 +62,7 @@ Mod_LoadFrames_SAM(dmdx_t *pheader, sin_sam_header_t **anims, const def_entry_t 
 			const dtrivertx_t *verts;
 			int j;
 
-			poutframe = (daliasxframe_t *) ((byte *)pheader
-				+ pheader->ofs_frames + curr_frame * pheader->framesize);
+			poutframe = (daliasxframe_t *)((byte *)pheader + pheader->ofs_frames + curr_frame * pheader->framesize);
 
 			memcpy(poutframe->name, anims[i]->name, sizeof(poutframe->name));
 
@@ -74,17 +73,17 @@ Mod_LoadFrames_SAM(dmdx_t *pheader, sin_sam_header_t **anims, const def_entry_t 
 				poutframe->translate[j] += translate[j];
 			}
 
-			verts = (dtrivertx_t*)((char *)(pinframe + k) + pinframe[k].ofs_verts);
+			verts = (dtrivertx_t *)((char *)(pinframe + k) + pinframe[k].ofs_verts);
 
 			/* verts are all 8 bit, so no swapping needed */
-			for (j=0; j < pheader->num_xyz; j ++)
+			for (j = 0; j < pheader->num_xyz; j++)
 			{
 				Mod_LoadFrames_VertMD2(poutframe->verts + j, verts[j].v);
 				Mod_ConvertNormalMDL(verts[j].lightnormalindex,
 					poutframe->verts[j].normal);
 			}
 
-			curr_frame ++;
+			curr_frame++;
 		}
 
 		Mod_UpdateMinMaxByFrames(pheader,
@@ -109,8 +108,7 @@ static const namesconvert_t sdef_names[] = {
 	{"twitch", "idle"},
 	{"up_idle", "idle"},
 	{"walk", "walk"},
-	{NULL, NULL}
-};
+	{NULL, NULL}};
 
 static void *
 Mod_LoadModel_SDEF_Text(const char *mod_name, char *curr_buff)
@@ -182,7 +180,7 @@ Mod_LoadModel_SDEF_Text(const char *mod_name, char *curr_buff)
 			curr_buff = strchr(curr_buff, '\n');
 			if (curr_buff && *curr_buff == '\n')
 			{
-				curr_buff ++;
+				curr_buff++;
 			}
 		}
 		else
@@ -200,12 +198,12 @@ Mod_LoadModel_SDEF_Text(const char *mod_name, char *curr_buff)
 			{
 				def_entry_t *tmp;
 
-				actions_num ++;
+				actions_num++;
 				tmp = realloc(animations, actions_num * sizeof(def_entry_t));
 				YQ2_COM_CHECK_OOM(tmp, "realloc()", actions_num * sizeof(def_entry_t))
 				if (!tmp)
 				{
-					actions_num --;
+					actions_num--;
 					/* unaware about YQ2_ATTR_NORETURN_FUNCPTR? */
 					break;
 				}
@@ -230,12 +228,12 @@ Mod_LoadModel_SDEF_Text(const char *mod_name, char *curr_buff)
 			{
 				def_entry_t *tmp;
 
-				skinnames_num ++;
+				skinnames_num++;
 				tmp = realloc(skinnames, skinnames_num * sizeof(def_entry_t));
 				YQ2_COM_CHECK_OOM(tmp, "realloc()", skinnames_num * sizeof(def_entry_t))
 				if (!tmp)
 				{
-					skinnames_num --;
+					skinnames_num--;
 					/* unaware about YQ2_ATTR_NORETURN_FUNCPTR? */
 					break;
 				}
@@ -298,9 +296,9 @@ Mod_LoadModel_SDEF_Text(const char *mod_name, char *curr_buff)
 		return NULL;
 	}
 
-	trigroup = (sin_trigroup_t *)((char*)base + sizeof(sin_sbm_header_t));
+	trigroup = (sin_trigroup_t *)((char *)base + sizeof(sin_sbm_header_t));
 
-	for(i = 0; i < base->num_groups; i ++)
+	for (i = 0; i < base->num_groups; i++)
 	{
 		num_tris += LittleLong(trigroup[i].num_tris);
 	}
@@ -347,7 +345,7 @@ Mod_LoadModel_SDEF_Text(const char *mod_name, char *curr_buff)
 		}
 
 		framescount += anim[animation_num]->num_frames;
-		animation_num ++;
+		animation_num++;
 	}
 
 	if (!animation_num)
@@ -380,28 +378,28 @@ Mod_LoadModel_SDEF_Text(const char *mod_name, char *curr_buff)
 
 	pheader = Mod_LoadAllocate(mod_name, &dmdxheader, &extradata);
 
-	for (i = 0; i < pheader->num_skins; i ++)
+	for (i = 0; i < pheader->num_skins; i++)
 	{
-		Q_strlcpy((char*)pheader + pheader->ofs_skins +  i * MAX_SKINNAME,
+		Q_strlcpy((char *)pheader + pheader->ofs_skins + i * MAX_SKINNAME,
 			skinnames[i].value, MAX_SKINNAME);
 	}
 
 	/* st */
 	const st_vert_t *st_in = (st_vert_t *)((char *)base + base->ofs_st);
 	dstvert_t *st_out = (dstvert_t *)((char *)pheader + pheader->ofs_st);
-	for (i = 0; i < pheader->num_st; i ++)
+	for (i = 0; i < pheader->num_st; i++)
 	{
 		st_out[i].s = (int)(LittleFloat(st_in[i].s) * pheader->skinwidth + 256) % 256;
 		st_out[i].t = (int)(LittleFloat(st_in[i].t) * pheader->skinheight + 256) % 256;
 	}
 
 	/* tris and mesh */
-	sin_trigroup_t *trigroup_in = (sin_trigroup_t *)((char*)base + sizeof(sin_sbm_header_t));
-	dtriangle_t *pouttriofs = (dtriangle_t *) ((char *)pheader + pheader->ofs_tris);
+	sin_trigroup_t *trigroup_in = (sin_trigroup_t *)((char *)base + sizeof(sin_sbm_header_t));
+	dtriangle_t *pouttriofs = (dtriangle_t *)((char *)pheader + pheader->ofs_tris);
 	dmdxmesh_t *mesh_nodes = (dmdxmesh_t *)((char *)pheader + pheader->ofs_meshes);
 
 	int tris_ofs = 0;
-	for(i = 0; i < base->num_groups; i ++)
+	for (i = 0; i < base->num_groups; i++)
 	{
 		const sin_triangle_t *tri_in;
 		int j;
@@ -410,7 +408,7 @@ Mod_LoadModel_SDEF_Text(const char *mod_name, char *curr_buff)
 		mesh_nodes[i].num_tris = LittleLong(trigroup_in[i].num_tris);
 
 		/* offset from current group */
-		tri_in = (sin_triangle_t *)((char*)(trigroup_in + i) + LittleLong(trigroup_in[i].ofs_tris));
+		tri_in = (sin_triangle_t *)((char *)(trigroup_in + i) + LittleLong(trigroup_in[i].ofs_tris));
 		for (j = 0; j < mesh_nodes[i].num_tris; j++)
 		{
 			int k;

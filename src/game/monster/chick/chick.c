@@ -125,15 +125,13 @@ static mframe_t chick_frames_fidget[] = {
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL}
-};
+	{ai_stand, 0, NULL}};
 
 mmove_t chick_move_fidget = {
 	FRAME_stand201,
 	FRAME_stand230,
 	chick_frames_fidget,
-	chick_stand
-};
+	chick_stand};
 
 static void
 chick_fidget(edict_t *self)
@@ -191,8 +189,7 @@ mmove_t chick_move_stand = {
 	FRAME_stand101,
 	FRAME_stand130,
 	chick_frames_stand,
-	NULL
-};
+	NULL};
 
 void
 chick_stand(edict_t *self)
@@ -215,15 +212,13 @@ static mframe_t chick_frames_start_run[] = {
 	{ai_run, 1, NULL},
 	{ai_run, 3, NULL},
 	{ai_run, 6, NULL},
-	{ai_run, 3, NULL}
-};
+	{ai_run, 3, NULL}};
 
 mmove_t chick_move_start_run = {
 	FRAME_walk01,
 	FRAME_walk10,
 	chick_frames_start_run,
-	chick_run
-};
+	chick_run};
 
 static mframe_t chick_frames_run[] = {
 	{ai_run, 6, NULL},
@@ -235,15 +230,13 @@ static mframe_t chick_frames_run[] = {
 	{ai_run, 11, chick_footstep},
 	{ai_run, 5, NULL},
 	{ai_run, 9, NULL},
-	{ai_run, 7, NULL}
-};
+	{ai_run, 7, NULL}};
 
 mmove_t chick_move_run = {
 	FRAME_walk11,
 	FRAME_walk20,
 	chick_frames_run,
-	NULL
-};
+	NULL};
 
 void
 chick_search(edict_t *self)
@@ -266,15 +259,13 @@ static mframe_t chick_frames_walk[] = {
 	{ai_walk, 11, chick_footstep},
 	{ai_walk, 5, NULL},
 	{ai_walk, 9, NULL},
-	{ai_walk, 7, NULL}
-};
+	{ai_walk, 7, NULL}};
 
 mmove_t chick_move_walk = {
 	FRAME_walk11,
 	FRAME_walk20,
 	chick_frames_walk,
-	NULL
-};
+	NULL};
 
 void
 chick_walk(edict_t *self)
@@ -319,30 +310,26 @@ static mframe_t chick_frames_pain1[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t chick_move_pain1 = {
 	FRAME_pain101,
 	FRAME_pain105,
 	chick_frames_pain1,
-	chick_run
-};
+	chick_run};
 
 static mframe_t chick_frames_pain2[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t chick_move_pain2 = {
 	FRAME_pain201,
 	FRAME_pain205,
 	chick_frames_pain2,
-	chick_run
-};
+	chick_run};
 
 static mframe_t chick_frames_pain3[] = {
 	{ai_move, 0, NULL},
@@ -365,19 +352,17 @@ static mframe_t chick_frames_pain3[] = {
 	{ai_move, -5, NULL},
 	{ai_move, -2, NULL},
 	{ai_move, -8, NULL},
-	{ai_move, 2, NULL}
-};
+	{ai_move, 2, NULL}};
 
 mmove_t chick_move_pain3 = {
 	FRAME_pain301,
 	FRAME_pain321,
 	chick_frames_pain3,
-	chick_run
-};
+	chick_run};
 
 void
 chick_pain(edict_t *self, edict_t *other /* unused */,
-		float kick /* unused */, int damage)
+	float kick /* unused */, int damage)
 {
 	float r;
 
@@ -492,15 +477,13 @@ static mframe_t chick_frames_death2[] = {
 	{ai_move, 4, NULL},
 	{ai_move, 15, NULL},
 	{ai_move, 14, chick_fall_down},
-	{ai_move, 1, NULL}
-};
+	{ai_move, 1, NULL}};
 
 mmove_t chick_move_death2 = {
 	FRAME_death201,
 	FRAME_death223,
 	chick_frames_death2,
-	chick_dead
-};
+	chick_dead};
 
 static mframe_t chick_frames_death1[] = {
 	{ai_move, 0, NULL},
@@ -514,20 +497,18 @@ static mframe_t chick_frames_death1[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t chick_move_death1 = {
 	FRAME_death101,
 	FRAME_death112,
 	chick_frames_death1,
-	chick_dead
-};
+	chick_dead};
 
 void
 chick_die(edict_t *self, edict_t *inflictor /* unused */,
-		edict_t *attacker /* unused */, int damage,
-		const vec3_t point /* unused */)
+	edict_t *attacker /* unused */, int damage,
+	const vec3_t point /* unused */)
 {
 	if (!self)
 	{
@@ -540,12 +521,12 @@ chick_die(edict_t *self, edict_t *inflictor /* unused */,
 		int n;
 
 		gi.sound(self, CHAN_VOICE, gi.soundindex("misc/udeath.wav"),
-				1, ATTN_NORM, 0);
+			1, ATTN_NORM, 0);
 
 		for (n = 0; n < 2; n++)
 		{
 			ThrowGib(self, "models/objects/gibs/bone/tris.md2",
-					damage, GIB_ORGANIC);
+				damage, GIB_ORGANIC);
 		}
 
 		for (n = 0; n < 4; n++)
@@ -638,15 +619,13 @@ static mframe_t chick_frames_duck[] = {
 	{ai_move, -4, NULL},
 	{ai_move, -5, chick_duck_up},
 	{ai_move, 3, NULL},
-	{ai_move, 1, NULL}
-};
+	{ai_move, 1, NULL}};
 
 mmove_t chick_move_duck = {
 	FRAME_duck01,
 	FRAME_duck07,
 	chick_frames_duck,
-	chick_run
-};
+	chick_run};
 
 void
 chick_dodge(edict_t *self, edict_t *attacker, float eta /* unused */,
@@ -718,7 +697,7 @@ ChickRocket(edict_t *self)
 
 	AngleVectors(self->s.angles, forward, right, NULL);
 	M_ProjectFlashSource(self, monster_flash_offset[MZ2_CHICK_ROCKET_1],
-			forward, right, start);
+		forward, right, start);
 
 	/* optech2: the re-release's speeds: 650 on every skill (stock: 500 +
 	   100 per skill), the heat-seeking chick's slower 500 */
@@ -832,15 +811,13 @@ static mframe_t chick_frames_start_attack1[] = {
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, chick_attack1}
-};
+	{ai_charge, 0, chick_attack1}};
 
 mmove_t chick_move_start_attack1 = {
 	FRAME_attak101,
 	FRAME_attak113,
 	chick_frames_start_attack1,
-	NULL
-};
+	NULL};
 
 static mframe_t chick_frames_attack1[] = {
 	{ai_charge, 19, ChickRocket},
@@ -856,30 +833,26 @@ static mframe_t chick_frames_attack1[] = {
 	{ai_charge, 6, NULL},
 	{ai_charge, 6, NULL},
 	{ai_charge, 4, chick_footstep},
-	{ai_charge, 3, chick_rerocket}
-};
+	{ai_charge, 3, chick_rerocket}};
 
 mmove_t chick_move_attack1 = {
 	FRAME_attak114,
 	FRAME_attak127,
 	chick_frames_attack1,
-	NULL
-};
+	NULL};
 
 static mframe_t chick_frames_end_attack1[] = {
 	{ai_charge, -3, NULL},
 	{ai_charge, 0, NULL},
 	{ai_charge, -6, NULL},
 	{ai_charge, -4, NULL},
-	{ai_charge, -2, chick_footstep}
-};
+	{ai_charge, -2, chick_footstep}};
 
 mmove_t chick_move_end_attack1 = {
 	FRAME_attak128,
 	FRAME_attak132,
 	chick_frames_end_attack1,
-	chick_run
-};
+	chick_run};
 
 static void
 chick_rerocket(edict_t *self)
@@ -941,29 +914,25 @@ static mframe_t chick_frames_slash[] = {
 	{ai_charge, 1, NULL},
 	{ai_charge, 0, NULL},
 	{ai_charge, 1, NULL},
-	{ai_charge, -2, chick_reslash}
-};
+	{ai_charge, -2, chick_reslash}};
 
 mmove_t chick_move_slash = {
 	FRAME_attak204,
 	FRAME_attak212,
 	chick_frames_slash,
-	NULL
-};
+	NULL};
 
 static mframe_t chick_frames_end_slash[] = {
 	{ai_charge, -6, NULL},
 	{ai_charge, -1, NULL},
 	{ai_charge, -6, NULL},
-	{ai_charge, 0, chick_footstep}
-};
+	{ai_charge, 0, chick_footstep}};
 
 mmove_t chick_move_end_slash = {
 	FRAME_attak213,
 	FRAME_attak216,
 	chick_frames_end_slash,
-	chick_run
-};
+	chick_run};
 
 static void
 chick_reslash(edict_t *self)
@@ -1007,15 +976,13 @@ chick_slash(edict_t *self)
 static mframe_t chick_frames_start_slash[] = {
 	{ai_charge, 1, NULL},
 	{ai_charge, 8, NULL},
-	{ai_charge, 3, chick_footstep}
-};
+	{ai_charge, 3, chick_footstep}};
 
 mmove_t chick_move_start_slash = {
 	FRAME_attak201,
 	FRAME_attak203,
 	chick_frames_start_slash,
-	chick_slash
-};
+	chick_slash};
 
 void
 chick_melee(edict_t *self)

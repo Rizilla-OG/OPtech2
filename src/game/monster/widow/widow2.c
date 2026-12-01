@@ -40,12 +40,10 @@ static int sound_tentacles_retract;
 
 static vec3_t spawnpoints[] = {
 	{30, 135, 0},
-	{30, -135, 0}
-};
+	{30, -135, 0}};
 
 static float sweep_angles[] = {
-	-40.0, -32.0, -24.0, -16.0, -8.0, 0.0, 8.0, 16.0, 24.0, 32.0, 40.0
-};
+	-40.0, -32.0, -24.0, -16.0, -8.0, 0.0, 8.0, 16.0, 24.0, 32.0, 40.0};
 
 extern vec3_t stalker_mins, stalker_maxs;
 
@@ -55,7 +53,7 @@ void widow2_attack(edict_t *self);
 static void widow2_attack_beam(edict_t *self);
 static void widow2_reattack_beam(edict_t *self);
 void widow2_die(edict_t *self, edict_t *inflictor, edict_t *attacker,
-		int damage, const vec3_t point);
+	int damage, const vec3_t point);
 static void widow2_spawn_check(edict_t *self);
 static void Widow2SaveBeamTarget(edict_t *self);
 static void widow2_start_searching(edict_t *self);
@@ -64,15 +62,15 @@ static void widow2_finaldeath(edict_t *self);
 
 void WidowExplode(edict_t *self);
 void gib_die(edict_t *self, edict_t *inflictor, edict_t *attacker,
-		int damage, const vec3_t point);
+	int damage, const vec3_t point);
 void gib_touch(edict_t *self, edict_t *other, const cplane_t *plane,
-		const csurface_t *surf);
+	const csurface_t *surf);
 static void ThrowWidowGibReal(edict_t *self, char *gibname, int damage, gibtype_t type,
-		const vec3_t startpos, qboolean sized, int hitsound, qboolean fade);
+	const vec3_t startpos, qboolean sized, int hitsound, qboolean fade);
 void ThrowWidowGibSized(edict_t *self, char *gibname, int damage, gibtype_t type,
-		const vec3_t startpos, int hitsound, qboolean fade);
+	const vec3_t startpos, int hitsound, qboolean fade);
 static void ThrowWidowGibLoc(edict_t *self, char *gibname, int damage, gibtype_t type,
-		const vec3_t startpos, qboolean fade);
+	const vec3_t startpos, qboolean fade);
 static void WidowExplosion1(edict_t *self);
 static void WidowExplosion2(edict_t *self);
 static void WidowExplosion3(edict_t *self);
@@ -134,7 +132,7 @@ Widow2Beam(edict_t *self)
 		Widow2SaveBeamTarget(self);
 		flashnum = MZ2_WIDOW2_BEAMER_1 + self->s.frame - FRAME_fireb05;
 		M_ProjectFlashSource(self, monster_flash_offset[flashnum], forward,
-				right, start);
+			right, start);
 		VectorCopy(self->pos2, target);
 		target[2] += self->enemy->viewheight - 10;
 		VectorSubtract(target, start, forward);
@@ -148,7 +146,7 @@ Widow2Beam(edict_t *self)
 		/* sweep */
 		flashnum = MZ2_WIDOW2_BEAM_SWEEP_1 + self->s.frame - FRAME_spawn04;
 		M_ProjectFlashSource(self, monster_flash_offset[flashnum],
-				forward, right, start);
+			forward, right, start);
 		VectorSubtract(self->enemy->s.origin, start, target);
 		vectoangles2(target, targ_angles);
 
@@ -164,7 +162,7 @@ Widow2Beam(edict_t *self)
 	{
 		Widow2SaveBeamTarget(self);
 		M_ProjectFlashSource(self, monster_flash_offset[MZ2_WIDOW2_BEAMER_1],
-				forward, right, start);
+			forward, right, start);
 
 		VectorCopy(self->pos2, target);
 		target[2] += self->enemy->viewheight - 10;
@@ -199,7 +197,7 @@ Widow2Spawn(edict_t *self)
 		if (FindSpawnPoint(startpoint, stalker_mins, stalker_maxs, spawnpoint, 64))
 		{
 			ent = CreateGroundMonster(spawnpoint, self->s.angles, stalker_mins,
-					stalker_maxs, "monster_stalker", 256);
+				stalker_maxs, "monster_stalker", 256);
 
 			if (!ent)
 			{
@@ -293,15 +291,13 @@ widow2_ready_spawn(edict_t *self)
 }
 
 static mframe_t widow2_frames_stand[] = {
-	{ai_stand, 0, NULL}
-};
+	{ai_stand, 0, NULL}};
 
 mmove_t widow2_move_stand = {
 	FRAME_blackwidow3,
 	FRAME_blackwidow3,
 	widow2_frames_stand,
-	NULL
-};
+	NULL};
 
 static mframe_t widow2_frames_walk[] = {
 	{ai_walk, 9.01, NULL},
@@ -312,15 +308,13 @@ static mframe_t widow2_frames_walk[] = {
 	{ai_walk, 5.78, NULL},
 	{ai_walk, 7.25, NULL},
 	{ai_walk, 8.37, NULL},
-	{ai_walk, 10.41, NULL}
-};
+	{ai_walk, 10.41, NULL}};
 
 mmove_t widow2_move_walk = {
 	FRAME_walk01,
 	FRAME_walk09,
 	widow2_frames_walk,
-	NULL
-};
+	NULL};
 
 static mframe_t widow2_frames_run[] = {
 	{ai_run, 9.01, NULL},
@@ -331,29 +325,25 @@ static mframe_t widow2_frames_run[] = {
 	{ai_run, 5.78, NULL},
 	{ai_run, 7.25, NULL},
 	{ai_run, 8.37, NULL},
-	{ai_run, 10.41, NULL}
-};
+	{ai_run, 10.41, NULL}};
 
 mmove_t widow2_move_run = {
 	FRAME_walk01,
 	FRAME_walk09,
 	widow2_frames_run,
-	NULL
-};
+	NULL};
 
 static mframe_t widow2_frames_attack_pre_beam[] = {
 	{ai_charge, 4, NULL},
 	{ai_charge, 4, NULL},
 	{ai_charge, 4, NULL},
-	{ai_charge, 4, widow2_attack_beam}
-};
+	{ai_charge, 4, widow2_attack_beam}};
 
 mmove_t widow2_move_attack_pre_beam = {
 	FRAME_fireb01,
 	FRAME_fireb04,
 	widow2_frames_attack_pre_beam,
-	NULL
-};
+	NULL};
 
 /* Loop this */
 static mframe_t widow2_frames_attack_beam[] = {
@@ -361,28 +351,24 @@ static mframe_t widow2_frames_attack_beam[] = {
 	{ai_charge, 0, Widow2Beam},
 	{ai_charge, 0, Widow2Beam},
 	{ai_charge, 0, Widow2Beam},
-	{ai_charge, 0, widow2_reattack_beam}
-};
+	{ai_charge, 0, widow2_reattack_beam}};
 
 mmove_t widow2_move_attack_beam = {
 	FRAME_fireb05,
 	FRAME_fireb09,
 	widow2_frames_attack_beam,
-	NULL
-};
+	NULL};
 
 static mframe_t widow2_frames_attack_post_beam[] = {
 	{ai_charge, 4, NULL},
 	{ai_charge, 4, NULL},
-	{ai_charge, 4, NULL}
-};
+	{ai_charge, 4, NULL}};
 
 mmove_t widow2_move_attack_post_beam = {
 	FRAME_fireb06,
 	FRAME_fireb07,
 	widow2_frames_attack_post_beam,
-	widow2_run
-};
+	widow2_run};
 
 static void
 WidowDisrupt(edict_t *self)
@@ -399,7 +385,7 @@ WidowDisrupt(edict_t *self)
 
 	AngleVectors(self->s.angles, forward, right, NULL);
 	M_ProjectFlashSource(self, monster_flash_offset[MZ2_WIDOW_DISRUPTOR],
-			forward, right, start);
+		forward, right, start);
 
 	VectorSubtract(self->pos1, self->enemy->s.origin, dir);
 	len = VectorLength(dir);
@@ -462,15 +448,13 @@ static mframe_t widow2_frames_attack_disrupt[] = {
 	{ai_charge, -20, WidowDisrupt},
 	{ai_charge, 2, NULL},
 	{ai_charge, 2, NULL},
-	{ai_charge, 2, widow2_disrupt_reattack}
-};
+	{ai_charge, 2, widow2_disrupt_reattack}};
 
 mmove_t widow2_move_attack_disrupt = {
 	FRAME_firea01,
 	FRAME_firea07,
 	widow2_frames_attack_disrupt,
-	widow2_run
-};
+	widow2_run};
 
 static void
 Widow2SaveBeamTarget(edict_t *self)
@@ -497,7 +481,7 @@ static mframe_t widow2_frames_spawn[] = {
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, widow_start_spawn},
 	{ai_charge, 0, Widow2Beam},
-	{ai_charge, 0, Widow2Beam},         /* 5 */
+	{ai_charge, 0, Widow2Beam}, /* 5 */
 	{ai_charge, 0, Widow2Beam},
 	{ai_charge, 0, Widow2Beam},
 	{ai_charge, 0, Widow2Beam},
@@ -507,18 +491,16 @@ static mframe_t widow2_frames_spawn[] = {
 	{ai_charge, 0, Widow2Beam},
 	{ai_charge, 0, Widow2Beam},
 	{ai_charge, 0, widow2_spawn_check},
-	{ai_charge, 0, NULL},               /* 15 */
+	{ai_charge, 0, NULL}, /* 15 */
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, widow2_reattack_beam}
-};
+	{ai_charge, 0, widow2_reattack_beam}};
 
 mmove_t widow2_move_spawn = {
 	FRAME_spawn01,
 	FRAME_spawn18,
 	widow2_frames_spawn,
-	NULL
-};
+	NULL};
 
 static qboolean
 widow2_tongue_attack_ok(vec3_t start, vec3_t end, float range)
@@ -600,7 +582,7 @@ Widow2Tongue(edict_t *self)
 
 	VectorSubtract(start, end, dir);
 	T_Damage(self->enemy, self, self, dir, self->enemy->s.origin,
-			vec3_origin, 2, 0, DAMAGE_NO_KNOCKBACK, MOD_UNKNOWN);
+		vec3_origin, 2, 0, DAMAGE_NO_KNOCKBACK, MOD_UNKNOWN);
 }
 
 static void
@@ -623,7 +605,7 @@ Widow2TonguePull(edict_t *self)
 
 	AngleVectors(self->s.angles, f, r, u);
 	G_ProjectSource2(self->s.origin, offsets[self->s.frame - FRAME_tongs01],
-			f, r, u, start);
+		f, r, u, start);
 	VectorCopy(self->enemy->s.origin, end);
 
 	if (!widow2_tongue_attack_ok(start, end, 256))
@@ -707,95 +689,90 @@ static mframe_t widow2_frames_tongs[] = {
 	{ai_charge, 0, Widow2Tongue},
 	{ai_charge, 0, Widow2Tongue},
 	{ai_charge, 0, Widow2TonguePull},
-	{ai_charge, 0, Widow2TonguePull},               /* 5 */
+	{ai_charge, 0, Widow2TonguePull}, /* 5 */
 	{ai_charge, 0, Widow2TonguePull},
 	{ai_charge, 0, Widow2Crunch},
-	{ai_charge, 0, Widow2Toss}
-};
+	{ai_charge, 0, Widow2Toss}};
 
 mmove_t widow2_move_tongs = {
 	FRAME_tongs01,
 	FRAME_tongs08,
 	widow2_frames_tongs,
-	widow2_run
-};
+	widow2_run};
 
 static mframe_t widow2_frames_pain[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t widow2_move_pain = {
 	FRAME_pain01,
 	FRAME_pain05,
 	widow2_frames_pain,
-	widow2_run
-};
+	widow2_run};
 
 static mframe_t widow2_frames_death[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, WidowExplosion1},      /* 3 boom */
+	{ai_move, 0, WidowExplosion1}, /* 3 boom */
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},                 /* 5 */
+	{ai_move, 0, NULL}, /* 5 */
 
-	{ai_move, 0, WidowExplosion2},      /* 6 boom */
+	{ai_move, 0, WidowExplosion2}, /* 6 boom */
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},                 /* 10 */
-
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},                 /* 12 */
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},                 /* 15 */
+	{ai_move, 0, NULL}, /* 10 */
 
 	{ai_move, 0, NULL},
+	{ai_move, 0, NULL}, /* 12 */
 	{ai_move, 0, NULL},
-	{ai_move, 0, WidowExplosion3},      /* 18 */
-	{ai_move, 0, NULL},                 /* 19 */
-	{ai_move, 0, NULL},                 /* 20 */
+	{ai_move, 0, NULL},
+	{ai_move, 0, NULL}, /* 15 */
 
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, WidowExplosion4},      /* 25 */
+	{ai_move, 0, WidowExplosion3}, /* 18 */
+	{ai_move, 0, NULL}, /* 19 */
+	{ai_move, 0, NULL}, /* 20 */
 
-	{ai_move, 0, NULL},                 /* 26 */
+	{ai_move, 0, NULL},
+	{ai_move, 0, NULL},
+	{ai_move, 0, NULL},
+	{ai_move, 0, NULL},
+	{ai_move, 0, WidowExplosion4}, /* 25 */
+
+	{ai_move, 0, NULL}, /* 26 */
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, WidowExplosion5},
-	{ai_move, 0, WidowExplosionLeg},    /* 30 */
+	{ai_move, 0, WidowExplosionLeg}, /* 30 */
 
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, WidowExplosion6},
-	{ai_move, 0, NULL},                 /* 35 */
+	{ai_move, 0, NULL}, /* 35 */
 
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, WidowExplosion7},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},                 /* 40 */
+	{ai_move, 0, NULL}, /* 40 */
 
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, WidowExplode}          /* 44 */
+	{ai_move, 0, WidowExplode} /* 44 */
 };
 
 mmove_t widow2_move_death = {
 	FRAME_death01,
 	FRAME_death44,
 	widow2_frames_death,
-	NULL
-};
+	NULL};
 
 static mframe_t widow2_frames_dead[] = {
 	{ai_move, 0, widow2_start_searching},
@@ -814,15 +791,13 @@ static mframe_t widow2_frames_dead[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, widow2_keep_searching}
-};
+	{ai_move, 0, widow2_keep_searching}};
 
 mmove_t widow2_move_dead = {
 	FRAME_dthsrh01,
 	FRAME_dthsrh15,
 	widow2_frames_dead,
-	NULL
-};
+	NULL};
 
 static mframe_t widow2_frames_really_dead[] = {
 	{ai_move, 0, NULL},
@@ -832,15 +807,13 @@ static mframe_t widow2_frames_really_dead[] = {
 	{ai_move, 0, NULL},
 
 	{ai_move, 0, NULL},
-	{ai_move, 0, widow2_finaldeath}
-};
+	{ai_move, 0, widow2_finaldeath}};
 
 mmove_t widow2_move_really_dead = {
 	FRAME_dthsrh16,
 	FRAME_dthsrh22,
 	widow2_frames_really_dead,
-	NULL
-};
+	NULL};
 
 void
 widow2_start_searching(edict_t *self)
@@ -1183,14 +1156,14 @@ KillChildren(edict_t *self)
 		if ((ent->inuse) && (ent->health > 0))
 		{
 			T_Damage(ent, self, self, vec3_origin, self->enemy->s.origin, vec3_origin,
-					(ent->health + 1), 0, DAMAGE_NO_KNOCKBACK, MOD_UNKNOWN);
+				(ent->health + 1), 0, DAMAGE_NO_KNOCKBACK, MOD_UNKNOWN);
 		}
 	}
 }
 
 void
 widow2_die(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker /* unused */,
-		int damage, const vec3_t point /* unused */)
+	int damage, const vec3_t point /* unused */)
 {
 	if (!self)
 	{
@@ -1209,29 +1182,29 @@ widow2_die(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker /* 
 		for (n = 0; n < 2; n++)
 		{
 			ThrowWidowGibLoc(self, "models/objects/gibs/bone/tris.md2", clipped, GIB_ORGANIC,
-					NULL, false);
+				NULL, false);
 		}
 
 		for (n = 0; n < 3; n++)
 		{
 			ThrowWidowGibLoc(self, "models/objects/gibs/sm_meat/tris.md2", clipped, GIB_ORGANIC,
-					NULL, false);
+				NULL, false);
 		}
 
 		for (n = 0; n < 3; n++)
 		{
 			ThrowWidowGibSized(self, "models/monsters/blackwidow2/gib1/tris.md2", clipped,
-					GIB_METALLIC, NULL, 0, false);
+				GIB_METALLIC, NULL, 0, false);
 			ThrowWidowGibSized(self, "models/monsters/blackwidow2/gib2/tris.md2", clipped,
-					GIB_METALLIC, NULL, gi.soundindex("misc/fhit3.wav"), false);
+				GIB_METALLIC, NULL, gi.soundindex("misc/fhit3.wav"), false);
 		}
 
 		for (n = 0; n < 2; n++)
 		{
 			ThrowWidowGibSized(self, "models/monsters/blackwidow2/gib3/tris.md2", clipped,
-					GIB_METALLIC, NULL, 0, false);
+				GIB_METALLIC, NULL, 0, false);
 			ThrowWidowGibSized(self, "models/monsters/blackwidow/gib3/tris.md2", clipped,
-					GIB_METALLIC, NULL, 0, false);
+				GIB_METALLIC, NULL, 0, false);
 		}
 
 		ThrowGib(self, "models/objects/gibs/chest/tris.md2", clipped, GIB_ORGANIC);
@@ -1296,7 +1269,7 @@ Widow2_CheckAttack(edict_t *self)
 		spot2[2] += self->enemy->viewheight;
 
 		tr = gi.trace(spot1, NULL, NULL, spot2, self,
-				CONTENTS_SOLID | CONTENTS_MONSTER | CONTENTS_SLIME |
+			CONTENTS_SOLID | CONTENTS_MONSTER | CONTENTS_SLIME |
 				CONTENTS_LAVA);
 
 		/* do we have a clear shot? */
@@ -1505,7 +1478,7 @@ WidowVelocityForDamage(int damage, vec3_t v)
 
 void
 widow_gib_touch(edict_t *self, edict_t *other /* unused */, const cplane_t *plane /* unused */,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	if (!self)
 	{
@@ -1537,7 +1510,7 @@ ThrowWidowGib(edict_t *self, char *gibname, int damage, gibtype_t type)
 
 static void
 ThrowWidowGibLoc(edict_t *self, char *gibname, int damage,
-		gibtype_t type, const vec3_t startpos, qboolean fade)
+	gibtype_t type, const vec3_t startpos, qboolean fade)
 {
 	if (!self || !gibname)
 	{
@@ -1549,7 +1522,7 @@ ThrowWidowGibLoc(edict_t *self, char *gibname, int damage,
 
 void
 ThrowWidowGibSized(edict_t *self, char *gibname, int damage, gibtype_t type,
-		const vec3_t startpos, int hitsound, qboolean fade)
+	const vec3_t startpos, int hitsound, qboolean fade)
 {
 	if (!self || !gibname)
 	{
@@ -1557,12 +1530,12 @@ ThrowWidowGibSized(edict_t *self, char *gibname, int damage, gibtype_t type,
 	}
 
 	ThrowWidowGibReal(self, gibname, damage, type, startpos,
-			true, hitsound, fade);
+		true, hitsound, fade);
 }
 
 static void
 ThrowWidowGibReal(edict_t *self, char *gibname, int damage, gibtype_t type,
-		const vec3_t startpos, qboolean sized, int hitsound, qboolean fade)
+	const vec3_t startpos, qboolean sized, int hitsound, qboolean fade)
 {
 	edict_t *gib;
 	vec3_t vd;
@@ -1701,13 +1674,13 @@ ThrowSmallStuff(edict_t *self, const vec3_t point)
 	for (n = 0; n < 2; n++)
 	{
 		ThrowWidowGibLoc(self, "models/objects/gibs/sm_meat/tris.md2",
-				300, GIB_ORGANIC, point, false);
+			300, GIB_ORGANIC, point, false);
 	}
 
 	ThrowWidowGibLoc(self, "models/objects/gibs/sm_metal/tris.md2",
-			300, GIB_METALLIC, point, false);
+		300, GIB_METALLIC, point, false);
 	ThrowWidowGibLoc(self, "models/objects/gibs/sm_metal/tris.md2",
-			100, GIB_METALLIC, point, false);
+		100, GIB_METALLIC, point, false);
 }
 
 static void
@@ -1729,19 +1702,19 @@ ThrowMoreStuff(edict_t *self, const vec3_t point)
 	for (n = 0; n < 1; n++)
 	{
 		ThrowWidowGibLoc(self, "models/objects/gibs/sm_meat/tris.md2",
-				300, GIB_ORGANIC, point, false);
+			300, GIB_ORGANIC, point, false);
 	}
 
 	for (n = 0; n < 2; n++)
 	{
 		ThrowWidowGibLoc(self, "models/objects/gibs/sm_metal/tris.md2",
-				300, GIB_METALLIC, point, false);
+			300, GIB_METALLIC, point, false);
 	}
 
 	for (n = 0; n < 3; n++)
 	{
 		ThrowWidowGibLoc(self, "models/objects/gibs/sm_metal/tris.md2",
-				100, GIB_METALLIC, point, false);
+			100, GIB_METALLIC, point, false);
 	}
 }
 
@@ -1831,19 +1804,19 @@ WidowExplode(edict_t *self)
 			for (n = 0; n < 1; n++)
 			{
 				ThrowWidowGib(self, "models/objects/gibs/sm_meat/tris.md2",
-						400, GIB_ORGANIC);
+					400, GIB_ORGANIC);
 			}
 
 			for (n = 0; n < 2; n++)
 			{
 				ThrowWidowGib(self, "models/objects/gibs/sm_metal/tris.md2",
-						100, GIB_METALLIC);
+					100, GIB_METALLIC);
 			}
 
 			for (n = 0; n < 2; n++)
 			{
 				ThrowWidowGib(self, "models/objects/gibs/sm_metal/tris.md2",
-						400, GIB_METALLIC);
+					400, GIB_METALLIC);
 			}
 
 			self->deadflag = DEAD_DEAD;
@@ -1905,19 +1878,19 @@ WidowExplosion1(edict_t *self)
 	for (n = 0; n < 1; n++)
 	{
 		ThrowWidowGibLoc(self, "models/objects/gibs/sm_meat/tris.md2",
-				300, GIB_ORGANIC, startpoint, false);
+			300, GIB_ORGANIC, startpoint, false);
 	}
 
 	for (n = 0; n < 1; n++)
 	{
 		ThrowWidowGibLoc(self, "models/objects/gibs/sm_metal/tris.md2",
-				100, GIB_METALLIC, startpoint, false);
+			100, GIB_METALLIC, startpoint, false);
 	}
 
 	for (n = 0; n < 2; n++)
 	{
 		ThrowWidowGibLoc(self, "models/objects/gibs/sm_metal/tris.md2",
-				300, GIB_METALLIC, startpoint, false);
+			300, GIB_METALLIC, startpoint, false);
 	}
 }
 
@@ -1944,19 +1917,19 @@ WidowExplosion2(edict_t *self)
 	for (n = 0; n < 1; n++)
 	{
 		ThrowWidowGibLoc(self, "models/objects/gibs/sm_meat/tris.md2",
-				300, GIB_ORGANIC, startpoint, false);
+			300, GIB_ORGANIC, startpoint, false);
 	}
 
 	for (n = 0; n < 1; n++)
 	{
 		ThrowWidowGibLoc(self, "models/objects/gibs/sm_metal/tris.md2",
-				100, GIB_METALLIC, startpoint, false);
+			100, GIB_METALLIC, startpoint, false);
 	}
 
 	for (n = 0; n < 2; n++)
 	{
 		ThrowWidowGibLoc(self, "models/objects/gibs/sm_metal/tris.md2",
-				300, GIB_METALLIC, startpoint, false);
+			300, GIB_METALLIC, startpoint, false);
 	}
 }
 
@@ -1983,19 +1956,19 @@ WidowExplosion3(edict_t *self)
 	for (n = 0; n < 1; n++)
 	{
 		ThrowWidowGibLoc(self, "models/objects/gibs/sm_meat/tris.md2",
-				300, GIB_ORGANIC, startpoint, false);
+			300, GIB_ORGANIC, startpoint, false);
 	}
 
 	for (n = 0; n < 1; n++)
 	{
 		ThrowWidowGibLoc(self, "models/objects/gibs/sm_metal/tris.md2",
-				100, GIB_METALLIC, startpoint, false);
+			100, GIB_METALLIC, startpoint, false);
 	}
 
 	for (n = 0; n < 2; n++)
 	{
 		ThrowWidowGibLoc(self, "models/objects/gibs/sm_metal/tris.md2",
-				300, GIB_METALLIC, startpoint, false);
+			300, GIB_METALLIC, startpoint, false);
 	}
 }
 
@@ -2022,19 +1995,19 @@ WidowExplosion4(edict_t *self)
 	for (n = 0; n < 1; n++)
 	{
 		ThrowWidowGibLoc(self, "models/objects/gibs/sm_meat/tris.md2",
-				300, GIB_ORGANIC, startpoint, false);
+			300, GIB_ORGANIC, startpoint, false);
 	}
 
 	for (n = 0; n < 1; n++)
 	{
 		ThrowWidowGibLoc(self, "models/objects/gibs/sm_metal/tris.md2",
-				100, GIB_METALLIC, startpoint, false);
+			100, GIB_METALLIC, startpoint, false);
 	}
 
 	for (n = 0; n < 2; n++)
 	{
 		ThrowWidowGibLoc(self, "models/objects/gibs/sm_metal/tris.md2",
-				300, GIB_METALLIC, startpoint, false);
+			300, GIB_METALLIC, startpoint, false);
 	}
 }
 
@@ -2061,19 +2034,19 @@ WidowExplosion5(edict_t *self)
 	for (n = 0; n < 1; n++)
 	{
 		ThrowWidowGibLoc(self, "models/objects/gibs/sm_meat/tris.md2",
-				300, GIB_ORGANIC, startpoint, false);
+			300, GIB_ORGANIC, startpoint, false);
 	}
 
 	for (n = 0; n < 1; n++)
 	{
 		ThrowWidowGibLoc(self, "models/objects/gibs/sm_metal/tris.md2",
-				100, GIB_METALLIC, startpoint, false);
+			100, GIB_METALLIC, startpoint, false);
 	}
 
 	for (n = 0; n < 2; n++)
 	{
 		ThrowWidowGibLoc(self, "models/objects/gibs/sm_metal/tris.md2",
-				300, GIB_METALLIC, startpoint, false);
+			300, GIB_METALLIC, startpoint, false);
 	}
 }
 
@@ -2100,19 +2073,19 @@ WidowExplosion6(edict_t *self)
 	for (n = 0; n < 1; n++)
 	{
 		ThrowWidowGibLoc(self, "models/objects/gibs/sm_meat/tris.md2",
-				300, GIB_ORGANIC, startpoint, false);
+			300, GIB_ORGANIC, startpoint, false);
 	}
 
 	for (n = 0; n < 1; n++)
 	{
 		ThrowWidowGibLoc(self, "models/objects/gibs/sm_metal/tris.md2",
-				100, GIB_METALLIC, startpoint, false);
+			100, GIB_METALLIC, startpoint, false);
 	}
 
 	for (n = 0; n < 2; n++)
 	{
 		ThrowWidowGibLoc(self, "models/objects/gibs/sm_metal/tris.md2",
-				300, GIB_METALLIC, startpoint, false);
+			300, GIB_METALLIC, startpoint, false);
 	}
 }
 
@@ -2139,19 +2112,19 @@ WidowExplosion7(edict_t *self)
 	for (n = 0; n < 1; n++)
 	{
 		ThrowWidowGibLoc(self, "models/objects/gibs/sm_meat/tris.md2",
-				300, GIB_ORGANIC, startpoint, false);
+			300, GIB_ORGANIC, startpoint, false);
 	}
 
 	for (n = 0; n < 1; n++)
 	{
 		ThrowWidowGibLoc(self, "models/objects/gibs/sm_metal/tris.md2",
-				100, GIB_METALLIC, startpoint, false);
+			100, GIB_METALLIC, startpoint, false);
 	}
 
 	for (n = 0; n < 2; n++)
 	{
 		ThrowWidowGibLoc(self, "models/objects/gibs/sm_metal/tris.md2",
-				300, GIB_METALLIC, startpoint, false);
+			300, GIB_METALLIC, startpoint, false);
 	}
 }
 
@@ -2176,12 +2149,12 @@ WidowExplosionLeg(edict_t *self)
 	gi.multicast(self->s.origin, MULTICAST_ALL);
 
 	ThrowWidowGibSized(self, "models/monsters/blackwidow2/gib2/tris.md2",
-			200, GIB_METALLIC, startpoint, gi.soundindex("misc/fhit3.wav"),
-			false);
+		200, GIB_METALLIC, startpoint, gi.soundindex("misc/fhit3.wav"),
+		false);
 	ThrowWidowGibLoc(self, "models/objects/gibs/sm_meat/tris.md2",
-			300, GIB_ORGANIC, startpoint, false);
+		300, GIB_ORGANIC, startpoint, false);
 	ThrowWidowGibLoc(self, "models/objects/gibs/sm_metal/tris.md2",
-			100, GIB_METALLIC, startpoint, false);
+		100, GIB_METALLIC, startpoint, false);
 
 	G_ProjectSource2(self->s.origin, offset2, f, r, u, startpoint);
 
@@ -2191,12 +2164,12 @@ WidowExplosionLeg(edict_t *self)
 	gi.multicast(self->s.origin, MULTICAST_ALL);
 
 	ThrowWidowGibSized(self, "models/monsters/blackwidow2/gib1/tris.md2",
-			300, GIB_METALLIC, startpoint, gi.soundindex("misc/fhit3.wav"),
-			false);
+		300, GIB_METALLIC, startpoint, gi.soundindex("misc/fhit3.wav"),
+		false);
 	ThrowWidowGibLoc(self, "models/objects/gibs/sm_meat/tris.md2",
-			300, GIB_ORGANIC, startpoint, false);
+		300, GIB_ORGANIC, startpoint, false);
 	ThrowWidowGibLoc(self, "models/objects/gibs/sm_metal/tris.md2",
-			100, GIB_METALLIC, startpoint, false);
+		100, GIB_METALLIC, startpoint, false);
 }
 
 static void
@@ -2222,7 +2195,7 @@ ThrowArm1(edict_t *self)
 	for (n = 0; n < 2; n++)
 	{
 		ThrowWidowGibLoc(self, "models/objects/gibs/sm_metal/tris.md2",
-				100, GIB_METALLIC, startpoint, false);
+			100, GIB_METALLIC, startpoint, false);
 	}
 }
 
@@ -2241,8 +2214,8 @@ ThrowArm2(edict_t *self)
 	G_ProjectSource2(self->s.origin, offset1, f, r, u, startpoint);
 
 	ThrowWidowGibSized(self, "models/monsters/blackwidow2/gib4/tris.md2",
-			200, GIB_METALLIC, startpoint, gi.soundindex("misc/fhit3.wav"),
-			false);
+		200, GIB_METALLIC, startpoint, gi.soundindex("misc/fhit3.wav"),
+		false);
 	ThrowWidowGibLoc(self, "models/objects/gibs/sm_meat/tris.md2",
-			300, GIB_ORGANIC, startpoint, false);
+		300, GIB_ORGANIC, startpoint, false);
 }

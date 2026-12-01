@@ -21,11 +21,10 @@
 
 #include "header/local.h"
 
-static image_t		*r_whitetexture_mip = NULL;
-static image_t		r_images[MAX_TEXTURES];
-static int		numr_images;
-static int		image_max = 0;
-
+static image_t *r_whitetexture_mip = NULL;
+static image_t r_images[MAX_TEXTURES];
+static int numr_images;
+static int image_max = 0;
 
 /*
 ===============
@@ -35,15 +34,15 @@ R_ImageList_f
 void
 R_ImageList_f(void)
 {
-	int		i, used, texels;
-	image_t	*image;
-	qboolean	freeup;
+	int i, used, texels;
+	image_t *image;
+	qboolean freeup;
 
 	Com_Printf("------------------\n");
 	texels = 0;
 	used = 0;
 
-	for (i=0, image=r_images ; i<numr_images ; i++, image++)
+	for (i = 0, image = r_images; i < numr_images; i++, image++)
 	{
 		char *in_use = "";
 
@@ -55,24 +54,24 @@ R_ImageList_f(void)
 
 		if (image->registration_sequence <= 0)
 			continue;
-		texels += image->width*image->height;
+		texels += image->width * image->height;
 		switch (image->type)
 		{
-		case it_skin:
-			Com_Printf("M");
-			break;
-		case it_sprite:
-			Com_Printf("S");
-			break;
-		case it_wall:
-			Com_Printf("W");
-			break;
-		case it_pic:
-			Com_Printf("P");
-			break;
-		default:
-			Com_Printf(" ");
-			break;
+			case it_skin:
+				Com_Printf("M");
+				break;
+			case it_sprite:
+				Com_Printf("S");
+				break;
+			case it_wall:
+				Com_Printf("W");
+				break;
+			case it_pic:
+				Com_Printf("P");
+				break;
+			default:
+				Com_Printf(" ");
+				break;
 		}
 
 		Com_Printf(" %3i %3i : %s (%dx%d) %s\n",
@@ -90,11 +89,11 @@ R_ImageList_f(void)
 static image_t *
 R_FindFreeImage(const char *name)
 {
-	image_t		*image;
-	int			i;
+	image_t *image;
+	int i;
 
 	// find a free image_t
-	for (i=0, image=r_images ; i<numr_images ; i++,image++)
+	for (i = 0, image = r_images; i < numr_images; i++, image++)
 	{
 		if (!image->registration_sequence)
 		{
@@ -125,7 +124,7 @@ R_FindFreeImage(const char *name)
 }
 
 static void
-R_ImageShrink(const byte* src, byte *dst, int width, int realwidth, int height, int realheight)
+R_ImageShrink(const byte *src, byte *dst, int width, int realwidth, int height, int realheight)
 {
 	int x, y;
 	float xstep, ystep;
@@ -133,12 +132,12 @@ R_ImageShrink(const byte* src, byte *dst, int width, int realwidth, int height, 
 	xstep = (float)width / realwidth;
 	ystep = (float)height / realheight;
 
-	for (y=0; y<realheight; y++)
+	for (y = 0; y < realheight; y++)
 	{
-		for (x=0; x<realwidth; x++)
+		for (x = 0; x < realwidth; x++)
 		{
 			// inplace update
-			dst[x + y * realwidth] = src[(int)(x * xstep)  + (int)(y * ystep) * width];
+			dst[x + y * realwidth] = src[(int)(x * xstep) + (int)(y * ystep) * width];
 		}
 	}
 }
@@ -148,11 +147,11 @@ R_RestoreMips(image_t *image, int min_mips)
 {
 	int i;
 
-	for (i=min_mips; i<(NUM_MIPS-1); i++)
+	for (i = min_mips; i < (NUM_MIPS - 1); i++)
 	{
 		R_ImageShrink(image->pixels[i], image->pixels[i + 1],
-			      image->width >> i, image->width >> (i + 1),
-			      image->height >> i, image->height >> (i + 1));
+			image->width >> i, image->width >> (i + 1),
+			image->height >> i, image->height >> (i + 1));
 	}
 }
 
@@ -162,7 +161,7 @@ R_GetImageMipsSize(size_t mip1_size)
 	size_t full_size = 0;
 	int i;
 
-	for (i=0; i<NUM_MIPS; i++)
+	for (i = 0; i < NUM_MIPS; i++)
 	{
 		full_size += mip1_size >> (i * 2);
 	}
@@ -174,10 +173,9 @@ R_RestoreImagePointers(image_t *image, int min_mips)
 {
 	int i;
 
-	for (i=min_mips; i<NUM_MIPS-1; i++)
+	for (i = min_mips; i < NUM_MIPS - 1; i++)
 	{
-		image->pixels[i + 1] = image->pixels[i] + (
-			image->width * image->height / (1 << (i * 2)));
+		image->pixels[i + 1] = image->pixels[i] + (image->width * image->height / (1 << (i * 2)));
 	}
 	image->mip_levels = NUM_MIPS;
 }
@@ -193,8 +191,8 @@ Get_BestImageSize(const image_t *image, int *req_width, int *req_height)
 	for (i = 0; i < (image->mip_levels - 1); i++)
 	{
 		if (image->pixels[i] &&
-		    ((width / 2) < *req_width ||
-		    (height / 2) < *req_height))
+			((width / 2) < *req_width ||
+				(height / 2) < *req_height))
 		{
 			*req_width = width;
 			*req_height = height;
@@ -224,21 +222,22 @@ byte *d_16to8table = NULL; // 16 to 8 bit conversion table
 int
 R_ConvertRGBColor(unsigned color)
 {
-	YQ2_ALIGNAS_TYPE(unsigned) byte rgbcolor[4];
+	YQ2_ALIGNAS_TYPE(unsigned)
+	byte rgbcolor[4];
 	unsigned int r, g, b, c;
 
 	*(int *)rgbcolor = color;
-	r = ( rgbcolor[0] >> 3 ) & 31;
-	g = ( rgbcolor[1] >> 2 ) & 63;
-	b = ( rgbcolor[2] >> 3 ) & 31;
+	r = (rgbcolor[0] >> 3) & 31;
+	g = (rgbcolor[1] >> 2) & 63;
+	b = (rgbcolor[2] >> 3) & 31;
 
-	c = r | ( g << 5 ) | ( b << 11 );
+	c = r | (g << 5) | (b << 11);
 
 	return d_16to8table[c & 0xFFFF];
 }
 
 void
-R_Convert32To8bit(const byte* pic_in, pixel_t* pic_out, size_t size,
+R_Convert32To8bit(const byte *pic_in, pixel_t *pic_out, size_t size,
 	qboolean transparent)
 {
 	size_t i;
@@ -246,17 +245,17 @@ R_Convert32To8bit(const byte* pic_in, pixel_t* pic_out, size_t size,
 	if (!d_16to8table)
 		return;
 
-	for (i=0; i < size; i++)
+	for (i = 0; i < size; i++)
 	{
 		if (pic_in[3] > 128 || !transparent)
 		{
 			unsigned int r, g, b, c;
 
-			r = ( pic_in[0] >> 3 ) & 31;
-			g = ( pic_in[1] >> 2 ) & 63;
-			b = ( pic_in[2] >> 3 ) & 31;
+			r = (pic_in[0] >> 3) & 31;
+			g = (pic_in[1] >> 2) & 63;
+			b = (pic_in[2] >> 3) & 31;
 
-			c = r | ( g << 5 ) | ( b << 11 );
+			c = r | (g << 5) | (b << 11);
 
 			pic_out[i] = d_16to8table[c & 0xFFFF];
 		}
@@ -279,8 +278,8 @@ static image_t *
 R_LoadPic8(const char *name, const byte *pic, int width, int realwidth, int height, int realheight,
 	size_t data_size, imagetype_t type)
 {
-	image_t	*image;
-	size_t	size, full_size;
+	image_t *image;
+	size_t size, full_size;
 
 	size = (size_t)width * height;
 
@@ -298,7 +297,7 @@ R_LoadPic8(const char *name, const byte *pic, int width, int realwidth, int heig
 		return NULL;
 	}
 
-	strcpy (image->name, name);
+	strcpy(image->name, name);
 	image->registration_sequence = registration_sequence;
 
 	image->width = width;
@@ -329,7 +328,7 @@ R_LoadPic8(const char *name, const byte *pic, int width, int realwidth, int heig
 	{
 		size_t i;
 
-		for (i=0 ; i<size ; i++)
+		for (i = 0; i < size; i++)
 		{
 			if (image->pixels[0][i] == TRANSPARENT_COLOR)
 			{
@@ -369,8 +368,8 @@ R_LoadPic(const char *name, const byte *pic, int width, int realwidth, int heigh
 	/* Code used with HIColor calls */
 	if (bits == 32)
 	{
-		image_t	*image = NULL;
-		byte	*pic8;
+		image_t *image = NULL;
+		byte *pic8;
 
 		pic8 = malloc(data_size);
 		if (!pic8)
@@ -383,7 +382,7 @@ R_LoadPic(const char *name, const byte *pic, int width, int realwidth, int heigh
 		if (width != realwidth || height != realheight)
 		{
 			// temporary place for shrinked image
-			byte* pic32 = NULL;
+			byte *pic32 = NULL;
 			// temporary image memory size
 			int uploadwidth, uploadheight;
 
@@ -425,17 +424,17 @@ R_LoadPic(const char *name, const byte *pic, int width, int realwidth, int heigh
 			else
 			{
 				R_Convert32To8bit(pic, pic8, data_size, type != it_wall);
-				image = R_LoadPic8 (name, pic8,
-						width, realwidth,
-						height, realheight,
-						data_size, type);
+				image = R_LoadPic8(name, pic8,
+					width, realwidth,
+					height, realheight,
+					data_size, type);
 			}
 			free(pic32);
 		}
 		else
 		{
 			R_Convert32To8bit(pic, pic8, data_size, type != it_wall);
-			image = R_LoadPic8 (name, pic8,
+			image = R_LoadPic8(name, pic8,
 				width, realwidth,
 				height, realheight,
 				data_size, type);
@@ -450,7 +449,7 @@ R_LoadPic(const char *name, const byte *pic, int width, int realwidth, int heigh
 		if (r_scale8bittextures->value && type == it_pic)
 		{
 			byte *scaled = NULL;
-			image_t	*image;
+			image_t *image;
 
 			scaled = malloc((size_t)width * height * 4);
 			if (!scaled)
@@ -472,12 +471,11 @@ R_LoadPic(const char *name, const byte *pic, int width, int realwidth, int heigh
 		{
 			if ((width != realwidth) &&
 				(height != realheight) &&
-				type != it_pic
-			)
+				type != it_pic)
 			{
 				/* image could be prescalled */
 				byte *scaled = NULL;
-				image_t	*image;
+				image_t *image;
 
 				scaled = malloc((size_t)realwidth * realheight);
 				if (!scaled)
@@ -495,7 +493,7 @@ R_LoadPic(const char *name, const byte *pic, int width, int realwidth, int heigh
 			}
 			else
 			{
-				return R_LoadPic8 (name, pic,
+				return R_LoadPic8(name, pic,
 					width, realwidth,
 					height, realheight,
 					data_size, type);
@@ -536,11 +534,11 @@ R_ApplyLight(pixel_t pix, const light3_t light)
 	b_b = d_8to24table[i_b * 4 + 2];
 
 	/* convert back to indexed color */
-	b_r = ( b_r >> 3 ) & 31;
-	b_g = ( b_g >> 2 ) & 63;
-	b_b = ( b_b >> 3 ) & 31;
+	b_r = (b_r >> 3) & 31;
+	b_g = (b_g >> 2) & 63;
+	b_b = (b_b >> 3) & 31;
 
-	i_c = b_r | ( b_g << 5 ) | ( b_b << 11 );
+	i_c = b_r | (b_g << 5) | (b_b << 11);
 
 	return d_16to8table[i_c & 0xFFFF];
 }
@@ -552,11 +550,11 @@ R_FindImage
 Finds or loads the given image or NULL
 ===============
 */
-image_t	*
+image_t *
 R_FindImage(const char *originname, imagetype_t type)
 {
 	char namewe[256], name[256] = {0};
-	const char* ext;
+	const char *ext;
 	image_t *image;
 	size_t len;
 	int i;
@@ -596,7 +594,7 @@ R_FindImage(const char *originname, imagetype_t type)
 	namewe[len] = 0;
 
 	// look for it
-	for (i=0, image=r_images ; i<numr_images ; i++,image++)
+	for (i = 0, image = r_images; i < numr_images; i++, image++)
 	{
 		if (!strcmp(name, image->name))
 		{
@@ -630,10 +628,10 @@ will be freed.
 void
 R_FreeUnusedImages(void)
 {
-	int		i;
-	image_t	*image;
+	int i;
+	image_t *image;
 
-	for (i=0, image=r_images ; i<numr_images ; i++, image++)
+	for (i = 0, image = r_images; i < numr_images; i++, image++)
 	{
 		if (image->registration_sequence == registration_sequence)
 		{
@@ -644,7 +642,7 @@ R_FreeUnusedImages(void)
 		if (image->type == it_pic)
 			continue; // don't free pics
 		// free it
-		free (image->pixels[0]); // the other mip levels just follow
+		free(image->pixels[0]); // the other mip levels just follow
 		memset(image, 0, sizeof(*image));
 	}
 }
@@ -652,8 +650,8 @@ R_FreeUnusedImages(void)
 qboolean
 R_ImageHasFreeSpace(void)
 {
-	int		i, used;
-	image_t	*image;
+	int i, used;
+	image_t *image;
 
 	used = 0;
 
@@ -663,7 +661,7 @@ R_ImageHasFreeSpace(void)
 			continue;
 		if (image->registration_sequence == registration_sequence)
 		{
-			used ++;
+			used++;
 		}
 	}
 
@@ -676,15 +674,16 @@ R_ImageHasFreeSpace(void)
 	return (numr_images + used) < MAX_TEXTURES;
 }
 
-static struct texture_buffer {
-	image_t	image;
-	byte	buffer[4096];
+static struct texture_buffer
+{
+	image_t image;
+	byte buffer[4096];
 } r_notexture_buffer, r_whitetexture_buffer;
 
 static void
 R_InitNoTexture(void)
 {
-	int	m;
+	int m;
 
 	// create a simple checkerboard texture for the default
 	r_notexture_mip = &r_notexture_buffer.image;
@@ -695,16 +694,16 @@ R_InitNoTexture(void)
 	r_notexture_mip->pixels[0] = r_notexture_buffer.buffer;
 	R_RestoreImagePointers(r_notexture_mip, 0);
 
-	for (m=0 ; m<NUM_MIPS ; m++)
+	for (m = 0; m < NUM_MIPS; m++)
 	{
-		int		x, y;
-		byte	*dest;
+		int x, y;
+		byte *dest;
 
 		dest = r_notexture_mip->pixels[m];
-		for (y=0 ; y< (16>>m) ; y++)
-			for (x=0 ; x< (16>>m) ; x++)
+		for (y = 0; y < (16 >> m); y++)
+			for (x = 0; x < (16 >> m); x++)
 			{
-				if (  (y< (8>>m) ) ^ (x< (8>>m) ) )
+				if ((y < (8 >> m)) ^ (x < (8 >> m)))
 
 					*dest++ = d_16to8table[0x0000];
 				else
@@ -756,8 +755,8 @@ R_InitImages(void)
 	R_PicPathCacheClean();
 	ri.VID_GetPalette(&vid_colormap, (unsigned *)d_8to24table);
 	ri.VID_GetPalette24to8(d_8to24table, &d_16to8table);
-	vid_alphamap = vid_colormap + 64*256;
-	R_InitTextures ();
+	vid_alphamap = vid_colormap + 64 * 256;
+	R_InitTextures();
 }
 
 /*
@@ -768,10 +767,10 @@ R_ShutdownImages
 void
 R_ShutdownImages(void)
 {
-	int	i;
-	image_t	*image;
+	int i;
+	image_t *image;
 
-	for (i=0, image=r_images ; i<numr_images ; i++, image++)
+	for (i = 0, image = r_images; i < numr_images; i++, image++)
 	{
 		if (!image->registration_sequence)
 			continue; // free texture

@@ -58,7 +58,7 @@ qboolean stdin_active = true;
 static qboolean color_active = false;
 
 // Console logfile
-extern FILE	*logfile;
+extern FILE *logfile;
 
 // Config dir name
 char cfgdir[MAX_OSPATH] = CFGDIRNAME;
@@ -66,7 +66,8 @@ static qboolean user_cfgdir = false;
 
 /* ================================================================ */
 
-void setCustomCfgDir(const char* dir)
+void
+setCustomCfgDir(const char *dir)
 {
 	Q_strlcpy(cfgdir, dir, MAX_OSPATH);
 	user_cfgdir = true;
@@ -90,7 +91,6 @@ Sys_Error(const char *error, ...)
 		Com_Printf("%s: change stdin to blocking %s\n",
 			__func__, strerror(errno));
 	}
-
 
 #ifndef DEDICATED_ONLY
 	CL_Shutdown();
@@ -160,7 +160,6 @@ Sys_Init(void)
 	}
 
 	Sys_ConsoleOutput("Terminal has no colors support.\n");
-
 }
 
 /* ================================================================ */
@@ -195,7 +194,7 @@ Sys_ConsoleInput(void)
 
 	len = read(0, text, sizeof(text));
 
-	if (len == 0)   /* eof! */
+	if (len == 0) /* eof! */
 	{
 		stdin_active = false;
 		return NULL;
@@ -276,14 +275,14 @@ Sys_Microseconds(void)
 
 #endif // not __APPLE__
 
-	if(first.tv_sec == 0)
+	if (first.tv_sec == 0)
 	{
 		long long nsec = now.tv_nsec;
 		long long sec = now.tv_sec;
 		// set back first by 1ms so neither this function nor Sys_Milliseconds()
 		// (which calls this) will ever return 0
 		nsec -= 1000000;
-		if(nsec < 0)
+		if (nsec < 0)
 		{
 			nsec += 1000000000ll; // 1s in ns => definitely positive now
 			--sec;
@@ -296,19 +295,19 @@ Sys_Microseconds(void)
 	long long sec = now.tv_sec - first.tv_sec;
 	long long nsec = now.tv_nsec - first.tv_nsec;
 
-	if(nsec < 0)
+	if (nsec < 0)
 	{
 		nsec += 1000000000ll; // 1s in ns
 		--sec;
 	}
 
-	return sec*1000000ll + nsec/1000ll;
+	return sec * 1000000ll + nsec / 1000ll;
 }
 
 int
 Sys_Milliseconds(void)
 {
-	return (int)(Sys_Microseconds()/1000ll);
+	return (int)(Sys_Microseconds() / 1000ll);
 }
 
 void
@@ -471,7 +470,7 @@ Sys_GetGameAPI(void *parms, void *rerelease_parms, qboolean *rerelease)
 
 		if (!path)
 		{
-			return NULL;     /* couldn't find one anywhere */
+			return NULL; /* couldn't find one anywhere */
 		}
 
 		snprintf(name, MAX_OSPATH, "%s/%s", path, gamename);
@@ -511,7 +510,7 @@ Sys_GetGameAPI(void *parms, void *rerelease_parms, qboolean *rerelease)
 			Com_Printf("Loading library: %s\n: ", name);
 
 			path = (char *)dlerror();
-			str_p = strchr(path, ':');   /* skip the path (already shown) */
+			str_p = strchr(path, ':'); /* skip the path (already shown) */
 
 			if (str_p == NULL)
 			{
@@ -592,15 +591,17 @@ Sys_GetHomeDir()
 
 	if (!dir[0])
 	{
-		const char* home = getenv("HOME");
+		const char *home = getenv("HOME");
 
-		if (!home) {
+		if (!home)
+		{
 			// uh-oh
 			return NULL;
 		}
 
 #ifndef __HAIKU__
-		if (user_cfgdir) {
+		if (user_cfgdir)
+		{
 			// custom cfgdir was set by the user: ~/{cfgdir}
 			Com_sprintf(dir, MAX_OSPATH, "%s/%s/", home, cfgdir);
 			Sys_Mkdir(dir);
@@ -611,16 +612,20 @@ Sys_GetHomeDir()
 		Com_sprintf(dir, MAX_OSPATH, "%s/.%s/", home, CFGDIRNAME_SHORT);
 
 #ifdef USE_XDG
-		if (Sys_IsDir(dir)) {
+		if (Sys_IsDir(dir))
+		{
 			Com_Printf("%s: Found old home dir, ignoring $XDG_DATA_HOME/%s\n", __func__, cfgdir);
 			return dir;
 		}
 
 		// XDG dir: XDG_DATA_HOME/{cfgdir}
-		const char* datahome = getenv("XDG_DATA_HOME");
-		if (datahome) {
+		const char *datahome = getenv("XDG_DATA_HOME");
+		if (datahome)
+		{
 			Com_sprintf(dir, MAX_OSPATH, "%s/%s/", datahome, cfgdir);
-		} else {
+		}
+		else
+		{
 			Com_sprintf(dir, MAX_OSPATH, "%s/.local/share/%s/", home, cfgdir);
 		}
 #endif
@@ -628,7 +633,6 @@ Sys_GetHomeDir()
 #else // HAIKU
 		Com_sprintf(dir, MAX_OSPATH, "%s/config/settings/%s/", home, cfgdir);
 #endif
-
 	}
 
 	Sys_Mkdir(dir);
@@ -708,7 +712,7 @@ Sys_GetProcAddress(void *handle, const char *sym)
 		static void *global_namespace = NULL;
 
 		if (global_namespace == NULL)
-			global_namespace = dlopen(NULL, RTLD_GLOBAL|RTLD_LAZY);
+			global_namespace = dlopen(NULL, RTLD_GLOBAL | RTLD_LAZY);
 
 		return dlsym(global_namespace, sym);
 #endif

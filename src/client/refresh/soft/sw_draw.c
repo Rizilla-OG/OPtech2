@@ -25,9 +25,8 @@
 static image_t *draw_chars; // 8*8 graphic characters
 static qboolean draw_chars_has_alt;
 
-
 image_t *
-RE_Draw_FindPic (const char *name)
+RE_Draw_FindPic(const char *name)
 {
 	return R_FindPic(name, (findimage_t)R_FindImage);
 }
@@ -39,9 +38,8 @@ Draw_InitLocal(void)
 
 	draw_chars = R_LoadConsoleChars((findimage_t)R_FindImage);
 	/* Heretic 2 uses more than 128 symbols in image */
-	draw_chars_has_alt = (draw_chars && (
-		strcmp(draw_chars->name, "pics/misc/conchars.m8") &&
-		strcmp(draw_chars->name, "pics/misc/conchars.m32")));
+	draw_chars_has_alt = (draw_chars && (strcmp(draw_chars->name, "pics/misc/conchars.m8") &&
+											strcmp(draw_chars->name, "pics/misc/conchars.m32")));
 }
 
 /*
@@ -56,7 +54,7 @@ RE_Draw_CharScaled(int x, int y, int c, float scale)
 	const byte *pic_pixels;
 	pixel_t *dest;
 
-	iscale = (int) scale;
+	iscale = (int)scale;
 
 	if (iscale < 1)
 	{
@@ -85,7 +83,7 @@ RE_Draw_CharScaled(int x, int y, int c, float scale)
 		return; /* totally off screen */
 	}
 
-	if ( ( y + 8 ) > vid_buffer_height )	// status text was missing in sw...
+	if ((y + 8) > vid_buffer_height) // status text was missing in sw...
 	{
 		return;
 	}
@@ -98,10 +96,10 @@ RE_Draw_CharScaled(int x, int y, int c, float scale)
 	pic_pixels = Get_BestImageSize(draw_chars, &width, &height);
 
 	sscale = width / draw_chars->asset_width;
-	pic_pixels += ((row<<10) * sscale + (col<<3)) * sscale;
+	pic_pixels += ((row << 10) * sscale + (col << 3)) * sscale;
 
 	if (y < 0)
-	{	// clipped
+	{ // clipped
 		drawline = 8 + y;
 		pic_pixels -= width * y * sscale;
 		y = 0;
@@ -124,7 +122,7 @@ RE_Draw_CharScaled(int x, int y, int c, float scale)
 
 	drawline = drawline * scale;
 
-	for (v=0 ; v < drawline; v++, dest += vid_buffer_width)
+	for (v = 0; v < drawline; v++, dest += vid_buffer_width)
 	{
 		int f, fstep, u, sv;
 		const byte *source;
@@ -135,9 +133,9 @@ RE_Draw_CharScaled(int x, int y, int c, float scale)
 		fstep = (width << SHIFT16XYZ) / (scale * draw_chars->asset_width);
 		for (u = 0; u < (8 * iscale); u++)
 		{
-			if (source[f>>16] != TRANSPARENT_COLOR)
+			if (source[f >> 16] != TRANSPARENT_COLOR)
 			{
-				dest[u] = source[f>>16];
+				dest[u] = source[f >> 16];
 			}
 			f += fstep;
 		}
@@ -180,7 +178,7 @@ src: source image (font atlas)
 */
 static void
 RE_Draw_TexRect(int x, int y, int w, int h, float s0, float t0, float sw, float th,
-	const image_t* src)
+	const image_t *src)
 {
 	int pic_height, pic_width, dy;
 	const byte *pic_pixels;
@@ -267,7 +265,7 @@ RE_Draw_GetPicSize(int *w, int *h, const char *name)
 {
 	const image_t *image;
 
-	image = R_FindPic (name, (findimage_t)R_FindImage);
+	image = R_FindPic(name, (findimage_t)R_FindImage);
 	if (!image)
 	{
 		*w = *h = -1;
@@ -326,7 +324,7 @@ RE_Draw_StretchPicImplementation(int x, int y, int w, int h, const image_t *pic)
 				int sv;
 
 				sv = (skip + v) * pic_height / h;
-				memcpy (dest, pic_pixels + sv*pic_width, w);
+				memcpy(dest, pic_pixels + sv * pic_width, w);
 			}
 		}
 		else
@@ -340,13 +338,13 @@ RE_Draw_StretchPicImplementation(int x, int y, int w, int h, const image_t *pic)
 			{
 				int f, fstep, u, sv;
 
-				sv = (skip + v) * pic_height/h;
-				source = pic_pixels + sv*pic_width;
+				sv = (skip + v) * pic_height / h;
+				source = pic_pixels + sv * pic_width;
 				f = 0;
 				fstep = (pic_width << SHIFT16XYZ) / w;
 				for (u = 0; u < w; u++)
 				{
-					dest[u] = source[f>>16];
+					dest[u] = source[f >> 16];
 					f += fstep;
 				}
 
@@ -355,7 +353,7 @@ RE_Draw_StretchPicImplementation(int x, int y, int w, int h, const image_t *pic)
 					const pixel_t *dest_orig;
 					int pu, i;
 
-					pu = Q_min(height-v, picupscale);
+					pu = Q_min(height - v, picupscale);
 					dest_orig = dest;
 
 					// copy first line to fill whole sector
@@ -363,7 +361,7 @@ RE_Draw_StretchPicImplementation(int x, int y, int w, int h, const image_t *pic)
 					{
 						// go to next line
 						dest += vid_buffer_width;
-						memcpy (dest, dest_orig, w);
+						memcpy(dest, dest_orig, w);
 					}
 
 					// skip updated lines
@@ -401,16 +399,16 @@ RE_Draw_StretchPicImplementation(int x, int y, int w, int h, const image_t *pic)
 			{
 				int f, fstep, u, sv;
 
-				sv = (skip + v) * pic_height/h;
-				source = pic_pixels + sv*pic_width;
+				sv = (skip + v) * pic_height / h;
+				source = pic_pixels + sv * pic_width;
 				f = 0;
 				fstep = (pic_width << SHIFT16XYZ) / w;
 
 				for (u = 0; u < w; u++)
 				{
-					if (source[f>>16] != TRANSPARENT_COLOR)
+					if (source[f >> 16] != TRANSPARENT_COLOR)
 					{
-						dest[u] = source[f>>16];
+						dest[u] = source[f >> 16];
 					}
 					f += fstep;
 				}
@@ -424,7 +422,7 @@ RE_Draw_StretchPic(int x, int y, int w, int h, const char *name)
 {
 	const image_t *pic;
 
-	pic = R_FindPic (name, (findimage_t)R_FindImage);
+	pic = R_FindPic(name, (findimage_t)R_FindImage);
 	if (!pic)
 	{
 		if (!R_PicIgnored(name))
@@ -434,7 +432,7 @@ RE_Draw_StretchPic(int x, int y, int w, int h, const char *name)
 		return;
 	}
 
-	RE_Draw_StretchPicImplementation (x, y, w, h, pic);
+	RE_Draw_StretchPicImplementation(x, y, w, h, pic);
 }
 
 void
@@ -573,7 +571,7 @@ RE_Draw_PicScaled(int x, int y, const char *name, float scale, const char *altte
 {
 	const image_t *pic;
 
-	pic = R_FindPic (name, (findimage_t)R_FindImage);
+	pic = R_FindPic(name, (findimage_t)R_FindImage);
 	if (!pic)
 	{
 		if (alttext && alttext[0])
@@ -590,7 +588,7 @@ RE_Draw_PicScaled(int x, int y, const char *name, float scale, const char *altte
 		return;
 	}
 
-	RE_Draw_StretchPicImplementation (
+	RE_Draw_StretchPicImplementation(
 		x, y,
 		scale * pic->asset_width, scale * pic->asset_height,
 		pic);
@@ -685,9 +683,12 @@ RE_Draw_PicScaledCol(int x, int y, const char *name, float scale, const vec3_t c
 			unsigned int g = (unsigned int)(255.0f * lum * color[1]);
 			unsigned int b = (unsigned int)(255.0f * lum * color[2]);
 
-			if (r > 255) r = 255;
-			if (g > 255) g = 255;
-			if (b > 255) b = 255;
+			if (r > 255)
+				r = 255;
+			if (g > 255)
+				g = 255;
+			if (b > 255)
+				b = 255;
 
 			r = (r >> 3) & 31;
 			g = (g >> 2) & 63;
@@ -707,7 +708,7 @@ refresh window.
 =============
 */
 void
-RE_Draw_TileClear (int x, int y, int w, int h, const char *name)
+RE_Draw_TileClear(int x, int y, int w, int h, const char *name)
 {
 	const byte *psrc;
 	pixel_t *pdest;
@@ -742,7 +743,7 @@ RE_Draw_TileClear (int x, int y, int w, int h, const char *name)
 	VID_DamageBuffer(x, y);
 	VID_DamageBuffer(x + w, y + h);
 
-	pic = R_FindPic (name, (findimage_t)R_FindImage);
+	pic = R_FindPic(name, (findimage_t)R_FindImage);
 	if (!pic)
 	{
 		if (!R_PicIgnored(name))
@@ -763,7 +764,6 @@ RE_Draw_TileClear (int x, int y, int w, int h, const char *name)
 		}
 	}
 }
-
 
 /*
 =============
@@ -809,7 +809,7 @@ RE_Draw_Fill(int x, int y, int w, int h, int c)
 	VID_DamageBuffer(x + w, y + h);
 
 	dest = vid_buffer + y * vid_buffer_width + x;
-	for (v = 0 ; v < h; v++, dest += vid_buffer_width)
+	for (v = 0; v < h; v++, dest += vid_buffer_width)
 	{
 		memset(dest, c, w);
 	}
@@ -877,12 +877,12 @@ RE_Draw_FillColor(int x, int y, int w, int h, const float *rgba)
 void
 RE_Draw_FadeScreen(void)
 {
-	int x,y;
+	int x, y;
 
 	VID_DamageBuffer(0, 0);
 	VID_DamageBuffer(vid_buffer_width, vid_buffer_height);
 
-	for (y = 0 ; y < vid_buffer_height; y++)
+	for (y = 0; y < vid_buffer_height; y++)
 	{
 		pixel_t *pbuf;
 		int t;

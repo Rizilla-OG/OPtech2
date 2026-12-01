@@ -76,7 +76,7 @@ StrLenUTF8(const char *src)
 
 		src += size;
 
-		symbols ++;
+		symbols++;
 	}
 
 	return symbols;
@@ -95,7 +95,7 @@ Bitmap_Draw
 =================
 */
 static void
-Bitmap_Draw(menubitmap_s * item)
+Bitmap_Draw(menubitmap_s *item)
 {
 	const char *pic;
 
@@ -236,21 +236,21 @@ Field_Draw(menufield_s *f)
 	Q_strlcpy(tempbuffer, f->buffer + i, n);
 
 	Draw_CharScaled(x + (16 * scale),
-			(y - 4) * scale, 18, scale);
+		(y - 4) * scale, 18, scale);
 	Draw_CharScaled(x + 16 * scale,
-			(y + 4) * scale, 24, scale);
+		(y + 4) * scale, 24, scale);
 
 	Draw_CharScaled(x + (24 * scale) + (f->visible_length * (8 * scale)),
-			(y - 4) * scale, 20, scale);
+		(y - 4) * scale, 20, scale);
 	Draw_CharScaled(x + (24 * scale) + (f->visible_length * (8 * scale)),
-			(y + 4) * scale, 26, scale);
+		(y + 4) * scale, 26, scale);
 
 	for (i = 0; i < f->visible_length; i++)
 	{
 		Draw_CharScaled(x + (24 * scale) + (i * 8 * scale),
-				(y - 4) * scale, 19, scale);
+			(y - 4) * scale, 19, scale);
 		Draw_CharScaled(x + (24 * scale) + (i * 8 * scale),
-				(y + 4) * scale, 25, scale);
+			(y + 4) * scale, 25, scale);
 	}
 
 	Menu_DrawString(x + (24 * scale),
@@ -457,10 +457,10 @@ Menu_AdjustCursor(menuframework_s *menu, int dir)
 
 	/* it's not in a valid spot, so crawl in the direction
 	   indicated until we find a valid spot */
-    int cursor = menu->nitems;
+	int cursor = menu->nitems;
 
-    while (cursor-- > 0)
-    {
+	while (cursor-- > 0)
+	{
 		citem = Menu_ItemAtCursor(menu);
 
 		if (citem)
@@ -535,7 +535,7 @@ Menu_Draw(menuframework_s *menu)
 				SpinControl_Draw((menulist_s *)menu->items[i]);
 				break;
 			case MTYPE_BITMAP:
-				Bitmap_Draw(( menubitmap_s * )menu->items[i]);
+				Bitmap_Draw((menubitmap_s *)menu->items[i]);
 				break;
 			case MTYPE_ACTION:
 				Action_Draw((menuaction_s *)menu->items[i]);
@@ -604,7 +604,7 @@ Menu_DrawStatusBar(const char *string)
 	if (string)
 	{
 		int l = (int)StrLenUTF8(string);
-		int col = (VID_WIDTH / 2) - (l*8 / 2) * scale;
+		int col = (VID_WIDTH / 2) - (l * 8 / 2) * scale;
 
 		Draw_Fill(0, VID_HEIGHT - 8 * scale, VID_WIDTH, 8 * scale, 4);
 		Menu_DrawString(col, VID_HEIGHT / scale - 8, string);
@@ -705,7 +705,7 @@ Menu_DrawTextBox(int x, int y, int width, int lines)
 			Menu_DrawCharacter(cx * scale, cy * scale, 5);
 		}
 
-		Menu_DrawCharacter(cx * scale, cy *scale + 8 * scale, 8);
+		Menu_DrawCharacter(cx * scale, cy * scale + 8 * scale, 8);
 		width -= 1;
 		cx += 8;
 	}
@@ -943,7 +943,7 @@ Separator_Draw(menuseparator_s *s)
 static qboolean
 Slider_DoSlide(menuslider_s *s, int dir)
 {
-	const float step = (s->slidestep)? s->slidestep : 0.1f;
+	const float step = (s->slidestep) ? s->slidestep : 0.1f;
 	float value;
 	float sign = 1.0f;
 
@@ -954,7 +954,7 @@ Slider_DoSlide(menuslider_s *s, int dir)
 
 	value = Cvar_VariableValue(s->cvar);
 
-	if (s->abs && value < 0)	// absolute value treatment
+	if (s->abs && value < 0) // absolute value treatment
 	{
 		value = -value;
 		sign = -1.0f;
@@ -1023,13 +1023,13 @@ Slider_Draw(menuslider_s *s)
 		}
 
 		range = (ClampCvar(s->minvalue, s->maxvalue, value) - s->minvalue) /
-			(s->maxvalue - s->minvalue);
+				(s->maxvalue - s->minvalue);
 
 		Draw_CharScaled(x_rcol + (int)((SLIDER_RANGE * scale - 1) * 8 * range) + 8,
 			y * scale, 131, scale);
 
 		Com_sprintf(buffer, sizeof(buffer),
-			(s->printformat)? s->printformat : "%.1f", value);
+			(s->printformat) ? s->printformat : "%.1f", value);
 		Menu_DrawString(x_rcol + ((SLIDER_RANGE + 2) * scale * 8),
 			y, buffer);
 	}

@@ -26,7 +26,7 @@
 
 /* For mremap() - must be before sys/mman.h include! */
 #if defined(__linux__) && !defined(_GNU_SOURCE)
- #define _GNU_SOURCE
+#define _GNU_SOURCE
 #endif
 
 #include <sys/mman.h>
@@ -37,13 +37,13 @@
 #include "../../../common/header/common.h"
 
 #if defined(__FreeBSD__) || defined(__OpenBSD__)
- #include <machine/param.h>
- #define MAP_ANONYMOUS MAP_ANON
+#include <machine/param.h>
+#define MAP_ANONYMOUS MAP_ANON
 #endif
 
 #if defined(__APPLE__)
- #include <sys/types.h>
- #define MAP_ANONYMOUS MAP_ANON
+#include <sys/types.h>
+#define MAP_ANONYMOUS MAP_ANON
 #endif
 
 byte *membase;
@@ -62,13 +62,13 @@ Hunk_Begin(int maxsize)
 	int prot = PROT_READ | PROT_WRITE;
 
 #if defined(MAP_ALIGNED_SUPER)
-	const size_t hgpagesize = 1UL<<21;
+	const size_t hgpagesize = 1UL << 21;
 	size_t page_size = sysconf(_SC_PAGESIZE);
 
 	/* Archs supported has 2MB for super pages size */
 	if (maxhunksize >= hgpagesize)
 	{
-		maxhunksize = (maxhunksize & ~(page_size-1)) + page_size;
+		maxhunksize = (maxhunksize & ~(page_size - 1)) + page_size;
 		flags |= MAP_ALIGNED_SUPER;
 	}
 #endif
@@ -131,10 +131,10 @@ Hunk_End(void)
 #elif defined(__NetBSD__)
 	n = (byte *)mremap(membase, maxhunksize, NULL, curhunksize + sizeof(size_t), 0);
 #else
-	#ifndef round_page
-		size_t page_size = sysconf(_SC_PAGESIZE);
-		#define round_page(x) ((((size_t)(x)) + page_size-1) & ~(page_size-1))
-	#endif
+#ifndef round_page
+	size_t page_size = sysconf(_SC_PAGESIZE);
+#define round_page(x) ((((size_t)(x)) + page_size - 1) & ~(page_size - 1))
+#endif
 
 	size_t old_size = round_page(maxhunksize);
 	size_t new_size = round_page(curhunksize + sizeof(size_t));
@@ -184,4 +184,3 @@ Hunk_Free(void *base)
 		}
 	}
 }
-

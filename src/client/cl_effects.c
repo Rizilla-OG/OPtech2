@@ -127,8 +127,7 @@ CL_AddMuzzleFlash(void)
 			dl->color[2] = 0;
 			Com_sprintf(soundname, sizeof(soundname), "weapons/machgf%db.wav",
 				(randk() % 5) + 1);
-			S_StartSound(NULL, i, CHAN_WEAPON, S_RegisterSound(
-						soundname), volume, ATTN_NORM, 0);
+			S_StartSound(NULL, i, CHAN_WEAPON, S_RegisterSound(soundname), volume, ATTN_NORM, 0);
 			break;
 		case MZ_SHOTGUN:
 			dl->color[0] = 1;
@@ -153,42 +152,36 @@ CL_AddMuzzleFlash(void)
 			dl->color[2] = 0;
 			Com_sprintf(soundname, sizeof(soundname), "weapons/machgf%db.wav",
 				(randk() % 5) + 1);
-			S_StartSound(NULL, i, CHAN_WEAPON, S_RegisterSound(
-						soundname), volume, ATTN_NORM, 0);
+			S_StartSound(NULL, i, CHAN_WEAPON, S_RegisterSound(soundname), volume, ATTN_NORM, 0);
 			break;
 		case MZ_CHAINGUN2:
 			dl->radius = 225.0f + (randk() & 31);
 			dl->color[0] = 1;
 			dl->color[1] = 0.5;
 			dl->color[2] = 0;
-			dl->die = cl.time + 0.1;  /* long delay */
+			dl->die = cl.time + 0.1; /* long delay */
 			Com_sprintf(soundname, sizeof(soundname), "weapons/machgf%db.wav",
 				(randk() % 5) + 1);
-			S_StartSound(NULL, i, CHAN_WEAPON, S_RegisterSound(
-						soundname), volume, ATTN_NORM, 0);
+			S_StartSound(NULL, i, CHAN_WEAPON, S_RegisterSound(soundname), volume, ATTN_NORM, 0);
 			Com_sprintf(soundname, sizeof(soundname), "weapons/machgf%db.wav",
 				(randk() % 5) + 1);
-			S_StartSound(NULL, i, CHAN_WEAPON, S_RegisterSound(
-						soundname), volume, ATTN_NORM, 0.05);
+			S_StartSound(NULL, i, CHAN_WEAPON, S_RegisterSound(soundname), volume, ATTN_NORM, 0.05);
 			break;
 		case MZ_CHAINGUN3:
 			dl->radius = 250.0f + (randk() & 31);
 			dl->color[0] = 1;
 			dl->color[1] = 1;
 			dl->color[2] = 0;
-			dl->die = cl.time + 0.1;  /* long delay */
+			dl->die = cl.time + 0.1; /* long delay */
 			Com_sprintf(soundname, sizeof(soundname), "weapons/machgf%db.wav",
 				(randk() % 5) + 1);
-			S_StartSound(NULL, i, CHAN_WEAPON, S_RegisterSound(
-						soundname), volume, ATTN_NORM, 0);
+			S_StartSound(NULL, i, CHAN_WEAPON, S_RegisterSound(soundname), volume, ATTN_NORM, 0);
 			Com_sprintf(soundname, sizeof(soundname), "weapons/machgf%db.wav",
 				(randk() % 5) + 1);
-			S_StartSound(NULL, i, CHAN_WEAPON, S_RegisterSound(
-						soundname), volume, ATTN_NORM, 0.033f);
+			S_StartSound(NULL, i, CHAN_WEAPON, S_RegisterSound(soundname), volume, ATTN_NORM, 0.033f);
 			Com_sprintf(soundname, sizeof(soundname), "weapons/machgf%db.wav",
 				(randk() % 5) + 1);
-			S_StartSound(NULL, i, CHAN_WEAPON, S_RegisterSound(
-						soundname), volume, ATTN_NORM, 0.066f);
+			S_StartSound(NULL, i, CHAN_WEAPON, S_RegisterSound(soundname), volume, ATTN_NORM, 0.066f);
 			break;
 		case MZ_RAILGUN:
 			dl->color[0] = 0.5;
@@ -369,15 +362,9 @@ CL_AddMuzzleFlash2Effect(int entnum, int flash_number)
 
 	/* locate the origin */
 	AngleVectors(ent->current.angles, forward, right, NULL);
-	origin[0] = ent->current.origin[0] + forward[0] *
-				monster_flash_offset[flash_number][0] + right[0] *
-				monster_flash_offset[flash_number][1];
-	origin[1] = ent->current.origin[1] + forward[1] *
-				monster_flash_offset[flash_number][0] + right[1] *
-				monster_flash_offset[flash_number][1];
-	origin[2] = ent->current.origin[2] + forward[2] *
-				monster_flash_offset[flash_number][0] + right[2] *
-				monster_flash_offset[flash_number][1] +
+	origin[0] = ent->current.origin[0] + forward[0] * monster_flash_offset[flash_number][0] + right[0] * monster_flash_offset[flash_number][1];
+	origin[1] = ent->current.origin[1] + forward[1] * monster_flash_offset[flash_number][0] + right[1] * monster_flash_offset[flash_number][1];
+	origin[2] = ent->current.origin[2] + forward[2] * monster_flash_offset[flash_number][0] + right[2] * monster_flash_offset[flash_number][1] +
 				monster_flash_offset[flash_number][2];
 
 	dl = CL_AllocDlight(entnum);
@@ -1000,7 +987,8 @@ CL_TeleporterParticles(const entity_xstate_t *ent)
 }
 
 /* Marsaglia 1972 rejection method */
-static void RandomDir(vec3_t dir)
+static void
+RandomDir(vec3_t dir)
 {
 	float x, y, s, a;
 
@@ -1025,7 +1013,7 @@ CL_TeleporterParticles2(const entity_xstate_t *ent)
 	for (i = 0; i < 8; i++)
 	{
 		cparticle_t *p;
-		vec3_t      dir;
+		vec3_t dir;
 
 		p = CL_AllocParticle();
 		if (!p)
@@ -1056,13 +1044,13 @@ CL_CombineColors(unsigned int basecolor, unsigned int finalcolor, float scale)
 	int a_step, b_step, c_step, d_step;
 
 	// get colors
-	a_beg = (basecolor >> 0 ) & 0xff;
-	b_beg = (basecolor >> 8 ) & 0xff;
+	a_beg = (basecolor >> 0) & 0xff;
+	b_beg = (basecolor >> 8) & 0xff;
 	c_beg = (basecolor >> 16) & 0xff;
 	d_beg = (basecolor >> 24) & 0xff;
 
-	a_end = (finalcolor >> 0 ) & 0xff;
-	b_end = (finalcolor >> 8 ) & 0xff;
+	a_end = (finalcolor >> 0) & 0xff;
+	b_end = (finalcolor >> 8) & 0xff;
 	c_end = (finalcolor >> 16) & 0xff;
 	d_end = (finalcolor >> 24) & 0xff;
 
@@ -2318,7 +2306,7 @@ CL_EntityEvent(entity_xstate_t *ent)
 
 			if (cl_footsteps->value)
 			{
-				vec3_t mins = {0, 0, 0}, maxs = {0, 0, 0}, dir = { 0, 0, -1000000 };
+				vec3_t mins = {0, 0, 0}, maxs = {0, 0, 0}, dir = {0, 0, -1000000};
 				struct sfx_s *sfx = NULL;
 				trace_t trace;
 				trace = CM_BoxTrace(ent->origin, dir, mins, maxs, 0, MASK_DEADSOLID);
@@ -2334,7 +2322,7 @@ CL_EntityEvent(entity_xstate_t *ent)
 				}
 
 				S_StartSound(NULL, ent->number, CHAN_BODY,
-						sfx, 1, ATTN_NORM, 0);
+					sfx, 1, ATTN_NORM, 0);
 			}
 
 			break;
@@ -2415,7 +2403,7 @@ CL_FlameEffects(const vec3_t origin)
 	count = randk() & 0xF;
 
 	/* Particles going down */
-	for(n = 0; n < count; n++)
+	for (n = 0; n < count; n++)
 	{
 		cparticle_t *p;
 		int j;
@@ -2432,7 +2420,7 @@ CL_FlameEffects(const vec3_t origin)
 		p->alpha = 1.0;
 		p->alphavel = -1.0 / (1 + frandk() * 0.2);
 		p->color = CL_CombineColors(0xff007fef, 0xff003bb7,
-					(float)(randk() & 15) / 15.0);
+			(float)(randk() & 15) / 15.0);
 
 		for (j = 0; j < 3; j++)
 		{
@@ -2464,8 +2452,8 @@ CL_FlameEffects(const vec3_t origin)
 		p->alpha = 1.0;
 		p->alphavel = -1.0 / (1 + frandk() * 0.5);
 		p->color = CL_CombineColors(0xff0000ff, 0xff002f2f,
-					(float)(randk() & 15) / 15.0);
-		for (j=0 ; j<3 ; j++)
+			(float)(randk() & 15) / 15.0);
+		for (j = 0; j < 3; j++)
 		{
 			p->org[j] = origin[j] + crandk() * 3;
 		}
@@ -2547,7 +2535,7 @@ CL_DebugTrail(const vec3_t start, const vec3_t end)
 
 void
 CL_SmokeTrail(const vec3_t start, const vec3_t end, unsigned int basecolor, unsigned int finalcolor,
-		int spacing)
+	int spacing)
 {
 	vec3_t move;
 	vec3_t vec;
@@ -2580,7 +2568,6 @@ CL_SmokeTrail(const vec3_t start, const vec3_t end, unsigned int basecolor, unsi
 		p->alphavel = -1.0f / (1 + frandk() * 0.5f);
 		p->color = CL_CombineColors(basecolor, finalcolor,
 			(float)(randk() & 15) / 15.0);
-
 
 		for (j = 0; j < 3; j++)
 		{
@@ -2801,7 +2788,7 @@ CL_Heatbeam(vec3_t start, vec3_t forward)
  */
 void
 CL_ParticleSteamEffect(vec3_t org, vec3_t dir, unsigned int basecolor, unsigned int finalcolor,
-		int count, int magnitude)
+	int count, int magnitude)
 {
 	int i;
 	float time;
@@ -3127,8 +3114,7 @@ CL_PowerSplash(void)
 		0xff00ff00,
 		0xff0fe723,
 		0xff1bd33f,
-		0xff27bb53
-	};
+		0xff27bb53};
 	int entnum, type, i;
 	centity_t *ent;
 
@@ -3308,7 +3294,7 @@ CL_ColorExplosionParticles(const vec3_t org, unsigned int basecolor, unsigned in
  */
 void
 CL_ParticleSmokeEffect(const vec3_t org, vec3_t dir, unsigned int basecolor, unsigned int finalcolor,
-		int count, int magnitude)
+	int count, int magnitude)
 {
 	int i, j;
 	cparticle_t *p;

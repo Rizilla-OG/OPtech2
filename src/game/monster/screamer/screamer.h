@@ -322,4 +322,4 @@
 #define FRAME_deathc5 299
 #define FRAME_deathc6 300
 
-#define MODEL_SCALE		1.000000
+#define MODEL_SCALE 1.000000

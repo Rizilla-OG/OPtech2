@@ -48,21 +48,23 @@ qvksampler_t vk_current_sampler = S_MIPMAP_LINEAR;
 qvksampler_t vk_current_lmap_sampler = S_MIPMAP_LINEAR;
 
 /* internal helper */
-static VkImageAspectFlags getDepthStencilAspect(VkFormat depthFormat)
+static VkImageAspectFlags
+getDepthStencilAspect(VkFormat depthFormat)
 {
 	switch (depthFormat)
 	{
-	case VK_FORMAT_D32_SFLOAT_S8_UINT:
-	case VK_FORMAT_D24_UNORM_S8_UINT:
-	case VK_FORMAT_D16_UNORM_S8_UINT:
-		return VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT;
-	default:
-		return VK_IMAGE_ASPECT_DEPTH_BIT;
+		case VK_FORMAT_D32_SFLOAT_S8_UINT:
+		case VK_FORMAT_D24_UNORM_S8_UINT:
+		case VK_FORMAT_D16_UNORM_S8_UINT:
+			return VK_IMAGE_ASPECT_DEPTH_BIT | VK_IMAGE_ASPECT_STENCIL_BIT;
+		default:
+			return VK_IMAGE_ASPECT_DEPTH_BIT;
 	}
 }
 
 /* internal helper */
-static void transitionImageLayout(const VkCommandBuffer *cmdBuffer, const VkQueue *queue, const qvktexture_t *texture, const VkImageLayout oldLayout, const VkImageLayout newLayout)
+static void
+transitionImageLayout(const VkCommandBuffer *cmdBuffer, const VkQueue *queue, const qvktexture_t *texture, const VkImageLayout oldLayout, const VkImageLayout newLayout)
 {
 	VkPipelineStageFlags srcStage = 0;
 	VkPipelineStageFlags dstStage = 0;
@@ -78,8 +80,7 @@ static void transitionImageLayout(const VkCommandBuffer *cmdBuffer, const VkQueu
 		.subresourceRange.baseMipLevel = 0, // no mip mapping levels
 		.subresourceRange.baseArrayLayer = 0,
 		.subresourceRange.layerCount = 1,
-		.subresourceRange.levelCount = texture->mipLevels
-	};
+		.subresourceRange.levelCount = texture->mipLevels};
 
 	if (newLayout == VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL)
 	{
@@ -171,7 +172,8 @@ static void transitionImageLayout(const VkCommandBuffer *cmdBuffer, const VkQueu
 }
 
 /* internal helper */
-static void generateMipmaps(const VkCommandBuffer *cmdBuffer, const qvktexture_t *texture, uint32_t width, uint32_t height)
+static void
+generateMipmaps(const VkCommandBuffer *cmdBuffer, const qvktexture_t *texture, uint32_t width, uint32_t height)
 {
 	int32_t mipWidth = width;
 	int32_t mipHeight = height;
@@ -186,8 +188,7 @@ static void generateMipmaps(const VkCommandBuffer *cmdBuffer, const qvktexture_t
 		.subresourceRange.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
 		.subresourceRange.levelCount = 1,
 		.subresourceRange.baseArrayLayer = 0,
-		.subresourceRange.layerCount = 1
-	};
+		.subresourceRange.layerCount = 1};
 
 	// copy rescaled mip data between consecutive levels (each higher level is half the size of the previous level)
 	for (uint32_t i = 1; i < texture->mipLevels; ++i)
@@ -205,15 +206,15 @@ static void generateMipmaps(const VkCommandBuffer *cmdBuffer, const qvktexture_t
 			.srcSubresource.mipLevel = i - 1,
 			.srcSubresource.baseArrayLayer = 0,
 			.srcSubresource.layerCount = 1,
-			.srcOffsets[0] = { 0, 0, 0 },
-			.srcOffsets[1] = { mipWidth, mipHeight, 1 },
+			.srcOffsets[0] = {0, 0, 0},
+			.srcOffsets[1] = {mipWidth, mipHeight, 1},
 			.dstSubresource.aspectMask = VK_IMAGE_ASPECT_COLOR_BIT,
 			.dstSubresource.mipLevel = i,
 			.dstSubresource.baseArrayLayer = 0,
 			.dstSubresource.layerCount = 1,
-			.dstOffsets[0] = { 0, 0, 0 },
-			.dstOffsets[1] = { mipWidth > 1 ? mipWidth >> 1 : 1,
-							  mipHeight > 1 ? mipHeight >> 1 : 1, 1 } // each mip level is half the size of the previous level
+			.dstOffsets[0] = {0, 0, 0},
+			.dstOffsets[1] = {mipWidth > 1 ? mipWidth >> 1 : 1,
+				mipHeight > 1 ? mipHeight >> 1 : 1, 1} // each mip level is half the size of the previous level
 		};
 
 		// src image == dst image, because we're blitting between different mip levels of the same image
@@ -228,8 +229,10 @@ static void generateMipmaps(const VkCommandBuffer *cmdBuffer, const qvktexture_t
 		vkCmdPipelineBarrier(*cmdBuffer, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_FRAGMENT_SHADER_BIT, 0, 0, NULL, 0, NULL, 1, &imgBarrier);
 
 		// avoid zero-sized mip levels
-		if (mipWidth > 1)  mipWidth >>= 1;
-		if (mipHeight > 1) mipHeight >>= 1;
+		if (mipWidth > 1)
+			mipWidth >>= 1;
+		if (mipHeight > 1)
+			mipHeight >>= 1;
 	}
 
 	imgBarrier.srcAccessMask = VK_ACCESS_TRANSFER_WRITE_BIT;
@@ -287,9 +290,8 @@ createTextureImage(qvktexture_t *dstTex, const byte *data, uint32_t width, uint3
 		.imageSubresource.mipLevel = 0,
 		.imageSubresource.baseArrayLayer = 0,
 		.imageSubresource.layerCount = 1,
-		.imageOffset = { 0, 0, 0 },
-		.imageExtent = { width, height, 1 }
-	};
+		.imageOffset = {0, 0, 0},
+		.imageExtent = {width, height, 1}};
 
 	vkCmdCopyBufferToImage(command_buffer, staging_buffer, dstTex->resource.image,
 		VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &region);
@@ -334,13 +336,13 @@ QVk_CreateImageView(const VkImage *image, VkImageAspectFlags aspectFlags, VkImag
 		.subresourceRange.baseArrayLayer = 0,
 		.subresourceRange.baseMipLevel = 0,
 		.subresourceRange.layerCount = 1,
-		.subresourceRange.levelCount = mipLevels
-	};
+		.subresourceRange.levelCount = mipLevels};
 
 	return vkCreateImageView(vk_device.logical, &ivCreateInfo, NULL, imageView);
 }
 
-VkResult QVk_CreateImage(uint32_t width, uint32_t height, VkFormat format, VkImageTiling tiling, VkImageUsageFlags usage, qvktexture_t *texture)
+VkResult
+QVk_CreateImage(uint32_t width, uint32_t height, VkFormat format, VkImageTiling tiling, VkImageUsageFlags usage, qvktexture_t *texture)
 {
 	VkMemoryPropertyFlags mem_skip = 0;
 	VkImageCreateInfo imageInfo = {
@@ -357,10 +359,9 @@ VkResult QVk_CreateImage(uint32_t width, uint32_t height, VkFormat format, VkIma
 		.usage = usage,
 		.sharingMode = VK_SHARING_MODE_EXCLUSIVE,
 		.samples = texture->sampleCount,
-		.flags = 0
-	};
+		.flags = 0};
 
-	uint32_t queueFamilies[] = { (uint32_t)vk_device.gfxFamilyIndex, (uint32_t)vk_device.transferFamilyIndex };
+	uint32_t queueFamilies[] = {(uint32_t)vk_device.gfxFamilyIndex, (uint32_t)vk_device.transferFamilyIndex};
 	if (vk_device.gfxFamilyIndex != vk_device.transferFamilyIndex)
 	{
 		imageInfo.sharingMode = VK_SHARING_MODE_CONCURRENT;
@@ -485,8 +486,7 @@ QVk_CreateTexture(qvktexture_t *texture, const byte *data, uint32_t width, uint3
 		.pNext = NULL,
 		.descriptorPool = vk_descriptorPool,
 		.descriptorSetCount = 1,
-		.pSetLayouts = &vk_samplerDescSetLayout
-	};
+		.pSetLayouts = &vk_samplerDescSetLayout};
 
 	VK_VERIFY(vkAllocateDescriptorSets(vk_device.logical, &dsAllocInfo, &texture->descriptorSet));
 
@@ -520,9 +520,8 @@ QVk_UpdateTextureData(qvktexture_t *texture, const byte *data, uint32_t offset_x
 		.imageSubresource.mipLevel = 0,
 		.imageSubresource.baseArrayLayer = 0,
 		.imageSubresource.layerCount = 1,
-		.imageOffset = { offset_x, offset_y, 0 },
-		.imageExtent = { width, height, 1 }
-	};
+		.imageOffset = {offset_x, offset_y, 0},
+		.imageExtent = {width, height, 1}};
 
 	vkCmdCopyBufferToImage(command_buffer, staging_buffer, texture->resource.image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &region);
 
@@ -612,8 +611,7 @@ QVk_ReadPixels(uint8_t *dstBuffer, const VkOffset2D *offset, const VkExtent2D *e
 		.subresourceRange.baseMipLevel = 0,
 		.subresourceRange.baseArrayLayer = 0,
 		.subresourceRange.layerCount = 1,
-		.subresourceRange.levelCount = 1
-	};
+		.subresourceRange.levelCount = 1};
 
 	vkCmdPipelineBarrier(cmdBuffer, VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT, 0, 0, NULL, 0, NULL, 1, &imgBarrier);
 
@@ -625,9 +623,8 @@ QVk_ReadPixels(uint8_t *dstBuffer, const VkOffset2D *offset, const VkExtent2D *e
 		.imageSubresource.mipLevel = 0,
 		.imageSubresource.baseArrayLayer = 0,
 		.imageSubresource.layerCount = 1,
-		.imageOffset = { offset->x, offset->y, 0 },
-		.imageExtent = { extent->width, extent->height, 1 }
-	};
+		.imageOffset = {offset->x, offset->y, 0},
+		.imageExtent = {extent->width, extent->height, 1}};
 
 	// copy the swapchain image
 	vkCmdCopyImageToBuffer(cmdBuffer, vk_swapchain.images[vk_imageIndex], VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, buff.buffer, 1, &region);
@@ -703,14 +700,14 @@ Vk_ImageList_f(void)
 	}
 
 	Com_Printf("Total texel count (not counting mipmaps): %i in %d images\n",
-			texels, img_loaded);
+		texels, img_loaded);
 	freeup = Vk_ImageHasFreeSpace();
 	Com_Printf("Used %d of %d / %d images%s.\n",
 		used, image_max, MAX_TEXTURES, freeup ? ", has free space" : "");
 }
 
 /* textures for storing scrap image data (tiny image atlas) */
-static qvktexture_t vk_scrapTextures[MAX_SCRAPS] = { QVVKTEXTURE_INIT };
+static qvktexture_t vk_scrapTextures[MAX_SCRAPS] = {QVVKTEXTURE_INIT};
 
 typedef struct
 {
@@ -719,22 +716,21 @@ typedef struct
 } vkmode_t;
 
 static vkmode_t modes[] = {
-	{"VK_NEAREST", S_NEAREST },
-	{"VK_LINEAR", S_LINEAR },
-	{"VK_MIPMAP_NEAREST", S_MIPMAP_NEAREST },
-	{"VK_MIPMAP_LINEAR", S_MIPMAP_LINEAR }
-};
+	{"VK_NEAREST", S_NEAREST},
+	{"VK_LINEAR", S_LINEAR},
+	{"VK_MIPMAP_NEAREST", S_MIPMAP_NEAREST},
+	{"VK_MIPMAP_LINEAR", S_MIPMAP_LINEAR}};
 
 #define NUM_VK_MODES ARRLEN(modes)
 
 void
 Vk_TextureMode(const char *string)
 {
-	int		i,j;
-	image_t	*image;
+	int i, j;
+	image_t *image;
 	static char prev_mode[32] = "VK_MIPMAP_LINEAR";
-	const char* nolerplist = r_nolerp_list->string;
-	const char* lerplist = r_lerp_list->string;
+	const char *nolerplist = r_nolerp_list->string;
+	const char *lerplist = r_lerp_list->string;
 	qboolean unfiltered2D = r_2D_unfiltered->value != 0;
 
 	for (i = 0; i < NUM_VK_MODES; i++)
@@ -810,7 +806,7 @@ Vk_TextureMode(const char *string)
 void
 Vk_LmapTextureMode(const char *string)
 {
-	int		i,j;
+	int i, j;
 	static char prev_mode[32] = "VK_MIPMAP_LINEAR";
 
 	for (i = 0; i < NUM_VK_MODES; i++)
@@ -854,13 +850,13 @@ lighting range
 static void
 Vk_LightScaleTexture(byte *in, int inwidth, int inheight)
 {
-	int		i, c;
-	byte	*p;
+	int i, c;
+	byte *p;
 
 	p = (byte *)in;
 
 	c = inwidth * inheight;
-	for (i = 0; i < c; i++, p+=4)
+	for (i = 0; i < c; i++, p += 4)
 	{
 		p[0] = overbrightable[intensitytable[p[0]]];
 		p[1] = overbrightable[intensitytable[p[1]]];
@@ -923,7 +919,7 @@ Vk_Upload32Native(byte *data, size_t width, size_t height, imagetype_t type,
 		}
 
 		ResizeSTB(data, width, height,
-				  *texBuffer, scaled_width, scaled_height);
+			*texBuffer, scaled_width, scaled_height);
 	}
 
 	*upload_width = scaled_width;
@@ -1016,7 +1012,7 @@ Vk_Scrap_Upload(void)
 
 		if (vk_scrapTextures[texnum].resource.image != VK_NULL_HANDLE)
 		{
-			QVk_UpdateTextureData(&vk_scrapTextures[texnum], (byte*)texBuffer,
+			QVk_UpdateTextureData(&vk_scrapTextures[texnum], (byte *)texBuffer,
 				0, 0, upload_width, upload_height);
 		}
 		else
@@ -1027,7 +1023,7 @@ Vk_Scrap_Upload(void)
 
 			QVVKTEXTURE_CLEAR(vk_scrapTextures[texnum]);
 			// don't use linear filtering for scrap 0 - this fixes display issues for the dot crosshair and makes it look consistent across different values of hudscale cvar
-			QVk_CreateTexture(&vk_scrapTextures[texnum], (byte*)texBuffer,
+			QVk_CreateTexture(&vk_scrapTextures[texnum], (byte *)texBuffer,
 				upload_width, upload_height,
 				(default2Dnolerp || (texnum < MAX_SCRAPS_NOLERP)) ? S_NEAREST : vk_current_sampler, false);
 			QVk_DebugSetObjectName((uint64_t)vk_scrapTextures[texnum].resource.image,
@@ -1052,12 +1048,12 @@ Vk_Scrap_Upload(void)
  */
 image_t *
 Vk_LoadPic(const char *name, byte *pic, int width, int realwidth,
-	   int height, int realheight, size_t data_size, imagetype_t type,
-	   int bits)
+	int height, int realheight, size_t data_size, imagetype_t type,
+	int bits)
 {
 	int upload_width, upload_height;
-	const char* nolerplist = r_nolerp_list->string;
-	const char* lerplist = r_lerp_list->string;
+	const char *nolerplist = r_nolerp_list->string;
+	const char *lerplist = r_lerp_list->string;
 	qboolean nolerp = false;
 	image_t *image;
 
@@ -1131,7 +1127,7 @@ Vk_LoadPic(const char *name, byte *pic, int width, int realwidth,
 	}
 
 	// update count of loaded images
-	img_loaded ++;
+	img_loaded++;
 	if (r_validation->value > 0)
 	{
 		Com_Printf("%s: Load %s[%d]\n", __func__, image->name, img_loaded);
@@ -1155,7 +1151,7 @@ Vk_LoadPic(const char *name, byte *pic, int width, int realwidth,
 
 		if (bits == 32)
 		{
-			texnum = Scrap_AllocBlock(width, height, &x, &y, (unsigned*)pic, nolerp ? 0 : MAX_SCRAPS_NOLERP);
+			texnum = Scrap_AllocBlock(width, height, &x, &y, (unsigned *)pic, nolerp ? 0 : MAX_SCRAPS_NOLERP);
 		}
 		else if (bits == 8)
 		{
@@ -1234,9 +1230,12 @@ Vk_LoadPic(const char *name, byte *pic, int width, int realwidth,
 				if (!image_converted)
 					return NULL;
 
-				if (scale == 3) {
+				if (scale == 3)
+				{
 					scale3x(pic, image_converted, width, height);
-				} else {
+				}
+				else
+				{
 					scale2x(pic, image_converted, width, height);
 				}
 
@@ -1258,7 +1257,7 @@ Vk_LoadPic(const char *name, byte *pic, int width, int realwidth,
 				image->type, &texBuffer, &upload_width, &upload_height);
 		}
 
-		image->upload_width = upload_width;		// after power of 2 and scales
+		image->upload_width = upload_width; // after power of 2 and scales
 		image->upload_height = upload_height;
 		image->sl = 0;
 		image->sh = 1;
@@ -1267,7 +1266,7 @@ Vk_LoadPic(const char *name, byte *pic, int width, int realwidth,
 
 		assert(texBuffer != NULL);
 
-		QVk_CreateTexture(&image->vk_texture, (byte*)texBuffer,
+		QVk_CreateTexture(&image->vk_texture, (byte *)texBuffer,
 			image->upload_width, image->upload_height,
 			nolerp ? S_NEAREST : vk_current_sampler, (type == it_sky));
 		QVk_DebugSetObjectName((uint64_t)image->vk_texture.resource.image,
@@ -1295,7 +1294,7 @@ image_t *
 Vk_FindImage(const char *originname, imagetype_t type)
 {
 	char namewe[256], name[256] = {0};
-	const char* ext;
+	const char *ext;
 	image_t *image;
 	size_t len;
 	int i;
@@ -1361,8 +1360,8 @@ RE_RegisterSkin(const char *name)
 qboolean
 Vk_ImageHasFreeSpace(void)
 {
-	int		i, used;
-	image_t	*image;
+	int i, used;
+	image_t *image;
 
 	used = 0;
 
@@ -1372,7 +1371,7 @@ Vk_ImageHasFreeSpace(void)
 			continue;
 		if (image->registration_sequence == registration_sequence)
 		{
-			used ++;
+			used++;
 		}
 	}
 
@@ -1435,7 +1434,7 @@ Vk_FreeUnusedImages(void)
 		QVk_ReleaseTexture(&image->vk_texture, false);
 		memset(image, 0, sizeof(*image));
 
-		img_loaded --;
+		img_loaded--;
 		if (img_loaded < 0)
 		{
 			Com_Error(ERR_DROP, "%s: Broken unload", __func__);
@@ -1473,7 +1472,7 @@ Vk_InitImages(void)
 
 	for (i = 0; i < 256; i++)
 	{
-		int	j;
+		int j;
 
 		j = i * intensity->value;
 
@@ -1489,12 +1488,12 @@ Vk_InitImages(void)
 
 	overbright = vk_overbrightbits->value;
 
-	if(overbright < 0.5)
+	if (overbright < 0.5)
 	{
 		overbright = 0.5;
 	}
 
-	if(overbright > 4.0)
+	if (overbright > 4.0)
 	{
 		overbright = 4.0;
 	}
@@ -1525,7 +1524,7 @@ Vk_ShutdownImages(void)
 	int i;
 	image_t *image;
 
-	for (i = 0, image = vktextures; i<numvktextures; i++, image++)
+	for (i = 0, image = vktextures; i < numvktextures; i++, image++)
 	{
 		if (!image->registration_sequence)
 		{
@@ -1545,7 +1544,7 @@ Vk_ShutdownImages(void)
 
 		memset(image, 0, sizeof(*image));
 
-		img_loaded --;
+		img_loaded--;
 		if (img_loaded < 0)
 		{
 			Com_Error(ERR_DROP, "%s: Broken unload", __func__);
@@ -1556,12 +1555,12 @@ Vk_ShutdownImages(void)
 	QVk_ReleaseTexture(&vk_rawTexture, true);
 	QVk_ReleaseUITextures(); /* optech2: the tool UI's */
 
-	for(i = 0; i < MAX_SCRAPS; i++)
+	for (i = 0; i < MAX_SCRAPS; i++)
 	{
 		QVk_ReleaseTexture(&vk_scrapTextures[i], true);
 	}
 
-	for(i = 0; i < MAX_LIGHTMAPS * 2; i++)
+	for (i = 0; i < MAX_LIGHTMAPS * 2; i++)
 	{
 		QVk_ReleaseTexture(&vk_state.lightmap_textures[i], true);
 	}

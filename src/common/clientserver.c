@@ -31,7 +31,7 @@
 #define MAXPRINTMSG 4096
 
 FILE *logfile;
-cvar_t *logfile_active;  /* 1 = buffer log, 2 = flush after each print */
+cvar_t *logfile_active; /* 1 = buffer log, 2 = flush after each print */
 jmp_buf abortframe; /* an ERR_DROP occured, exit the entire frame */
 int server_state;
 cvar_t *color_terminal;
@@ -75,7 +75,7 @@ Com_EndRedirect(void)
 void
 Com_VPrintf(int print_level, const char *fmt, va_list argptr)
 {
-	if((print_level == PRINT_DEVELOPER) && (!developer || !developer->value))
+	if ((print_level == PRINT_DEVELOPER) && (!developer || !developer->value))
 	{
 		return; /* don't confuse non-developers with techie stuff... */
 	}
@@ -85,8 +85,9 @@ Com_VPrintf(int print_level, const char *fmt, va_list argptr)
 		char msg[MAXPRINTMSG];
 
 		int msgLen = vsnprintf(msg, MAXPRINTMSG, fmt, argptr);
-		if (msgLen >= MAXPRINTMSG || msgLen < 0) {
-			msgLen = MAXPRINTMSG-1;
+		if (msgLen >= MAXPRINTMSG || msgLen < 0)
+		{
+			msgLen = MAXPRINTMSG - 1;
 			msg[msgLen] = '\0';
 		}
 
@@ -102,12 +103,12 @@ Com_VPrintf(int print_level, const char *fmt, va_list argptr)
 			return;
 		}
 
-	#ifndef DEDICATED_ONLY
+#ifndef DEDICATED_ONLY
 		Con_Print(msg);
-	#endif
+#endif
 
 		if ((msg[0] == 0x01 || msg[0] == 0x02) &&
-		    color_terminal && color_terminal->value)
+			color_terminal && color_terminal->value)
 		{
 			// skip color marker
 			i = 1;
@@ -118,7 +119,7 @@ Com_VPrintf(int print_level, const char *fmt, va_list argptr)
 		}
 
 		// remove unprintable characters
-		for(; i<msgLen; ++i)
+		for (; i < msgLen; ++i)
 		{
 			char c = msg[i];
 
@@ -150,9 +151,9 @@ Com_VPrintf(int print_level, const char *fmt, va_list argptr)
 				c = msg[i] = (char)(at[0] & 127);
 			}
 
-			if(c < ' ' && (c < '\t' || c > '\r'))
+			if (c < ' ' && (c < '\t' || c > '\r'))
 			{
-				switch(c)
+				switch (c)
 				{
 					// no idea if the following two are ever sent here, but in conchars.pcx they look like this
 					// so do the replacements.. won't hurt I guess..
@@ -215,7 +216,7 @@ Com_VPrintf(int print_level, const char *fmt, va_list argptr)
 
 			if (logfile_active->value > 1)
 			{
-				fflush(logfile);  /* force it to save every time */
+				fflush(logfile); /* force it to save every time */
 			}
 		}
 	}
@@ -302,7 +303,7 @@ Com_Error(int code, const char *fmt, ...)
 	else if (code == ERR_DROP)
 	{
 		Com_Printf("********************\nERROR: %s\n********************\n",
-				msg);
+			msg);
 		SV_Shutdown(va("Server crashed: %s\n", msg), false);
 #ifndef DEDICATED_ONLY
 		CL_Drop();
@@ -446,4 +447,3 @@ StringList_Add(stringlist_t *sl, const char *s)
 	*cs = Z_Malloc(strlen(s) + 1);
 	strcpy(*cs, s);
 }
-

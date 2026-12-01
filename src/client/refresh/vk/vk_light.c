@@ -36,7 +36,8 @@ vec3_t lightspot;
 void
 R_RenderDlights(void)
 {
-	typedef struct {
+	typedef struct
+	{
 		vec3_t verts;
 		float color[3];
 	} lightVert_t;
@@ -94,9 +95,7 @@ R_RenderDlights(void)
 
 			for (j = 0; j < 3; j++)
 			{
-				lv[i + 1].verts[j] = light->origin[j]
-					+ vright[j] * crad
-					+ vup[j] * srad;
+				lv[i + 1].verts[j] = light->origin[j] + vright[j] * crad + vup[j] * srad;
 				lv[i + 1].color[j] = 0.f;
 			}
 		}
@@ -190,5 +189,5 @@ RI_PushDlights(void)
 	r_dlightframecount = r_framecount + 1;
 
 	R_PushDlights(&r_newrefdef, r_worldmodel->nodes,
-			r_dlightframecount, r_worldmodel->surfaces);
+		r_dlightframecount, r_worldmodel->surfaces);
 }

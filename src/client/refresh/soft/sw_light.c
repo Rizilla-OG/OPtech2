@@ -22,8 +22,8 @@
 #include "header/local.h"
 
 vec3_t lightspot;
-light_t	*blocklights = NULL, *blocklight_max = NULL;
-byte	*bblocklights = NULL, *bblocklight_max = NULL;
+light_t *blocklights = NULL, *blocklight_max = NULL;
+byte *bblocklights = NULL, *bblocklight_max = NULL;
 
 /*
 =============================================================================
@@ -92,7 +92,7 @@ RI_BuildLightMap(const drawsurf_t *drawsurf, const refdef_t *newrefdef,
 	if (sw_colorlight->value == 0)
 	{
 		light_t *curr_light;
-		byte* curr;
+		byte *curr;
 
 		curr = bblocklights;
 		curr_light = blocklights;
@@ -111,13 +111,12 @@ RI_BuildLightMap(const drawsurf_t *drawsurf, const refdef_t *newrefdef,
 			curr_light[0] = curr_light[1] = curr_light[2] = t;
 			curr_light += 3;
 			curr += LIGHTMAP_BYTES;
-		}
-		while(curr_light < max_light);
+		} while (curr_light < max_light);
 	}
 	else
 	{
 		light_t *curr_light;
-		byte* curr;
+		byte *curr;
 
 		curr = bblocklights;
 		curr_light = blocklights;
@@ -138,10 +137,9 @@ RI_BuildLightMap(const drawsurf_t *drawsurf, const refdef_t *newrefdef,
 				}
 
 				*curr_light = t;
-				curr_light ++;
+				curr_light++;
 			}
 			curr += LIGHTMAP_BYTES;
-		}
-		while(curr_light < max_light);
+		} while (curr_light < max_light);
 	}
 }

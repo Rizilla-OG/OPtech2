@@ -58,7 +58,7 @@ static void flyer_loop_melee(edict_t *self);
 static void flyer_kamikaze(edict_t *self);
 static void flyer_kamikaze_check(edict_t *self);
 void flyer_die(edict_t *self, edict_t *inflictor, edict_t *attacker,
-		int damage, const vec3_t point);
+	int damage, const vec3_t point);
 
 void
 flyer_sight(edict_t *self, edict_t *other /* unused */)
@@ -138,15 +138,13 @@ static mframe_t flyer_frames_walk[] = {
 	{ai_walk, 5, NULL},
 	{ai_walk, 5, NULL},
 	{ai_walk, 5, NULL},
-	{ai_walk, 5, NULL}
-};
+	{ai_walk, 5, NULL}};
 
 static const mmove_t flyer_move_walk_static = {
 	FRAME_stand01,
 	FRAME_stand45,
 	flyer_frames_walk,
-	NULL
-};
+	NULL};
 
 static mframe_t flyer_frames_run[] = {
 	{ai_run, 10, NULL},
@@ -193,30 +191,26 @@ static mframe_t flyer_frames_run[] = {
 	{ai_run, 10, NULL},
 	{ai_run, 10, NULL},
 	{ai_run, 10, NULL},
-	{ai_run, 10, NULL}
-};
+	{ai_run, 10, NULL}};
 
 static const mmove_t flyer_move_run_static = {
 	FRAME_stand01,
 	FRAME_stand45,
 	flyer_frames_run,
-	NULL
-};
+	NULL};
 
 static mframe_t flyer_frames_kamizake[] = {
 	{ai_charge, 40, flyer_kamikaze_check},
 	{ai_charge, 40, flyer_kamikaze_check},
 	{ai_charge, 40, flyer_kamikaze_check},
 	{ai_charge, 40, flyer_kamikaze_check},
-	{ai_charge, 40, flyer_kamikaze_check}
-};
+	{ai_charge, 40, flyer_kamikaze_check}};
 
 static const mmove_t flyer_move_kamikaze_static = {
 	FRAME_rollr02,
 	FRAME_rollr06,
 	flyer_frames_kamizake,
-	flyer_kamikaze
-};
+	flyer_kamikaze};
 
 static void
 flyer_stand_int(edict_t *self)
@@ -309,7 +303,7 @@ flyer_kamikaze_explode(edict_t *self)
 	{
 		VectorSubtract(self->enemy->s.origin, self->s.origin, dir);
 		T_Damage(self->enemy, self, self, dir, self->s.origin,
-				vec3_origin, (int)50, (int)50, DAMAGE_RADIUS, MOD_UNKNOWN);
+			vec3_origin, (int)50, (int)50, DAMAGE_RADIUS, MOD_UNKNOWN);
 	}
 
 	flyer_die(self, NULL, NULL, 0, dir);
@@ -367,15 +361,13 @@ static mframe_t flyer_frames_rollright[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t flyer_move_rollright_static = {
 	FRAME_rollr01,
 	FRAME_rollr09,
 	flyer_frames_rollright,
-	NULL
-};
+	NULL};
 
 static mframe_t flyer_frames_rollleft[] = {
 	{ai_move, 0, NULL},
@@ -386,43 +378,37 @@ static mframe_t flyer_frames_rollleft[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t flyer_move_rollleft_static = {
 	FRAME_rollf01,
 	FRAME_rollf09,
 	flyer_frames_rollleft,
-	NULL
-};
+	NULL};
 
 static mframe_t flyer_frames_pain3[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t flyer_move_pain3_static = {
 	FRAME_pain301,
 	FRAME_pain304,
 	flyer_frames_pain3,
-	flyer_run
-};
+	flyer_run};
 
 static mframe_t flyer_frames_pain2[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t flyer_move_pain2_static = {
 	FRAME_pain201,
 	FRAME_pain204,
 	flyer_frames_pain2,
-	flyer_run
-};
+	flyer_run};
 
 static mframe_t flyer_frames_pain1[] = {
 	{ai_move, 0, NULL},
@@ -433,15 +419,13 @@ static mframe_t flyer_frames_pain1[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t flyer_move_pain1_static = {
 	FRAME_pain101,
 	FRAME_pain109,
 	flyer_frames_pain1,
-	flyer_run
-};
+	flyer_run};
 
 static mframe_t flyer_frames_defense[] = {
 	{ai_move, 0, NULL},
@@ -449,15 +433,13 @@ static mframe_t flyer_frames_defense[] = {
 	{ai_move, 0, NULL}, /* Hold this frame */
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t flyer_move_defense_static = {
 	FRAME_defens01,
 	FRAME_defens06,
 	flyer_frames_defense,
-	NULL
-};
+	NULL};
 
 static mframe_t flyer_frames_bankright[] = {
 	{ai_move, 0, NULL},
@@ -466,15 +448,13 @@ static mframe_t flyer_frames_bankright[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t flyer_move_bankright_static = {
 	FRAME_bankr01,
 	FRAME_bankr07,
 	flyer_frames_bankright,
-	NULL
-};
+	NULL};
 
 static mframe_t flyer_frames_bankleft[] = {
 	{ai_move, 0, NULL},
@@ -483,15 +463,13 @@ static mframe_t flyer_frames_bankleft[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t flyer_move_bankleft_static = {
 	FRAME_bankl01,
 	FRAME_bankl07,
 	flyer_frames_bankleft,
-	NULL
-};
+	NULL};
 
 static void
 flyer_fire(edict_t *self, int flash_number)
@@ -525,7 +503,7 @@ flyer_fire(edict_t *self, int flash_number)
 
 	AngleVectors(self->s.angles, forward, right, NULL);
 	M_ProjectFlashSource(self, monster_flash_offset[flash_number],
-			forward, right, start);
+		forward, right, start);
 
 	VectorCopy(self->enemy->s.origin, end);
 	end[2] += self->enemy->viewheight;
@@ -557,61 +535,57 @@ flyer_fireright(edict_t *self)
 }
 
 static mframe_t flyer_frames_attack2[] =
-{
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, -10, flyer_fireleft}, /* left gun */
-	{ai_charge, -10, flyer_fireright}, /* right gun */
-	{ai_charge, -10, flyer_fireleft}, /* left gun */
-	{ai_charge, -10, flyer_fireright}, /* right gun */
-	{ai_charge, -10, flyer_fireleft}, /* left gun */
-	{ai_charge, -10, flyer_fireright}, /* right gun */
-	{ai_charge, -10, flyer_fireleft}, /* left gun */
-	{ai_charge, -10, flyer_fireright}, /* right gun */
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}
-};
+	{
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, -10, flyer_fireleft}, /* left gun */
+		{ai_charge, -10, flyer_fireright}, /* right gun */
+		{ai_charge, -10, flyer_fireleft}, /* left gun */
+		{ai_charge, -10, flyer_fireright}, /* right gun */
+		{ai_charge, -10, flyer_fireleft}, /* left gun */
+		{ai_charge, -10, flyer_fireright}, /* right gun */
+		{ai_charge, -10, flyer_fireleft}, /* left gun */
+		{ai_charge, -10, flyer_fireright}, /* right gun */
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL}};
 
 static const mmove_t flyer_move_attack2_static = {
 	FRAME_attak201,
 	FRAME_attak217,
 	flyer_frames_attack2,
-	flyer_run
-};
+	flyer_run};
 
 /* circle strafe frames */
 static mframe_t flyer_frames_attack3[] =
-{
-	{ai_charge, 10, NULL},
-	{ai_charge, 10, NULL},
-	{ai_charge, 10, NULL},
-	{ai_charge, 10, flyer_fireleft},            /* left gun */
-	{ai_charge, 10, flyer_fireright},           /* right gun */
-	{ai_charge, 10, flyer_fireleft},            /* left gun */
-	{ai_charge, 10, flyer_fireright},           /* right gun */
-	{ai_charge, 10, flyer_fireleft},            /* left gun */
-	{ai_charge, 10, flyer_fireright},           /* right gun */
-	{ai_charge, 10, flyer_fireleft},            /* left gun */
-	{ai_charge, 10, flyer_fireright},           /* right gun */
-	{ai_charge, 10, NULL},
-	{ai_charge, 10, NULL},
-	{ai_charge, 10, NULL},
-	{ai_charge, 10, NULL},
-	{ai_charge, 10, NULL},
-	{ai_charge, 10, NULL}
-};
+	{
+		{ai_charge, 10, NULL},
+		{ai_charge, 10, NULL},
+		{ai_charge, 10, NULL},
+		{ai_charge, 10, flyer_fireleft}, /* left gun */
+		{ai_charge, 10, flyer_fireright}, /* right gun */
+		{ai_charge, 10, flyer_fireleft}, /* left gun */
+		{ai_charge, 10, flyer_fireright}, /* right gun */
+		{ai_charge, 10, flyer_fireleft}, /* left gun */
+		{ai_charge, 10, flyer_fireright}, /* right gun */
+		{ai_charge, 10, flyer_fireleft}, /* left gun */
+		{ai_charge, 10, flyer_fireright}, /* right gun */
+		{ai_charge, 10, NULL},
+		{ai_charge, 10, NULL},
+		{ai_charge, 10, NULL},
+		{ai_charge, 10, NULL},
+		{ai_charge, 10, NULL},
+		{ai_charge, 10, NULL}};
 
 static const mmove_t flyer_move_attack3_static = {
 	FRAME_attak201,
 	FRAME_attak217,
 	flyer_frames_attack3,
-	flyer_run
-};
+	flyer_run};
 
 static void
 flyer_slash_left(edict_t *self)
@@ -649,28 +623,24 @@ static mframe_t flyer_frames_start_melee[] = {
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}
-};
+	{ai_charge, 0, NULL}};
 
 static const mmove_t flyer_move_start_melee_static = {
 	FRAME_attak101,
 	FRAME_attak106,
 	flyer_frames_start_melee,
-	flyer_loop_melee
-};
+	flyer_loop_melee};
 
 static mframe_t flyer_frames_end_melee[] = {
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}
-};
+	{ai_charge, 0, NULL}};
 
 static const mmove_t flyer_move_end_melee_static = {
 	FRAME_attak119,
 	FRAME_attak121,
 	flyer_frames_end_melee,
-	flyer_run
-};
+	flyer_run};
 
 static mframe_t flyer_frames_loop_melee[] = {
 	{ai_charge, 0, NULL}, /* Loop Start */
@@ -680,19 +650,18 @@ static mframe_t flyer_frames_loop_melee[] = {
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, flyer_slash_right},      /* Right Wing Strike */
+	{ai_charge, 0, flyer_slash_right}, /* Right Wing Strike */
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}                    /* Loop Ends */
+	{ai_charge, 0, NULL} /* Loop Ends */
 };
 
 static const mmove_t flyer_move_loop_melee_static = {
 	FRAME_attak107,
 	FRAME_attak118,
 	flyer_frames_loop_melee,
-	flyer_check_melee
-};
+	flyer_check_melee};
 
 void
 flyer_loop_melee(edict_t *self)
@@ -792,7 +761,7 @@ flyer_check_melee(edict_t *self)
 
 void
 flyer_pain(edict_t *self, edict_t *other /* unused */,
-		float kick /* unused */, int damage)
+	float kick /* unused */, int damage)
 {
 	int n;
 
@@ -845,8 +814,8 @@ flyer_pain(edict_t *self, edict_t *other /* unused */,
 
 void
 flyer_die(edict_t *self, edict_t *inflictor /* unused */,
-		edict_t *attacker /* unused */, int damage /* unused */,
-		const vec3_t point /* unused */)
+	edict_t *attacker /* unused */, int damage /* unused */,
+	const vec3_t point /* unused */)
 {
 	if (!self)
 	{

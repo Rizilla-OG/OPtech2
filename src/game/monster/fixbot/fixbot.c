@@ -15,9 +15,9 @@
 
 #define MZ2_fixbot_BLASTER_1 MZ2_HOVER_BLASTER_1
 
-#define FIXBOT_MAX_STUCK_FRAMES		10
-#define FIXBOT_GOAL_TIMEOUT			15
-#define FIXBOT_WELD_GOAL_TIMEOUT	15
+#define FIXBOT_MAX_STUCK_FRAMES 10
+#define FIXBOT_GOAL_TIMEOUT 15
+#define FIXBOT_WELD_GOAL_TIMEOUT 15
 
 static int sound_pain1;
 static int sound_die;
@@ -196,7 +196,7 @@ landing_goal(edict_t *self)
 	VectorMA(self->s.origin, -8096, up, end);
 
 	tr = gi.trace(self->s.origin, ent->mins, ent->maxs,
-			end, self, MASK_MONSTERSOLID);
+		end, self, MASK_MONSTERSOLID);
 
 	VectorCopy(tr.endpos, ent->s.origin);
 	gi.linkentity(ent);
@@ -229,7 +229,7 @@ takeoff_goal(edict_t *self)
 	VectorMA(self->s.origin, 128, up, end);
 
 	tr = gi.trace(self->s.origin, ent->mins, ent->maxs,
-			end, self, MASK_MONSTERSOLID);
+		end, self, MASK_MONSTERSOLID);
 
 	VectorCopy(tr.endpos, ent->s.origin);
 	gi.linkentity(ent);
@@ -451,7 +451,7 @@ use_scanner(edict_t *self)
  */
 static void
 blastoff(edict_t *self, vec3_t start, vec3_t aimdir, int damage,
-		int kick, int te_impact, int hspread, int vspread)
+	int kick, int te_impact, int hspread, int vspread)
 {
 	trace_t tr;
 	vec3_t dir;
@@ -562,7 +562,7 @@ blastoff(edict_t *self, vec3_t start, vec3_t aimdir, int damage,
 			if (tr.ent->takedamage)
 			{
 				T_Damage(tr.ent, self, self, aimdir, tr.endpos, tr.plane.normal,
-						damage, kick, DAMAGE_BULLET, MOD_BLASTOFF);
+					damage, kick, DAMAGE_BULLET, MOD_BLASTOFF);
 			}
 			else
 			{
@@ -650,7 +650,7 @@ fly_vertical(edict_t *self)
 	for (i = 0; i < 10; i++)
 	{
 		blastoff(self, start, forward, 2, 1, TE_SHOTGUN,
-				DEFAULT_SHOTGUN_HSPREAD, DEFAULT_SHOTGUN_VSPREAD);
+			DEFAULT_SHOTGUN_HSPREAD, DEFAULT_SHOTGUN_VSPREAD);
 	}
 }
 
@@ -742,15 +742,13 @@ static mframe_t fixbot_frames_landing[] = {
 	{ai_move, 0, fly_vertical2},
 	{ai_move, 0, fly_vertical2},
 	{ai_move, 0, fly_vertical2},
-	{ai_move, 0, fly_vertical2}
-};
+	{ai_move, 0, fly_vertical2}};
 
 mmove_t fixbot_move_landing = {
 	FRAME_landing_01,
 	FRAME_landing_58,
 	fixbot_frames_landing,
-	NULL
-};
+	NULL};
 
 /*  generic ambient stand */
 static mframe_t fixbot_frames_stand[] = {
@@ -773,15 +771,13 @@ static mframe_t fixbot_frames_stand[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, change_to_roam}
-};
+	{ai_move, 0, change_to_roam}};
 
 mmove_t fixbot_move_stand = {
 	FRAME_ambient_01,
 	FRAME_ambient_19,
 	fixbot_frames_stand,
-	NULL
-};
+	NULL};
 
 static mframe_t fixbot_frames_stand2[] = {
 	{ai_stand, 0, NULL},
@@ -803,15 +799,13 @@ static mframe_t fixbot_frames_stand2[] = {
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL}
-};
+	{ai_stand, 0, NULL}};
 
 mmove_t fixbot_move_stand2 = {
 	FRAME_ambient_01,
 	FRAME_ambient_19,
 	fixbot_frames_stand2,
-	NULL
-};
+	NULL};
 
 /*
  *  will need the pickup offset for the front pincers
@@ -848,27 +842,23 @@ static mframe_t fixbot_frames_pickup[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t fixbot_move_pickup = {
 	FRAME_pickup_01,
 	FRAME_pickup_27,
 	fixbot_frames_pickup,
-	NULL
-};
+	NULL};
 
 /*  generic frame to move bot */
 static mframe_t fixbot_frames_roamgoal[] = {
-	{ai_move, 0, roam_goal}
-};
+	{ai_move, 0, roam_goal}};
 
 mmove_t fixbot_move_roamgoal = {
 	FRAME_freeze_01,
 	FRAME_freeze_01,
 	fixbot_frames_roamgoal,
-	NULL
-};
+	NULL};
 
 static void
 ai_facing(edict_t *self, float dist)
@@ -893,15 +883,13 @@ ai_facing(edict_t *self, float dist)
 }
 
 static mframe_t fixbot_frames_turn[] = {
-	{ai_facing, 0, NULL}
-};
+	{ai_facing, 0, NULL}};
 
 mmove_t fixbot_move_turn = {
 	FRAME_freeze_01,
 	FRAME_freeze_01,
 	fixbot_frames_turn,
-	NULL
-};
+	NULL};
 
 /* takeoff */
 static mframe_t fixbot_frames_takeoff[] = {
@@ -921,15 +909,13 @@ static mframe_t fixbot_frames_takeoff[] = {
 	{ai_move, 0.01, fly_vertical},
 	{ai_move, 0.01, fly_vertical},
 	{ai_move, 0.01, fly_vertical},
-	{ai_move, 0.01, fly_vertical}
-};
+	{ai_move, 0.01, fly_vertical}};
 
 mmove_t fixbot_move_takeoff = {
 	FRAME_takeoff_01,
 	FRAME_takeoff_16,
 	fixbot_frames_takeoff,
-	NULL
-};
+	NULL};
 
 /* findout what this is */
 static mframe_t fixbot_frames_paina[] = {
@@ -938,15 +924,13 @@ static mframe_t fixbot_frames_paina[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t fixbot_move_paina = {
 	FRAME_paina_01,
 	FRAME_paina_06,
 	fixbot_frames_paina,
-	fixbot_run
-};
+	fixbot_run};
 
 /* findout what this is */
 static mframe_t fixbot_frames_painb[] = {
@@ -957,15 +941,13 @@ static mframe_t fixbot_frames_painb[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t fixbot_move_painb = {
 	FRAME_painb_01,
 	FRAME_painb_08,
 	fixbot_frames_painb,
-	fixbot_run
-};
+	fixbot_run};
 
 /*
  *  backup from pain
@@ -973,15 +955,13 @@ mmove_t fixbot_move_painb = {
  *  some spark effects
  */
 static mframe_t fixbot_frames_pain3[] = {
-	{ai_move, -1, NULL}
-};
+	{ai_move, -1, NULL}};
 
 mmove_t fixbot_move_pain3 = {
 	FRAME_freeze_01,
 	FRAME_freeze_01,
 	fixbot_frames_pain3,
-	fixbot_run
-};
+	fixbot_run};
 
 /*
  *  bot has compleated landing
@@ -990,15 +970,13 @@ mmove_t fixbot_move_pain3 = {
  *  bot is releasing jib into jib vat )
  */
 static mframe_t fixbot_frames_land[] = {
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t fixbot_move_land = {
 	FRAME_freeze_01,
 	FRAME_freeze_01,
 	fixbot_frames_land,
-	NULL
-};
+	NULL};
 
 static void
 ai_movetogoal(edict_t *self, float dist)
@@ -1012,37 +990,31 @@ ai_movetogoal(edict_t *self, float dist)
 }
 
 static mframe_t fixbot_frames_forward[] = {
-	{ai_movetogoal, 5, use_scanner}
-};
+	{ai_movetogoal, 5, use_scanner}};
 
 mmove_t fixbot_move_forward = {
 	FRAME_freeze_01,
 	FRAME_freeze_01,
 	fixbot_frames_forward,
-	NULL
-};
+	NULL};
 
 static mframe_t fixbot_frames_walk[] = {
-	{ai_walk, 5, NULL}
-};
+	{ai_walk, 5, NULL}};
 
 mmove_t fixbot_move_walk = {
 	FRAME_freeze_01,
 	FRAME_freeze_01,
 	fixbot_frames_walk,
-	NULL
-};
+	NULL};
 
 static mframe_t fixbot_frames_run[] = {
-	{ai_run, 10, NULL}
-};
+	{ai_run, 10, NULL}};
 
 mmove_t fixbot_move_run = {
 	FRAME_freeze_01,
 	FRAME_freeze_01,
 	fixbot_frames_run,
-	NULL
-};
+	NULL};
 
 static mframe_t fixbot_frames_death1[] = {
 	{ai_move, 0, NULL}
@@ -1052,19 +1024,16 @@ mmove_t fixbot_move_death1 = {
 	FRAME_freeze_01,
 	FRAME_freeze_01,
 	fixbot_frames_death1,
-	fixbot_dead
-};
+	fixbot_dead};
 
 static mframe_t fixbot_frames_backward[] = {
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t fixbot_move_backward = {
 	FRAME_freeze_01,
 	FRAME_freeze_01,
 	fixbot_frames_backward,
-	NULL
-};
+	NULL};
 
 static mframe_t fixbot_frames_attack1[] = {
 	{ai_charge, 0, NULL},
@@ -1072,15 +1041,13 @@ static mframe_t fixbot_frames_attack1[] = {
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, -10, fixbot_fire_blaster}
-};
+	{ai_charge, -10, fixbot_fire_blaster}};
 
 mmove_t fixbot_move_attack1 = {
 	FRAME_shoot_01,
 	FRAME_shoot_06,
 	fixbot_frames_attack1,
-	NULL
-};
+	NULL};
 
 static int
 check_telefrag(edict_t *self)
@@ -1097,7 +1064,7 @@ check_telefrag(edict_t *self)
 	VectorMA(self->enemy->s.origin, 48, up, end);
 
 	tr = gi.trace(self->enemy->s.origin, self->enemy->mins, self->enemy->maxs,
-			end, self, MASK_MONSTERSOLID);
+		end, self, MASK_MONSTERSOLID);
 
 	if (tr.ent && tr.ent->takedamage)
 	{
@@ -1135,7 +1102,7 @@ fixbot_fire_laser(edict_t *self)
 	}
 
 	gi.sound(self, CHAN_AUTO, gi.soundindex("misc/lasfly.wav"),
-			1, ATTN_STATIC, 0);
+		1, ATTN_STATIC, 0);
 
 	VectorCopy(self->s.origin, start);
 	VectorCopy(self->enemy->s.origin, end);
@@ -1190,15 +1157,13 @@ static mframe_t fixbot_frames_laserattack[] = {
 	{ai_charge, 0, fixbot_fire_laser},
 	{ai_charge, 0, fixbot_fire_laser},
 	{ai_charge, 0, fixbot_fire_laser},
-	{ai_charge, 0, fixbot_fire_laser}
-};
+	{ai_charge, 0, fixbot_fire_laser}};
 
 mmove_t fixbot_move_laserattack = {
 	FRAME_shoot_01,
 	FRAME_shoot_06,
 	fixbot_frames_laserattack,
-	NULL
-};
+	NULL};
 
 /* need to get forward translation
    data for the charge attack */
@@ -1236,15 +1201,13 @@ static mframe_t fixbot_frames_attack2[] = {
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
 
-	{ai_charge, 0, NULL}
-};
+	{ai_charge, 0, NULL}};
 
 mmove_t fixbot_move_attack2 = {
 	FRAME_charging_01,
 	FRAME_charging_31,
 	fixbot_frames_attack2,
-	fixbot_run
-};
+	fixbot_run};
 
 static void
 weldstate(edict_t *self)
@@ -1307,15 +1270,13 @@ static mframe_t fixbot_frames_weld_start[] = {
 	{ai_move2, 0, NULL},
 	{ai_move2, 0, NULL},
 	{ai_move2, 0, NULL},
-	{ai_move2, 0, weldstate}
-};
+	{ai_move2, 0, weldstate}};
 
 mmove_t fixbot_move_weld_start = {
 	FRAME_weldstart_01,
 	FRAME_weldstart_10,
 	fixbot_frames_weld_start,
-	NULL
-};
+	NULL};
 
 static mframe_t fixbot_frames_weld[] = {
 	{ai_move2, 0, fixbot_fire_welder},
@@ -1324,15 +1285,13 @@ static mframe_t fixbot_frames_weld[] = {
 	{ai_move2, 0, fixbot_fire_welder},
 	{ai_move2, 0, fixbot_fire_welder},
 	{ai_move2, 0, fixbot_fire_welder},
-	{ai_move2, 0, weldstate}
-};
+	{ai_move2, 0, weldstate}};
 
 mmove_t fixbot_move_weld = {
 	FRAME_weldmiddle_01,
 	FRAME_weldmiddle_07,
 	fixbot_frames_weld,
-	NULL
-};
+	NULL};
 
 static mframe_t fixbot_frames_weld_end[] = {
 	{ai_move2, -2, NULL},
@@ -1341,15 +1300,13 @@ static mframe_t fixbot_frames_weld_end[] = {
 	{ai_move2, -2, NULL},
 	{ai_move2, -2, NULL},
 	{ai_move2, -2, NULL},
-	{ai_move2, -2, weldstate}
-};
+	{ai_move2, -2, weldstate}};
 
 mmove_t fixbot_move_weld_end = {
 	FRAME_weldend_01,
 	FRAME_weldend_07,
 	fixbot_frames_weld_end,
-	NULL
-};
+	NULL};
 
 static void
 fixbot_fire_welder(edict_t *self)
@@ -1422,14 +1379,14 @@ fixbot_fire_blaster(edict_t *self)
 
 	AngleVectors(self->s.angles, forward, right, up);
 	M_ProjectFlashSource(self, monster_flash_offset[MZ2_fixbot_BLASTER_1],
-			forward, right, start);
+		forward, right, start);
 
 	VectorCopy(self->enemy->s.origin, end);
 	end[2] += self->enemy->viewheight;
 	VectorSubtract(end, start, dir);
 
 	monster_fire_blaster(self, start, dir, 15, 1000, MZ2_fixbot_BLASTER_1,
-			EF_BLASTER);
+		EF_BLASTER);
 }
 
 void
@@ -1525,7 +1482,7 @@ fixbot_attack(edict_t *self)
 
 void
 fixbot_pain(edict_t *self, edict_t *other /* unused */,
-		float kick /* unused */, int damage /* unused */)
+	float kick /* unused */, int damage /* unused */)
 {
 	if (!self)
 	{
@@ -1570,7 +1527,7 @@ fixbot_dead(edict_t *self)
 
 void
 fixbot_die(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker /* unused */,
-		int damage /* unused */, const vec3_t point /* unused */)
+	int damage /* unused */, const vec3_t point /* unused */)
 {
 	if (!self)
 	{

@@ -58,8 +58,7 @@ static void cyborg_hit_alt(edict_t *self);
 static void cyborg_dead(edict_t *self);
 
 static mframe_t cyborg_frames_stand[] = {
-	{ai_stand, 0, NULL}
-};
+	{ai_stand, 0, NULL}};
 
 mmove_t cyborg_move_stand = {
 	FRAME_scene,
@@ -68,14 +67,12 @@ mmove_t cyborg_move_stand = {
 	NULL};
 
 static mframe_t cyborg_frames_idle[] = {
-	{ai_stand, 0, NULL}
-};
+	{ai_stand, 0, NULL}};
 mmove_t cyborg_move_idle = {
 	FRAME_scene,
 	FRAME_scene,
 	cyborg_frames_idle,
-	cyborg_stand
-};
+	cyborg_stand};
 
 static mframe_t cyborg_frames_walk[] = {
 	{ai_walk, 12, NULL},
@@ -95,8 +92,7 @@ static mframe_t cyborg_frames_walk[] = {
 	{ai_walk, 5, NULL},
 	{ai_walk, 6, NULL},
 	{ai_walk, 8, NULL},
-	{ai_walk, 13, NULL}
-};
+	{ai_walk, 13, NULL}};
 
 mmove_t cyborg_move_walk = {
 	FRAME_walk1,
@@ -110,14 +106,12 @@ static mframe_t cyborg_frames_run[] = {
 	{ai_run, 8, NULL},
 	{ai_run, 6, cyborg_footstep},
 	{ai_run, 23, NULL},
-	{ai_run, 8, NULL}
-};
+	{ai_run, 8, NULL}};
 mmove_t cyborg_move_run = {
 	FRAME_run1,
 	FRAME_run6,
 	cyborg_frames_run,
-	NULL
-};
+	NULL};
 
 static mframe_t cyborg_frames_attack1[] = {
 	{ai_charge, 4, NULL},
@@ -131,14 +125,12 @@ static mframe_t cyborg_frames_attack1[] = {
 	{ai_charge, 5, NULL},
 	{ai_charge, 7, NULL},
 	{ai_charge, 7, NULL},
-	{ai_charge, 9, cyborg_fire_left}
-};
+	{ai_charge, 9, cyborg_fire_left}};
 mmove_t cyborg_move_attack1 = {
 	FRAME_attackA1,
 	FRAME_attackA12,
 	cyborg_frames_attack1,
-	cyborg_run
-};
+	cyborg_run};
 
 static mframe_t cyborg_frames_attack_backflip[] = {
 	{ai_charge, 0, NULL},
@@ -151,14 +143,12 @@ static mframe_t cyborg_frames_attack_backflip[] = {
 	{ai_charge, -15, cyborg_attack_end},
 	{ai_charge, 0, cyborg_fire_both},
 	{ai_charge, 3, NULL},
-	{ai_charge, 0, NULL}
-};
+	{ai_charge, 0, NULL}};
 mmove_t cyborg_move_attack_backflip = {
 	FRAME_attackB1,
 	FRAME_attackB11,
 	cyborg_frames_attack_backflip,
-	cyborg_run
-};
+	cyborg_run};
 
 static mframe_t cyborg_frames_attack2[] = {
 	{ai_charge, 0, cyborg_fire_right},
@@ -166,14 +156,12 @@ static mframe_t cyborg_frames_attack2[] = {
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}
-};
+	{ai_charge, 0, NULL}};
 mmove_t cyborg_move_attack2 = {
 	FRAME_attackC1,
 	FRAME_attackC6,
 	cyborg_frames_attack2,
-	cyborg_run
-};
+	cyborg_run};
 
 static mframe_t cyborg_frames_attack3[] = {
 	{ai_charge, 0, cyborg_fire_left},
@@ -181,14 +169,12 @@ static mframe_t cyborg_frames_attack3[] = {
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}
-};
+	{ai_charge, 0, NULL}};
 mmove_t cyborg_move_attack3 = {
 	FRAME_attackD1,
 	FRAME_attackD6,
 	cyborg_frames_attack3,
-	cyborg_run
-};
+	cyborg_run};
 
 static mframe_t cyborg_frames_melee1[] = {
 	{ai_charge, 8, NULL},
@@ -198,14 +184,12 @@ static mframe_t cyborg_frames_melee1[] = {
 	{ai_charge, -5, cyborg_hit_alt},
 	{ai_charge, -5, NULL},
 	{ai_charge, -5, NULL},
-	{ai_charge, -5, NULL}
-};
+	{ai_charge, -5, NULL}};
 mmove_t cyborg_move_melee1 = {
 	FRAME_meleeA1,
 	FRAME_meleeA8,
 	cyborg_frames_melee1,
-	cyborg_run
-};
+	cyborg_run};
 
 static mframe_t cyborg_frames_melee2[] = {
 	{ai_charge, 6, NULL},
@@ -213,14 +197,12 @@ static mframe_t cyborg_frames_melee2[] = {
 	{ai_charge, 6, NULL},
 	{ai_charge, -3, cyborg_hit_left},
 	{ai_charge, -3, NULL},
-	{ai_charge, -10, NULL}
-};
+	{ai_charge, -10, NULL}};
 mmove_t cyborg_move_melee2 = {
 	FRAME_meleeB1,
 	FRAME_meleeB6,
 	cyborg_frames_melee2,
-	cyborg_run
-};
+	cyborg_run};
 
 static mframe_t cyborg_frames_pain1[] = {
 	{ai_move, -16, NULL},
@@ -228,36 +210,30 @@ static mframe_t cyborg_frames_pain1[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 mmove_t cyborg_move_pain1 = {
 	FRAME_painA1,
 	FRAME_painA6,
 	cyborg_frames_pain1,
-	cyborg_run
-};
+	cyborg_run};
 
 static mframe_t cyborg_frames_pain2[] = {
 	{ai_move, -11, NULL},
 	{ai_move, -8, NULL},
-	{ai_move, 4, NULL}
-};
+	{ai_move, 4, NULL}};
 mmove_t cyborg_move_pain2 = {
 	FRAME_painB1,
 	FRAME_painB3,
 	cyborg_frames_pain2,
-	cyborg_run
-};
+	cyborg_run};
 
 static mframe_t cyborg_frames_pain2_end[] = {
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 mmove_t cyborg_move_pain2_end = {
 	FRAME_painB4,
 	FRAME_painB4,
 	cyborg_frames_pain2_end,
-	cyborg_run
-};
+	cyborg_run};
 
 static mframe_t cyborg_frames_move[] = {
 	{ai_move, 8, NULL},
@@ -271,14 +247,12 @@ static mframe_t cyborg_frames_move[] = {
 	{ai_move, 16, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 mmove_t cyborg_move_move = {
 	FRAME_painB15,
 	FRAME_painB26,
 	cyborg_frames_move,
-	cyborg_run
-};
+	cyborg_run};
 
 static mframe_t cyborg_frames_death1[] = {
 	{ai_move, -2, NULL},
@@ -288,14 +262,12 @@ static mframe_t cyborg_frames_death1[] = {
 	{ai_move, -1, NULL},
 	{ai_move, -2, NULL},
 	{ai_move, -3, NULL},
-	{ai_move, -2, NULL}
-};
+	{ai_move, -2, NULL}};
 mmove_t cyborg_move_death1 = {
 	FRAME_deathA1,
 	FRAME_deathA8,
 	cyborg_frames_death1,
-	cyborg_dead
-};
+	cyborg_dead};
 
 static mframe_t cyborg_frames_death2[] = {
 	{ai_move, -6, NULL},
@@ -303,14 +275,12 @@ static mframe_t cyborg_frames_death2[] = {
 	{ai_move, -2, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 mmove_t cyborg_move_death2 = {
 	FRAME_deathB1,
 	FRAME_deathB6,
 	cyborg_frames_death2,
-	cyborg_dead
-};
+	cyborg_dead};
 
 static mframe_t cyborg_frames_death3[] = {
 	{ai_move, 8, NULL},
@@ -318,14 +288,12 @@ static mframe_t cyborg_frames_death3[] = {
 	{ai_move, 2, NULL},
 	{ai_move, 1, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 mmove_t cyborg_move_death3 = {
 	FRAME_deathC1,
 	FRAME_deathC6,
 	cyborg_frames_death3,
-	cyborg_dead
-};
+	cyborg_dead};
 
 static void
 cyborg_footstep(edict_t *self)
@@ -633,7 +601,7 @@ cyborg_melee(edict_t *self)
 static qboolean
 cyborg_check_range(edict_t *self)
 {
-	edict_t	*enemy;
+	edict_t *enemy;
 	vec3_t delta;
 	float dist;
 

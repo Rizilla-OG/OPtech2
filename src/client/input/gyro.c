@@ -53,57 +53,58 @@
 typedef struct
 {
 	// Motion
-	vec3_t accel;                    // Accelerometer x, y, z (g).
-	float accel_magnitude;           // Accelerometer magnitude (g).
-	vec3_t gravity;                  // Gravity vector (g).
-	vec3_t smooth_accel;             // Smoothed accelerometer (g).
-	float shakiness;                 // Shakiness (g).
-	vec3_t gyro;                     // Gyro pitch, yaw, roll (radians/s).
-	vec3_t gyro_offset;              // Gyro calibration offsets (radians/s).
+	vec3_t accel; // Accelerometer x, y, z (g).
+	float accel_magnitude; // Accelerometer magnitude (g).
+	vec3_t gravity; // Gravity vector (g).
+	vec3_t smooth_accel; // Smoothed accelerometer (g).
+	float shakiness; // Shakiness (g).
+	vec3_t gyro; // Gyro pitch, yaw, roll (radians/s).
+	vec3_t gyro_offset; // Gyro calibration offsets (radians/s).
 
 	// Gyro Space
-	gyro_space_t gyro_space;         // Current gyro space.
-	gyro_local_roll_t local_roll;    // Roll behavior when using local space.
+	gyro_space_t gyro_space; // Current gyro space.
+	gyro_local_roll_t local_roll; // Roll behavior when using local space.
 
 	// Smoothing
-	qboolean use_smoothing;          // Use gyro smoothing?
-	unsigned int index;              // Smoothing sample index.
+	qboolean use_smoothing; // Use gyro smoothing?
+	unsigned int index; // Smoothing sample index.
 	float smooth_pitch[MAX_SAMPLES]; // Pitch smoothing samples (radians/s).
-	float smooth_yaw[MAX_SAMPLES];   // Yaw smoothing sample (radians/s).
-	float smooth_window;             // Smoothing window (seconds).
-	float lower_smooth;              // Lower smoothing threshold (radian/s).
-	float upper_smooth;              // Upper smoothing threshold (radian/s).
+	float smooth_yaw[MAX_SAMPLES]; // Yaw smoothing sample (radians/s).
+	float smooth_window; // Smoothing window (seconds).
+	float lower_smooth; // Lower smoothing threshold (radian/s).
+	float upper_smooth; // Upper smoothing threshold (radian/s).
 
 	// Tightening
-	qboolean use_tightening;         // Use gyro tightening?
-	float tightening;                // Tightening threshold (radian/s).
+	qboolean use_tightening; // Use gyro tightening?
+	float tightening; // Tightening threshold (radian/s).
 
 	// Acceleration
-	qboolean use_acceleration;       // Use gyro acceleration?
-	qboolean accel_requested;        // User requested gyro acceleration?
-	float accel_mult;                // RWS multiplier.
-	float lower_accel;               // Lower threshold for accel (radian/s).
-	float upper_accel;               // Upper threshold for accel (radian/s).
+	qboolean use_acceleration; // Use gyro acceleration?
+	qboolean accel_requested; // User requested gyro acceleration?
+	float accel_mult; // RWS multiplier.
+	float lower_accel; // Lower threshold for accel (radian/s).
+	float upper_accel; // Upper threshold for accel (radian/s).
 
 	// Sensitivity
-	float min_pitch_sens;            // Min pitch sensitivity (RWS).
-	float max_pitch_sens;            // Max pitch sensitivity (RWS).
-	float min_yaw_sens;              // Min yaw sensitivity (RWS).
-	float max_yaw_sens;              // Max yaw sensitivity (RWS).
+	float min_pitch_sens; // Min pitch sensitivity (RWS).
+	float max_pitch_sens; // Max pitch sensitivity (RWS).
+	float min_yaw_sens; // Min yaw sensitivity (RWS).
+	float max_yaw_sens; // Max yaw sensitivity (RWS).
 } gyro_motion_t;
 
 typedef struct
 {
-	vec3_t accel;             // Accumulated accelerometer samples (g).
+	vec3_t accel; // Accumulated accelerometer samples (g).
 	unsigned int accel_count; // Accelerometer sample count.
-	vec3_t gyro;              // Accumulated gyro samples (radians/s).
-	unsigned int gyro_count;  // Gyro sample count.
+	vec3_t gyro; // Accumulated gyro samples (radians/s).
+	unsigned int gyro_count; // Gyro sample count.
 } gyro_samples_t;
 
 static gyro_motion_t motion;
 static gyro_samples_t samples;
 
-static void ApplySensitivity(void)
+static void
+ApplySensitivity(void)
 {
 	if (motion.use_acceleration)
 	{
@@ -124,11 +125,9 @@ static void ApplySensitivity(void)
 		}
 		const float no_accel_factor = 1.0f - accel_factor;
 
-		motion.gyro[0] *= (motion.min_pitch_sens * no_accel_factor
-						   + motion.max_pitch_sens * accel_factor);
+		motion.gyro[0] *= (motion.min_pitch_sens * no_accel_factor + motion.max_pitch_sens * accel_factor);
 
-		motion.gyro[1] *= (motion.min_yaw_sens * no_accel_factor
-						   + motion.max_yaw_sens * accel_factor);
+		motion.gyro[1] *= (motion.min_yaw_sens * no_accel_factor + motion.max_yaw_sens * accel_factor);
 	}
 	else
 	{
@@ -137,7 +136,8 @@ static void ApplySensitivity(void)
 	}
 }
 
-static void ApplyTightening(void)
+static void
+ApplyTightening(void)
 {
 	if (motion.use_tightening)
 	{
@@ -152,8 +152,9 @@ static void ApplyTightening(void)
 	}
 }
 
-static void GetSmoothGyro(float delta_time, float raw_factor,
-						  float *smooth_pitch, float *smooth_yaw)
+static void
+GetSmoothGyro(float delta_time, float raw_factor,
+	float *smooth_pitch, float *smooth_yaw)
 {
 	const float smooth_factor = 1.0f - raw_factor;
 	motion.index = (motion.index + (MAX_SAMPLES - 1)) % MAX_SAMPLES;
@@ -177,7 +178,8 @@ static void GetSmoothGyro(float delta_time, float raw_factor,
 	}
 }
 
-static void GetRawGyro(float *raw_factor, float *raw_pitch, float *raw_yaw)
+static void
+GetRawGyro(float *raw_factor, float *raw_pitch, float *raw_yaw)
 {
 	const float magnitude = Q_magnitude(motion.gyro[0], motion.gyro[1]);
 	const float denom = motion.upper_smooth - motion.lower_smooth;
@@ -198,7 +200,8 @@ static void GetRawGyro(float *raw_factor, float *raw_pitch, float *raw_yaw)
 	*raw_yaw = motion.gyro[1] * factor;
 }
 
-static void ApplySmoothing(float delta_time)
+static void
+ApplySmoothing(float delta_time)
 {
 	if (motion.use_smoothing)
 	{
@@ -212,7 +215,8 @@ static void ApplySmoothing(float delta_time)
 	}
 }
 
-static void CalcGravityVector(float delta_time)
+static void
+CalcGravityVector(float delta_time)
 {
 	// Convert gyro input to reverse rotation.
 	const float angle_speed = VectorLength(motion.gyro);
@@ -243,7 +247,7 @@ static void CalcGravityVector(float delta_time)
 	const float delta_accel_magnitude = VectorLength(delta_accel);
 	motion.shakiness = Q_max(motion.shakiness, delta_accel_magnitude);
 	VectorLerp(motion.accel, motion.smooth_accel, smooth_factor,
-			   motion.smooth_accel);
+		motion.smooth_accel);
 
 	// Find the difference between gravity and raw acceleration.
 	vec3_t new_gravity, gravity_delta, gravity_direction;
@@ -253,8 +257,7 @@ static void CalcGravityVector(float delta_time)
 	const float gravity_delta_len_squared = VectorLengthSquared(gravity_delta);
 
 	// Calculate correction rate.
-	float still_or_shaky = (motion.shakiness - SHAKINESS_MIN_THRESH)
-						   / (SHAKINESS_MAX_THRESH - SHAKINESS_MIN_THRESH);
+	float still_or_shaky = (motion.shakiness - SHAKINESS_MIN_THRESH) / (SHAKINESS_MAX_THRESH - SHAKINESS_MIN_THRESH);
 	still_or_shaky = Q_clamp(still_or_shaky, 0.0f, 1.0f);
 	float correction_rate =
 		COR_STILL_RATE + (COR_SHAKY_RATE - COR_STILL_RATE) * still_or_shaky;
@@ -265,11 +268,9 @@ static void CalcGravityVector(float delta_time)
 	if (correction_rate > correction_limit)
 	{
 		const float gravity_delta_magnitude = sqrtf(gravity_delta_len_squared);
-		float close_factor = (gravity_delta_magnitude - COR_GYRO_MIN_THRESH)
-							 / (COR_GYRO_MAX_THRESH - COR_GYRO_MIN_THRESH);
+		float close_factor = (gravity_delta_magnitude - COR_GYRO_MIN_THRESH) / (COR_GYRO_MAX_THRESH - COR_GYRO_MIN_THRESH);
 		close_factor = Q_clamp(close_factor, 0.0f, 1.0f);
-		correction_rate = correction_limit
-						  + (correction_rate - correction_limit) * close_factor;
+		correction_rate = correction_limit + (correction_rate - correction_limit) * close_factor;
 	}
 
 	// Apply correction to gravity vector.
@@ -285,7 +286,8 @@ static void CalcGravityVector(float delta_time)
 	}
 }
 
-static void ApplyWorldSpace(void)
+static void
+ApplyWorldSpace(void)
 {
 	// Normalize gravity vector.
 	vec3_t grav_norm;
@@ -324,7 +326,8 @@ static void ApplyWorldSpace(void)
 	motion.gyro[1] = world_yaw;
 }
 
-static void ApplyPlayerSpace(void)
+static void
+ApplyPlayerSpace(void)
 {
 	// Normalize gravity vector.
 	vec3_t grav_norm;
@@ -341,7 +344,8 @@ static void ApplyPlayerSpace(void)
 	motion.gyro[1] = -Q_signf(world_yaw) * Q_min(world_part, gyro_part);
 }
 
-static void ApplyLocalSpace(void)
+static void
+ApplyLocalSpace(void)
 {
 	switch (motion.local_roll)
 	{
@@ -359,7 +363,8 @@ static void ApplyLocalSpace(void)
 	}
 }
 
-static void ApplyGyroSpace(float delta_time)
+static void
+ApplyGyroSpace(float delta_time)
 {
 	switch (motion.gyro_space)
 	{
@@ -379,7 +384,8 @@ static void ApplyGyroSpace(float delta_time)
 	}
 }
 
-static void PrepareSamples(void)
+static void
+PrepareSamples(void)
 {
 	if (samples.accel_count)
 	{
@@ -398,8 +404,9 @@ static void PrepareSamples(void)
 	VectorCopy(samples.gyro, motion.gyro);
 }
 
-void IN_GYRO_Process(float delta_time, float *out_pitch_rate,
-					 float *out_yaw_rate)
+void
+IN_GYRO_Process(float delta_time, float *out_pitch_rate,
+	float *out_yaw_rate)
 {
 	PrepareSamples();
 
@@ -415,7 +422,8 @@ void IN_GYRO_Process(float delta_time, float *out_pitch_rate,
 	*out_yaw_rate = motion.gyro[1];
 }
 
-void IN_GYRO_AccumulateAccelSamples(vec3_t accelerometer_data)
+void
+IN_GYRO_AccumulateAccelSamples(vec3_t accelerometer_data)
 {
 	if (!samples.accel_count)
 	{
@@ -426,7 +434,8 @@ void IN_GYRO_AccumulateAccelSamples(vec3_t accelerometer_data)
 	samples.accel_count++;
 }
 
-void IN_GYRO_AccumulateGyroSamples(vec3_t gyro_data)
+void
+IN_GYRO_AccumulateGyroSamples(vec3_t gyro_data)
 {
 	if (!samples.gyro_count)
 	{
@@ -437,7 +446,8 @@ void IN_GYRO_AccumulateGyroSamples(vec3_t gyro_data)
 	samples.gyro_count++;
 }
 
-float IN_GYRO_AverageAccelSamples(void)
+float
+IN_GYRO_AverageAccelSamples(void)
 {
 	if (samples.accel_count)
 	{
@@ -451,7 +461,8 @@ float IN_GYRO_AverageAccelSamples(void)
 	}
 }
 
-void IN_GYRO_AverageGyroSamples(vec3_t out_gyro_average)
+void
+IN_GYRO_AverageGyroSamples(vec3_t out_gyro_average)
 {
 	if (samples.gyro_count)
 	{
@@ -465,12 +476,14 @@ void IN_GYRO_AverageGyroSamples(vec3_t out_gyro_average)
 	}
 }
 
-void IN_GYRO_ResetSamples(void)
+void
+IN_GYRO_ResetSamples(void)
 {
 	memset(&samples, 0, sizeof(samples));
 }
 
-void IN_GYRO_ResetState(void)
+void
+IN_GYRO_ResetState(void)
 {
 	memset(motion.accel, 0, sizeof(motion.accel));
 	memset(motion.gravity, 0, sizeof(motion.gravity));
@@ -484,19 +497,22 @@ void IN_GYRO_ResetState(void)
 	IN_GYRO_ResetSamples();
 }
 
-void IN_GYRO_UpdateGyroSpace(float gyro_space)
+void
+IN_GYRO_UpdateGyroSpace(float gyro_space)
 {
 	motion.gyro_space =
 		lroundf(Q_clamp(gyro_space, GYRO_SPACE_LOCAL, GYRO_SPACE_WORLD));
 }
 
-void IN_GYRO_UpdateLocalRoll(float local_roll)
+void
+IN_GYRO_UpdateLocalRoll(float local_roll)
 {
 	motion.local_roll = lroundf(
 		Q_clamp(local_roll, GYRO_LOCAL_ROLL_OFF, GYRO_LOCAL_ROLL_INVERT));
 }
 
-void IN_GYRO_UpdateSensitivity(float pitch_sens, float yaw_sens)
+void
+IN_GYRO_UpdateSensitivity(float pitch_sens, float yaw_sens)
 {
 	motion.min_pitch_sens = Q_clamp(pitch_sens, GYRO_MIN_SENS, GYRO_MAX_SENS);
 	motion.min_yaw_sens = Q_clamp(yaw_sens, GYRO_MIN_SENS, GYRO_MAX_SENS);
@@ -504,7 +520,8 @@ void IN_GYRO_UpdateSensitivity(float pitch_sens, float yaw_sens)
 	motion.max_yaw_sens = motion.min_yaw_sens * motion.accel_mult;
 }
 
-void IN_GYRO_UpdateTightening(float tightening)
+void
+IN_GYRO_UpdateTightening(float tightening)
 {
 	motion.tightening =
 		Q_clamp(tightening, GYRO_MIN_TIGHT_THRESH, GYRO_MAX_TIGHT_THRESH);
@@ -512,7 +529,8 @@ void IN_GYRO_UpdateTightening(float tightening)
 	motion.use_tightening = (motion.tightening > EPSILONF);
 }
 
-void IN_GYRO_UpdateSmoothing(float smoothing)
+void
+IN_GYRO_UpdateSmoothing(float smoothing)
 {
 	motion.upper_smooth =
 		Q_clamp(smoothing, GYRO_MIN_SMOOTH_THRESH, GYRO_MAX_SMOOTH_THRESH);
@@ -520,33 +538,35 @@ void IN_GYRO_UpdateSmoothing(float smoothing)
 	motion.lower_smooth = motion.upper_smooth * 0.5f;
 }
 
-void IN_GYRO_UpdateSmoothingWindow(float smoothing_window)
+void
+IN_GYRO_UpdateSmoothingWindow(float smoothing_window)
 {
 	motion.smooth_window = Q_clamp(smoothing_window, GYRO_MIN_SMOOTH_WINDOW,
-								   GYRO_MAX_SMOOTH_WINDOW);
+		GYRO_MAX_SMOOTH_WINDOW);
 	motion.use_smoothing = (motion.smooth_window > EPSILONF);
 }
 
-void IN_GYRO_UpdateAcceleration(float use_acceleration)
+void
+IN_GYRO_UpdateAcceleration(float use_acceleration)
 {
 	motion.accel_requested = lroundf(Q_clamp(use_acceleration, 0.0f, 1.0f));
 	motion.use_acceleration =
-		(motion.accel_requested
-		 && motion.accel_mult > GYRO_MIN_ACCEL_MULT + EPSILONF);
+		(motion.accel_requested && motion.accel_mult > GYRO_MIN_ACCEL_MULT + EPSILONF);
 }
 
-void IN_GYRO_UpdateAccelMult(float accel_mult)
+void
+IN_GYRO_UpdateAccelMult(float accel_mult)
 {
 	motion.accel_mult =
 		Q_clamp(accel_mult, GYRO_MIN_ACCEL_MULT, GYRO_MAX_ACCEL_MULT);
 	motion.max_pitch_sens = motion.min_pitch_sens * motion.accel_mult;
 	motion.max_yaw_sens = motion.min_yaw_sens * motion.accel_mult;
 	motion.use_acceleration =
-		(motion.accel_requested
-		 && motion.accel_mult > GYRO_MIN_ACCEL_MULT + EPSILONF);
+		(motion.accel_requested && motion.accel_mult > GYRO_MIN_ACCEL_MULT + EPSILONF);
 }
 
-void IN_GYRO_UpdateAccelThresh(float lower_accel, float upper_accel)
+void
+IN_GYRO_UpdateAccelThresh(float lower_accel, float upper_accel)
 {
 	motion.lower_accel =
 		Q_clamp(lower_accel, GYRO_MIN_ACCEL_THRESH, GYRO_MAX_ACCEL_THRESH);
@@ -556,7 +576,8 @@ void IN_GYRO_UpdateAccelThresh(float lower_accel, float upper_accel)
 	motion.upper_accel = DEG2RAD(motion.upper_accel);
 }
 
-void IN_GYRO_UpdateCalibration(float accel_magnitude, vec3_t gyro_offset)
+void
+IN_GYRO_UpdateCalibration(float accel_magnitude, vec3_t gyro_offset)
 {
 	motion.accel_magnitude = accel_magnitude;
 	VectorCopy(gyro_offset, motion.gyro_offset);

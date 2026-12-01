@@ -59,11 +59,11 @@ FixFileExt(const char *origname, const char *ext, char *filename, size_t size)
  * pic: pointer RGBA pixel data will be assigned to
  */
 qboolean
-LoadSTB(const char *origname, const char* type, byte **pic, int *width, int *height)
+LoadSTB(const char *origname, const char *type, byte **pic, int *width, int *height)
 {
 	int w, h, bitsPerPixel;
 	char filename[256];
-	byte* data = NULL;
+	byte *data = NULL;
 
 	FixFileExt(origname, type, filename, sizeof(filename));
 
@@ -95,10 +95,10 @@ LoadSTB(const char *origname, const char* type, byte **pic, int *width, int *hei
 
 qboolean
 ResizeSTB(const byte *input_pixels, int input_width, int input_height,
-			  byte *output_pixels, int output_width, int output_height)
+	byte *output_pixels, int output_width, int output_height)
 {
 	if (stbir_resize_uint8(input_pixels, input_width, input_height, 0,
-			       output_pixels, output_width, output_height, 0, 4))
+			output_pixels, output_width, output_height, 0, 4))
 	{
 		return true;
 	}
@@ -109,7 +109,8 @@ ResizeSTB(const byte *input_pixels, int input_width, int input_height,
 /* 8 looks good for smoothed textures with whole width as rstep */
 #define COLOR_DISTANCE 8
 
-typedef struct {
+typedef struct
+{
 	unsigned *dst;
 	size_t width;
 	size_t rstep;
@@ -134,7 +135,7 @@ SmoothColorImageRow(unsigned *dst, size_t size, size_t rstep)
 	last_color = *dst;
 
 	// skip current point
-	dst ++;
+	dst++;
 
 	while (dst < full_size)
 	{
@@ -157,7 +158,7 @@ SmoothColorImageRow(unsigned *dst, size_t size, size_t rstep)
 				}
 
 				// compare next pixels
-				for (k = 1; k <= step; k ++)
+				for (k = 1; k <= step; k++)
 				{
 					if (dst[k] != dst[0])
 					{
@@ -166,7 +167,7 @@ SmoothColorImageRow(unsigned *dst, size_t size, size_t rstep)
 				}
 
 				// step back as pixel different after previous step
-				k --;
+				k--;
 
 				// mirror steps
 				if (k < step)
@@ -182,13 +183,13 @@ SmoothColorImageRow(unsigned *dst, size_t size, size_t rstep)
 				dst += k;
 
 				// get colors
-				a_beg = (last_color >> 0 ) & 0xff;
-				b_beg = (last_color >> 8 ) & 0xff;
+				a_beg = (last_color >> 0) & 0xff;
+				b_beg = (last_color >> 8) & 0xff;
 				c_beg = (last_color >> 16) & 0xff;
 				d_beg = (last_color >> 24) & 0xff;
 
-				a_end = (*dst >> 0 ) & 0xff;
-				b_end = (*dst >> 8 ) & 0xff;
+				a_end = (*dst >> 0) & 0xff;
+				b_end = (*dst >> 8) & 0xff;
 				c_end = (*dst >> 16) & 0xff;
 				d_end = (*dst >> 24) & 0xff;
 
@@ -202,12 +203,10 @@ SmoothColorImageRow(unsigned *dst, size_t size, size_t rstep)
 					(abs(b_step) < COLOR_DISTANCE) &&
 					(abs(c_step) < COLOR_DISTANCE) &&
 					(abs(d_step) < COLOR_DISTANCE) &&
-					(
-						abs(a_step) > 1 ||
+					(abs(a_step) > 1 ||
 						abs(b_step) > 1 ||
 						abs(c_step) > 1 ||
-						abs(d_step) > 1
-					))
+						abs(d_step) > 1))
 				{
 					// generate color change steps
 					a_step = (a_step << 16) / step;
@@ -229,7 +228,7 @@ SmoothColorImageRow(unsigned *dst, size_t size, size_t rstep)
 			last_color = *dst;
 			last_diff = dst;
 		}
-		dst ++;
+		dst++;
 	}
 }
 
@@ -289,16 +288,16 @@ scale2x(const byte *src, byte *dst, int width, int height)
 		while (out_buff < out_buff_full)
 		{
 			int x;
-			for (x = 0; x < width; x ++)
+			for (x = 0; x < width; x++)
 			{
 				// copy one source byte to two destinatuion bytes
 				*out_buff = *in_buff;
-				out_buff ++;
+				out_buff++;
 				*out_buff = *in_buff;
-				out_buff ++;
+				out_buff++;
 
 				// next source pixel
-				in_buff ++;
+				in_buff++;
 			}
 			// copy last line one more time
 			memcpy(out_buff, out_buff - (width << 1), width << 1);
@@ -310,32 +309,32 @@ scale2x(const byte *src, byte *dst, int width, int height)
 		int y, h, w;
 		h = height - 1;
 		w = width - 1;
-		for (y = 0; y < height; y ++)
+		for (y = 0; y < height; y++)
 		{
 			int x;
-			for (x = 0; x < width; x ++)
+			for (x = 0; x < width; x++)
 			{
 				byte a, b, c, d, p;
 
-				p = src[(width * (y    )) + (x    )];
-				a = (y > 0) ? src[(width * (y - 1)) + (x    )] : p;
-				b = (x < w) ? src[(width * (y    )) + (x + 1)] : p;
-				c = (x > 0) ? src[(width * (y    )) + (x - 1)] : p;
-				d = (y < h) ? src[(width * (y + 1)) + (x    )] : p;
+				p = src[(width * (y)) + (x)];
+				a = (y > 0) ? src[(width * (y - 1)) + (x)] : p;
+				b = (x < w) ? src[(width * (y)) + (x + 1)] : p;
+				c = (x > 0) ? src[(width * (y)) + (x - 1)] : p;
+				d = (y < h) ? src[(width * (y + 1)) + (x)] : p;
 
 				if ((c == a) && (c != d) && (a != b))
 				{
-					dst[(2 * width * ((y * 2)    )) + ((x * 2)    )] = a;
+					dst[(2 * width * ((y * 2))) + ((x * 2))] = a;
 				}
 
 				if ((a == b) && (a != c) && (b != d))
 				{
-					dst[(2 * width * ((y * 2)    )) + ((x * 2) + 1)] = b;
+					dst[(2 * width * ((y * 2))) + ((x * 2) + 1)] = b;
 				}
 
 				if ((d == c) && (d != b) && (c != a))
 				{
-					dst[(2 * width * ((y * 2) + 1)) + ((x * 2)    )] = c;
+					dst[(2 * width * ((y * 2) + 1)) + ((x * 2))] = c;
 				}
 
 				if ((b == d) && (b != a) && (d != c))
@@ -377,18 +376,18 @@ scale3x(const byte *src, byte *dst, int width, int height)
 		while (out_buff < out_buff_full)
 		{
 			int x;
-			for (x = 0; x < width; x ++)
+			for (x = 0; x < width; x++)
 			{
 				// copy one source byte to two destinatuion bytes
 				*out_buff = *in_buff;
-				out_buff ++;
+				out_buff++;
 				*out_buff = *in_buff;
-				out_buff ++;
+				out_buff++;
 				*out_buff = *in_buff;
-				out_buff ++;
+				out_buff++;
 
 				// next source pixel
-				in_buff ++;
+				in_buff++;
 			}
 			// copy last line one more time
 			memcpy(out_buff, out_buff - (width * 3), width * 3);
@@ -403,46 +402,46 @@ scale3x(const byte *src, byte *dst, int width, int height)
 		int y, z, w;
 		z = height - 1;
 		w = width - 1;
-		for (y = 0; y < height; y ++)
+		for (y = 0; y < height; y++)
 		{
 			int x;
-			for (x = 0; x < width; x ++)
+			for (x = 0; x < width; x++)
 			{
 				byte a, b, c, d, e, f, g, h, i;
 
 				e = src[(width * y) + x];
 
 				a = ((y > 0) && (x > 0)) ? src[(width * (y - 1)) + (x - 1)] : e;
-				b = ((y > 0) && (x    )) ? src[(width * (y - 1)) + (x    )] : e;
+				b = ((y > 0) && (x)) ? src[(width * (y - 1)) + (x)] : e;
 				c = ((y > 0) && (x < w)) ? src[(width * (y - 1)) + (x + 1)] : e;
 
-				d = (           (x > 0)) ? src[(width * (y    )) + (x - 1)] : e;
-				f = (           (x < w)) ? src[(width * (y    )) + (x + 1)] : e;
+				d = ((x > 0)) ? src[(width * (y)) + (x - 1)] : e;
+				f = ((x < w)) ? src[(width * (y)) + (x + 1)] : e;
 
 				g = ((y < z) && (x > 0)) ? src[(width * (y + 1)) + (x - 1)] : e;
-				h = ((y < z) && (x    )) ? src[(width * (y + 1)) + (x    )] : e;
+				h = ((y < z) && (x)) ? src[(width * (y + 1)) + (x)] : e;
 				i = ((y < z) && (x < w)) ? src[(width * (y + 1)) + (x + 1)] : e;
 
 				if ((d == b) && (d != h) && (b != f))
 				{
-					dst[(3 * width * ((y * 3)    )) + ((x * 3)    )] = d;
+					dst[(3 * width * ((y * 3))) + ((x * 3))] = d;
 				}
 
 				if (((d == b) && (d != h) && (b != f) && (e != c)) ||
 					((b == f) && (b != d) && (f != h) && (e != a)))
 				{
-					dst[(3 * width * ((y * 3)    )) + ((x * 3) + 1)] = b;
+					dst[(3 * width * ((y * 3))) + ((x * 3) + 1)] = b;
 				}
 
 				if ((b == f) && (b != d) && (f != h))
 				{
-					dst[(3 * width * ((y * 3)    )) + ((x * 3) + 2)] = f;
+					dst[(3 * width * ((y * 3))) + ((x * 3) + 2)] = f;
 				}
 
 				if (((h == d) && (h != f) && (d != b) && (e != a)) ||
 					((d == b) && (d != h) && (b != f) && (e != g)))
 				{
-					dst[(3 * width * ((y * 3) + 1)) + ((x * 3)    )] = d;
+					dst[(3 * width * ((y * 3) + 1)) + ((x * 3))] = d;
 				}
 
 				if (((b == f) && (b != d) && (f != h) && (e != i)) ||
@@ -453,7 +452,7 @@ scale3x(const byte *src, byte *dst, int width, int height)
 
 				if ((h == d) && (h != f) && (d != b))
 				{
-					dst[(3 * width * ((y * 3) + 2)) + ((x * 3)    )] = d;
+					dst[(3 * width * ((y * 3) + 2)) + ((x * 3))] = d;
 				}
 
 				if (((f == h) && (f != b) && (h != d) && (e != g)) ||
@@ -496,10 +495,9 @@ scale3x(const byte *src, byte *dst, int width, int height)
  */
 static const float WEIGHTS[2][7] = {
 	/* Offset 0.0 (Centered on pixel) */
-	{ 0.0f, 0.0f, -0.05f, 1.0f, -0.05f, 0.0f, 0.0f },
+	{0.0f, 0.0f, -0.05f, 1.0f, -0.05f, 0.0f, 0.0f},
 	/* Offset 0.5 (Between two pixels) */
-	{ 0.0f, 0.04f, -0.21f, 0.65f, 0.65f, -0.21f, 0.04f }
-};
+	{0.0f, 0.04f, -0.21f, 0.65f, 0.65f, -0.21f, 0.04f}};
 
 static void
 scale2x32bit(const byte *src, byte *dst, int width, int height)
@@ -581,12 +579,12 @@ scale2x32bit(const byte *src, byte *dst, int width, int height)
 }
 
 static struct image_s *
-LoadHiColorImage(const char *name, const char* namewe, const char *ext,
+LoadHiColorImage(const char *name, const char *namewe, const char *ext,
 	imagetype_t type, loadimage_t load_image)
 {
 	int realwidth = 0, realheight = 0;
 	int width = 0, height = 0;
-	struct image_s	*image = NULL;
+	struct image_s *image = NULL;
 	byte *pic = NULL;
 
 	/* Get size of the original texture */
@@ -612,9 +610,7 @@ LoadHiColorImage(const char *name, const char* namewe, const char *ext,
 	}
 
 	/* try to load a tga, png or jpg (in that order/priority) */
-	if (  LoadSTB(namewe, "tga", &pic, &width, &height)
-	   || LoadSTB(namewe, "png", &pic, &width, &height)
-	   || LoadSTB(namewe, "jpg", &pic, &width, &height) )
+	if (LoadSTB(namewe, "tga", &pic, &width, &height) || LoadSTB(namewe, "png", &pic, &width, &height) || LoadSTB(namewe, "jpg", &pic, &width, &height))
 	{
 		if (width >= realwidth && height >= realheight)
 		{
@@ -641,10 +637,10 @@ LoadHiColorImage(const char *name, const char* namewe, const char *ext,
 }
 
 static struct image_s *
-LoadImage_Ext(const char *name, const char* namewe, const char *ext, imagetype_t type,
+LoadImage_Ext(const char *name, const char *namewe, const char *ext, imagetype_t type,
 	loadimage_t load_image)
 {
-	struct image_s	*image = NULL;
+	struct image_s *image = NULL;
 
 	// with retexturing and not skin
 	if (r_retexturing->value)
@@ -758,7 +754,7 @@ LoadImage_Ext(const char *name, const char* namewe, const char *ext, imagetype_t
 					return NULL;
 				}
 
-				for(i = 0; i < size; i++)
+				for (i = 0; i < size; i++)
 				{
 					byte value = pic[i];
 					image_buffer[i * 4 + 0] = palette[value * 3 + 0];
@@ -797,7 +793,7 @@ LoadImage_Ext(const char *name, const char* namewe, const char *ext, imagetype_t
 				{
 					if (r_scale8bittextures->value)
 					{
-						SmoothColorImage((unsigned*)image_buffer, width, height, width);
+						SmoothColorImage((unsigned *)image_buffer, width, height, width);
 					}
 
 					image = load_image(name, image_buffer,
@@ -806,7 +802,7 @@ LoadImage_Ext(const char *name, const char* namewe, const char *ext, imagetype_t
 						size, type, 32);
 				}
 
-				free (image_buffer);
+				free(image_buffer);
 			}
 			else
 			{
@@ -829,10 +825,10 @@ LoadImage_Ext(const char *name, const char* namewe, const char *ext, imagetype_t
 }
 
 struct image_s *
-R_LoadImage(const char *name, const char* namewe, const char *ext, imagetype_t type,
+R_LoadImage(const char *name, const char *namewe, const char *ext, imagetype_t type,
 	loadimage_t load_image)
 {
-	struct image_s	*image = NULL;
+	struct image_s *image = NULL;
 
 	/* original name */
 	image = LoadImage_Ext(name, namewe, ext, type, load_image);
@@ -888,8 +884,8 @@ R_LoadImage(const char *name, const char* namewe, const char *ext, imagetype_t t
 	return image;
 }
 
-struct image_s*
-GetSkyImage(const char *skyname, const char* surfname, qboolean palettedtexture,
+struct image_s *
+GetSkyImage(const char *skyname, const char *surfname, qboolean palettedtexture,
 	findimage_t find_image)
 {
 	struct image_s *image = NULL;
@@ -899,14 +895,14 @@ GetSkyImage(const char *skyname, const char* surfname, qboolean palettedtexture,
 	if (palettedtexture)
 	{
 		Com_sprintf(pathname, sizeof(pathname), "env/%s%s.pcx",
-				skyname, surfname);
+			skyname, surfname);
 		image = find_image(pathname, it_sky);
 	}
 
 	if (!image)
 	{
 		Com_sprintf(pathname, sizeof(pathname), "env/%s%s.tga",
-				skyname, surfname);
+			skyname, surfname);
 		image = find_image(pathname, it_sky);
 	}
 
@@ -938,14 +934,14 @@ GetSkyImage(const char *skyname, const char* surfname, qboolean palettedtexture,
 	if (!image && palettedtexture)
 	{
 		Com_sprintf(pathname, sizeof(pathname), "env/sky1%s.pcx",
-				surfname);
+			surfname);
 		image = find_image(pathname, it_sky);
 	}
 
 	if (!image)
 	{
 		Com_sprintf(pathname, sizeof(pathname), "env/sky1%s.tga",
-				surfname);
+			surfname);
 		image = find_image(pathname, it_sky);
 	}
 
@@ -1122,13 +1118,13 @@ R_PicIgnored(const char *name)
 struct image_s *
 R_FindPic(const char *name, findimage_t find_image)
 {
-	struct image_s	*image = NULL;
+	struct image_s *image = NULL;
 
 	if ((name[0] != '/') && (name[0] != '\\'))
 	{
-		char	pathname[MAX_QPATH];
-		char	namewe[MAX_QPATH];
-		const char* ext;
+		char pathname[MAX_QPATH];
+		char namewe[MAX_QPATH];
+		const char *ext;
 		piccache_t *cache;
 		picignore_t *ignore;
 
@@ -1255,13 +1251,13 @@ R_NextUTF8Code(const char **curr)
 	}
 	else
 	{
-		(*curr) ++;
+		(*curr)++;
 		/* incorrect utf8 encoding */
 		return 0;
 	}
 
-	(*curr) ++;
-	size --;
+	(*curr)++;
+	size--;
 
 	for (i = 0; (i < size); i++)
 	{
@@ -1273,7 +1269,7 @@ R_NextUTF8Code(const char **curr)
 			break;
 		}
 		value |= (c & 0x3F) << ((size - i - 1) * 6);
-		(*curr) ++;
+		(*curr)++;
 	}
 
 	return value;
@@ -1325,18 +1321,18 @@ typedef struct
 #define FLOODFILL_FIFO_SIZE 0x1000
 #define FLOODFILL_FIFO_MASK (FLOODFILL_FIFO_SIZE - 1)
 
-#define FLOODFILL_STEP(off, dx, dy)	\
-	{ \
-		if (pos[off] == fillcolor) \
-		{ \
-			pos[off] = 255;	\
+#define FLOODFILL_STEP(off, dx, dy)                           \
+	{                                                         \
+		if (pos[off] == fillcolor)                            \
+		{                                                     \
+			pos[off] = 255;                                   \
 			fifo[inpt].x = x + (dx), fifo[inpt].y = y + (dy); \
-			inpt = (inpt + 1) & FLOODFILL_FIFO_MASK; \
-		} \
-		else if (pos[off] != 255) \
-		{ \
-			fdc = pos[off];	\
-		} \
+			inpt = (inpt + 1) & FLOODFILL_FIFO_MASK;          \
+		}                                                     \
+		else if (pos[off] != 255)                             \
+		{                                                     \
+			fdc = pos[off];                                   \
+		}                                                     \
 	}
 
 /*

@@ -52,18 +52,18 @@ typedef struct ctfgame_s
 	float last_flag_capture;
 	int last_capture_team;
 
-	match_t match;      /* match state */
-	float matchtime;    /* time for match start/end (depends on state) */
-	int lasttime;       /* last time update */
+	match_t match; /* match state */
+	float matchtime; /* time for match start/end (depends on state) */
+	int lasttime; /* last time update */
 	qboolean countdown; /* has audio countdown started? */
 
-	elect_t election;   /* election type */
-	edict_t *etarget;   /* for admin election, who's being elected */
-	char elevel[32];    /* for map election, target level */
-	int evotes;         /* votes so far */
-	int needvotes;      /* votes needed */
-	float electtime;    /* remaining time until election times out */
-	char emsg[256];     /* election name */
+	elect_t election; /* election type */
+	edict_t *etarget; /* for admin election, who's being elected */
+	char elevel[32]; /* for map election, target level */
+	int evotes; /* votes so far */
+	int needvotes; /* votes needed */
+	float electtime; /* remaining time until election times out */
+	char emsg[256]; /* election name */
 	int warnactive; /* true if stat string 30 is active */
 
 	ghost_t ghosts[MAX_CLIENTS]; /* ghost codes */
@@ -236,8 +236,7 @@ char *ctf_statusbar =
 
 static char *tnames[] = {
 	"item_tech1", "item_tech2", "item_tech3", "item_tech4",
-	NULL
-};
+	NULL};
 
 /*--------------------------------------------------------------------------*/
 
@@ -260,7 +259,7 @@ loc_findradius(edict_t *from, vec3_t org, float rad)
 		from++;
 	}
 
-	for ( ; from < &g_edicts[globals.num_edicts]; from++)
+	for (; from < &g_edicts[globals.num_edicts]; from++)
 	{
 		if (!from->inuse)
 		{
@@ -270,7 +269,7 @@ loc_findradius(edict_t *from, vec3_t org, float rad)
 		for (j = 0; j < 3; j++)
 		{
 			eorg[j] = org[j] - (from->s.origin[j] +
-					   (from->mins[j] + from->maxs[j]) * 0.5);
+								   (from->mins[j] + from->maxs[j]) * 0.5);
 		}
 
 		if (VectorLengthSquared(eorg) > rad * rad)
@@ -328,7 +327,7 @@ loc_CanSee(edict_t *targ, edict_t *inflictor)
 		trace_t trace;
 
 		trace = gi.trace(viewpoint, vec3_origin, vec3_origin,
-				targpoints[i], inflictor, MASK_SOLID);
+			targpoints[i], inflictor, MASK_SOLID);
 
 		if (trace.fraction == 1.0)
 		{
@@ -457,7 +456,7 @@ CTFAssignSkin(edict_t *ent, const char *s)
 	{
 		case CTF_TEAM1:
 			gi.configstring(CS_PLAYERSKINS + playernum, va("%s\\%s%s",
-						ent->client->pers.netname, t, CTF_TEAM1_SKIN));
+															ent->client->pers.netname, t, CTF_TEAM1_SKIN));
 			break;
 		case CTF_TEAM2:
 			gi.configstring(CS_PLAYERSKINS + playernum,
@@ -611,8 +610,7 @@ SelectCTFSpawnPoint(const edict_t *ent)
 		{
 			selection++;
 		}
-	}
-	while (selection--);
+	} while (selection--);
 
 	return spot;
 }
@@ -689,8 +687,8 @@ CTFFragBonuses(edict_t *targ, edict_t *inflictor, edict_t *attacker)
 		attacker->client->resp.ctf_lastfraggedcarrier = level.time;
 		attacker->client->resp.score += CTF_FRAG_CARRIER_BONUS;
 		gi.cprintf(attacker, PRINT_MEDIUM,
-				"BONUS: %d points for fragging enemy flag carrier.\n",
-				CTF_FRAG_CARRIER_BONUS);
+			"BONUS: %d points for fragging enemy flag carrier.\n",
+			CTF_FRAG_CARRIER_BONUS);
 
 		/* the target had the flag, clear
 		   the hurt carrier field on the
@@ -712,7 +710,7 @@ CTFFragBonuses(edict_t *targ, edict_t *inflictor, edict_t *attacker)
 
 	if (targ->client->resp.ctf_lasthurtcarrier &&
 		(level.time - targ->client->resp.ctf_lasthurtcarrier <
-		 CTF_CARRIER_DANGER_PROTECT_TIMEOUT) &&
+			CTF_CARRIER_DANGER_PROTECT_TIMEOUT) &&
 		!attacker->client->pers.inventory[ITEM_INDEX(flag_item)])
 	{
 		/* attacker is on the same team
@@ -721,9 +719,9 @@ CTFFragBonuses(edict_t *targ, edict_t *inflictor, edict_t *attacker)
 		   flag carrier */
 		attacker->client->resp.score += CTF_CARRIER_DANGER_PROTECT_BONUS;
 		gi.bprintf(PRINT_MEDIUM,
-				"%s defends %s's flag carrier against an aggressive enemy\n",
-				attacker->client->pers.netname,
-				CTFTeamName(attacker->client->resp.ctf_team));
+			"%s defends %s's flag carrier against an aggressive enemy\n",
+			attacker->client->pers.netname,
+			CTFTeamName(attacker->client->resp.ctf_team));
 
 		if (attacker->client->resp.ghost)
 		{
@@ -784,8 +782,8 @@ CTFFragBonuses(edict_t *targ, edict_t *inflictor, edict_t *attacker)
 	VectorSubtract(attacker->s.origin, flag->s.origin, v2);
 
 	if (((VectorLength(v1) < CTF_TARGET_PROTECT_RADIUS) ||
-		 (VectorLength(v2) < CTF_TARGET_PROTECT_RADIUS) ||
-		 loc_CanSee(flag, targ) || loc_CanSee(flag, attacker)) &&
+			(VectorLength(v2) < CTF_TARGET_PROTECT_RADIUS) ||
+			loc_CanSee(flag, targ) || loc_CanSee(flag, attacker)) &&
 		(attacker->client->resp.ctf_team != targ->client->resp.ctf_team))
 	{
 		/* we defended the base flag */
@@ -794,14 +792,14 @@ CTFFragBonuses(edict_t *targ, edict_t *inflictor, edict_t *attacker)
 		if (flag->solid == SOLID_NOT)
 		{
 			gi.bprintf(PRINT_MEDIUM, "%s defends the %s base.\n",
-					attacker->client->pers.netname,
-					CTFTeamName(attacker->client->resp.ctf_team));
+				attacker->client->pers.netname,
+				CTFTeamName(attacker->client->resp.ctf_team));
 		}
 		else
 		{
 			gi.bprintf(PRINT_MEDIUM, "%s defends the %s flag.\n",
-					attacker->client->pers.netname,
-					CTFTeamName(attacker->client->resp.ctf_team));
+				attacker->client->pers.netname,
+				CTFTeamName(attacker->client->resp.ctf_team));
 		}
 
 		if (attacker->client->resp.ghost)
@@ -823,8 +821,8 @@ CTFFragBonuses(edict_t *targ, edict_t *inflictor, edict_t *attacker)
 		{
 			attacker->client->resp.score += CTF_CARRIER_PROTECT_BONUS;
 			gi.bprintf(PRINT_MEDIUM, "%s defends the %s's flag carrier.\n",
-					attacker->client->pers.netname,
-					CTFTeamName(attacker->client->resp.ctf_team));
+				attacker->client->pers.netname,
+				CTFTeamName(attacker->client->resp.ctf_team));
 
 			if (attacker->client->resp.ghost)
 			{
@@ -966,7 +964,7 @@ CTFPickup_Flag(edict_t *ent, edict_t *other)
 				int i;
 
 				gi.bprintf(PRINT_HIGH, "%s captured the %s flag!\n",
-						other->client->pers.netname, CTFOtherTeamName(ctf_team));
+					other->client->pers.netname, CTFOtherTeamName(ctf_team));
 				other->client->pers.inventory[ITEM_INDEX(enemy_flag_item)] = 0;
 
 				ctfgame.last_flag_capture = level.time;
@@ -982,7 +980,7 @@ CTFPickup_Flag(edict_t *ent, edict_t *other)
 				}
 
 				gi.sound(ent, CHAN_RELIABLE + CHAN_NO_PHS_ADD + CHAN_VOICE,
-						gi.soundindex("ctf/flagcap.wav"), 1, ATTN_NONE, 0);
+					gi.soundindex("ctf/flagcap.wav"), 1, ATTN_NONE, 0);
 
 				/* other gets another 10 frag bonus */
 				other->client->resp.score += CTF_CAPTURE_BONUS;
@@ -1018,18 +1016,20 @@ CTFPickup_Flag(edict_t *ent, edict_t *other)
 
 						/* award extra points for capture assists */
 						if (player->client->resp.ctf_lastreturnedflag +
-							CTF_RETURN_FLAG_ASSIST_TIMEOUT > level.time)
+								CTF_RETURN_FLAG_ASSIST_TIMEOUT >
+							level.time)
 						{
-							gi.bprintf( PRINT_HIGH, "%s gets an assist for returning the flag!\n",
-									player->client->pers.netname);
+							gi.bprintf(PRINT_HIGH, "%s gets an assist for returning the flag!\n",
+								player->client->pers.netname);
 							player->client->resp.score += CTF_RETURN_FLAG_ASSIST_BONUS;
 						}
 
 						if (player->client->resp.ctf_lastfraggedcarrier +
-							CTF_FRAG_CARRIER_ASSIST_TIMEOUT > level.time)
+								CTF_FRAG_CARRIER_ASSIST_TIMEOUT >
+							level.time)
 						{
-							gi.bprintf( PRINT_HIGH, "%s gets an assist for fragging the flag carrier!\n",
-									player->client->pers.netname);
+							gi.bprintf(PRINT_HIGH, "%s gets an assist for fragging the flag carrier!\n",
+								player->client->pers.netname);
 							player->client->resp.score += CTF_FRAG_CARRIER_ASSIST_BONUS;
 						}
 					}
@@ -1044,11 +1044,11 @@ CTFPickup_Flag(edict_t *ent, edict_t *other)
 
 		/* hey, its not home.  return it by teleporting it back */
 		gi.bprintf(PRINT_HIGH, "%s returned the %s flag!\n",
-				other->client->pers.netname, CTFTeamName(ctf_team));
+			other->client->pers.netname, CTFTeamName(ctf_team));
 		other->client->resp.score += CTF_RECOVERY_BONUS;
 		other->client->resp.ctf_lastreturnedflag = level.time;
 		gi.sound(ent, CHAN_RELIABLE + CHAN_NO_PHS_ADD + CHAN_VOICE,
-				gi.soundindex("ctf/flagret.wav"), 1, ATTN_NONE, 0);
+			gi.soundindex("ctf/flagret.wav"), 1, ATTN_NONE, 0);
 
 		/* CTFResetFlag will remove this entity!  We must return false */
 		CTFResetFlag(ctf_team);
@@ -1057,7 +1057,7 @@ CTFPickup_Flag(edict_t *ent, edict_t *other)
 
 	/* hey, its not our flag, pick it up */
 	gi.bprintf(PRINT_HIGH, "%s got the %s flag!\n",
-			other->client->pers.netname, CTFTeamName(ctf_team));
+		other->client->pers.netname, CTFTeamName(ctf_team));
 	other->client->resp.score += CTF_FLAG_BONUS;
 
 	other->client->pers.inventory[ITEM_INDEX(flag_item)] = 1;
@@ -1080,7 +1080,7 @@ CTFPickup_Flag(edict_t *ent, edict_t *other)
 
 void
 CTFDropFlagTouch(edict_t *ent, edict_t *other,
-		const cplane_t *plane, const csurface_t *surf)
+	const cplane_t *plane, const csurface_t *surf)
 {
 	/* owner (who dropped us) can't touch for two secs */
 	if ((other == ent->owner) &&
@@ -1102,13 +1102,13 @@ CTFDropFlagThink(edict_t *ent)
 	{
 		CTFResetFlag(CTF_TEAM1);
 		gi.bprintf(PRINT_HIGH, "The %s flag has returned!\n",
-				CTFTeamName(CTF_TEAM1));
+			CTFTeamName(CTF_TEAM1));
 	}
 	else if (strcmp(ent->classname, "item_flag_team2") == 0)
 	{
 		CTFResetFlag(CTF_TEAM2);
 		gi.bprintf(PRINT_HIGH, "The %s flag has returned!\n",
-				CTFTeamName(CTF_TEAM2));
+			CTFTeamName(CTF_TEAM2));
 	}
 }
 
@@ -1135,14 +1135,14 @@ CTFDeadDropFlag(edict_t *self)
 		dropped = Drop_Item(self, flag1_item);
 		self->client->pers.inventory[ITEM_INDEX(flag1_item)] = 0;
 		gi.bprintf(PRINT_HIGH, "%s lost the %s flag!\n",
-				self->client->pers.netname, CTFTeamName(CTF_TEAM1));
+			self->client->pers.netname, CTFTeamName(CTF_TEAM1));
 	}
 	else if (self->client->pers.inventory[ITEM_INDEX(flag2_item)])
 	{
 		dropped = Drop_Item(self, flag2_item);
 		self->client->pers.inventory[ITEM_INDEX(flag2_item)] = 0;
 		gi.bprintf(PRINT_HIGH, "%s lost the %s flag!\n",
-				self->client->pers.netname, CTFTeamName(CTF_TEAM2));
+			self->client->pers.netname, CTFTeamName(CTF_TEAM2));
 	}
 
 	if (dropped)
@@ -1210,7 +1210,7 @@ CTFFlagSetup(edict_t *ent)
 	if (tr.startsolid)
 	{
 		gi.dprintf("%s: %s startsolid at %s\n", __func__, ent->classname,
-				vtos(ent->s.origin));
+			vtos(ent->s.origin));
 		G_FreeEdict(ent);
 		return;
 	}
@@ -1411,7 +1411,6 @@ SetCTFTechIcon(edict_t *ent)
 
 		i++;
 	}
-
 }
 
 void
@@ -1461,7 +1460,7 @@ SetCTFStats(edict_t *ent)
 
 	/* if during intermission, we must blink
 	   the team header of the winning team */
-	if (level.intermissiontime && (level.framenum & 8))   /* blink 1/8th second */
+	if (level.intermissiontime && (level.framenum & 8)) /* blink 1/8th second */
 	{
 		/* note that ctfgame.total[12] is
 		   set when we go to intermission */
@@ -1492,9 +1491,9 @@ SetCTFStats(edict_t *ent)
 
 	/* figure out what icon to display for team logos
 	   three states:
-	     flag at base
-	     flag taken
-	     flag dropped */
+		 flag at base
+		 flag taken
+		 flag dropped */
 	p1 = imageindex_i_ctf1;
 	e = G_Find(NULL, FOFS(classname), "item_flag_team1");
 
@@ -1572,8 +1571,7 @@ SetCTFStats(edict_t *ent)
 				ent->client->ps_rrstats[STAT_CTF_TEAM1_PIC] = 0;
 			}
 		}
-		else
-		if (level.framenum & 8)
+		else if (level.framenum & 8)
 		{
 			ent->client->ps_rrstats[STAT_CTF_TEAM2_PIC] = p2;
 		}
@@ -1676,7 +1674,7 @@ CTFResetGrapple(edict_t *self)
 		}
 
 		gi.sound(self->owner, CHAN_RELIABLE + CHAN_WEAPON,
-				gi.soundindex("weapons/grapple/grreset.wav"), volume, ATTN_NORM, 0);
+			gi.soundindex("weapons/grapple/grreset.wav"), volume, ATTN_NORM, 0);
 		cl = self->owner->client;
 		cl->ctf_grapple = NULL;
 		cl->ctf_grapplereleasetime = level.time;
@@ -1714,7 +1712,7 @@ CTFGrappleTouch(edict_t *self, edict_t *other, const cplane_t *plane, const csur
 	if (other->takedamage)
 	{
 		T_Damage(other, self, self->owner, self->velocity, self->s.origin,
-				plane->normal, self->dmg, 1, 0, MOD_GRAPPLE);
+			plane->normal, self->dmg, 1, 0, MOD_GRAPPLE);
 		CTFResetGrapple(self);
 		return;
 	}
@@ -1730,9 +1728,8 @@ CTFGrappleTouch(edict_t *self, edict_t *other, const cplane_t *plane, const csur
 	}
 
 	gi.sound(self->owner, CHAN_RELIABLE + CHAN_WEAPON,
-			gi.soundindex("weapons/grapple/grpull.wav"), volume, ATTN_NORM, 0);
-	gi.sound(self, CHAN_WEAPON, gi.soundindex(
-					"weapons/grapple/grhit.wav"), volume, ATTN_NORM, 0);
+		gi.soundindex("weapons/grapple/grpull.wav"), volume, ATTN_NORM, 0);
+	gi.sound(self, CHAN_WEAPON, gi.soundindex("weapons/grapple/grhit.wav"), volume, ATTN_NORM, 0);
 
 	gi.WriteByte(svc_temp_entity);
 	gi.WriteByte(TE_SPARKS);
@@ -1796,7 +1793,7 @@ CTFGrapplePull(edict_t *self)
 	vec3_t hookdir, v;
 
 	if ((strcmp(self->owner->client->pers.weapon->classname,
-				 "weapon_grapple") == 0) &&
+			 "weapon_grapple") == 0) &&
 		!self->owner->client->newweapon &&
 		(self->owner->client->weaponstate != WEAPON_FIRING) &&
 		(self->owner->client->weaponstate != WEAPON_ACTIVATING))
@@ -1836,9 +1833,9 @@ CTFGrapplePull(edict_t *self)
 			}
 
 			T_Damage(self->enemy, self, self->owner, self->velocity,
-					self->s.origin, vec3_origin, 1, 1, 0, MOD_GRAPPLE);
+				self->s.origin, vec3_origin, 1, 1, 0, MOD_GRAPPLE);
 			gi.sound(self, CHAN_WEAPON,
-					gi.soundindex("weapons/grapple/grhurt.wav"), volume, ATTN_NORM, 0);
+				gi.soundindex("weapons/grapple/grhurt.wav"), volume, ATTN_NORM, 0);
 		}
 
 		if (self->enemy->deadflag) /* he died */
@@ -1868,7 +1865,7 @@ CTFGrapplePull(edict_t *self)
 		vlen = VectorLength(hookdir);
 
 		if ((self->owner->client->ctf_grapplestate ==
-			 CTF_GRAPPLE_STATE_PULL) &&
+				CTF_GRAPPLE_STATE_PULL) &&
 			(vlen < 64))
 		{
 			float volume = 1.0;
@@ -1880,7 +1877,7 @@ CTFGrapplePull(edict_t *self)
 
 			self->owner->client->ps.pmove.pm_flags |= PMF_NO_PREDICTION;
 			gi.sound(self->owner, CHAN_RELIABLE + CHAN_WEAPON,
-					gi.soundindex("weapons/grapple/grhang.wav"), volume, ATTN_NORM, 0);
+				gi.soundindex("weapons/grapple/grhang.wav"), volume, ATTN_NORM, 0);
 			self->owner->client->ctf_grapplestate = CTF_GRAPPLE_STATE_HANG;
 		}
 
@@ -1893,7 +1890,7 @@ CTFGrapplePull(edict_t *self)
 
 static void
 CTFFireGrapple(edict_t *self, vec3_t start, vec3_t dir,
-		int damage, int speed, int effect)
+	int damage, int speed, int effect)
 {
 	edict_t *grapple;
 	trace_t tr;
@@ -1955,7 +1952,7 @@ CTFGrappleFire(edict_t *ent, vec3_t g_offset, int damage, int effect)
 	}
 
 	gi.sound(ent, CHAN_RELIABLE + CHAN_WEAPON,
-			gi.soundindex("weapons/grapple/grfire.wav"), volume, ATTN_NORM, 0);
+		gi.soundindex("weapons/grapple/grfire.wav"), volume, ATTN_NORM, 0);
 	CTFFireGrapple(ent, start, forward, damage, CTF_GRAPPLE_SPEED, effect);
 	PlayerNoise(ent, start, PNOISE_WEAPON);
 }
@@ -2007,7 +2004,7 @@ CTFWeapon_Grapple(edict_t *ent)
 
 	prevstate = ent->client->weaponstate;
 	Weapon_Generic(ent, 5, 9, 31, 36, pause_frames, fire_frames,
-			CTFWeapon_Grapple_Fire);
+		CTFWeapon_Grapple_Fire);
 
 	/* if we just switched back to grapple, immediately go to fire frame */
 	if ((prevstate == WEAPON_ACTIVATING) &&
@@ -2039,7 +2036,7 @@ CTFTeam_f(edict_t *ent)
 	if (!*t)
 	{
 		gi.cprintf(ent, PRINT_HIGH, "You are on the %s team.\n",
-				CTFTeamName(ent->client->resp.ctf_team));
+			CTFTeamName(ent->client->resp.ctf_team));
 		return;
 	}
 
@@ -2066,7 +2063,7 @@ CTFTeam_f(edict_t *ent)
 	if (ent->client->resp.ctf_team == desired_team)
 	{
 		gi.cprintf(ent, PRINT_HIGH, "You are already on the %s team.\n",
-				CTFTeamName(ent->client->resp.ctf_team));
+			CTFTeamName(ent->client->resp.ctf_team));
 		return;
 	}
 
@@ -2088,7 +2085,7 @@ CTFTeam_f(edict_t *ent)
 		ent->client->ps.pmove.pm_flags = PMF_TIME_TELEPORT;
 		ent->client->ps.pmove.pm_time = 14;
 		gi.bprintf(PRINT_HIGH, "%s joined the %s team.\n",
-				ent->client->pers.netname, CTFTeamName(desired_team));
+			ent->client->pers.netname, CTFTeamName(desired_team));
 		return;
 	}
 
@@ -2102,7 +2099,7 @@ CTFTeam_f(edict_t *ent)
 	ent->client->resp.score = 0;
 
 	gi.bprintf(PRINT_HIGH, "%s changed to the %s team.\n",
-			ent->client->pers.netname, CTFTeamName(desired_team));
+		ent->client->pers.netname, CTFTeamName(desired_team));
 }
 
 void
@@ -2184,13 +2181,13 @@ CTFScoreboardMessage(edict_t *ent, edict_t *killer)
 
 	/* team one */
 	snprintf(string, sizeof(string), "if 24 xv 8 yv 8 pic 24 endif "
-					"xv 40 yv 28 string \"%4d/%-3d\" "
-					"xv 98 yv 12 num 2 18 "
-					"if 25 xv 168 yv 8 pic 25 endif "
-					"xv 200 yv 28 string \"%4d/%-3d\" "
-					"xv 256 yv 12 num 2 20 ",
-			totalscore[0], total[0],
-			totalscore[1], total[1]);
+									 "xv 40 yv 28 string \"%4d/%-3d\" "
+									 "xv 98 yv 12 num 2 18 "
+									 "if 25 xv 168 yv 8 pic 25 endif "
+									 "xv 200 yv 28 string \"%4d/%-3d\" "
+									 "xv 256 yv 12 num 2 20 ",
+		totalscore[0], total[0],
+		totalscore[1], total[1]);
 	len = strlen(string);
 
 	for (i = 0; i < 16; i++)
@@ -2209,13 +2206,13 @@ CTFScoreboardMessage(edict_t *ent, edict_t *killer)
 			cl_ent = g_edicts + 1 + sorted[0][i];
 
 			sprintf(entry + strlen(entry), "ctf 0 %d %d %d %d ",
-					42 + i * 8, sorted[0][i], cl->resp.score,
-					cl->ping > 999 ? 999 : cl->ping);
+				42 + i * 8, sorted[0][i], cl->resp.score,
+				cl->ping > 999 ? 999 : cl->ping);
 
 			if (cl_ent->client->pers.inventory[ITEM_INDEX(flag2_item)])
 			{
 				sprintf(entry + strlen(entry), "xv 56 yv %d picn sbfctf2 ",
-						42 + i * 8);
+					42 + i * 8);
 			}
 
 			if (maxsize - len > strlen(entry))
@@ -2233,13 +2230,13 @@ CTFScoreboardMessage(edict_t *ent, edict_t *killer)
 			cl_ent = g_edicts + 1 + sorted[1][i];
 
 			sprintf(entry + strlen(entry), "ctf 160 %d %d %d %d ",
-					42 + i * 8, sorted[1][i], cl->resp.score,
-					cl->ping > 999 ? 999 : cl->ping);
+				42 + i * 8, sorted[1][i], cl->resp.score,
+				cl->ping > 999 ? 999 : cl->ping);
 
 			if (cl_ent->client->pers.inventory[ITEM_INDEX(FindItemByClassname("item_flag_team1"))])
 			{
 				sprintf(entry + strlen(entry), "xv 216 yv %d picn sbfctf1 ",
-						42 + i * 8);
+					42 + i * 8);
 			}
 
 			if (maxsize - len > strlen(entry))
@@ -2290,12 +2287,12 @@ CTFScoreboardMessage(edict_t *ent, edict_t *killer)
 			}
 
 			sprintf(entry + strlen(entry),
-					"ctf %d %d %d %d %d ",
-					(n & 1) ? 160 : 0, /* x */
-					j, /* y */
-					i, /* playernum */
-					cl->resp.score,
-					cl->ping > 999 ? 999 : cl->ping);
+				"ctf %d %d %d %d %d ",
+				(n & 1) ? 160 : 0, /* x */
+				j, /* y */
+				i, /* playernum */
+				cl->resp.score,
+				cl->ping > 999 ? 999 : cl->ping);
 
 			if (maxsize - len > strlen(entry))
 			{
@@ -2315,14 +2312,15 @@ CTFScoreboardMessage(edict_t *ent, edict_t *killer)
 	if (total[0] - last[0] > 1) /* couldn't fit everyone */
 	{
 		sprintf(string + strlen(string), "xv 8 yv %d string \"..and %d more\" ",
-				42 + (last[0] + 1) * 8, total[0] - last[0] - 1);
+			42 + (last[0] + 1) * 8, total[0] - last[0] - 1);
 	}
 
 	if (total[1] - last[1] > 1) /* couldn't fit everyone */
 	{
 		sprintf(string + strlen(
-						string), "xv 168 yv %d string \"..and %d more\" ",
-				42 + (last[1] + 1) * 8, total[1] - last[1] - 1);
+							 string),
+			"xv 168 yv %d string \"..and %d more\" ",
+			42 + (last[1] + 1) * 8, total[1] - last[1] - 1);
 	}
 
 	gi.WriteByte(svc_layout);
@@ -2606,8 +2604,7 @@ CTFApplyResistance(edict_t *ent, int dmg)
 		ent->client->pers.inventory[ITEM_INDEX(tech)])
 	{
 		/* make noise */
-		gi.sound(ent, CHAN_VOICE, gi.soundindex(
-						"ctf/tech1.wav"), volume, ATTN_NORM, 0);
+		gi.sound(ent, CHAN_VOICE, gi.soundindex("ctf/tech1.wav"), volume, ATTN_NORM, 0);
 		return dmg / 2;
 	}
 
@@ -2652,13 +2649,11 @@ CTFApplyStrengthSound(edict_t *ent)
 
 			if (ent->client->quad_framenum > level.framenum)
 			{
-				gi.sound(ent, CHAN_VOICE, gi.soundindex(
-								"ctf/tech2x.wav"), volume, ATTN_NORM, 0);
+				gi.sound(ent, CHAN_VOICE, gi.soundindex("ctf/tech2x.wav"), volume, ATTN_NORM, 0);
 			}
 			else
 			{
-				gi.sound(ent, CHAN_VOICE, gi.soundindex(
-								"ctf/tech2.wav"), volume, ATTN_NORM, 0);
+				gi.sound(ent, CHAN_VOICE, gi.soundindex("ctf/tech2.wav"), volume, ATTN_NORM, 0);
 			}
 		}
 
@@ -2702,8 +2697,7 @@ CTFApplyHasteSound(edict_t *ent)
 		(ent->client->ctf_techsndtime < level.time))
 	{
 		ent->client->ctf_techsndtime = level.time + 1;
-		gi.sound(ent, CHAN_VOICE, gi.soundindex(
-						"ctf/tech3.wav"), volume, ATTN_NORM, 0);
+		gi.sound(ent, CHAN_VOICE, gi.soundindex("ctf/tech3.wav"), volume, ATTN_NORM, 0);
 	}
 }
 
@@ -2770,8 +2764,7 @@ CTFApplyRegeneration(edict_t *ent)
 		if (noise && (ent->client->ctf_techsndtime < level.time))
 		{
 			ent->client->ctf_techsndtime = level.time + 1;
-			gi.sound(ent, CHAN_VOICE, gi.soundindex(
-							"ctf/tech4.wav"), volume, ATTN_NORM, 0);
+			gi.sound(ent, CHAN_VOICE, gi.soundindex("ctf/tech4.wav"), volume, ATTN_NORM, 0);
 		}
 	}
 }
@@ -2834,8 +2827,7 @@ struct
 	{"item_adrenaline", 7},
 	{"item_bandolier", 8},
 	{"item_pack", 8},
-	{NULL, 0}
-};
+	{NULL, 0}};
 
 static void
 CTFSay_Team_Location(edict_t *who, char *buf, size_t bufsize)
@@ -3018,9 +3010,8 @@ CTFSay_Team_Armor(edict_t *who, char *buf, size_t bufsize)
 		if (cells)
 		{
 			snprintf(buf + strlen(buf), bufsize - strlen(buf),
-					"%s with %i cells ",
-					(power_armor_type == POWER_ARMOR_SCREEN) ?
-					"Power Screen" : "Power Shield", cells);
+				"%s with %i cells ",
+				(power_armor_type == POWER_ARMOR_SCREEN) ? "Power Screen" : "Power Shield", cells);
 		}
 	}
 
@@ -3040,8 +3031,8 @@ CTFSay_Team_Armor(edict_t *who, char *buf, size_t bufsize)
 			}
 
 			snprintf(buf + strlen(buf), bufsize - strlen(buf),
-					"%i units of %s",
-					who->client->pers.inventory[index], item->pickup_name);
+				"%i units of %s",
+				who->client->pers.inventory[index], item->pickup_name);
 		}
 	}
 
@@ -3284,7 +3275,7 @@ CTFSay_Team(edict_t *who, char *msg)
 		if (cl_ent->client->resp.ctf_team == who->client->resp.ctf_team)
 		{
 			gi.cprintf(cl_ent, PRINT_CHAT, "(%s): %s\n",
-					who->client->pers.netname, outmsg);
+				who->client->pers.netname, outmsg);
 		}
 	}
 }
@@ -3379,8 +3370,8 @@ CTFBeginElection(edict_t *ent, elect_t type, const char *msg)
 
 	if (electpercentage->value == 0)
 	{
-		gi.cprintf( ent, PRINT_HIGH,
-				"Elections are disabled, only an admin can process this action.\n");
+		gi.cprintf(ent, PRINT_HIGH,
+			"Elections are disabled, only an admin can process this action.\n");
 		return false;
 	}
 
@@ -3423,7 +3414,7 @@ CTFBeginElection(edict_t *ent, elect_t type, const char *msg)
 	gi.bprintf(PRINT_CHAT, "%s\n", ctfgame.emsg);
 	gi.bprintf(PRINT_HIGH, "Type YES or NO to vote on this request.\n");
 	gi.bprintf(PRINT_HIGH, "Votes: %d  Needed: %d  Time left: %ds\n",
-			ctfgame.evotes, ctfgame.needvotes, (int)(ctfgame.electtime - level.time));
+		ctfgame.evotes, ctfgame.needvotes, (int)(ctfgame.electtime - level.time));
 
 	return true;
 }
@@ -3506,7 +3497,7 @@ CTFAssignGhost(edict_t *ent)
 	ctfgame.ghosts[ghost].team = ent->client->resp.ctf_team;
 	ctfgame.ghosts[ghost].score = 0;
 
-	for ( ; ; )
+	for (;;)
 	{
 		ctfgame.ghosts[ghost].code = 10000 + (randk() % 90000);
 
@@ -3529,11 +3520,11 @@ CTFAssignGhost(edict_t *ent)
 	strcpy(ctfgame.ghosts[ghost].netname, ent->client->pers.netname);
 	ent->client->resp.ghost = ctfgame.ghosts + ghost;
 	gi.cprintf(ent, PRINT_CHAT, "Your ghost code is **** %d ****\n",
-			ctfgame.ghosts[ghost].code);
+		ctfgame.ghosts[ghost].code);
 	gi.cprintf(ent, PRINT_HIGH,
-			"If you lose connection, you can rejoin with your score "
-			"intact by typing \"ghost %d\".\n",
-			ctfgame.ghosts[ghost].code);
+		"If you lose connection, you can rejoin with your score "
+		"intact by typing \"ghost %d\".\n",
+		ctfgame.ghosts[ghost].code);
 }
 
 /* start a match */
@@ -3565,7 +3556,7 @@ CTFStartMatch(void)
 		ent->client->resp.ghost = NULL;
 
 		gi.centerprintf(ent,
-				"******************\n\nMATCH HAS STARTED!\n\n******************");
+			"******************\n\nMATCH HAS STARTED!\n\n******************");
 
 		if (ent->client->resp.ctf_team != CTF_NOTEAM)
 		{
@@ -3597,29 +3588,29 @@ CTFEndMatch(void)
 	CTFCalcScores();
 
 	gi.bprintf(PRINT_HIGH, "RED TEAM:  %d captures, %d points\n",
-			ctfgame.team1, ctfgame.total1);
+		ctfgame.team1, ctfgame.total1);
 	gi.bprintf(PRINT_HIGH, "BLUE TEAM:  %d captures, %d points\n",
-			ctfgame.team2, ctfgame.total2);
+		ctfgame.team2, ctfgame.total2);
 
 	if (ctfgame.team1 > ctfgame.team2)
 	{
 		gi.bprintf(PRINT_CHAT, "RED team won over the BLUE team by %d CAPTURES!\n",
-				ctfgame.team1 - ctfgame.team2);
+			ctfgame.team1 - ctfgame.team2);
 	}
 	else if (ctfgame.team2 > ctfgame.team1)
 	{
 		gi.bprintf(PRINT_CHAT, "BLUE team won over the RED team by %d CAPTURES!\n",
-				ctfgame.team2 - ctfgame.team1);
+			ctfgame.team2 - ctfgame.team1);
 	}
 	else if (ctfgame.total1 > ctfgame.total2) /* frag tie breaker */
 	{
 		gi.bprintf(PRINT_CHAT, "RED team won over the BLUE team by %d POINTS!\n",
-				ctfgame.total1 - ctfgame.total2);
+			ctfgame.total1 - ctfgame.total2);
 	}
 	else if (ctfgame.total2 > ctfgame.total1)
 	{
 		gi.bprintf(PRINT_CHAT, "BLUE team won over the RED team by %d POINTS!\n",
-				ctfgame.total2 - ctfgame.total1);
+			ctfgame.total2 - ctfgame.total1);
 	}
 	else
 	{
@@ -3714,7 +3705,7 @@ CTFVoteYes(edict_t *ent)
 
 	gi.bprintf(PRINT_HIGH, "%s\n", ctfgame.emsg);
 	gi.bprintf(PRINT_CHAT, "Votes: %d  Needed: %d  Time left: %ds\n",
-			ctfgame.evotes, ctfgame.needvotes, (int)(ctfgame.electtime - level.time));
+		ctfgame.evotes, ctfgame.needvotes, (int)(ctfgame.electtime - level.time));
 }
 
 void
@@ -3742,7 +3733,7 @@ CTFVoteNo(edict_t *ent)
 
 	gi.bprintf(PRINT_HIGH, "%s\n", ctfgame.emsg);
 	gi.bprintf(PRINT_CHAT, "Votes: %d  Needed: %d  Time left: %ds\n",
-			ctfgame.evotes, ctfgame.needvotes, (int)(ctfgame.electtime - level.time));
+		ctfgame.evotes, ctfgame.needvotes, (int)(ctfgame.electtime - level.time));
 }
 
 void
@@ -3808,7 +3799,7 @@ CTFReady(edict_t *ent)
 		ctfgame.matchtime = level.time + matchstarttime->value;
 		ctfgame.countdown = false;
 		gi.positioned_sound(world->s.origin, world, CHAN_AUTO | CHAN_RELIABLE,
-				gi.soundindex("misc/talk1.wav"), 1, ATTN_NONE, 0);
+			gi.soundindex("misc/talk1.wav"), 1, ATTN_NONE, 0);
 	}
 }
 
@@ -3835,7 +3826,7 @@ CTFNotReady(edict_t *ent)
 
 	ent->client->resp.ready = false;
 	gi.bprintf(PRINT_HIGH, "%s is no longer ready.\n",
-			ent->client->pers.netname);
+		ent->client->pers.netname);
 
 	if (ctfgame.match == MATCH_PREGAME)
 	{
@@ -3876,7 +3867,7 @@ CTFGhost(edict_t *ent)
 		if (ctfgame.ghosts[i].code && (ctfgame.ghosts[i].code == n))
 		{
 			gi.cprintf(ent, PRINT_HIGH,
-					"Ghost code accepted, your position has been reinstated.\n");
+				"Ghost code accepted, your position has been reinstated.\n");
 			ctfgame.ghosts[i].ent->client->resp.ghost = NULL;
 			ent->client->resp.ctf_team = ctfgame.ghosts[i].team;
 			ent->client->resp.ghost = ctfgame.ghosts + i;
@@ -3887,7 +3878,7 @@ CTFGhost(edict_t *ent)
 			ent->flags &= ~FL_GODMODE;
 			PutClientInServer(ent);
 			gi.bprintf(PRINT_HIGH, "%s has been reinstated to %s team.\n",
-					ent->client->pers.netname, CTFTeamName(ent->client->resp.ctf_team));
+				ent->client->pers.netname, CTFTeamName(ent->client->resp.ctf_team));
 			return;
 		}
 	}
@@ -3943,8 +3934,7 @@ pmenu_t creditsmenu[] = {
 	{"*Original CTF Art Design", PMENU_ALIGN_CENTER, NULL},
 	{"Brian 'Whaleboy' Cozzens", PMENU_ALIGN_CENTER, NULL},
 	{NULL, PMENU_ALIGN_CENTER, NULL},
-	{"Return to Main Menu", PMENU_ALIGN_LEFT, CTFReturnToMain}
-};
+	{"Return to Main Menu", PMENU_ALIGN_LEFT, CTFReturnToMain}};
 
 static const int jmenu_level = 2;
 static const int jmenu_match = 3;
@@ -3981,8 +3971,7 @@ pmenu_t nochasemenu[] = {
 	{NULL, PMENU_ALIGN_CENTER, NULL},
 	{"No one to chase", PMENU_ALIGN_LEFT, NULL},
 	{NULL, PMENU_ALIGN_CENTER, NULL},
-	{"Return to Main Menu", PMENU_ALIGN_LEFT, CTFReturnToMain}
-};
+	{"Return to Main Menu", PMENU_ALIGN_LEFT, CTFReturnToMain}};
 
 static void
 CTFJoinTeam(edict_t *ent, int desired_team)
@@ -4018,7 +4007,7 @@ CTFJoinTeam(edict_t *ent, int desired_team)
 	ent->client->ps.pmove.pm_flags = PMF_TIME_TELEPORT;
 	ent->client->ps.pmove.pm_time = 14;
 	gi.bprintf(PRINT_HIGH, "%s joined the %s team.\n",
-			ent->client->pers.netname, CTFTeamName(desired_team));
+		ent->client->pers.netname, CTFTeamName(desired_team));
 
 	if (ctfgame.match == MATCH_SETUP)
 	{
@@ -4072,8 +4061,8 @@ CTFChaseCam(edict_t *ent, pmenuhnd_t *p)
 
 	PMenu_Close(ent);
 	PMenu_Open(ent, nochasemenu, -1,
-			sizeof(nochasemenu) / sizeof(pmenu_t),
-			NULL);
+		sizeof(nochasemenu) / sizeof(pmenu_t),
+		NULL);
 }
 
 void
@@ -4091,7 +4080,7 @@ CTFRequestMatch(edict_t *ent, pmenuhnd_t *p)
 	PMenu_Close(ent);
 
 	sprintf(text, "%s has requested to switch to competition mode.",
-			ent->client->pers.netname);
+		ent->client->pers.netname);
 	CTFBeginElection(ent, ELECT_MATCH, text);
 }
 
@@ -4261,8 +4250,8 @@ CTFCredits(edict_t *ent, pmenuhnd_t *p)
 {
 	PMenu_Close(ent);
 	PMenu_Open(ent, creditsmenu, -1,
-			sizeof(creditsmenu) / sizeof(pmenu_t),
-			NULL);
+		sizeof(creditsmenu) / sizeof(pmenu_t),
+		NULL);
 }
 
 qboolean
@@ -4431,7 +4420,7 @@ CTFCheckRules(void)
 				if (competition->value < 3)
 				{
 					sprintf(text, "%02d:%02d SETUP: %d not ready",
-							t / 60, t % 60, j);
+						t / 60, t % 60, j);
 				}
 				else
 				{
@@ -4449,9 +4438,9 @@ CTFCheckRules(void)
 				{
 					ctfgame.countdown = true;
 					gi.positioned_sound(world->s.origin, world,
-							CHAN_AUTO | CHAN_RELIABLE,
-							gi.soundindex("world/10_0.wav"),
-							1, ATTN_NONE, 0);
+						CHAN_AUTO | CHAN_RELIABLE,
+						gi.soundindex("world/10_0.wav"),
+						1, ATTN_NONE, 0);
 				}
 
 				break;
@@ -4464,9 +4453,9 @@ CTFCheckRules(void)
 				{
 					ctfgame.countdown = true;
 					gi.positioned_sound(world->s.origin, world,
-							CHAN_AUTO | CHAN_RELIABLE,
-							gi.soundindex("world/10_0.wav"),
-							1, ATTN_NONE, 0);
+						CHAN_AUTO | CHAN_RELIABLE,
+						gi.soundindex("world/10_0.wav"),
+						1, ATTN_NONE, 0);
 				}
 
 				break;
@@ -4542,7 +4531,7 @@ CTFCheckRules(void)
 
 	if (capturelimit->value &&
 		((ctfgame.team1 >= capturelimit->value) ||
-		 (ctfgame.team2 >= capturelimit->value)))
+			(ctfgame.team2 >= capturelimit->value)))
 	{
 		gi.bprintf(PRINT_HIGH, "Capturelimit hit.\n");
 		return true;
@@ -4582,13 +4571,14 @@ CTFAdmin_SettingsApply(edict_t *ent, pmenuhnd_t *p)
 		char string[20];
 
 		gi.bprintf(PRINT_HIGH, "%s changed the match length to %d minutes.\n",
-				ent->client->pers.netname, settings->matchlen);
+			ent->client->pers.netname, settings->matchlen);
 
 		if (ctfgame.match == MATCH_GAME)
 		{
 			/* in the middle of a match, change it on the fly */
 			ctfgame.matchtime = (ctfgame.matchtime - matchtime->value *
-				 60) + settings->matchlen * 60;
+														 60) +
+								settings->matchlen * 60;
 		}
 
 		snprintf(string, sizeof(string), "%d", settings->matchlen);
@@ -4600,14 +4590,15 @@ CTFAdmin_SettingsApply(edict_t *ent, pmenuhnd_t *p)
 		char string[20];
 
 		gi.bprintf(PRINT_HIGH, "%s changed the match setup time to %d minutes.\n",
-				ent->client->pers.netname, settings->matchsetuplen);
+			ent->client->pers.netname, settings->matchsetuplen);
 
 		if (ctfgame.match == MATCH_SETUP)
 		{
 			/* in the middle of a match, change it on the fly */
 			ctfgame.matchtime =
 				(ctfgame.matchtime - matchsetuptime->value *
-				 60) + settings->matchsetuplen * 60;
+										 60) +
+				settings->matchsetuplen * 60;
 		}
 
 		snprintf(string, sizeof(string), "%d", settings->matchsetuplen);
@@ -4619,14 +4610,15 @@ CTFAdmin_SettingsApply(edict_t *ent, pmenuhnd_t *p)
 		char string[20];
 
 		gi.bprintf(PRINT_HIGH, "%s changed the match start time to %d seconds.\n",
-				ent->client->pers.netname, settings->matchstartlen);
+			ent->client->pers.netname, settings->matchstartlen);
 
 		if (ctfgame.match == MATCH_PREGAME)
 		{
 			/* in the middle of a match, change it on the fly */
 			ctfgame.matchtime =
 				(ctfgame.matchtime -
-				 matchstarttime->value) + settings->matchstartlen;
+					matchstarttime->value) +
+				settings->matchstartlen;
 		}
 
 		snprintf(string, sizeof(string), "%d", settings->matchstartlen);
@@ -4638,7 +4630,7 @@ CTFAdmin_SettingsApply(edict_t *ent, pmenuhnd_t *p)
 		char string[20];
 
 		gi.bprintf(PRINT_HIGH, "%s turned %s weapons stay.\n",
-				ent->client->pers.netname, settings->weaponsstay ? "on" : "off");
+			ent->client->pers.netname, settings->weaponsstay ? "on" : "off");
 		i = (int)dmflags->value;
 
 		if (settings->weaponsstay)
@@ -4659,7 +4651,7 @@ CTFAdmin_SettingsApply(edict_t *ent, pmenuhnd_t *p)
 		char string[20];
 
 		gi.bprintf(PRINT_HIGH, "%s turned %s instant items.\n",
-				ent->client->pers.netname, settings->instantitems ? "on" : "off");
+			ent->client->pers.netname, settings->instantitems ? "on" : "off");
 		i = (int)dmflags->value;
 
 		if (settings->instantitems)
@@ -4680,7 +4672,7 @@ CTFAdmin_SettingsApply(edict_t *ent, pmenuhnd_t *p)
 		char string[20];
 
 		gi.bprintf(PRINT_HIGH, "%s turned %s quad drop.\n",
-				ent->client->pers.netname, settings->quaddrop ? "on" : "off");
+			ent->client->pers.netname, settings->quaddrop ? "on" : "off");
 		i = (int)dmflags->value;
 
 		if (settings->quaddrop)
@@ -4701,7 +4693,7 @@ CTFAdmin_SettingsApply(edict_t *ent, pmenuhnd_t *p)
 		char string[20];
 
 		gi.bprintf(PRINT_HIGH, "%s turned %s instant weapons.\n",
-				ent->client->pers.netname, settings->instantweap ? "on" : "off");
+			ent->client->pers.netname, settings->instantweap ? "on" : "off");
 		snprintf(string, sizeof(string), "%d", (int)settings->instantweap);
 		gi.cvar_set("instantweap", string);
 	}
@@ -4711,7 +4703,7 @@ CTFAdmin_SettingsApply(edict_t *ent, pmenuhnd_t *p)
 		char string[20];
 
 		gi.bprintf(PRINT_HIGH, "%s turned %s match lock.\n",
-				ent->client->pers.netname, settings->matchlock ? "on" : "off");
+			ent->client->pers.netname, settings->matchlock ? "on" : "off");
 		snprintf(string, sizeof(string), "%d", (int)settings->matchlock);
 		gi.cvar_set("matchlock", string);
 	}
@@ -4826,42 +4818,42 @@ CTFAdmin_UpdateSettings(edict_t *ent, pmenuhnd_t *setmenu)
 
 	sprintf(text, "Match Len:       %2d mins", settings->matchlen);
 	PMenu_UpdateEntry(setmenu->entries + i, text,
-			PMENU_ALIGN_LEFT, CTFAdmin_ChangeMatchLen);
+		PMENU_ALIGN_LEFT, CTFAdmin_ChangeMatchLen);
 	i++;
 
 	sprintf(text, "Match Setup Len: %2d mins", settings->matchsetuplen);
 	PMenu_UpdateEntry(setmenu->entries + i, text,
-			PMENU_ALIGN_LEFT, CTFAdmin_ChangeMatchSetupLen);
+		PMENU_ALIGN_LEFT, CTFAdmin_ChangeMatchSetupLen);
 	i++;
 
 	sprintf(text, "Match Start Len: %2d secs", settings->matchstartlen);
 	PMenu_UpdateEntry(setmenu->entries + i, text,
-			PMENU_ALIGN_LEFT, CTFAdmin_ChangeMatchStartLen);
+		PMENU_ALIGN_LEFT, CTFAdmin_ChangeMatchStartLen);
 	i++;
 
 	sprintf(text, "Weapons Stay:    %s", settings->weaponsstay ? "Yes" : "No");
 	PMenu_UpdateEntry(setmenu->entries + i, text,
-			PMENU_ALIGN_LEFT, CTFAdmin_ChangeWeapStay);
+		PMENU_ALIGN_LEFT, CTFAdmin_ChangeWeapStay);
 	i++;
 
 	sprintf(text, "Instant Items:   %s", settings->instantitems ? "Yes" : "No");
 	PMenu_UpdateEntry(setmenu->entries + i, text,
-			PMENU_ALIGN_LEFT, CTFAdmin_ChangeInstantItems);
+		PMENU_ALIGN_LEFT, CTFAdmin_ChangeInstantItems);
 	i++;
 
 	sprintf(text, "Quad Drop:       %s", settings->quaddrop ? "Yes" : "No");
 	PMenu_UpdateEntry(setmenu->entries + i, text,
-			PMENU_ALIGN_LEFT, CTFAdmin_ChangeQuadDrop);
+		PMENU_ALIGN_LEFT, CTFAdmin_ChangeQuadDrop);
 	i++;
 
 	sprintf(text, "Instant Weapons: %s", settings->instantweap ? "Yes" : "No");
 	PMenu_UpdateEntry(setmenu->entries + i, text,
-			PMENU_ALIGN_LEFT, CTFAdmin_ChangeInstantWeap);
+		PMENU_ALIGN_LEFT, CTFAdmin_ChangeInstantWeap);
 	i++;
 
 	sprintf(text, "Match Lock:      %s", settings->matchlock ? "Yes" : "No");
 	PMenu_UpdateEntry(setmenu->entries + i, text,
-			PMENU_ALIGN_LEFT, CTFAdmin_ChangeMatchLock);
+		PMENU_ALIGN_LEFT, CTFAdmin_ChangeMatchLock);
 
 	PMenu_Update(ent);
 }
@@ -4869,18 +4861,17 @@ CTFAdmin_UpdateSettings(edict_t *ent, pmenuhnd_t *setmenu)
 pmenu_t def_setmenu[] = {
 	{"*Settings Menu", PMENU_ALIGN_CENTER, NULL},
 	{NULL, PMENU_ALIGN_CENTER, NULL},
-	{NULL, PMENU_ALIGN_LEFT, NULL},                 /* int matchlen; */
-	{NULL, PMENU_ALIGN_LEFT, NULL},                 /* int matchsetuplen; */
-	{NULL, PMENU_ALIGN_LEFT, NULL},                 /* int matchstartlen; */
-	{NULL, PMENU_ALIGN_LEFT, NULL},                 /* qboolean weaponsstay; */
-	{NULL, PMENU_ALIGN_LEFT, NULL},                 /* qboolean instantitems; */
-	{NULL, PMENU_ALIGN_LEFT, NULL},                 /* qboolean quaddrop; */
-	{NULL, PMENU_ALIGN_LEFT, NULL},                 /* qboolean instantweap; */
-	{NULL, PMENU_ALIGN_LEFT, NULL},                 /* qboolean matchlock; */
+	{NULL, PMENU_ALIGN_LEFT, NULL}, /* int matchlen; */
+	{NULL, PMENU_ALIGN_LEFT, NULL}, /* int matchsetuplen; */
+	{NULL, PMENU_ALIGN_LEFT, NULL}, /* int matchstartlen; */
+	{NULL, PMENU_ALIGN_LEFT, NULL}, /* qboolean weaponsstay; */
+	{NULL, PMENU_ALIGN_LEFT, NULL}, /* qboolean instantitems; */
+	{NULL, PMENU_ALIGN_LEFT, NULL}, /* qboolean quaddrop; */
+	{NULL, PMENU_ALIGN_LEFT, NULL}, /* qboolean instantweap; */
+	{NULL, PMENU_ALIGN_LEFT, NULL}, /* qboolean matchlock; */
 	{NULL, PMENU_ALIGN_LEFT, NULL},
 	{"Apply", PMENU_ALIGN_LEFT, CTFAdmin_SettingsApply},
-	{"Cancel", PMENU_ALIGN_LEFT, CTFAdmin_SettingsCancel}
-};
+	{"Cancel", PMENU_ALIGN_LEFT, CTFAdmin_SettingsCancel}};
 
 static void
 CTFAdmin_Settings(edict_t *ent, pmenuhnd_t *p)
@@ -4908,8 +4899,8 @@ CTFAdmin_Settings(edict_t *ent, pmenuhnd_t *p)
 
 	menu =
 		PMenu_Open(ent, def_setmenu, -1,
-				sizeof(def_setmenu) / sizeof(pmenu_t),
-				settings);
+			sizeof(def_setmenu) / sizeof(pmenu_t),
+			settings);
 	CTFAdmin_UpdateSettings(ent, menu);
 }
 
@@ -4924,9 +4915,9 @@ CTFAdmin_MatchSet(edict_t *ent, pmenuhnd_t *p)
 		ctfgame.match = MATCH_PREGAME;
 		ctfgame.matchtime = level.time + matchstarttime->value;
 		gi.positioned_sound(world->s.origin, world,
-				CHAN_AUTO | CHAN_RELIABLE,
-				gi.soundindex("misc/talk1.wav"),
-				1, ATTN_NONE, 0);
+			CHAN_AUTO | CHAN_RELIABLE,
+			gi.soundindex("misc/talk1.wav"),
+			1, ATTN_NONE, 0);
 		ctfgame.countdown = false;
 	}
 	else if (ctfgame.match == MATCH_GAME)
@@ -5027,7 +5018,7 @@ CTFAdmin(edict_t *ent)
 	{
 		ent->client->resp.admin = true;
 		gi.bprintf(PRINT_HIGH, "%s has become an admin.\n",
-				ent->client->pers.netname);
+			ent->client->pers.netname);
 		gi.cprintf(ent, PRINT_HIGH, "Type 'admin' to access the administration menu.\n");
 	}
 
@@ -5036,7 +5027,7 @@ CTFAdmin(edict_t *ent)
 		char text[1024];
 
 		sprintf(text, "%s has requested admin rights.",
-				ent->client->pers.netname);
+			ent->client->pers.netname);
 		CTFBeginElection(ent, ELECT_ADMIN, text);
 		return;
 	}
@@ -5129,8 +5120,8 @@ CTFStats(edict_t *ent)
 		}
 
 		snprintf(string, sizeof(string), "%3d|%-16.16s|%5d|%5d|%5d|%5d|%5d|%4d%%|\n",
-				g->number, g->netname, g->score, g->kills,
-				g->deaths, g->basedef, g->carrierdef, e);
+			g->number, g->netname, g->score, g->kills,
+			g->deaths, g->basedef, g->carrierdef, e);
 
 		if (strlen(text) + strlen(string) > sizeof(text) - 50)
 		{
@@ -5167,14 +5158,16 @@ CTFPlayerList(edict_t *ent)
 		}
 
 		Com_sprintf(string, sizeof(string),
-				"%3d %-16.16s %02d:%02d %4d %3d%s%s\n",
-				i, e2->client->pers.netname,
-				(level.framenum - e2->client->resp.enterframe) / 600,
-				((level.framenum - e2->client->resp.enterframe) % 600) / 10,
-				e2->client->ping, e2->client->resp.score,
-				(ctfgame.match == MATCH_SETUP || ctfgame.match ==
-				 MATCH_PREGAME) ?  (e2->client->resp.ready ? " (ready)" : " (notready)") : "",
-				e2->client->resp.admin ? " (admin)" : "");
+			"%3d %-16.16s %02d:%02d %4d %3d%s%s\n",
+			i, e2->client->pers.netname,
+			(level.framenum - e2->client->resp.enterframe) / 600,
+			((level.framenum - e2->client->resp.enterframe) % 600) / 10,
+			e2->client->ping, e2->client->resp.score,
+			(ctfgame.match == MATCH_SETUP || ctfgame.match ==
+												 MATCH_PREGAME)
+				? (e2->client->resp.ready ? " (ready)" : " (notready)")
+				: "",
+			e2->client->resp.admin ? " (admin)" : "");
 
 		if (strlen(text) + strlen(string) > sizeof(text) - 50)
 		{
@@ -5202,7 +5195,7 @@ CTFWarp(edict_t *ent)
 	{
 		gi.cprintf(ent, PRINT_HIGH, "Where do you want to warp to?\n");
 		gi.cprintf(ent, PRINT_HIGH, "Available levels are: %s\n",
-				warp_list->string);
+			warp_list->string);
 		return;
 	}
 
@@ -5224,7 +5217,7 @@ CTFWarp(edict_t *ent)
 	{
 		gi.cprintf(ent, PRINT_HIGH, "Unknown CTF level.\n");
 		gi.cprintf(ent, PRINT_HIGH, "Available levels are: %s\n",
-				warp_list->string);
+			warp_list->string);
 		free(mlist);
 		return;
 	}
@@ -5234,14 +5227,14 @@ CTFWarp(edict_t *ent)
 	if (ent->client->resp.admin)
 	{
 		gi.bprintf(PRINT_HIGH, "%s is warping to level %s.\n",
-				ent->client->pers.netname, gi.argv(1));
+			ent->client->pers.netname, gi.argv(1));
 		Q_strlcpy(level.forcemap, gi.argv(1), sizeof(level.forcemap));
 		EndDMLevel();
 		return;
 	}
 
 	sprintf(text, "%s has requested warping to level %s.",
-			ent->client->pers.netname, gi.argv(1));
+		ent->client->pers.netname, gi.argv(1));
 
 	if (CTFBeginElection(ent, ELECT_MAP, text))
 	{
@@ -5310,4 +5303,3 @@ CTFSetPowerUpEffect(edict_t *ent, int def)
 		ent->s.effects |= def;
 	}
 }
-

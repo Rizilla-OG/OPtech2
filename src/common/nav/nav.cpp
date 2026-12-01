@@ -43,26 +43,27 @@
 
 #include "../header/nav.h"
 
-extern "C" {
-void Com_Printf(const char *fmt, ...);
-const char *FS_Gamedir(void);
-void FS_CreatePath(const char *path);
-int Sys_Milliseconds(void);
-void Cmd_AddCommand(const char *cmd_name, void (*function)(void));
-int Cmd_Argc(void);
-char *Cmd_Argv(int arg);
-int CM_ForEachSolidTriangle(int contents_mask, void (*emit)(const float *a, const float *b, const float *c, void *user),
-	void *user);
-unsigned CM_MapChecksum(void);
-int FS_LoadFile(const char *path, void **buffer);
-void FS_FreeFile(void *buffer);
-float CM_NavTrace(const float *start, const float *end, const float *mins, const float *maxs, int contents_mask,
-	float *endpos);
-int CM_PointContents(const float *p, int headnode);
-int CM_ForEachModelTriangle(int model, const float *offset, int contents_mask,
-	void (*emit)(const float *a, const float *b, const float *c, void *user), void *user);
-int CM_ModelBounds(int model, float *mins, float *maxs);
-const char *CM_EntityString(int *size);
+extern "C"
+{
+	void Com_Printf(const char *fmt, ...);
+	const char *FS_Gamedir(void);
+	void FS_CreatePath(const char *path);
+	int Sys_Milliseconds(void);
+	void Cmd_AddCommand(const char *cmd_name, void (*function)(void));
+	int Cmd_Argc(void);
+	char *Cmd_Argv(int arg);
+	int CM_ForEachSolidTriangle(int contents_mask, void (*emit)(const float *a, const float *b, const float *c, void *user),
+		void *user);
+	unsigned CM_MapChecksum(void);
+	int FS_LoadFile(const char *path, void **buffer);
+	void FS_FreeFile(void *buffer);
+	float CM_NavTrace(const float *start, const float *end, const float *mins, const float *maxs, int contents_mask,
+		float *endpos);
+	int CM_PointContents(const float *p, int headnode);
+	int CM_ForEachModelTriangle(int model, const float *offset, int contents_mask,
+		void (*emit)(const float *a, const float *b, const float *c, void *user), void *user);
+	int CM_ModelBounds(int model, float *mins, float *maxs);
+	const char *CM_EntityString(int *size);
 }
 
 /* what monsters walk on and around (shared.h's CONTENTS_*) */
@@ -74,8 +75,8 @@ static const float NAV_CELL_SIZE = 8.0f;
 static const float NAV_CELL_HEIGHT = 2.0f;
 static const float NAV_AGENT_CLIMB = 18.0f;
 static const float NAV_MAX_SLOPE = 45.57f; /* acos(0.7) */
-static const int NAV_TILE_CELLS = 64;      /* 512 units */
-static const float NAV_CLEARANCE = 8.0f;   /* kept from walls beyond a monster's half width */
+static const int NAV_TILE_CELLS = 64; /* 512 units */
+static const float NAV_CLEARANCE = 8.0f; /* kept from walls beyond a monster's half width */
 static const int NAV_FILE_VERSION = 11; /* optech2: 11 cuts the mesh at doors */
 static const unsigned short NAV_FLAG_WALK = 1;
 
@@ -83,11 +84,11 @@ static const unsigned short NAV_FLAG_WALK = 1;
    NAV_MAX_DROP below, flagged by how far they drop (NavDropFlag) so a
    request's drop_height can leave the deeper ones out */
 static const float NAV_MAX_DROP = 256.0f;
-static const float NAV_DROP_STEP = 64.0f;       /* one flag per 64 units of drop */
-static const unsigned short NAV_FLAG_DROP = 2;  /* the first; NAV_FLAG_DROP << 1 drops up to 128, ... */
+static const float NAV_DROP_STEP = 64.0f; /* one flag per 64 units of drop */
+static const unsigned short NAV_FLAG_DROP = 2; /* the first; NAV_FLAG_DROP << 1 drops up to 128, ... */
 static const int NAV_DROP_BANDS = 4;
 static const unsigned char NAV_AREA_DROP = 1;
-static const float NAV_DROP_SPACING = 32.0f;    /* one link per this much of a ledge */
+static const float NAV_DROP_SPACING = 32.0f; /* one link per this much of a ledge */
 static const int NAV_HAZARD = 8 /* LAVA */ | 16 /* SLIME */ | 32 /* WATER */;
 
 /* lifts (func_plat): in the mesh where they rest, at the bottom, with a
@@ -103,7 +104,7 @@ static const float NAV_LIFT_COST = 4.0f; /* paths cross a lift only to ride it *
    <map>.nav): one-way links up onto a ledge or over a barrier, flagged by
    how high they go so a request's jump_height leaves the higher ones out
    (the re-release's monsters jump 40 or 68). Jumps down are low. */
-static const unsigned short NAV_FLAG_JUMP_LOW = NAV_FLAG_LIFT << 1;  /* up to NAV_JUMP_LOW */
+static const unsigned short NAV_FLAG_JUMP_LOW = NAV_FLAG_LIFT << 1; /* up to NAV_JUMP_LOW */
 static const unsigned short NAV_FLAG_JUMP_HIGH = NAV_FLAG_LIFT << 2; /* up to NAV_JUMP_HIGH */
 static const unsigned char NAV_AREA_JUMP = 3;
 static const float NAV_JUMP_LOW = 40.0f;
@@ -113,7 +114,7 @@ static const float NAV_JUMP_HIGH = 68.0f;
    far they go (takeoff to landing) so a request's leap_distance leaves the
    longer ones out. Up to NAV_JUMP_LOW higher at the far side. */
 static const unsigned short NAV_FLAG_LEAP_SHORT = NAV_FLAG_LIFT << 3; /* up to NAV_LEAP_SHORT */
-static const unsigned short NAV_FLAG_LEAP_LONG = NAV_FLAG_LIFT << 4;  /* up to NAV_LEAP_LONG */
+static const unsigned short NAV_FLAG_LEAP_LONG = NAV_FLAG_LIFT << 4; /* up to NAV_LEAP_LONG */
 static const float NAV_LEAP_SHORT = 192.0f;
 static const float NAV_LEAP_LONG = 320.0f;
 
@@ -144,7 +145,7 @@ struct NavAgent
 };
 
 static const NavAgent NAV_AGENTS[] = {
-	{"small", 16.0f, 56.0f},  /* the player, soldiers, infantry, berserker */
+	{"small", 16.0f, 56.0f}, /* the player, soldiers, infantry, berserker */
 	{"medium", 32.0f, 88.0f}, /* tank, gladiator, mutant, medic */
 	{"large", 64.0f, 112.0f}, /* supertank, boss */
 };
@@ -183,7 +184,7 @@ ToQuake(const float *recast, float *quake)
 struct NavLift
 {
 	int model;
-	float origin[3];        /* the entity's origin key: its brushes are relative to it */
+	float origin[3]; /* the entity's origin key: its brushes are relative to it */
 	float mins[3], maxs[3]; /* Quake coordinates, at the top */
 	float travel;
 };
@@ -215,9 +216,9 @@ struct NavGeometry
 	std::vector<NavLift> lifts;
 	std::vector<NavDoor> doors;
 	std::vector<NavJump> jumps;
-	std::vector<float> vertices;  /* Recast coordinates */
+	std::vector<float> vertices; /* Recast coordinates */
 	std::vector<int> triangles;
-	std::vector<float> bounds;    /* per triangle: min x, min z, max x, max z */
+	std::vector<float> bounds; /* per triangle: min x, min z, max x, max z */
 	float bmin[3] = {1e30f, 1e30f, 1e30f};
 	float bmax[3] = {-1e30f, -1e30f, -1e30f};
 };
@@ -259,7 +260,7 @@ CollectTriangle(const float *a, const float *b, const float *c, void *user)
 /* Recast's errors to the console */
 class NavContext : public rcContext
 {
-protected:
+  protected:
 	void doLog(const rcLogCategory category, const char *message, const int) override
 	{
 		if (category == RC_LOG_ERROR)
@@ -493,7 +494,7 @@ BuildTile(NavContext &context, const NavGeometry &geometry, rcConfig config, Nav
 		triangles.data(), triangle_count, areas.data());
 
 	if (!rcRasterizeTriangles(&context, geometry.vertices.data(), vertex_count, triangles.data(), areas.data(),
-		triangle_count, *heightfield, config.walkableClimb))
+			triangle_count, *heightfield, config.walkableClimb))
 	{
 		goto done;
 	}
@@ -534,15 +535,16 @@ BuildTile(NavContext &context, const NavGeometry &geometry, rcConfig config, Nav
 
 	if (!polymesh || !detail || !rcBuildPolyMesh(&context, *contours, config.maxVertsPerPoly, *polymesh) ||
 		!rcBuildPolyMeshDetail(&context, *polymesh, *compact, config.detailSampleDist, config.detailSampleMaxError,
-			*detail) || polymesh->npolys == 0)
+			*detail) ||
+		polymesh->npolys == 0)
 	{
 		goto done;
 	}
 
 	for (int i = 0; i < polymesh->npolys; i++)
 	{
-		polymesh->flags[i] = (polymesh->areas[i] == RC_WALKABLE_AREA || polymesh->areas[i] == NAV_AREA_DOOR) ?
-			NAV_FLAG_WALK : (polymesh->areas[i] == NAV_AREA_LIFT) ? NAV_FLAG_LIFT : 0;
+		polymesh->flags[i] = (polymesh->areas[i] == RC_WALKABLE_AREA || polymesh->areas[i] == NAV_AREA_DOOR) ? NAV_FLAG_WALK : (polymesh->areas[i] == NAV_AREA_LIFT) ? NAV_FLAG_LIFT
+																																									 : 0;
 	}
 
 	tile->polymesh = polymesh;
@@ -598,7 +600,7 @@ TileData(const NavTile &tile, int agent, const std::vector<NavLink> &links, int 
 			case NAV_LINK_LEAP:
 			{
 				const float across = sqrtf((links[i].end[0] - links[i].start[0]) * (links[i].end[0] - links[i].start[0]) +
-					(links[i].end[2] - links[i].start[2]) * (links[i].end[2] - links[i].start[2]));
+										   (links[i].end[2] - links[i].start[2]) * (links[i].end[2] - links[i].start[2]));
 
 				link_flags.push_back(across <= NAV_LEAP_SHORT + 0.5f ? NAV_FLAG_LEAP_SHORT : NAV_FLAG_LEAP_LONG);
 				link_areas.push_back(NAV_AREA_JUMP);
@@ -707,8 +709,8 @@ static void
 FindDrops(const dtNavMesh *mesh, const dtNavMeshQuery *query, int agent, std::vector<NavLink> &links)
 {
 	const float radius = NAV_AGENTS[agent].radius;
-	const float clear = radius + NAV_CLEARANCE;                     /* how far the mesh stays from a ledge's lip */
-	const float out = clear * 2 + NAV_CELL_SIZE;                     /* past the lip, onto the lower floor's mesh */
+	const float clear = radius + NAV_CLEARANCE; /* how far the mesh stays from a ledge's lip */
+	const float out = clear * 2 + NAV_CELL_SIZE; /* past the lip, onto the lower floor's mesh */
 	const float mins[3] = {-radius, -radius, 0};
 	const float maxs[3] = {radius, radius, NAV_AGENTS[agent].height - NAV_AGENT_CLIMB};
 	const float extents[3] = {clear + 16.0f, NAV_AGENT_CLIMB, clear + 16.0f};
@@ -919,11 +921,11 @@ FindLifts(const NavGeometry &geometry, const dtNavMeshQuery *query, int agent, s
 
 /* the re-release's bot navigation for this map: bots/navigation/<map>.nav,
    format NAV3 (versions 2 to 6). Little-endian records, no padding:
-     header      24: "NAV3", version, node count, link count, traversal count, heuristic
-     nodes        8: flags, link count, first link, radius (shorts)
-     origins     12: one per node
-     links        6: target node (short), type (byte), flags (byte), traversal (short, 0xffff: none)
-     traversals  48: funnel, start, end, ladder plane (36 without the plane before version 4)
+	 header      24: "NAV3", version, node count, link count, traversal count, heuristic
+	 nodes        8: flags, link count, first link, radius (shorts)
+	 origins     12: one per node
+	 links        6: target node (short), type (byte), flags (byte), traversal (short, 0xffff: none)
+	 traversals  48: funnel, start, end, ladder plane (36 without the plane before version 4)
    then an entity count and 30 bytes each, not used here. Taken: barrier
    jumps (types 5 and 11, the second placed by hand), long jumps (1 and 8),
    ladders (10) and teleporters (2); they start and end at their
@@ -1122,7 +1124,7 @@ NavFloorNear(const dtNavMeshQuery *query, const dtQueryFilter &filter, const flo
 	ToRecast(point_q, point_r);
 
 	return dtStatusSucceed(query->findNearestPoly(point_r, extents, &filter, &ref, on_floor_r)) && ref &&
-		fabsf(on_floor_r[1] - point_r[1]) <= below_up;
+		   fabsf(on_floor_r[1] - point_r[1]) <= below_up;
 }
 
 /* the links from the re-release's navigation file that start and end on
@@ -1182,7 +1184,7 @@ FindJumps(const NavGeometry &geometry, const dtNavMeshQuery *query, int agent, s
 		if (leap)
 		{
 			const float across = sqrtf((link.end[0] - link.start[0]) * (link.end[0] - link.start[0]) +
-				(link.end[2] - link.start[2]) * (link.end[2] - link.start[2]));
+									   (link.end[2] - link.start[2]) * (link.end[2] - link.start[2]));
 
 			if (across > NAV_LEAP_LONG + 0.5f || link.end[1] - link.start[1] > NAV_JUMP_LOW + 0.5f)
 			{
@@ -1417,8 +1419,7 @@ BuildMesh(const NavGeometry &geometry, int agent)
 	const float tile_world = NAV_TILE_CELLS * NAV_CELL_SIZE;
 	const int tiles_x = (int)ceilf((geometry.bmax[0] - geometry.bmin[0]) / tile_world);
 	const int tiles_y = (int)ceilf((geometry.bmax[2] - geometry.bmin[2]) / tile_world);
-	const unsigned tile_bits = Log2(NextPowerOfTwo((unsigned)(tiles_x * tiles_y))) < 14 ?
-		Log2(NextPowerOfTwo((unsigned)(tiles_x * tiles_y))) : 14;
+	const unsigned tile_bits = Log2(NextPowerOfTwo((unsigned)(tiles_x * tiles_y))) < 14 ? Log2(NextPowerOfTwo((unsigned)(tiles_x * tiles_y))) : 14;
 	dtNavMeshParams params = {};
 	dtNavMesh *mesh = dtAllocNavMesh();
 
@@ -1445,11 +1446,13 @@ BuildMesh(const NavGeometry &geometry, int agent)
 	std::vector<char> ok(tile_count, 0);
 	std::atomic<int> next_tile(0);
 	const unsigned cores = std::thread::hardware_concurrency();
-	const int workers = (int)((cores < 1) ? 1 : (cores > 8) ? 8 : cores);
+	const int workers = (int)((cores < 1) ? 1 : (cores > 8) ? 8
+															: cores);
 
 	(void)context;
 
-	auto build_some = [&]() {
+	auto build_some = [&]()
+	{
 		NavContext own_context;
 
 		for (int i = next_tile++; i < tile_count; i = next_tile++)
@@ -1788,11 +1791,11 @@ NavLinkCount(int agent, NavLinkKind kind)
 		{
 			const dtPoly *poly = &tile->polys[tile->offMeshCons[c].poly];
 
-			const NavLinkKind found = (poly->flags & NAV_FLAG_LIFT) ? NAV_LINK_LIFT :
-				(poly->flags & (NAV_FLAG_JUMP_LOW | NAV_FLAG_JUMP_HIGH)) ? NAV_LINK_JUMP :
-				(poly->flags & (NAV_FLAG_LEAP_SHORT | NAV_FLAG_LEAP_LONG)) ? NAV_LINK_LEAP :
-				(poly->flags & NAV_FLAG_LADDER) ? NAV_LINK_LADDER :
-				(poly->flags & NAV_FLAG_TELEPORT) ? NAV_LINK_TELEPORT : NAV_LINK_DROP;
+			const NavLinkKind found = (poly->flags & NAV_FLAG_LIFT) ? NAV_LINK_LIFT : (poly->flags & (NAV_FLAG_JUMP_LOW | NAV_FLAG_JUMP_HIGH)) ? NAV_LINK_JUMP
+																				  : (poly->flags & (NAV_FLAG_LEAP_SHORT | NAV_FLAG_LEAP_LONG)) ? NAV_LINK_LEAP
+																				  : (poly->flags & NAV_FLAG_LADDER)							   ? NAV_LINK_LADDER
+																				  : (poly->flags & NAV_FLAG_TELEPORT)						   ? NAV_LINK_TELEPORT
+																																			   : NAV_LINK_DROP;
 
 			count += (found == kind);
 		}
@@ -1816,7 +1819,8 @@ NavPrintInfo(void)
 	}
 
 	Com_Printf("Navigation: %s, %d polygons, %s in %d ms (%s), %d drops, %d lifts, %d jumps, %d leaps, "
-		"%d ladders, %d teleporters\n", nav_mapname, NavPolygonCount(0), nav_from_cache ? "loaded" : "built",
+			   "%d ladders, %d teleporters\n",
+		nav_mapname, NavPolygonCount(0), nav_from_cache ? "loaded" : "built",
 		nav_build_msec, sizes, NavLinkCount(0, NAV_LINK_DROP), NavLinkCount(0, NAV_LINK_LIFT),
 		NavLinkCount(0, NAV_LINK_JUMP), NavLinkCount(0, NAV_LINK_LEAP), NavLinkCount(0, NAV_LINK_LADDER),
 		NavLinkCount(0, NAV_LINK_TELEPORT));
@@ -1929,7 +1933,7 @@ NavFindPath(int agent, const float *start, const float *goal, float (*points)[3]
 	}
 
 	filter.setIncludeFlags(NAV_FLAG_WALK | NavDropFlags(NAV_MAX_DROP) | NAV_FLAG_LIFT | NAV_FLAG_JUMP_LOW |
-		NAV_FLAG_JUMP_HIGH | NAV_FLAG_LEAP_SHORT | NAV_FLAG_LEAP_LONG | NAV_FLAG_LADDER | NAV_FLAG_TELEPORT); /* every link too */
+						   NAV_FLAG_JUMP_HIGH | NAV_FLAG_LEAP_SHORT | NAV_FLAG_LEAP_LONG | NAV_FLAG_LADDER | NAV_FLAG_TELEPORT); /* every link too */
 	filter.setAreaCost(NAV_AREA_LIFT, NAV_LIFT_COST);
 	filter.setAreaCost(NAV_AREA_TELEPORT, NAV_TELEPORT_COST);
 	filter.setExcludeFlags(NAV_FLAG_LOCKED); /* doors locked for navigation */
@@ -1943,7 +1947,8 @@ NavFindPath(int agent, const float *start, const float *goal, float (*points)[3]
 	}
 
 	if (dtStatusFailed(nav_query->findPath(start_ref, goal_ref, start_on, goal_on, &filter, path, &path_count,
-		MAX_POLYS)) || path_count <= 0)
+			MAX_POLYS)) ||
+		path_count <= 0)
 	{
 		return 0;
 	}
@@ -1959,7 +1964,7 @@ NavFindPath(int agent, const float *start, const float *goal, float (*points)[3]
 	}
 
 	if (dtStatusFailed(nav_query->findStraightPath(start_on, goal_on, path, path_count, corners, corner_flags,
-		corner_refs, &corner_count, max_points < 256 ? max_points : 256)))
+			corner_refs, &corner_count, max_points < 256 ? max_points : 256)))
 	{
 		return 0;
 	}
@@ -2149,11 +2154,11 @@ Nav_GetPathToGoalSized(const optech2_path_request_t *request, optech2_path_info_
 	extents[1] = request->max_height > 0 ? request->max_height : 64.0f; /* Recast: y is up */
 	/* ledge drops if it may walk off ledges, no deeper than drop_height */
 	filter.setIncludeFlags(NAV_FLAG_WALK |
-		((request->path_flags & OPTECH2_PATH_WALK_OFF_LEDGE) ? NavDropFlags(request->drop_height) : 0) |
-		((request->path_flags & OPTECH2_PATH_ELEVATOR) ? NAV_FLAG_LIFT : 0) |
-		NavJumpFlags(request) |
-		((request->path_flags & OPTECH2_PATH_LADDER) ? NAV_FLAG_LADDER : 0) |
-		((request->path_flags & OPTECH2_PATH_TELEPORT) ? NAV_FLAG_TELEPORT : 0));
+						   ((request->path_flags & OPTECH2_PATH_WALK_OFF_LEDGE) ? NavDropFlags(request->drop_height) : 0) |
+						   ((request->path_flags & OPTECH2_PATH_ELEVATOR) ? NAV_FLAG_LIFT : 0) |
+						   NavJumpFlags(request) |
+						   ((request->path_flags & OPTECH2_PATH_LADDER) ? NAV_FLAG_LADDER : 0) |
+						   ((request->path_flags & OPTECH2_PATH_TELEPORT) ? NAV_FLAG_TELEPORT : 0));
 	filter.setAreaCost(NAV_AREA_LIFT, NAV_LIFT_COST);
 	filter.setAreaCost(NAV_AREA_TELEPORT, NAV_TELEPORT_COST);
 	filter.setExcludeFlags(NAV_FLAG_LOCKED); /* doors locked for navigation */
@@ -2173,7 +2178,8 @@ Nav_GetPathToGoalSized(const optech2_path_request_t *request, optech2_path_info_
 	}
 
 	if (dtStatusFailed(nav_query->findPath(start_ref, goal_ref, start_on, goal_on, &filter, path, &path_count,
-		MAX_POLYS)) || path_count <= 0)
+			MAX_POLYS)) ||
+		path_count <= 0)
 	{
 		info->return_code = OPTECH2_PATH_NO_PATH_FOUND;
 		return 0;
@@ -2187,7 +2193,8 @@ Nav_GetPathToGoalSized(const optech2_path_request_t *request, optech2_path_info_
 	}
 
 	if (dtStatusFailed(nav_query->findStraightPath(start_on, goal_on, path, path_count, corners_r, corner_flags,
-		corner_refs, &corner_count, MAX_CORNERS)) || corner_count <= 0)
+			corner_refs, &corner_count, MAX_CORNERS)) ||
+		corner_count <= 0)
 	{
 		info->return_code = OPTECH2_PATH_NO_PATH_FOUND;
 		return 0;
@@ -2228,7 +2235,7 @@ Nav_GetPathToGoalSized(const optech2_path_request_t *request, optech2_path_info_
 					for (int axis = 0; axis < 3; axis++)
 					{
 						request->points[written][axis] = corners[i - 1][axis] +
-							(corners[i][axis] - corners[i - 1][axis]) * fraction;
+														 (corners[i][axis] - corners[i - 1][axis]) * fraction;
 					}
 
 					written++;
@@ -2258,10 +2265,10 @@ Nav_GetPathToGoalSized(const optech2_path_request_t *request, optech2_path_info_
 	/* (a link's start is passed within 8 units across, too: a slow
 	   monster's step is shorter than its feet are off the mesh) */
 	while (next < corner_count - 1 &&
-		(Distance(request->start, corners[next]) <= request->move_dist ||
-			((corner_flags[next] & DT_STRAIGHTPATH_OFFMESH_CONNECTION) &&
-				DistanceAcross(request->start, corners[next]) <= 8.0f)) &&
-		!(corner_flags[next - 1] & DT_STRAIGHTPATH_OFFMESH_CONNECTION))
+		   (Distance(request->start, corners[next]) <= request->move_dist ||
+			   ((corner_flags[next] & DT_STRAIGHTPATH_OFFMESH_CONNECTION) &&
+				   DistanceAcross(request->start, corners[next]) <= 8.0f)) &&
+		   !(corner_flags[next - 1] & DT_STRAIGHTPATH_OFFMESH_CONNECTION))
 	{
 		next++;
 	}
@@ -2278,12 +2285,11 @@ Nav_GetPathToGoalSized(const optech2_path_request_t *request, optech2_path_info_
 		unsigned short link_flags = 0;
 
 		nav_meshes[agent]->getPolyFlags(corner_refs[next - 1], &link_flags);
-		info->link_type = (link_flags & NAV_FLAG_LIFT) ? OPTECH2_PATH_LINK_ELEVATOR :
-			(link_flags & (NAV_FLAG_JUMP_LOW | NAV_FLAG_JUMP_HIGH)) ? OPTECH2_PATH_LINK_BARRIER_JUMP :
-			(link_flags & (NAV_FLAG_LEAP_SHORT | NAV_FLAG_LEAP_LONG)) ? OPTECH2_PATH_LINK_LONG_JUMP :
-			(link_flags & NAV_FLAG_LADDER) ? OPTECH2_PATH_LINK_LADDER :
-			(link_flags & NAV_FLAG_TELEPORT) ? OPTECH2_PATH_LINK_TELEPORT :
-			OPTECH2_PATH_LINK_WALK_OFF_LEDGE;
+		info->link_type = (link_flags & NAV_FLAG_LIFT) ? OPTECH2_PATH_LINK_ELEVATOR : (link_flags & (NAV_FLAG_JUMP_LOW | NAV_FLAG_JUMP_HIGH)) ? OPTECH2_PATH_LINK_BARRIER_JUMP
+																				  : (link_flags & (NAV_FLAG_LEAP_SHORT | NAV_FLAG_LEAP_LONG)) ? OPTECH2_PATH_LINK_LONG_JUMP
+																				  : (link_flags & NAV_FLAG_LADDER)							  ? OPTECH2_PATH_LINK_LADDER
+																				  : (link_flags & NAV_FLAG_TELEPORT)						  ? OPTECH2_PATH_LINK_TELEPORT
+																																			  : OPTECH2_PATH_LINK_WALK_OFF_LEDGE;
 	}
 
 	memcpy(info->first_move_point, corners[next], sizeof(info->first_move_point));
@@ -2461,8 +2467,8 @@ Nav_SetLockedDoors(const float (*boxes)[6], int count)
 				for (int b = 0; b < count && !locked; b++)
 				{
 					locked = middle[0] >= boxes[b][0] - 8 && middle[0] <= boxes[b][3] + 8 &&
-						middle[1] >= boxes[b][1] - 8 && middle[1] <= boxes[b][4] + 8 &&
-						middle[2] >= boxes[b][2] - NAV_AGENT_CLIMB - 8 && middle[2] <= boxes[b][5] + 8;
+							 middle[1] >= boxes[b][1] - 8 && middle[1] <= boxes[b][4] + 8 &&
+							 middle[2] >= boxes[b][2] - NAV_AGENT_CLIMB - 8 && middle[2] <= boxes[b][5] + 8;
 				}
 
 				unsigned short flags = 0;

@@ -29,7 +29,13 @@
 
 typedef enum
 {
-	ex_free, ex_explosion, ex_misc, ex_flash, ex_mflash, ex_poly, ex_poly2
+	ex_free,
+	ex_explosion,
+	ex_misc,
+	ex_flash,
+	ex_mflash,
+	ex_poly,
+	ex_poly2
 } exptype_t;
 
 typedef struct
@@ -89,7 +95,7 @@ void CL_BlueBlasterParticles(vec3_t org, vec3_t dir);
 void CL_ExplosionParticles(vec3_t org);
 void CL_ExplosionDebris(const vec3_t org); /* optech2: cl_effects.c, cl_explosion_fx */
 void CL_Explosion_Particle(vec3_t org, float size,
-		qboolean large, qboolean rocket);
+	qboolean large, qboolean rocket);
 
 extern cvar_t *hand;
 
@@ -585,8 +591,7 @@ CL_ParseHeatBeam(qboolean is_monster)
 		return;
 	}
 
-	ofs = (!is_monster) ?
-		plofs : vec3_origin;
+	ofs = (!is_monster) ? plofs : vec3_origin;
 
 	tm = 200;
 
@@ -785,13 +790,20 @@ CL_ParseNuke(void)
 }
 
 static unsigned int splash_color[] = {
-	0xff000000, 0xff6b6b6b,
-	0xff07abff, 0xff002bab,
-	0xffcf7b77, 0xff734747,
-	0xff4b5f7b, 0xff2b374b,
-	0xff00ff00, 0xffffffff,
-	0xff07abff, 0xff002bab,
-	0xff001f9b, 0xff00001b,
+	0xff000000,
+	0xff6b6b6b,
+	0xff07abff,
+	0xff002bab,
+	0xffcf7b77,
+	0xff734747,
+	0xff4b5f7b,
+	0xff2b374b,
+	0xff00ff00,
+	0xffffffff,
+	0xff07abff,
+	0xff002bab,
+	0xff001f9b,
+	0xff00001b,
 };
 
 /* optech2: an explosion of a temp entity type at pos (svc_temp_entity, or
@@ -1074,38 +1086,38 @@ CL_ParseTEnt(void)
 			break;
 
 		case TE_SPLASH: /* bullet hitting water */
+		{
+			int r;
+
+			cnt = MSG_ReadByte(&net_message);
+			MSG_ReadPos(&net_message, pos, cls.serverProtocol);
+			MSG_ReadDir(&net_message, dir);
+			r = MSG_ReadByte(&net_message);
+
+			if (r > 6 || r < 0)
 			{
-				int r;
+				r = 0;
+			}
 
-				cnt = MSG_ReadByte(&net_message);
-				MSG_ReadPos(&net_message, pos, cls.serverProtocol);
-				MSG_ReadDir(&net_message, dir);
-				r = MSG_ReadByte(&net_message);
+			CL_ParticleEffect(pos, dir,
+				splash_color[r * 2], splash_color[r * 2 + 1], cnt);
 
-				if (r > 6 || r < 0)
+			if (r == SPLASH_SPARKS)
+			{
+				switch (randk() & 3)
 				{
-					r = 0;
-				}
-
-				CL_ParticleEffect(pos, dir,
-					splash_color[r * 2], splash_color[r * 2 + 1], cnt);
-
-				if (r == SPLASH_SPARKS)
-				{
-					switch (randk() & 3)
-					{
-						case 0:
-							S_StartSound(pos, 0, 0, cl_sfx_spark5, 1, ATTN_STATIC, 0);
-							break;
-						case 1:
-							S_StartSound(pos, 0, 0, cl_sfx_spark6, 1, ATTN_STATIC, 0);
-							break;
-						default:
-							S_StartSound(pos, 0, 0, cl_sfx_spark7, 1, ATTN_STATIC, 0);
-					}
+					case 0:
+						S_StartSound(pos, 0, 0, cl_sfx_spark5, 1, ATTN_STATIC, 0);
+						break;
+					case 1:
+						S_StartSound(pos, 0, 0, cl_sfx_spark6, 1, ATTN_STATIC, 0);
+						break;
+					default:
+						S_StartSound(pos, 0, 0, cl_sfx_spark7, 1, ATTN_STATIC, 0);
 				}
 			}
-			break;
+		}
+		break;
 
 		case TE_LASER_SPARKS:
 			cnt = MSG_ReadByte(&net_message);
@@ -1239,8 +1251,7 @@ CL_ParseTEnt(void)
 		case TE_BOSSTPORT: /* boss teleporting to station */
 			MSG_ReadPos(&net_message, pos, cls.serverProtocol);
 			CL_BigTeleportParticles(pos);
-			S_StartSound(pos, 0, 0, S_RegisterSound(
-						"misc/bigtele.wav"), 1, ATTN_NONE, 0);
+			S_StartSound(pos, 0, 0, S_RegisterSound("misc/bigtele.wav"), 1, ATTN_NONE, 0);
 			break;
 
 		case TE_GRAPPLE_CABLE:
@@ -1735,8 +1746,7 @@ AdjustToWeapon(const vec3_t ofs, float hand_mul, vec3_t out)
 
 	for (i = 0; i < 3; i++)
 	{
-		out[i] = cl.refdef.vieworg[i] + ops->gunoffset[i]
-				  + cl.lerpfrac * (ps->gunoffset[i] - ops->gunoffset[i]);
+		out[i] = cl.refdef.vieworg[i] + ops->gunoffset[i] + cl.lerpfrac * (ps->gunoffset[i] - ops->gunoffset[i]);
 	}
 
 	ApplyBeamOffset(ofs, hand_mul, out);
@@ -1974,7 +1984,7 @@ CL_AddExplosions(void)
 		if (ex->light)
 		{
 			V_AddLight(ent->origin, ex->light * ent->alpha,
-					ex->lightcolor[0], ex->lightcolor[1], ex->lightcolor[2]);
+				ex->lightcolor[0], ex->lightcolor[1], ex->lightcolor[2]);
 		}
 
 		VectorCopy(ent->origin, ent->oldorigin);
@@ -2120,4 +2130,3 @@ CL_PowerScreenModel(void)
 {
 	return cl_mod_powerscreen;
 }
-

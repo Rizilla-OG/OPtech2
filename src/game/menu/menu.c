@@ -30,7 +30,7 @@
    this is so that a static set of pmenu entries can be used
    for multiple clients and changed without interference
    note that arg will be freed when the menu is closed, it
-    must be allocated memory */
+	must be allocated memory */
 pmenuhnd_t *
 PMenu_Open(edict_t *ent, pmenu_t *entries, int cur, int num, void *arg)
 {
@@ -151,7 +151,7 @@ PMenu_Close(edict_t *ent)
  */
 void
 PMenu_UpdateEntry(pmenu_t *entry, const char *text, int align,
-		SelectFunc_t SelectFunc)
+	SelectFunc_t SelectFunc)
 {
 	if (entry->text)
 	{
@@ -293,8 +293,7 @@ PMenu_Next(edict_t *ent)
 		{
 			break;
 		}
-	}
-	while (i != hnd->cur);
+	} while (i != hnd->cur);
 
 	hnd->cur = i;
 
@@ -340,8 +339,7 @@ PMenu_Prev(edict_t *ent)
 		{
 			break;
 		}
-	}
-	while (i != hnd->cur);
+	} while (i != hnd->cur);
 
 	hnd->cur = i;
 
@@ -374,4 +372,3 @@ PMenu_Select(edict_t *ent)
 		p->SelectFunc(ent, hnd);
 	}
 }
-

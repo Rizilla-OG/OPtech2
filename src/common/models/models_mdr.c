@@ -34,107 +34,105 @@
 #define MC_BITS_Z (16)
 #define MC_BITS_VECT (16)
 
-#define MC_SCALE_X (1.0f/64)
-#define MC_SCALE_Y (1.0f/64)
-#define MC_SCALE_Z (1.0f/64)
+#define MC_SCALE_X (1.0f / 64)
+#define MC_SCALE_Y (1.0f / 64)
+#define MC_SCALE_Z (1.0f / 64)
 
-#define MC_MASK_X ((1<<(MC_BITS_X))-1)
-#define MC_MASK_Y ((1<<(MC_BITS_Y))-1)
-#define MC_MASK_Z ((1<<(MC_BITS_Z))-1)
-#define MC_MASK_VECT ((1<<(MC_BITS_VECT))-1)
+#define MC_MASK_X ((1 << (MC_BITS_X)) - 1)
+#define MC_MASK_Y ((1 << (MC_BITS_Y)) - 1)
+#define MC_MASK_Z ((1 << (MC_BITS_Z)) - 1)
+#define MC_MASK_VECT ((1 << (MC_BITS_VECT)) - 1)
 
-#define MC_SCALE_VECT (1.0f/(float)((1<<(MC_BITS_VECT-1))-2))
+#define MC_SCALE_VECT (1.0f / (float)((1 << (MC_BITS_VECT - 1)) - 2))
 
 #define MC_POS_X (0)
 #define MC_SHIFT_X (0)
 
-#define MC_POS_Y ((((MC_BITS_X))/8))
-#define MC_SHIFT_Y ((((MC_BITS_X)%8)))
+#define MC_POS_Y ((((MC_BITS_X)) / 8))
+#define MC_SHIFT_Y ((((MC_BITS_X) % 8)))
 
-#define MC_POS_Z ((((MC_BITS_X+MC_BITS_Y))/8))
-#define MC_SHIFT_Z ((((MC_BITS_X+MC_BITS_Y)%8)))
+#define MC_POS_Z ((((MC_BITS_X + MC_BITS_Y)) / 8))
+#define MC_SHIFT_Z ((((MC_BITS_X + MC_BITS_Y) % 8)))
 
-#define MC_POS_V11 ((((MC_BITS_X+MC_BITS_Y+MC_BITS_Z))/8))
-#define MC_SHIFT_V11 ((((MC_BITS_X+MC_BITS_Y+MC_BITS_Z)%8)))
+#define MC_POS_V11 ((((MC_BITS_X + MC_BITS_Y + MC_BITS_Z)) / 8))
+#define MC_SHIFT_V11 ((((MC_BITS_X + MC_BITS_Y + MC_BITS_Z) % 8)))
 
-#define MC_POS_V12 ((((MC_BITS_X+MC_BITS_Y+MC_BITS_Z+MC_BITS_VECT))/8))
-#define MC_SHIFT_V12 ((((MC_BITS_X+MC_BITS_Y+MC_BITS_Z+MC_BITS_VECT)%8)))
+#define MC_POS_V12 ((((MC_BITS_X + MC_BITS_Y + MC_BITS_Z + MC_BITS_VECT)) / 8))
+#define MC_SHIFT_V12 ((((MC_BITS_X + MC_BITS_Y + MC_BITS_Z + MC_BITS_VECT) % 8)))
 
-#define MC_POS_V13 ((((MC_BITS_X+MC_BITS_Y+MC_BITS_Z+MC_BITS_VECT*2))/8))
-#define MC_SHIFT_V13 ((((MC_BITS_X+MC_BITS_Y+MC_BITS_Z+MC_BITS_VECT*2)%8)))
+#define MC_POS_V13 ((((MC_BITS_X + MC_BITS_Y + MC_BITS_Z + MC_BITS_VECT * 2)) / 8))
+#define MC_SHIFT_V13 ((((MC_BITS_X + MC_BITS_Y + MC_BITS_Z + MC_BITS_VECT * 2) % 8)))
 
-#define MC_POS_V21 ((((MC_BITS_X+MC_BITS_Y+MC_BITS_Z+MC_BITS_VECT*3))/8))
-#define MC_SHIFT_V21 ((((MC_BITS_X+MC_BITS_Y+MC_BITS_Z+MC_BITS_VECT*3)%8)))
+#define MC_POS_V21 ((((MC_BITS_X + MC_BITS_Y + MC_BITS_Z + MC_BITS_VECT * 3)) / 8))
+#define MC_SHIFT_V21 ((((MC_BITS_X + MC_BITS_Y + MC_BITS_Z + MC_BITS_VECT * 3) % 8)))
 
-#define MC_POS_V22 ((((MC_BITS_X+MC_BITS_Y+MC_BITS_Z+MC_BITS_VECT*4))/8))
-#define MC_SHIFT_V22 ((((MC_BITS_X+MC_BITS_Y+MC_BITS_Z+MC_BITS_VECT*4)%8)))
+#define MC_POS_V22 ((((MC_BITS_X + MC_BITS_Y + MC_BITS_Z + MC_BITS_VECT * 4)) / 8))
+#define MC_SHIFT_V22 ((((MC_BITS_X + MC_BITS_Y + MC_BITS_Z + MC_BITS_VECT * 4) % 8)))
 
-#define MC_POS_V23 ((((MC_BITS_X+MC_BITS_Y+MC_BITS_Z+MC_BITS_VECT*5))/8))
-#define MC_SHIFT_V23 ((((MC_BITS_X+MC_BITS_Y+MC_BITS_Z+MC_BITS_VECT*5)%8)))
+#define MC_POS_V23 ((((MC_BITS_X + MC_BITS_Y + MC_BITS_Z + MC_BITS_VECT * 5)) / 8))
+#define MC_SHIFT_V23 ((((MC_BITS_X + MC_BITS_Y + MC_BITS_Z + MC_BITS_VECT * 5) % 8)))
 
-#define MC_POS_V31 ((((MC_BITS_X+MC_BITS_Y+MC_BITS_Z+MC_BITS_VECT*6))/8))
-#define MC_SHIFT_V31 ((((MC_BITS_X+MC_BITS_Y+MC_BITS_Z+MC_BITS_VECT*6)%8)))
+#define MC_POS_V31 ((((MC_BITS_X + MC_BITS_Y + MC_BITS_Z + MC_BITS_VECT * 6)) / 8))
+#define MC_SHIFT_V31 ((((MC_BITS_X + MC_BITS_Y + MC_BITS_Z + MC_BITS_VECT * 6) % 8)))
 
-#define MC_POS_V32 ((((MC_BITS_X+MC_BITS_Y+MC_BITS_Z+MC_BITS_VECT*7))/8))
-#define MC_SHIFT_V32 ((((MC_BITS_X+MC_BITS_Y+MC_BITS_Z+MC_BITS_VECT*7)%8)))
+#define MC_POS_V32 ((((MC_BITS_X + MC_BITS_Y + MC_BITS_Z + MC_BITS_VECT * 7)) / 8))
+#define MC_SHIFT_V32 ((((MC_BITS_X + MC_BITS_Y + MC_BITS_Z + MC_BITS_VECT * 7) % 8)))
 
-#define MC_POS_V33 ((((MC_BITS_X+MC_BITS_Y+MC_BITS_Z+MC_BITS_VECT*8))/8))
-#define MC_SHIFT_V33 ((((MC_BITS_X+MC_BITS_Y+MC_BITS_Z+MC_BITS_VECT*8)%8)))
+#define MC_POS_V33 ((((MC_BITS_X + MC_BITS_Y + MC_BITS_Z + MC_BITS_VECT * 8)) / 8))
+#define MC_SHIFT_V33 ((((MC_BITS_X + MC_BITS_Y + MC_BITS_Z + MC_BITS_VECT * 8) % 8)))
 
 static void
-MC_UnCompress(float mat[3][4],const unsigned char * comp)
+MC_UnCompress(float mat[3][4], const unsigned char *comp)
 {
 	int val;
 
-	val=(int)((unsigned short *)(comp))[0];
-	val-=1<<(MC_BITS_X-1);
-	mat[0][3]=((float)(val))*MC_SCALE_X;
+	val = (int)((unsigned short *)(comp))[0];
+	val -= 1 << (MC_BITS_X - 1);
+	mat[0][3] = ((float)(val)) * MC_SCALE_X;
 
-	val=(int)((unsigned short *)(comp))[1];
-	val-=1<<(MC_BITS_Y-1);
-	mat[1][3]=((float)(val))*MC_SCALE_Y;
+	val = (int)((unsigned short *)(comp))[1];
+	val -= 1 << (MC_BITS_Y - 1);
+	mat[1][3] = ((float)(val)) * MC_SCALE_Y;
 
-	val=(int)((unsigned short *)(comp))[2];
-	val-=1<<(MC_BITS_Z-1);
-	mat[2][3]=((float)(val))*MC_SCALE_Z;
+	val = (int)((unsigned short *)(comp))[2];
+	val -= 1 << (MC_BITS_Z - 1);
+	mat[2][3] = ((float)(val)) * MC_SCALE_Z;
 
-	val=(int)((unsigned short *)(comp))[3];
-	val-=1<<(MC_BITS_VECT-1);
-	mat[0][0]=((float)(val))*MC_SCALE_VECT;
+	val = (int)((unsigned short *)(comp))[3];
+	val -= 1 << (MC_BITS_VECT - 1);
+	mat[0][0] = ((float)(val)) * MC_SCALE_VECT;
 
-	val=(int)((unsigned short *)(comp))[4];
-	val-=1<<(MC_BITS_VECT-1);
-	mat[0][1]=((float)(val))*MC_SCALE_VECT;
+	val = (int)((unsigned short *)(comp))[4];
+	val -= 1 << (MC_BITS_VECT - 1);
+	mat[0][1] = ((float)(val)) * MC_SCALE_VECT;
 
-	val=(int)((unsigned short *)(comp))[5];
-	val-=1<<(MC_BITS_VECT-1);
-	mat[0][2]=((float)(val))*MC_SCALE_VECT;
+	val = (int)((unsigned short *)(comp))[5];
+	val -= 1 << (MC_BITS_VECT - 1);
+	mat[0][2] = ((float)(val)) * MC_SCALE_VECT;
 
+	val = (int)((unsigned short *)(comp))[6];
+	val -= 1 << (MC_BITS_VECT - 1);
+	mat[1][0] = ((float)(val)) * MC_SCALE_VECT;
 
-	val=(int)((unsigned short *)(comp))[6];
-	val-=1<<(MC_BITS_VECT-1);
-	mat[1][0]=((float)(val))*MC_SCALE_VECT;
+	val = (int)((unsigned short *)(comp))[7];
+	val -= 1 << (MC_BITS_VECT - 1);
+	mat[1][1] = ((float)(val)) * MC_SCALE_VECT;
 
-	val=(int)((unsigned short *)(comp))[7];
-	val-=1<<(MC_BITS_VECT-1);
-	mat[1][1]=((float)(val))*MC_SCALE_VECT;
+	val = (int)((unsigned short *)(comp))[8];
+	val -= 1 << (MC_BITS_VECT - 1);
+	mat[1][2] = ((float)(val)) * MC_SCALE_VECT;
 
-	val=(int)((unsigned short *)(comp))[8];
-	val-=1<<(MC_BITS_VECT-1);
-	mat[1][2]=((float)(val))*MC_SCALE_VECT;
+	val = (int)((unsigned short *)(comp))[9];
+	val -= 1 << (MC_BITS_VECT - 1);
+	mat[2][0] = ((float)(val)) * MC_SCALE_VECT;
 
+	val = (int)((unsigned short *)(comp))[10];
+	val -= 1 << (MC_BITS_VECT - 1);
+	mat[2][1] = ((float)(val)) * MC_SCALE_VECT;
 
-	val=(int)((unsigned short *)(comp))[9];
-	val-=1<<(MC_BITS_VECT-1);
-	mat[2][0]=((float)(val))*MC_SCALE_VECT;
-
-	val=(int)((unsigned short *)(comp))[10];
-	val-=1<<(MC_BITS_VECT-1);
-	mat[2][1]=((float)(val))*MC_SCALE_VECT;
-
-	val=(int)((unsigned short *)(comp))[11];
-	val-=1<<(MC_BITS_VECT-1);
-	mat[2][2]=((float)(val))*MC_SCALE_VECT;
+	val = (int)((unsigned short *)(comp))[11];
+	val -= 1 << (MC_BITS_VECT - 1);
+	mat[2][2] = ((float)(val)) * MC_SCALE_VECT;
 }
 
 /*
@@ -162,7 +160,7 @@ Mod_LoadModel_MDR(const char *mod_name, const void *buffer, int modfilelen)
 	if (modfilelen < sizeof(pinmodel))
 	{
 		Com_Printf("%s: %s has incorrect header size (%i should be " YQ2_COM_PRIdS ")\n",
-				__func__, mod_name, modfilelen, sizeof(pinmodel));
+			__func__, mod_name, modfilelen, sizeof(pinmodel));
 		return NULL;
 	}
 
@@ -172,22 +170,22 @@ Mod_LoadModel_MDR(const char *mod_name, const void *buffer, int modfilelen)
 	if (pinmodel.version != MDR_VERSION)
 	{
 		Com_Printf("%s: %s has wrong version number (%i should be %i)\n",
-				__func__, mod_name, pinmodel.version, MDR_VERSION);
+			__func__, mod_name, pinmodel.version, MDR_VERSION);
 		return NULL;
 	}
 
 	if (pinmodel.num_frames <= 0)
 	{
 		Com_Printf("%s: %s has incorrect frames count %d\n",
-				__func__, mod_name, pinmodel.num_frames);
+			__func__, mod_name, pinmodel.num_frames);
 		return NULL;
 	}
 
 	if (pinmodel.num_bones <= 0 ||
-			pinmodel.num_bones > (modfilelen / (int)sizeof(mdr_bone_t)))
+		pinmodel.num_bones > (modfilelen / (int)sizeof(mdr_bone_t)))
 	{
 		Com_Printf("%s: %s has incorrect bones count %d\n",
-				__func__, mod_name, pinmodel.num_bones);
+			__func__, mod_name, pinmodel.num_bones);
 		return NULL;
 	}
 
@@ -220,9 +218,8 @@ Mod_LoadModel_MDR(const char *mod_name, const void *buffer, int modfilelen)
 
 		for (i = 0; i < pinmodel.num_frames; i++)
 		{
-			const mdr_compframe_t * inframe = (mdr_compframe_t*)(
-				(byte*)buffer + -pinmodel.ofs_frames +
-				(i * compframesize));
+			const mdr_compframe_t *inframe = (mdr_compframe_t *)((byte *)buffer + -pinmodel.ofs_frames +
+																 (i * compframesize));
 			mdr_frame_t *outframe = (mdr_frame_t *)(frames + i * unframesize);
 			int j;
 
@@ -234,7 +231,7 @@ Mod_LoadModel_MDR(const char *mod_name, const void *buffer, int modfilelen)
 				outframe->origin[j] = LittleFloat(inframe->origin[j]);
 				outframe->radius = LittleFloat(inframe->radius);
 			}
-			for (j = 0; j < pinmodel.num_bones; j ++)
+			for (j = 0; j < pinmodel.num_bones; j++)
 			{
 				MC_UnCompress(outframe->bones[j].matrix, inframe->bones[j].Comp);
 			}
@@ -256,9 +253,8 @@ Mod_LoadModel_MDR(const char *mod_name, const void *buffer, int modfilelen)
 			float *outfloat;
 			int j;
 
-			mdr_frame_t * inframe = (mdr_frame_t*)(
-				(byte*)buffer + pinmodel.ofs_frames +
-				(i * unframesize));
+			mdr_frame_t *inframe = (mdr_frame_t *)((byte *)buffer + pinmodel.ofs_frames +
+												   (i * unframesize));
 			mdr_frame_t *outframe = (mdr_frame_t *)(frames + i * unframesize);
 
 			memcpy(outframe->name, inframe->name, sizeof(outframe->name));
@@ -273,7 +269,7 @@ Mod_LoadModel_MDR(const char *mod_name, const void *buffer, int modfilelen)
 			float_count = pinmodel.num_bones * (sizeof(mdr_bone_t) / sizeof(float));
 			infloat = (float *)&inframe->bones;
 			outfloat = (float *)&outframe->bones;
-			for (j = 0; j < float_count; j ++)
+			for (j = 0; j < float_count; j++)
 			{
 				outfloat[j] = LittleFloat(infloat[j]);
 			}
@@ -287,12 +283,12 @@ Mod_LoadModel_MDR(const char *mod_name, const void *buffer, int modfilelen)
 		return NULL;
 	}
 
-	inlod = (mdr_lod_t*)((byte *)buffer + pinmodel.ofs_lods);
+	inlod = (mdr_lod_t *)((byte *)buffer + pinmodel.ofs_lods);
 
 	if (inlod->num_surfaces <= 0)
 	{
 		Com_Printf("%s: %s has incorrect surfaces count %d\n",
-				__func__, mod_name, inlod->num_surfaces);
+			__func__, mod_name, inlod->num_surfaces);
 		free(frames);
 		return NULL;
 	}
@@ -300,7 +296,7 @@ Mod_LoadModel_MDR(const char *mod_name, const void *buffer, int modfilelen)
 	meshofs = inlod->ofs_surfaces;
 	for (i = 0; i < inlod->num_surfaces; i++)
 	{
-		const mdr_surface_t* insurf;
+		const mdr_surface_t *insurf;
 
 		if (meshofs < 0 || (size_t)pinmodel.ofs_lods + meshofs + sizeof(mdr_surface_t) > (size_t)modfilelen)
 		{
@@ -309,7 +305,7 @@ Mod_LoadModel_MDR(const char *mod_name, const void *buffer, int modfilelen)
 			return NULL;
 		}
 
-		insurf = (mdr_surface_t*)((char*)inlod + meshofs);
+		insurf = (mdr_surface_t *)((char *)inlod + meshofs);
 
 		if (LittleLong(insurf->num_tris) < 0 || LittleLong(insurf->num_tris) > MAX_TRIANGLES ||
 			LittleLong(insurf->num_verts) < 0 || LittleLong(insurf->num_verts) > MAX_VERTS ||
@@ -364,7 +360,7 @@ Mod_LoadModel_MDR(const char *mod_name, const void *buffer, int modfilelen)
 			}
 			num_weights += nw;
 			inVert = (const mdr_vertex_t *)((const char *)inVert +
-				sizeof(mdr_vertex_t) + sizeof(mdr_weight_t) * (nw - 1));
+											sizeof(mdr_vertex_t) + sizeof(mdr_weight_t) * (nw - 1));
 		}
 		meshofs += LittleLong(insurf->ofs_end);
 	}
@@ -395,8 +391,8 @@ Mod_LoadModel_MDR(const char *mod_name, const void *buffer, int modfilelen)
 	pheader = Mod_LoadAllocate(mod_name, &dmdxheader, &extradata);
 
 	mesh_nodes = (dmdxmesh_t *)((byte *)pheader + pheader->ofs_meshes);
-	tris = (dtriangle_t*)((byte *)pheader + pheader->ofs_tris);
-	st = (dstvert_t*)((byte *)pheader + pheader->ofs_st);
+	tris = (dtriangle_t *)((byte *)pheader + pheader->ofs_tris);
+	st = (dstvert_t *)((byte *)pheader + pheader->ofs_st);
 	vertx = malloc((size_t)pinmodel.num_frames * pheader->num_xyz * sizeof(dmdx_vert_t));
 	if (!vertx)
 	{
@@ -413,17 +409,18 @@ Mod_LoadModel_MDR(const char *mod_name, const void *buffer, int modfilelen)
 
 	for (i = 0; i < inlod->num_surfaces; i++)
 	{
-		mdr_surface_t* insurf;
+		mdr_surface_t *insurf;
 		const int *p;
 		size_t surfofs;
 		int j;
 
-		insurf = (mdr_surface_t*)((char*)inlod + meshofs);
+		insurf = (mdr_surface_t *)((char *)inlod + meshofs);
 		surfofs = (byte *)insurf - (byte *)buffer;
 
 		if (LittleLong(insurf->ofs_tris) < 0 ||
 			surfofs + LittleLong(insurf->ofs_tris) +
-			(size_t)LittleLong(insurf->num_tris) * 3 * sizeof(int) > (size_t)modfilelen)
+					(size_t)LittleLong(insurf->num_tris) * 3 * sizeof(int) >
+				(size_t)modfilelen)
 		{
 			Com_Printf("%s: %s has broken surface triangles\n", __func__, mod_name);
 			free(vertx);
@@ -444,7 +441,7 @@ Mod_LoadModel_MDR(const char *mod_name, const void *buffer, int modfilelen)
 		skin += MAX_SKINNAME;
 
 		/* load triangles */
-		p = (const int*)((byte*)insurf + LittleLong(insurf->ofs_tris));
+		p = (const int *)((byte *)insurf + LittleLong(insurf->ofs_tris));
 
 		mesh_nodes[i].ofs_tris = num_tris;
 		mesh_nodes[i].num_tris = LittleLong(insurf->num_tris);
@@ -476,26 +473,27 @@ Mod_LoadModel_MDR(const char *mod_name, const void *buffer, int modfilelen)
 		}
 
 		/* load vertex */
-		mdr_vertex_t * inVert = (mdr_vertex_t *)((char*)insurf + insurf->ofs_verts);
-		for (j = 0; j < insurf->num_verts; j ++)
+		mdr_vertex_t *inVert = (mdr_vertex_t *)((char *)insurf + insurf->ofs_verts);
+		for (j = 0; j < insurf->num_verts; j++)
 		{
 			int f;
 
 			if ((byte *)inVert + sizeof(mdr_vertex_t) > (byte *)buffer + modfilelen ||
 				LittleLong(inVert->num_weights) < 0 ||
 				(byte *)inVert + sizeof(mdr_vertex_t) +
-				(size_t)(LittleLong(inVert->num_weights) - 1) * sizeof(mdr_weight_t) > (byte *)buffer + modfilelen)
-				{
-					Com_Printf("%s: %s has broken vertex weights\n", __func__, mod_name);
-					free(vertx);
-					free(frames);
-					return NULL;
-				}
+						(size_t)(LittleLong(inVert->num_weights) - 1) * sizeof(mdr_weight_t) >
+					(byte *)buffer + modfilelen)
+			{
+				Com_Printf("%s: %s has broken vertex weights\n", __func__, mod_name);
+				free(vertx);
+				free(frames);
+				return NULL;
+			}
 
 			st[j + num_xyz].s = LittleFloat(inVert->texcoords[0]) * pheader->skinwidth;
 			st[j + num_xyz].t = LittleFloat(inVert->texcoords[1]) * pheader->skinheight;
 
-			for (f = 0; f < pinmodel.num_frames; f ++)
+			for (f = 0; f < pinmodel.num_frames; f++)
 			{
 				const mdr_frame_t *outframe;
 				int k, vert_pos;
@@ -510,7 +508,7 @@ Mod_LoadModel_MDR(const char *mod_name, const void *buffer, int modfilelen)
 
 				w = inVert->weights;
 
-				for ( k = 0; k < LittleLong(inVert->num_weights); k++, w++)
+				for (k = 0; k < LittleLong(inVert->num_weights); k++, w++)
 				{
 					const mdr_bone_t *bone;
 					float bone_weight;
@@ -524,7 +522,6 @@ Mod_LoadModel_MDR(const char *mod_name, const void *buffer, int modfilelen)
 						free(frames);
 						return NULL;
 					}
-
 
 					bone = outframe->bones + LittleLong(w->bone_index);
 
@@ -548,7 +545,7 @@ Mod_LoadModel_MDR(const char *mod_name, const void *buffer, int modfilelen)
 				VectorCopy(tempNormal, vertx[vert_pos].norm);
 			}
 			inVert = (mdr_vertex_t *)((char *)inVert +
-				sizeof(mdr_vertex_t) + sizeof(mdr_weight_t) * (inVert->num_weights - 1));
+									  sizeof(mdr_vertex_t) + sizeof(mdr_weight_t) * (inVert->num_weights - 1));
 		}
 
 		num_tris += LittleLong(insurf->num_tris);
@@ -556,10 +553,9 @@ Mod_LoadModel_MDR(const char *mod_name, const void *buffer, int modfilelen)
 		meshofs += LittleLong(insurf->ofs_end);
 	}
 
-	for (i = 0; i < pheader->num_frames; i ++)
+	for (i = 0; i < pheader->num_frames; i++)
 	{
-		daliasxframe_t *frame = (daliasxframe_t *)(
-			(byte *)pheader + pheader->ofs_frames + i * pheader->framesize);
+		daliasxframe_t *frame = (daliasxframe_t *)((byte *)pheader + pheader->ofs_frames + i * pheader->framesize);
 		const mdr_frame_t *outframe = (mdr_frame_t *)(frames + i * unframesize);
 
 		if (outframe->name[0])
@@ -649,7 +645,7 @@ Mod_LoadModel_MDR(const char *mod_name, const void *buffer, int modfilelen)
 				}
 
 				inVert = (const mdr_vertex_t *)((const char *)inVert +
-					sizeof(mdr_vertex_t) + sizeof(mdr_weight_t) * (nw - 1));
+												sizeof(mdr_vertex_t) + sizeof(mdr_weight_t) * (nw - 1));
 			}
 			meshofs += LittleLong(insurf->ofs_end);
 		}

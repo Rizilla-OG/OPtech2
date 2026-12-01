@@ -70,7 +70,7 @@ CL_CheckPredictionError(void)
 
 	/* compare what the server returned with what we had predicted it to be */
 	VectorSubtract(cl.frame.origin,
-			cl.predicted_origins[frame], delta);
+		cl.predicted_origins[frame], delta);
 
 	/* optech2: a re-release game: its exact position, rounded as the
 	   prediction rounds (the 1/8 one is truncated, so 24.1249 is 24.0) */
@@ -101,7 +101,7 @@ CL_CheckPredictionError(void)
 		if (cl_showmiss->value && (delta[0] || delta[1] || delta[2]))
 		{
 			Com_Printf("prediction miss on %i: %i\n", cl.frame.serverframe,
-					delta[0] + delta[1] + delta[2]);
+				delta[0] + delta[1] + delta[2]);
 
 			/* optech2: each axis, in 1/8 units */
 			if (cl_showmiss->value > 1)
@@ -120,7 +120,7 @@ CL_CheckPredictionError(void)
 		}
 
 		VectorCopy(cl.frame.origin,
-				cl.predicted_origins[frame]);
+			cl.predicted_origins[frame]);
 
 		/* optech2: a re-release game: store its exact position, rounded as
 		   above, or a second frame acking the same command (no new command
@@ -362,7 +362,7 @@ CL_PMpointcontents(const vec3_t point)
 		}
 
 		contents |= CM_TransformedPointContents(point, cmodel->headnode,
-				ent->origin, ent->angles);
+			ent->origin, ent->angles);
 	}
 
 	return contents;
@@ -590,7 +590,7 @@ CL_PredictMovement(void)
 		for (i = 0; i < 3; i++)
 		{
 			cl.predicted_angles[i] = cl.viewangles[i] + SHORT2ANGLE(
-					cl.frame.playerstate.pmove.delta_angles[i]);
+															cl.frame.playerstate.pmove.delta_angles[i]);
 			/* optech2: the server's velocity for the speedometer */
 			cl.predicted_velocity[i] = cl.frame.playerstate.pmove.velocity[i] * 0.125f;
 		}
@@ -628,7 +628,7 @@ CL_PredictMovement(void)
 	}
 
 	/* copy current state to pmove */
-	memset (&pm, 0, sizeof(pm));
+	memset(&pm, 0, sizeof(pm));
 	pm.trace = CL_PMTrace;
 	pm.pointcontents = CL_PMpointcontents;
 	pm.airaccelerate = atof(cl.configstrings[CS_AIRACCEL]);
@@ -699,9 +699,7 @@ CL_PredictMovement(void)
 	cl.predicted_velocity[2] = pm.s.velocity[2] * 0.125f;
 	VectorCopy(pm.s.velocity, tmp);
 
-	if (((step > 62 && step < 66) || (step > 94 && step < 98) || (step > 126 && step < 130))
-		&& !VectorCompare(tmp, vec3_origin)
-		&& (pm.s.pm_flags & PMF_ON_GROUND))
+	if (((step > 62 && step < 66) || (step > 94 && step < 98) || (step > 126 && step < 130)) && !VectorCompare(tmp, vec3_origin) && (pm.s.pm_flags & PMF_ON_GROUND))
 	{
 		cl.predicted_step = step * 0.125f;
 		cl.predicted_step_time = cls.realtime - (int)(cls.nframetime * 500);
@@ -714,4 +712,3 @@ CL_PredictMovement(void)
 
 	VectorCopy(pm.viewangles, cl.predicted_angles);
 }
-

@@ -23,33 +23,33 @@
 #include <limits.h>
 #include "header/local.h"
 
-#define AFFINE_SPANLET_SIZE      16
+#define AFFINE_SPANLET_SIZE 16
 #define AFFINE_SPANLET_SIZE_BITS 4
 
 typedef struct
 {
-	pixel_t		*pbase, *pdest;
-	zvalue_t	*pz;
-	int		s, t;
-	int		sstep, tstep;
-	int		izi, izistep, izistep_times_2;
-	int		spancount;
-	unsigned	u, v;
+	pixel_t *pbase, *pdest;
+	zvalue_t *pz;
+	int s, t;
+	int sstep, tstep;
+	int izi, izistep, izistep_times_2;
+	int spancount;
+	unsigned u, v;
 } spanletvars_t;
 
-static spanletvars_t	s_spanletvars;
+static spanletvars_t s_spanletvars;
 
-static int	r_polyblendcolor;
+static int r_polyblendcolor;
 
-polydesc_t	r_polydesc;
+polydesc_t r_polydesc;
 
-msurface_t	*r_alpha_surfaces;
+msurface_t *r_alpha_surfaces;
 
-static int	clip_current;
-vec5_t		r_clip_verts[2][MAXWORKINGVERTS+2];
-static emitpoint_t	outverts[MAXWORKINGVERTS+3];
+static int clip_current;
+vec5_t r_clip_verts[2][MAXWORKINGVERTS + 2];
+static emitpoint_t outverts[MAXWORKINGVERTS + 3];
 
-static int	s_minindex, s_maxindex;
+static int s_minindex, s_maxindex;
 
 static void R_DrawPoly(int iswater, espan_t *spans);
 
@@ -67,12 +67,12 @@ R_DrawSpanletOpaque(const int *r_turb_turb)
 		ts = s_spanletvars.s >> SHIFT16XYZ;
 		tt = s_spanletvars.t >> SHIFT16XYZ;
 
-		btemp = *(s_spanletvars.pbase + (ts) + (tt) * cachewidth);
+		btemp = *(s_spanletvars.pbase + (ts) + (tt)*cachewidth);
 		if (btemp != TRANSPARENT_COLOR)
 		{
 			if (*s_spanletvars.pz <= (s_spanletvars.izi >> SHIFT16XYZ))
 			{
-				*s_spanletvars.pz    = s_spanletvars.izi >> SHIFT16XYZ;
+				*s_spanletvars.pz = s_spanletvars.izi >> SHIFT16XYZ;
 				*s_spanletvars.pdest = btemp;
 			}
 		}
@@ -91,53 +91,53 @@ R_DrawSpanletOpaque(const int *r_turb_turb)
 static void
 R_DrawSpanletTurbulentStipple33(const int *r_turb_turb)
 {
-	pixel_t		*pdest = s_spanletvars.pdest;
-	zvalue_t	*pz    = s_spanletvars.pz;
-	zvalue_t	izi   = s_spanletvars.izi;
+	pixel_t *pdest = s_spanletvars.pdest;
+	zvalue_t *pz = s_spanletvars.pz;
+	zvalue_t izi = s_spanletvars.izi;
 
-	if ( s_spanletvars.v & 1 )
+	if (s_spanletvars.v & 1)
 	{
 		s_spanletvars.pdest += s_spanletvars.spancount;
-		s_spanletvars.pz    += s_spanletvars.spancount;
+		s_spanletvars.pz += s_spanletvars.spancount;
 
-		if ( s_spanletvars.spancount == AFFINE_SPANLET_SIZE )
+		if (s_spanletvars.spancount == AFFINE_SPANLET_SIZE)
 			s_spanletvars.izi += s_spanletvars.izistep << AFFINE_SPANLET_SIZE_BITS;
 		else
 			s_spanletvars.izi += s_spanletvars.izistep * s_spanletvars.izistep;
 
-		if ( s_spanletvars.u & 1 )
+		if (s_spanletvars.u & 1)
 		{
 			izi += s_spanletvars.izistep;
-			s_spanletvars.s   += s_spanletvars.sstep;
-			s_spanletvars.t   += s_spanletvars.tstep;
+			s_spanletvars.s += s_spanletvars.sstep;
+			s_spanletvars.t += s_spanletvars.tstep;
 
 			pdest++;
 			pz++;
 			s_spanletvars.spancount--;
 		}
 
-		s_spanletvars.sstep   *= 2;
-		s_spanletvars.tstep   *= 2;
+		s_spanletvars.sstep *= 2;
+		s_spanletvars.tstep *= 2;
 
-		while ( s_spanletvars.spancount > 0 )
+		while (s_spanletvars.spancount > 0)
 		{
 			unsigned btemp;
 			int sturb, tturb;
 
-			sturb = ((s_spanletvars.s + r_turb_turb[(s_spanletvars.t>>16)&(CYCLE-1)])>>16)&63;
-			tturb = ((s_spanletvars.t + r_turb_turb[(s_spanletvars.s>>16)&(CYCLE-1)])>>16)&63;
+			sturb = ((s_spanletvars.s + r_turb_turb[(s_spanletvars.t >> 16) & (CYCLE - 1)]) >> 16) & 63;
+			tturb = ((s_spanletvars.t + r_turb_turb[(s_spanletvars.s >> 16) & (CYCLE - 1)]) >> 16) & 63;
 
-			btemp = *( s_spanletvars.pbase + ( sturb ) + ( tturb << 6 ) );
+			btemp = *(s_spanletvars.pbase + (sturb) + (tturb << 6));
 
-			if ( *pz <= ( izi >> SHIFT16XYZ ) )
+			if (*pz <= (izi >> SHIFT16XYZ))
 				*pdest = btemp;
 
-			izi               += s_spanletvars.izistep_times_2;
-			s_spanletvars.s   += s_spanletvars.sstep;
-			s_spanletvars.t   += s_spanletvars.tstep;
+			izi += s_spanletvars.izistep_times_2;
+			s_spanletvars.s += s_spanletvars.sstep;
+			s_spanletvars.t += s_spanletvars.tstep;
 
 			pdest += 2;
-			pz    += 2;
+			pz += 2;
 
 			s_spanletvars.spancount -= 2;
 		}
@@ -150,52 +150,52 @@ R_DrawSpanletTurbulentStipple33(const int *r_turb_turb)
 static void
 R_DrawSpanletTurbulentStipple66(const int *r_turb_turb)
 {
-	unsigned	btemp;
-	int		sturb, tturb;
-	pixel_t		*pdest = s_spanletvars.pdest;
-	zvalue_t	*pz    = s_spanletvars.pz;
-	zvalue_t	izi   = s_spanletvars.izi;
+	unsigned btemp;
+	int sturb, tturb;
+	pixel_t *pdest = s_spanletvars.pdest;
+	zvalue_t *pz = s_spanletvars.pz;
+	zvalue_t izi = s_spanletvars.izi;
 
-	if ( !( s_spanletvars.v & 1 ) )
+	if (!(s_spanletvars.v & 1))
 	{
 		s_spanletvars.pdest += s_spanletvars.spancount;
-		s_spanletvars.pz    += s_spanletvars.spancount;
+		s_spanletvars.pz += s_spanletvars.spancount;
 
-		if ( s_spanletvars.spancount == AFFINE_SPANLET_SIZE )
+		if (s_spanletvars.spancount == AFFINE_SPANLET_SIZE)
 			s_spanletvars.izi += s_spanletvars.izistep << AFFINE_SPANLET_SIZE_BITS;
 		else
 			s_spanletvars.izi += s_spanletvars.izistep * s_spanletvars.izistep;
 
-		if ( s_spanletvars.u & 1 )
+		if (s_spanletvars.u & 1)
 		{
 			izi += s_spanletvars.izistep;
-			s_spanletvars.s   += s_spanletvars.sstep;
-			s_spanletvars.t   += s_spanletvars.tstep;
+			s_spanletvars.s += s_spanletvars.sstep;
+			s_spanletvars.t += s_spanletvars.tstep;
 
 			pdest++;
 			pz++;
 			s_spanletvars.spancount--;
 		}
 
-		s_spanletvars.sstep   *= 2;
-		s_spanletvars.tstep   *= 2;
+		s_spanletvars.sstep *= 2;
+		s_spanletvars.tstep *= 2;
 
-		while ( s_spanletvars.spancount > 0 )
+		while (s_spanletvars.spancount > 0)
 		{
-			sturb = ((s_spanletvars.s + r_turb_turb[(s_spanletvars.t>>16)&(CYCLE-1)])>>16)&63;
-			tturb = ((s_spanletvars.t + r_turb_turb[(s_spanletvars.s>>16)&(CYCLE-1)])>>16)&63;
+			sturb = ((s_spanletvars.s + r_turb_turb[(s_spanletvars.t >> 16) & (CYCLE - 1)]) >> 16) & 63;
+			tturb = ((s_spanletvars.t + r_turb_turb[(s_spanletvars.s >> 16) & (CYCLE - 1)]) >> 16) & 63;
 
-			btemp = *( s_spanletvars.pbase + ( sturb ) + ( tturb << 6 ) );
+			btemp = *(s_spanletvars.pbase + (sturb) + (tturb << 6));
 
-			if ( *pz <= ( izi >> SHIFT16XYZ ) )
+			if (*pz <= (izi >> SHIFT16XYZ))
 				*pdest = btemp;
 
-			izi               += s_spanletvars.izistep_times_2;
-			s_spanletvars.s   += s_spanletvars.sstep;
-			s_spanletvars.t   += s_spanletvars.tstep;
+			izi += s_spanletvars.izistep_times_2;
+			s_spanletvars.s += s_spanletvars.sstep;
+			s_spanletvars.t += s_spanletvars.tstep;
 
 			pdest += 2;
-			pz    += 2;
+			pz += 2;
 
 			s_spanletvars.spancount -= 2;
 		}
@@ -203,26 +203,26 @@ R_DrawSpanletTurbulentStipple66(const int *r_turb_turb)
 	else
 	{
 		s_spanletvars.pdest += s_spanletvars.spancount;
-		s_spanletvars.pz    += s_spanletvars.spancount;
+		s_spanletvars.pz += s_spanletvars.spancount;
 
-		if ( s_spanletvars.spancount == AFFINE_SPANLET_SIZE )
+		if (s_spanletvars.spancount == AFFINE_SPANLET_SIZE)
 			s_spanletvars.izi += s_spanletvars.izistep << AFFINE_SPANLET_SIZE_BITS;
 		else
 			s_spanletvars.izi += s_spanletvars.izistep * s_spanletvars.izistep;
 
-		while ( s_spanletvars.spancount > 0 )
+		while (s_spanletvars.spancount > 0)
 		{
-			sturb = ((s_spanletvars.s + r_turb_turb[(s_spanletvars.t>>16)&(CYCLE-1)])>>16)&63;
-			tturb = ((s_spanletvars.t + r_turb_turb[(s_spanletvars.s>>16)&(CYCLE-1)])>>16)&63;
+			sturb = ((s_spanletvars.s + r_turb_turb[(s_spanletvars.t >> 16) & (CYCLE - 1)]) >> 16) & 63;
+			tturb = ((s_spanletvars.t + r_turb_turb[(s_spanletvars.s >> 16) & (CYCLE - 1)]) >> 16) & 63;
 
-			btemp = *( s_spanletvars.pbase + ( sturb ) + ( tturb << 6 ) );
+			btemp = *(s_spanletvars.pbase + (sturb) + (tturb << 6));
 
-			if ( *pz <= ( izi >> SHIFT16XYZ ) )
+			if (*pz <= (izi >> SHIFT16XYZ))
 				*pdest = btemp;
 
-			izi               += s_spanletvars.izistep;
-			s_spanletvars.s   += s_spanletvars.sstep;
-			s_spanletvars.t   += s_spanletvars.tstep;
+			izi += s_spanletvars.izistep;
+			s_spanletvars.s += s_spanletvars.sstep;
+			s_spanletvars.t += s_spanletvars.tstep;
 
 			pdest++;
 			pz++;
@@ -243,13 +243,13 @@ R_DrawSpanletTurbulentBlended66(const int *r_turb_turb)
 		unsigned btemp;
 		int sturb, tturb;
 
-		sturb = ((s_spanletvars.s + r_turb_turb[(s_spanletvars.t>>16)&(CYCLE-1)])>>16)&63;
-		tturb = ((s_spanletvars.t + r_turb_turb[(s_spanletvars.s>>16)&(CYCLE-1)])>>16)&63;
+		sturb = ((s_spanletvars.s + r_turb_turb[(s_spanletvars.t >> 16) & (CYCLE - 1)]) >> 16) & 63;
+		tturb = ((s_spanletvars.t + r_turb_turb[(s_spanletvars.s >> 16) & (CYCLE - 1)]) >> 16) & 63;
 
-		btemp = *( s_spanletvars.pbase + ( sturb ) + ( tturb << 6 ) );
+		btemp = *(s_spanletvars.pbase + (sturb) + (tturb << 6));
 
-		if ( *s_spanletvars.pz <= ( s_spanletvars.izi >> SHIFT16XYZ ) )
-			*s_spanletvars.pdest = vid_alphamap[btemp*256+*s_spanletvars.pdest];
+		if (*s_spanletvars.pz <= (s_spanletvars.izi >> SHIFT16XYZ))
+			*s_spanletvars.pdest = vid_alphamap[btemp * 256 + *s_spanletvars.pdest];
 
 		s_spanletvars.izi += s_spanletvars.izistep;
 		s_spanletvars.pdest++;
@@ -257,7 +257,7 @@ R_DrawSpanletTurbulentBlended66(const int *r_turb_turb)
 		s_spanletvars.s += s_spanletvars.sstep;
 		s_spanletvars.t += s_spanletvars.tstep;
 
-	} while ( --s_spanletvars.spancount > 0 );
+	} while (--s_spanletvars.spancount > 0);
 }
 
 static void
@@ -268,13 +268,13 @@ R_DrawSpanletTurbulentBlended33(const int *r_turb_turb)
 		unsigned btemp;
 		int sturb, tturb;
 
-		sturb = ((s_spanletvars.s + r_turb_turb[(s_spanletvars.t>>16)&(CYCLE-1)])>>16)&63;
-		tturb = ((s_spanletvars.t + r_turb_turb[(s_spanletvars.s>>16)&(CYCLE-1)])>>16)&63;
+		sturb = ((s_spanletvars.s + r_turb_turb[(s_spanletvars.t >> 16) & (CYCLE - 1)]) >> 16) & 63;
+		tturb = ((s_spanletvars.t + r_turb_turb[(s_spanletvars.s >> 16) & (CYCLE - 1)]) >> 16) & 63;
 
-		btemp = *( s_spanletvars.pbase + ( sturb ) + ( tturb << 6 ) );
+		btemp = *(s_spanletvars.pbase + (sturb) + (tturb << 6));
 
-		if ( *s_spanletvars.pz <= ( s_spanletvars.izi >> SHIFT16XYZ ) )
-			*s_spanletvars.pdest = vid_alphamap[btemp+*s_spanletvars.pdest*256];
+		if (*s_spanletvars.pz <= (s_spanletvars.izi >> SHIFT16XYZ))
+			*s_spanletvars.pdest = vid_alphamap[btemp + *s_spanletvars.pdest * 256];
 
 		s_spanletvars.izi += s_spanletvars.izistep;
 		s_spanletvars.pdest++;
@@ -282,7 +282,7 @@ R_DrawSpanletTurbulentBlended33(const int *r_turb_turb)
 		s_spanletvars.s += s_spanletvars.sstep;
 		s_spanletvars.t += s_spanletvars.tstep;
 
-	} while ( --s_spanletvars.spancount > 0 );
+	} while (--s_spanletvars.spancount > 0);
 }
 
 /*
@@ -299,13 +299,13 @@ R_DrawSpanlet33(const int *r_turb_turb)
 		ts = s_spanletvars.s >> SHIFT16XYZ;
 		tt = s_spanletvars.t >> SHIFT16XYZ;
 
-		btemp = *(s_spanletvars.pbase + (ts) + (tt) * cachewidth);
+		btemp = *(s_spanletvars.pbase + (ts) + (tt)*cachewidth);
 
-		if ( btemp != TRANSPARENT_COLOR )
+		if (btemp != TRANSPARENT_COLOR)
 		{
 			if (*s_spanletvars.pz <= (s_spanletvars.izi >> SHIFT16XYZ))
 			{
-				*s_spanletvars.pdest = vid_alphamap[btemp+*s_spanletvars.pdest*256];
+				*s_spanletvars.pdest = vid_alphamap[btemp + *s_spanletvars.pdest * 256];
 			}
 		}
 
@@ -324,7 +324,7 @@ R_DrawSpanletConstant33(const int *r_turb_turb)
 	{
 		if (*s_spanletvars.pz <= (s_spanletvars.izi >> SHIFT16XYZ))
 		{
-			*s_spanletvars.pdest = vid_alphamap[r_polyblendcolor+*s_spanletvars.pdest*256];
+			*s_spanletvars.pdest = vid_alphamap[r_polyblendcolor + *s_spanletvars.pdest * 256];
 		}
 
 		s_spanletvars.izi += s_spanletvars.izistep;
@@ -347,13 +347,13 @@ R_DrawSpanlet66(const int *r_turb_turb)
 		ts = s_spanletvars.s >> SHIFT16XYZ;
 		tt = s_spanletvars.t >> SHIFT16XYZ;
 
-		btemp = *(s_spanletvars.pbase + (ts) + (tt) * cachewidth);
+		btemp = *(s_spanletvars.pbase + (ts) + (tt)*cachewidth);
 
-		if ( btemp != TRANSPARENT_COLOR )
+		if (btemp != TRANSPARENT_COLOR)
 		{
 			if (*s_spanletvars.pz <= (s_spanletvars.izi >> SHIFT16XYZ))
 			{
-				*s_spanletvars.pdest = vid_alphamap[btemp*256+*s_spanletvars.pdest];
+				*s_spanletvars.pdest = vid_alphamap[btemp * 256 + *s_spanletvars.pdest];
 			}
 		}
 
@@ -371,25 +371,25 @@ R_DrawSpanlet66(const int *r_turb_turb)
 static void
 R_DrawSpanlet33Stipple(const int *r_turb_turb)
 {
-	pixel_t		*pdest	= s_spanletvars.pdest;
-	zvalue_t	*pz	= s_spanletvars.pz;
-	zvalue_t	izi	= s_spanletvars.izi;
+	pixel_t *pdest = s_spanletvars.pdest;
+	zvalue_t *pz = s_spanletvars.pz;
+	zvalue_t izi = s_spanletvars.izi;
 
-	if ( r_polydesc.stipple_parity ^ ( s_spanletvars.v & 1 ) )
+	if (r_polydesc.stipple_parity ^ (s_spanletvars.v & 1))
 	{
 		s_spanletvars.pdest += s_spanletvars.spancount;
-		s_spanletvars.pz    += s_spanletvars.spancount;
+		s_spanletvars.pz += s_spanletvars.spancount;
 
-		if ( s_spanletvars.spancount == AFFINE_SPANLET_SIZE )
+		if (s_spanletvars.spancount == AFFINE_SPANLET_SIZE)
 			s_spanletvars.izi += s_spanletvars.izistep << AFFINE_SPANLET_SIZE_BITS;
 		else
 			s_spanletvars.izi += s_spanletvars.izistep * s_spanletvars.izistep;
 
-		if ( r_polydesc.stipple_parity ^ ( s_spanletvars.u & 1 ) )
+		if (r_polydesc.stipple_parity ^ (s_spanletvars.u & 1))
 		{
 			izi += s_spanletvars.izistep;
-			s_spanletvars.s   += s_spanletvars.sstep;
-			s_spanletvars.t   += s_spanletvars.tstep;
+			s_spanletvars.s += s_spanletvars.sstep;
+			s_spanletvars.t += s_spanletvars.tstep;
 
 			pdest++;
 			pz++;
@@ -399,26 +399,26 @@ R_DrawSpanlet33Stipple(const int *r_turb_turb)
 		s_spanletvars.sstep *= 2;
 		s_spanletvars.tstep *= 2;
 
-		while ( s_spanletvars.spancount > 0 )
+		while (s_spanletvars.spancount > 0)
 		{
 			unsigned btemp;
 			unsigned s = s_spanletvars.s >> SHIFT16XYZ;
 			unsigned t = s_spanletvars.t >> SHIFT16XYZ;
 
-			btemp = *( s_spanletvars.pbase + ( s ) + ( t * cachewidth ) );
+			btemp = *(s_spanletvars.pbase + (s) + (t * cachewidth));
 
-			if ( btemp != TRANSPARENT_COLOR )
+			if (btemp != TRANSPARENT_COLOR)
 			{
-				if ( *pz <= ( izi >> SHIFT16XYZ ) )
+				if (*pz <= (izi >> SHIFT16XYZ))
 					*pdest = btemp;
 			}
 
-			izi               += s_spanletvars.izistep_times_2;
-			s_spanletvars.s   += s_spanletvars.sstep;
-			s_spanletvars.t   += s_spanletvars.tstep;
+			izi += s_spanletvars.izistep_times_2;
+			s_spanletvars.s += s_spanletvars.sstep;
+			s_spanletvars.t += s_spanletvars.tstep;
 
 			pdest += 2;
-			pz    += 2;
+			pz += 2;
 
 			s_spanletvars.spancount -= 2;
 		}
@@ -431,22 +431,22 @@ R_DrawSpanlet33Stipple(const int *r_turb_turb)
 static void
 R_DrawSpanlet66Stipple(const int *r_turb_turb)
 {
-	unsigned	btemp;
-	pixel_t		*pdest = s_spanletvars.pdest;
-	zvalue_t	*pz = s_spanletvars.pz;
-	zvalue_t	izi = s_spanletvars.izi;
+	unsigned btemp;
+	pixel_t *pdest = s_spanletvars.pdest;
+	zvalue_t *pz = s_spanletvars.pz;
+	zvalue_t izi = s_spanletvars.izi;
 
 	s_spanletvars.pdest += s_spanletvars.spancount;
-	s_spanletvars.pz    += s_spanletvars.spancount;
+	s_spanletvars.pz += s_spanletvars.spancount;
 
-	if ( s_spanletvars.spancount == AFFINE_SPANLET_SIZE )
+	if (s_spanletvars.spancount == AFFINE_SPANLET_SIZE)
 		s_spanletvars.izi += s_spanletvars.izistep << AFFINE_SPANLET_SIZE_BITS;
 	else
 		s_spanletvars.izi += s_spanletvars.izistep * s_spanletvars.izistep;
 
-	if ( r_polydesc.stipple_parity ^ ( s_spanletvars.v & 1 ) )
+	if (r_polydesc.stipple_parity ^ (s_spanletvars.v & 1))
 	{
-		if ( r_polydesc.stipple_parity ^ ( s_spanletvars.u & 1 ) )
+		if (r_polydesc.stipple_parity ^ (s_spanletvars.u & 1))
 		{
 			izi += s_spanletvars.izistep;
 			s_spanletvars.s += s_spanletvars.sstep;
@@ -460,45 +460,45 @@ R_DrawSpanlet66Stipple(const int *r_turb_turb)
 		s_spanletvars.sstep *= 2;
 		s_spanletvars.tstep *= 2;
 
-		while ( s_spanletvars.spancount > 0 )
+		while (s_spanletvars.spancount > 0)
 		{
 			unsigned s = s_spanletvars.s >> SHIFT16XYZ;
 			unsigned t = s_spanletvars.t >> SHIFT16XYZ;
 
-			btemp = *( s_spanletvars.pbase + ( s ) + ( t * cachewidth ) );
+			btemp = *(s_spanletvars.pbase + (s) + (t * cachewidth));
 
-			if ( btemp != TRANSPARENT_COLOR )
+			if (btemp != TRANSPARENT_COLOR)
 			{
-				if ( *pz <= ( izi >> SHIFT16XYZ ) )
+				if (*pz <= (izi >> SHIFT16XYZ))
 					*pdest = btemp;
 			}
 
-			izi             += s_spanletvars.izistep_times_2;
+			izi += s_spanletvars.izistep_times_2;
 			s_spanletvars.s += s_spanletvars.sstep;
 			s_spanletvars.t += s_spanletvars.tstep;
 
 			pdest += 2;
-			pz    += 2;
+			pz += 2;
 
 			s_spanletvars.spancount -= 2;
 		}
 	}
 	else
 	{
-		while ( s_spanletvars.spancount > 0 )
+		while (s_spanletvars.spancount > 0)
 		{
 			unsigned s = s_spanletvars.s >> SHIFT16XYZ;
 			unsigned t = s_spanletvars.t >> SHIFT16XYZ;
 
-			btemp = *( s_spanletvars.pbase + ( s ) + ( t * cachewidth ) );
+			btemp = *(s_spanletvars.pbase + (s) + (t * cachewidth));
 
-			if ( btemp != TRANSPARENT_COLOR )
+			if (btemp != TRANSPARENT_COLOR)
 			{
-				if ( *pz <= ( izi >> SHIFT16XYZ ) )
+				if (*pz <= (izi >> SHIFT16XYZ))
 					*pdest = btemp;
 			}
 
-			izi             += s_spanletvars.izistep;
+			izi += s_spanletvars.izistep;
 			s_spanletvars.s += s_spanletvars.sstep;
 			s_spanletvars.t += s_spanletvars.tstep;
 
@@ -519,7 +519,7 @@ R_DrawSpanlet66Stipple(const int *r_turb_turb)
 static int
 R_ClipPolyFace(int nump, const clipplane_t *pclipplane)
 {
-	float dists[MAXWORKINGVERTS+3] = {0};
+	float dists[MAXWORKINGVERTS + 3] = {0};
 	const float *vert2, *pclipnormal;
 	float *in, *instep, *outstep;
 	float frac, clipdist;
@@ -543,46 +543,46 @@ R_ClipPolyFace(int nump, const clipplane_t *pclipplane)
 	}
 
 	instep = in;
-	for (i=0 ; i<nump ; i++, instep += sizeof (vec5_t) / sizeof (vec_t))
+	for (i = 0; i < nump; i++, instep += sizeof(vec5_t) / sizeof(vec_t))
 	{
 		dists[i] = DotProduct(instep, pclipnormal) - clipdist;
 	}
 
 	/* handle wraparound case */
 	dists[nump] = dists[0];
-	memmove(instep, in, sizeof (vec5_t));
+	memmove(instep, in, sizeof(vec5_t));
 
 	/* clip the winding */
 	instep = in;
 	outcount = 0;
 
-	for (i=0 ; i<nump ; i++, instep += sizeof (vec5_t) / sizeof (vec_t))
+	for (i = 0; i < nump; i++, instep += sizeof(vec5_t) / sizeof(vec_t))
 	{
 		if (dists[i] >= 0)
 		{
-			memcpy (outstep, instep, sizeof (vec5_t));
-			outstep += sizeof (vec5_t) / sizeof (vec_t);
+			memcpy(outstep, instep, sizeof(vec5_t));
+			outstep += sizeof(vec5_t) / sizeof(vec_t);
 			outcount++;
 		}
 
-		if (dists[i] == 0 || dists[i+1] == 0)
+		if (dists[i] == 0 || dists[i + 1] == 0)
 			continue;
 
-		if ( (dists[i] > 0) == (dists[i+1] > 0) )
+		if ((dists[i] > 0) == (dists[i + 1] > 0))
 			continue;
 
 		// split it into a new vertex
-		frac = dists[i] / (dists[i] - dists[i+1]);
+		frac = dists[i] / (dists[i] - dists[i + 1]);
 
-		vert2 = instep + sizeof (vec5_t) / sizeof (vec_t);
+		vert2 = instep + sizeof(vec5_t) / sizeof(vec_t);
 
-		outstep[0] = instep[0] + frac*(vert2[0] - instep[0]);
-		outstep[1] = instep[1] + frac*(vert2[1] - instep[1]);
-		outstep[2] = instep[2] + frac*(vert2[2] - instep[2]);
-		outstep[3] = instep[3] + frac*(vert2[3] - instep[3]);
-		outstep[4] = instep[4] + frac*(vert2[4] - instep[4]);
+		outstep[0] = instep[0] + frac * (vert2[0] - instep[0]);
+		outstep[1] = instep[1] + frac * (vert2[1] - instep[1]);
+		outstep[2] = instep[2] + frac * (vert2[2] - instep[2]);
+		outstep[3] = instep[3] + frac * (vert2[3] - instep[3]);
+		outstep[4] = instep[4] + frac * (vert2[4] - instep[4]);
 
-		outstep += sizeof (vec5_t) / sizeof (vec_t);
+		outstep += sizeof(vec5_t) / sizeof(vec_t);
 		outcount++;
 	}
 
@@ -596,14 +596,14 @@ R_ClipPolyFace(int nump, const clipplane_t *pclipplane)
 static void
 R_PolygonDrawSpans(const espan_t *pspan, int iswater, float d_ziorigin, float d_zistepu, float d_zistepv)
 {
-	int	snext, tnext;
-	float	sdivzspanletstepu, tdivzspanletstepu, zispanletstepu;
-	int	*r_turb_turb;
+	int snext, tnext;
+	float sdivzspanletstepu, tdivzspanletstepu, zispanletstepu;
+	int *r_turb_turb;
 
 	s_spanletvars.pbase = cacheblock;
 
-	if ( iswater & SURF_WARP)
-		r_turb_turb = sintable + ((int)(r_newrefdef.time*SPEED)&(CYCLE-1));
+	if (iswater & SURF_WARP)
+		r_turb_turb = sintable + ((int)(r_newrefdef.time * SPEED) & (CYCLE - 1));
 	else
 		// iswater & SURF_FLOWING
 		r_turb_turb = blanktable;
@@ -620,12 +620,12 @@ R_PolygonDrawSpans(const espan_t *pspan, int iswater, float d_ziorigin, float d_
 
 	do
 	{
-		int	count;
+		int count;
 
-		s_spanletvars.pdest   = d_viewbuffer + (vid_buffer_width * pspan->v) + pspan->u;
-		s_spanletvars.pz      = d_pzbuffer + (vid_buffer_width * pspan->v) + pspan->u;
-		s_spanletvars.u       = pspan->u;
-		s_spanletvars.v       = pspan->v;
+		s_spanletvars.pdest = d_viewbuffer + (vid_buffer_width * pspan->v) + pspan->u;
+		s_spanletvars.pz = d_pzbuffer + (vid_buffer_width * pspan->v) + pspan->u;
+		s_spanletvars.u = pspan->u;
+		s_spanletvars.v = pspan->v;
 		count = pspan->count;
 
 		if (count > 0)
@@ -640,18 +640,18 @@ R_PolygonDrawSpans(const espan_t *pspan, int iswater, float d_ziorigin, float d_
 			du = (float)pspan->u;
 			dv = (float)pspan->v;
 
-			sdivz = d_sdivzorigin + dv*d_sdivzstepv + du*d_sdivzstepu;
-			tdivz = d_tdivzorigin + dv*d_tdivzstepv + du*d_tdivzstepu;
+			sdivz = d_sdivzorigin + dv * d_sdivzstepv + du * d_sdivzstepu;
+			tdivz = d_tdivzorigin + dv * d_tdivzstepv + du * d_tdivzstepu;
 
-			zi = d_ziorigin + dv*d_zistepv + du*d_zistepu;
-			z = (float)SHIFT16XYZ_MULT / zi;	// prescale to 16.16 fixed-point
+			zi = d_ziorigin + dv * d_zistepv + du * d_zistepu;
+			z = (float)SHIFT16XYZ_MULT / zi; // prescale to 16.16 fixed-point
 			// we count on FP exceptions being turned off to avoid range problems
 			s_spanletvars.izi = (int)(zi * 0x8000 * SHIFT16XYZ_MULT);
 
 			s_spanletvars.s = (int)(sdivz * z) + sadjust;
 			s_spanletvars.t = (int)(tdivz * z) + tadjust;
 
-			if ( !iswater )
+			if (!iswater)
 			{
 				if (s_spanletvars.s > bbextents)
 					s_spanletvars.s = bbextents;
@@ -667,7 +667,7 @@ R_PolygonDrawSpans(const espan_t *pspan, int iswater, float d_ziorigin, float d_
 			do
 			{
 				// calculate s and t at the far end of the span
-				if (count >= AFFINE_SPANLET_SIZE )
+				if (count >= AFFINE_SPANLET_SIZE)
 					s_spanletvars.spancount = AFFINE_SPANLET_SIZE;
 				else
 					s_spanletvars.spancount = count;
@@ -681,24 +681,24 @@ R_PolygonDrawSpans(const espan_t *pspan, int iswater, float d_ziorigin, float d_
 					sdivz += sdivzspanletstepu;
 					tdivz += tdivzspanletstepu;
 					zi += zispanletstepu;
-					z = (float)SHIFT16XYZ_MULT / zi;	// prescale to 16.16 fixed-point
+					z = (float)SHIFT16XYZ_MULT / zi; // prescale to 16.16 fixed-point
 
 					snext = (int)(sdivz * z) + sadjust;
 					tnext = (int)(tdivz * z) + tadjust;
 
-					if ( !iswater )
+					if (!iswater)
 					{
 						if (snext > bbextents)
 							snext = bbextents;
 						else if (snext < AFFINE_SPANLET_SIZE)
-							snext = AFFINE_SPANLET_SIZE;	// prevent round-off error on <0 steps from
-											//  from causing overstepping & running off the
-											//  edge of the texture
+							snext = AFFINE_SPANLET_SIZE; // prevent round-off error on <0 steps from
+														 //  from causing overstepping & running off the
+														 //  edge of the texture
 
 						if (tnext > bbextentt)
 							tnext = bbextentt;
 						else if (tnext < AFFINE_SPANLET_SIZE)
-							tnext = AFFINE_SPANLET_SIZE;	// guard against round-off error on <0 steps
+							tnext = AFFINE_SPANLET_SIZE; // guard against round-off error on <0 steps
 					}
 
 					s_spanletvars.sstep = (snext - s_spanletvars.s) >> AFFINE_SPANLET_SIZE_BITS;
@@ -716,11 +716,11 @@ R_PolygonDrawSpans(const espan_t *pspan, int iswater, float d_ziorigin, float d_
 					sdivz += d_sdivzstepu * spancountminus1;
 					tdivz += d_tdivzstepu * spancountminus1;
 					zi += d_zistepu * spancountminus1;
-					z = (float)SHIFT16XYZ_MULT / zi;	// prescale to 16.16 fixed-point
+					z = (float)SHIFT16XYZ_MULT / zi; // prescale to 16.16 fixed-point
 					snext = (int)(sdivz * z) + sadjust;
 					tnext = (int)(tdivz * z) + tadjust;
 
-					if ( !iswater )
+					if (!iswater)
 					{
 						if (snext > bbextents)
 						{
@@ -728,9 +728,9 @@ R_PolygonDrawSpans(const espan_t *pspan, int iswater, float d_ziorigin, float d_
 						}
 						else if (snext < AFFINE_SPANLET_SIZE)
 						{
-							snext = AFFINE_SPANLET_SIZE;	// prevent round-off error on <0 steps from
-											//  from causing overstepping & running off the
-											//  edge of the texture
+							snext = AFFINE_SPANLET_SIZE; // prevent round-off error on <0 steps from
+														 //  from causing overstepping & running off the
+														 //  edge of the texture
 						}
 
 						if (tnext > bbextentt)
@@ -753,8 +753,8 @@ R_PolygonDrawSpans(const espan_t *pspan, int iswater, float d_ziorigin, float d_
 
 				if (iswater)
 				{
-					s_spanletvars.s = s_spanletvars.s & ((CYCLE<<16)-1);
-					s_spanletvars.t = s_spanletvars.t & ((CYCLE<<16)-1);
+					s_spanletvars.s = s_spanletvars.s & ((CYCLE << 16) - 1);
+					s_spanletvars.t = s_spanletvars.t & ((CYCLE << 16) - 1);
 				}
 
 				r_polydesc.drawspanlet(r_turb_turb);
@@ -778,7 +778,7 @@ R_PolygonDrawSpans(const espan_t *pspan, int iswater, float d_ziorigin, float d_
  * screen coordinate data for the spans
  */
 static void
-R_PolygonScanLeftEdge (espan_t *s_polygon_spans)
+R_PolygonScanLeftEdge(espan_t *s_polygon_spans)
 {
 	const emitpoint_t *pvert, *pnext;
 	float vtop, vvert;
@@ -869,7 +869,7 @@ R_PolygonScanLeftEdge (espan_t *s_polygon_spans)
 			ibottom = (int)vbottom;
 			istep = (int)u_step;
 
-			for (v=itop ; v<ibottom ; v++)
+			for (v = itop; v < ibottom; v++)
 			{
 				pspan->u = u >> SHIFT16XYZ;
 				pspan->v = v;
@@ -889,7 +889,7 @@ R_PolygonScanLeftEdge (espan_t *s_polygon_spans)
 		}
 	} while (i != lmaxindex);
 
-	pspan->count = INT_MIN;	// mark the end of the span list
+	pspan->count = INT_MIN; // mark the end of the span list
 }
 
 /*
@@ -955,12 +955,12 @@ R_PolygonScanRightEdge(espan_t *s_polygon_spans)
 			u_step = (du * SHIFT16XYZ_MULT) / dv;
 			// adjust u to ceil the integer portion
 			u = (int)((uvert * SHIFT16XYZ_MULT) + u_step * (vtop - vvert)) +
-					(SHIFT16XYZ_MULT - 1);
+				(SHIFT16XYZ_MULT - 1);
 			itop = (int)vtop;
 			ibottom = (int)vbottom;
 			istep = (int)u_step;
 
-			for (v=itop ; v<ibottom ; v++)
+			for (v = itop; v < ibottom; v++)
 			{
 				pspan->count = (u >> SHIFT16XYZ) - pspan->u;
 				u += istep;
@@ -977,7 +977,7 @@ R_PolygonScanRightEdge(espan_t *s_polygon_spans)
 
 	} while (i != s_maxindex);
 
-	pspan->count = INT_MIN;	// mark the end of the span list
+	pspan->count = INT_MIN; // mark the end of the span list
 }
 
 /*
@@ -987,9 +987,9 @@ R_PolygonScanRightEdge(espan_t *s_polygon_spans)
 void
 R_ClipAndDrawPoly(float alpha, int isturbulent, qboolean textured)
 {
-	vec_t		*pv;
-	int		i, nump;
-	vec3_t		transformed, local;
+	vec_t *pv;
+	int i, nump;
+	vec3_t transformed, local;
 
 	if (!textured)
 	{
@@ -1001,7 +1001,7 @@ R_ClipAndDrawPoly(float alpha, int isturbulent, qboolean textured)
 		/*
 		** choose the correct spanlet routine based on alpha
 		*/
-		if ( alpha == 1 )
+		if (alpha == 1)
 		{
 			// isturbulent is ignored because we know that turbulent surfaces
 			// can't be opaque
@@ -1009,18 +1009,18 @@ R_ClipAndDrawPoly(float alpha, int isturbulent, qboolean textured)
 		}
 		else
 		{
-			if ( sw_stipplealpha->value )
+			if (sw_stipplealpha->value)
 			{
-				if ( isturbulent )
+				if (isturbulent)
 				{
-					if ( alpha > 0.33 )
+					if (alpha > 0.33)
 						r_polydesc.drawspanlet = R_DrawSpanletTurbulentStipple66;
 					else
 						r_polydesc.drawspanlet = R_DrawSpanletTurbulentStipple33;
 				}
 				else
 				{
-					if ( alpha > 0.33 )
+					if (alpha > 0.33)
 						r_polydesc.drawspanlet = R_DrawSpanlet66Stipple;
 					else
 						r_polydesc.drawspanlet = R_DrawSpanlet33Stipple;
@@ -1028,16 +1028,16 @@ R_ClipAndDrawPoly(float alpha, int isturbulent, qboolean textured)
 			}
 			else
 			{
-				if ( isturbulent )
+				if (isturbulent)
 				{
-					if ( alpha > 0.33 )
+					if (alpha > 0.33)
 						r_polydesc.drawspanlet = R_DrawSpanletTurbulentBlended66;
 					else
 						r_polydesc.drawspanlet = R_DrawSpanletTurbulentBlended33;
 				}
 				else
 				{
-					if ( alpha > 0.33 )
+					if (alpha > 0.33)
 						r_polydesc.drawspanlet = R_DrawSpanlet66;
 					else
 						r_polydesc.drawspanlet = R_DrawSpanlet33;
@@ -1050,9 +1050,9 @@ R_ClipAndDrawPoly(float alpha, int isturbulent, qboolean textured)
 	nump = r_polydesc.nump;
 	clip_current = 0;
 
-	for (i=0 ; i<4 ; i++)
+	for (i = 0; i < 4; i++)
 	{
-		nump = R_ClipPolyFace (nump, &view_clipplanes[i]);
+		nump = R_ClipPolyFace(nump, &view_clipplanes[i]);
 		if (nump < 3)
 			return;
 		if (nump > MAXWORKINGVERTS)
@@ -1065,7 +1065,7 @@ R_ClipAndDrawPoly(float alpha, int isturbulent, qboolean textured)
 	// transform vertices into viewspace and project
 	pv = &r_clip_verts[clip_current][0][0];
 
-	for (i=0 ; i<nump ; i++)
+	for (i = 0; i < nump; i++)
 	{
 		float scale;
 		emitpoint_t *pout;
@@ -1088,7 +1088,7 @@ R_ClipAndDrawPoly(float alpha, int isturbulent, qboolean textured)
 		scale = yscale * pout->zi;
 		pout->v = (ycenter - scale * transformed[1]);
 
-		pv += sizeof (vec5_t) / sizeof (vec_t);
+		pv += sizeof(vec5_t) / sizeof(vec_t);
 	}
 
 	// draw it
@@ -1107,7 +1107,7 @@ static void
 R_BuildPolygonFromSurface(const entity_t *currententity, const model_t *currentmodel, msurface_t *fa)
 {
 	medge_t *pedges, *r_pedge;
-	float tmins[2] = { 0, 0 };
+	float tmins[2] = {0, 0};
 	float mip_scale = 1.0f; /* optech2: cached texels per world texel */
 	int i, lnumverts;
 	const float *vec;
@@ -1121,7 +1121,7 @@ R_BuildPolygonFromSurface(const entity_t *currententity, const model_t *currentm
 
 	pverts = r_clip_verts[0];
 
-	for (i=0 ; i<lnumverts ; i++)
+	for (i = 0; i < lnumverts; i++)
 	{
 		int lindex;
 
@@ -1138,23 +1138,23 @@ R_BuildPolygonFromSurface(const entity_t *currententity, const model_t *currentm
 			vec = currentmodel->vertexes[r_pedge->v[1]].position;
 		}
 
-		VectorCopy(vec, pverts[i] );
+		VectorCopy(vec, pverts[i]);
 	}
 
-	VectorCopy( fa->texinfo->vecs[0], r_polydesc.vright );
-	VectorCopy( fa->texinfo->vecs[1], r_polydesc.vup );
-	VectorCopy( fa->plane->normal, r_polydesc.vpn );
-	VectorCopy( r_origin, r_polydesc.viewer_position );
+	VectorCopy(fa->texinfo->vecs[0], r_polydesc.vright);
+	VectorCopy(fa->texinfo->vecs[1], r_polydesc.vup);
+	VectorCopy(fa->plane->normal, r_polydesc.vpn);
+	VectorCopy(r_origin, r_polydesc.viewer_position);
 
-	if ( fa->flags & SURF_PLANEBACK )
+	if (fa->flags & SURF_PLANEBACK)
 	{
-		VectorSubtract( vec3_origin, r_polydesc.vpn, r_polydesc.vpn );
+		VectorSubtract(vec3_origin, r_polydesc.vpn, r_polydesc.vpn);
 	}
 
-	if ( fa->texinfo->flags & (SURF_WARP | SURF_SCROLL) )
+	if (fa->texinfo->flags & (SURF_WARP | SURF_SCROLL))
 	{
-		r_polydesc.pixels       = fa->texinfo->image->pixels[0];
-		r_polydesc.pixel_width  = fa->texinfo->image->width;
+		r_polydesc.pixels = fa->texinfo->image->pixels[0];
+		r_polydesc.pixel_width = fa->texinfo->image->width;
 		r_polydesc.pixel_height = fa->texinfo->image->height;
 	}
 	else
@@ -1169,15 +1169,15 @@ R_BuildPolygonFromSurface(const entity_t *currententity, const model_t *currentm
 		VectorScale(r_polydesc.vright, mip_scale, r_polydesc.vright);
 		VectorScale(r_polydesc.vup, mip_scale, r_polydesc.vup);
 
-		r_polydesc.pixels       = scache->data;
-		r_polydesc.pixel_width  = scache->width;
+		r_polydesc.pixels = scache->data;
+		r_polydesc.pixel_width = scache->width;
 		r_polydesc.pixel_height = scache->height;
 
 		tmins[0] = fa->texturemins[0];
 		tmins[1] = fa->texturemins[1];
 	}
 
-	r_polydesc.dist = DotProduct( r_polydesc.vpn, pverts[0] );
+	r_polydesc.dist = DotProduct(r_polydesc.vpn, pverts[0]);
 
 	r_polydesc.s_offset = (fa->texinfo->vecs[0][3] - tmins[0]) * mip_scale;
 	r_polydesc.t_offset = (fa->texinfo->vecs[1][3] - tmins[1]) * mip_scale;
@@ -1200,32 +1200,32 @@ R_BuildPolygonFromSurface(const entity_t *currententity, const model_t *currentm
 ** R_PolygonCalculateGradients
 */
 static void
-R_PolygonCalculateGradients (float *p_ziorigin, float *p_zistepu, float *p_zistepv)
+R_PolygonCalculateGradients(float *p_ziorigin, float *p_zistepu, float *p_zistepv)
 {
-	vec3_t	p_normal, p_saxis, p_taxis;
-	float	distinv;
-	float	d_ziorigin, d_zistepu, d_zistepv;
+	vec3_t p_normal, p_saxis, p_taxis;
+	float distinv;
+	float d_ziorigin, d_zistepu, d_zistepv;
 
 	TransformVector(r_polydesc.vpn, p_normal);
 	TransformVector(r_polydesc.vright, p_saxis);
 	TransformVector(r_polydesc.vup, p_taxis);
 
-	distinv = 1.0 / (-(DotProduct(r_polydesc.viewer_position, r_polydesc.vpn)) + r_polydesc.dist );
+	distinv = 1.0 / (-(DotProduct(r_polydesc.viewer_position, r_polydesc.vpn)) + r_polydesc.dist);
 
-	d_sdivzstepu  =  p_saxis[0] * xscaleinv;
-	d_sdivzstepv  = -p_saxis[1] * yscaleinv;
-	d_sdivzorigin =  p_saxis[2] - xcenter * d_sdivzstepu - ycenter * d_sdivzstepv;
+	d_sdivzstepu = p_saxis[0] * xscaleinv;
+	d_sdivzstepv = -p_saxis[1] * yscaleinv;
+	d_sdivzorigin = p_saxis[2] - xcenter * d_sdivzstepu - ycenter * d_sdivzstepv;
 
-	d_tdivzstepu  =  p_taxis[0] * xscaleinv;
-	d_tdivzstepv  = -p_taxis[1] * yscaleinv;
-	d_tdivzorigin =  p_taxis[2] - xcenter * d_tdivzstepu - ycenter * d_tdivzstepv;
+	d_tdivzstepu = p_taxis[0] * xscaleinv;
+	d_tdivzstepv = -p_taxis[1] * yscaleinv;
+	d_tdivzorigin = p_taxis[2] - xcenter * d_tdivzstepu - ycenter * d_tdivzstepv;
 
-	d_zistepu =   p_normal[0] * xscaleinv * distinv;
-	d_zistepv =  -p_normal[1] * yscaleinv * distinv;
-	d_ziorigin =  p_normal[2] * distinv - xcenter * d_zistepu - ycenter * d_zistepv;
+	d_zistepu = p_normal[0] * xscaleinv * distinv;
+	d_zistepv = -p_normal[1] * yscaleinv * distinv;
+	d_ziorigin = p_normal[2] * distinv - xcenter * d_zistepu - ycenter * d_zistepv;
 
-	sadjust = (int) ( ( DotProduct( r_polydesc.viewer_position, r_polydesc.vright) + r_polydesc.s_offset ) * SHIFT16XYZ_MULT );
-	tadjust = (int) ( ( DotProduct( r_polydesc.viewer_position, r_polydesc.vup   ) + r_polydesc.t_offset ) * SHIFT16XYZ_MULT );
+	sadjust = (int)((DotProduct(r_polydesc.viewer_position, r_polydesc.vright) + r_polydesc.s_offset) * SHIFT16XYZ_MULT);
+	tadjust = (int)((DotProduct(r_polydesc.viewer_position, r_polydesc.vup) + r_polydesc.t_offset) * SHIFT16XYZ_MULT);
 
 	// -1 (-epsilon) so we never wander off the edge of the texture
 	bbextents = (r_polydesc.pixel_width << SHIFT16XYZ) - 1;
@@ -1248,10 +1248,10 @@ R_PolygonCalculateGradients (float *p_ziorigin, float *p_zistepu, float *p_ziste
 static void
 R_DrawPoly(int iswater, espan_t *spans)
 {
-	int		i, nump;
-	float		ymin, ymax;
-	emitpoint_t	*pverts;
-	float	d_ziorigin, d_zistepu, d_zistepv;
+	int i, nump;
+	float ymin, ymax;
+	emitpoint_t *pverts;
+	float d_ziorigin, d_zistepu, d_zistepv;
 
 	// find the top and bottom vertices, and make sure there's at least one scan to
 	// draw
@@ -1259,7 +1259,7 @@ R_DrawPoly(int iswater, espan_t *spans)
 	ymax = (float)INT_MIN; // Set minimal values for world range
 	pverts = r_polydesc.pverts;
 
-	for (i=0 ; i<r_polydesc.nump ; i++)
+	for (i = 0; i < r_polydesc.nump; i++)
 	{
 		if (pverts->v < ymin)
 		{
@@ -1311,15 +1311,15 @@ R_DrawAlphaSurfaces(const entity_t *currententity)
 	modelorg[1] = -r_origin[1];
 	modelorg[2] = -r_origin[2];
 
-	while ( s )
+	while (s)
 	{
 		R_BuildPolygonFromSurface(currententity, currentmodel, s);
 
 		// pass down all the texinfo flags, not just SURF_WARP.
 		if (s->texinfo->flags & SURF_TRANS66)
-			R_ClipAndDrawPoly( 0.60f, (s->texinfo->flags & (SURF_WARP | SURF_SCROLL)), true );
+			R_ClipAndDrawPoly(0.60f, (s->texinfo->flags & (SURF_WARP | SURF_SCROLL)), true);
 		else
-			R_ClipAndDrawPoly( 0.30f, (s->texinfo->flags & (SURF_WARP | SURF_SCROLL)), true );
+			R_ClipAndDrawPoly(0.30f, (s->texinfo->flags & (SURF_WARP | SURF_SCROLL)), true);
 
 		s = s->nextalphasurface;
 	}
@@ -1331,17 +1331,17 @@ R_DrawAlphaSurfaces(const entity_t *currententity)
 ** R_IMFlatShadedQuad
 */
 void
-R_IMFlatShadedQuad( const vec3_t a, const vec3_t b, const vec3_t c, const vec3_t d, int color, float alpha )
+R_IMFlatShadedQuad(const vec3_t a, const vec3_t b, const vec3_t c, const vec3_t d, int color, float alpha)
 {
 	vec3_t s0, s1;
 
 	r_polydesc.nump = 4;
-	VectorCopy( r_origin, r_polydesc.viewer_position );
+	VectorCopy(r_origin, r_polydesc.viewer_position);
 
-	VectorCopy( a, r_clip_verts[0][0] );
-	VectorCopy( b, r_clip_verts[0][1] );
-	VectorCopy( c, r_clip_verts[0][2] );
-	VectorCopy( d, r_clip_verts[0][3] );
+	VectorCopy(a, r_clip_verts[0][0]);
+	VectorCopy(b, r_clip_verts[0][1]);
+	VectorCopy(c, r_clip_verts[0][2]);
+	VectorCopy(d, r_clip_verts[0][3]);
 
 	r_clip_verts[0][0][3] = 0;
 	r_clip_verts[0][1][3] = 0;
@@ -1353,14 +1353,14 @@ R_IMFlatShadedQuad( const vec3_t a, const vec3_t b, const vec3_t c, const vec3_t
 	r_clip_verts[0][2][4] = 0;
 	r_clip_verts[0][3][4] = 0;
 
-	VectorSubtract( d, c, s0 );
-	VectorSubtract( c, b, s1 );
-	CrossProduct( s0, s1, r_polydesc.vpn );
-	VectorNormalize( r_polydesc.vpn );
+	VectorSubtract(d, c, s0);
+	VectorSubtract(c, b, s1);
+	CrossProduct(s0, s1, r_polydesc.vpn);
+	VectorNormalize(r_polydesc.vpn);
 
-	r_polydesc.dist = DotProduct( r_polydesc.vpn, r_clip_verts[0][0] );
+	r_polydesc.dist = DotProduct(r_polydesc.vpn, r_clip_verts[0][0]);
 
 	r_polyblendcolor = color;
 
-	R_ClipAndDrawPoly( alpha, false, false );
+	R_ClipAndDrawPoly(alpha, false, false);
 }

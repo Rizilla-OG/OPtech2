@@ -23,11 +23,10 @@
 
 #include "header/local.h"
 
+#define SPANSTEP_SHIFT 4
 
-#define SPANSTEP_SHIFT	4
-
-byte	**warp_rowptr;
-int	*warp_column;
+byte **warp_rowptr;
+int *warp_column;
 
 /*
 =============
@@ -41,11 +40,11 @@ void
 D_WarpScreen(void)
 {
 	const int *turb;
-	int w, h, u,v;
+	int w, h, u, v;
 	pixel_t *dest;
 	byte **row;
 
-	static int	cached_width, cached_height;
+	static int cached_width, cached_height;
 
 	//
 	// these are constant over resolutions, and can be saved
@@ -56,39 +55,38 @@ D_WarpScreen(void)
 	{
 		cached_width = w;
 		cached_height = h;
-		for (v=0 ; v<h+AMP2*2 ; v++)
+		for (v = 0; v < h + AMP2 * 2; v++)
 		{
 			int v2;
 
-			v2 = (int)((float)v/(h + AMP2 * 2) * r_refdef.vrect.height);
+			v2 = (int)((float)v / (h + AMP2 * 2) * r_refdef.vrect.height);
 			warp_rowptr[v] = r_warpbuffer + (vid_buffer_width * v2);
 		}
 
-		for (u=0 ; u<w+AMP2*2 ; u++)
+		for (u = 0; u < w + AMP2 * 2; u++)
 		{
 			int u2;
 
-			u2 = (int)((float)u/(w + AMP2 * 2) * r_refdef.vrect.width);
+			u2 = (int)((float)u / (w + AMP2 * 2) * r_refdef.vrect.width);
 			warp_column[u] = u2;
 		}
 	}
 
-	turb = intsintable + ((int)(r_newrefdef.time*SPEED)&(CYCLE-1));
+	turb = intsintable + ((int)(r_newrefdef.time * SPEED) & (CYCLE - 1));
 	dest = vid_buffer + r_newrefdef.y * vid_buffer_width + r_newrefdef.x;
 
-	for (v=0 ; v<h ; v++, dest += vid_buffer_width)
+	for (v = 0; v < h; v++, dest += vid_buffer_width)
 	{
 		const int *col;
 
 		col = warp_column + turb[v];
 		row = warp_rowptr + v;
-		for (u=0 ; u<w ; u++)
+		for (u = 0; u < w; u++)
 		{
 			dest[u] = row[turb[u]][col[u]];
 		}
 	}
 }
-
 
 /*
 =============
@@ -100,9 +98,9 @@ Return safe span step for u/z and v/z
 static int
 D_DrawSpanGetStep(float d_zistepu, float d_zistepv)
 {
-	int	spanzshift = SPANSTEP_SHIFT;
-	int	spanzshift_value = (1 << spanzshift);
-	float	d_zistepu_shifted, d_zistepv_shifted;
+	int spanzshift = SPANSTEP_SHIFT;
+	int spanzshift_value = (1 << spanzshift);
+	float d_zistepu_shifted, d_zistepv_shifted;
 
 	d_zistepu_shifted = d_zistepu * SHIFT16XYZ_MULT;
 	d_zistepv_shifted = d_zistepv * SHIFT16XYZ_MULT;
@@ -110,23 +108,22 @@ D_DrawSpanGetStep(float d_zistepu, float d_zistepv)
 	// check that we can draw parallel surfaces to screen surface
 	// (both ends have same z value)
 	if ((int)(d_zistepu_shifted * spanzshift_value) == 0 &&
-	    (int)(d_zistepv_shifted * spanzshift_value) == 0)
+		(int)(d_zistepv_shifted * spanzshift_value) == 0)
 	{
 		// search next safe value
 		do
 		{
-			spanzshift ++;
+			spanzshift++;
 			spanzshift_value <<= 1;
 
 			if ((int)(d_zistepu_shifted * spanzshift_value) != 0 ||
-			    (int)(d_zistepv_shifted * spanzshift_value) != 0)
+				(int)(d_zistepv_shifted * spanzshift_value) != 0)
 			{
 				// step back to last safe value
 				return spanzshift - 1;
 			}
 
-		}
-		while (spanzshift_value < vid_buffer_width);
+		} while (spanzshift_value < vid_buffer_width);
 	}
 	return spanzshift;
 }
@@ -143,7 +140,7 @@ D_DrawZSpanGetStepValue(zvalue_t izistep)
 {
 	// check that we can draw parallel surfaces to screen surface
 	// (both ends have same z value)
-	int	count = 1;
+	int count = 1;
 
 	while ((izistep * count) >> SHIFT16XYZ == 0 && count < vid_buffer_width)
 	{
@@ -159,18 +156,18 @@ D_DrawTurbulentSpan
 =============
 */
 static pixel_t *
-D_DrawTurbulentSpan (pixel_t *pdest, const pixel_t *pbase,
-			 int s, int t,
-			 int sstep, int tstep,
-			 int spancount,
-			 const int *turb)
+D_DrawTurbulentSpan(pixel_t *pdest, const pixel_t *pbase,
+	int s, int t,
+	int sstep, int tstep,
+	int spancount,
+	const int *turb)
 {
 	do
 	{
 		int sturb, tturb;
-		sturb = ((s + turb[(t>>SHIFT16XYZ)&(CYCLE-1)])>>16)&63;
-		tturb = ((t + turb[(s>>SHIFT16XYZ)&(CYCLE-1)])>>16)&63;
-		*pdest++ = *(pbase + (tturb<<6) + sturb);
+		sturb = ((s + turb[(t >> SHIFT16XYZ) & (CYCLE - 1)]) >> 16) & 63;
+		tturb = ((t + turb[(s >> SHIFT16XYZ) & (CYCLE - 1)]) >> 16) & 63;
+		*pdest++ = *(pbase + (tturb << 6) + sturb);
 		s += sstep;
 		t += tstep;
 	} while (--spancount > 0);
@@ -193,7 +190,7 @@ TurbulentPow2(espan_t *pspan, float d_ziorigin, float d_zistepu, float d_zistepv
 	spanstep_shift = D_DrawSpanGetStep(d_zistepu, d_zistepv);
 	spanstep_value = (1 << spanstep_shift);
 
-	r_turb_turb = sintable + ((int)(r_newrefdef.time*SPEED)&(CYCLE-1));
+	r_turb_turb = sintable + ((int)(r_newrefdef.time * SPEED) & (CYCLE - 1));
 
 	r_turb_pbase = (byte *)cacheblock;
 
@@ -205,7 +202,7 @@ TurbulentPow2(espan_t *pspan, float d_ziorigin, float d_zistepu, float d_zistepv
 	{
 		int count, r_turb_s, r_turb_t;
 		float sdivz, tdivz, zi, z, du, dv;
-		pixel_t	*r_turb_pdest;
+		pixel_t *r_turb_pdest;
 
 		r_turb_pdest = d_viewbuffer + (vid_buffer_width * pspan->v) + pspan->u;
 
@@ -215,10 +212,10 @@ TurbulentPow2(espan_t *pspan, float d_ziorigin, float d_zistepu, float d_zistepv
 		du = (float)pspan->u;
 		dv = (float)pspan->v;
 
-		sdivz = d_sdivzorigin + dv*d_sdivzstepv + du*d_sdivzstepu;
-		tdivz = d_tdivzorigin + dv*d_tdivzstepv + du*d_tdivzstepu;
-		zi = d_ziorigin + dv*d_zistepv + du*d_zistepu;
-		z = (float)SHIFT16XYZ_MULT / zi;	// prescale to 16.16 fixed-point
+		sdivz = d_sdivzorigin + dv * d_sdivzstepv + du * d_sdivzstepu;
+		tdivz = d_tdivzorigin + dv * d_tdivzstepv + du * d_tdivzstepu;
+		zi = d_ziorigin + dv * d_zistepv + du * d_zistepu;
+		z = (float)SHIFT16XYZ_MULT / zi; // prescale to 16.16 fixed-point
 
 		r_turb_s = (int)(sdivz * z) + sadjust;
 		if (r_turb_s > bbextents)
@@ -238,8 +235,8 @@ TurbulentPow2(espan_t *pspan, float d_ziorigin, float d_zistepu, float d_zistepv
 			int r_turb_sstep, r_turb_tstep;
 			int r_turb_spancount;
 
-			r_turb_sstep = 0;	// keep compiler happy
-			r_turb_tstep = 0;	// ditto
+			r_turb_sstep = 0; // keep compiler happy
+			r_turb_tstep = 0; // ditto
 
 			// calculate s and t at the far end of the span
 			if (count >= spanstep_value)
@@ -256,7 +253,7 @@ TurbulentPow2(espan_t *pspan, float d_ziorigin, float d_zistepu, float d_zistepv
 				sdivz += sdivzpow2stepu;
 				tdivz += tdivzpow2stepu;
 				zi += zipow2stepu;
-				z = (float)SHIFT16XYZ_MULT / zi;	// prescale to 16.16 fixed-point
+				z = (float)SHIFT16XYZ_MULT / zi; // prescale to 16.16 fixed-point
 
 				snext = (int)(sdivz * z) + sadjust;
 				if (snext > bbextents)
@@ -289,7 +286,7 @@ TurbulentPow2(espan_t *pspan, float d_ziorigin, float d_zistepu, float d_zistepv
 				sdivz += d_sdivzstepu * spancountminus1;
 				tdivz += d_tdivzstepu * spancountminus1;
 				zi += d_zistepu * spancountminus1;
-				z = (float)SHIFT16XYZ_MULT / zi;	// prescale to 16.16 fixed-point
+				z = (float)SHIFT16XYZ_MULT / zi; // prescale to 16.16 fixed-point
 				snext = (int)(sdivz * z) + sadjust;
 				if (snext > bbextents)
 					snext = bbextents;
@@ -313,14 +310,14 @@ TurbulentPow2(espan_t *pspan, float d_ziorigin, float d_zistepu, float d_zistepv
 				}
 			}
 
-			r_turb_s = r_turb_s & ((CYCLE<<SHIFT16XYZ)-1);
-			r_turb_t = r_turb_t & ((CYCLE<<SHIFT16XYZ)-1);
+			r_turb_s = r_turb_s & ((CYCLE << SHIFT16XYZ) - 1);
+			r_turb_t = r_turb_t & ((CYCLE << SHIFT16XYZ) - 1);
 
-			r_turb_pdest = D_DrawTurbulentSpan (r_turb_pdest, r_turb_pbase,
-							    r_turb_s, r_turb_t,
-							    r_turb_sstep, r_turb_tstep,
-							    r_turb_spancount,
-							    r_turb_turb);
+			r_turb_pdest = D_DrawTurbulentSpan(r_turb_pdest, r_turb_pbase,
+				r_turb_s, r_turb_t,
+				r_turb_sstep, r_turb_tstep,
+				r_turb_spancount,
+				r_turb_turb);
 
 			r_turb_s = snext;
 			r_turb_t = tnext;
@@ -338,7 +335,7 @@ NonTurbulentPow2 - this is for drawing scrolling textures. they're warping water
 =============
 */
 void
-NonTurbulentPow2 (espan_t *pspan, float d_ziorigin, float d_zistepu, float d_zistepv)
+NonTurbulentPow2(espan_t *pspan, float d_ziorigin, float d_zistepu, float d_zistepv)
 {
 	float sdivzpow2stepu, tdivzpow2stepu, zipow2stepu;
 	int spanstep_shift, spanstep_value;
@@ -360,7 +357,7 @@ NonTurbulentPow2 (espan_t *pspan, float d_ziorigin, float d_zistepu, float d_zis
 	{
 		int count, r_turb_s, r_turb_t;
 		float sdivz, tdivz, zi, z, dv, du;
-		pixel_t	*r_turb_pdest;
+		pixel_t *r_turb_pdest;
 
 		r_turb_pdest = d_viewbuffer + (vid_buffer_width * pspan->v) + pspan->u;
 
@@ -370,10 +367,10 @@ NonTurbulentPow2 (espan_t *pspan, float d_ziorigin, float d_zistepu, float d_zis
 		du = (float)pspan->u;
 		dv = (float)pspan->v;
 
-		sdivz = d_sdivzorigin + dv*d_sdivzstepv + du*d_sdivzstepu;
-		tdivz = d_tdivzorigin + dv*d_tdivzstepv + du*d_tdivzstepu;
-		zi = d_ziorigin + dv*d_zistepv + du*d_zistepu;
-		z = (float)SHIFT16XYZ_MULT / zi;	// prescale to 16.16 fixed-point
+		sdivz = d_sdivzorigin + dv * d_sdivzstepv + du * d_sdivzstepu;
+		tdivz = d_tdivzorigin + dv * d_tdivzstepv + du * d_tdivzstepu;
+		zi = d_ziorigin + dv * d_zistepv + du * d_zistepu;
+		z = (float)SHIFT16XYZ_MULT / zi; // prescale to 16.16 fixed-point
 
 		r_turb_s = (int)(sdivz * z) + sadjust;
 		if (r_turb_s > bbextents)
@@ -393,8 +390,8 @@ NonTurbulentPow2 (espan_t *pspan, float d_ziorigin, float d_zistepu, float d_zis
 			int r_turb_sstep, r_turb_tstep;
 			int r_turb_spancount;
 
-			r_turb_sstep = 0;	// keep compiler happy
-			r_turb_tstep = 0;	// ditto
+			r_turb_sstep = 0; // keep compiler happy
+			r_turb_tstep = 0; // ditto
 
 			// calculate s and t at the far end of the span
 			if (count >= spanstep_value)
@@ -411,7 +408,7 @@ NonTurbulentPow2 (espan_t *pspan, float d_ziorigin, float d_zistepu, float d_zis
 				sdivz += sdivzpow2stepu;
 				tdivz += tdivzpow2stepu;
 				zi += zipow2stepu;
-				z = (float)SHIFT16XYZ_MULT / zi;	// prescale to 16.16 fixed-point
+				z = (float)SHIFT16XYZ_MULT / zi; // prescale to 16.16 fixed-point
 
 				snext = (int)(sdivz * z) + sadjust;
 				if (snext > bbextents)
@@ -444,7 +441,7 @@ NonTurbulentPow2 (espan_t *pspan, float d_ziorigin, float d_zistepu, float d_zis
 				sdivz += d_sdivzstepu * spancountminus1;
 				tdivz += d_tdivzstepu * spancountminus1;
 				zi += d_zistepu * spancountminus1;
-				z = (float)SHIFT16XYZ_MULT / zi;	// prescale to 16.16 fixed-point
+				z = (float)SHIFT16XYZ_MULT / zi; // prescale to 16.16 fixed-point
 				snext = (int)(sdivz * z) + sadjust;
 				if (snext > bbextents)
 					snext = bbextents;
@@ -468,14 +465,14 @@ NonTurbulentPow2 (espan_t *pspan, float d_ziorigin, float d_zistepu, float d_zis
 				}
 			}
 
-			r_turb_s = r_turb_s & ((CYCLE<<SHIFT16XYZ)-1);
-			r_turb_t = r_turb_t & ((CYCLE<<SHIFT16XYZ)-1);
+			r_turb_s = r_turb_s & ((CYCLE << SHIFT16XYZ) - 1);
+			r_turb_t = r_turb_t & ((CYCLE << SHIFT16XYZ) - 1);
 
-			r_turb_pdest = D_DrawTurbulentSpan (r_turb_pdest, r_turb_pbase,
-							    r_turb_s, r_turb_t,
-							    r_turb_sstep, r_turb_tstep,
-							    r_turb_spancount,
-							    r_turb_turb);
+			r_turb_pdest = D_DrawTurbulentSpan(r_turb_pdest, r_turb_pbase,
+				r_turb_s, r_turb_t,
+				r_turb_sstep, r_turb_tstep,
+				r_turb_spancount,
+				r_turb_turb);
 
 			r_turb_s = snext;
 			r_turb_t = tnext;
@@ -488,17 +485,12 @@ NonTurbulentPow2 (espan_t *pspan, float d_ziorigin, float d_zistepu, float d_zis
 //====================
 
 // Enable custom filtering
-extern cvar_t	*sw_texture_filtering;
+extern cvar_t *sw_texture_filtering;
 static const int filtering_kernel[2][2][2] = {
-	{
-		{0x1 << (SHIFT16XYZ-2), 0x0},
-		{0xC << (SHIFT16XYZ-4), 0x1 << (SHIFT16XYZ-1)}
-	},
-	{
-		{0x1 << (SHIFT16XYZ-1), 0xC << (SHIFT16XYZ-4)},
-		{0x0, 0x1 << (SHIFT16XYZ-2)}
-	}
-};
+	{{0x1 << (SHIFT16XYZ - 2), 0x0},
+		{0xC << (SHIFT16XYZ - 4), 0x1 << (SHIFT16XYZ - 1)}},
+	{{0x1 << (SHIFT16XYZ - 1), 0xC << (SHIFT16XYZ - 4)},
+		{0x0, 0x1 << (SHIFT16XYZ - 2)}}};
 
 /*
 =============
@@ -555,7 +547,7 @@ D_DrawSpanFiltered
 */
 static pixel_t *
 D_DrawSpanFiltered(pixel_t *pdest, pixel_t *pbase, int s, int t, int sstep, int tstep, int spancount,
-	   const espan_t *pspan)
+	const espan_t *pspan)
 {
 	do
 	{
@@ -563,19 +555,17 @@ D_DrawSpanFiltered(pixel_t *pdest, pixel_t *pbase, int s, int t, int sstep, int 
 		int iditht = t;
 
 		int X = (pspan->u + spancount) & 1;
-		int Y = (pspan->v)&1;
+		int Y = (pspan->v) & 1;
 
-		//Using the kernel
+		// Using the kernel
 		idiths += filtering_kernel[X][Y][0];
 		iditht += filtering_kernel[X][Y][1];
 
 		idiths = idiths >> SHIFT16XYZ;
-		idiths = idiths ? idiths -1 : idiths;
-
+		idiths = idiths ? idiths - 1 : idiths;
 
 		iditht = iditht >> SHIFT16XYZ;
-		iditht = iditht ? iditht -1 : iditht;
-
+		iditht = iditht ? iditht - 1 : iditht;
 
 		*pdest++ = *(pbase + idiths + iditht * cachewidth);
 		s += sstep;
@@ -593,12 +583,12 @@ D_DrawSpansPow2
 void
 D_DrawSpansPow2(const espan_t *pspan, float d_ziorigin, float d_zistepu, float d_zistepv)
 {
-	int 	spancount;
-	pixel_t	*pbase;
-	int	snext, tnext;
-	float	sdivzpow2stepu, tdivzpow2stepu, zipow2stepu;
-	int	texture_filtering;
-	int	spanstep_shift, spanstep_value;
+	int spancount;
+	pixel_t *pbase;
+	int snext, tnext;
+	float sdivzpow2stepu, tdivzpow2stepu, zipow2stepu;
+	int texture_filtering;
+	int spanstep_shift, spanstep_value;
 
 	spanstep_shift = D_DrawSpanGetStep(d_zistepu, d_zistepv);
 	spanstep_value = (1 << spanstep_shift);
@@ -612,9 +602,9 @@ D_DrawSpansPow2(const espan_t *pspan, float d_ziorigin, float d_zistepu, float d
 
 	do
 	{
-		pixel_t	*pdest;
-		int	count, s, t;
-		float	sdivz, tdivz, zi, z, du, dv;
+		pixel_t *pdest;
+		int count, s, t;
+		float sdivz, tdivz, zi, z, du, dv;
 
 		pdest = d_viewbuffer + (vid_buffer_width * pspan->v) + pspan->u;
 
@@ -624,10 +614,10 @@ D_DrawSpansPow2(const espan_t *pspan, float d_ziorigin, float d_zistepu, float d
 		du = (float)pspan->u;
 		dv = (float)pspan->v;
 
-		sdivz = d_sdivzorigin + dv*d_sdivzstepv + du*d_sdivzstepu;
-		tdivz = d_tdivzorigin + dv*d_tdivzstepv + du*d_tdivzstepu;
-		zi = d_ziorigin + dv*d_zistepv + du*d_zistepu;
-		z = (float)SHIFT16XYZ_MULT / zi;	// prescale to 16.16 fixed-point
+		sdivz = d_sdivzorigin + dv * d_sdivzstepv + du * d_sdivzstepu;
+		tdivz = d_tdivzorigin + dv * d_tdivzstepv + du * d_tdivzstepu;
+		zi = d_ziorigin + dv * d_zistepv + du * d_zistepu;
+		z = (float)SHIFT16XYZ_MULT / zi; // prescale to 16.16 fixed-point
 
 		s = (int)(sdivz * z) + sadjust;
 		if (s > bbextents)
@@ -643,10 +633,10 @@ D_DrawSpansPow2(const espan_t *pspan, float d_ziorigin, float d_zistepu, float d
 
 		do
 		{
-			int	sstep, tstep;
+			int sstep, tstep;
 
-			sstep = 0;	// keep compiler happy
-			tstep = 0;	// ditto
+			sstep = 0; // keep compiler happy
+			tstep = 0; // ditto
 
 			// calculate s and t at the far end of the span
 			if (count >= spanstep_value)
@@ -663,7 +653,7 @@ D_DrawSpansPow2(const espan_t *pspan, float d_ziorigin, float d_zistepu, float d
 				sdivz += sdivzpow2stepu;
 				tdivz += tdivzpow2stepu;
 				zi += zipow2stepu;
-				z = (float)SHIFT16XYZ_MULT / zi;	// prescale to 16.16 fixed-point
+				z = (float)SHIFT16XYZ_MULT / zi; // prescale to 16.16 fixed-point
 
 				snext = (int)(sdivz * z) + sadjust;
 				if (snext > bbextents)
@@ -696,7 +686,7 @@ D_DrawSpansPow2(const espan_t *pspan, float d_ziorigin, float d_zistepu, float d
 				sdivz += d_sdivzstepu * spancountminus1;
 				tdivz += d_tdivzstepu * spancountminus1;
 				zi += d_zistepu * spancountminus1;
-				z = (float)SHIFT16XYZ_MULT / zi;	// prescale to 16.16 fixed-point
+				z = (float)SHIFT16XYZ_MULT / zi; // prescale to 16.16 fixed-point
 				snext = (int)(sdivz * z) + sadjust;
 				if (snext > bbextents)
 					snext = bbextents;
@@ -724,12 +714,12 @@ D_DrawSpansPow2(const espan_t *pspan, float d_ziorigin, float d_zistepu, float d
 			if ((texture_filtering == 0) || fastmoving)
 			{
 				pdest = D_DrawSpan(pdest, pbase, s, t, sstep, tstep,
-						   spancount);
+					spancount);
 			}
 			else
 			{
 				pdest = D_DrawSpanFiltered(pdest, pbase, s, t, sstep, tstep,
-						   spancount, pspan);
+					spancount, pspan);
 			}
 			s = snext;
 			t = tnext;
@@ -746,8 +736,8 @@ D_DrawZSpans
 void
 D_DrawZSpans(const espan_t *pspan, float d_ziorigin, float d_zistepu, float d_zistepv)
 {
-	zvalue_t	izistep;
-	int		safe_step;
+	zvalue_t izistep;
+	int safe_step;
 
 	// FIXME: check for clamping/range problems
 	// we count on FP exceptions being turned off to avoid range problems
@@ -756,11 +746,11 @@ D_DrawZSpans(const espan_t *pspan, float d_ziorigin, float d_zistepu, float d_zi
 
 	do
 	{
-		int		count;
-		zvalue_t	izi;
-		zvalue_t	*pdest;
-		float		zi;
-		float		du, dv;
+		int count;
+		zvalue_t izi;
+		zvalue_t *pdest;
+		float zi;
+		float du, dv;
 
 		if (!VID_CheckDamageZBuffer(pspan->u, pspan->v, pspan->count, 0))
 		{
@@ -779,7 +769,7 @@ D_DrawZSpans(const espan_t *pspan, float d_ziorigin, float d_zistepu, float d_zi
 		du = (float)pspan->u;
 		dv = (float)pspan->v;
 
-		zi = d_ziorigin + dv*d_zistepv + du*d_zistepu;
+		zi = d_ziorigin + dv * d_zistepv + du * d_zistepu;
 		// we count on FP exceptions being turned off to avoid range problems
 		izi = (int)(zi * 0x8000 * (float)SHIFT16XYZ_MULT);
 
@@ -788,7 +778,7 @@ D_DrawZSpans(const espan_t *pspan, float d_ziorigin, float d_zistepu, float d_zi
 			const zvalue_t *tdest_max = pdest + count;
 			do
 			{
-				int	step;
+				int step;
 				zvalue_t izi_shifted = izi >> SHIFT16XYZ;
 
 				for (step = 0; (step < safe_step) && (pdest < tdest_max); step++)

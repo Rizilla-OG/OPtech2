@@ -60,14 +60,12 @@ static mframe_t kigrax_frames_walk1[] = {
 	{ai_walk, 4.0f, NULL},
 	{ai_walk, 4.0f, NULL},
 	{ai_walk, 4.0f, NULL},
-	{ai_walk, 4.0f, NULL}
-};
+	{ai_walk, 4.0f, NULL}};
 mmove_t kigrax_move_walk1 = {
 	FRAME_walk1,
 	FRAME_walk22,
 	kigrax_frames_walk1,
-	NULL
-};
+	NULL};
 
 static mframe_t kigrax_frames_walk2[] = {
 	{ai_walk, 4.0f, NULL},
@@ -91,14 +89,12 @@ static mframe_t kigrax_frames_walk2[] = {
 	{ai_walk, 4.0f, NULL},
 	{ai_walk, 4.0f, NULL},
 	{ai_walk, 4.0f, NULL},
-	{ai_walk, 4.0f, NULL}
-};
+	{ai_walk, 4.0f, NULL}};
 mmove_t kigrax_move_walk2 = {
 	FRAME_walkidle1,
 	FRAME_walkidle22,
 	kigrax_frames_walk2,
-	NULL
-};
+	NULL};
 
 static mframe_t kigrax_frames_sight[] = {
 	{ai_run, 10.0f, NULL},
@@ -117,14 +113,12 @@ static mframe_t kigrax_frames_sight[] = {
 	{ai_run, 10.0f, NULL},
 	{ai_run, 10.0f, NULL},
 	{ai_run, 10.0f, NULL},
-	{ai_run, 10.0f, NULL}
-};
+	{ai_run, 10.0f, NULL}};
 mmove_t kigrax_move_sight = {
 	FRAME_sight1,
 	FRAME_sight17,
 	kigrax_frames_sight,
-	NULL
-};
+	NULL};
 
 static mframe_t kigrax_frames_run[] = {
 	{ai_run, 15.0f, NULL},
@@ -143,15 +137,13 @@ static mframe_t kigrax_frames_run[] = {
 	{ai_run, 15.0f, NULL},
 	{ai_run, 15.0f, NULL},
 	{ai_run, 15.0f, NULL},
-	{ai_run, 15.0f, NULL}
-};
+	{ai_run, 15.0f, NULL}};
 
 mmove_t kigrax_move_run = {
 	FRAME_run1,
 	FRAME_run17,
 	kigrax_frames_run,
-	NULL
-};
+	NULL};
 
 static mframe_t kigrax_frames_death[] = {
 	{ai_move, 0.0f, NULL},
@@ -172,14 +164,12 @@ static mframe_t kigrax_frames_death[] = {
 	{ai_move, 0.0f, NULL},
 	{ai_move, 0.0f, NULL},
 	{ai_move, 0.0f, NULL},
-	{ai_move, 0.0f, NULL}
-};
+	{ai_move, 0.0f, NULL}};
 mmove_t kigrax_move_death = {
 	FRAME_death1,
 	FRAME_death19,
 	kigrax_frames_death,
-	kigrax_dead
-};
+	kigrax_dead};
 
 static mframe_t kigrax_frames_melee1[] = {
 	{ai_charge, 1.0f, NULL},
@@ -196,14 +186,12 @@ static mframe_t kigrax_frames_melee1[] = {
 	{ai_charge, 1.0f, kigrax_strike1},
 	{ai_charge, 1.0f, NULL},
 	{ai_charge, 1.0f, NULL},
-	{ai_charge, 1.0f, NULL}
-};
+	{ai_charge, 1.0f, NULL}};
 mmove_t kigrax_move_melee1 = {
 	FRAME_claw1,
 	FRAME_claw15,
 	kigrax_frames_melee1,
-	kigrax_melee
-};
+	kigrax_melee};
 
 static mframe_t kigrax_frames_melee2[] = {
 	{ai_charge, 1.0f, NULL},
@@ -216,14 +204,12 @@ static mframe_t kigrax_frames_melee2[] = {
 	{ai_charge, 1.0f, NULL},
 	{ai_charge, 1.0f, NULL},
 	{ai_charge, 1.0f, NULL},
-	{ai_charge, 1.0f, NULL}
-};
+	{ai_charge, 1.0f, NULL}};
 mmove_t kigrax_move_melee2 = {
 	FRAME_rake1,
 	FRAME_rake11,
 	kigrax_frames_melee2,
-	kigrax_melee
-};
+	kigrax_melee};
 
 static mframe_t kigrax_frames_attack[] = {
 	{ai_charge, 0.0f, NULL},
@@ -235,15 +221,13 @@ static mframe_t kigrax_frames_attack[] = {
 	{ai_charge, 0.0f, NULL},
 	{ai_charge, 0.0f, NULL},
 	{ai_charge, 0.0f, NULL},
-	{ai_charge, 0.0f, NULL}
-};
+	{ai_charge, 0.0f, NULL}};
 
 mmove_t kigrax_move_attack = {
 	FRAME_blaster1,
 	FRAME_blaster10,
 	kigrax_frames_attack,
-	kigrax_run
-};
+	kigrax_run};
 
 static int sound_pain;
 static int sound_death;
@@ -391,7 +375,7 @@ kigrax_melee(edict_t *self)
 static void
 kigrax_strike1(edict_t *self)
 {
-	vec3_t	aim;
+	vec3_t aim;
 
 	if (!self)
 	{
@@ -406,7 +390,7 @@ kigrax_strike1(edict_t *self)
 static void
 kigrax_strike2(edict_t *self)
 {
-	vec3_t	aim;
+	vec3_t aim;
 
 	if (!self)
 	{
@@ -503,15 +487,14 @@ kigrax_die(edict_t *self, edict_t *inflictor, edict_t *attacker,
 	{
 		int n;
 
-		gi.sound(self, CHAN_VOICE, gi.soundindex(
-						"misc/udeath.wav"), 1, ATTN_NORM, 0);
+		gi.sound(self, CHAN_VOICE, gi.soundindex("misc/udeath.wav"), 1, ATTN_NORM, 0);
 
 		for (n = 0; n < 2; n++)
 		{
 			ThrowGib(self,
-					"models/objects/gibs/bone/tris.md2",
-					damage,
-					GIB_ORGANIC);
+				"models/objects/gibs/bone/tris.md2",
+				damage,
+				GIB_ORGANIC);
 		}
 
 		for (n = 0; n < 2; n++)
@@ -520,9 +503,9 @@ kigrax_die(edict_t *self, edict_t *inflictor, edict_t *attacker,
 		}
 
 		ThrowHead(self,
-				"models/objects/gibs/sm_meat/tris.md2",
-				damage,
-				GIB_ORGANIC);
+			"models/objects/gibs/sm_meat/tris.md2",
+			damage,
+			GIB_ORGANIC);
 		self->deadflag = DEAD_DEAD;
 		return;
 	}

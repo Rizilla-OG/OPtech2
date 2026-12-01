@@ -41,7 +41,7 @@ edict_t *g_edicts;
 
 cvar_t *deathmatch;
 cvar_t *coop;
-cvar_t *coop_baseq2;	/* treat spawnflags according to baseq2 rules */
+cvar_t *coop_baseq2; /* treat spawnflags according to baseq2 rules */
 cvar_t *coop_pickup_weapons;
 cvar_t *coop_elevator_delay;
 cvar_t *dmflags;
@@ -321,7 +321,7 @@ EndDMLevel(void)
 	{
 		BeginIntermission(CreateTargetChangeLevel(level.nextmap));
 	}
-	else    /* search for a changelevel */
+	else /* search for a changelevel */
 	{
 		const edict_t *ent;
 
@@ -450,7 +450,7 @@ ExitLevel(void)
 		return;
 	}
 
-	//JABot[start] (Disconnect all bots before changing map)
+	// JABot[start] (Disconnect all bots before changing map)
 	BOT_RemoveBot("all");
 	//[end]
 
@@ -673,9 +673,9 @@ G_RunFrame(void)
 			/* optech2: runs every server frame; weapons inside keep their 0.1 s pace */
 			ClientBeginServerFrame(ent);
 
-			//JABot[start]
+			// JABot[start]
 			if (!ent->ai)
-			//[end]
+				//[end]
 				continue;
 		}
 
@@ -704,7 +704,7 @@ G_RunFrame(void)
 	/* build the playerstate_t structures for all players */
 	ClientEndServerFrames();
 
-	//JABot[start]
-	AITools_Frame();	//give think time to AI debug tools
+	// JABot[start]
+	AITools_Frame(); // give think time to AI debug tools
 	//[end]
 }

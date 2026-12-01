@@ -144,8 +144,7 @@ mmove_t makron_move_stand = {
 	FRAME_stand201,
 	FRAME_stand260,
 	makron_frames_stand,
-	NULL
-};
+	NULL};
 
 void
 makron_stand(edict_t *self)
@@ -168,15 +167,13 @@ static mframe_t makron_frames_run[] = {
 	{ai_run, 12, NULL},
 	{ai_run, 9, NULL},
 	{ai_run, 6, NULL},
-	{ai_run, 12, NULL}
-};
+	{ai_run, 12, NULL}};
 
 mmove_t makron_move_run = {
 	FRAME_walk204,
 	FRAME_walk213,
 	makron_frames_run,
-	NULL
-};
+	NULL};
 
 static void
 makron_hit(edict_t *self)
@@ -254,15 +251,13 @@ static mframe_t makron_frames_walk[] = {
 	{ai_walk, 12, NULL},
 	{ai_walk, 9, NULL},
 	{ai_walk, 6, NULL},
-	{ai_walk, 12, NULL}
-};
+	{ai_walk, 12, NULL}};
 
 mmove_t makron_move_walk = {
 	FRAME_walk204,
 	FRAME_walk213,
 	makron_frames_walk,
-	NULL
-};
+	NULL};
 
 void
 makron_walk(edict_t *self)
@@ -320,43 +315,37 @@ static mframe_t makron_frames_pain6[] = {
 	{ai_move, 0, makron_taunt},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t makron_move_pain6 = {
 	FRAME_pain601,
 	FRAME_pain627,
 	makron_frames_pain6,
-	makron_run
-};
+	makron_run};
 
 static mframe_t makron_frames_pain5[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t makron_move_pain5 = {
 	FRAME_pain501,
 	FRAME_pain504,
 	makron_frames_pain5,
-	makron_run
-};
+	makron_run};
 
 static mframe_t makron_frames_pain4[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t makron_move_pain4 = {
 	FRAME_pain401,
 	FRAME_pain404,
 	makron_frames_pain4,
-	makron_run
-};
+	makron_run};
 
 static mframe_t makron_frames_death2[] = {
 	{ai_move, -15, NULL},
@@ -460,8 +449,7 @@ mmove_t makron_move_death2 = {
 	FRAME_death201,
 	FRAME_death295,
 	makron_frames_death2,
-	makron_dead
-};
+	makron_dead};
 
 static mframe_t makron_frames_death3[] = {
 	{ai_move, 0, NULL},
@@ -483,15 +471,13 @@ static mframe_t makron_frames_death3[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t makron_move_death3 = {
 	FRAME_death301,
 	FRAME_death320,
 	makron_frames_death3,
-	NULL
-};
+	NULL};
 
 static mframe_t makron_frames_sight[] = {
 	{ai_move, 0, NULL},
@@ -506,15 +492,13 @@ static mframe_t makron_frames_sight[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t makron_move_sight = {
 	FRAME_active01,
 	FRAME_active13,
 	makron_frames_sight,
-	makron_run
-};
+	makron_run};
 
 static void
 makronBFG(edict_t *self)
@@ -531,7 +515,7 @@ makronBFG(edict_t *self)
 
 	AngleVectors(self->s.angles, forward, right, NULL);
 	M_ProjectFlashSource(self, monster_flash_offset[MZ2_MAKRON_BFG],
-			forward, right, start);
+		forward, right, start);
 
 	VectorCopy(self->enemy->s.origin, vec);
 	vec[2] += self->enemy->viewheight;
@@ -549,15 +533,13 @@ static mframe_t makron_frames_attack3[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t makron_move_attack3 = {
 	FRAME_attak301,
 	FRAME_attak308,
 	makron_frames_attack3,
-	makron_run
-};
+	makron_run};
 
 static mframe_t makron_frames_attack4[] = {
 	{ai_charge, 0, NULL},
@@ -585,15 +567,13 @@ static mframe_t makron_frames_attack4[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t makron_move_attack4 = {
 	FRAME_attak401,
 	FRAME_attak426,
 	makron_frames_attack4,
-	makron_run
-};
+	makron_run};
 
 static mframe_t makron_frames_attack5[] = {
 	{ai_charge, 0, makron_prerailgun},
@@ -611,15 +591,13 @@ static mframe_t makron_frames_attack5[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t makron_move_attack5 = {
 	FRAME_attak501,
 	FRAME_attak516,
 	makron_frames_attack5,
-	makron_run
-};
+	makron_run};
 
 static void
 MakronSaveloc(edict_t *self)
@@ -647,7 +625,7 @@ MakronRailgun(edict_t *self)
 
 	AngleVectors(self->s.angles, forward, right, NULL);
 	M_ProjectFlashSource(self, monster_flash_offset[MZ2_MAKRON_RAILGUN_1],
-			forward, right, start);
+		forward, right, start);
 
 	/* calc direction to where we targted */
 	VectorSubtract(self->pos1, start, dir);
@@ -674,7 +652,7 @@ MakronHyperblaster(edict_t *self)
 
 	AngleVectors(self->s.angles, forward, right, NULL);
 	M_ProjectFlashSource(self, monster_flash_offset[flash_number],
-			forward, right, start);
+		forward, right, start);
 
 	if (self->enemy)
 	{
@@ -703,12 +681,12 @@ MakronHyperblaster(edict_t *self)
 	AngleVectors(dir, forward, NULL, NULL);
 
 	monster_fire_blaster(self, start, forward, 15, 1000,
-			MZ2_MAKRON_BLASTER_1, EF_BLASTER);
+		MZ2_MAKRON_BLASTER_1, EF_BLASTER);
 }
 
 void
 makron_pain(edict_t *self, edict_t *other /* unused */,
-		float kick /* unused */, int damage)
+	float kick /* unused */, int damage)
 {
 	if (!self)
 	{
@@ -858,7 +836,7 @@ makron_torso_origin(edict_t *self, edict_t *torso)
 
 void
 makron_torso_die(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker /* unused */,
-		int damage /* unused */, const vec3_t point /* unused */)
+	int damage /* unused */, const vec3_t point /* unused */)
 {
 	int n;
 
@@ -909,7 +887,7 @@ makron_torso(edict_t *self)
 	torso->owner = self;
 	torso->movetype = MOVETYPE_TOSS;
 	torso->solid = SOLID_BBOX;
-	torso->svflags = SVF_MONSTER|SVF_DEADMONSTER;
+	torso->svflags = SVF_MONSTER | SVF_DEADMONSTER;
 	torso->clipmask = MASK_MONSTERSOLID;
 	torso->s.frame = FRAME_death301;
 	torso->s.modelindex = gi.modelindex("models/monsters/boss3/rider/tris.md2");
@@ -937,7 +915,7 @@ makron_dead(edict_t *self)
 
 void
 makron_die(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker /* unused */,
-		int damage /* unused */, const vec3_t point /* unused */)
+	int damage /* unused */, const vec3_t point /* unused */)
 {
 	if (!self)
 	{
@@ -1012,7 +990,7 @@ Makron_CheckAttack(edict_t *self)
 		spot2[2] += self->enemy->viewheight;
 
 		tr = gi.trace(spot1, NULL, NULL, spot2, self,
-				CONTENTS_SOLID | CONTENTS_MONSTER | CONTENTS_SLIME |
+			CONTENTS_SOLID | CONTENTS_MONSTER | CONTENTS_SLIME |
 				CONTENTS_LAVA);
 
 		/* do we have a clear shot? */

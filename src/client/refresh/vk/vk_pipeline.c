@@ -21,7 +21,8 @@
 
 #include "header/local.h"
 
-qvkshader_t QVk_CreateShader(const uint32_t *shaderSrc, size_t shaderCodeSize, VkShaderStageFlagBits shaderStage)
+qvkshader_t
+QVk_CreateShader(const uint32_t *shaderSrc, size_t shaderCodeSize, VkShaderStageFlagBits shaderStage)
 {
 	qvkshader_t shader;
 	VkShaderModuleCreateInfo smCreateInfo = {
@@ -29,8 +30,7 @@ qvkshader_t QVk_CreateShader(const uint32_t *shaderSrc, size_t shaderCodeSize, V
 		.pNext = NULL,
 		.flags = 0,
 		.codeSize = shaderCodeSize,
-		.pCode = shaderSrc
-	};
+		.pCode = shaderSrc};
 
 	VK_VERIFY(vkCreateShaderModule(vk_device.logical, &smCreateInfo, NULL, &shader.module));
 
@@ -41,15 +41,15 @@ qvkshader_t QVk_CreateShader(const uint32_t *shaderSrc, size_t shaderCodeSize, V
 		.stage = shaderStage,
 		.module = shader.module,
 		.pName = "main",
-		.pSpecializationInfo = NULL
-	};
+		.pSpecializationInfo = NULL};
 
 	shader.createInfo = vssCreateInfo;
 
 	return shader;
 }
 
-void QVk_CreatePipeline(const VkDescriptorSetLayout *descriptorLayout,
+void
+QVk_CreatePipeline(const VkDescriptorSetLayout *descriptorLayout,
 	const uint32_t descLayoutCount, const VkPipelineVertexInputStateCreateInfo *vertexInputInfo,
 	qvkpipeline_t *pipeline, const qvkrenderpass_t *renderpass,
 	const qvkshader_t *shaders, uint32_t shaderCount)
@@ -77,8 +77,7 @@ void QVk_CreatePipeline(const VkDescriptorSetLayout *descriptorLayout,
 		.pNext = NULL,
 		.flags = 0,
 		.topology = pipeline->topology,
-		.primitiveRestartEnable = VK_FALSE
-	};
+		.primitiveRestartEnable = VK_FALSE};
 
 	VkViewport viewport = {
 		.x = 0.f,
@@ -92,8 +91,7 @@ void QVk_CreatePipeline(const VkDescriptorSetLayout *descriptorLayout,
 	VkRect2D scissor = {
 		.offset.x = 0,
 		.offset.y = 0,
-		.extent = vk_swapchain.extent
-	};
+		.extent = vk_swapchain.extent};
 
 	VkPipelineViewportStateCreateInfo vpCreateInfo = {
 		.sType = VK_STRUCTURE_TYPE_PIPELINE_VIEWPORT_STATE_CREATE_INFO,
@@ -102,8 +100,7 @@ void QVk_CreatePipeline(const VkDescriptorSetLayout *descriptorLayout,
 		.viewportCount = 1,
 		.pViewports = &viewport,
 		.scissorCount = 1,
-		.pScissors = &scissor
-	};
+		.pScissors = &scissor};
 
 	VkPipelineRasterizationStateCreateInfo rCreateInfo = {
 		.sType = VK_STRUCTURE_TYPE_PIPELINE_RASTERIZATION_STATE_CREATE_INFO,
@@ -118,8 +115,7 @@ void QVk_CreatePipeline(const VkDescriptorSetLayout *descriptorLayout,
 		.depthBiasConstantFactor = 0.f,
 		.depthBiasClamp = 0.f,
 		.depthBiasSlopeFactor = 0.f,
-		.lineWidth = 1.f
-	};
+		.lineWidth = 1.f};
 
 	VkPipelineMultisampleStateCreateInfo msCreateInfo = {
 		.sType = VK_STRUCTURE_TYPE_PIPELINE_MULTISAMPLE_STATE_CREATE_INFO,
@@ -130,8 +126,7 @@ void QVk_CreatePipeline(const VkDescriptorSetLayout *descriptorLayout,
 		.minSampleShading = (vk_sampleshading->value > 0 && vk_device.features.sampleRateShading) ? 1.f : 0.f,
 		.pSampleMask = NULL,
 		.alphaToCoverageEnable = VK_FALSE,
-		.alphaToOneEnable = VK_FALSE
-	};
+		.alphaToOneEnable = VK_FALSE};
 
 	VkPipelineDepthStencilStateCreateInfo dCreateInfo = {
 		.sType = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO,
@@ -142,11 +137,10 @@ void QVk_CreatePipeline(const VkDescriptorSetLayout *descriptorLayout,
 		.depthCompareOp = VK_COMPARE_OP_LESS,
 		.depthBoundsTestEnable = VK_FALSE,
 		.stencilTestEnable = VK_FALSE,
-		.front = { VK_STENCIL_OP_KEEP, VK_STENCIL_OP_KEEP, VK_STENCIL_OP_KEEP, VK_COMPARE_OP_NEVER, 0, 0, 0 },
-		.back = { VK_STENCIL_OP_KEEP, VK_STENCIL_OP_KEEP, VK_STENCIL_OP_KEEP, VK_COMPARE_OP_NEVER, 0, 0, 0 },
+		.front = {VK_STENCIL_OP_KEEP, VK_STENCIL_OP_KEEP, VK_STENCIL_OP_KEEP, VK_COMPARE_OP_NEVER, 0, 0, 0},
+		.back = {VK_STENCIL_OP_KEEP, VK_STENCIL_OP_KEEP, VK_STENCIL_OP_KEEP, VK_COMPARE_OP_NEVER, 0, 0, 0},
 		.minDepthBounds = 0.f,
-		.maxDepthBounds = 1.f
-	};
+		.maxDepthBounds = 1.f};
 
 	VkPipelineColorBlendStateCreateInfo cbsCreateInfo = {
 		.sType = VK_STRUCTURE_TYPE_PIPELINE_COLOR_BLEND_STATE_CREATE_INFO,
@@ -159,31 +153,25 @@ void QVk_CreatePipeline(const VkDescriptorSetLayout *descriptorLayout,
 		.blendConstants[0] = 0.f,
 		.blendConstants[1] = 0.f,
 		.blendConstants[2] = 0.f,
-		.blendConstants[3] = 0.f
-	};
+		.blendConstants[3] = 0.f};
 
-	VkDynamicState dynamicStates[] = { VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR, VK_DYNAMIC_STATE_DEPTH_BIAS };
+	VkDynamicState dynamicStates[] = {VK_DYNAMIC_STATE_VIEWPORT, VK_DYNAMIC_STATE_SCISSOR, VK_DYNAMIC_STATE_DEPTH_BIAS};
 	VkPipelineDynamicStateCreateInfo dsCreateInfo = {
 		.sType = VK_STRUCTURE_TYPE_PIPELINE_DYNAMIC_STATE_CREATE_INFO,
 		.pNext = NULL,
 		.flags = 0,
 		.dynamicStateCount = 3,
-		.pDynamicStates = dynamicStates
-	};
+		.pDynamicStates = dynamicStates};
 
 	/* push constant sizes accomodate for maximum number of uploaded elements
 	 * (should probably be checked against the hardware's maximum supported value) */
 	VkPushConstantRange pushConstantRange[] = {
-		{
-			.stageFlags = VK_SHADER_STAGE_VERTEX_BIT,
+		{.stageFlags = VK_SHADER_STAGE_VERTEX_BIT,
 			.offset = 0,
-			.size = PUSH_CONSTANT_VERTEX_SIZE * sizeof(float)
-		},
-		{
-			.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT,
+			.size = PUSH_CONSTANT_VERTEX_SIZE * sizeof(float)},
+		{.stageFlags = VK_SHADER_STAGE_FRAGMENT_BIT,
 			.offset = PUSH_CONSTANT_VERTEX_SIZE * sizeof(float),
-			.size = PUSH_CONSTANT_FRAGMENT_SIZE * sizeof(float)
-	}};
+			.size = PUSH_CONSTANT_FRAGMENT_SIZE * sizeof(float)}};
 
 	VkPipelineLayoutCreateInfo plCreateInfo = {
 		.sType = VK_STRUCTURE_TYPE_PIPELINE_LAYOUT_CREATE_INFO,
@@ -194,8 +182,7 @@ void QVk_CreatePipeline(const VkDescriptorSetLayout *descriptorLayout,
 		// for simplicity assume only two push constant range is passed,
 		// so it's not the most flexible approach
 		.pushConstantRangeCount = 2,
-		.pPushConstantRanges = pushConstantRange
-	};
+		.pPushConstantRanges = pushConstantRange};
 
 	VK_VERIFY(vkCreatePipelineLayout(vk_device.logical, &plCreateInfo, NULL, &pipeline->layout));
 
@@ -219,14 +206,14 @@ void QVk_CreatePipeline(const VkDescriptorSetLayout *descriptorLayout,
 		.renderPass = renderpass->rp,
 		.subpass = 0,
 		.basePipelineHandle = VK_NULL_HANDLE,
-		.basePipelineIndex = -1
-	};
+		.basePipelineIndex = -1};
 
 	VK_VERIFY(vkCreateGraphicsPipelines(vk_device.logical, VK_NULL_HANDLE, 1, &pCreateInfo, NULL, &pipeline->pl));
 	free(ssCreateInfos);
 }
 
-void QVk_DestroyPipeline(qvkpipeline_t *pipeline)
+void
+QVk_DestroyPipeline(qvkpipeline_t *pipeline)
 {
 	if (pipeline->layout != VK_NULL_HANDLE)
 		vkDestroyPipelineLayout(vk_device.logical, pipeline->layout, NULL);

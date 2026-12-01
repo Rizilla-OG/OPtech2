@@ -42,7 +42,7 @@
 #include "header/vorbis.h"
 
 /* translates from AL coordinate system to quake */
-#define AL_UnpackVector(v) - v[1], v[2], -v[0]
+#define AL_UnpackVector(v) -v[1], v[2], -v[0]
 #define AL_CopyVector(a, b) ((b)[0] = -(a)[1], (b)[1] = (a)[2], (b)[2] = -(a)[0])
 
 // avg US male height / q2PlayerHeight = 1.764f / 56.0f = 0.0315f
@@ -182,8 +182,8 @@ AL_GetFormat(int width, int channels)
  */
 sfxcache_t *
 AL_UploadSfx(sfx_t *s, wavinfo_t *s_info, byte *data, short volume,
-			 int begin_length, int  end_length,
-			 int attack_length, int fade_length)
+	int begin_length, int end_length,
+	int attack_length, int fade_length)
 {
 	sfxcache_t *sc;
 	ALsizei size;
@@ -365,8 +365,7 @@ static EFXEAXREVERBPROPERTIES ReverbPresets[] = {
 	EFX_REVERB_PRESET_CITY_ABANDONED,
 	EFX_REVERB_PRESET_DUSTYROOM,
 	EFX_REVERB_PRESET_CHAPEL,
-	EFX_REVERB_PRESET_SMALLWATERROOM
-};
+	EFX_REVERB_PRESET_SMALLWATERROOM};
 
 #define EFX_REVERB_SIZE ARRLEN(ReverbPresets)
 
@@ -483,8 +482,7 @@ static char ReverbPresetsNames[][32] = {
 	"City Abandoned",
 	"Dusty Room",
 	"Chapel",
-	"Smallwater Room"
-};
+	"Smallwater Room"};
 
 /*
  * Update reverb setting without apply
@@ -534,8 +532,8 @@ AL_ApplyReverb(void)
 		{-1000000, 0, 0}, /* backward */
 		{0, 1000000, 0}, /* left */
 		{0, -1000000, 0}, /* right */
-		{ 0, 0, 1000000 }, /* up */
-		{ 0, 0, -1000000 }, /* down */
+		{0, 0, 1000000}, /* up */
+		{0, 0, -1000000}, /* down */
 	};
 	static vec3_t last_origin;
 	static qboolean have_last = false;
@@ -555,7 +553,7 @@ AL_ApplyReverb(void)
 	VectorCopy(listener_origin, last_origin);
 	have_last = true;
 
-	for (i=0; i < 6; i++)
+	for (i = 0; i < 6; i++)
 	{
 		trace_t trace;
 		vec3_t length;
@@ -632,7 +630,8 @@ AL_Spatialize(channel_t *ch)
 		GetEntitySoundOrigin(ch->entnum, listener_origin, origin);
 		qalSource3f(ch->srcnum, AL_POSITION, AL_UnpackVector(origin));
 
-		if (s_doppler->value) {
+		if (s_doppler->value)
+		{
 			CL_GetEntitySoundVelocity(ch->entnum, velocity);
 			VectorScale(velocity, AL_METER_OF_Q2_UNIT, velocity);
 			qalSource3f(ch->srcnum, AL_VELOCITY, AL_UnpackVector(velocity));
@@ -643,12 +642,11 @@ AL_Spatialize(channel_t *ch)
 			occlusionFilter != 0)
 		{
 			trace_t trace;
-			vec3_t mins = { 0, 0, 0 }, maxs = { 0, 0, 0 };
+			vec3_t mins = {0, 0, 0}, maxs = {0, 0, 0};
 
 			trace = CM_BoxTrace(origin, listener_origin, mins, maxs, 0, MASK_PLAYERSOLID);
 			if (trace.fraction < 1.0 &&
-				!(ch->entnum == -1 || ch->entnum == cl.playernum + 1 || !ch->dist_mult)
-			)
+				!(ch->entnum == -1 || ch->entnum == cl.playernum + 1 || !ch->dist_mult))
 			{
 				vec3_t distance;
 				float dist;
@@ -665,7 +663,7 @@ AL_Spatialize(channel_t *ch)
 				/* Scale high-frequency attenuation with distance.
 				   Preserve enough HF content for HRTF spatial cues */
 				gain_hf = 1.0f - (0.5f * s_occlusion_strength->value *
-					Q_min(dist / 1000.0f, 1.0f));
+									 Q_min(dist / 1000.0f, 1.0f));
 				gain_hf = Q_min(Q_max(gain_hf, AL_LOWPASS_MIN_GAINHF),
 					AL_LOWPASS_MAX_GAINHF);
 				qalFilterf(occlusionFilter, AL_LOWPASS_GAINHF, gain_hf);
@@ -682,18 +680,18 @@ AL_Spatialize(channel_t *ch)
 			/* Remove filter */
 			if (!snd_is_underwater && ch->last_direct_filter != 0)
 			{
-				qalSourcei(ch->srcnum, AL_DIRECT_FILTER, 0) ;
+				qalSourcei(ch->srcnum, AL_DIRECT_FILTER, 0);
 				ch->last_direct_filter = 0;
 			}
 
-			if(s_reverb_preset->value != -1) /* Non Disabled reverb */
+			if (s_reverb_preset->value != -1) /* Non Disabled reverb */
 			{
 				reverb_enabled = true;
 				if (ch->last_aux_slot != ReverbEffectSlot[QAL_REVERB_EFFECT])
 				{
 					/* Apply reverb effect */
 					qalSource3i(ch->srcnum, AL_AUXILIARY_SEND_FILTER,
-							ReverbEffectSlot[QAL_REVERB_EFFECT], 0, AL_FILTER_NULL);
+						ReverbEffectSlot[QAL_REVERB_EFFECT], 0, AL_FILTER_NULL);
 					ch->last_aux_slot = ReverbEffectSlot[QAL_REVERB_EFFECT];
 				}
 			}
@@ -745,7 +743,7 @@ AL_PlayChannel(channel_t *ch)
 	qalSourcef(ch->srcnum, AL_MAX_DISTANCE, 8192);
 	qalSourcef(ch->srcnum, AL_ROLLOFF_FACTOR, ch->dist_mult * (8192 - SOUND_FULLVOLUME));
 	qalSourcef(ch->srcnum, AL_GAIN, vol);
- 	qalSourcei(ch->srcnum, AL_BUFFER, sc->bufnum);
+	qalSourcei(ch->srcnum, AL_BUFFER, sc->bufnum);
 	qalSourcei(ch->srcnum, AL_LOOPING, ch->autosound ? AL_TRUE : AL_FALSE);
 
 	if ((ch->entnum == -1) || (ch->entnum == cl.playernum + 1) || !ch->dist_mult)
@@ -760,7 +758,6 @@ AL_PlayChannel(channel_t *ch)
 		/* all other sources are *not* relative */
 		qalSourcei(ch->srcnum, AL_SOURCE_RELATIVE, AL_FALSE);
 	}
-
 
 	/* Spatialize it */
 	AL_Spatialize(ch);
@@ -981,7 +978,7 @@ AL_IssuePlaysounds(void)
  */
 void
 AL_RawSamples(int samples, int rate, int width, int channels,
-		const byte *data, float volume)
+	const byte *data, float volume)
 {
 	ALuint buffer;
 	ALuint format = 0;
@@ -992,7 +989,7 @@ AL_RawSamples(int samples, int rate, int width, int channels,
 	/* Create a buffer, and stuff the data into it */
 	qalGenBuffers(1, &buffer);
 	qalBufferData(buffer, format, (ALvoid *)data,
-			(samples * width * channels), rate);
+		(samples * width * channels), rate);
 	active_buffers++;
 
 	/* set volume */
@@ -1071,44 +1068,54 @@ AL_UpdateUnderwater()
 	qboolean update = false;
 	ALuint filter;
 
-	if (underwaterFilter == 0) {
+	if (underwaterFilter == 0)
+	{
 		return;
 	}
 
-	if (s_underwater->modified) {
+	if (s_underwater->modified)
+	{
 		update = true;
 		s_underwater->modified = false;
 		snd_is_underwater_enabled = ((int)s_underwater->value != 0);
 	}
 
-	if (s_underwater_gain_hf->modified) {
+	if (s_underwater_gain_hf->modified)
+	{
 		update = true;
 		s_underwater_gain_hf->modified = false;
 	}
 
-	if (!update) {
+	if (!update)
+	{
 		return;
 	}
 
 	gain_hf = s_underwater_gain_hf->value;
 
-	if (gain_hf < AL_LOWPASS_MIN_GAINHF) {
+	if (gain_hf < AL_LOWPASS_MIN_GAINHF)
+	{
 		gain_hf = AL_LOWPASS_MIN_GAINHF;
 	}
 
-	if (gain_hf > AL_LOWPASS_MAX_GAINHF) {
+	if (gain_hf > AL_LOWPASS_MAX_GAINHF)
+	{
 		gain_hf = AL_LOWPASS_MAX_GAINHF;
 	}
 
 	qalFilterf(underwaterFilter, AL_LOWPASS_GAINHF, gain_hf);
 
-	if (snd_is_underwater_enabled && snd_is_underwater) {
+	if (snd_is_underwater_enabled && snd_is_underwater)
+	{
 		filter = underwaterFilter;
-	} else {
+	}
+	else
+	{
 		filter = 0;
 	}
 
-	for (i = 0; i < s_numchannels; ++i) {
+	for (i = 0; i < s_numchannels; ++i)
+	{
 		qalSourcei(s_srcnums[i], AL_DIRECT_FILTER, filter);
 		channels[i].last_direct_filter = filter;
 	}
@@ -1133,7 +1140,8 @@ AL_Update(void)
 	   the sound for the current frame needs to be skipped.
 	   Otherwise sound and game will become asynchronous and
 	   the paint buffer may overflow. */
-	if (!QAL_RecoverLostDevice()) {
+	if (!QAL_RecoverLostDevice())
+	{
 		return;
 	}
 
@@ -1152,7 +1160,8 @@ AL_Update(void)
 		AL_SetReverb(s_reverb_preset->value);
 	}
 
-	if (s_doppler->value) {
+	if (s_doppler->value)
+	{
 		CL_GetViewVelocity(listener_velocity);
 		VectorScale(listener_velocity, AL_METER_OF_Q2_UNIT, listener_velocity);
 		qalListener3f(AL_VELOCITY, AL_UnpackVector(listener_velocity));
@@ -1279,7 +1288,7 @@ AL_Overwater()
 static void
 AL_InitStreamSource()
 {
- 	qalSource3f(streamSource, AL_POSITION, 0.0, 0.0, 0.0);
+	qalSource3f(streamSource, AL_POSITION, 0.0, 0.0, 0.0);
 	qalSource3f(streamSource, AL_VELOCITY, 0.0, 0.0, 0.0);
 	qalSource3f(streamSource, AL_DIRECTION, 0.0, 0.0, 0.0);
 	qalSourcef(streamSource, AL_ROLLOFF_FACTOR, 0.0);
@@ -1445,7 +1454,7 @@ AL_Init(void)
 		if (i < MIN_CHANNELS - 1)
 		{
 			Com_Printf("ERROR: Required at least %d sources, but got %d.\n",
-					MIN_CHANNELS, i + 1);
+				MIN_CHANNELS, i + 1);
 			QAL_Shutdown();
 			return false;
 		}
@@ -1460,7 +1469,8 @@ AL_Init(void)
 	Com_Printf("Number of OpenAL sources: %d\n\n", s_numchannels);
 
 	// exaggerate 2x because realistic is barely noticeable
-	if (s_doppler->value) {
+	if (s_doppler->value)
+	{
 		qalDopplerFactor(2.0f);
 	}
 
@@ -1497,4 +1507,3 @@ AL_Shutdown(void)
 }
 
 #endif /* USE_OPENAL */
-

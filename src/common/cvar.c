@@ -28,7 +28,6 @@
 
 cvar_t *cvar_vars;
 
-
 typedef struct
 {
 	char *old;
@@ -265,7 +264,8 @@ Cvar_IsFloat(const char *s)
 		return false;
 	}
 
-	do {
+	do
+	{
 		int c;
 
 		c = *s++;
@@ -529,9 +529,7 @@ Cvar_Set2(const char *var_name, const char *value, qboolean force)
 	var_name = Cvar_CheckReplacement(var_name, true);
 	var = Cvar_FindVar(var_name);
 
-	return (!var) ?
-		Cvar_GetNew(var_name, value, 0) :
-		Cvar_SetVar(var, value, force);
+	return (!var) ? Cvar_GetNew(var_name, value, 0) : Cvar_SetVar(var, value, force);
 }
 
 cvar_t *
@@ -1058,4 +1056,3 @@ Cvar_Fini(void)
 	Cmd_RemoveCommand("sets");
 	Cmd_RemoveCommand("toggle");
 }
-

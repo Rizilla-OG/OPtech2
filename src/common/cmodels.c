@@ -64,8 +64,8 @@ void
 Mod_LoadVisibility(const char *name, dvis_t **vis, int *numvisibility,
 	const byte *mod_base, const lump_t *l)
 {
-	dvis_t	*out;
-	int	i;
+	dvis_t *out;
+	int i;
 
 	if (!l->filelen)
 	{
@@ -115,16 +115,16 @@ Mod_LoadPlanes(const char *name, cplane_t **planes, int *numplanes,
 	const byte *mod_base, const lump_t *l)
 {
 	int i;
-	cplane_t	*out;
-	dplane_t 	*in;
-	int			count;
+	cplane_t *out;
+	dplane_t *in;
+	int count;
 
 	in = (void *)(mod_base + l->fileofs);
 
 	if (l->filelen % sizeof(*in))
 	{
 		Com_Error(ERR_DROP, "%s: Map %s has funny lump size",
-				__func__, name);
+			__func__, name);
 		return;
 	}
 
@@ -151,7 +151,7 @@ Mod_LoadPlanes(const char *name, cplane_t **planes, int *numplanes,
 			out->normal[j] = in->normal[j];
 			if (out->normal[j] < 0)
 			{
-				bits |= 1<<j;
+				bits |= 1 << j;
 			}
 		}
 
@@ -167,7 +167,7 @@ Mod_DecompressVis
 ===================
 */
 void
-Mod_DecompressVis(const byte *in, byte *out, const byte* numvisibility, int row)
+Mod_DecompressVis(const byte *in, byte *out, const byte *numvisibility, int row)
 {
 	byte *out_p;
 
@@ -209,8 +209,7 @@ Mod_DecompressVis(const byte *in, byte *out, const byte* numvisibility, int row)
 
 		memset(out_p, 0, c);
 		out_p += c;
-	}
-	while (out_p - out < row);
+	} while (out_p - out < row);
 }
 
 float
@@ -238,8 +237,7 @@ Mod_UpdateMinMaxByFrames(const dmdx_t *paliashdr, int from, int to, float *mins,
 		return;
 	}
 
-	frame = (daliasxframe_t *) ((byte *)paliashdr
-		+ paliashdr->ofs_frames + from * paliashdr->framesize);
+	frame = (daliasxframe_t *)((byte *)paliashdr + paliashdr->ofs_frames + from * paliashdr->framesize);
 
 	VectorCopy(frame->translate, mins);
 	VectorCopy(frame->translate, maxs);
@@ -248,8 +246,7 @@ Mod_UpdateMinMaxByFrames(const dmdx_t *paliashdr, int from, int to, float *mins,
 	{
 		int j;
 
-		frame = (daliasxframe_t *) ((byte *)paliashdr
-			+ paliashdr->ofs_frames + i * paliashdr->framesize);
+		frame = (daliasxframe_t *)((byte *)paliashdr + paliashdr->ofs_frames + i * paliashdr->framesize);
 
 		for (j = 0; j < 3; j++)
 		{

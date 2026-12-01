@@ -693,8 +693,7 @@ CL_DeltaEntity(frame_t *frame, int newnum, const entity_xstate_t *old, uint64_t 
 		(state->event == EV_OTHER_TELEPORT) ||
 		(abs((int)(state->origin[0] - ent->current.origin[0])) > 512) ||
 		(abs((int)(state->origin[1] - ent->current.origin[1])) > 512) ||
-		(abs((int)(state->origin[2] - ent->current.origin[2])) > 512)
-		)
+		(abs((int)(state->origin[2] - ent->current.origin[2])) > 512))
 	{
 		ent->serverframe = -99;
 	}
@@ -795,7 +794,8 @@ CL_ParsePacketEntities(const frame_t *oldframe, frame_t *newframe)
 		else
 		{
 			oldstate = &cl_parse_entities[(oldframe->parse_entities +
-									oldindex) & (MAX_PARSE_ENTITIES - 1)];
+											  oldindex) &
+										  (MAX_PARSE_ENTITIES - 1)];
 			oldnum = oldstate->number;
 		}
 	}
@@ -845,7 +845,8 @@ CL_ParsePacketEntities(const frame_t *oldframe, frame_t *newframe)
 			else
 			{
 				oldstate = &cl_parse_entities[(oldframe->parse_entities +
-										oldindex) & (MAX_PARSE_ENTITIES - 1)];
+												  oldindex) &
+											  (MAX_PARSE_ENTITIES - 1)];
 				oldnum = oldstate->number;
 			}
 		}
@@ -878,7 +879,8 @@ CL_ParsePacketEntities(const frame_t *oldframe, frame_t *newframe)
 			else
 			{
 				oldstate = &cl_parse_entities[(oldframe->parse_entities +
-										oldindex) & (MAX_PARSE_ENTITIES - 1)];
+												  oldindex) &
+											  (MAX_PARSE_ENTITIES - 1)];
 				oldnum = oldstate->number;
 			}
 
@@ -905,7 +907,8 @@ CL_ParsePacketEntities(const frame_t *oldframe, frame_t *newframe)
 			else
 			{
 				oldstate = &cl_parse_entities[(oldframe->parse_entities +
-										oldindex) & (MAX_PARSE_ENTITIES - 1)];
+												  oldindex) &
+											  (MAX_PARSE_ENTITIES - 1)];
 				oldnum = oldstate->number;
 			}
 
@@ -923,8 +926,8 @@ CL_ParsePacketEntities(const frame_t *oldframe, frame_t *newframe)
 			ent = CL_AllocEntity(newnum);
 
 			CL_DeltaEntity(newframe, newnum,
-					ent ? &ent->baseline : NULL,
-					bits);
+				ent ? &ent->baseline : NULL,
+				bits);
 
 			continue;
 		}
@@ -951,7 +954,8 @@ CL_ParsePacketEntities(const frame_t *oldframe, frame_t *newframe)
 		else
 		{
 			oldstate = &cl_parse_entities[(oldframe->parse_entities +
-									oldindex) & (MAX_PARSE_ENTITIES - 1)];
+											  oldindex) &
+										  (MAX_PARSE_ENTITIES - 1)];
 			oldnum = oldstate->number;
 		}
 	}
@@ -1296,7 +1300,7 @@ CL_ParseFrame(void)
 	if (cl_shownet->value == 3)
 	{
 		Com_Printf("   frame:%i  delta:%i\n", cl.frame.serverframe,
-				cl.frame.deltaframe);
+			cl.frame.deltaframe);
 	}
 
 	/* If the frame is delta compressed from data that we
@@ -1326,7 +1330,7 @@ CL_ParseFrame(void)
 			Com_Printf("Delta frame too old.\n");
 		}
 		else if (cl.parse_entities - old->parse_entities > MAX_PARSE_ENTITIES -
-				 128)
+															   128)
 		{
 			Com_Printf("Delta parse_entities too old.\n");
 		}
@@ -1353,7 +1357,7 @@ CL_ParseFrame(void)
 	if (len == -1 || (byte)len > sizeof(cl.frame.areabits))
 	{
 		Com_Error(ERR_DROP, "%s: areabits overflow (%d > " YQ2_COM_PRIdS ")",
-				__func__, len, sizeof(cl.frame.areabits));
+			__func__, len, sizeof(cl.frame.areabits));
 		return;
 	}
 
@@ -1366,7 +1370,7 @@ CL_ParseFrame(void)
 	if (cmd != svc_playerinfo)
 	{
 		Com_Error(ERR_DROP, "%s: 0x%X not playerinfo",
-				__func__, cmd);
+			__func__, cmd);
 		return;
 	}
 
@@ -1425,7 +1429,7 @@ CL_ParseFrame(void)
 
 			if ((cls.disable_servercount != cl.servercount) && cl.refresh_prepped)
 			{
-				SCR_EndLoadingPlaque();  /* get rid of loading plaque */
+				SCR_EndLoadingPlaque(); /* get rid of loading plaque */
 			}
 
 			cl.sound_prepped = true;
@@ -1445,8 +1449,8 @@ CL_ParseFrame(void)
 		CL_FireEntityEvents(&cl.frame);
 
 		if (!(!cl_predict->value ||
-			  (cl.frame.playerstate.pmove.pm_flags &
-			   PMF_NO_PREDICTION)))
+				(cl.frame.playerstate.pmove.pm_flags &
+					PMF_NO_PREDICTION)))
 		{
 			CL_CheckPredictionError();
 		}
@@ -1531,17 +1535,16 @@ CL_ParseServerData(void)
 	cls.serverProtocol = i;
 
 	/* another demo hack */
-	if (Com_ServerState() && (
-		IS_QII97_PROTOCOL(i) ||
-		IS_QIIRR_PROTOCOL(i) ||
-		(i == PROTOCOL_VERSION)))
+	if (Com_ServerState() && (IS_QII97_PROTOCOL(i) ||
+								 IS_QIIRR_PROTOCOL(i) ||
+								 (i == PROTOCOL_VERSION)))
 	{
 		Com_Printf("Network protocol: %s\n", CL_GetProtocolName(i));
 	}
 	else if (i != PROTOCOL_VERSION)
 	{
 		Com_Error(ERR_DROP, "Server returned version %i, not %i",
-				i, PROTOCOL_VERSION);
+			i, PROTOCOL_VERSION);
 		return;
 	}
 
@@ -1568,10 +1571,9 @@ CL_ParseServerData(void)
 	str = MSG_ReadString(&net_message);
 	Q_strlcpy(cl.gamedir, str, sizeof(cl.gamedir));
 
-
 	/* set gamedir */
 	if ((*str && (!fs_gamedirvar->string || !*fs_gamedirvar->string ||
-		  strcmp(fs_gamedirvar->string, str))) ||
+					 strcmp(fs_gamedirvar->string, str))) ||
 		(!*str && (fs_gamedirvar->string && !*fs_gamedirvar->string)))
 	{
 		Cvar_Set("game", str);
@@ -1669,24 +1671,24 @@ CL_LoadClientinfo(clientinfo_t *ci, char *s)
 		*t = 0;
 
 		/* isolate the skin name */
-		 Q_strlcpy(skin_name, s + strlen(model_name) + 1, sizeof(skin_name));
+		Q_strlcpy(skin_name, s + strlen(model_name) + 1, sizeof(skin_name));
 
 		/* model file */
 		Com_sprintf(model_filename, sizeof(model_filename),
-				"players/%s/tris.md2", model_name);
+			"players/%s/tris.md2", model_name);
 		ci->model = R_RegisterModel(model_filename);
 
 		if (!ci->model)
 		{
 			strcpy(model_name, "male");
 			Com_sprintf(model_filename, sizeof(model_filename),
-					"players/male/tris.md2");
+				"players/male/tris.md2");
 			ci->model = R_RegisterModel(model_filename);
 		}
 
 		/* skin file */
 		Com_sprintf(skin_filename, sizeof(skin_filename),
-				"players/%s/%s.pcx", model_name, skin_name);
+			"players/%s/%s.pcx", model_name, skin_name);
 		ci->skin = R_RegisterSkin(skin_filename);
 
 		/* if we don't have the skin and the model wasn't male,
@@ -1696,12 +1698,12 @@ CL_LoadClientinfo(clientinfo_t *ci, char *s)
 			/* change model to male */
 			strcpy(model_name, "male");
 			Com_sprintf(model_filename, sizeof(model_filename),
-					"players/male/tris.md2");
+				"players/male/tris.md2");
 			ci->model = R_RegisterModel(model_filename);
 
 			/* see if the skin exists for the male model */
 			Com_sprintf(skin_filename, sizeof(skin_filename),
-					"players/%s/%s.pcx", model_name, skin_name);
+				"players/%s/%s.pcx", model_name, skin_name);
 			ci->skin = R_RegisterSkin(skin_filename);
 		}
 
@@ -1711,7 +1713,7 @@ CL_LoadClientinfo(clientinfo_t *ci, char *s)
 		{
 			/* see if the skin exists for the male model */
 			Com_sprintf(skin_filename, sizeof(skin_filename),
-					"players/%s/grunt.pcx", model_name);
+				"players/%s/grunt.pcx", model_name);
 			ci->skin = R_RegisterSkin(skin_filename);
 		}
 
@@ -1719,14 +1721,14 @@ CL_LoadClientinfo(clientinfo_t *ci, char *s)
 		for (i = 0; i < num_cl_weaponmodels; i++)
 		{
 			Com_sprintf(weapon_filename, sizeof(weapon_filename),
-					"players/%s/%s", model_name, cl_weaponmodels[i]);
+				"players/%s/%s", model_name, cl_weaponmodels[i]);
 			ci->weaponmodel[i] = R_RegisterModel(weapon_filename);
 
 			if (!ci->weaponmodel[i] && (strcmp(model_name, "cyborg") == 0))
 			{
 				/* try male */
 				Com_sprintf(weapon_filename, sizeof(weapon_filename),
-						"players/male/%s", cl_weaponmodels[i]);
+					"players/male/%s", cl_weaponmodels[i]);
 				ci->weaponmodel[i] = R_RegisterModel(weapon_filename);
 			}
 
@@ -1738,7 +1740,7 @@ CL_LoadClientinfo(clientinfo_t *ci, char *s)
 
 		/* icon file */
 		Com_sprintf(ci->iconname, sizeof(ci->iconname),
-				"/players/%s/%s_i.pcx", model_name, skin_name);
+			"/players/%s/%s_i.pcx", model_name, skin_name);
 		ci->icon = Draw_FindPic(ci->iconname);
 		if (!ci->icon)
 		{
@@ -1747,7 +1749,7 @@ CL_LoadClientinfo(clientinfo_t *ci, char *s)
 			strcpy(shortskin_name, skin_name);
 
 			/* Search skin without posible suffix */
-			while(!ci->icon)
+			while (!ci->icon)
 			{
 				int len;
 
@@ -1759,7 +1761,7 @@ CL_LoadClientinfo(clientinfo_t *ci, char *s)
 
 				shortskin_name[len - 1] = 0;
 				Com_sprintf(ci->iconname, sizeof(ci->iconname),
-						"/players/%s/%s_i.pcx", model_name, shortskin_name);
+					"/players/%s/%s_i.pcx", model_name, shortskin_name);
 				ci->icon = Draw_FindPic(ci->iconname);
 			}
 		}
@@ -1800,7 +1802,7 @@ CL_LoadClientinfo(clientinfo_t *ci, char *s)
 				for (int i = 0; i < num; i++)
 				{
 					if (!strcmp(frames[i].name, "stand") ||
-					    !strcmp(frames[i].name, "idle"))
+						!strcmp(frames[i].name, "idle"))
 					{
 						VectorCopy(frames[i].maxs, ci->maxs);
 						VectorCopy(frames[i].mins, ci->mins);
@@ -2286,7 +2288,7 @@ CL_ParseStartSoundPacket(void)
 		if (ent < 0)
 		{
 			Com_Printf("%s: incorrect channel %d\n",
-					__func__, channel);
+				__func__, channel);
 			return;
 		}
 
@@ -2324,7 +2326,7 @@ CL_ParseStartSoundPacket(void)
 	}
 
 	S_StartSound(pos, ent, channel, cl.sound_precache[sound_num],
-			volume, attenuation, ofs);
+		volume, attenuation, ofs);
 }
 
 static void
@@ -2737,7 +2739,7 @@ CL_ParseServerMessage(void)
 					SCR_CenterPrint(text);
 				}
 			}
-				break;
+			break;
 
 			case svc_stufftext:
 				s = MSG_ReadString(&net_message);
@@ -2746,7 +2748,7 @@ CL_ParseServerMessage(void)
 				break;
 
 			case svc_serverdata:
-				Cbuf_Execute();  /* make sure any stuffed commands are done */
+				Cbuf_Execute(); /* make sure any stuffed commands are done */
 				CL_ParseServerData();
 				break;
 

@@ -78,8 +78,7 @@ static menupopup_s m_popup;
 static menuframework_s *
 M_GetActiveMenu(void)
 {
-	return ((m_menudepth > 0) && (m_menudepth < MAX_MENU_DEPTH)) ?
-		m_layers[m_menudepth - 1] : NULL;
+	return ((m_menudepth > 0) && (m_menudepth < MAX_MENU_DEPTH)) ? m_layers[m_menudepth - 1] : NULL;
 }
 
 /* optech2: the menu on top, NULL if none */
@@ -111,8 +110,7 @@ M_IsGame(const char *gamename)
 {
 	const cvar_t *game = Cvar_Get("game", "", CVAR_LATCH | CVAR_SERVERINFO);
 
-	if (strcmp(game->string, gamename) == 0
-		|| (strcmp(gamename, BASEDIRNAME) == 0 && strcmp(game->string, "") == 0))
+	if (strcmp(game->string, gamename) == 0 || (strcmp(gamename, BASEDIRNAME) == 0 && strcmp(game->string, "") == 0))
 	{
 		return true;
 	}
@@ -231,7 +229,7 @@ M_PopMenu(qboolean silent)
  *    flight.
  */
 void
-M_PushMenu(menuframework_s* menu)
+M_PushMenu(menuframework_s *menu)
 {
 	int i;
 	int alreadyPresent = 0;
@@ -309,27 +307,39 @@ Key_GetMenuKey(int key)
 	switch (key)
 	{
 		case K_KP_UPARROW:
-			if (IN_NumpadIsOn() == true) { break; }
+			if (IN_NumpadIsOn() == true)
+			{
+				break;
+			}
 		case K_UPARROW:
 		case K_DPAD_UP:
 			return K_UPARROW;
 
 		case K_TAB:
 		case K_KP_DOWNARROW:
-			if (IN_NumpadIsOn() == true) { break; }
+			if (IN_NumpadIsOn() == true)
+			{
+				break;
+			}
 		case K_DOWNARROW:
 		case K_DPAD_DOWN:
 			return K_DOWNARROW;
 
 		case K_KP_LEFTARROW:
-			if (IN_NumpadIsOn() == true) { break; }
+			if (IN_NumpadIsOn() == true)
+			{
+				break;
+			}
 		case K_LEFTARROW:
 		case K_DPAD_LEFT:
 		case K_SHOULDER_LEFT:
 			return K_LEFTARROW;
 
 		case K_KP_RIGHTARROW:
-			if (IN_NumpadIsOn() == true) { break; }
+			if (IN_NumpadIsOn() == true)
+			{
+				break;
+			}
 		case K_RIGHTARROW:
 		case K_DPAD_RIGHT:
 		case K_SHOULDER_RIGHT:
@@ -346,7 +356,10 @@ Key_GetMenuKey(int key)
 			return K_ENTER;
 
 		case K_KP_DEL:
-			if (IN_NumpadIsOn() == true) { break; }
+			if (IN_NumpadIsOn() == true)
+			{
+				break;
+			}
 		case K_DEL:
 			return K_DEL;
 
@@ -355,17 +368,24 @@ Key_GetMenuKey(int key)
 			return K_BACKSPACE;
 
 		case K_KP_INS:
-			if (IN_NumpadIsOn() == true) { break; }
+			if (IN_NumpadIsOn() == true)
+			{
+				break;
+			}
 		case K_INS:
 			return K_INS;
 
 		case K_BTN_SOUTH:
-			if (japanese_confirm) return K_ESCAPE;
-			else return K_ENTER;
+			if (japanese_confirm)
+				return K_ESCAPE;
+			else
+				return K_ENTER;
 
 		case K_BTN_EAST:
-			if (japanese_confirm) return K_ENTER;
-			else return K_ESCAPE;
+			if (japanese_confirm)
+				return K_ENTER;
+			else
+				return K_ESCAPE;
 	}
 
 	return key;
@@ -529,7 +549,7 @@ M_DrawTextBox(int x, int y, int width, int lines)
 			Menu_DrawCharacter(cx * scale, cy * scale, 5);
 		}
 
-		Menu_DrawCharacter(cx * scale, cy *scale + 8 * scale, 8);
+		Menu_DrawCharacter(cx * scale, cy * scale + 8 * scale, 8);
 		width -= 1;
 		cx += 8;
 	}
@@ -601,14 +621,13 @@ InitMainMenu(void)
 	int h = 0;
 	int widest = -1;
 
-	char * names[] = {
+	char *names[] = {
 		"m_main_game",
 		"m_main_multiplayer",
 		"m_main_options",
 		"m_main_video",
 		"m_main_quit",
-		NULL
-	};
+		NULL};
 
 	for (i = 0; names[i] != 0; i++)
 	{
@@ -624,7 +643,7 @@ InitMainMenu(void)
 	y = (viddef.height / (2 * scale) - 110);
 
 	int tmp = s_main.cursor;
-	memset(&s_main, 0, sizeof( menuframework_s ));
+	memset(&s_main, 0, sizeof(menuframework_s));
 	s_main.cursor = tmp;
 
 	Draw_GetPicSize(&w, &h, "m_main_plaque");
@@ -658,7 +677,7 @@ InitMainMenu(void)
 	s_game.focuspic = "m_main_game_sel";
 	s_game.generic.alttext = "Game";
 
-	Draw_GetPicSize(&w, &h, ( char * )s_game.generic.name);
+	Draw_GetPicSize(&w, &h, (char *)s_game.generic.name);
 	y += h + 8;
 
 	s_multiplayer.generic.type = MTYPE_BITMAP;
@@ -670,7 +689,7 @@ InitMainMenu(void)
 	s_multiplayer.focuspic = "m_main_multiplayer_sel";
 	s_multiplayer.generic.alttext = "Multiplayer";
 
-	Draw_GetPicSize(&w, &h, ( char * )s_multiplayer.generic.name);
+	Draw_GetPicSize(&w, &h, (char *)s_multiplayer.generic.name);
 	y += h + 8;
 
 	s_options.generic.type = MTYPE_BITMAP;
@@ -682,7 +701,7 @@ InitMainMenu(void)
 	s_options.focuspic = "m_main_options_sel";
 	s_options.generic.alttext = "Options";
 
-	Draw_GetPicSize(&w, &h, ( char * )s_options.generic.name);
+	Draw_GetPicSize(&w, &h, (char *)s_options.generic.name);
 	y += h + 8;
 
 	s_video.generic.type = MTYPE_BITMAP;
@@ -694,7 +713,7 @@ InitMainMenu(void)
 	s_video.focuspic = "m_main_video_sel";
 	s_video.generic.alttext = "Video";
 
-	Draw_GetPicSize(&w, &h, ( char * )s_video.generic.name);
+	Draw_GetPicSize(&w, &h, (char *)s_video.generic.name);
 	y += h + 8;
 
 	s_quit.generic.type = MTYPE_BITMAP;
@@ -716,7 +735,6 @@ InitMainMenu(void)
 
 	Menu_Center(&s_main);
 }
-
 
 static void
 M_Main_Draw(menuframework_s *m)
@@ -744,7 +762,7 @@ M_Menu_Main_f(void)
 
 	InitMainMenu();
 	s_main.draw = M_Main_Draw;
-	s_main.key  = Default_MenuKey;
+	s_main.key = Default_MenuKey;
 
 	Menu_AdjustCursor(&s_main, 1);
 
@@ -842,7 +860,7 @@ M_Menu_Multiplayer_f(void)
 
 	Multiplayer_MenuInit();
 	s_multiplayer_menu.draw = Default_MenuDraw;
-	s_multiplayer_menu.key  = Default_MenuKey;
+	s_multiplayer_menu.key = Default_MenuKey;
 
 	M_PushMenu(&s_multiplayer_menu);
 }
@@ -852,32 +870,31 @@ M_Menu_Multiplayer_f(void)
  */
 
 char *bindnames[][2] =
-{
-	{"+attack", "attack"},
-	{"weapnext", "next weapon"},
-	{"weapprev", "previous weapon"},
-	{"+forward", "walk forward"},
-	{"+back", "backpedal"},
-	{"+left", "turn left"},
-	{"+right", "turn right"},
-	{"+speed", "run"},
-	{"+moveleft", "step left"},
-	{"+moveright", "step right"},
-	{"+strafe", "sidestep"},
-	{"+lookup", "look up"},
-	{"+lookdown", "look down"},
-	{"centerview", "center view"},
-	{"+mlook", "mouse look"},
-	{"+klook", "keyboard look"},
-	{"+moveup", "up / jump"},
-	{"+movedown", "down / crouch"},
-	{"inven", "inventory"},
-	{"invuse", "use item"},
-	{"invdrop", "drop item"},
-	{"invprev", "prev item"},
-	{"invnext", "next item"},
-	{"cmd help", "help computer"}
-};
+	{
+		{"+attack", "attack"},
+		{"weapnext", "next weapon"},
+		{"weapprev", "previous weapon"},
+		{"+forward", "walk forward"},
+		{"+back", "backpedal"},
+		{"+left", "turn left"},
+		{"+right", "turn right"},
+		{"+speed", "run"},
+		{"+moveleft", "step left"},
+		{"+moveright", "step right"},
+		{"+strafe", "sidestep"},
+		{"+lookup", "look up"},
+		{"+lookdown", "look down"},
+		{"centerview", "center view"},
+		{"+mlook", "mouse look"},
+		{"+klook", "keyboard look"},
+		{"+moveup", "up / jump"},
+		{"+movedown", "down / crouch"},
+		{"inven", "inventory"},
+		{"invuse", "use item"},
+		{"invdrop", "drop item"},
+		{"invprev", "prev item"},
+		{"invnext", "next item"},
+		{"cmd help", "help computer"}};
 
 int keys_cursor;
 static int menukeyitem_bind;
@@ -1044,7 +1061,7 @@ DrawKeyBindingFunc(void *self)
 	if (keys[0] == -1)
 	{
 		Menu_DrawString(a->generic.x + a->generic.parent->x + RCOLUMN_OFFSET * scale,
-					    a->generic.y + a->generic.parent->y, "???");
+			a->generic.y + a->generic.parent->y, "???");
 	}
 	else
 	{
@@ -1054,17 +1071,17 @@ DrawKeyBindingFunc(void *self)
 		name = Key_KeynumToString(keys[0]);
 
 		Menu_DrawString(a->generic.x + a->generic.parent->x + RCOLUMN_OFFSET * scale,
-					    a->generic.y + a->generic.parent->y, name);
+			a->generic.y + a->generic.parent->y, name);
 
 		x = (int)(Draw_StringWidth(name)); /* optech2: the font's width */
 
 		if (keys[1] != -1)
 		{
 			Menu_DrawString(a->generic.x + a->generic.parent->x + 24 * scale + (x * scale),
-							a->generic.y + a->generic.parent->y, "or");
+				a->generic.y + a->generic.parent->y, "or");
 			Menu_DrawString(a->generic.x + a->generic.parent->x + 48 * scale + (x * scale),
-							a->generic.y + a->generic.parent->y,
-							Key_KeynumToString(keys[1]));
+				a->generic.y + a->generic.parent->y,
+				Key_KeynumToString(keys[1]));
 		}
 	}
 }
@@ -1142,7 +1159,7 @@ Keys_MenuKey(menuframework_s *m, int key)
 			char cmd[1024];
 
 			Com_sprintf(cmd, sizeof(cmd), "bind \"%s\" \"%s\"\n",
-						Key_KeynumToString(key), bindnames[item->generic.localdata[0]][0]);
+				Key_KeynumToString(key), bindnames[item->generic.localdata[0]][0]);
 			Cbuf_InsertText(cmd);
 		}
 
@@ -1159,15 +1176,15 @@ Keys_MenuKey(menuframework_s *m, int key)
 	key = Key_GetMenuKey(key);
 	switch (key)
 	{
-	case K_ENTER:
-		KeyBindingFunc(item);
-		return menu_in_sound;
-	case K_DEL:
-	case K_BACKSPACE: /* delete bindings */
-		M_UnbindCommand(bindnames[item->generic.localdata[0]][0], KEYS_KEYBOARD_MOUSE);
-		return menu_out_sound;
-	default:
-		return Default_MenuKey(m, key);
+		case K_ENTER:
+			KeyBindingFunc(item);
+			return menu_in_sound;
+		case K_DEL:
+		case K_BACKSPACE: /* delete bindings */
+			M_UnbindCommand(bindnames[item->generic.localdata[0]][0], KEYS_KEYBOARD_MOUSE);
+			return menu_out_sound;
+		default:
+			return Default_MenuKey(m, key);
 	}
 }
 
@@ -1181,7 +1198,7 @@ M_Menu_Keys_f(void)
 
 	Keys_MenuInit();
 	s_keys_menu.draw = Default_MenuDraw;
-	s_keys_menu.key  = Keys_MenuKey;
+	s_keys_menu.key = Keys_MenuKey;
 
 	M_PushMenu(&s_keys_menu);
 }
@@ -1191,14 +1208,14 @@ M_Menu_Keys_f(void)
  */
 
 char *multiplayer_key_bindnames[][2] =
-{
-	{"score", "score"},
-	{"messagemode", "chat"},
-	{"messagemode2", "team chat"},
-	{"wave 1", "wave 1"},
-	{"wave 2", "wave 2"},
-	{"wave 3", "wave 3"},
-	{"wave 4", "wave 4"},
+	{
+		{"score", "score"},
+		{"messagemode", "chat"},
+		{"messagemode2", "team chat"},
+		{"wave 1", "wave 1"},
+		{"wave 2", "wave 2"},
+		{"wave 3", "wave 3"},
+		{"wave 4", "wave 4"},
 };
 
 static menuframework_s s_multiplayer_keys_menu;
@@ -1221,7 +1238,7 @@ MultiplayerDrawKeyBindingFunc(void *self)
 	if (keys[0] == -1)
 	{
 		Menu_DrawString(a->generic.x + a->generic.parent->x + RCOLUMN_OFFSET * scale,
-						a->generic.y + a->generic.parent->y, "???");
+			a->generic.y + a->generic.parent->y, "???");
 	}
 	else
 	{
@@ -1231,17 +1248,17 @@ MultiplayerDrawKeyBindingFunc(void *self)
 		name = Key_KeynumToString(keys[0]);
 
 		Menu_DrawString(a->generic.x + a->generic.parent->x + RCOLUMN_OFFSET * scale,
-						a->generic.y + a->generic.parent->y, name);
+			a->generic.y + a->generic.parent->y, name);
 
 		x = (int)(Draw_StringWidth(name)); /* optech2: the font's width */
 
 		if (keys[1] != -1)
 		{
 			Menu_DrawString(a->generic.x + a->generic.parent->x + 24 * scale + (x * scale),
-							a->generic.y + a->generic.parent->y, "or");
+				a->generic.y + a->generic.parent->y, "or");
 			Menu_DrawString(a->generic.x + a->generic.parent->x + 48 * scale + (x * scale),
-							a->generic.y + a->generic.parent->y,
-							Key_KeynumToString(keys[1]));
+				a->generic.y + a->generic.parent->y,
+				Key_KeynumToString(keys[1]));
 		}
 	}
 }
@@ -1304,7 +1321,7 @@ MultiplayerKeys_MenuKey(menuframework_s *m, int key)
 			char cmd[1024];
 
 			Com_sprintf(cmd, sizeof(cmd), "bind \"%s\" \"%s\"\n",
-						Key_KeynumToString(key), multiplayer_key_bindnames[item->generic.localdata[0]][0]);
+				Key_KeynumToString(key), multiplayer_key_bindnames[item->generic.localdata[0]][0]);
 			Cbuf_InsertText(cmd);
 		}
 
@@ -1321,15 +1338,15 @@ MultiplayerKeys_MenuKey(menuframework_s *m, int key)
 	key = Key_GetMenuKey(key);
 	switch (key)
 	{
-	case K_ENTER:
-		MultiplayerKeyBindingFunc(item);
-		return menu_in_sound;
-	case K_DEL:
-	case K_BACKSPACE: /* delete bindings */
-		M_UnbindCommand(multiplayer_key_bindnames[item->generic.localdata[0]][0], KEYS_ALL);
-		return menu_out_sound;
-	default:
-		return Default_MenuKey(m, key);
+		case K_ENTER:
+			MultiplayerKeyBindingFunc(item);
+			return menu_in_sound;
+		case K_DEL:
+		case K_BACKSPACE: /* delete bindings */
+			M_UnbindCommand(multiplayer_key_bindnames[item->generic.localdata[0]][0], KEYS_ALL);
+			return menu_out_sound;
+		default:
+			return Default_MenuKey(m, key);
 	}
 }
 
@@ -1343,7 +1360,7 @@ M_Menu_Multiplayer_Keys_f(void)
 
 	MultiplayerKeys_MenuInit();
 	s_multiplayer_keys_menu.draw = Default_MenuDraw;
-	s_multiplayer_keys_menu.key  = MultiplayerKeys_MenuKey;
+	s_multiplayer_keys_menu.key = MultiplayerKeys_MenuKey;
 
 	M_PushMenu(&s_multiplayer_keys_menu);
 }
@@ -1546,36 +1563,39 @@ M_BindingWaiting(void)
 }
 
 char *controller_bindnames[][2] =
-{
-	{"+attack", "attack"},
-	{"+moveup", "up / jump"},
-	{"+movedown", "down / crouch"},
-	{"weapnext", "next weapon"},
-	{"weapprev", "previous weapon"},
-	{"cycleweap weapon_plasmabeam weapon_boomer weapon_chaingun weapon_etf_rifle"
-	 " weapon_machinegun weapon_blaster", "long range: quickswitch 1"},
-	{"cycleweap weapon_supershotgun weapon_shotgun weapon_chainfist",
-	 "close range: quickswitch 2"},
-	{"cycleweap weapon_phalanx weapon_rocketlauncher weapon_proxlauncher"
-	 " weapon_grenadelauncher ammo_grenades", "explosives: quickswitch 3"},
-	{"cycleweap weapon_bfg weapon_disintegrator weapon_railgun weapon_hyperblaster"
-	 " ammo_tesla ammo_trap", "special: quickswitch 4"},
-	{"prefweap weapon_railgun weapon_plasmabeam weapon_boomer weapon_hyperblaster weapon_chaingun"
-	 " weapon_supershotgun weapon_etf_rifle weapon_machinegun weapon_shotgun weapon_blaster",
-	 "best safe weapon"},
-	{"prefweap weapon_bfg weapon_disintegrator weapon_phalanx weapon_railgun weapon_rocketlauncher"
-	 " weapon_plasmabeam weapon_boomer weapon_hyperblaster weapon_grenadelauncher weapon_chaingun"
-	 " weapon_proxlauncher ammo_grenades weapon_supershotgun", "best unsafe weapon"},
-	{"centerview", "center view"},
-	{"inven", "inventory"},
-	{"invuse", "use item"},
-	{"invdrop", "drop item"},
-	{"invprev", "prev item"},
-	{"invnext", "next item"},
-	{"cmd help", "help computer"},
-	{"+gyroaction", "gyro off / on"},
-	{"+joyaltselector", "alt buttons modifier"}
-};
+	{
+		{"+attack", "attack"},
+		{"+moveup", "up / jump"},
+		{"+movedown", "down / crouch"},
+		{"weapnext", "next weapon"},
+		{"weapprev", "previous weapon"},
+		{"cycleweap weapon_plasmabeam weapon_boomer weapon_chaingun weapon_etf_rifle"
+		 " weapon_machinegun weapon_blaster",
+			"long range: quickswitch 1"},
+		{"cycleweap weapon_supershotgun weapon_shotgun weapon_chainfist",
+			"close range: quickswitch 2"},
+		{"cycleweap weapon_phalanx weapon_rocketlauncher weapon_proxlauncher"
+		 " weapon_grenadelauncher ammo_grenades",
+			"explosives: quickswitch 3"},
+		{"cycleweap weapon_bfg weapon_disintegrator weapon_railgun weapon_hyperblaster"
+		 " ammo_tesla ammo_trap",
+			"special: quickswitch 4"},
+		{"prefweap weapon_railgun weapon_plasmabeam weapon_boomer weapon_hyperblaster weapon_chaingun"
+		 " weapon_supershotgun weapon_etf_rifle weapon_machinegun weapon_shotgun weapon_blaster",
+			"best safe weapon"},
+		{"prefweap weapon_bfg weapon_disintegrator weapon_phalanx weapon_railgun weapon_rocketlauncher"
+		 " weapon_plasmabeam weapon_boomer weapon_hyperblaster weapon_grenadelauncher weapon_chaingun"
+		 " weapon_proxlauncher ammo_grenades weapon_supershotgun",
+			"best unsafe weapon"},
+		{"centerview", "center view"},
+		{"inven", "inventory"},
+		{"invuse", "use item"},
+		{"invdrop", "drop item"},
+		{"invprev", "prev item"},
+		{"invnext", "next item"},
+		{"cmd help", "help computer"},
+		{"+gyroaction", "gyro off / on"},
+		{"+joyaltselector", "alt buttons modifier"}};
 
 static menuframework_s s_controller_buttons_menu;
 static menuaction_s s_controller_buttons_actions[ARRLEN(controller_bindnames)];
@@ -1597,7 +1617,7 @@ DrawControllerButtonBindingFunc(void *self)
 	if (keys[0] == -1)
 	{
 		Menu_DrawString(a->generic.x + a->generic.parent->x + RCOLUMN_OFFSET * scale,
-				a->generic.y + a->generic.parent->y, "???");
+			a->generic.y + a->generic.parent->y, "???");
 	}
 	else
 	{
@@ -1614,10 +1634,10 @@ DrawControllerButtonBindingFunc(void *self)
 		if (keys[1] != -1)
 		{
 			Menu_DrawString(a->generic.x + a->generic.parent->x + 24 * scale + (x * scale),
-					a->generic.y + a->generic.parent->y, "or");
+				a->generic.y + a->generic.parent->y, "or");
 			Menu_DrawString(a->generic.x + a->generic.parent->x + 48 * scale + (x * scale),
-					a->generic.y + a->generic.parent->y,
-					Key_KeynumToString_Joy(keys[1]));
+				a->generic.y + a->generic.parent->y,
+				Key_KeynumToString_Joy(keys[1]));
 		}
 	}
 }
@@ -1680,7 +1700,7 @@ ControllerButtons_MenuKey(menuframework_s *m, int key)
 			char cmd[1024];
 
 			Com_sprintf(cmd, sizeof(cmd), "bind \"%s\" \"%s\"\n",
-					Key_KeynumToString(key), controller_bindnames[item->generic.localdata[0]][0]);
+				Key_KeynumToString(key), controller_bindnames[item->generic.localdata[0]][0]);
 			Cbuf_InsertText(cmd);
 		}
 
@@ -1719,7 +1739,7 @@ M_Menu_ControllerButtons_f(void)
 
 	ControllerButtons_MenuInit();
 	s_controller_buttons_menu.draw = Default_MenuDraw;
-	s_controller_buttons_menu.key  = ControllerButtons_MenuKey;
+	s_controller_buttons_menu.key = ControllerButtons_MenuKey;
 
 	M_PushMenu(&s_controller_buttons_menu);
 }
@@ -1729,36 +1749,39 @@ M_Menu_ControllerButtons_f(void)
  */
 
 char *controller_alt_bindnames[][2] =
-{
-	{"weapnext", "next weapon"},
-	{"weapprev", "previous weapon"},
-	{"cycleweap weapon_plasmabeam weapon_boomer weapon_chaingun weapon_etf_rifle"
-	 " weapon_machinegun weapon_blaster", "long range: quickswitch 1"},
-	{"cycleweap weapon_supershotgun weapon_shotgun weapon_chainfist",
-	 "close range: quickswitch 2"},
-	{"cycleweap weapon_phalanx weapon_rocketlauncher weapon_proxlauncher"
-	 " weapon_grenadelauncher ammo_grenades", "explosives: quickswitch 3"},
-	{"cycleweap weapon_bfg weapon_disintegrator weapon_railgun weapon_hyperblaster"
-	 " ammo_tesla ammo_trap", "special: quickswitch 4"},
-	{"prefweap weapon_railgun weapon_plasmabeam weapon_boomer weapon_hyperblaster weapon_chaingun"
-	 " weapon_supershotgun weapon_etf_rifle weapon_machinegun weapon_shotgun weapon_blaster",
-	 "best safe weapon"},
-	{"prefweap weapon_bfg weapon_disintegrator weapon_phalanx weapon_railgun weapon_rocketlauncher"
-	 " weapon_plasmabeam weapon_boomer weapon_hyperblaster weapon_grenadelauncher weapon_chaingun"
-	 " weapon_proxlauncher ammo_grenades weapon_supershotgun", "best unsafe weapon"},
-	{"centerview", "center view"},
-	{"inven", "inventory"},
-	{"invuse", "use item"},
-	{"invdrop", "drop item"},
-	{"invprev", "prev item"},
-	{"invnext", "next item"},
-	{"use invulnerability", "use invulnerability"},
-	{"use rebreather", "use rebreather"},
-	{"use environment suit", "use environment suit"},
-	{"use power shield", "use power shield"},
-	{"use quad damage", "use quad damage"},
-	{"cmd help", "help computer"}
-};
+	{
+		{"weapnext", "next weapon"},
+		{"weapprev", "previous weapon"},
+		{"cycleweap weapon_plasmabeam weapon_boomer weapon_chaingun weapon_etf_rifle"
+		 " weapon_machinegun weapon_blaster",
+			"long range: quickswitch 1"},
+		{"cycleweap weapon_supershotgun weapon_shotgun weapon_chainfist",
+			"close range: quickswitch 2"},
+		{"cycleweap weapon_phalanx weapon_rocketlauncher weapon_proxlauncher"
+		 " weapon_grenadelauncher ammo_grenades",
+			"explosives: quickswitch 3"},
+		{"cycleweap weapon_bfg weapon_disintegrator weapon_railgun weapon_hyperblaster"
+		 " ammo_tesla ammo_trap",
+			"special: quickswitch 4"},
+		{"prefweap weapon_railgun weapon_plasmabeam weapon_boomer weapon_hyperblaster weapon_chaingun"
+		 " weapon_supershotgun weapon_etf_rifle weapon_machinegun weapon_shotgun weapon_blaster",
+			"best safe weapon"},
+		{"prefweap weapon_bfg weapon_disintegrator weapon_phalanx weapon_railgun weapon_rocketlauncher"
+		 " weapon_plasmabeam weapon_boomer weapon_hyperblaster weapon_grenadelauncher weapon_chaingun"
+		 " weapon_proxlauncher ammo_grenades weapon_supershotgun",
+			"best unsafe weapon"},
+		{"centerview", "center view"},
+		{"inven", "inventory"},
+		{"invuse", "use item"},
+		{"invdrop", "drop item"},
+		{"invprev", "prev item"},
+		{"invnext", "next item"},
+		{"use invulnerability", "use invulnerability"},
+		{"use rebreather", "use rebreather"},
+		{"use environment suit", "use environment suit"},
+		{"use power shield", "use power shield"},
+		{"use quad damage", "use quad damage"},
+		{"cmd help", "help computer"}};
 
 static menuframework_s s_controller_alt_buttons_menu;
 static menuaction_s s_controller_alt_buttons_actions[ARRLEN(controller_alt_bindnames)];
@@ -1780,7 +1803,7 @@ DrawControllerAltButtonBindingFunc(void *self)
 	if (keys[0] == -1)
 	{
 		Menu_DrawString(a->generic.x + a->generic.parent->x + RCOLUMN_OFFSET * scale,
-				a->generic.y + a->generic.parent->y, "???");
+			a->generic.y + a->generic.parent->y, "???");
 	}
 	else
 	{
@@ -1790,17 +1813,17 @@ DrawControllerAltButtonBindingFunc(void *self)
 		name = Key_KeynumToString_Joy(keys[0]);
 
 		Menu_DrawString(a->generic.x + a->generic.parent->x + RCOLUMN_OFFSET * scale,
-				a->generic.y + a->generic.parent->y, name);
+			a->generic.y + a->generic.parent->y, name);
 
 		x = (int)(Draw_StringWidth(name)); /* optech2: the font's width */
 
 		if (keys[1] != -1)
 		{
 			Menu_DrawString(a->generic.x + a->generic.parent->x + 24 * scale + (x * scale),
-					a->generic.y + a->generic.parent->y, "or");
+				a->generic.y + a->generic.parent->y, "or");
 			Menu_DrawString(a->generic.x + a->generic.parent->x + 48 * scale + (x * scale),
-					a->generic.y + a->generic.parent->y,
-					Key_KeynumToString_Joy(keys[1]));
+				a->generic.y + a->generic.parent->y,
+				Key_KeynumToString_Joy(keys[1]));
 		}
 	}
 }
@@ -1862,10 +1885,10 @@ ControllerAltButtons_MenuKey(menuframework_s *m, int key)
 		if (key >= K_JOY_FIRST_BTN && key < K_JOY_FIRST_BTN_ALT && (keybindings[key] == NULL || strcmp(keybindings[key], "+joyaltselector") != 0))
 		{
 			char cmd[1024];
-			key = key + (K_JOY_FIRST_BTN_ALT - K_JOY_FIRST_BTN);   // change input to its ALT mode
+			key = key + (K_JOY_FIRST_BTN_ALT - K_JOY_FIRST_BTN); // change input to its ALT mode
 
 			Com_sprintf(cmd, sizeof(cmd), "bind \"%s\" \"%s\"\n",
-					Key_KeynumToString(key), controller_alt_bindnames[item->generic.localdata[0]][0]);
+				Key_KeynumToString(key), controller_alt_bindnames[item->generic.localdata[0]][0]);
 			Cbuf_InsertText(cmd);
 		}
 
@@ -1904,7 +1927,7 @@ M_Menu_ControllerAltButtons_f(void)
 
 	ControllerAltButtons_MenuInit();
 	s_controller_alt_buttons_menu.draw = Default_MenuDraw;
-	s_controller_alt_buttons_menu.key  = ControllerAltButtons_MenuKey;
+	s_controller_alt_buttons_menu.key = ControllerAltButtons_MenuKey;
 
 	M_PushMenu(&s_controller_alt_buttons_menu);
 }
@@ -1933,24 +1956,22 @@ static void
 Stick_MenuInit(void)
 {
 	static const char *stick_layouts[] =
-	{
-		"default",
-		"southpaw",
-		"legacy",
-		"legacy southpaw",
-		NULL
-	};
+		{
+			"default",
+			"southpaw",
+			"legacy",
+			"legacy southpaw",
+			NULL};
 
 	static const char *stick_layouts_fs[] =
-	{
-		"default",
-		"southpaw",
-		"legacy",
-		"legacy southpaw",
-		"flick stick",
-		"flick stick spaw",
-		NULL
-	};
+		{
+			"default",
+			"southpaw",
+			"legacy",
+			"legacy southpaw",
+			"flick stick",
+			"flick stick spaw",
+			NULL};
 
 	unsigned short int y = 0, i;
 	float scale = SCR_GetMenuScale();
@@ -2064,7 +2085,7 @@ M_Menu_Stick_f(void)
 
 	Stick_MenuInit();
 	s_sticks_config_menu.draw = Default_MenuDraw;
-	s_sticks_config_menu.key  = Default_MenuKey;
+	s_sticks_config_menu.key = Default_MenuKey;
 
 	M_PushMenu(&s_sticks_config_menu);
 }
@@ -2174,36 +2195,32 @@ static void
 Gyro_MenuInit(void)
 {
 	static const char *gyro_modes[] =
-	{
-		"always off",
-		"off, button enables",
-		"on, button disables",
-		"always on",
-		NULL
-	};
+		{
+			"always off",
+			"off, button enables",
+			"on, button disables",
+			"always on",
+			NULL};
 
 	static const char *gyro_space_choices[] =
-	{
-		"local",
-		"player",
-		"world",
-		NULL
-	};
+		{
+			"local",
+			"player",
+			"world",
+			NULL};
 
 	static const char *gyro_local_roll_choices[] =
-	{
-		"off",
-		"on",
-		"on, invert",
-		NULL
-	};
+		{
+			"off",
+			"on",
+			"on, invert",
+			NULL};
 
 	static const char *onoff_names[] =
-	{
-		"off",
-		"on",
-		NULL
-	};
+		{
+			"off",
+			"on",
+			NULL};
 
 	unsigned short int y = 0;
 	float scale = SCR_GetMenuScale();
@@ -2227,7 +2244,7 @@ Gyro_MenuInit(void)
 	s_gyro_space_box.itemnames = gyro_space_choices;
 	s_gyro_space_box.curvalue =
 		ClampCvar(GYRO_SPACE_LOCAL, GYRO_SPACE_WORLD,
-				  Cvar_VariableValue("gyro_space"));
+			Cvar_VariableValue("gyro_space"));
 
 	if (s_gyro_space_box.curvalue == GYRO_SPACE_LOCAL)
 	{
@@ -2239,7 +2256,7 @@ Gyro_MenuInit(void)
 		s_gyro_local_roll_box.itemnames = gyro_local_roll_choices;
 		s_gyro_local_roll_box.curvalue =
 			ClampCvar(GYRO_LOCAL_ROLL_OFF, GYRO_LOCAL_ROLL_INVERT,
-					  Cvar_VariableValue("gyro_local_roll"));
+				Cvar_VariableValue("gyro_local_roll"));
 	}
 
 	s_gyro_yawsensitivity_slider.generic.type = MTYPE_SLIDER;
@@ -2382,7 +2399,7 @@ M_Menu_Gyro_f(void)
 
 	Gyro_MenuInit();
 	s_gyro_menu.draw = Default_MenuDraw;
-	s_gyro_menu.key  = Default_MenuKey;
+	s_gyro_menu.key = Default_MenuKey;
 
 	M_PushMenu(&s_gyro_menu);
 }
@@ -2462,19 +2479,17 @@ static void
 Joy_MenuInit(void)
 {
 	static const char *yesno_names[] =
-	{
-		"no",
-		"yes",
-		NULL
-	};
+		{
+			"no",
+			"yes",
+			NULL};
 
 	static const char *custom_names[] =
-	{
-		"",
-		"custom",
-		"",
-		NULL
-	};
+		{
+			"",
+			"custom",
+			"",
+			NULL};
 
 	extern qboolean show_haptic;
 	unsigned short int y = 0;
@@ -2590,7 +2605,8 @@ Joy_MenuInit(void)
 	s_joy_invertpitch_box.curvalue = (Cvar_VariableValue("joy_pitchspeed") < 0);
 	Menu_AddItem(&s_joy_menu, (void *)&s_joy_invertpitch_box);
 
-	if (show_haptic) {
+	if (show_haptic)
+	{
 		s_joy_haptic_slider.generic.type = MTYPE_SLIDER;
 		s_joy_haptic_slider.generic.x = 0;
 		s_joy_haptic_slider.generic.y = (y += 20);
@@ -2645,7 +2661,7 @@ M_Menu_Joy_f(void)
 
 	Joy_MenuInit();
 	s_joy_menu.draw = Default_MenuDraw;
-	s_joy_menu.key  = Default_MenuKey;
+	s_joy_menu.key = Default_MenuKey;
 
 	M_PushMenu(&s_joy_menu);
 }
@@ -2683,15 +2699,15 @@ static void
 CrosshairColorFunc(void *unused)
 {
 	static const float color_values[][3] =
-	{
-		{1.0f, 1.0f, 1.0f},  /* white */
-		{1.0f, 0.0f, 0.0f},  /* red */
-		{0.0f, 1.0f, 0.0f},  /* green */
-		{0.0f, 0.0f, 1.0f},  /* blue */
-		{1.0f, 1.0f, 0.0f},  /* yellow */
-		{0.0f, 1.0f, 1.0f},  /* cyan */
-		{1.0f, 0.0f, 1.0f},  /* magenta */
-		{1.0f, 0.5f, 0.0f},  /* orange */
+		{
+			{1.0f, 1.0f, 1.0f}, /* white */
+			{1.0f, 0.0f, 0.0f}, /* red */
+			{0.0f, 1.0f, 0.0f}, /* green */
+			{0.0f, 0.0f, 1.0f}, /* blue */
+			{1.0f, 1.0f, 0.0f}, /* yellow */
+			{0.0f, 1.0f, 1.0f}, /* cyan */
+			{1.0f, 0.0f, 1.0f}, /* magenta */
+			{1.0f, 0.5f, 0.0f}, /* orange */
 	};
 
 	int idx = s_options_crosshair_color_box.curvalue;
@@ -2752,15 +2768,15 @@ ControlsSetMenuItemValues(void)
 	/* Match crosshair color cvars to a preset index */
 	{
 		static const float color_values[][3] =
-		{
-			{1.0f, 1.0f, 1.0f},  /* white */
-			{1.0f, 0.0f, 0.0f},  /* red */
-			{0.0f, 1.0f, 0.0f},  /* green */
-			{0.0f, 0.0f, 1.0f},  /* blue */
-			{1.0f, 1.0f, 0.0f},  /* yellow */
-			{0.0f, 1.0f, 1.0f},  /* cyan */
-			{1.0f, 0.0f, 1.0f},  /* magenta */
-			{1.0f, 0.5f, 0.0f},  /* orange */
+			{
+				{1.0f, 1.0f, 1.0f}, /* white */
+				{1.0f, 0.0f, 0.0f}, /* red */
+				{0.0f, 1.0f, 0.0f}, /* green */
+				{0.0f, 0.0f, 1.0f}, /* blue */
+				{1.0f, 1.0f, 0.0f}, /* yellow */
+				{0.0f, 1.0f, 1.0f}, /* cyan */
+				{1.0f, 0.0f, 1.0f}, /* magenta */
+				{1.0f, 0.5f, 0.0f}, /* orange */
 		};
 		float r = Cvar_VariableValue("crosshair_color_r");
 		float g = Cvar_VariableValue("crosshair_color_g");
@@ -2857,7 +2873,7 @@ ConsoleFunc(void *unused)
 	cls.key_dest = key_console;
 
 	if ((Cvar_VariableValue("maxclients") == 1) &&
-			Com_ServerState())
+		Com_ServerState())
 	{
 		Cvar_Set("paused", "1");
 	}
@@ -2866,7 +2882,7 @@ ConsoleFunc(void *unused)
 static void
 UpdateSoundBackendFunc(void *unused)
 {
-	Cvar_Set("s_openal", (s_options_quality_list.curvalue == 0)? "1":"0" );
+	Cvar_Set("s_openal", (s_options_quality_list.curvalue == 0) ? "1" : "0");
 
 	Menu_StartPopup(&m_popup,
 		"Restarting the sound system. This\n"
@@ -2887,54 +2903,48 @@ Options_MenuInit(void)
 	extern qboolean show_gamepad;
 
 	static const char *ogg_shuffle_items[] =
-	{
-		"default",
-		"play once",
-		"sequential",
-		"random",
-		NULL
-	};
+		{
+			"default",
+			"play once",
+			"sequential",
+			"random",
+			NULL};
 
 	static const char *able_items[] =
-	{
-		"disabled",
-		"enabled",
-		NULL
-	};
+		{
+			"disabled",
+			"enabled",
+			NULL};
 
 	static const char *sound_items[] =
-	{
-		"openal", "sdl", NULL
-	};
+		{
+			"openal", "sdl", NULL};
 
 	static const char *yesno_names[] =
-	{
-		"no",
-		"yes",
-		NULL
-	};
+		{
+			"no",
+			"yes",
+			NULL};
 
 	static const char *crosshair_names[] =
-	{
-		"none",
-		"cross",
-		"dot",
-		"angle",
-		NULL
-	};
+		{
+			"none",
+			"cross",
+			"dot",
+			"angle",
+			NULL};
 
 	static const char *crosshair_color_names[] =
-	{
-		"white",
-		"red",
-		"green",
-		"blue",
-		"yellow",
-		"cyan",
-		"magenta",
-		"orange",
-		NULL
-	};
+		{
+			"white",
+			"red",
+			"green",
+			"blue",
+			"yellow",
+			"cyan",
+			"magenta",
+			"orange",
+			NULL};
 
 	float scale = SCR_GetMenuScale();
 	unsigned short int y = 0;
@@ -3120,7 +3130,7 @@ M_Menu_Options_f(void)
 
 	Options_MenuInit();
 	s_options_menu.draw = Default_MenuDraw;
-	s_options_menu.key  = Default_MenuKey;
+	s_options_menu.key = Default_MenuKey;
 
 	M_PushMenu(&s_options_menu);
 }
@@ -3491,8 +3501,7 @@ static const char *idcredits[] = {
 	"Inc. All other trademarks and trade",
 	"names are properties of their",
 	"respective owners.",
-	NULL
-};
+	NULL};
 
 static void
 M_Credits_Draw(menuframework_s *m)
@@ -3503,10 +3512,9 @@ M_Credits_Draw(menuframework_s *m)
 	/* draw the credits */
 	for (
 		i = 0,
-		y = (int)(viddef.height / scale - ((cls.realtime - credits_start_time) / 40.0F));
+	   y = (int)(viddef.height / scale - ((cls.realtime - credits_start_time) / 40.0F));
 		credits[i] && y < viddef.height / scale;
-		y += 10, i++
-		)
+		y += 10, i++)
 	{
 		int x, stringoffset = 0;
 		int bold = false;
@@ -3587,7 +3595,7 @@ M_CreditsStart(const char *file_name)
 			{
 				// no credits any more
 				// move one step futher for set NULL
-				n ++;
+				n++;
 				break;
 			}
 		}
@@ -3650,8 +3658,8 @@ M_Menu_Credits_f(void)
 
 	M_CreditsStart("credits");
 
-	s_credits.draw  = M_Credits_Draw;
-	s_credits.key   = M_Credits_Key;
+	s_credits.draw = M_Credits_Draw;
+	s_credits.key = M_Credits_Key;
 	s_credits.close = M_Credits_Close;
 
 	M_PushMenu(&s_credits);
@@ -3915,7 +3923,7 @@ M_Menu_Mods_f(void)
 
 	Mods_MenuInit();
 	s_mods_menu.draw = Default_MenuDraw;
-	s_mods_menu.key  = Default_MenuKey;
+	s_mods_menu.key = Default_MenuKey;
 
 	M_PushMenu(&s_mods_menu);
 }
@@ -3999,7 +4007,7 @@ typedef struct
 } mapdb_map_t;
 
 static char *
-LevelSelectParseMapDBEpisodes(char* s, mapdb_episode_t **episodes, int *count)
+LevelSelectParseMapDBEpisodes(char *s, mapdb_episode_t **episodes, int *count)
 {
 	int curr = 0;
 
@@ -4079,8 +4087,8 @@ LevelSelectParseMapDBEpisodes(char* s, mapdb_episode_t **episodes, int *count)
 	return s;
 }
 
-static char*
-LevelSelectParseMapDBMaps(char* s, mapdb_map_t **maps, int *count)
+static char *
+LevelSelectParseMapDBMaps(char *s, mapdb_map_t **maps, int *count)
 {
 	int curr = 0;
 
@@ -4109,7 +4117,7 @@ LevelSelectParseMapDBMaps(char* s, mapdb_map_t **maps, int *count)
 		}
 		else if (!strcmp(token, "}") || !strcmp(token, "},"))
 		{
-			 mapdb_map_t *tmp;
+			mapdb_map_t *tmp;
 
 			curr++;
 			tmp = realloc(*maps, sizeof(**maps) * (curr + 1));
@@ -4124,9 +4132,9 @@ LevelSelectParseMapDBMaps(char* s, mapdb_map_t **maps, int *count)
 			memset((*maps) + curr, 0, sizeof(**maps));
 		}
 		else if (!strcmp(token, "bsp") ||
-			!strcmp(token, "title") ||
-			!strcmp(token, "sp") ||
-			!strcmp(token, "episode"))
+				 !strcmp(token, "title") ||
+				 !strcmp(token, "sp") ||
+				 !strcmp(token, "episode"))
 		{
 			/* Ignored for now:
 			 * - "ctf"
@@ -4177,7 +4185,7 @@ LevelSelectParseMapDBMaps(char* s, mapdb_map_t **maps, int *count)
 }
 
 static void
-LevelSelectParseMapDB(char* s, mapdb_episode_t **episodes, int *episodes_num,
+LevelSelectParseMapDB(char *s, mapdb_episode_t **episodes, int *episodes_num,
 	mapdb_map_t **maps, int *maps_num)
 {
 	const char *token;
@@ -4491,7 +4499,7 @@ LevelSelect_SetStatusBar(campaign_t *c)
 	if (cname)
 	{
 		if (snprintf(s_ls_status, sizeof(s_ls_status), "%s: %s",
-			cname, lname) >= sizeof(s_ls_status))
+				cname, lname) >= sizeof(s_ls_status))
 		{
 			strcpy(s_ls_status + (sizeof(s_ls_status) - 4), "...");
 		}
@@ -4499,7 +4507,7 @@ LevelSelect_SetStatusBar(campaign_t *c)
 	else
 	{
 		if (snprintf(s_ls_status, sizeof(s_ls_status), "%s",
-			lname) >= sizeof(s_ls_status))
+				lname) >= sizeof(s_ls_status))
 		{
 			strcpy(s_ls_status + (sizeof(s_ls_status) - 4), "...");
 		}
@@ -5008,13 +5016,12 @@ M_Menu_Game_f(void)
 	}
 
 	Game_MenuInit();
-	s_game_menu.draw  = Default_MenuDraw;
-	s_game_menu.key   = Default_MenuKey;
+	s_game_menu.draw = Default_MenuDraw;
+	s_game_menu.key = Default_MenuKey;
 
 	M_PushMenu(&s_game_menu);
 	m_game_cursor = 1;
 }
-
 
 /*
  * LOADGAME MENU
@@ -5082,7 +5089,7 @@ PromptDeleteSaveFunc(menuframework_s *m)
 
 	if (menukeyitem_delete)
 	{
-		Menu_SetStatusBar( m, "are you sure you want to delete? y\\n" );
+		Menu_SetStatusBar(m, "are you sure you want to delete? y\\n");
 	}
 }
 
@@ -5095,19 +5102,19 @@ ExecDeleteSaveFunc(menuframework_s *m, int menu_key)
 	if (menu_key == K_ENTER || menu_key == 'y' || menu_key == 'Y')
 	{
 		char name[MAX_OSPATH] = {0};
-		if (item->localdata[0] == -1)	// quicksave
+		if (item->localdata[0] == -1) // quicksave
 		{
 			Com_sprintf(name, sizeof(name), "%s/save/quick/", FS_Gamedir());
 		}
 		else
 		{
 			Com_sprintf(name, sizeof(name), "%s/save/save%d/", FS_Gamedir(),
-						item->localdata[0]);
+				item->localdata[0]);
 		}
 		Sys_RemoveDir(name);
 		return true;
 	}
-	Menu_SetStatusBar( m, m_loadsave_statusbar );
+	Menu_SetStatusBar(m, m_loadsave_statusbar);
 	return false;
 }
 
@@ -5293,9 +5300,9 @@ LoadSave_AdjustPage(int dir)
 	{
 		const char *str;
 		str = va("%c%d%c",
-				i == m_loadsave_page ? '[' : ' ',
-				i + 1,
-				i == m_loadsave_page ? ']' : ' ');
+			i == m_loadsave_page ? '[' : ' ',
+			i + 1,
+			i == m_loadsave_page ? ']' : ' ');
 
 		if (strlen(m_loadsave_statusbar) + strlen(str) >=
 			sizeof(m_loadsave_statusbar))
@@ -5443,42 +5450,42 @@ LoadGame_MenuKey(menuframework_s *m, int key)
 
 	switch (menu_key)
 	{
-	case K_UPARROW:
-		if (m->cursor == 0)
-		{
+		case K_UPARROW:
+			if (m->cursor == 0)
+			{
+				LoadSave_AdjustPage(-1);
+				LoadGame_MenuInit();
+			}
+			break;
+
+		case K_DOWNARROW:
+			if (m->cursor == m->nitems - 1)
+			{
+				LoadSave_AdjustPage(1);
+				LoadGame_MenuInit();
+			}
+			break;
+
+		case K_LEFTARROW:
 			LoadSave_AdjustPage(-1);
 			LoadGame_MenuInit();
-		}
-		break;
+			return menu_move_sound;
 
-	case K_DOWNARROW:
-		if (m->cursor == m->nitems - 1)
-		{
+		case K_RIGHTARROW:
 			LoadSave_AdjustPage(1);
 			LoadGame_MenuInit();
-		}
-		break;
+			return menu_move_sound;
 
-	case K_LEFTARROW:
-		LoadSave_AdjustPage(-1);
-		LoadGame_MenuInit();
-		return menu_move_sound;
+		case K_DEL:
+		case K_BACKSPACE:
+			PromptDeleteSaveFunc(m);
+			return menu_move_sound;
 
-	case K_RIGHTARROW:
-		LoadSave_AdjustPage(1);
-		LoadGame_MenuInit();
-		return menu_move_sound;
-
-	case K_DEL:
-	case K_BACKSPACE:
-		PromptDeleteSaveFunc(m);
-		return menu_move_sound;
-
-	default:
-		/* optech2: the save menu has no restart entry */
-		s_savegame_menu.cursor = s_loadgame_menu.cursor - s_loadgame_first_slot;
-		s_savegame_menu.cursor = s_savegame_menu.cursor < 0 ? 0 : s_savegame_menu.cursor;
-		break;
+		default:
+			/* optech2: the save menu has no restart entry */
+			s_savegame_menu.cursor = s_loadgame_menu.cursor - s_loadgame_first_slot;
+			s_savegame_menu.cursor = s_savegame_menu.cursor < 0 ? 0 : s_savegame_menu.cursor;
+			break;
 	}
 
 	return Default_MenuKey(m, key);
@@ -5501,7 +5508,7 @@ M_Menu_LoadGame_f(void)
 		s_loadgame_menu.cursor = 0;
 	}
 	s_loadgame_menu.draw = Default_MenuDraw;
-	s_loadgame_menu.key  = LoadGame_MenuKey;
+	s_loadgame_menu.key = LoadGame_MenuKey;
 
 	M_PushMenu(&s_loadgame_menu);
 }
@@ -5604,40 +5611,40 @@ SaveGame_MenuKey(menuframework_s *m, int key)
 
 	switch (menu_key)
 	{
-	case K_UPARROW:
-		if (m->cursor == 0)
-		{
+		case K_UPARROW:
+			if (m->cursor == 0)
+			{
+				LoadSave_AdjustPage(-1);
+				SaveGame_MenuInit();
+			}
+			break;
+
+		case K_DOWNARROW:
+			if (m->cursor == m->nitems - 1)
+			{
+				LoadSave_AdjustPage(1);
+				SaveGame_MenuInit();
+			}
+			break;
+
+		case K_LEFTARROW:
 			LoadSave_AdjustPage(-1);
 			SaveGame_MenuInit();
-		}
-		break;
+			return menu_move_sound;
 
-	case K_DOWNARROW:
-		if (m->cursor == m->nitems - 1)
-		{
+		case K_RIGHTARROW:
 			LoadSave_AdjustPage(1);
 			SaveGame_MenuInit();
-		}
-		break;
+			return menu_move_sound;
 
-	case K_LEFTARROW:
-		LoadSave_AdjustPage(-1);
-		SaveGame_MenuInit();
-		return menu_move_sound;
+		case K_DEL:
+		case K_BACKSPACE:
+			PromptDeleteSaveFunc(m);
+			return menu_move_sound;
 
-	case K_RIGHTARROW:
-		LoadSave_AdjustPage(1);
-		SaveGame_MenuInit();
-		return menu_move_sound;
-
-	case K_DEL:
-	case K_BACKSPACE:
-		PromptDeleteSaveFunc(m);
-		return menu_move_sound;
-
-	default:
-		s_loadgame_menu.cursor = s_savegame_menu.cursor + s_loadgame_first_slot; /* optech2 */
-		break;
+		default:
+			s_loadgame_menu.cursor = s_savegame_menu.cursor + s_loadgame_first_slot; /* optech2 */
+			break;
 	}
 
 	return Default_MenuKey(m, key);
@@ -5659,7 +5666,7 @@ M_Menu_SaveGame_f(void)
 	LoadSave_AdjustPage(0);
 	SaveGame_MenuInit();
 	s_savegame_menu.draw = Default_MenuDraw;
-	s_savegame_menu.key  = SaveGame_MenuKey;
+	s_savegame_menu.key = SaveGame_MenuKey;
 
 	M_PushMenu(&s_savegame_menu);
 }
@@ -5716,9 +5723,9 @@ M_AddToServerList(netadr_t adr, const char *info)
 
 	local_server_netadr[m_num_servers] = adr;
 	Q_strlcpy(local_server_names[m_num_servers], info,
-			sizeof(local_server_names[m_num_servers]));
+		sizeof(local_server_names[m_num_servers]));
 	Q_strlcpy(local_server_netadr_strings[m_num_servers], s,
-			sizeof(local_server_netadr_strings[m_num_servers]));
+		sizeof(local_server_netadr_strings[m_num_servers]));
 	m_num_servers++;
 
 	/* optech2: the data join server page shows it: build it again */
@@ -5766,7 +5773,7 @@ JoinServerFunc(void *self)
 	}
 
 	Com_sprintf(buffer, sizeof(buffer), "connect %s\n",
-				NET_AdrToString(local_server_netadr[index]));
+		NET_AdrToString(local_server_netadr[index]));
 	Cbuf_AddText(buffer);
 	M_ForceMenuOff();
 }
@@ -5894,7 +5901,7 @@ M_Menu_JoinServer_f(void)
 
 	JoinServer_MenuInit();
 	s_joinserver_menu.draw = Default_MenuDraw;
-	s_joinserver_menu.key  = Default_MenuKey;
+	s_joinserver_menu.key = Default_MenuKey;
 
 	M_PushMenu(&s_joinserver_menu);
 }
@@ -5944,16 +5951,15 @@ GetStartSpot(const char *startmap)
 	const char **s;
 
 	static const char *spots[] =
-	{
-		"bunk1", "start",
-		"mintro", "start",
-		"fact1", "start",
-		"power1", "pstart",
-		"biggun", "bstart",
-		"hangar1", "unitstart",
-		"city1", "unitstart",
-		"boss1", "bosstart"
-	};
+		{
+			"bunk1", "start",
+			"mintro", "start",
+			"fact1", "start",
+			"power1", "pstart",
+			"biggun", "bstart",
+			"hangar1", "unitstart",
+			"city1", "unitstart",
+			"boss1", "bosstart"};
 
 	for (s = spots; s < ARREND(spots); s += 2)
 	{
@@ -6210,7 +6216,7 @@ GetMapsDBList(void)
 
 			/* now we have both bsp and title, build entry */
 			if (snprintf(scratch, sizeof(scratch),
-				"%.*s\n%s", 63, longname, shortname) < sizeof(scratch))
+					"%.*s\n%s", 63, longname, shortname) < sizeof(scratch))
 			{
 				StrList_Append(&list, scratch);
 			}
@@ -6251,7 +6257,7 @@ MapsInLst(void)
 			}
 
 			if (Q_strlcpy(shortname, s,
-				sizeof(shortname)) >= sizeof(shortname))
+					sizeof(shortname)) >= sizeof(shortname))
 			{
 				continue;
 			}
@@ -6265,8 +6271,8 @@ MapsInLst(void)
 			}
 
 			if (snprintf(scratch, sizeof(scratch),
-				"%.*s\n%s",
-				63, s, shortname) < sizeof(scratch))
+					"%.*s\n%s",
+					63, s, shortname) < sizeof(scratch))
 			{
 				StrList_Append(&list, scratch);
 			}
@@ -6303,12 +6309,12 @@ MapsInFolder(strlist_t *maps)
 
 		len = strlen(list.data[i]);
 		/* maps/ + .bsp */
-		if (len <= 9 || len > (63+9))
+		if (len <= 9 || len > (63 + 9))
 		{
 			continue;
 		}
 
-		list.data[i][len - 4]  = '\0';
+		list.data[i][len - 4] = '\0';
 
 		s = list.data[i] + 5;
 
@@ -6318,7 +6324,7 @@ MapsInFolder(strlist_t *maps)
 		}
 
 		if (snprintf(scratch, sizeof(scratch), "%s\n%s",
-			s, s) < sizeof(scratch))
+				s, s) < sizeof(scratch))
 		{
 			StrList_Append(maps, scratch);
 		}
@@ -6333,13 +6339,12 @@ StartServer_MenuInit(void)
 	int y;
 
 	static const char *dm_coop_names[] =
-	{
-		"deathmatch",
-		"cooperative",
-		"tag",
-		"ctf",
-		NULL
-	};
+		{
+			"deathmatch",
+			"cooperative",
+			"tag",
+			"ctf",
+			NULL};
 
 	float scale = SCR_GetMenuScale();
 
@@ -6498,7 +6503,7 @@ M_Menu_StartServer_f(void)
 
 	StartServer_MenuInit();
 	s_startserver_menu.draw = Default_MenuDraw;
-	s_startserver_menu.key  = Default_MenuKey;
+	s_startserver_menu.key = Default_MenuKey;
 
 	M_PushMenu(&s_startserver_menu);
 }
@@ -6688,15 +6693,15 @@ DMFlagCallback(void *self)
 	{
 		if (f == &s_no_mines_box)
 		{
-			bit = DF_NO_MINES;			/* Equivalent to DF_CTF_FORCEJOIN in CTF */
+			bit = DF_NO_MINES; /* Equivalent to DF_CTF_FORCEJOIN in CTF */
 		}
 		else if (f == &s_no_nukes_box)
 		{
-			bit = DF_NO_NUKES;			/* Equivalent to DF_CTF_NO_TECH   in CTF */
+			bit = DF_NO_NUKES; /* Equivalent to DF_CTF_NO_TECH   in CTF */
 		}
 		else if (f == &s_stack_double_box)
 		{
-			bit = DF_NO_STACK_DOUBLE;	/* Equivalent to DF_ARMOR_PROTECT in CTF */
+			bit = DF_NO_STACK_DOUBLE; /* Equivalent to DF_ARMOR_PROTECT in CTF */
 		}
 	}
 
@@ -6717,21 +6722,19 @@ setvalue:
 	Cvar_SetValue("dmflags", (float)flags);
 
 	Com_sprintf(dmoptions_statusbar, sizeof(dmoptions_statusbar),
-				"dmflags = %d", flags);
+		"dmflags = %d", flags);
 }
 
 static void
 DMOptions_MenuInit(void)
 {
 	static const char *yes_no_names[] =
-	{
-		"no", "yes", NULL
-	};
+		{
+			"no", "yes", NULL};
 
 	static const char *teamplay_names[] =
-	{
-		"disabled", "by skin", "by model", NULL
-	};
+		{
+			"disabled", "by skin", "by model", NULL};
 
 	int dmflags = Cvar_VariableValue("dmflags");
 	unsigned short int y = 0;
@@ -6985,7 +6988,7 @@ M_Menu_DMOptions_f(void)
 
 	DMOptions_MenuInit();
 	s_dmoptions_menu.draw = Default_MenuDraw;
-	s_dmoptions_menu.key  = Default_MenuKey;
+	s_dmoptions_menu.key = Default_MenuKey;
 
 	M_PushMenu(&s_dmoptions_menu);
 }
@@ -7045,9 +7048,8 @@ static void
 DownloadOptions_MenuInit(void)
 {
 	static const char *yes_no_names[] =
-	{
-		"no", "yes", NULL
-	};
+		{
+			"no", "yes", NULL};
 
 	unsigned short int y = 0;
 	float scale = SCR_GetMenuScale();
@@ -7070,9 +7072,9 @@ DownloadOptions_MenuInit(void)
 
 #ifdef USE_CURL
 	s_allow_download_http_box.generic.type = MTYPE_SPINCONTROL;
-	s_allow_download_http_box.generic.x	= 0;
-	s_allow_download_http_box.generic.y	= y += 20;
-	s_allow_download_http_box.generic.name	= "http downloading";
+	s_allow_download_http_box.generic.x = 0;
+	s_allow_download_http_box.generic.y = y += 20;
+	s_allow_download_http_box.generic.name = "http downloading";
 	s_allow_download_http_box.generic.callback = DownloadCallback;
 	s_allow_download_http_box.itemnames = yes_no_names;
 	s_allow_download_http_box.curvalue = (Cvar_VariableValue("cl_http_downloads") != 0);
@@ -7147,7 +7149,7 @@ M_Menu_DownloadOptions_f(void)
 
 	DownloadOptions_MenuInit();
 	s_downloadoptions_menu.draw = Default_MenuDraw;
-	s_downloadoptions_menu.key  = Default_MenuKey;
+	s_downloadoptions_menu.key = Default_MenuKey;
 
 	M_PushMenu(&s_downloadoptions_menu);
 }
@@ -7217,8 +7219,8 @@ M_Menu_AddressBook_f(void)
 	}
 
 	AddressBook_MenuInit();
-	s_addressbook_menu.draw  = Default_MenuDraw;
-	s_addressbook_menu.key   = Default_MenuKey;
+	s_addressbook_menu.draw = Default_MenuDraw;
+	s_addressbook_menu.key = Default_MenuKey;
 	s_addressbook_menu.close = AddressBook_MenuClose;
 
 	M_PushMenu(&s_addressbook_menu);
@@ -7250,7 +7252,7 @@ static char player_icon_path[MAX_QPATH];
 
 static int rate_tbl[] = {2500, 3200, 5000, 10000, 25000};
 static const char *rate_names[] = {"28.8 Modem", "33.6 Modem", "Single ISDN",
-								   "Dual ISDN/Cable", "T1/LAN", "User defined", NULL};
+	"Dual ISDN/Cable", "T1/LAN", "User defined", NULL};
 
 static const cvar_t *model_preview_start = NULL;
 static const cvar_t *model_preview_end = NULL;
@@ -7319,7 +7321,7 @@ SkinCallback(void *unused)
 
 	if (!mdl || !img ||
 		snprintf(player_icon_path, sizeof(player_icon_path),
-			"/players/%s/%s_i.pcx", mdl,img) >= sizeof(player_icon_path))
+			"/players/%s/%s_i.pcx", mdl, img) >= sizeof(player_icon_path))
 	{
 		*player_icon_path = '\0';
 	}
@@ -7376,10 +7378,10 @@ IconOfSkinExists(const char *skin, const strlist_t *files, const char *ext)
 
 // qsort directory name compare function
 static int
-dircmp_func(const void* _a, const void* _b)
+dircmp_func(const void *_a, const void *_b)
 {
-	const char* a = strrchr(*(const char**)_a, '/') + 1;
-	const char* b = strrchr(*(const char**)_b, '/') + 1;
+	const char *a = strrchr(*(const char **)_a, '/') + 1;
+	const char *b = strrchr(*(const char **)_b, '/') + 1;
 
 	// sort by male, female, then alphabetical
 	if (strcmp(a, "male") == 0)
@@ -7471,7 +7473,7 @@ PlayerDirectoryList(void)
 	/* sort them male, female, alphabetical */
 	if (list.num > 2)
 	{
-		qsort(list.data, list.num - 1, sizeof(char*), dircmp_func);
+		qsort(list.data, list.num - 1, sizeof(char *), dircmp_func);
 	}
 
 	return list;
@@ -7486,7 +7488,7 @@ SkinsInDir(strlist_t *sl, const char *dirname, const char *ext)
 	int i;
 
 	if (snprintf(findname, sizeof(findname), "%s/*.%s",
-		dirname, ext) >= sizeof(findname))
+			dirname, ext) >= sizeof(findname))
 	{
 		return;
 	}
@@ -7531,18 +7533,17 @@ PlayerModelList(const strlist_t *dirs)
 
 		s = dirs->data[i];
 
-		if (!s || (
-			!FS_FileExists(va("%s/tris.fm", s)) &&
-			!FS_FileExists(va("%s/tris.dkm", s)) &&
-			!FS_FileExists(va("%s/tris.def", s)) &&
-			!FS_FileExists(va("%s/tris.md2", s)) &&
-			!FS_FileExists(va("%s/tris.md3", s)) &&
-			!FS_FileExists(va("%s/tris.mdr", s)) &&
-			!FS_FileExists(va("%s/tris.md5mesh", s)) &&
-			!FS_FileExists(va("%s/tris.mdx", s)) &&
-			!FS_FileExists(va("%s/tris.mdl", s)) &&
-			!FS_FileExists(va("%s/tris.ctc", s)) &&
-			!FS_FileExists(va("%s/tris.obj", s))))
+		if (!s || (!FS_FileExists(va("%s/tris.fm", s)) &&
+					  !FS_FileExists(va("%s/tris.dkm", s)) &&
+					  !FS_FileExists(va("%s/tris.def", s)) &&
+					  !FS_FileExists(va("%s/tris.md2", s)) &&
+					  !FS_FileExists(va("%s/tris.md3", s)) &&
+					  !FS_FileExists(va("%s/tris.mdr", s)) &&
+					  !FS_FileExists(va("%s/tris.md5mesh", s)) &&
+					  !FS_FileExists(va("%s/tris.mdx", s)) &&
+					  !FS_FileExists(va("%s/tris.mdl", s)) &&
+					  !FS_FileExists(va("%s/tris.ctc", s)) &&
+					  !FS_FileExists(va("%s/tris.obj", s))))
 		{
 			continue;
 		}
@@ -7604,9 +7605,8 @@ PlayerModelList(const strlist_t *dirs)
 
 		if (sl->num > 1)
 		{
-			qsort(sl->data, sl->num, sizeof(char*), Q_sort_stricmp);
+			qsort(sl->data, sl->num, sizeof(char *), Q_sort_stricmp);
 		}
-
 
 		StrList_Compress(sl);
 
@@ -7763,8 +7763,8 @@ PlayerConfig_MenuInit(void)
 {
 	extern cvar_t *name;
 	const extern cvar_t *skin;
-	const cvar_t *hand = Cvar_Get( "hand", "0", CVAR_USERINFO | CVAR_ARCHIVE );
-	static const char *handedness[] = { "right", "left", "center", NULL};
+	const cvar_t *hand = Cvar_Get("hand", "0", CVAR_USERINFO | CVAR_ARCHIVE);
+	static const char *handedness[] = {"right", "left", "center", NULL};
 	char mdlname[MAX_QPATH];
 	const char *imgname;
 	char *slash;
@@ -7840,7 +7840,7 @@ PlayerConfig_MenuInit(void)
 	s_player_model_box.generic.callback = ModelCallback;
 	s_player_model_box.generic.cursor_offset = -48;
 	s_player_model_box.curvalue = mdlindex;
-	s_player_model_box.itemnames = (const char**)s_modelname.data;
+	s_player_model_box.itemnames = (const char **)s_modelname.data;
 
 	s_player_skin_title.generic.type = MTYPE_SEPARATOR;
 	s_player_skin_title.generic.name = "skin";
@@ -8025,7 +8025,7 @@ PlayerConfig_ModelDraw(void)
 		entities[i].oldframe = 0;
 		entities[i].backlerp = 0.0;
 		// one full turn is 3s = 3000ms => 3000/360 deg per millisecond
-		entities[i].angles[1] = (float)curTime/(3000.0f/360.0f);
+		entities[i].angles[1] = (float)curTime / (3000.0f / 360.0f);
 	}
 
 	PlayerConfig_AnimateModel(entities, 2, curTime);
@@ -8037,8 +8037,8 @@ PlayerConfig_ModelDraw(void)
 	refdef.rdflags = RDF_NOWORLDMODEL;
 
 	M_DrawTextBox(((int)(refdef.x) * (320.0F / viddef.width) - 8),
-	  (int)((viddef.height / 2) * (240.0F / viddef.height) - 77),
-	  refdef.width / (8 * scale), refdef.height / (8 * scale));
+		(int)((viddef.height / 2) * (240.0F / viddef.height) - 77),
+		refdef.width / (8 * scale), refdef.height / (8 * scale));
 	refdef.height += 4 * scale;
 
 	R_RenderFrame(&refdef);
@@ -8054,7 +8054,7 @@ PlayerConfig_MenuDraw(menuframework_s *m)
 static void
 PlayerConfig_MenuClose(menuframework_s *m)
 {
-	const char* name;
+	const char *name;
 	const char *mdl, *img;
 
 	name = s_player_name_field.buffer;
@@ -8070,7 +8070,7 @@ PlayerConfig_MenuClose(menuframework_s *m)
 		Cvar_Set("skin", skin);
 	}
 
-	PlayerModelFree();          // free player skins, models and directories
+	PlayerModelFree(); // free player skins, models and directories
 }
 
 static void
@@ -8090,8 +8090,8 @@ M_Menu_PlayerConfig_f(void)
 
 	Menu_SetStatusBar(&s_multiplayer_menu, NULL);
 	s_player_config_menu.style_right = -8; /* optech2: the model is drawn right of the middle */
-	s_player_config_menu.draw  = PlayerConfig_MenuDraw;
-	s_player_config_menu.key   = Default_MenuKey;
+	s_player_config_menu.draw = PlayerConfig_MenuDraw;
+	s_player_config_menu.key = Default_MenuKey;
 	s_player_config_menu.close = PlayerConfig_MenuClose;
 
 	M_PushMenu(&s_player_config_menu);
@@ -8109,21 +8109,21 @@ M_Quit_Key(menuframework_s *m, int key)
 	int menu_key = Key_GetMenuKey(key);
 	switch (menu_key)
 	{
-	case K_ESCAPE:
-	case 'n':
-	case 'N':
-		M_PopMenu(false);
-		break;
+		case K_ESCAPE:
+		case 'n':
+		case 'N':
+			M_PopMenu(false);
+			break;
 
-	case K_ENTER:
-	case 'Y':
-	case 'y':
-		cls.key_dest = key_console;
-		CL_Quit_f();
-		break;
+		case K_ENTER:
+		case 'Y':
+		case 'y':
+			cls.key_dest = key_console;
+			CL_Quit_f();
+			break;
 
-	default:
-		break;
+		default:
+			break;
 	}
 
 	return NULL;
@@ -8149,7 +8149,7 @@ M_Menu_Quit_f(void)
 	}
 
 	s_quit_menu.draw = M_Quit_Draw;
-	s_quit_menu.key  = M_Quit_Key;
+	s_quit_menu.key = M_Quit_Key;
 
 	M_PushMenu(&s_quit_menu);
 }

@@ -42,7 +42,7 @@ Mod_ConvertNormalMDL(byte in_normal, signed char *normal)
 
 	norm = r_avertexnormals[in_normal % NUMVERTEXNORMALS];
 
-	for (n = 0; n < 3; n ++)
+	for (n = 0; n < 3; n++)
 	{
 		normal[n] = norm[n] * 127.f;
 	}
@@ -71,8 +71,7 @@ Mod_LoadAnimGroupList(dmdx_t *pheader, qboolean sequence)
 	{
 		const daliasxframe_t *poutframe;
 
-		poutframe = (daliasxframe_t *) ((byte *)pheader
-			+ pheader->ofs_frames + i * pheader->framesize);
+		poutframe = (daliasxframe_t *)((byte *)pheader + pheader->ofs_frames + i * pheader->framesize);
 
 		if (poutframe->name[0])
 		{
@@ -169,7 +168,7 @@ Mod_LoadFrames_VertMD2(dxtrivertx_t *vert, const byte *in)
 {
 	int k;
 
-	for (k=0; k < 3; k++)
+	for (k = 0; k < 3; k++)
 	{
 		vert->v[k] = in[k] * 0xFF;
 	}
@@ -243,10 +242,8 @@ Mod_LoadAllocate(const char *mod_name, dmdx_t *dmdxheader, void **extradata)
 	dmdxheader->ofs_frames = dmdxheader->ofs_tris + dmdxheader->num_tris * sizeof(dtriangle_t);
 	dmdxheader->ofs_glcmds = dmdxheader->ofs_frames + dmdxheader->num_frames * dmdxheader->framesize;
 	dmdxheader->ofs_imgbit = dmdxheader->ofs_glcmds + dmdxheader->num_glcmds * sizeof(int);
-	dmdxheader->ofs_animgroup = dmdxheader->ofs_imgbit + (
-		dmdxheader->skinwidth * dmdxheader->skinheight *
-		dmdxheader->num_skins * dmdxheader->num_imgbit / 8
-	);
+	dmdxheader->ofs_animgroup = dmdxheader->ofs_imgbit + (dmdxheader->skinwidth * dmdxheader->skinheight *
+															 dmdxheader->num_skins * dmdxheader->num_imgbit / 8);
 	dmdxheader->ofs_joints = dmdxheader->ofs_animgroup + dmdxheader->num_animgroup * sizeof(dmdxframegroup_t);
 	dmdxheader->ofs_weights = dmdxheader->ofs_joints + dmdxheader->num_joints * sizeof(dmdx_joint_t);
 	dmdxheader->ofs_mesh_verteces = dmdxheader->ofs_weights + dmdxheader->num_weights * sizeof(dmdx_weight_t);
@@ -296,7 +293,7 @@ Mod_FreeModelSkin(model_skin_t *skin)
 }
 
 void
-Mod_LoadFixImages(const char* mod_name, dmdx_t *pheader, qboolean internal)
+Mod_LoadFixImages(const char *mod_name, dmdx_t *pheader, qboolean internal)
 {
 	int i;
 
@@ -316,9 +313,8 @@ Mod_LoadFixImages(const char* mod_name, dmdx_t *pheader, qboolean internal)
 		Q_replacebackslash(skin);
 
 		Com_DPrintf("%s: %s #%d: Should load %s '%s'\n",
-			__func__, mod_name, i, internal ? "internal": "external", skin);
+			__func__, mod_name, i, internal ? "internal" : "external", skin);
 	}
-
 }
 
 /* glcmds generation */
@@ -337,20 +333,20 @@ Mod_LoadCmdStripLength(int starttri, int startv, dtriangle_t *triangles, int num
 
 	last = &triangles[starttri];
 
-	strip_xyz[0] = last->index_xyz[(startv  )%3];
-	strip_xyz[1] = last->index_xyz[(startv+1)%3];
-	strip_xyz[2] = last->index_xyz[(startv+2)%3];
-	strip_st[0] = last->index_st[(startv  )%3];
-	strip_st[1] = last->index_st[(startv+1)%3];
-	strip_st[2] = last->index_st[(startv+2)%3];
+	strip_xyz[0] = last->index_xyz[(startv) % 3];
+	strip_xyz[1] = last->index_xyz[(startv + 1) % 3];
+	strip_xyz[2] = last->index_xyz[(startv + 2) % 3];
+	strip_st[0] = last->index_st[(startv) % 3];
+	strip_st[1] = last->index_st[(startv + 1) % 3];
+	strip_st[2] = last->index_st[(startv + 2) % 3];
 
 	strip_tris[0] = starttri;
 	stripcount = 1;
 
-	m1 = last->index_xyz[(startv+2)%3];
-	st1 = last->index_st[(startv+2)%3];
-	m2 = last->index_xyz[(startv+1)%3];
-	st2 = last->index_st[(startv+1)%3];
+	m1 = last->index_xyz[(startv + 2) % 3];
+	st1 = last->index_st[(startv + 2) % 3];
+	m2 = last->index_xyz[(startv + 1) % 3];
+	st2 = last->index_st[(startv + 1) % 3];
 
 	/* look for a matching triangle */
 nexttri:
@@ -360,8 +356,8 @@ nexttri:
 		{
 			if ((check->index_xyz[k] != m1) ||
 				(check->index_st[k] != st1) ||
-				(check->index_xyz[(k+1)%3] != m2) ||
-				(check->index_st[(k+1)%3] != st2))
+				(check->index_xyz[(k + 1) % 3] != m2) ||
+				(check->index_st[(k + 1) % 3] != st2))
 			{
 				continue;
 			}
@@ -377,17 +373,17 @@ nexttri:
 			/* the new edge */
 			if (stripcount & 1)
 			{
-				m2 = check->index_xyz[(k+2)%3];
-				st2 = check->index_st[(k+2)%3];
+				m2 = check->index_xyz[(k + 2) % 3];
+				st2 = check->index_st[(k + 2) % 3];
 			}
 			else
 			{
-				m1 = check->index_xyz[(k+2)%3];
-				st1 = check->index_st[(k+2)%3];
+				m1 = check->index_xyz[(k + 2) % 3];
+				st1 = check->index_st[(k + 2) % 3];
 			}
 
-			strip_xyz[stripcount+2] = check->index_xyz[(k+2)%3];
-			strip_st[stripcount+2] = check->index_st[(k+2)%3];
+			strip_xyz[stripcount + 2] = check->index_xyz[(k + 2) % 3];
+			strip_st[stripcount + 2] = check->index_st[(k + 2) % 3];
 			strip_tris[stripcount] = j;
 			stripcount++;
 
@@ -424,21 +420,20 @@ Mod_LoadCmdFanLength(int starttri, int startv, dtriangle_t *triangles, int num_t
 
 	last = &triangles[starttri];
 
-	strip_xyz[0] = last->index_xyz[(startv  )%3];
-	strip_xyz[1] = last->index_xyz[(startv+1)%3];
-	strip_xyz[2] = last->index_xyz[(startv+2)%3];
-	strip_st[0] = last->index_st[(startv  )%3];
-	strip_st[1] = last->index_st[(startv+1)%3];
-	strip_st[2] = last->index_st[(startv+2)%3];
+	strip_xyz[0] = last->index_xyz[(startv) % 3];
+	strip_xyz[1] = last->index_xyz[(startv + 1) % 3];
+	strip_xyz[2] = last->index_xyz[(startv + 2) % 3];
+	strip_st[0] = last->index_st[(startv) % 3];
+	strip_st[1] = last->index_st[(startv + 1) % 3];
+	strip_st[2] = last->index_st[(startv + 2) % 3];
 
 	strip_tris[0] = starttri;
 	stripcount = 1;
 
-	m1 = last->index_xyz[(startv+0)%3];
-	st1 = last->index_st[(startv+0)%3];
-	m2 = last->index_xyz[(startv+2)%3];
-	st2 = last->index_st[(startv+2)%3];
-
+	m1 = last->index_xyz[(startv + 0) % 3];
+	st1 = last->index_st[(startv + 0) % 3];
+	m2 = last->index_xyz[(startv + 2) % 3];
+	st2 = last->index_st[(startv + 2) % 3];
 
 	/* look for a matching triangle */
 nexttri:
@@ -448,8 +443,8 @@ nexttri:
 		{
 			if ((check->index_xyz[k] != m1) ||
 				(check->index_st[k] != st1) ||
-				(check->index_xyz[(k+1)%3] != m2) ||
-				(check->index_st[(k+1)%3] != st2))
+				(check->index_xyz[(k + 1) % 3] != m2) ||
+				(check->index_st[(k + 1) % 3] != st2))
 			{
 				continue;
 			}
@@ -463,11 +458,11 @@ nexttri:
 			}
 
 			/* the new edge */
-			m2 = check->index_xyz[(k+2)%3];
-			st2 = check->index_st[(k+2)%3];
+			m2 = check->index_xyz[(k + 2) % 3];
+			st2 = check->index_st[(k + 2) % 3];
 
-			strip_xyz[stripcount+2] = m2;
-			strip_st[stripcount+2] = st2;
+			strip_xyz[stripcount + 2] = m2;
+			strip_st[stripcount + 2] = st2;
 			strip_tris[stripcount] = j;
 			stripcount++;
 
@@ -498,24 +493,24 @@ Mod_LoadCmdCompress(const dstvert_t *texcoords, dtriangle_t *triangles, int num_
 	int *best_xyz, *best_st, *best_tris;
 	byte *used;
 
-	used = (byte*)calloc(num_tris, sizeof(*used));
+	used = (byte *)calloc(num_tris, sizeof(*used));
 	YQ2_COM_CHECK_OOM(used, "calloc()", sizeof(*used))
-	best_xyz = (int*)calloc(num_tris * 3, sizeof(*best_xyz));
+	best_xyz = (int *)calloc(num_tris * 3, sizeof(*best_xyz));
 	YQ2_COM_CHECK_OOM(best_xyz, "calloc()",
 		num_tris * 3 * sizeof(*best_xyz))
-	best_st = (int*)calloc(num_tris * 3, sizeof(*best_st));
+	best_st = (int *)calloc(num_tris * 3, sizeof(*best_st));
 	YQ2_COM_CHECK_OOM(best_st, "calloc()",
 		num_tris * 3 * sizeof(*best_st))
-	best_tris = (int*)calloc(num_tris * 3, sizeof(*best_tris));
+	best_tris = (int *)calloc(num_tris * 3, sizeof(*best_tris));
 	YQ2_COM_CHECK_OOM(best_tris, "calloc()",
 		num_tris * 3 * sizeof(*best_tris))
-	strip_xyz = (int*)calloc(num_tris * 3, sizeof(*strip_xyz));
+	strip_xyz = (int *)calloc(num_tris * 3, sizeof(*strip_xyz));
 	YQ2_COM_CHECK_OOM(strip_xyz, "calloc()",
 		num_tris * 3 * sizeof(*strip_xyz))
-	strip_st = (int*)calloc(num_tris * 3, sizeof(*strip_st));
+	strip_st = (int *)calloc(num_tris * 3, sizeof(*strip_st));
 	YQ2_COM_CHECK_OOM(strip_st, "calloc()",
 		num_tris * 3 * sizeof(*strip_st))
-	strip_tris = (int*)calloc(num_tris * 3, sizeof(*strip_tris));
+	strip_tris = (int *)calloc(num_tris * 3, sizeof(*strip_tris));
 	YQ2_COM_CHECK_OOM(strip_tris, "calloc()",
 		num_tris * 3 * sizeof(*strip_tris))
 
@@ -577,11 +572,11 @@ Mod_LoadCmdCompress(const dstvert_t *texcoords, dtriangle_t *triangles, int num_
 
 		if (besttype == 1)
 		{
-			commands[numcommands++] = (bestlen+2);
+			commands[numcommands++] = (bestlen + 2);
 		}
 		else
 		{
-			commands[numcommands++] = -(bestlen+2);
+			commands[numcommands++] = -(bestlen + 2);
 		}
 
 		for (j = 0; j < bestlen + 2; j++)
@@ -615,12 +610,12 @@ Mod_LoadCmdCompress(const dstvert_t *texcoords, dtriangle_t *triangles, int num_
 static int *
 Mod_LoadSTLookup(dmdx_t *pheader)
 {
-	const dstvert_t* st;
+	const dstvert_t *st;
 	int *st_lookup, *st_slot;
 	unsigned int cap;
 	int bits, k;
 
-	st = (dstvert_t*)((byte *)pheader + pheader->ofs_st);
+	st = (dstvert_t *)((byte *)pheader + pheader->ofs_st);
 
 	st_lookup = calloc(pheader->num_st, sizeof(int));
 	YQ2_COM_CHECK_OOM(st_lookup, "calloc()", pheader->num_st * sizeof(int))
@@ -649,12 +644,12 @@ Mod_LoadSTLookup(dmdx_t *pheader)
 
 	memset(st_slot, 0xff, cap * sizeof(int));
 
-	for(k = 0; k < pheader->num_st; k++)
+	for (k = 0; k < pheader->num_st; k++)
 	{
 		uint32_t key, h;
 
 		key = ((uint32_t)(unsigned short)st[k].s << 16) |
-			(unsigned short)st[k].t;
+			  (unsigned short)st[k].t;
 		/* Knuth multiplicative hash, prime nearest 2^32 / golden ratio */
 		h = (key * 2654435761u) >> (32 - bits);
 
@@ -693,7 +688,7 @@ Mod_LoadTrisCompress(dmdx_t *pheader)
 
 	st_lookup = Mod_LoadSTLookup(pheader);
 
-	tris = (dtriangle_t*)((byte *)pheader + pheader->ofs_tris);
+	tris = (dtriangle_t *)((byte *)pheader + pheader->ofs_tris);
 	for (i = 0; i < pheader->num_tris; i++)
 	{
 		int k;
@@ -729,8 +724,8 @@ Mod_LoadCmdGenerate(dmdx_t *pheader)
 
 		/* write glcmds */
 		mesh_nodes[i].num_glcmds = Mod_LoadCmdCompress(
-			(dstvert_t*)((byte *)pheader + pheader->ofs_st),
-			(dtriangle_t*)((byte *)pheader + pheader->ofs_tris) + num_tris,
+			(dstvert_t *)((byte *)pheader + pheader->ofs_st),
+			(dtriangle_t *)((byte *)pheader + pheader->ofs_tris) + num_tris,
 			mesh_nodes[i].num_tris,
 			pglcmds,
 			pheader->skinwidth, pheader->skinheight);

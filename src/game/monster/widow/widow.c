@@ -28,7 +28,7 @@
 #include "../../header/local.h"
 #include "widow.h"
 
-#define NUM_STALKERS_SPAWNED 6  /* max # of stalkers she can spawn */
+#define NUM_STALKERS_SPAWNED 6 /* max # of stalkers she can spawn */
 
 #define RAIL_TIME 3
 #define BLASTER_TIME 2
@@ -46,17 +46,14 @@ static unsigned long shotsfired;
 
 static vec3_t spawnpoints[] = {
 	{30, 100, 16},
-	{30, -100, 16}
-};
+	{30, -100, 16}};
 
 static vec3_t beameffects[] = {
 	{12.58, -43.71, 68.88},
-	{3.43, 58.72, 68.41}
-};
+	{3.43, 58.72, 68.41}};
 
 static float sweep_angles[] = {
-	32.0, 26.0, 20.0, 10.0, 0.0, -6.5, -13.0, -27.0, -41.0
-};
+	32.0, 26.0, 20.0, 10.0, 0.0, -6.5, -13.0, -27.0, -41.0};
 
 vec3_t stalker_mins = {-28, -28, -18};
 vec3_t stalker_maxs = {28, 28, 18};
@@ -78,7 +75,7 @@ void widow_attack(edict_t *self);
 void widow_attack_blaster(edict_t *self);
 void widow_reattack_blaster(edict_t *self);
 void widow_die(edict_t *self, edict_t *inflictor, edict_t *attacker,
-		int damage, const vec3_t point);
+	int damage, const vec3_t point);
 
 void widow_start_spawn(edict_t *self);
 void widow_done_spawn(edict_t *self);
@@ -267,7 +264,7 @@ WidowBlaster(edict_t *self)
 		/* sweep */
 		flashnum = MZ2_WIDOW_BLASTER_SWEEP1 + self->s.frame - FRAME_spawn05;
 		M_ProjectFlashSource(self, monster_flash_offset[flashnum], forward,
-				right, start);
+			right, start);
 		VectorSubtract(self->enemy->s.origin, start, target);
 		vectoangles2(target, targ_angles);
 
@@ -278,7 +275,7 @@ WidowBlaster(edict_t *self)
 
 		AngleVectors(vec, forward, NULL, NULL);
 		monster_fire_blaster2(self, start, forward, BLASTER2_DAMAGE * widow_damage_multiplier,
-				1000, flashnum, effect);
+			1000, flashnum, effect);
 	}
 	else if ((self->s.frame >= FRAME_fired02a) && (self->s.frame <= FRAME_fired20))
 	{
@@ -305,7 +302,7 @@ WidowBlaster(edict_t *self)
 		}
 
 		M_ProjectFlashSource(self, monster_flash_offset[flashnum],
-				forward, right, start);
+			forward, right, start);
 
 		PredictAim(self->enemy, start, 1000, true, ((random() * 0.1) - 0.05), forward, NULL);
 
@@ -342,19 +339,19 @@ WidowBlaster(edict_t *self)
 		}
 
 		monster_fire_blaster2(self, start, forward, BLASTER2_DAMAGE * widow_damage_multiplier,
-				1000, flashnum, effect);
+			1000, flashnum, effect);
 	}
 	else if ((self->s.frame >= FRAME_run01) && (self->s.frame <= FRAME_run08))
 	{
 		flashnum = MZ2_WIDOW_RUN_1 + self->s.frame - FRAME_run01;
 		M_ProjectFlashSource(self, monster_flash_offset[flashnum],
-				forward, right, start);
+			forward, right, start);
 
 		VectorSubtract(self->enemy->s.origin, start, target);
 		target[2] += self->enemy->viewheight;
 
 		monster_fire_blaster2(self, start, target, BLASTER2_DAMAGE * widow_damage_multiplier,
-				1000, flashnum, effect);
+			1000, flashnum, effect);
 	}
 }
 
@@ -379,12 +376,12 @@ WidowSpawn(edict_t *self)
 		G_ProjectSource2(self->s.origin, offset, f, r, u, startpoint);
 
 		if (FindSpawnPoint(startpoint, stalker_mins, stalker_maxs, spawnpoint,
-					64))
+				64))
 		{
 			edict_t *ent;
 
 			ent = CreateGroundMonster(spawnpoint, self->s.angles, stalker_mins, stalker_maxs,
-					"monster_stalker", 256);
+				"monster_stalker", 256);
 
 			if (!ent)
 			{
@@ -442,7 +439,7 @@ widow_ready_spawn(edict_t *self)
 		G_ProjectSource2(self->s.origin, offset, f, r, u, startpoint);
 
 		if (FindSpawnPoint(startpoint, stalker_mins, stalker_maxs, spawnpoint,
-					64))
+				64))
 		{
 			SpawnGrow_Spawn(spawnpoint, 1);
 		}
@@ -466,15 +463,13 @@ static mframe_t widow_frames_stand[] = {
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL}
-};
+	{ai_stand, 0, NULL}};
 
 mmove_t widow_move_stand = {
 	FRAME_idle01,
 	FRAME_idle11,
 	widow_frames_stand,
-	NULL
-};
+	NULL};
 
 static mframe_t widow_frames_walk[] = {
 	/* auto generated numbers */
@@ -482,46 +477,42 @@ static mframe_t widow_frames_walk[] = {
 	{ai_walk, 2.77, NULL},
 	{ai_walk, 3.53, NULL},
 	{ai_walk, 3.97, NULL},
-	{ai_walk, 4.13, NULL},              /* 5 */
+	{ai_walk, 4.13, NULL}, /* 5 */
 	{ai_walk, 4.09, NULL},
 	{ai_walk, 3.84, NULL},
 	{ai_walk, 3.62, widow_step},
 	{ai_walk, 3.29, NULL},
-	{ai_walk, 6.08, NULL},              /* 10 */
+	{ai_walk, 6.08, NULL}, /* 10 */
 	{ai_walk, 6.94, NULL},
 	{ai_walk, 5.73, NULL},
-	{ai_walk, 2.85, NULL}
-};
+	{ai_walk, 2.85, NULL}};
 
 mmove_t widow_move_walk = {
 	FRAME_walk01,
 	FRAME_walk13,
 	widow_frames_walk,
-	NULL
-};
+	NULL};
 
 static mframe_t widow_frames_run[] = {
 	{ai_run, 2.79, widow_step},
 	{ai_run, 2.77, NULL},
 	{ai_run, 3.53, NULL},
 	{ai_run, 3.97, NULL},
-	{ai_run, 4.13, NULL},               /* 5 */
+	{ai_run, 4.13, NULL}, /* 5 */
 	{ai_run, 4.09, NULL},
 	{ai_run, 3.84, NULL},
 	{ai_run, 3.62, widow_step},
 	{ai_run, 3.29, NULL},
-	{ai_run, 6.08, NULL},               /* 10 */
+	{ai_run, 6.08, NULL}, /* 10 */
 	{ai_run, 6.94, NULL},
 	{ai_run, 5.73, NULL},
-	{ai_run, 2.85, NULL}
-};
+	{ai_run, 2.85, NULL}};
 
 mmove_t widow_move_run = {
 	FRAME_walk01,
 	FRAME_walk13,
 	widow_frames_run,
-	NULL
-};
+	NULL};
 
 static void
 widow_stepshoot(edict_t *self)
@@ -540,18 +531,16 @@ static mframe_t widow_frames_run_attack[] = {
 	{ai_charge, 11.72, WidowBlaster},
 	{ai_charge, 18.04, WidowBlaster},
 	{ai_charge, 14.58, WidowBlaster},
-	{ai_charge, 13, widow_stepshoot},           /* 5 */
+	{ai_charge, 13, widow_stepshoot}, /* 5 */
 	{ai_charge, 12.12, WidowBlaster},
 	{ai_charge, 19.63, WidowBlaster},
-	{ai_charge, 11.37, WidowBlaster}
-};
+	{ai_charge, 11.37, WidowBlaster}};
 
 mmove_t widow_move_run_attack = {
 	FRAME_run01,
 	FRAME_run08,
 	widow_frames_run_attack,
-	widow_run
-};
+	widow_run};
 
 /* These three allow specific entry into the run sequence */
 
@@ -594,86 +583,77 @@ widow_start_run_12(edict_t *self)
 static mframe_t widow_frames_attack_pre_blaster[] = {
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, widow_attack_blaster}
-};
+	{ai_charge, 0, widow_attack_blaster}};
 
 mmove_t widow_move_attack_pre_blaster = {
 	FRAME_fired01,
 	FRAME_fired02a,
 	widow_frames_attack_pre_blaster,
-	NULL
-};
+	NULL};
 
 static mframe_t widow_frames_attack_blaster[] = {
-	{ai_charge, 0, widow_reattack_blaster},         /* straight ahead */
-	{ai_charge, 0, widow_reattack_blaster},         /* 100 degrees right */
+	{ai_charge, 0, widow_reattack_blaster}, /* straight ahead */
+	{ai_charge, 0, widow_reattack_blaster}, /* 100 degrees right */
 	{ai_charge, 0, widow_reattack_blaster},
 	{ai_charge, 0, widow_reattack_blaster},
 	{ai_charge, 0, widow_reattack_blaster},
 	{ai_charge, 0, widow_reattack_blaster},
-	{ai_charge, 0, widow_reattack_blaster},         /* 50 degrees right */
+	{ai_charge, 0, widow_reattack_blaster}, /* 50 degrees right */
 	{ai_charge, 0, widow_reattack_blaster},
 	{ai_charge, 0, widow_reattack_blaster},
 	{ai_charge, 0, widow_reattack_blaster},
 	{ai_charge, 0, widow_reattack_blaster},
-	{ai_charge, 0, widow_reattack_blaster},         /* straight */
+	{ai_charge, 0, widow_reattack_blaster}, /* straight */
 	{ai_charge, 0, widow_reattack_blaster},
 	{ai_charge, 0, widow_reattack_blaster},
 	{ai_charge, 0, widow_reattack_blaster},
 	{ai_charge, 0, widow_reattack_blaster},
-	{ai_charge, 0, widow_reattack_blaster},         /* 50 degrees left */
+	{ai_charge, 0, widow_reattack_blaster}, /* 50 degrees left */
 	{ai_charge, 0, widow_reattack_blaster},
-	{ai_charge, 0, widow_reattack_blaster}			/* 70 degrees left */
+	{ai_charge, 0, widow_reattack_blaster} /* 70 degrees left */
 };
 
 mmove_t widow_move_attack_blaster = {
 	FRAME_fired02a,
 	FRAME_fired20,
 	widow_frames_attack_blaster,
-	NULL
-};
+	NULL};
 
 static mframe_t widow_frames_attack_post_blaster[] = {
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}
-};
+	{ai_charge, 0, NULL}};
 
 mmove_t widow_move_attack_post_blaster = {
 	FRAME_fired21,
 	FRAME_fired22,
 	widow_frames_attack_post_blaster,
-	widow_run
-};
+	widow_run};
 
 static mframe_t widow_frames_attack_post_blaster_r[] = {
 	{ai_charge, -2, NULL},
 	{ai_charge, -10, NULL},
 	{ai_charge, -2, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, widow_start_run_12}
-};
+	{ai_charge, 0, widow_start_run_12}};
 
 mmove_t widow_move_attack_post_blaster_r = {
 	FRAME_transa01,
 	FRAME_transa05,
 	widow_frames_attack_post_blaster_r,
-	NULL
-};
+	NULL};
 
 static mframe_t widow_frames_attack_post_blaster_l[] = {
 	{ai_charge, 0, NULL},
 	{ai_charge, 14, NULL},
 	{ai_charge, -2, NULL},
 	{ai_charge, 10, NULL},
-	{ai_charge, 10, widow_start_run_12}
-};
+	{ai_charge, 10, widow_start_run_12}};
 
 mmove_t widow_move_attack_post_blaster_l = {
 	FRAME_transb01,
 	FRAME_transb05,
 	widow_frames_attack_post_blaster_l,
-	NULL
-};
+	NULL};
 
 static void
 WidowRail(edict_t *self)
@@ -704,14 +684,14 @@ WidowRail(edict_t *self)
 	}
 
 	M_ProjectFlashSource(self, monster_flash_offset[flash], forward,
-			right, start);
+		right, start);
 
 	/* calc direction to where we targeted */
 	VectorSubtract(self->pos1, start, dir);
 	VectorNormalize(dir);
 
 	monster_fire_railgun(self, start, dir, WIDOW_RAIL_DAMAGE * widow_damage_multiplier,
-			100, flash);
+		100, flash);
 	self->timestamp = level.time + RAIL_TIME;
 }
 
@@ -723,7 +703,7 @@ WidowSaveLoc(edict_t *self)
 		return;
 	}
 
-	VectorCopy(self->enemy->s.origin, self->pos1);  /* save for aiming the shot */
+	VectorCopy(self->enemy->s.origin, self->pos1); /* save for aiming the shot */
 	self->pos1[2] += self->enemy->viewheight;
 }
 
@@ -753,15 +733,13 @@ static mframe_t widow_frames_attack_pre_rail[] = {
 	{ai_charge, 0, widow_start_rail},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, widow_attack_rail}
-};
+	{ai_charge, 0, widow_attack_rail}};
 
 mmove_t widow_move_attack_pre_rail = {
 	FRAME_transc01,
 	FRAME_transc04,
 	widow_frames_attack_pre_rail,
-	NULL
-};
+	NULL};
 
 static mframe_t widow_frames_attack_rail[] = {
 	{ai_charge, 0, NULL},
@@ -772,15 +750,13 @@ static mframe_t widow_frames_attack_rail[] = {
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, widow_rail_done}
-};
+	{ai_charge, 0, widow_rail_done}};
 
 mmove_t widow_move_attack_rail = {
 	FRAME_firea01,
 	FRAME_firea09,
 	widow_frames_attack_rail,
-	widow_run
-};
+	widow_run};
 
 static mframe_t widow_frames_attack_rail_r[] = {
 	{ai_charge, 0, NULL},
@@ -791,14 +767,12 @@ static mframe_t widow_frames_attack_rail_r[] = {
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, widow_rail_done}
-};
+	{ai_charge, 0, widow_rail_done}};
 mmove_t widow_move_attack_rail_r = {
 	FRAME_fireb01,
 	FRAME_fireb09,
 	widow_frames_attack_rail_r,
-	widow_run
-};
+	widow_run};
 
 static mframe_t widow_frames_attack_rail_l[] = {
 	{ai_charge, 0, NULL},
@@ -809,15 +783,13 @@ static mframe_t widow_frames_attack_rail_l[] = {
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, widow_rail_done}
-};
+	{ai_charge, 0, widow_rail_done}};
 
 mmove_t widow_move_attack_rail_l = {
 	FRAME_firec01,
 	FRAME_firec09,
 	widow_frames_attack_rail_l,
-	widow_run
-};
+	widow_run};
 
 void
 widow_attack_rail(edict_t *self)
@@ -868,32 +840,30 @@ widow_done_spawn(edict_t *self)
 }
 
 static mframe_t widow_frames_spawn[] = {
-	{ai_charge, 0, NULL},                       /* 1 */
+	{ai_charge, 0, NULL}, /* 1 */
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, widow_start_spawn},
-	{ai_charge, 0, NULL},                       /* 5 */
-	{ai_charge, 0, WidowBlaster},               /* 6 */
-	{ai_charge, 0, widow_ready_spawn},          /* 7 */
+	{ai_charge, 0, NULL}, /* 5 */
+	{ai_charge, 0, WidowBlaster}, /* 6 */
+	{ai_charge, 0, widow_ready_spawn}, /* 7 */
 	{ai_charge, 0, WidowBlaster},
-	{ai_charge, 0, WidowBlaster},               /* 9 */
+	{ai_charge, 0, WidowBlaster}, /* 9 */
 	{ai_charge, 0, widow_spawn_check},
-	{ai_charge, 0, WidowBlaster},               /* 11 */
+	{ai_charge, 0, WidowBlaster}, /* 11 */
 	{ai_charge, 0, WidowBlaster},
-	{ai_charge, 0, WidowBlaster},               /* 13 */
+	{ai_charge, 0, WidowBlaster}, /* 13 */
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, widow_done_spawn}
-};
+	{ai_charge, 0, widow_done_spawn}};
 
 mmove_t widow_move_spawn = {
 	FRAME_spawn01,
 	FRAME_spawn18,
 	widow_frames_spawn,
-	widow_run
-};
+	widow_run};
 
 static mframe_t widow_frames_pain_heavy[] = {
 	{ai_move, 0, NULL},
@@ -908,28 +878,24 @@ static mframe_t widow_frames_pain_heavy[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t widow_move_pain_heavy = {
 	FRAME_pain01,
 	FRAME_pain13,
 	widow_frames_pain_heavy,
-	widow_run
-};
+	widow_run};
 
 static mframe_t widow_frames_pain_light[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t widow_move_pain_light = {
 	FRAME_pain201,
 	FRAME_pain203,
 	widow_frames_pain_light,
-	widow_run
-};
+	widow_run};
 
 static void
 spawn_out_start(edict_t *self)
@@ -1002,41 +968,39 @@ static mframe_t widow_frames_death[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},					/* 5 */
+	{ai_move, 0, NULL}, /* 5 */
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, spawn_out_start},      /* 10 */
+	{ai_move, 0, spawn_out_start}, /* 10 */
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},                 /* 15 */
+	{ai_move, 0, NULL}, /* 15 */
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},                 /* 20 */
+	{ai_move, 0, NULL}, /* 20 */
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},                 /* 25 */
+	{ai_move, 0, NULL}, /* 25 */
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},                 /* 30 */
-	{ai_move, 0, spawn_out_do}
-};
+	{ai_move, 0, NULL}, /* 30 */
+	{ai_move, 0, spawn_out_do}};
 
 mmove_t widow_move_death = {
 	FRAME_death01,
 	FRAME_death31,
 	widow_frames_death,
-	NULL
-};
+	NULL};
 
 static void
 widow_attack_kick(edict_t *self)
@@ -1054,7 +1018,7 @@ widow_attack_kick(edict_t *self)
 	{
 		fire_hit(self, aim, (50 + (randk() % 6)), 500);
 	}
-	else  /* not as much kick if they're in the air .. makes it harder to land on her head */
+	else /* not as much kick if they're in the air .. makes it harder to land on her head */
 	{
 		fire_hit(self, aim, (50 + (randk() % 6)), 250);
 	}
@@ -1068,15 +1032,13 @@ static mframe_t widow_frames_attack_kick[] = {
 	{ai_move, 0, NULL}, /* 5 */
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t widow_move_attack_kick = {
 	FRAME_kick01,
 	FRAME_kick08,
 	widow_frames_attack_kick,
-	widow_run
-};
+	widow_run};
 
 void
 widow_stand(edict_t *self)
@@ -1375,7 +1337,7 @@ widow_dead(edict_t *self)
 
 void
 widow_die(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker /* unused */,
-		int damage /* unused */, const vec3_t point /* unused */)
+	int damage /* unused */, const vec3_t point /* unused */)
 {
 	if (!self)
 	{
@@ -1663,7 +1625,7 @@ Widow_CheckAttack(edict_t *self)
 		spot2[2] += self->enemy->viewheight;
 
 		tr = gi.trace(spot1, NULL, NULL, spot2, self,
-				CONTENTS_SOLID | CONTENTS_MONSTER | CONTENTS_SLIME |
+			CONTENTS_SOLID | CONTENTS_MONSTER | CONTENTS_SLIME |
 				CONTENTS_LAVA);
 
 		/* do we have a clear shot? */

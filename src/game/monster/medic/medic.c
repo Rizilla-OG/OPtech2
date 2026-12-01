@@ -60,13 +60,13 @@ static int commander_sound_hook_retract;
 static int commander_sound_spawn;
 
 char *reinforcements[] = {
-	"monster_soldier_light",  /* 0 */
-	"monster_soldier",        /* 1 */
-	"monster_soldier_ss",     /* 2 */
-	"monster_infantry",       /* 3 */
-	"monster_gunner",         /* 4 */
-	"monster_medic",          /* 5 */
-	"monster_gladiator"       /* 6 */
+	"monster_soldier_light", /* 0 */
+	"monster_soldier", /* 1 */
+	"monster_soldier_ss", /* 2 */
+	"monster_infantry", /* 3 */
+	"monster_gunner", /* 4 */
+	"monster_medic", /* 5 */
+	"monster_gladiator" /* 6 */
 };
 
 vec3_t reinforcement_mins[] = {
@@ -76,8 +76,7 @@ vec3_t reinforcement_mins[] = {
 	{-16, -16, -24},
 	{-16, -16, -24},
 	{-16, -16, -24},
-	{-32, -32, -24}
-};
+	{-32, -32, -24}};
 
 vec3_t reinforcement_maxs[] = {
 	{16, 16, 32},
@@ -86,16 +85,14 @@ vec3_t reinforcement_maxs[] = {
 	{16, 16, 32},
 	{16, 16, 32},
 	{16, 16, 32},
-	{32, 32, 64}
-};
+	{32, 32, 64}};
 
 vec3_t reinforcement_position[] = {
 	{80, 0, 0},
 	{40, 60, 0},
 	{40, -60, 0},
 	{0, 80, 0},
-	{0, -80, 0}
-};
+	{0, -80, 0}};
 
 static void
 cleanupHeal(edict_t *self, qboolean change_frame)
@@ -161,7 +158,7 @@ abortHeal(edict_t *self, qboolean change_frame, qboolean gib, qboolean mark)
 		}
 
 		T_Damage(self->enemy, self, self, vec3_origin, self->enemy->s.origin,
-				pain_normal, hurt, 0, 0, MOD_UNKNOWN);
+			pain_normal, hurt, 0, 0, MOD_UNKNOWN);
 	}
 
 	/* clean up self */
@@ -201,7 +198,6 @@ medic_footstep(edict_t *self)
 		gi.sound(self, CHAN_BODY, sound_step2, 1, ATTN_NORM, 0);
 	}
 }
-
 
 static edict_t *
 medic_FindDeadMonster(edict_t *self)
@@ -501,8 +497,7 @@ mmove_t medic_move_stand = {
 	FRAME_wait1,
 	FRAME_wait90,
 	medic_frames_stand,
-	NULL
-};
+	NULL};
 
 void
 medic_stand(edict_t *self)
@@ -527,15 +522,13 @@ static mframe_t medic_frames_walk[] = {
 	{ai_walk, 2, NULL},
 	{ai_walk, 9.9, NULL},
 	{ai_walk, 14, NULL},
-	{ai_walk, 9.3, NULL}
-};
+	{ai_walk, 9.3, NULL}};
 
 mmove_t medic_move_walk = {
 	FRAME_walk1,
 	FRAME_walk12,
 	medic_frames_walk,
-	NULL
-};
+	NULL};
 
 void
 medic_walk(edict_t *self)
@@ -554,15 +547,13 @@ static mframe_t medic_frames_run[] = {
 	{ai_run, 25.4, monster_done_dodge},
 	{ai_run, 23.4, NULL},
 	{ai_run, 24, medic_footstep},
-	{ai_run, 35.6, NULL}
-};
+	{ai_run, 35.6, NULL}};
 
 mmove_t medic_move_run = {
 	FRAME_run1,
 	FRAME_run6,
 	medic_frames_run,
-	NULL
-};
+	NULL};
 
 void
 medic_run(edict_t *self)
@@ -610,15 +601,13 @@ static mframe_t medic_frames_pain1[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t medic_move_pain1 = {
 	FRAME_paina1,
 	FRAME_paina8,
 	medic_frames_pain1,
-	medic_run
-};
+	medic_run};
 
 static mframe_t medic_frames_pain2[] = {
 	{ai_move, 0, NULL},
@@ -635,19 +624,17 @@ static mframe_t medic_frames_pain2[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, medic_footstep}
-};
+	{ai_move, 0, medic_footstep}};
 
 mmove_t medic_move_pain2 = {
 	FRAME_painb1,
 	FRAME_painb15,
 	medic_frames_pain2,
-	medic_run
-};
+	medic_run};
 
 void
 medic_pain(edict_t *self, edict_t *other /* unused */,
-		float kick, int damage /* unused */)
+	float kick, int damage /* unused */)
 {
 	if (!self)
 	{
@@ -737,7 +724,7 @@ medic_fire_blaster(edict_t *self)
 
 	AngleVectors(self->s.angles, forward, right, NULL);
 	M_ProjectFlashSource(self, monster_flash_offset[MZ2_MEDIC_BLASTER_1],
-			forward, right, start);
+		forward, right, start);
 
 	VectorCopy(self->enemy->s.origin, end);
 	end[2] += self->enemy->viewheight;
@@ -752,12 +739,12 @@ medic_fire_blaster(edict_t *self)
 	if (self->mass > 400)
 	{
 		monster_fire_blaster2(self, start, dir, damage,
-				1000, MZ2_MEDIC_BLASTER_2, effect);
+			1000, MZ2_MEDIC_BLASTER_2, effect);
 	}
 	else
 	{
 		monster_fire_blaster(self, start, dir, damage,
-				1000, MZ2_MEDIC_BLASTER_1, effect);
+			1000, MZ2_MEDIC_BLASTER_1, effect);
 	}
 }
 
@@ -805,20 +792,18 @@ static mframe_t medic_frames_death[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 mmove_t medic_move_death = {
 	FRAME_death1,
 	FRAME_death30,
 	medic_frames_death,
-	medic_dead
-};
+	medic_dead};
 
 void
 medic_die(edict_t *self, edict_t *inflictor /* unused */,
-		edict_t *attacker /* unused */, int damage,
-		const vec3_t point /* unused */)
+	edict_t *attacker /* unused */, int damage,
+	const vec3_t point /* unused */)
 {
 	if (!self)
 	{
@@ -841,7 +826,7 @@ medic_die(edict_t *self, edict_t *inflictor /* unused */,
 		for (n = 0; n < 2; n++)
 		{
 			ThrowGib(self, "models/objects/gibs/bone/tris.md2",
-					damage, GIB_ORGANIC);
+				damage, GIB_ORGANIC);
 		}
 
 		for (n = 0; n < 4; n++)
@@ -929,15 +914,13 @@ static mframe_t medic_frames_duck[] = {
 	{ai_move, -1, NULL},
 	{ai_move, -1, monster_duck_up},
 	{ai_move, -1, NULL},
-	{ai_move, -1, NULL}
-};
+	{ai_move, -1, NULL}};
 
 mmove_t medic_move_duck = {
 	FRAME_duck1,
 	FRAME_duck16,
 	medic_frames_duck,
-	medic_run
-};
+	medic_run};
 
 void
 medic_dodge(edict_t *self, edict_t *attacker, float eta,
@@ -1023,15 +1006,13 @@ static mframe_t medic_frames_attackBlaster[] = {
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, medic_fire_blaster},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, medic_continue}
-};
+	{ai_charge, 0, medic_continue}};
 
 mmove_t medic_move_attackBlaster = {
 	FRAME_attack1,
 	FRAME_attack14,
 	medic_frames_attackBlaster,
-	medic_run
-};
+	medic_run};
 
 static void
 medic_hook_launch(edict_t *self)
@@ -1062,8 +1043,7 @@ static vec3_t medic_cable_offsets[] = {
 	{37.8, -15.8, 11.2},
 	{34.3, -18.4, 10.7},
 	{32.7, -19.7, 10.4},
-	{32.7, -19.7, 10.4}
-};
+	{32.7, -19.7, 10.4}};
 
 static void
 medic_cable_attack(edict_t *self)
@@ -1153,7 +1133,7 @@ medic_cable_attack(edict_t *self)
 		else
 		{
 			gi.sound(self->enemy, CHAN_AUTO, commander_sound_hook_hit,
-					1, ATTN_NORM, 0);
+				1, ATTN_NORM, 0);
 		}
 
 		self->enemy->monsterinfo.aiflags |= AI_RESURRECTING;
@@ -1176,8 +1156,8 @@ medic_cable_attack(edict_t *self)
 		maxs[2] += 48;
 
 		tr = gi.trace(self->enemy->s.origin, self->enemy->mins,
-				maxs, self->enemy->s.origin, self->enemy,
-				MASK_MONSTERSOLID);
+			maxs, self->enemy->s.origin, self->enemy,
+			MASK_MONSTERSOLID);
 
 		if (tr.startsolid || tr.allsolid)
 		{
@@ -1249,7 +1229,7 @@ medic_cable_attack(edict_t *self)
 			else
 			{
 				gi.sound(self, CHAN_WEAPON, commander_sound_hook_heal,
-						1, ATTN_NORM, 0);
+					1, ATTN_NORM, 0);
 			}
 		}
 	}
@@ -1426,10 +1406,10 @@ medic_determine_spawn(edict_t *self)
 		startpoint[2] += 10;
 
 		if (FindSpawnPoint(startpoint, reinforcement_mins[summonStr - inc],
-					reinforcement_maxs[summonStr - inc], spawnpoint, 32))
+				reinforcement_maxs[summonStr - inc], spawnpoint, 32))
 		{
 			if (CheckGroundSpawnPoint(spawnpoint, reinforcement_mins[summonStr - inc],
-						reinforcement_maxs[summonStr - inc], 256, -1))
+					reinforcement_maxs[summonStr - inc], 256, -1))
 			{
 				num_success++;
 				/* we found a spot, we're done here */
@@ -1453,10 +1433,10 @@ medic_determine_spawn(edict_t *self)
 			startpoint[2] += 10;
 
 			if (FindSpawnPoint(startpoint, reinforcement_mins[summonStr - inc],
-						reinforcement_maxs[summonStr - inc], spawnpoint, 32))
+					reinforcement_maxs[summonStr - inc], spawnpoint, 32))
 			{
 				if (CheckGroundSpawnPoint(spawnpoint, reinforcement_mins[summonStr - inc],
-							reinforcement_maxs[summonStr - inc], 256, -1))
+						reinforcement_maxs[summonStr - inc], 256, -1))
 				{
 					num_success++;
 					/* we found a spot, we're done here */
@@ -1539,20 +1519,20 @@ medic_spawngrows(edict_t *self)
 		startpoint[2] += 10;
 
 		if (FindSpawnPoint(startpoint, reinforcement_mins[summonStr - inc],
-					reinforcement_maxs[summonStr - inc], spawnpoint, 32))
+				reinforcement_maxs[summonStr - inc], spawnpoint, 32))
 		{
 			if (CheckGroundSpawnPoint(spawnpoint, reinforcement_mins[summonStr - inc],
-						reinforcement_maxs[summonStr - inc], 256, -1))
+					reinforcement_maxs[summonStr - inc], 256, -1))
 			{
 				num_success++;
 
 				if ((summonStr - inc) > 3)
 				{
-					SpawnGrow_Spawn(spawnpoint, 1);         /* big monster */
+					SpawnGrow_Spawn(spawnpoint, 1); /* big monster */
 				}
 				else
 				{
-					SpawnGrow_Spawn(spawnpoint, 0);         /* normal size */
+					SpawnGrow_Spawn(spawnpoint, 0); /* normal size */
 				}
 			}
 		}
@@ -1612,15 +1592,15 @@ medic_finish_spawn(edict_t *self)
 		ent = NULL;
 
 		if (FindSpawnPoint(startpoint, reinforcement_mins[summonStr - inc],
-					reinforcement_maxs[summonStr - inc], spawnpoint, 32))
+				reinforcement_maxs[summonStr - inc], spawnpoint, 32))
 		{
 			if (CheckSpawnPoint(spawnpoint, reinforcement_mins[summonStr - inc],
-						reinforcement_maxs[summonStr - inc]))
+					reinforcement_maxs[summonStr - inc]))
 			{
 				ent = CreateGroundMonster(spawnpoint, self->s.angles,
-						reinforcement_mins[summonStr - inc],
-						reinforcement_maxs[summonStr - inc],
-						reinforcements[summonStr - inc], 256);
+					reinforcement_mins[summonStr - inc],
+					reinforcement_maxs[summonStr - inc],
+					reinforcements[summonStr - inc], 256);
 			}
 		}
 
@@ -1628,7 +1608,6 @@ medic_finish_spawn(edict_t *self)
 		{
 			continue;
 		}
-
 
 		if (ent->think)
 		{
@@ -1688,26 +1667,26 @@ medic_finish_spawn(edict_t *self)
 }
 
 static mframe_t medic_frames_callReinforcements[] = {
-	{ai_charge, 2, NULL},                     /* 33 */
+	{ai_charge, 2, NULL}, /* 33 */
 	{ai_charge, 3, NULL},
 	{ai_charge, 5, NULL},
-	{ai_charge, 4.4, NULL},                   /* 36 */
+	{ai_charge, 4.4, NULL}, /* 36 */
 	{ai_charge, 4.7, NULL},
 	{ai_charge, 5, NULL},
 	{ai_charge, 6, NULL},
-	{ai_charge, 4, NULL},                     /* 40 */
+	{ai_charge, 4, NULL}, /* 40 */
 	{ai_charge, 0, NULL},
-	{ai_move, 0, medic_start_spawn},          /* 42 */
-	{ai_move, 0, NULL},						  /* 43 -- 43 through 47 are skipped */
+	{ai_move, 0, medic_start_spawn}, /* 42 */
+	{ai_move, 0, NULL}, /* 43 -- 43 through 47 are skipped */
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, medic_determine_spawn},      /* 48 */
-	{ai_charge, 0, medic_spawngrows},         /* 49 */
-	{ai_move, 0, NULL},						  /* 50 */
-	{ai_move, 0, NULL},						  /* 51 */
-	{ai_move, -15, medic_finish_spawn},       /* 52 */
+	{ai_move, 0, medic_determine_spawn}, /* 48 */
+	{ai_charge, 0, medic_spawngrows}, /* 49 */
+	{ai_move, 0, NULL}, /* 50 */
+	{ai_move, 0, NULL}, /* 51 */
+	{ai_move, -15, medic_finish_spawn}, /* 52 */
 	{ai_move, -1.5, NULL},
 	{ai_move, -1.2, NULL},
 	{ai_move, -3, NULL},
@@ -1715,15 +1694,14 @@ static mframe_t medic_frames_callReinforcements[] = {
 	{ai_move, 0.3, NULL},
 	{ai_move, 0.7, NULL},
 	{ai_move, 1.2, NULL},
-	{ai_move, 1.3, NULL}                      /* 60 */
+	{ai_move, 1.3, NULL} /* 60 */
 };
 
 mmove_t medic_move_callReinforcements = {
 	FRAME_attack33,
 	FRAME_attack60,
 	medic_frames_callReinforcements,
-	medic_run
-};
+	medic_run};
 
 void
 medic_attack(edict_t *self)

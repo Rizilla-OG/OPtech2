@@ -32,39 +32,39 @@
 
 typedef struct
 {
-	cplane_t	*plane;
-	int			children[2]; /* negative numbers are leafs */
+	cplane_t *plane;
+	int children[2]; /* negative numbers are leafs */
 } cnode_t;
 
 typedef struct
 {
-	cplane_t	*plane;
-	mapsurface_t	*surface;
+	cplane_t *plane;
+	mapsurface_t *surface;
 } cbrushside_t;
 
 typedef struct
 {
-	int			contents;
-	int			cluster;
-	int			area;
-	unsigned int	firstleafbrush;
-	unsigned int	numleafbrushes;
+	int contents;
+	int cluster;
+	int area;
+	unsigned int firstleafbrush;
+	unsigned int numleafbrushes;
 } cleaf_t;
 
 typedef struct
 {
-	int			contents;
-	unsigned int	numsides;
-	unsigned int	firstbrushside;
-	int			checkcount;	/* to avoid repeated testings */
+	int contents;
+	unsigned int numsides;
+	unsigned int firstbrushside;
+	int checkcount; /* to avoid repeated testings */
 } cbrush_t;
 
 typedef struct
 {
-	int		numareaportals;
-	int		firstareaportal;
-	int		floodnum; /* if two areas have equal floodnums, they are connected */
-	int		floodvalid;
+	int numareaportals;
+	int firstareaportal;
+	int floodnum; /* if two areas have equal floodnums, they are connected */
+	int floodvalid;
 } carea_t;
 
 typedef struct
@@ -91,7 +91,7 @@ typedef struct
 	int numbrushsides;
 
 	mapsurface_t *map_surfaces;
-	int	numtexinfo;
+	int numtexinfo;
 
 	cmodel_t *map_cmodels; /* optech2: hunk-allocated, was a fixed MAX_MAP_MODELS array */
 	int numcmodels;
@@ -99,7 +99,7 @@ typedef struct
 	cnode_t *map_nodes; /* extra 6 for box hull */
 	int numnodes;
 
-	carea_t	*map_areas;
+	carea_t *map_areas;
 	int numareas;
 
 	qboolean *portalopen;
@@ -155,8 +155,8 @@ static vec3_t trace_mins, trace_maxs;
 static vec3_t trace_extents;
 
 #ifndef DEDICATED_ONLY
-int		c_pointcontents;
-int		c_traces, c_brush_traces;
+int c_pointcontents;
+int c_traces, c_brush_traces;
 #endif
 
 /* 1/32 epsilon to keep floating point happy */
@@ -594,7 +594,7 @@ CM_BoxLeafnums_r(int nodenum, vec3_t leaf_mins, vec3_t leaf_maxs,
 
 static int
 CM_BoxLeafnums_headnode(vec3_t leaf_mins, vec3_t leaf_maxs, int *leaf_list,
-		int leaf_maxcount, int headnode, int *topnode)
+	int leaf_maxcount, int headnode, int *topnode)
 {
 	int leaf_count = 0;
 
@@ -620,7 +620,7 @@ CM_BoxLeafnums(vec3_t mins, vec3_t maxs, int *list, int listsize, int *topnode)
 	}
 
 	return CM_BoxLeafnums_headnode(mins, maxs, list,
-			listsize, cmod->map_cmodels[0].headnode, topnode);
+		listsize, cmod->map_cmodels[0].headnode, topnode);
 }
 
 int
@@ -644,7 +644,7 @@ CM_PointContents(const vec3_t p, int headnode)
  */
 int
 CM_TransformedPointContents(const vec3_t p, int headnode,
-		vec3_t origin, vec3_t angles)
+	vec3_t origin, vec3_t angles)
 {
 	vec3_t p_l;
 	vec3_t temp;
@@ -678,7 +678,7 @@ CM_TransformedPointContents(const vec3_t p, int headnode,
 
 static void
 CM_ClipBoxToBrush(vec3_t mins, vec3_t maxs, vec3_t p1,
-		vec3_t p2, trace_t *trace, const cbrush_t *brush)
+	vec3_t p2, trace_t *trace, const cbrush_t *brush)
 {
 	cbrushside_t *side, *leadside;
 	float enterfrac, leavefrac;
@@ -836,7 +836,7 @@ CM_ClipBoxToBrush(vec3_t mins, vec3_t maxs, vec3_t p1,
 
 static void
 CM_TestBoxInBrush(vec3_t mins, vec3_t maxs, vec3_t p1,
-		trace_t *trace, const cbrush_t *brush)
+	trace_t *trace, const cbrush_t *brush)
 {
 	int i, j;
 	const cplane_t *plane;
@@ -950,7 +950,7 @@ CM_TraceToLeaf(int leafnum)
 		}
 
 		CM_ClipBoxToBrush(trace_mins, trace_maxs, trace_start,
-				trace_end, &trace_trace, b);
+			trace_end, &trace_trace, b);
 
 		if (!trace_trace.fraction)
 		{
@@ -1147,7 +1147,7 @@ CM_RecursiveHullCheck(int num, float p1f, float p2f, const vec3_t p1, const vec3
 
 trace_t
 CM_BoxTrace(const vec3_t start, const vec3_t end, const vec3_t mins, const vec3_t maxs,
-		int headnode, int brushmask)
+	int headnode, int brushmask)
 {
 	checkcount++; /* for multi-check avoidance */
 
@@ -1160,7 +1160,7 @@ CM_BoxTrace(const vec3_t start, const vec3_t end, const vec3_t mins, const vec3_
 	trace_trace.fraction = 1;
 	trace_trace.surface = &(nullsurface.c);
 
-	if (!cmod->numnodes)  /* map not loaded */
+	if (!cmod->numnodes) /* map not loaded */
 	{
 		return trace_trace;
 	}
@@ -1189,7 +1189,7 @@ CM_BoxTrace(const vec3_t start, const vec3_t end, const vec3_t mins, const vec3_
 		}
 
 		numleafs = CM_BoxLeafnums_headnode(c1, c2, leafs, 1024,
-				headnode, &topnode);
+			headnode, &topnode);
 
 		for (i = 0; i < numleafs; i++)
 		{
@@ -1235,7 +1235,7 @@ CM_BoxTrace(const vec3_t start, const vec3_t end, const vec3_t mins, const vec3_
 		for (i = 0; i < 3; i++)
 		{
 			trace_trace.endpos[i] = start[i] + trace_trace.fraction *
-									(end[i] - start[i]);
+												   (end[i] - start[i]);
 		}
 	}
 
@@ -1248,8 +1248,8 @@ CM_BoxTrace(const vec3_t start, const vec3_t end, const vec3_t mins, const vec3_
  */
 trace_t
 CM_TransformedBoxTrace(const vec3_t start, const vec3_t end,
-		const vec3_t mins, const vec3_t maxs, int headnode, int brushmask,
-		const vec3_t origin, const vec3_t angles)
+	const vec3_t mins, const vec3_t maxs, int headnode, int brushmask,
+	const vec3_t origin, const vec3_t angles)
 {
 	vec3_t forward, right, up;
 	vec3_t start_l, end_l;
@@ -1364,7 +1364,7 @@ CMod_LoadSubmodels(const char *name, cmodel_t **map_cmodels, int *numcmodels, in
 		if (out->headnode >= numnodes)
 		{
 			Com_Error(ERR_DROP, "%s: Inline model %i has bad firstnode",
-					__func__, i);
+				__func__, i);
 			return;
 		}
 	}
@@ -1450,7 +1450,7 @@ CMod_LoadNodes(const char *name, cnode_t **map_nodes, int *numnodes,
 }
 
 static void
-CMod_LoadBrushes(const char* name, cbrush_t **map_brushes, int *numbrushes,
+CMod_LoadBrushes(const char *name, cbrush_t **map_brushes, int *numbrushes,
 	const byte *cmod_base, const lump_t *l)
 {
 	dbrush_t *in;
@@ -2067,8 +2067,7 @@ CM_LoadMap(const char *name, qboolean clientload, unsigned *checksum)
 		return &cmod->map_cmodels[0]; /* cinematic servers won't have anything at all */
 	}
 
-	if (cmod && !strcmp(cmod->name, name)
-		&& (clientload || !Cvar_VariableValue("flushmap")))
+	if (cmod && !strcmp(cmod->name, name) && (clientload || !Cvar_VariableValue("flushmap")))
 	{
 		*checksum = cmod->checksum;
 
@@ -2243,7 +2242,7 @@ CM_MapSurfacesNum(void)
 	return cmod->numtexinfo;
 }
 
-mapsurface_t*
+mapsurface_t *
 CM_MapSurfaces(int surfnum)
 {
 	if (surfnum > cmod->numtexinfo)
@@ -2267,7 +2266,7 @@ CM_Cluster(int cluster, int type, byte *buffer, size_t size)
 	buf_size = (cmod->numclusters + 7) >> 3;
 	if (size < buf_size)
 	{
-		Com_DPrintf( "%s: incrorrect count of clusters of PVS/PHS %d\n",
+		Com_DPrintf("%s: incrorrect count of clusters of PVS/PHS %d\n",
 			__func__, buf_size);
 		buf_size = size;
 	}
@@ -2289,9 +2288,10 @@ CM_Cluster(int cluster, int type, byte *buffer, size_t size)
 		}
 
 		Mod_DecompressVis((byte *)cmod->map_vis +
-				cmod->map_vis->bitofs[cluster][type], buffer,
-				(byte *)cmod->map_vis + cmod->numvisibility,
-				buf_size);
+							  cmod->map_vis->bitofs[cluster][type],
+			buffer,
+			(byte *)cmod->map_vis + cmod->numvisibility,
+			buf_size);
 	}
 
 	return buffer;

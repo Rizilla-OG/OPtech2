@@ -25,7 +25,7 @@
 #include "../header/local.h"
 #include "ai_local.h"
 
-//ACE
+// ACE
 
 //==========================================
 // Some CTF stuff
@@ -41,7 +41,7 @@ static void
 BOT_DMclass_Move(edict_t *self, usercmd_t *ucmd)
 {
 	int next_node_flags = 0;
-	int	current_link_type = 0;
+	int current_link_type = 0;
 
 	if (self->ai->next_node < 0)
 	{
@@ -51,8 +51,8 @@ BOT_DMclass_Move(edict_t *self, usercmd_t *ucmd)
 	next_node_flags = nodes[self->ai->next_node].flags;
 	if (AI_PlinkExists(self->ai->current_node, self->ai->next_node))
 	{
-		current_link_type = AI_PlinkMoveType( self->ai->current_node, self->ai->next_node );
-		//Com_Printf("%s\n", AI_LinkString( current_link_type ));
+		current_link_type = AI_PlinkMoveType(self->ai->current_node, self->ai->next_node);
+		// Com_Printf("%s\n", AI_LinkString( current_link_type ));
 	}
 
 	// Platforms
@@ -78,21 +78,20 @@ BOT_DMclass_Move(edict_t *self, usercmd_t *ucmd)
 		{
 			if (nav.ents[i].node == self->ai->next_node)
 			{
-				//testing line
-				//vec3_t	tPoint;
-				//int		j;
-				//for(j=0; j<3; j++)//center of the ent
+				// testing line
+				// vec3_t	tPoint;
+				// int		j;
+				// for(j=0; j<3; j++)//center of the ent
 				//	tPoint[j] = nav.ents[i].ent->s.origin[j] + 0.5*(nav.ents[i].ent->mins[j] + nav.ents[i].ent->maxs[j]);
-				//tPoint[2] = nav.ents[i].ent->s.origin[2] + nav.ents[i].ent->maxs[2];
-				//tPoint[2] += 8;
-				//AITools_DrawLine( self->s.origin, tPoint );
+				// tPoint[2] = nav.ents[i].ent->s.origin[2] + nav.ents[i].ent->maxs[2];
+				// tPoint[2] += 8;
+				// AITools_DrawLine( self->s.origin, tPoint );
 
-				//if not reachable, wait for it (only height matters)
-				if (((nav.ents[i].ent->s.origin[2] + nav.ents[i].ent->maxs[2])
-					> (self->s.origin[2] + self->mins[2] + AI_JUMPABLE_HEIGHT) ) &&
-					nav.ents[i].ent->moveinfo.state != STATE_BOTTOM) //jabot092(2)
+				// if not reachable, wait for it (only height matters)
+				if (((nav.ents[i].ent->s.origin[2] + nav.ents[i].ent->maxs[2]) > (self->s.origin[2] + self->mins[2] + AI_JUMPABLE_HEIGHT)) &&
+					nav.ents[i].ent->moveinfo.state != STATE_BOTTOM) // jabot092(2)
 				{
-					return; //wait for elevator
+					return; // wait for elevator
 				}
 			}
 		}
@@ -108,7 +107,7 @@ BOT_DMclass_Move(edict_t *self, usercmd_t *ucmd)
 	}
 
 	// Falling off ledge
-	if (!self->groundentity && !self->is_step && !self->is_swim )
+	if (!self->groundentity && !self->is_step && !self->is_swim)
 	{
 		AI_ChangeAngle(self);
 		if (current_link_type == LINK_JUMPPAD)
@@ -132,22 +131,22 @@ BOT_DMclass_Move(edict_t *self, usercmd_t *ucmd)
 	if (current_link_type == LINK_JUMP && self->groundentity)
 	{
 		trace_t trace;
-		vec3_t  v1, v2;
-		//check floor in front, if there's none... Jump!
-		VectorCopy( self->s.origin, v1 );
-		VectorCopy( self->ai->move_vector, v2 );
-		VectorNormalize( v2 );
-		VectorMA( v1, 12, v2, v1 );
+		vec3_t v1, v2;
+		// check floor in front, if there's none... Jump!
+		VectorCopy(self->s.origin, v1);
+		VectorCopy(self->ai->move_vector, v2);
+		VectorNormalize(v2);
+		VectorMA(v1, 12, v2, v1);
 		v1[2] += self->mins[2];
-		trace = gi.trace( v1, tv(-2, -2, -AI_JUMPABLE_HEIGHT), tv(2, 2, 0), v1, self, MASK_AISOLID );
+		trace = gi.trace(v1, tv(-2, -2, -AI_JUMPABLE_HEIGHT), tv(2, 2, 0), v1, self, MASK_AISOLID);
 		if (!trace.startsolid && trace.fraction == 1.0)
 		{
-			//jump!
+			// jump!
 			ucmd->forwardmove = 400;
-			//prevent double jumping on crates
-			VectorCopy( self->s.origin, v1 );
+			// prevent double jumping on crates
+			VectorCopy(self->s.origin, v1);
 			v1[2] += self->mins[2];
-			trace = gi.trace( v1, tv(-12, -12, -8), tv(12, 12, 0), v1, self, MASK_AISOLID );
+			trace = gi.trace(v1, tv(-12, -12, -8), tv(12, 12, 0), v1, self, MASK_AISOLID);
 			if (trace.startsolid)
 			{
 				ucmd->upmove = 400;
@@ -159,7 +158,7 @@ BOT_DMclass_Move(edict_t *self, usercmd_t *ucmd)
 	// Move To Short Range goal (not following paths)
 	// plats, grapple, etc have higher priority than SR Goals, cause the bot will
 	// drop from them and have to repeat the process from the beginning
-	if (AI_MoveToGoalEntity(self,ucmd))
+	if (AI_MoveToGoalEntity(self, ucmd))
 	{
 		return;
 	}
@@ -183,7 +182,7 @@ BOT_DMclass_Move(edict_t *self, usercmd_t *ucmd)
 	if (VectorLength(self->velocity) < 37)
 	{
 		// Keep a random factor just in case....
-		if (random() > 0.1 && AI_SpecialMove(self, ucmd)) //jumps, crouches, turns...
+		if (random() > 0.1 && AI_SpecialMove(self, ucmd)) // jumps, crouches, turns...
 		{
 			return;
 		}
@@ -211,7 +210,7 @@ BOT_DMclass_Move(edict_t *self, usercmd_t *ucmd)
 void
 BOT_DMclass_Wander(edict_t *self, usercmd_t *ucmd)
 {
-	vec3_t  temp;
+	vec3_t temp;
 
 	// Do not move
 	if (self->ai->next_move_time > level.time)
@@ -228,7 +227,7 @@ BOT_DMclass_Wander(edict_t *self, usercmd_t *ucmd)
 	if (self->groundentity != NULL && self->groundentity->use == Use_Plat)
 	{
 		if (self->groundentity->moveinfo.state == STATE_UP ||
-		   self->groundentity->moveinfo.state == STATE_DOWN)
+			self->groundentity->moveinfo.state == STATE_DOWN)
 		{
 			self->velocity[0] = 0;
 			self->velocity[1] = 0;
@@ -245,13 +244,13 @@ BOT_DMclass_Wander(edict_t *self, usercmd_t *ucmd)
 	}
 
 	// Swimming?
-	VectorCopy(self->s.origin,temp);
+	VectorCopy(self->s.origin, temp);
 	temp[2] += 24;
 
-	if (gi.pointcontents (temp) & MASK_WATER)
+	if (gi.pointcontents(temp) & MASK_WATER)
 	{
 		// If drowning and no node, move up
-		if (self->client && self->client->next_drown_time > 0)	//jalfixme: client references must pass into botStatus
+		if (self->client && self->client->next_drown_time > 0) // jalfixme: client references must pass into botStatus
 		{
 			ucmd->upmove = 100;
 			self->s.angles[PITCH] = -45;
@@ -287,18 +286,18 @@ BOT_DMclass_Wander(edict_t *self, usercmd_t *ucmd)
 	// Check for special movement
 	if (VectorLength(self->velocity) < 37)
 	{
-		if (random() > 0.1 && AI_SpecialMove(self,ucmd))	//jumps, crouches, turns...
+		if (random() > 0.1 && AI_SpecialMove(self, ucmd)) // jumps, crouches, turns...
 		{
 			return;
 		}
 
 		self->s.angles[YAW] += random() * 180 - 90;
 
-		if (!self->is_step)// if there is ground continue otherwise wait for next move
+		if (!self->is_step) // if there is ground continue otherwise wait for next move
 		{
-			ucmd->forwardmove = 0; //0
+			ucmd->forwardmove = 0; // 0
 		}
-		else if (AI_CanMove( self, BOT_MOVE_FORWARD))
+		else if (AI_CanMove(self, BOT_MOVE_FORWARD))
 		{
 			ucmd->forwardmove = 100;
 		}
@@ -307,7 +306,7 @@ BOT_DMclass_Wander(edict_t *self, usercmd_t *ucmd)
 	}
 
 	// Otherwise move slowly, walking wondering what's going on
-	if (AI_CanMove( self, BOT_MOVE_FORWARD))
+	if (AI_CanMove(self, BOT_MOVE_FORWARD))
 	{
 		ucmd->forwardmove = 100;
 	}
@@ -326,13 +325,13 @@ BOT_DMclass_Wander(edict_t *self, usercmd_t *ucmd)
 void
 BOT_DMclass_CombatMovement(edict_t *self, usercmd_t *ucmd)
 {
-	float	c;
-	vec3_t	attackvector;
-	float	dist;
+	float c;
+	vec3_t attackvector;
+	float dist;
 
-	//jalToDo: Convert CombatMovement to a BOT_STATE, allowing
-	//it to dodge, but still follow paths, chasing enemy or
-	//running away... hmmm... maybe it will need 2 different BOT_STATEs
+	// jalToDo: Convert CombatMovement to a BOT_STATE, allowing
+	// it to dodge, but still follow paths, chasing enemy or
+	// running away... hmmm... maybe it will need 2 different BOT_STATEs
 
 	if (!self->enemy)
 	{
@@ -361,13 +360,13 @@ BOT_DMclass_CombatMovement(edict_t *self, usercmd_t *ucmd)
 	{
 		ucmd->forwardmove += 400;
 	}
-	else if (c < 0.8 && AI_CanMove(self,BOT_MOVE_BACK))
+	else if (c < 0.8 && AI_CanMove(self, BOT_MOVE_BACK))
 	{
 		ucmd->forwardmove -= 400;
 	}
 
-	VectorSubtract( self->s.origin, self->enemy->s.origin, attackvector);
-	dist = VectorLength( attackvector);
+	VectorSubtract(self->s.origin, self->enemy->s.origin, attackvector);
+	dist = VectorLength(attackvector);
 
 	if (dist < 75)
 	{
@@ -380,20 +379,20 @@ BOT_DMclass_CombatMovement(edict_t *self, usercmd_t *ucmd)
 // Checks if shot is blocked or if too far to shoot
 //==========================================
 static qboolean
-BOT_DMclass_CheckShot(edict_t *ent, vec3_t	point)
+BOT_DMclass_CheckShot(edict_t *ent, vec3_t point)
 {
 	trace_t tr;
-	vec3_t	start, forward, right, offset;
+	vec3_t start, forward, right, offset;
 
 	AngleVectors(ent->client->v_angle, forward, right, NULL);
 
-	VectorSet(offset, 8, 8, ent->viewheight-8);
+	VectorSet(offset, 8, 8, ent->viewheight - 8);
 	P_ProjectSource(ent, offset, forward, right, start);
 
-	//bloqued, don't shoot
-	tr = gi.trace( start, vec3_origin, vec3_origin, point, ent, MASK_AISOLID);
-//	trap_Trace( &tr, self->s.origin, vec3_origin, vec3_origin, point, self, MASK_AISOLID);
-	if (tr.fraction < 0.3) //just enough to prevent self damage (by now)
+	// bloqued, don't shoot
+	tr = gi.trace(start, vec3_origin, vec3_origin, point, ent, MASK_AISOLID);
+	//	trap_Trace( &tr, self->s.origin, vec3_origin, vec3_origin, point, self, MASK_AISOLID);
+	if (tr.fraction < 0.3) // just enough to prevent self damage (by now)
 		return false;
 
 	return true;
@@ -408,38 +407,37 @@ BOT_DMclass_FindEnemy(edict_t *self)
 {
 	int i;
 
-	edict_t		*bestenemy = NULL;
-	float		bestweight = 99999;
-	float		weight;
-	vec3_t		dist;
+	edict_t *bestenemy = NULL;
+	float bestweight = 99999;
+	float weight;
+	vec3_t dist;
 
 	// we already set up an enemy this frame (reacting to attacks)
 	if (self->enemy != NULL)
 		return true;
 
 	// Find Enemy
-	for(i=0;i<num_AIEnemies;i++)
+	for (i = 0; i < num_AIEnemies; i++)
 	{
-		if (AIEnemies[i] == NULL || AIEnemies[i] == self
-			|| AIEnemies[i]->solid == SOLID_NOT)
+		if (AIEnemies[i] == NULL || AIEnemies[i] == self || AIEnemies[i]->solid == SOLID_NOT)
 			continue;
 
-		//Ignore players with 0 weight (was set at botstatus)
+		// Ignore players with 0 weight (was set at botstatus)
 		if (self->ai->status.playersWeights[i] == 0)
 			continue;
 
 		if (!AIEnemies[i]->deadflag && visible(self, AIEnemies[i]) &&
-			//trap_inPVS (self->s.origin, players[i]->s.origin))
+			// trap_inPVS (self->s.origin, players[i]->s.origin))
 			gi.inPVS(self->s.origin, AIEnemies[i]->s.origin))
 		{
 			//(weight enemies from fusionbot) Is enemy visible, or is it too close to ignore
 			VectorSubtract(self->s.origin, AIEnemies[i]->s.origin, dist);
-			weight = VectorLength( dist );
+			weight = VectorLength(dist);
 
-			//modify weight based on precomputed player weights
+			// modify weight based on precomputed player weights
 			weight *= (1.0 - self->ai->status.playersWeights[i]);
 
-			if (infront( self, AIEnemies[i]) ||
+			if (infront(self, AIEnemies[i]) ||
 				(weight < 300))
 			{
 				// Check if best target, or better than current target
@@ -455,16 +453,16 @@ BOT_DMclass_FindEnemy(edict_t *self)
 	// If best enemy, set up
 	if (bestenemy)
 	{
-//		if (AIDevel.debugChased && bot_showcombat->value && bestenemy->ai->is_bot)
-//			gi.cprintf(AIDevel.chaseguy, PRINT_HIGH, "%s: selected %s as enemy.\n",
-//			self->ai->pers.netname,
-//			bestenemy->ai->pers.netname);
+		//		if (AIDevel.debugChased && bot_showcombat->value && bestenemy->ai->is_bot)
+		//			gi.cprintf(AIDevel.chaseguy, PRINT_HIGH, "%s: selected %s as enemy.\n",
+		//			self->ai->pers.netname,
+		//			bestenemy->ai->pers.netname);
 
 		self->enemy = bestenemy;
 		return true;
 	}
 
-	return false;	// NO enemy
+	return false; // NO enemy
 }
 
 //==========================================
@@ -514,12 +512,12 @@ BOT_DMClass_ChangeWeapon(edict_t *ent, const gitem_t *item)
 static void
 BOT_DMclass_ChooseWeapon(edict_t *self)
 {
-	float	dist;
-	vec3_t	v;
-	int		i;
-	float	best_weight = 0.0;
-	const gitem_t	*best_weapon = NULL;
-	int		weapon_range = 0;
+	float dist;
+	vec3_t v;
+	int i;
+	float best_weight = 0.0;
+	const gitem_t *best_weapon = NULL;
+	int weapon_range = 0;
 
 	// if no enemy, then what are we doing here?
 	if (!self->enemy)
@@ -529,14 +527,14 @@ BOT_DMclass_ChooseWeapon(edict_t *self)
 		return;
 
 	// Base weapon selection on distance:
-	VectorSubtract (self->s.origin, self->enemy->s.origin, v);
+	VectorSubtract(self->s.origin, self->enemy->s.origin, v);
 	dist = VectorLength(v);
 
 	if (dist < 150)
 	{
 		weapon_range = AIWEAP_MELEE_RANGE;
 	}
-	else if (dist < 500)	//Medium range limit is Grenade Laucher range
+	else if (dist < 500) // Medium range limit is Grenade Laucher range
 	{
 		weapon_range = AIWEAP_SHORT_RANGE;
 	}
@@ -554,29 +552,30 @@ BOT_DMclass_ChooseWeapon(edict_t *self)
 		if (!AIWeapons[i].weaponItem)
 			continue;
 
-		//ignore those we don't have
-		if (!self->client->pers.inventory[ITEM_INDEX(AIWeapons[i].weaponItem)] )
+		// ignore those we don't have
+		if (!self->client->pers.inventory[ITEM_INDEX(AIWeapons[i].weaponItem)])
 			continue;
 
-		//ignore those we don't have ammo for
-		if (AIWeapons[i].ammoItem != NULL	//excepting for those not using ammo
-			&& !self->client->pers.inventory[ITEM_INDEX(AIWeapons[i].ammoItem)] )
+		// ignore those we don't have ammo for
+		if (AIWeapons[i].ammoItem != NULL // excepting for those not using ammo
+			&& !self->client->pers.inventory[ITEM_INDEX(AIWeapons[i].ammoItem)])
 			continue;
 
-		//compare range weights
-		if (AIWeapons[i].RangeWeight[weapon_range] > best_weight) {
+		// compare range weights
+		if (AIWeapons[i].RangeWeight[weapon_range] > best_weight)
+		{
 			best_weight = AIWeapons[i].RangeWeight[weapon_range];
 			best_weapon = AIWeapons[i].weaponItem;
 		}
-		//jal: enable randomnes later
-		//else if (AIWeapons[i].RangeWeight[weapon_range] == best_weight && random() > 0.2) {	//allow some random for equal weights
+		// jal: enable randomnes later
+		// else if (AIWeapons[i].RangeWeight[weapon_range] == best_weight && random() > 0.2) {	//allow some random for equal weights
 		//	best_weight = AIWeapons[i].RangeWeight[weapon_range];
 		//	best_weapon = AIWeapons[i].weaponItem;
-		//}
+		// }
 	}
 
-	//do the change (same weapon, or null best_weapon is covered at ChangeWeapon)
-	BOT_DMClass_ChangeWeapon( self, best_weapon );
+	// do the change (same weapon, or null best_weapon is covered at ChangeWeapon)
+	BOT_DMClass_ChangeWeapon(self, best_weapon);
 
 	return;
 }
@@ -588,67 +587,66 @@ BOT_DMclass_ChooseWeapon(edict_t *self)
 static void
 BOT_DMclass_FireWeapon(edict_t *self, usercmd_t *ucmd)
 {
-	//float	c;
-	float	firedelay;
-	vec3_t  target;
-	vec3_t  angles;
-	int		weapon;
-	//vec3_t	attackvector;
-	//float	dist;
+	// float	c;
+	float firedelay;
+	vec3_t target;
+	vec3_t angles;
+	int weapon;
+	// vec3_t	attackvector;
+	// float	dist;
 
 	if (!self->enemy)
 		return;
 
-	//weapon = self->s.skinnum & 0xff;
+	// weapon = self->s.skinnum & 0xff;
 	if (self->client->pers.weapon)
-			weapon = (self->client->pers.weapon->weapmodel & 0xff);
+		weapon = (self->client->pers.weapon->weapmodel & 0xff);
 	else
 		weapon = 0;
 
-	//jalToDo: Add different aiming types (explosive aim to legs, hitscan aim to body)
+	// jalToDo: Add different aiming types (explosive aim to legs, hitscan aim to body)
 
-	//was find range. I might use it later
-	//VectorSubtract( self->s.origin, self->enemy->s.origin, attackvector);
-	//dist = VectorLength( attackvector);
+	// was find range. I might use it later
+	// VectorSubtract( self->s.origin, self->enemy->s.origin, attackvector);
+	// dist = VectorLength( attackvector);
 
 	// Aim
-	VectorCopy(self->enemy->s.origin,target);
+	VectorCopy(self->enemy->s.origin, target);
 
 	// find out our weapon AIM style
 	if (AIWeapons[weapon].aimType == AI_AIMSTYLE_PREDICTION_EXPLOSIVE)
 	{
-		//aim to the feets when enemy isn't higher
+		// aim to the feets when enemy isn't higher
 		if (self->s.origin[2] + self->viewheight > target[2] + (self->enemy->mins[2] * 0.8))
 			target[2] += self->enemy->mins[2];
 	}
-	else if ( AIWeapons[weapon].aimType == AI_AIMSTYLE_PREDICTION )
+	else if (AIWeapons[weapon].aimType == AI_AIMSTYLE_PREDICTION)
 	{
-		//jalToDo
-
+		// jalToDo
 	}
-	else if ( AIWeapons[weapon].aimType == AI_AIMSTYLE_DROP )
+	else if (AIWeapons[weapon].aimType == AI_AIMSTYLE_DROP)
 	{
-		//jalToDo
-
-	} else { //AI_AIMSTYLE_INSTANTHIT
-
+		// jalToDo
+	}
+	else
+	{ // AI_AIMSTYLE_INSTANTHIT
 	}
 
 	// modify attack angles based on accuracy (mess this up to make the bot's aim not so deadly)
-	target[0] += (random()-0.5) * ((MAX_BOT_SKILL - self->ai->pers.skillLevel) *2);
-	target[1] += (random()-0.5) * ((MAX_BOT_SKILL - self->ai->pers.skillLevel) *2);
+	target[0] += (random() - 0.5) * ((MAX_BOT_SKILL - self->ai->pers.skillLevel) * 2);
+	target[1] += (random() - 0.5) * ((MAX_BOT_SKILL - self->ai->pers.skillLevel) * 2);
 
 	// Set direction
-	VectorSubtract (target, self->s.origin, self->ai->move_vector);
-	vectoangles (self->ai->move_vector, angles);
-	VectorCopy(angles,self->s.angles);
+	VectorSubtract(target, self->s.origin, self->ai->move_vector);
+	vectoangles(self->ai->move_vector, angles);
+	VectorCopy(angles, self->s.angles);
 
 	// Set the attack
-	firedelay = random()*(MAX_BOT_SKILL*1.8);
+	firedelay = random() * (MAX_BOT_SKILL * 1.8);
 	if (firedelay > (MAX_BOT_SKILL - self->ai->pers.skillLevel) && BOT_DMclass_CheckShot(self, target))
 		ucmd->buttons = BUTTON_ATTACK;
 
-	//if (AIDevel.debugChased && bot_showcombat->integer)
+	// if (AIDevel.debugChased && bot_showcombat->integer)
 	//	gi.cprintf(AIDevel.devguy, PRINT_HIGH, "%s: attacking %s\n",self->bot.pers.netname ,self->enemy->r.client->pers.netname);
 }
 
@@ -661,10 +659,10 @@ BOT_DMclass_WeightPlayers(edict_t *self)
 {
 	int i;
 
-	//clear
-	memset(self->ai->status.playersWeights, 0, sizeof (self->ai->status.playersWeights));
+	// clear
+	memset(self->ai->status.playersWeights, 0, sizeof(self->ai->status.playersWeights));
 
-	for(i = 0; i < num_AIEnemies; i++)
+	for (i = 0; i < num_AIEnemies; i++)
 	{
 		if (AIEnemies[i] == NULL)
 		{
@@ -676,7 +674,7 @@ BOT_DMclass_WeightPlayers(edict_t *self)
 			continue;
 		}
 
-		//ignore spectators and dead players
+		// ignore spectators and dead players
 		if (AIEnemies[i]->svflags & SVF_NOCLIENT || AIEnemies[i]->deadflag)
 		{
 			self->ai->status.playersWeights[i] = 0.0f;
@@ -687,29 +685,26 @@ BOT_DMclass_WeightPlayers(edict_t *self)
 		{
 			if (AIEnemies[i]->client->resp.ctf_team != self->client->resp.ctf_team)
 			{
-				//being at enemy team gives a small weight, but weight afterall
+				// being at enemy team gives a small weight, but weight afterall
 				self->ai->status.playersWeights[i] = 0.2;
 
-				//enemy has redflag
-				if (redflag && AIEnemies[i]->client->pers.inventory[ITEM_INDEX(redflag)]
-					&& (self->client->resp.ctf_team == CTF_TEAM1))
+				// enemy has redflag
+				if (redflag && AIEnemies[i]->client->pers.inventory[ITEM_INDEX(redflag)] && (self->client->resp.ctf_team == CTF_TEAM1))
 				{
-					if (!self->client->pers.inventory[ITEM_INDEX(blueflag)] ) //don't hunt if you have the other flag, let others do
+					if (!self->client->pers.inventory[ITEM_INDEX(blueflag)]) // don't hunt if you have the other flag, let others do
 						self->ai->status.playersWeights[i] = 0.9;
 				}
 
-				//enemy has blueflag
-				if (blueflag && AIEnemies[i]->client->pers.inventory[ITEM_INDEX(blueflag)]
-					&& (self->client->resp.ctf_team == CTF_TEAM2))
+				// enemy has blueflag
+				if (blueflag && AIEnemies[i]->client->pers.inventory[ITEM_INDEX(blueflag)] && (self->client->resp.ctf_team == CTF_TEAM2))
 				{
-					if (!self->client->pers.inventory[ITEM_INDEX(redflag)] ) //don't hunt if you have the other flag, let others do
+					if (!self->client->pers.inventory[ITEM_INDEX(redflag)]) // don't hunt if you have the other flag, let others do
 						self->ai->status.playersWeights[i] = 0.9;
 				}
 			}
 		}
-		else	//if not at ctf every player has some value
+		else // if not at ctf every player has some value
 			self->ai->status.playersWeights[i] = 0.3;
-
 	}
 }
 
@@ -732,7 +727,7 @@ BOT_DMclass_WantedFlag(const edict_t *self)
 		return NULL;
 	}
 
-	//find out if the player has a flag, and what flag is it
+	// find out if the player has a flag, and what flag is it
 	if (redflag && self->client->pers.inventory[ITEM_INDEX(redflag)])
 	{
 		hasflag = true;
@@ -746,9 +741,9 @@ BOT_DMclass_WantedFlag(const edict_t *self)
 		hasflag = false;
 	}
 
-	//jalToDo: see if our flag is at base
+	// jalToDo: see if our flag is at base
 
-	if (!hasflag)//if we don't have a flag we want other's team flag
+	if (!hasflag) // if we don't have a flag we want other's team flag
 	{
 		if (self->client->resp.ctf_team == CTF_TEAM1)
 		{
@@ -759,7 +754,7 @@ BOT_DMclass_WantedFlag(const edict_t *self)
 			return redflag;
 		}
 	}
-	else	//we have a flag
+	else // we have a flag
 	{
 		if (self->client->resp.ctf_team == CTF_TEAM1)
 		{
@@ -787,72 +782,68 @@ BOT_DMclass_WeightInventory(edict_t *self)
 
 	client = self->client;
 
-	//reset with persistant values
+	// reset with persistant values
 	memcpy(self->ai->status.inventoryWeights, self->ai->pers.inventoryWeights, sizeof(self->ai->pers.inventoryWeights));
 
-	//weight ammo down if bot doesn't have the weapon for it,
-	//or denny weight for it, if bot is packed up.
+	// weight ammo down if bot doesn't have the weapon for it,
+	// or denny weight for it, if bot is packed up.
 	//------------------------------------------------------
 
-	//AMMO_BULLETS
+	// AMMO_BULLETS
 
-	if (!AI_CanPick_Ammo (self, AIWeapons[WEAP_MACHINEGUN].ammoItem) )
+	if (!AI_CanPick_Ammo(self, AIWeapons[WEAP_MACHINEGUN].ammoItem))
 		self->ai->status.inventoryWeights[ITEM_INDEX(AIWeapons[WEAP_MACHINEGUN].ammoItem)] = 0.0;
-	//find out if it has a weapon for this amno
-	else if (!client->pers.inventory[ITEM_INDEX(AIWeapons[WEAP_CHAINGUN].weaponItem)]
-		&& !client->pers.inventory[ITEM_INDEX(AIWeapons[WEAP_MACHINEGUN].weaponItem)] )
+	// find out if it has a weapon for this amno
+	else if (!client->pers.inventory[ITEM_INDEX(AIWeapons[WEAP_CHAINGUN].weaponItem)] && !client->pers.inventory[ITEM_INDEX(AIWeapons[WEAP_MACHINEGUN].weaponItem)])
 		self->ai->status.inventoryWeights[ITEM_INDEX(AIWeapons[WEAP_MACHINEGUN].ammoItem)] *= LowNeedFactor;
 
-	//AMMO_SHELLS:
+	// AMMO_SHELLS:
 
-	//find out if it's packed up
-	if (!AI_CanPick_Ammo (self, AIWeapons[WEAP_SHOTGUN].ammoItem) )
+	// find out if it's packed up
+	if (!AI_CanPick_Ammo(self, AIWeapons[WEAP_SHOTGUN].ammoItem))
 		self->ai->status.inventoryWeights[ITEM_INDEX(AIWeapons[WEAP_SHOTGUN].ammoItem)] = 0.0;
-	//find out if it has a weapon for this amno
-	else if (!client->pers.inventory[ITEM_INDEX(AIWeapons[WEAP_SHOTGUN].weaponItem)]
-		&& !client->pers.inventory[ITEM_INDEX(AIWeapons[WEAP_SUPERSHOTGUN].weaponItem)] )
+	// find out if it has a weapon for this amno
+	else if (!client->pers.inventory[ITEM_INDEX(AIWeapons[WEAP_SHOTGUN].weaponItem)] && !client->pers.inventory[ITEM_INDEX(AIWeapons[WEAP_SUPERSHOTGUN].weaponItem)])
 		self->ai->status.inventoryWeights[ITEM_INDEX(AIWeapons[WEAP_SHOTGUN].ammoItem)] *= LowNeedFactor;
 
-	//AMMO_ROCKETS:
+	// AMMO_ROCKETS:
 
-	//find out if it's packed up
-	if (!AI_CanPick_Ammo (self, AIWeapons[WEAP_ROCKETLAUNCHER].ammoItem))
+	// find out if it's packed up
+	if (!AI_CanPick_Ammo(self, AIWeapons[WEAP_ROCKETLAUNCHER].ammoItem))
 		self->ai->status.inventoryWeights[ITEM_INDEX(AIWeapons[WEAP_ROCKETLAUNCHER].ammoItem)] = 0.0;
-	//find out if it has a weapon for this amno
-	else if (!client->pers.inventory[ITEM_INDEX(AIWeapons[WEAP_ROCKETLAUNCHER].weaponItem)] )
+	// find out if it has a weapon for this amno
+	else if (!client->pers.inventory[ITEM_INDEX(AIWeapons[WEAP_ROCKETLAUNCHER].weaponItem)])
 		self->ai->status.inventoryWeights[ITEM_INDEX(AIWeapons[WEAP_ROCKETLAUNCHER].ammoItem)] *= LowNeedFactor;
 
-	//AMMO_GRENADES:
+	// AMMO_GRENADES:
 
-	//find if it's packed up
-	if (!AI_CanPick_Ammo (self, AIWeapons[WEAP_GRENADES].ammoItem))
+	// find if it's packed up
+	if (!AI_CanPick_Ammo(self, AIWeapons[WEAP_GRENADES].ammoItem))
 		self->ai->status.inventoryWeights[ITEM_INDEX(AIWeapons[WEAP_GRENADES].ammoItem)] = 0.0;
-	//grenades are also weapons, and are weighted down by LowNeedFactor in weapons group
+	// grenades are also weapons, and are weighted down by LowNeedFactor in weapons group
 
-	//AMMO_CELLS:
+	// AMMO_CELLS:
 
-	//find out if it's packed up
-	if (!AI_CanPick_Ammo (self, AIWeapons[WEAP_HYPERBLASTER].ammoItem))
+	// find out if it's packed up
+	if (!AI_CanPick_Ammo(self, AIWeapons[WEAP_HYPERBLASTER].ammoItem))
 		self->ai->status.inventoryWeights[ITEM_INDEX(AIWeapons[WEAP_HYPERBLASTER].ammoItem)] = 0.0;
-	//find out if it has a weapon for this amno
-	else if (!client->pers.inventory[ITEM_INDEX(AIWeapons[WEAP_HYPERBLASTER].weaponItem)]
-		&& !client->pers.inventory[ITEM_INDEX(AIWeapons[WEAP_BFG].weaponItem)]
-		&& !client->pers.inventory[ITEM_INDEX(FindItemByClassname("item_power_shield"))])
+	// find out if it has a weapon for this amno
+	else if (!client->pers.inventory[ITEM_INDEX(AIWeapons[WEAP_HYPERBLASTER].weaponItem)] && !client->pers.inventory[ITEM_INDEX(AIWeapons[WEAP_BFG].weaponItem)] && !client->pers.inventory[ITEM_INDEX(FindItemByClassname("item_power_shield"))])
 		self->ai->status.inventoryWeights[ITEM_INDEX(AIWeapons[WEAP_HYPERBLASTER].ammoItem)] *= LowNeedFactor;
 
-	//AMMO_SLUGS:
+	// AMMO_SLUGS:
 
-	//find out if it's packed up
-	if (!AI_CanPick_Ammo (self, AIWeapons[WEAP_RAILGUN].ammoItem))
+	// find out if it's packed up
+	if (!AI_CanPick_Ammo(self, AIWeapons[WEAP_RAILGUN].ammoItem))
 		self->ai->status.inventoryWeights[ITEM_INDEX(AIWeapons[WEAP_RAILGUN].ammoItem)] = 0.0;
-	//find out if it has a weapon for this amno
-	else if (!client->pers.inventory[ITEM_INDEX(AIWeapons[WEAP_RAILGUN].weaponItem)] )
+	// find out if it has a weapon for this amno
+	else if (!client->pers.inventory[ITEM_INDEX(AIWeapons[WEAP_RAILGUN].weaponItem)])
 		self->ai->status.inventoryWeights[ITEM_INDEX(AIWeapons[WEAP_RAILGUN].ammoItem)] *= LowNeedFactor;
 
-	//WEAPONS
+	// WEAPONS
 	//-----------------------------------------------------
 
-	//weight weapon down if bot already has it
+	// weight weapon down if bot already has it
 	for (i = 0; i < WEAP_TOTAL; i++)
 	{
 		if (AIWeapons[i].weaponItem &&
@@ -862,43 +853,40 @@ BOT_DMclass_WeightInventory(edict_t *self)
 		}
 	}
 
-	//ARMOR
+	// ARMOR
 	//-----------------------------------------------------
-	//shards are ALWAYS accepted but still...
-	if (!AI_CanUseArmor ( FindItemByClassname("item_armor_shard"), self ))
+	// shards are ALWAYS accepted but still...
+	if (!AI_CanUseArmor(FindItemByClassname("item_armor_shard"), self))
 		self->ai->status.inventoryWeights[ITEM_INDEX(FindItemByClassname("item_armor_shard"))] = 0.0;
 
-	if (!AI_CanUseArmor ( FindItemByClassname("item_armor_jacket"), self ))
+	if (!AI_CanUseArmor(FindItemByClassname("item_armor_jacket"), self))
 		self->ai->status.inventoryWeights[ITEM_INDEX(FindItemByClassname("item_armor_jacket"))] = 0.0;
 
-	if (!AI_CanUseArmor ( FindItemByClassname("item_armor_combat"), self ))
+	if (!AI_CanUseArmor(FindItemByClassname("item_armor_combat"), self))
 		self->ai->status.inventoryWeights[ITEM_INDEX(FindItemByClassname("item_armor_combat"))] = 0.0;
 
-	if (!AI_CanUseArmor ( FindItemByClassname("item_armor_body"), self ))
+	if (!AI_CanUseArmor(FindItemByClassname("item_armor_body"), self))
 		self->ai->status.inventoryWeights[ITEM_INDEX(FindItemByClassname("item_armor_body"))] = 0.0;
 
-	//TECH :
+	// TECH :
 	//-----------------------------------------------------
-	if ( self->client->pers.inventory[ITEM_INDEX( FindItemByClassname("item_tech1"))]
-		|| self->client->pers.inventory[ITEM_INDEX( FindItemByClassname("item_tech2"))]
-		|| self->client->pers.inventory[ITEM_INDEX( FindItemByClassname("item_tech3"))]
-		|| self->client->pers.inventory[ITEM_INDEX( FindItemByClassname("item_tech4"))] )
+	if (self->client->pers.inventory[ITEM_INDEX(FindItemByClassname("item_tech1"))] || self->client->pers.inventory[ITEM_INDEX(FindItemByClassname("item_tech2"))] || self->client->pers.inventory[ITEM_INDEX(FindItemByClassname("item_tech3"))] || self->client->pers.inventory[ITEM_INDEX(FindItemByClassname("item_tech4"))])
 	{
-		self->ai->status.inventoryWeights[ITEM_INDEX( FindItemByClassname("item_tech1"))] = 0.0;
-		self->ai->status.inventoryWeights[ITEM_INDEX( FindItemByClassname("item_tech2"))] = 0.0;
-		self->ai->status.inventoryWeights[ITEM_INDEX( FindItemByClassname("item_tech3"))] = 0.0;
-		self->ai->status.inventoryWeights[ITEM_INDEX( FindItemByClassname("item_tech4"))] = 0.0;
+		self->ai->status.inventoryWeights[ITEM_INDEX(FindItemByClassname("item_tech1"))] = 0.0;
+		self->ai->status.inventoryWeights[ITEM_INDEX(FindItemByClassname("item_tech2"))] = 0.0;
+		self->ai->status.inventoryWeights[ITEM_INDEX(FindItemByClassname("item_tech3"))] = 0.0;
+		self->ai->status.inventoryWeights[ITEM_INDEX(FindItemByClassname("item_tech4"))] = 0.0;
 	}
 
-	//CTF:
+	// CTF:
 	//-----------------------------------------------------
 	if (ctf->value)
 	{
 		const gitem_t *wantedFlag;
 
-		wantedFlag = BOT_DMclass_WantedFlag( self ); //Returns the flag gitem_t
+		wantedFlag = BOT_DMclass_WantedFlag(self); // Returns the flag gitem_t
 
-		//flags have weights defined inside persistant inventory. Remove weight from the unwanted one/s.
+		// flags have weights defined inside persistant inventory. Remove weight from the unwanted one/s.
 		if (blueflag && blueflag != wantedFlag)
 		{
 			self->ai->status.inventoryWeights[ITEM_INDEX(blueflag)] = 0.0;
@@ -923,24 +911,24 @@ BOT_DMclass_UpdateStatus(edict_t *self)
 	self->movetarget = NULL;
 
 	// Set up for new client movement: jalfixme
-	VectorCopy(self->client->ps.viewangles,self->s.angles);
-	VectorSet (self->client->ps.pmove.delta_angles, 0, 0, 0);
+	VectorCopy(self->client->ps.viewangles, self->s.angles);
+	VectorSet(self->client->ps.pmove.delta_angles, 0, 0, 0);
 
-	//JALFIXMEQ2
-/*
-	if (self->client->jumppad_time)
-		self->ai->status.jumpadReached = true;	//jumpad time from client to botStatus
-	else
-		self->ai->status.jumpadReached = false;
-*/
+	// JALFIXMEQ2
+	/*
+		if (self->client->jumppad_time)
+			self->ai->status.jumpadReached = true;	//jumpad time from client to botStatus
+		else
+			self->ai->status.jumpadReached = false;
+	*/
 	if (self->client->ps.pmove.pm_flags & PMF_TIME_TELEPORT)
 		self->ai->status.TeleportReached = true;
 	else
 		self->ai->status.TeleportReached = false;
 
-	//set up AI status for the upcoming AI_frame
-	BOT_DMclass_WeightInventory( self );	//weight items
-	BOT_DMclass_WeightPlayers( self );		//weight players
+	// set up AI status for the upcoming AI_frame
+	BOT_DMclass_WeightInventory(self); // weight items
+	BOT_DMclass_WeightPlayers(self); // weight players
 }
 
 //==========================================
@@ -984,42 +972,42 @@ BOT_DMclass_RunFrame(edict_t *self)
 	// Look for enemies
 	if (BOT_DMclass_FindEnemy(self))
 	{
-		BOT_DMclass_ChooseWeapon( self );
-		BOT_DMclass_FireWeapon( self, &ucmd );
+		BOT_DMclass_ChooseWeapon(self);
+		BOT_DMclass_FireWeapon(self, &ucmd);
 		self->ai->state = BOT_STATE_ATTACK;
 		self->ai->state_combat_timeout = level.time + 1.0;
 	}
 	else if (self->ai->state == BOT_STATE_ATTACK &&
-		level.time > self->ai->state_combat_timeout)
+			 level.time > self->ai->state_combat_timeout)
 	{
-		//Jalfixme: change to: AI_SetUpStateMove(self);
+		// Jalfixme: change to: AI_SetUpStateMove(self);
 		self->ai->state = BOT_STATE_MOVE;
 	}
 	// Execute the move, or wander
 	if (self->ai->state == BOT_STATE_MOVE)
 	{
-		BOT_DMclass_Move( self, &ucmd );
+		BOT_DMclass_Move(self, &ucmd);
 	}
 	else if (self->ai->state == BOT_STATE_ATTACK)
 	{
-		BOT_DMclass_CombatMovement( self, &ucmd );
+		BOT_DMclass_CombatMovement(self, &ucmd);
 	}
-	else if ( self->ai->state == BOT_STATE_WANDER )
+	else if (self->ai->state == BOT_STATE_WANDER)
 	{
-		BOT_DMclass_Wander( self, &ucmd );
+		BOT_DMclass_Wander(self, &ucmd);
 	}
 
-	//set up for pmove
+	// set up for pmove
 	ucmd.angles[PITCH] = ANGLE2SHORT(self->s.angles[PITCH]);
 	ucmd.angles[YAW] = ANGLE2SHORT(self->s.angles[YAW]);
 	ucmd.angles[ROLL] = ANGLE2SHORT(self->s.angles[ROLL]);
 
 	// set approximate ping and show values
-	ucmd.msec = 75 + floor (random () * 25) + 1;
+	ucmd.msec = 75 + floor(random() * 25) + 1;
 	self->client->ping = ucmd.msec;
 
 	// send command through id's code
-	ClientThink( self, &ucmd );
+	ClientThink(self, &ucmd);
 	self->nextthink = level.time + FRAMETIME;
 }
 
@@ -1049,14 +1037,14 @@ BOT_DMclass_InitPersistant(edict_t *self)
 	self->ai->pers.deadFrame = BOT_DMclass_DeadFrame;
 
 	/* available moveTypes for this class */
-	self->ai->pers.moveTypesMask = (LINK_MOVE|LINK_STAIRS|LINK_FALL|LINK_WATER|LINK_WATERJUMP|LINK_JUMPPAD|LINK_PLATFORM|LINK_TELEPORT|LINK_LADDER|LINK_JUMP|LINK_CROUCH);
+	self->ai->pers.moveTypesMask = (LINK_MOVE | LINK_STAIRS | LINK_FALL | LINK_WATER | LINK_WATERJUMP | LINK_JUMPPAD | LINK_PLATFORM | LINK_TELEPORT | LINK_LADDER | LINK_JUMP | LINK_CROUCH);
 
-	//Persistant Inventory Weights (0 = can not pick)
-	memset(self->ai->pers.inventoryWeights, 0, sizeof (self->ai->pers.inventoryWeights));
+	// Persistant Inventory Weights (0 = can not pick)
+	memset(self->ai->pers.inventoryWeights, 0, sizeof(self->ai->pers.inventoryWeights));
 
-	//weapons
+	// weapons
 	self->ai->pers.inventoryWeights[ITEM_INDEX(AIWeapons[WEAP_BLASTER].weaponItem)] = 0.0;
-	//self->bot.pers.inventoryWeights[ITEM_INDEX(FindItemByClassname("weapon_blaster"))] = 0.0; //it's the same thing
+	// self->bot.pers.inventoryWeights[ITEM_INDEX(FindItemByClassname("weapon_blaster"))] = 0.0; //it's the same thing
 	self->ai->pers.inventoryWeights[ITEM_INDEX(AIWeapons[WEAP_SHOTGUN].weaponItem)] = 0.5;
 	self->ai->pers.inventoryWeights[ITEM_INDEX(AIWeapons[WEAP_SUPERSHOTGUN].weaponItem)] = 0.7;
 	self->ai->pers.inventoryWeights[ITEM_INDEX(AIWeapons[WEAP_MACHINEGUN].weaponItem)] = 0.5;
@@ -1068,7 +1056,7 @@ BOT_DMclass_InitPersistant(edict_t *self)
 	self->ai->pers.inventoryWeights[ITEM_INDEX(AIWeapons[WEAP_RAILGUN].weaponItem)] = 0.8;
 	self->ai->pers.inventoryWeights[ITEM_INDEX(AIWeapons[WEAP_BFG].weaponItem)] = 0.5;
 
-	//ammo
+	// ammo
 	self->ai->pers.inventoryWeights[ITEM_INDEX(FindItemByClassname("ammo_shells"))] = 0.5;
 	self->ai->pers.inventoryWeights[ITEM_INDEX(FindItemByClassname("ammo_bullets"))] = 0.5;
 	self->ai->pers.inventoryWeights[ITEM_INDEX(FindItemByClassname("ammo_cells"))] = 0.5;
@@ -1076,13 +1064,13 @@ BOT_DMclass_InitPersistant(edict_t *self)
 	self->ai->pers.inventoryWeights[ITEM_INDEX(FindItemByClassname("ammo_slugs"))] = 0.5;
 	self->ai->pers.inventoryWeights[ITEM_INDEX(FindItemByClassname("ammo_grenades"))] = 0.5;
 
-	//armor
+	// armor
 	self->ai->pers.inventoryWeights[ITEM_INDEX(FindItemByClassname("item_armor_body"))] = 0.9;
 	self->ai->pers.inventoryWeights[ITEM_INDEX(FindItemByClassname("item_armor_combat"))] = 0.8;
 	self->ai->pers.inventoryWeights[ITEM_INDEX(FindItemByClassname("item_armor_jacket"))] = 0.5;
 	self->ai->pers.inventoryWeights[ITEM_INDEX(FindItemByClassname("item_armor_shard"))] = 0.2;
 
-	//techs
+	// techs
 	self->ai->pers.inventoryWeights[ITEM_INDEX(FindItemByClassname("item_tech1"))] = 0.5;
 	self->ai->pers.inventoryWeights[ITEM_INDEX(FindItemByClassname("item_tech2"))] = 0.5;
 	self->ai->pers.inventoryWeights[ITEM_INDEX(FindItemByClassname("item_tech3"))] = 0.5;
@@ -1090,8 +1078,8 @@ BOT_DMclass_InitPersistant(edict_t *self)
 
 	if (ctf->value)
 	{
-		redflag = FindItemByClassname("item_flag_team1");	// store pointers to flags gitem_t, for
-		blueflag = FindItemByClassname("item_flag_team2");// simpler comparisons inside this archive
+		redflag = FindItemByClassname("item_flag_team1"); // store pointers to flags gitem_t, for
+		blueflag = FindItemByClassname("item_flag_team2"); // simpler comparisons inside this archive
 		self->ai->pers.inventoryWeights[ITEM_INDEX(FindItemByClassname("item_flag_team1"))] = 3.0;
 		self->ai->pers.inventoryWeights[ITEM_INDEX(FindItemByClassname("item_flag_team2"))] = 3.0;
 	}

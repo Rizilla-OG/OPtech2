@@ -37,7 +37,7 @@
 #include "../../common/header/common.h"
 
 void registerHandler(void);
-void setCustomCfgDir(const char* dir);
+void setCustomCfgDir(const char *dir);
 
 int
 main(int argc, char **argv)
@@ -75,7 +75,7 @@ main(int argc, char **argv)
 						return 1;
 					}
 
-					if(realpath(argv[i + 1], datadir) == NULL)
+					if (realpath(argv[i + 1], datadir) == NULL)
 					{
 						printf("realpath(datadir) failed: %s\n", strerror(errno));
 						datadir[0] = '\0';
@@ -107,7 +107,6 @@ main(int argc, char **argv)
 				printf("-cfgdir needs an argument\n");
 				return 1;
 			}
-
 		}
 	}
 
@@ -151,4 +150,3 @@ main(int argc, char **argv)
 
 	return 0;
 }
-

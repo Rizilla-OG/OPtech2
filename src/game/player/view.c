@@ -162,7 +162,7 @@ P_DamageFeedback(edict_t *player)
 		}
 
 		P_SetAnimGroup(player, action, firstframe, lastframe, group);
-		player->s.frame --;
+		player->s.frame--;
 	}
 
 	realcount = count;
@@ -200,8 +200,7 @@ P_DamageFeedback(edict_t *player)
 			l = 100;
 		}
 
-		gi.sound(player, CHAN_VOICE, gi.soundindex(va("*pain%i_%i.wav",
-								l, r)), 1, ATTN_NORM, 0);
+		gi.sound(player, CHAN_VOICE, gi.soundindex(va("*pain%i_%i.wav", l, r)), 1, ATTN_NORM, 0);
 	}
 
 	/* the total alpha of the blend is always proportional to count */
@@ -663,8 +662,7 @@ SV_CalcBlend(edict_t *ent)
 
 		if (remaining == 30) /* beginning to fade */
 		{
-			gi.sound(ent, CHAN_ITEM, gi.soundindex(
-							"items/damage2.wav"), 1, ATTN_NORM, 0);
+			gi.sound(ent, CHAN_ITEM, gi.soundindex("items/damage2.wav"), 1, ATTN_NORM, 0);
 		}
 
 		if ((remaining > 30) || (remaining & 4))
@@ -679,7 +677,7 @@ SV_CalcBlend(edict_t *ent)
 		if (remaining == 30) /* beginning to fade */
 		{
 			gi.sound(ent, CHAN_ITEM, gi.soundindex("misc/ddamage2.wav"),
-					1, ATTN_NORM, 0);
+				1, ATTN_NORM, 0);
 		}
 
 		if ((remaining > 30) || (remaining & 4))
@@ -694,7 +692,7 @@ SV_CalcBlend(edict_t *ent)
 		if (remaining == 30) /* beginning to fade */
 		{
 			gi.sound(ent, CHAN_ITEM, gi.soundindex("items/quadfire2.wav"),
-					1, ATTN_NORM, 0);
+				1, ATTN_NORM, 0);
 		}
 
 		if ((remaining > 30) || (remaining & 4))
@@ -708,8 +706,7 @@ SV_CalcBlend(edict_t *ent)
 
 		if (remaining == 30) /* beginning to fade */
 		{
-			gi.sound(ent, CHAN_ITEM, gi.soundindex(
-							"items/protect2.wav"), 1, ATTN_NORM, 0);
+			gi.sound(ent, CHAN_ITEM, gi.soundindex("items/protect2.wav"), 1, ATTN_NORM, 0);
 		}
 
 		if ((remaining > 30) || (remaining & 4))
@@ -723,8 +720,7 @@ SV_CalcBlend(edict_t *ent)
 
 		if (remaining == 30) /* beginning to fade */
 		{
-			gi.sound(ent, CHAN_ITEM, gi.soundindex(
-							"items/protect2.wav"), 1, ATTN_NORM, 0);
+			gi.sound(ent, CHAN_ITEM, gi.soundindex("items/protect2.wav"), 1, ATTN_NORM, 0);
 		}
 
 		if ((remaining > 30) || (remaining & 4))
@@ -738,8 +734,7 @@ SV_CalcBlend(edict_t *ent)
 
 		if (remaining == 30) /* beginning to fade */
 		{
-			gi.sound(ent, CHAN_ITEM, gi.soundindex(
-							"items/airout.wav"), 1, ATTN_NORM, 0);
+			gi.sound(ent, CHAN_ITEM, gi.soundindex("items/airout.wav"), 1, ATTN_NORM, 0);
 		}
 
 		if ((remaining > 30) || (remaining & 4))
@@ -753,8 +748,7 @@ SV_CalcBlend(edict_t *ent)
 
 		if (remaining == 30) /* beginning to fade */
 		{
-			gi.sound(ent, CHAN_ITEM, gi.soundindex(
-							"items/airout.wav"), 1, ATTN_NORM, 0);
+			gi.sound(ent, CHAN_ITEM, gi.soundindex("items/airout.wav"), 1, ATTN_NORM, 0);
 		}
 
 		if ((remaining > 30) || (remaining & 4))
@@ -793,16 +787,16 @@ SV_CalcBlend(edict_t *ent)
 	if (ent->client->damage_alpha > 0)
 	{
 		SV_AddBlend(ent->client->damage_blend[0],
-				ent->client->damage_blend[1],
-				ent->client->damage_blend[2],
-				ent->client->damage_alpha,
-				ent->client->ps.blend);
+			ent->client->damage_blend[1],
+			ent->client->damage_blend[2],
+			ent->client->damage_alpha,
+			ent->client->ps.blend);
 	}
 
 	if (ent->client->bonus_alpha > 0)
 	{
 		SV_AddBlend(0.85, 0.7, 0.3, ent->client->bonus_alpha,
-				ent->client->ps.blend);
+			ent->client->ps.blend);
 	}
 
 	G_ScreenFader_AddBlend(ent);
@@ -862,11 +856,9 @@ P_FallingDamage(edict_t *ent)
 	delta = delta * delta * 0.0001;
 
 	/* never take damage if just release grapple or on grapple */
-	if (ctf->value && (
-		(level.time - ent->client->ctf_grapplereleasetime <= FRAMETIME * 2) ||
-		(ent->client->ctf_grapple &&
-		 (ent->client->ctf_grapplestate > CTF_GRAPPLE_STATE_FLY))
-	))
+	if (ctf->value && ((level.time - ent->client->ctf_grapplereleasetime <= FRAMETIME * 2) ||
+						  (ent->client->ctf_grapple &&
+							  (ent->client->ctf_grapplestate > CTF_GRAPPLE_STATE_FLY))))
 	{
 		return;
 	}
@@ -946,7 +938,7 @@ P_FallingDamage(edict_t *ent)
 		if (!deathmatch->value || !((int)dmflags->value & DF_NO_FALLING))
 		{
 			T_Damage(ent, world, world, dir, ent->s.origin,
-					vec3_origin, damage, 0, 0, MOD_FALLING);
+				vec3_origin, damage, 0, 0, MOD_FALLING);
 		}
 	}
 	else
@@ -984,17 +976,17 @@ P_WorldEffects(void)
 		if (current_player->watertype & CONTENTS_LAVA)
 		{
 			gi.sound(current_player, CHAN_BODY,
-					gi.soundindex("player/lava_in.wav"), 1, ATTN_NORM, 0);
+				gi.soundindex("player/lava_in.wav"), 1, ATTN_NORM, 0);
 		}
 		else if (current_player->watertype & CONTENTS_SLIME)
 		{
 			gi.sound(current_player, CHAN_BODY,
-					gi.soundindex("player/watr_in.wav"), 1, ATTN_NORM, 0);
+				gi.soundindex("player/watr_in.wav"), 1, ATTN_NORM, 0);
 		}
 		else if (current_player->watertype & CONTENTS_WATER)
 		{
 			gi.sound(current_player, CHAN_BODY,
-					gi.soundindex("player/watr_in.wav"), 1, ATTN_NORM, 0);
+				gi.soundindex("player/watr_in.wav"), 1, ATTN_NORM, 0);
 		}
 
 		current_player->flags |= FL_INWATER;
@@ -1007,16 +999,14 @@ P_WorldEffects(void)
 	if (old_waterlevel && !waterlevel)
 	{
 		PlayerNoise(current_player, current_player->s.origin, PNOISE_SELF);
-		gi.sound(current_player, CHAN_BODY, gi.soundindex(
-						"player/watr_out.wav"), 1, ATTN_NORM, 0);
+		gi.sound(current_player, CHAN_BODY, gi.soundindex("player/watr_out.wav"), 1, ATTN_NORM, 0);
 		current_player->flags &= ~FL_INWATER;
 	}
 
 	/* check for head just going under water */
 	if ((old_waterlevel != WATER_UNDER) && (waterlevel == WATER_UNDER))
 	{
-		gi.sound(current_player, CHAN_BODY, gi.soundindex(
-						"player/watr_un.wav"), 1, ATTN_NORM, 0);
+		gi.sound(current_player, CHAN_BODY, gi.soundindex("player/watr_un.wav"), 1, ATTN_NORM, 0);
 	}
 
 	/* check for head just coming out of water */
@@ -1026,14 +1016,14 @@ P_WorldEffects(void)
 		{
 			/* gasp for air */
 			gi.sound(current_player, CHAN_VOICE,
-					gi.soundindex("player/gasp1.wav"), 1, ATTN_NORM, 0);
+				gi.soundindex("player/gasp1.wav"), 1, ATTN_NORM, 0);
 			PlayerNoise(current_player, current_player->s.origin, PNOISE_SELF);
 		}
 		else if (current_player->air_finished < level.time + 11)
 		{
 			/* just break surface */
 			gi.sound(current_player, CHAN_VOICE,
-					gi.soundindex("player/gasp2.wav"), 1, ATTN_NORM, 0);
+				gi.soundindex("player/gasp2.wav"), 1, ATTN_NORM, 0);
 		}
 	}
 
@@ -1046,22 +1036,23 @@ P_WorldEffects(void)
 			current_player->air_finished = level.time + 10;
 
 			if (((int)(current_client->breather_framenum -
-					   level.framenum) % 25) == 0)
+					   level.framenum) %
+					25) == 0)
 			{
 				if (!current_client->breather_sound)
 				{
 					gi.sound(current_player, CHAN_AUTO,
-							gi.soundindex("player/u_breath1.wav"), 1, ATTN_NORM, 0);
+						gi.soundindex("player/u_breath1.wav"), 1, ATTN_NORM, 0);
 				}
 				else
 				{
 					gi.sound(current_player, CHAN_AUTO,
-							gi.soundindex("player/u_breath2.wav"), 1, ATTN_NORM, 0);
+						gi.soundindex("player/u_breath2.wav"), 1, ATTN_NORM, 0);
 				}
 
 				current_client->breather_sound ^= 1;
 				PlayerNoise(current_player, current_player->s.origin,
-						PNOISE_SELF);
+					PNOISE_SELF);
 			}
 		}
 
@@ -1086,25 +1077,25 @@ P_WorldEffects(void)
 				if (current_player->health <= current_player->dmg)
 				{
 					gi.sound(current_player, CHAN_VOICE,
-							gi.soundindex("player/drown1.wav"), 1, ATTN_NORM, 0);
+						gi.soundindex("player/drown1.wav"), 1, ATTN_NORM, 0);
 				}
 				else if (randk() & 1)
 				{
 					gi.sound(current_player, CHAN_VOICE,
-							gi.soundindex("*gurp1.wav"), 1, ATTN_NORM, 0);
+						gi.soundindex("*gurp1.wav"), 1, ATTN_NORM, 0);
 				}
 				else
 				{
 					gi.sound(current_player, CHAN_VOICE,
-							gi.soundindex("*gurp2.wav"), 1, ATTN_NORM, 0);
+						gi.soundindex("*gurp2.wav"), 1, ATTN_NORM, 0);
 				}
 
 				current_player->pain_debounce_time = level.time;
 
 				T_Damage(current_player, world, world, vec3_origin,
-						current_player->s.origin, vec3_origin,
-						current_player->dmg, 0, DAMAGE_NO_ARMOR,
-						MOD_WATER);
+					current_player->s.origin, vec3_origin,
+					current_player->dmg, 0, DAMAGE_NO_ARMOR,
+					MOD_WATER);
 			}
 		}
 	}
@@ -1128,12 +1119,12 @@ P_WorldEffects(void)
 				if (randk() & 1)
 				{
 					gi.sound(current_player, CHAN_VOICE,
-							gi.soundindex("player/burn1.wav"), 1, ATTN_NORM, 0);
+						gi.soundindex("player/burn1.wav"), 1, ATTN_NORM, 0);
 				}
 				else
 				{
 					gi.sound(current_player, CHAN_VOICE,
-							gi.soundindex("player/burn2.wav"), 1, ATTN_NORM, 0);
+						gi.soundindex("player/burn2.wav"), 1, ATTN_NORM, 0);
 				}
 
 				current_player->pain_debounce_time = level.time + 1;
@@ -1142,14 +1133,14 @@ P_WorldEffects(void)
 			if (envirosuit) /* take 1/3 damage with envirosuit */
 			{
 				T_Damage(current_player, world, world, vec3_origin,
-						current_player->s.origin, vec3_origin,
-						1 * waterlevel, 0, 0, MOD_LAVA);
+					current_player->s.origin, vec3_origin,
+					1 * waterlevel, 0, 0, MOD_LAVA);
 			}
 			else
 			{
 				T_Damage(current_player, world, world, vec3_origin,
-						current_player->s.origin, vec3_origin,
-						3 * waterlevel, 0, 0, MOD_LAVA);
+					current_player->s.origin, vec3_origin,
+					3 * waterlevel, 0, 0, MOD_LAVA);
 			}
 		}
 
@@ -1159,8 +1150,8 @@ P_WorldEffects(void)
 			{
 				/* no damage from slime with envirosuit */
 				T_Damage(current_player, world, world, vec3_origin,
-						current_player->s.origin, vec3_origin,
-						1 * waterlevel, 0, 0, MOD_SLIME);
+					current_player->s.origin, vec3_origin,
+					1 * waterlevel, 0, 0, MOD_SLIME);
 			}
 		}
 	}
@@ -1354,8 +1345,7 @@ G_SetClientSound(edict_t *ent)
 		(ent->client->pers.helpchanged <= 3) && !(level.framenum & 63))
 	{
 		ent->client->pers.helpchanged++;
-		gi.sound(ent, CHAN_VOICE, gi.soundindex(
-						"misc/pc_up.wav"), 1, ATTN_STATIC, 0);
+		gi.sound(ent, CHAN_VOICE, gi.soundindex("misc/pc_up.wav"), 1, ATTN_STATIC, 0);
 	}
 
 	if (ent->client->pers.weapon)
@@ -1659,8 +1649,8 @@ ClientEndServerFrame(edict_t *ent)
 	/* calculate speed and cycle to be used for
 	   all cyclic walking effects */
 	xyspeed = sqrt(
-			ent->velocity[0] * ent->velocity[0] + ent->velocity[1] *
-			ent->velocity[1]);
+		ent->velocity[0] * ent->velocity[0] + ent->velocity[1] *
+												  ent->velocity[1]);
 
 	if (xyspeed < 5)
 	{
@@ -1744,7 +1734,7 @@ ClientEndServerFrame(edict_t *ent)
 		}
 
 		memcpy(e->client->ps_rrstats, ent->client->ps_rrstats,
-				sizeof(ent->client->ps_rrstats));
+			sizeof(ent->client->ps_rrstats));
 		e->client->ps_rrstats[STAT_LAYOUTS] = LAYOUTS_LAYOUT;
 		break;
 	}
@@ -1811,12 +1801,12 @@ ClientEndServerFrame(edict_t *ent)
 
 /* ======================================================================= */
 
-#define SCREENFADER_STATE_IDLE          0
-#define SCREENFADER_STATE_PENDING       1
-#define SCREENFADER_STATE_ACTIVE        2
-#define SCREENFADER_STATE_HOLD          3
+#define SCREENFADER_STATE_IDLE 0
+#define SCREENFADER_STATE_PENDING 1
+#define SCREENFADER_STATE_ACTIVE 2
+#define SCREENFADER_STATE_HOLD 3
 
-#define SCREENFADER_START_ON            1
+#define SCREENFADER_START_ON 1
 
 static edict_t *screenfader_active_list;
 

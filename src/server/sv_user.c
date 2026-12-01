@@ -53,9 +53,9 @@ SV_UpdateDemoFPS(void)
 
 	if (FS_FRead(msgbuf, sizeof(msgbuf), 1, demofile) == sizeof(msgbuf))
 	{
-		if ((LittleLong(*((int*)msgbuf)) > 14) && /* message size */
+		if ((LittleLong(*((int *)msgbuf)) > 14) && /* message size */
 			(msgbuf[4] == svc_serverdata) && /* server data command */
-			(LittleLong(*((int*)(msgbuf + 5))) == PROTOCOL_RR22_VERSION) && /* only RR22 demo */
+			(LittleLong(*((int *)(msgbuf + 5))) == PROTOCOL_RR22_VERSION) && /* only RR22 demo */
 			msgbuf[14] > 0)
 		{
 			sv.tickrate = msgbuf[14];
@@ -93,7 +93,6 @@ SV_GetRecomendedProtocol(void)
 	{
 		return PROTOCOL_VERSION;
 	}
-
 }
 
 /* stats array the loaded game library fills in */
@@ -188,7 +187,7 @@ SV_New_f(void)
 		/* begin fetching configstrings */
 		MSG_WriteByte(&sv_client->netchan.message, svc_stufftext);
 		MSG_WriteString(&sv_client->netchan.message,
-				va("cmd configstrings %i 0\n", svs.spawncount));
+			va("cmd configstrings %i 0\n", svs.spawncount));
 	}
 }
 
@@ -241,7 +240,8 @@ _NumIndexSkips(int start, int end)
 
 	for (i = start;
 		i < (end - 1) && sv.configstrings[i][sizeof(sv.configstrings[i]) - 1] != '\0';
-		i++);
+		i++)
+		;
 
 	return i - start;
 }
@@ -267,7 +267,7 @@ SV_AddBaselines(int start, qboolean allow_zero)
 		if (base->modelindex || base->sound || base->effects)
 		{
 			if (!_EnoughSpaceInBuffer(msg,
-				MSG_DeltaEntity_Size(NULL, base, true, true, sv_client->protocol), is_opt))
+					MSG_DeltaEntity_Size(NULL, base, true, true, sv_client->protocol), is_opt))
 			{
 				break;
 			}
@@ -290,13 +290,13 @@ SV_AddBaselines(int start, qboolean allow_zero)
 	{
 		MSG_WriteByte(msg, svc_stufftext);
 		MSG_WriteString(msg,
-				va("precache %i\n", svs.spawncount));
+			va("precache %i\n", svs.spawncount));
 	}
 	else
 	{
 		MSG_WriteByte(msg, svc_stufftext);
 		MSG_WriteString(msg,
-				va("cmd baselines %i %i\n", svs.spawncount, i));
+			va("cmd baselines %i %i\n", svs.spawncount, i));
 	}
 }
 
@@ -488,7 +488,7 @@ SV_NextDownload_f(void)
 	percent = sv_client->downloadcount * 100 / size;
 	MSG_WriteByte(&sv_client->netchan.message, percent);
 	SZ_Write(&sv_client->netchan.message,
-			sv_client->download + sv_client->downloadcount - r, r);
+		sv_client->download + sv_client->downloadcount - r, r);
 
 	if (sv_client->downloadcount != sv_client->downloadsize)
 	{
@@ -604,7 +604,7 @@ SV_Nextserver(void)
 
 	if ((sv.state == ss_game) ||
 		((sv.state == ss_pic) &&
-		 !Cvar_VariableValue("coop")))
+			!Cvar_VariableValue("coop")))
 	{
 		return; /* can't nextserver while playing a normal game */
 	}
@@ -664,8 +664,7 @@ ucmd_t ucmds[] = {
 	{"download", SV_BeginDownload_f},
 	{"nextdl", SV_NextDownload_f},
 
-	{NULL, NULL}
-};
+	{NULL, NULL}};
 
 void
 SV_ExecuteUserCommand(char *s)
@@ -815,8 +814,8 @@ SV_ExecuteClientMessage(client_t *cl)
 				if (calculatedChecksum != checksum)
 				{
 					Com_DPrintf("Failed command checksum for %s (%d != %d)/%d\n",
-							cl->name, calculatedChecksum, checksum,
-							cl->netchan.incoming_sequence);
+						cl->name, calculatedChecksum, checksum,
+						cl->netchan.incoming_sequence);
 					return;
 				}
 
@@ -870,4 +869,3 @@ SV_ExecuteClientMessage(client_t *cl)
 		}
 	}
 }
-

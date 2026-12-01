@@ -30,7 +30,6 @@ int r_framecount = 1; /* used for dlight push checking */
 static float *s_blocklights = NULL, *s_blocklights_max = NULL;
 static byte *s_bufferlights = NULL, *s_bufferlights_max = NULL;
 
-
 static int
 BSPX_LightGridSingleValue(const bspxlightgrid_t *grid, const lightstyle_t *lightstyles, int x, int y, int z, vec3_t res_diffuse)
 {
@@ -41,12 +40,11 @@ BSPX_LightGridSingleValue(const bspxlightgrid_t *grid, const lightstyle_t *light
 	{
 		struct bspxlgnode_s *n;
 		if (node & LGNODE_MISSING)
-			return 0;	//failure
+			return 0; // failure
 		n = grid->nodes + node;
-		node = n->child[
-				((x>=n->mid[0])<<2)|
-				((y>=n->mid[1])<<1)|
-				((z>=n->mid[2])<<0)];
+		node = n->child[((x >= n->mid[0]) << 2) |
+						((y >= n->mid[1]) << 1) |
+						((z >= n->mid[2]) << 0)];
 	}
 
 	{
@@ -60,19 +58,19 @@ BSPX_LightGridSingleValue(const bspxlightgrid_t *grid, const lightstyle_t *light
 		if (x >= leaf->size[0] ||
 			y >= leaf->size[1] ||
 			z >= leaf->size[2])
-			return 0;	//sample we're after is out of bounds...
+			return 0; // sample we're after is out of bounds...
 
-		i = x + leaf->size[0]*(y + leaf->size[1]*z);
+		i = x + leaf->size[0] * (y + leaf->size[1] * z);
 		samp = leaf->rgbvalues + i;
 
-		//no hdr support
+		// no hdr support
 		for (i = 0; i < 4; i++)
 		{
 			int j;
 
 			if (samp->map[i].style == ((byte)(~0u)))
 			{
-				break;	//no more
+				break; // no more
 			}
 
 			for (j = 0; j < 3; j++)
@@ -92,23 +90,23 @@ BSPX_LightGridValue(const bspxlightgrid_t *grid, const lightstyle_t *lightstyles
 	int i;
 	int s;
 
-	VectorSet(res_diffuse, 0, 0, 0);	//assume worst
+	VectorSet(res_diffuse, 0, 0, 0); // assume worst
 
 	for (i = 0; i < 3; i++)
 		tile[i] = (point[i] - grid->mins[i]) * grid->gridscale[i];
 
 	for (i = 0, s = 0; i < 8; i++)
 		s += BSPX_LightGridSingleValue(grid, lightstyles,
-			tile[0]+!!(i&1),
-			tile[1]+!!(i&2),
-			tile[2]+!!(i&4), res_diffuse);
+			tile[0] + !!(i & 1),
+			tile[1] + !!(i & 2),
+			tile[2] + !!(i & 4), res_diffuse);
 
 	if (s == 0)
 	{
 		return;
 	}
 
-	VectorScale(res_diffuse, 1.0/s, res_diffuse);	//average the successful ones
+	VectorScale(res_diffuse, 1.0 / s, res_diffuse); // average the successful ones
 }
 
 static int
@@ -116,20 +114,20 @@ R_RecursiveLightPoint(const msurface_t *surfaces, const mnode_t *node,
 	const lightstyle_t *lightstyles, const vec3_t start, const vec3_t end,
 	vec3_t pointcolor, vec3_t lightspot, float modulate)
 {
-	float		front, back, frac;
-	int			side;
+	float front, back, frac;
+	int side;
 	const cplane_t *plane;
-	vec3_t		mid;
-	const msurface_t	*surf;
-	int			s, t, ds, dt;
-	int			i;
-	byte		*lightmap;
-	int			maps;
-	int			r;
+	vec3_t mid;
+	const msurface_t *surf;
+	int s, t, ds, dt;
+	int i;
+	byte *lightmap;
+	int maps;
+	int r;
 
 	if (node->contents != CONTENTS_NODE)
 	{
-		return -1;     /* didn't hit anything */
+		return -1; /* didn't hit anything */
 	}
 
 	/* calculate mid point */
@@ -154,7 +152,7 @@ R_RecursiveLightPoint(const msurface_t *surfaces, const mnode_t *node,
 		lightstyles, start, mid, pointcolor, lightspot, modulate);
 	if (r >= 0)
 	{
-		return r;     /* hit something */
+		return r; /* hit something */
 	}
 
 	/* optech2: the stock "(back < 0) == side" check here was dead, it
@@ -211,7 +209,7 @@ R_RecursiveLightPoint(const msurface_t *surfaces, const mnode_t *node,
 			/* Apply light level to models */
 			for (j = 0; j < 3; j++)
 			{
-				float	scale;
+				float scale;
 
 				scale = rgb[j] * modulate;
 				pointcolor[j] += lightmap[j] * scale * (1.0 / 255);
@@ -284,10 +282,10 @@ R_LightPoint(const model_t *model, const entity_t *currententity,
 
 	for (lnum = 0; lnum < r_newrefdef.num_dlights; lnum++, dl++)
 	{
-		float	add;
+		float add;
 
 		VectorSubtract(currententity->origin,
-				dl->origin, dist);
+			dl->origin, dist);
 		add = dl->intensity - VectorLength(dist);
 		add *= (1.0f / 256.0f);
 
@@ -309,7 +307,7 @@ R_ApplyModelLight(const model_t *model, const entity_t *currententity,
 	/* get lighting information */
 	if (currententity->flags &
 		(RF_SHELL_HALF_DAM | RF_SHELL_GREEN | RF_SHELL_RED |
-		 RF_SHELL_BLUE | RF_SHELL_DOUBLE))
+			RF_SHELL_BLUE | RF_SHELL_DOUBLE))
 	{
 		VectorClear(shadelight);
 
@@ -423,7 +421,7 @@ R_ApplyModelLight(const model_t *model, const entity_t *currententity,
 
 		for (i = 0; i < 3; i++)
 		{
-			float	min;
+			float min;
 
 			min = shadelight[i] * 0.8;
 			shadelight[i] += scale;
@@ -442,7 +440,7 @@ R_SetCacheState(msurface_t *surf, const refdef_t *refdef)
 	int maps;
 
 	for (maps = 0; maps < MAXLIGHTMAPS && surf->styles[maps] != 255;
-		 maps++)
+		maps++)
 	{
 		surf->cached_light[maps] =
 			refdef->lightstyles[surf->styles[maps]].white;
@@ -495,9 +493,9 @@ R_AddDynamicLights(const msurface_t *surf, const refdef_t *newrefdef,
 		}
 
 		local[0] = DotProduct(impact, surf->lmvecs[0]) +
-			surf->lmvecs[0][3] - surf->texturemins[0];
+				   surf->lmvecs[0][3] - surf->texturemins[0];
 		local[1] = DotProduct(impact, surf->lmvecs[1]) +
-			surf->lmvecs[1][3] - surf->texturemins[1];
+				   surf->lmvecs[1][3] - surf->texturemins[1];
 
 		plightdest = blocklights;
 
@@ -545,7 +543,7 @@ R_AddDynamicLights(const msurface_t *surf, const refdef_t *newrefdef,
 					for (j = 0; j < 3; j++)
 					{
 						*plightdest += diff * dl->color[j];
-						plightdest ++;
+						plightdest++;
 					}
 				}
 				else
@@ -620,7 +618,7 @@ R_ResizeTemporaryLMBuffer(size_t size)
 }
 
 /* Use this one instead allocate in stack */
-byte*
+byte *
 R_GetTemporaryLMBuffer(size_t size)
 {
 	if (!s_bufferlights || ((s_bufferlights + size) >= s_bufferlights_max))
@@ -789,8 +787,7 @@ R_BuildLightMap(const msurface_t *surf, byte *dest, int stride, const refdef_t *
 		{
 			*curr_light = 255;
 			curr_light++;
-		}
-		while(curr_light < max_light);
+		} while (curr_light < max_light);
 
 		R_StoreLightMap(dest, stride, smax, tmax, gammatable, minlight);
 		return;
@@ -798,7 +795,7 @@ R_BuildLightMap(const msurface_t *surf, byte *dest, int stride, const refdef_t *
 
 	/* count the # of maps */
 	for (numlightmaps = 0; numlightmaps < MAXLIGHTMAPS && surf->styles[numlightmaps] != 255;
-		 numlightmaps++)
+		numlightmaps++)
 	{
 	}
 
@@ -832,8 +829,7 @@ R_BuildLightMap(const msurface_t *surf, byte *dest, int stride, const refdef_t *
 					*curr_light = *lightmap;
 					curr_light++;
 					lightmap++;
-				}
-				while(curr_light < max_light);
+				} while (curr_light < max_light);
 			}
 			else
 			{
@@ -845,8 +841,7 @@ R_BuildLightMap(const msurface_t *surf, byte *dest, int stride, const refdef_t *
 						curr_light++;
 						lightmap++;
 					}
-				}
-				while(curr_light < max_light);
+				} while (curr_light < max_light);
 			}
 		}
 	}
@@ -879,8 +874,7 @@ R_BuildLightMap(const msurface_t *surf, byte *dest, int stride, const refdef_t *
 					*curr_light += *lightmap;
 					curr_light++;
 					lightmap++;
-				}
-				while(curr_light < max_light);
+				} while (curr_light < max_light);
 			}
 			else
 			{
@@ -892,8 +886,7 @@ R_BuildLightMap(const msurface_t *surf, byte *dest, int stride, const refdef_t *
 						curr_light++;
 						lightmap++;
 					}
-				}
-				while(curr_light < max_light);
+				} while (curr_light < max_light);
 			}
 		}
 	}
@@ -911,8 +904,8 @@ static void
 R_MarkSurfaceLights(const dlight_t *light, int lightIndex, const mnode_t *node, int lightframecount,
 	msurface_t *surfaces)
 {
-	msurface_t	*surf;
-	int			i;
+	msurface_t *surf;
+	int i;
 
 	/* mark the polygons */
 	surf = surfaces + node->firstsurface;
@@ -961,8 +954,8 @@ R_MarkLights(dlight_t *light, int lightIndex, mnode_t *node, int lightframecount
 	msurface_t *surfaces)
 {
 	const cplane_t *splitplane;
-	float		dist;
-	int			intensity;
+	float dist;
+	int intensity;
 
 	if (node->contents != CONTENTS_NODE)
 	{
@@ -974,14 +967,14 @@ R_MarkLights(dlight_t *light, int lightIndex, mnode_t *node, int lightframecount
 
 	intensity = light->intensity;
 
-	if (dist > (intensity - DLIGHT_CUTOFF))	// (dist > light->intensity)
+	if (dist > (intensity - DLIGHT_CUTOFF)) // (dist > light->intensity)
 	{
 		R_MarkLights(light, lightIndex, node->children[0], lightframecount,
 			surfaces);
 		return;
 	}
 
-	if (dist < (-intensity + DLIGHT_CUTOFF))	// (dist < -light->intensity)
+	if (dist < (-intensity + DLIGHT_CUTOFF)) // (dist < -light->intensity)
 	{
 		R_MarkLights(light, lightIndex, node->children[1], lightframecount,
 			surfaces);
@@ -1030,7 +1023,7 @@ R_BuildLMPolygonFromSurface(model_t *currentmodel, msurface_t *fa,
 
 	/* draw texture */
 	poly = Hunk_Alloc(sizeof(mpoly_t) +
-		   (lnumverts - 4) * sizeof(mvtx_t));
+					  (lnumverts - 4) * sizeof(mvtx_t));
 	poly->next = fa->polys;
 	poly->flags = fa->flags;
 	fa->polys = poly;
@@ -1042,7 +1035,7 @@ R_BuildLMPolygonFromSurface(model_t *currentmodel, msurface_t *fa,
 	{
 		// if for some reason the normal sticks to the back of the plane, invert it
 		// so it's usable for the shader
-		for (i=0; i<3; ++i)
+		for (i = 0; i < 3; ++i)
 		{
 			normal[i] = -normal[i];
 		}
@@ -1050,7 +1043,7 @@ R_BuildLMPolygonFromSurface(model_t *currentmodel, msurface_t *fa,
 
 	for (i = 0; i < lnumverts; i++)
 	{
-		mvtx_t* vert;
+		mvtx_t *vert;
 		float s, t;
 		int lindex;
 

@@ -29,7 +29,7 @@ static int sound_fire;
 static int sound_sight;
 
 // Stand
-static mframe_t shalrath_frames_stand [] = {
+static mframe_t shalrath_frames_stand[] = {
 	{ai_stand, 0, NULL},
 };
 
@@ -37,8 +37,7 @@ mmove_t shalrath_move_stand = {
 	FRAME_attack1,
 	FRAME_attack1,
 	shalrath_frames_stand,
-	NULL
-};
+	NULL};
 
 void
 shalrath_stand(edict_t *self)
@@ -47,30 +46,28 @@ shalrath_stand(edict_t *self)
 }
 
 // Run
-static mframe_t shalrath_frames_run [] =
-{
-	{ai_run, 6, NULL},
-	{ai_run, 4, NULL},
-	{ai_run, 0, NULL},
-	{ai_run, 0, NULL},
+static mframe_t shalrath_frames_run[] =
+	{
+		{ai_run, 6, NULL},
+		{ai_run, 4, NULL},
+		{ai_run, 0, NULL},
+		{ai_run, 0, NULL},
 
-	{ai_run, 0, NULL},
-	{ai_run, 0, NULL},
-	{ai_run, 5, NULL},
-	{ai_run, 6, NULL},
+		{ai_run, 0, NULL},
+		{ai_run, 0, NULL},
+		{ai_run, 5, NULL},
+		{ai_run, 6, NULL},
 
-	{ai_run, 5, NULL},
-	{ai_run, 0, NULL},
-	{ai_run, 4, NULL},
-	{ai_run, 5, NULL}
-};
+		{ai_run, 5, NULL},
+		{ai_run, 0, NULL},
+		{ai_run, 4, NULL},
+		{ai_run, 5, NULL}};
 
 mmove_t shalrath_move_run = {
 	FRAME_walk1,
 	FRAME_walk12,
 	shalrath_frames_run,
-	NULL
-};
+	NULL};
 
 void
 shalrath_run(edict_t *self)
@@ -105,7 +102,7 @@ void
 shalrath_pod_home(edict_t *self)
 {
 	static qboolean think = false;
-	vec3_t			end;
+	vec3_t end;
 
 	// decino: Only home every 0.2 frames
 	if (think)
@@ -140,7 +137,7 @@ shalrath_pod_home(edict_t *self)
 static void
 fire_shalrath_pod(edict_t *self, vec3_t start, vec3_t dir, int damage, int speed)
 {
-	edict_t	*pod;
+	edict_t *pod;
 
 	if (!self)
 	{
@@ -175,10 +172,10 @@ fire_shalrath_pod(edict_t *self, vec3_t start, vec3_t dir, int damage, int speed
 static void
 FireShalrathPod(edict_t *self)
 {
-	vec3_t	forward, right;
-	vec3_t	start;
-	vec3_t	dir;
-	vec3_t	vec;
+	vec3_t forward, right;
+	vec3_t start;
+	vec3_t dir;
+	vec3_t vec;
 	vec3_t offset = {16, 0, 16};
 
 	AngleVectors(self->s.angles, forward, right, NULL);
@@ -193,29 +190,27 @@ FireShalrathPod(edict_t *self)
 }
 
 // Attack
-static mframe_t shalrath_frames_attack [] =
-{
-	{ai_charge, 0, shalrath_roar},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
+static mframe_t shalrath_frames_attack[] =
+	{
+		{ai_charge, 0, shalrath_roar},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
 
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL},
 
-	{ai_charge, 0, FireShalrathPod},
-	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}
-};
+		{ai_charge, 0, FireShalrathPod},
+		{ai_charge, 0, NULL},
+		{ai_charge, 0, NULL}};
 
 mmove_t shalrath_move_attack = {
 	FRAME_attack1,
 	FRAME_attack11,
 	shalrath_frames_attack,
-	shalrath_run
-};
+	shalrath_run};
 
 void
 shalrath_attack(edict_t *self)
@@ -224,26 +219,24 @@ shalrath_attack(edict_t *self)
 }
 
 // Pain
-static mframe_t shalrath_frames_pain [] =
-{
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+static mframe_t shalrath_frames_pain[] =
+	{
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL}
-};
+		{ai_move, 0, NULL}};
 
 mmove_t shalrath_move_pain = {
 	FRAME_pain1,
 	FRAME_pain5,
 	shalrath_frames_pain,
-	shalrath_run
-};
+	shalrath_run};
 
 void
 shalrath_pain(edict_t *self, edict_t *other /* unused */,
-		float kick /* unused */, int damage)
+	float kick /* unused */, int damage)
 {
 	// decino: No pain animations in Nightmare mode
 	if (skill->value == SKILL_HARDPLUS)
@@ -266,24 +259,22 @@ shalrath_dead(edict_t *self)
 }
 
 // Death
-static mframe_t shalrath_frames_death [] =
-{
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
+static mframe_t shalrath_frames_death[] =
+	{
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
 
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL},
+		{ai_move, 0, NULL}};
 
 mmove_t shalrath_move_death = {
 	FRAME_death1,
 	FRAME_death7,
 	shalrath_frames_death,
-	shalrath_dead
-};
+	shalrath_dead};
 
 void
 shalrath_die(edict_t *self, edict_t *inflictor, edict_t *attacker, int damage, const vec3_t point)

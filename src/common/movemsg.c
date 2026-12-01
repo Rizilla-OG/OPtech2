@@ -189,8 +189,7 @@ vec3_t bytedirs[NUMVERTEXNORMALS] = {
 	{-0.425325, 0.688191, -0.587785},
 	{-0.425325, -0.688191, -0.587785},
 	{-0.587785, -0.425325, -0.688191},
-	{-0.688191, -0.587785, -0.425325}
-};
+	{-0.688191, -0.587785, -0.425325}};
 
 static const entity_xstate_t es_nullstate = {0};
 
@@ -290,9 +289,9 @@ MSG_ReadNetFields(sizebuf_t *msg_read, int *values)
 
 static uint64_t
 DeltaEntityBits(const entity_xstate_t *from,
-		const entity_xstate_t *to,
-		qboolean newentity,
-		int protocol)
+	const entity_xstate_t *to,
+	qboolean newentity,
+	int protocol)
 {
 	uint64_t bits = 0;
 
@@ -352,8 +351,8 @@ DeltaEntityBits(const entity_xstate_t *from,
 	/* Scale with skins if force or different */
 	if ((protocol == PROTOCOL_VERSION || protocol == PROTOCOL_RR22_VERSION) &&
 		((to->scale[0] != from->scale[0]) ||
-		 (to->scale[1] != from->scale[1]) ||
-		 (to->scale[2] != from->scale[2])))
+			(to->scale[1] != from->scale[1]) ||
+			(to->scale[2] != from->scale[2])))
 	{
 		bits |= U_SCALE;
 	}
@@ -909,7 +908,7 @@ MSG_WriteVel(sizebuf_t *sb, const short *vel, int protocol)
 		MSG_WriteFloat(sb, vel[2] * 0.125f);
 	}
 	else if (IS_QII97_PROTOCOL(protocol) ||
-			(protocol == PROTOCOL_VERSION))
+			 (protocol == PROTOCOL_VERSION))
 	{
 		MSG_WriteShort(sb, vel[0]);
 		MSG_WriteShort(sb, vel[1]);
@@ -960,7 +959,7 @@ MSG_WriteDeltaAngles(sizebuf_t *sb, const short delta_angles[3], int protocol)
 		MSG_WriteFloat(sb, SHORT2ANGLE(delta_angles[2]));
 	}
 	else if (IS_QII97_PROTOCOL(protocol) ||
-			(protocol == PROTOCOL_VERSION))
+			 (protocol == PROTOCOL_VERSION))
 	{
 		MSG_WriteShort(sb, delta_angles[0]);
 		MSG_WriteShort(sb, delta_angles[1]);
@@ -1086,7 +1085,7 @@ MSG_WriteWeaponFrameAngles(sizebuf_t *sb, const vec3_t gunoffset, const vec3_t g
 		}
 	}
 	else if (IS_QII97_PROTOCOL(protocol) ||
-			(protocol == PROTOCOL_VERSION))
+			 (protocol == PROTOCOL_VERSION))
 	{
 		if (IS_QII97_PROTOCOL(protocol))
 		{
@@ -1270,11 +1269,11 @@ MSG_ReadDir(sizebuf_t *sb, vec3_t dir)
  */
 void
 MSG_WriteDeltaEntity(const entity_xstate_t *from,
-		const entity_xstate_t *to,
-		sizebuf_t *msg,
-		qboolean force,
-		qboolean newentity,
-		int protocol)
+	const entity_xstate_t *to,
+	sizebuf_t *msg,
+	qboolean force,
+	qboolean newentity,
+	int protocol)
 {
 	uint64_t bits;
 
@@ -1586,10 +1585,10 @@ MSG_WriteDeltaEntity(const entity_xstate_t *from,
 		else
 		{
 			MSG_WriteByte(msg, (
-				to->scale[0] +
-				to->scale[1] +
-				to->scale[2]
-			) / 3 * 255.0f);
+								   to->scale[0] +
+								   to->scale[1] +
+								   to->scale[2]) /
+								   3 * 255.0f);
 		}
 	}
 
@@ -1707,8 +1706,7 @@ MSG_ReadShort(sizebuf_t *msg_read)
 
 	else
 	{
-		c = (short)(msg_read->data[msg_read->readcount]
-					+ (msg_read->data[msg_read->readcount + 1] << 8));
+		c = (short)(msg_read->data[msg_read->readcount] + (msg_read->data[msg_read->readcount + 1] << 8));
 	}
 
 	msg_read->readcount += 2;
@@ -1728,10 +1726,7 @@ MSG_ReadLong(sizebuf_t *msg_read)
 
 	else
 	{
-		c = (unsigned int)msg_read->data[msg_read->readcount]
-			+ ((unsigned int)msg_read->data[msg_read->readcount + 1] << 8)
-			+ ((unsigned int)msg_read->data[msg_read->readcount + 2] << 16)
-			+ ((unsigned int)msg_read->data[msg_read->readcount + 3] << 24);
+		c = (unsigned int)msg_read->data[msg_read->readcount] + ((unsigned int)msg_read->data[msg_read->readcount + 1] << 8) + ((unsigned int)msg_read->data[msg_read->readcount + 2] << 16) + ((unsigned int)msg_read->data[msg_read->readcount + 3] << 24);
 	}
 
 	msg_read->readcount += 4;
@@ -1790,8 +1785,7 @@ MSG_ReadString(sizebuf_t *msg_read)
 
 		string[l] = c;
 		l++;
-	}
-	while (l < sizeof(string) - 1);
+	} while (l < sizeof(string) - 1);
 
 	string[l] = 0;
 
@@ -1819,8 +1813,7 @@ MSG_ReadStringLine(sizebuf_t *msg_read)
 
 		string[l] = c;
 		l++;
-	}
-	while (l < sizeof(string) - 1);
+	} while (l < sizeof(string) - 1);
 
 	string[l] = 0;
 
@@ -1836,7 +1829,7 @@ MSG_ReadCoord(sizebuf_t *msg_read, int protocol)
 		return MSG_ReadShort(msg_read) * (0.125f);
 	}
 	else if ((protocol == PROTOCOL_VERSION) ||
-		(protocol == PROTOCOL_RR23_VERSION))
+			 (protocol == PROTOCOL_RR23_VERSION))
 	{
 		return MSG_ReadFloat(msg_read);
 	}
@@ -1894,7 +1887,7 @@ MSG_ReadVel(sizebuf_t *msg_read, short *vel, int protocol)
 		vel[2] = MSG_ReadFloat(msg_read) * 8.0f + 0.5f;
 	}
 	else if (IS_QII97_PROTOCOL(protocol) ||
-			(protocol == PROTOCOL_VERSION))
+			 (protocol == PROTOCOL_VERSION))
 	{
 		vel[0] = MSG_ReadShort(msg_read);
 		vel[1] = MSG_ReadShort(msg_read);
@@ -1946,7 +1939,7 @@ MSG_ReadDeltaAngles(sizebuf_t *msg_read, short delta_angles[3], int protocol)
 		delta_angles[2] = ANGLE2SHORT(MSG_ReadFloat(msg_read));
 	}
 	else if (IS_QII97_PROTOCOL(protocol) ||
-			(protocol == PROTOCOL_VERSION))
+			 (protocol == PROTOCOL_VERSION))
 	{
 		delta_angles[0] = MSG_ReadShort(msg_read);
 		delta_angles[1] = MSG_ReadShort(msg_read);
@@ -2071,7 +2064,7 @@ MSG_ReadWeaponFrameAngles(sizebuf_t *msg_read, vec3_t gunoffset, vec3_t gunangle
 		}
 	}
 	else if (IS_QII97_PROTOCOL(protocol) ||
-			(protocol == PROTOCOL_VERSION))
+			 (protocol == PROTOCOL_VERSION))
 	{
 		unsigned i;
 

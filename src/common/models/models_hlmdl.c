@@ -33,12 +33,12 @@
 // cppcheck-suppress-begin unusedStructMember
 typedef struct
 {
-	int bone;	/* -1 == 0 */
-	int type;	/* X, Y, Z, XR, YR, ZR, M */
+	int bone; /* -1 == 0 */
+	int type; /* X, Y, Z, XR, YR, ZR, M */
 	float start;
 	float end;
-	int rest;	/* byte index value at rest */
-	int index;	/* 0-3 user set controller, 4 mouth */
+	int rest; /* byte index value at rest */
+	int index; /* 0-3 user set controller, 4 mouth */
 } hlmdl_bonecontroller_t;
 // cppcheck-suppress-end unusedStructMember
 
@@ -49,11 +49,12 @@ typedef unsigned short hlmdl_anim_t[6];
 // animation frames
 typedef union
 {
-	struct {
+	struct
+	{
 		byte valid;
 		byte total;
 	} num;
-	short		value;
+	short value;
 } hlmdl_animvalue_t;
 
 // Minimal math helpers copied from engine mathlib
@@ -72,10 +73,10 @@ AngleQuaternion(const vec3_t angles, vec4_t quaternion)
 	sr = sinf(angle);
 	cr = cosf(angle);
 
-	quaternion[0] = sr*cp*cy-cr*sp*sy; // X
-	quaternion[1] = cr*sp*cy+sr*cp*sy; // Y
-	quaternion[2] = cr*cp*sy-sr*sp*cy; // Z
-	quaternion[3] = cr*cp*cy+sr*sp*sy; // W
+	quaternion[0] = sr * cp * cy - cr * sp * sy; // X
+	quaternion[1] = cr * sp * cy + sr * cp * sy; // Y
+	quaternion[2] = cr * cp * sy - sr * sp * cy; // Z
+	quaternion[3] = cr * cp * cy + sr * sp * sy; // W
 }
 
 static void
@@ -104,15 +105,15 @@ QuaternionSlerp(const vec4_t p, vec4_t q, float t, vec4_t qt)
 	float b = 0;
 	for (i = 0; i < 4; i++)
 	{
-		a += (p[i]-q[i])*(p[i]-q[i]);
-		b += (p[i]+q[i])*(p[i]+q[i]);
+		a += (p[i] - q[i]) * (p[i] - q[i]);
+		b += (p[i] + q[i]) * (p[i] + q[i]);
 	}
 
 	if (a > b)
 	{
 		for (i = 0; i < 4; i++)
 		{
-			((float*)q)[i] = -((float*)q)[i];
+			((float *)q)[i] = -((float *)q)[i];
 		}
 	}
 
@@ -127,7 +128,7 @@ QuaternionSlerp(const vec4_t p, vec4_t q, float t, vec4_t qt)
 			omega = acosf(cosom);
 			sinom = sinf(omega);
 			sclp = sinf((1.0f - t) * omega) / sinom;
-			sclq = sinf(t * omega ) / sinom;
+			sclq = sinf(t * omega) / sinom;
 		}
 		else
 		{
@@ -146,8 +147,8 @@ QuaternionSlerp(const vec4_t p, vec4_t q, float t, vec4_t qt)
 		qt[1] = p[0];
 		qt[2] = -p[3];
 		qt[3] = p[2];
-		sclp = sinf( (1.0f - t) * 0.5f * M_PI);
-		sclq = sinf( t * 0.5f * M_PI);
+		sclp = sinf((1.0f - t) * 0.5f * M_PI);
+		sclq = sinf(t * 0.5f * M_PI);
 
 		for (i = 0; i < 3; i++)
 		{
@@ -178,7 +179,7 @@ CalcBoneQuaternion(int frame, float s, hlmdl_bone_t *pbone, hlmdl_anim_t *panim,
 		angle1[j] = angle2[j] = pbone->value[j + 3];
 		if (panim && (*panim)[j + 3] != 0)
 		{
-			panimvalue = (hlmdl_animvalue_t *)((byte*)panim + (*panim)[j + 3]);
+			panimvalue = (hlmdl_animvalue_t *)((byte *)panim + (*panim)[j + 3]);
 			int k = frame;
 			if (panimvalue->num.total < panimvalue->num.valid)
 			{
@@ -188,7 +189,7 @@ CalcBoneQuaternion(int frame, float s, hlmdl_bone_t *pbone, hlmdl_anim_t *panim,
 			while (panimvalue->num.total <= k)
 			{
 				k -= panimvalue->num.total;
-				panimvalue = (hlmdl_animvalue_t *)((byte*)panimvalue + (panimvalue->num.valid + 1) * sizeof(hlmdl_animvalue_t));
+				panimvalue = (hlmdl_animvalue_t *)((byte *)panimvalue + (panimvalue->num.valid + 1) * sizeof(hlmdl_animvalue_t));
 				if (panimvalue->num.total < panimvalue->num.valid)
 				{
 					k = 0;
@@ -197,11 +198,11 @@ CalcBoneQuaternion(int frame, float s, hlmdl_bone_t *pbone, hlmdl_anim_t *panim,
 
 			if (panimvalue->num.valid > k)
 			{
-				angle1[j] = panimvalue[k+1].value;
+				angle1[j] = panimvalue[k + 1].value;
 
 				if (panimvalue->num.valid > k + 1)
 				{
-					angle2[j] = panimvalue[k+2].value;
+					angle2[j] = panimvalue[k + 2].value;
 				}
 				else
 				{
@@ -211,7 +212,7 @@ CalcBoneQuaternion(int frame, float s, hlmdl_bone_t *pbone, hlmdl_anim_t *panim,
 					}
 					else
 					{
-						angle2[j] = panimvalue[panimvalue->num.valid+2].value;
+						angle2[j] = panimvalue[panimvalue->num.valid + 2].value;
 					}
 				}
 			}
@@ -229,8 +230,8 @@ CalcBoneQuaternion(int frame, float s, hlmdl_bone_t *pbone, hlmdl_anim_t *panim,
 				}
 			}
 
-			angle1[j] = pbone->value[j+3] + angle1[j] * pbone->scale[j+3];
-			angle2[j] = pbone->value[j+3] + angle2[j] * pbone->scale[j+3];
+			angle1[j] = pbone->value[j + 3] + angle1[j] * pbone->scale[j + 3];
+			angle2[j] = pbone->value[j + 3] + angle2[j] * pbone->scale[j + 3];
 		}
 		// no controllers support; m_adj assumed 0
 	}
@@ -263,7 +264,7 @@ CalcBonePosition(int frame, float s, hlmdl_bone_t *pbone, hlmdl_anim_t *panim, f
 		{
 			hlmdl_animvalue_t *panimvalue;
 
-			panimvalue = (hlmdl_animvalue_t *)((byte*)panim + (*panim)[j]);
+			panimvalue = (hlmdl_animvalue_t *)((byte *)panim + (*panim)[j]);
 			int k = frame;
 
 			if (panimvalue->num.total < panimvalue->num.valid)
@@ -274,7 +275,7 @@ CalcBonePosition(int frame, float s, hlmdl_bone_t *pbone, hlmdl_anim_t *panim, f
 			while (panimvalue->num.total <= k)
 			{
 				k -= panimvalue->num.total;
-				panimvalue = (hlmdl_animvalue_t *)((byte*)panimvalue + (panimvalue->num.valid + 1) * sizeof(hlmdl_animvalue_t));
+				panimvalue = (hlmdl_animvalue_t *)((byte *)panimvalue + (panimvalue->num.valid + 1) * sizeof(hlmdl_animvalue_t));
 				if (panimvalue->num.total < panimvalue->num.valid)
 				{
 					k = 0;
@@ -285,11 +286,11 @@ CalcBonePosition(int frame, float s, hlmdl_bone_t *pbone, hlmdl_anim_t *panim, f
 			{
 				if (panimvalue->num.valid > k + 1)
 				{
-					pos[j] += (panimvalue[k+1].value * (1.0f - s) + s * panimvalue[k+2].value) * pbone->scale[j];
+					pos[j] += (panimvalue[k + 1].value * (1.0f - s) + s * panimvalue[k + 2].value) * pbone->scale[j];
 				}
 				else
 				{
-					pos[j] += panimvalue[k+1].value * pbone->scale[j];
+					pos[j] += panimvalue[k + 1].value * pbone->scale[j];
 				}
 			}
 			else
@@ -320,7 +321,7 @@ Mod_LoadHLMDLAnimGroupList(dmdx_t *pheader, const hlmdl_sequence_t *sequences, i
 	dmdxframegroup_t *pframegroup;
 	int i, frame_offset;
 
-	pframegroup = (dmdxframegroup_t*)((char *)pheader + pheader->ofs_animgroup);
+	pframegroup = (dmdxframegroup_t *)((char *)pheader + pheader->ofs_animgroup);
 	frame_offset = 0;
 
 	/* Create animation group for each sequence */
@@ -426,7 +427,7 @@ Mod_LoadHLMDLSkins(const char *mod_name, dmdx_t *pheader, const hlmdl_header_t *
 		}
 
 		/* copy image */
-		memcpy((byte*)pheader + pheader->ofs_imgbit + (size * i), img_cache, size);
+		memcpy((byte *)pheader + pheader->ofs_imgbit + (size * i), img_cache, size);
 	}
 
 	free(img_cache);
@@ -469,28 +470,28 @@ Mod_LoadModel_HLMDL(const char *mod_name, const void *buffer, int modfilelen)
 	if (pinmodel.version != HLMDL_VERSION)
 	{
 		Com_Printf("%s: %s has wrong version number (%i should be %i)\n",
-				__func__, mod_name, pinmodel.version, ALIAS_VERSION);
+			__func__, mod_name, pinmodel.version, ALIAS_VERSION);
 		return NULL;
 	}
 
 	if (pinmodel.ofs_end < 0 || pinmodel.ofs_end > modfilelen)
 	{
 		Com_Printf("%s: model %s file size(%d) too small, should be %d\n",
-				__func__, mod_name, modfilelen, pinmodel.ofs_end);
+			__func__, mod_name, modfilelen, pinmodel.ofs_end);
 		return NULL;
 	}
 
 	if (pinmodel.ofs_texture < 0)
 	{
 		Com_Printf("%s: model %s incorrect texture possition\n",
-				__func__, mod_name);
+			__func__, mod_name);
 		return NULL;
 	}
 
 	if ((pinmodel.ofs_texture + sizeof(hlmdl_texture_t) * pinmodel.num_skins) > pinmodel.ofs_end)
 	{
 		Com_Printf("%s: model %s incorrect texture size\n",
-				__func__, mod_name);
+			__func__, mod_name);
 		return NULL;
 	}
 
@@ -643,7 +644,7 @@ Mod_LoadModel_HLMDL(const char *mod_name, const void *buffer, int modfilelen)
 			if (bodymodels[j].ofs_vertinfo > 0 &&
 				bodymodels[j].ofs_vertinfo + bodymodels[j].num_verts <= modfilelen)
 			{
-				in_boneids = (byte*)((byte *)buffer + bodymodels[j].ofs_vertinfo);
+				in_boneids = (byte *)((byte *)buffer + bodymodels[j].ofs_vertinfo);
 			}
 
 			if (!out_vert ||
@@ -762,11 +763,10 @@ Mod_LoadModel_HLMDL(const char *mod_name, const void *buffer, int modfilelen)
 	}
 
 	total_frames = 0;
-	pbones = (hlmdl_bone_t *)((byte*)buffer + pinmodel.ofs_bones);
+	pbones = (hlmdl_bone_t *)((byte *)buffer + pinmodel.ofs_bones);
 
 	/* populate bind-pose skeleton, rigid weights, and mesh verteces */
-	if (pheader->num_weights > 0 && pheader->num_joints > 0
-		&& bonetransform && quaternion && bonepos && out_vert && out_boneids)
+	if (pheader->num_weights > 0 && pheader->num_joints > 0 && bonetransform && quaternion && bonepos && out_vert && out_boneids)
 	{
 		dmdx_joint_t *out_bones;
 		dmdx_weight_t *out_weights;
@@ -821,8 +821,8 @@ Mod_LoadModel_HLMDL(const char *mod_name, const void *buffer, int modfilelen)
 			if (bone < 0 || bone >= pinmodel.num_bones)
 				bone = 0;
 
-			out_weights[v].joint     = bone;
-			out_weights[v].bias   = 1.0f;
+			out_weights[v].joint = bone;
+			out_weights[v].bias = 1.0f;
 			out_weights[v].pos[0] = out_vert[v].xyz[0];
 			out_weights[v].pos[1] = out_vert[v].xyz[1];
 			out_weights[v].pos[2] = out_vert[v].xyz[2];
@@ -844,13 +844,12 @@ Mod_LoadModel_HLMDL(const char *mod_name, const void *buffer, int modfilelen)
 		   pose for the whole sequence. */
 		if (pseq->animindex > 0 && pseq->animindex < modfilelen)
 		{
-			panim = (hlmdl_anim_t *)((byte*)buffer + pseq->animindex);
+			panim = (hlmdl_anim_t *)((byte *)buffer + pseq->animindex);
 		}
 
-		for (j = 0; j < pseq->num_frames; j ++)
+		for (j = 0; j < pseq->num_frames; j++)
 		{
-			daliasxframe_t *frame = (daliasxframe_t *)(
-				(byte *)pheader + pheader->ofs_frames + total_frames * pheader->framesize);
+			daliasxframe_t *frame = (daliasxframe_t *)((byte *)pheader + pheader->ofs_frames + total_frames * pheader->framesize);
 
 			/* name of frames will be duplicated */
 			Q_strlcpy(frame->name, sequences[i].name, sizeof(frame->name));
@@ -893,8 +892,7 @@ Mod_LoadModel_HLMDL(const char *mod_name, const void *buffer, int modfilelen)
 				/* store world-space pose for runtime skinning */
 				if (pheader->ofs_baseframe_joints != 0)
 				{
-					dmdx_baseframe_joint_t *pose_row = (dmdx_baseframe_joint_t *)((byte *)pheader + pheader->ofs_baseframe_joints)
-					                          + total_frames * pheader->num_joints;
+					dmdx_baseframe_joint_t *pose_row = (dmdx_baseframe_joint_t *)((byte *)pheader + pheader->ofs_baseframe_joints) + total_frames * pheader->num_joints;
 					int bp;
 
 					for (bp = 0; bp < pinmodel.num_bones; bp++)

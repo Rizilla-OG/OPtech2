@@ -161,8 +161,8 @@ Move_Final(edict_t *ent)
 	}
 
 	VectorScale(ent->moveinfo.dir,
-			ent->moveinfo.remaining_distance / FRAMETIME,
-			ent->velocity);
+		ent->moveinfo.remaining_distance / FRAMETIME,
+		ent->velocity);
 
 	ent->think = Move_Done;
 	ent->nextthink = level.time + FRAMETIME;
@@ -186,8 +186,9 @@ Move_Begin(edict_t *ent)
 
 	VectorScale(ent->moveinfo.dir, ent->moveinfo.speed, ent->velocity);
 	frames = floor(
-			(ent->moveinfo.remaining_distance /
-			 ent->moveinfo.speed) / FRAMETIME);
+		(ent->moveinfo.remaining_distance /
+			ent->moveinfo.speed) /
+		FRAMETIME);
 	ent->moveinfo.remaining_distance -= frames * ent->moveinfo.speed *
 										FRAMETIME;
 	ent->nextthink = level.time + (frames * FRAMETIME);
@@ -409,10 +410,12 @@ plat_CalcAcceleratedMove(moveinfo_t *moveinfo)
 
 		f =
 			(moveinfo->accel +
-			 moveinfo->decel) / (moveinfo->accel * moveinfo->decel);
+				moveinfo->decel) /
+			(moveinfo->accel * moveinfo->decel);
 		moveinfo->move_speed =
 			(-2 +
-			 sqrt(4 - 4 * f * (-2 * moveinfo->remaining_distance))) / (2 * f);
+				sqrt(4 - 4 * f * (-2 * moveinfo->remaining_distance))) /
+			(2 * f);
 		decel_dist = AccelerationDistance(moveinfo->move_speed, moveinfo->decel);
 	}
 
@@ -475,7 +478,7 @@ plat_Accelerate(moveinfo_t *moveinfo)
 
 			// optech2: current_speed already equals move_speed here
 			moveinfo->next_speed = moveinfo->move_speed - moveinfo->decel *
-								   (p2_distance / distance);
+															  (p2_distance / distance);
 			return;
 		}
 	}
@@ -515,10 +518,11 @@ plat_Accelerate(moveinfo_t *moveinfo)
 		distance = p1_distance + p2_distance;
 		moveinfo->current_speed =
 			(p1_speed *
-			 (p1_distance /
-		 distance)) + (moveinfo->move_speed * (p2_distance / distance));
+				(p1_distance /
+					distance)) +
+			(moveinfo->move_speed * (p2_distance / distance));
 		moveinfo->next_speed = moveinfo->move_speed - moveinfo->decel *
-							   (p2_distance / distance);
+														  (p2_distance / distance);
 		return;
 	}
 
@@ -555,7 +559,7 @@ Think_AccelMove(edict_t *ent)
 	}
 
 	VectorScale(ent->moveinfo.dir, ent->moveinfo.current_speed * 10,
-			ent->velocity);
+		ent->velocity);
 	ent->nextthink = level.time + FRAMETIME;
 	ent->think = Think_AccelMove;
 }
@@ -601,7 +605,7 @@ plat_hit_top(edict_t *ent)
 		if (ent->moveinfo.sound_end)
 		{
 			gi.sound(ent, CHAN_NO_PHS_ADD + CHAN_VOICE,
-					ent->moveinfo.sound_end, 1, ATTN_STATIC, 0);
+				ent->moveinfo.sound_end, 1, ATTN_STATIC, 0);
 		}
 
 		ent->s.sound = 0;
@@ -628,7 +632,7 @@ plat_hit_bottom(edict_t *ent)
 		if (ent->moveinfo.sound_end)
 		{
 			gi.sound(ent, CHAN_NO_PHS_ADD + CHAN_VOICE,
-					ent->moveinfo.sound_end, 1, ATTN_STATIC, 0);
+				ent->moveinfo.sound_end, 1, ATTN_STATIC, 0);
 		}
 
 		ent->s.sound = 0;
@@ -652,8 +656,8 @@ plat_go_down(edict_t *ent)
 		if (ent->moveinfo.sound_start)
 		{
 			gi.sound(ent, CHAN_NO_PHS_ADD + CHAN_VOICE,
-					ent->moveinfo.sound_start, 1,
-					ATTN_STATIC, 0);
+				ent->moveinfo.sound_start, 1,
+				ATTN_STATIC, 0);
 		}
 
 		ent->s.sound = ent->moveinfo.sound_middle;
@@ -677,8 +681,8 @@ plat_go_up(edict_t *ent)
 		if (ent->moveinfo.sound_start)
 		{
 			gi.sound(ent, CHAN_NO_PHS_ADD + CHAN_VOICE,
-					ent->moveinfo.sound_start, 1,
-					ATTN_STATIC, 0);
+				ent->moveinfo.sound_start, 1,
+				ATTN_STATIC, 0);
 		}
 
 		ent->s.sound = ent->moveinfo.sound_middle;
@@ -702,7 +706,7 @@ plat_blocked(edict_t *self, edict_t *other)
 	{
 		/* give it a chance to go away on its own terms (like gibs) */
 		T_Damage(other, self, self, vec3_origin, other->s.origin,
-				vec3_origin, 100000, 1, 0, MOD_CRUSH);
+			vec3_origin, 100000, 1, 0, MOD_CRUSH);
 
 		/* if it's still there, nuke it */
 		if (other->inuse)
@@ -719,11 +723,11 @@ plat_blocked(edict_t *self, edict_t *other)
 	if (other->health < 1)
 	{
 		T_Damage(other, self, self, vec3_origin, other->s.origin,
-				vec3_origin, 100, 1, 0, MOD_CRUSH);
+			vec3_origin, 100, 1, 0, MOD_CRUSH);
 	}
 
 	T_Damage(other, self, self, vec3_origin, other->s.origin,
-			vec3_origin, self->dmg, 1, 0, MOD_CRUSH);
+		vec3_origin, self->dmg, 1, 0, MOD_CRUSH);
 
 	if (self->moveinfo.state == STATE_UP)
 	{
@@ -767,7 +771,7 @@ Use_Plat(edict_t *ent, edict_t *other, edict_t *activator /* unused */)
 }
 
 void
-wait_and_change_think(edict_t* ent)
+wait_and_change_think(edict_t *ent)
 {
 	void (*afterwaitfunc)(edict_t *) = ent->moveinfo.endfunc;
 	ent->moveinfo.endfunc = NULL;
@@ -784,7 +788,7 @@ wait_and_change_think(edict_t* ent)
  * afterwaitfunc(ent);
  */
 static void
-wait_and_change(edict_t* ent, void (*afterwaitfunc)(edict_t *))
+wait_and_change(edict_t *ent, void (*afterwaitfunc)(edict_t *))
 {
 	float waittime = coop_elevator_delay->value;
 
@@ -805,7 +809,7 @@ wait_and_change(edict_t* ent, void (*afterwaitfunc)(edict_t *))
 
 void
 Touch_Plat_Center(edict_t *ent, edict_t *other, const cplane_t *plane /* unused */,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	if (!ent || !other)
 	{
@@ -1057,7 +1061,7 @@ plat2_hit_top(edict_t *ent)
 		if (ent->moveinfo.sound_end)
 		{
 			gi.sound(ent, CHAN_NO_PHS_ADD + CHAN_VOICE, ent->moveinfo.sound_end,
-					1, ATTN_STATIC, 0);
+				1, ATTN_STATIC, 0);
 		}
 
 		ent->s.sound = 0;
@@ -1114,8 +1118,8 @@ plat2_hit_bottom(edict_t *ent)
 		if (ent->moveinfo.sound_end)
 		{
 			gi.sound(ent, CHAN_NO_PHS_ADD + CHAN_VOICE,
-					ent->moveinfo.sound_end, 1,
-					ATTN_STATIC, 0);
+				ent->moveinfo.sound_end, 1,
+				ATTN_STATIC, 0);
 		}
 
 		ent->s.sound = 0;
@@ -1172,8 +1176,8 @@ plat2_go_down(edict_t *ent)
 		if (ent->moveinfo.sound_start)
 		{
 			gi.sound(ent, CHAN_NO_PHS_ADD + CHAN_VOICE,
-					ent->moveinfo.sound_start, 1,
-					ATTN_STATIC, 0);
+				ent->moveinfo.sound_start, 1,
+				ATTN_STATIC, 0);
 		}
 
 		ent->s.sound = ent->moveinfo.sound_middle;
@@ -1198,8 +1202,8 @@ plat2_go_up(edict_t *ent)
 		if (ent->moveinfo.sound_start)
 		{
 			gi.sound(ent, CHAN_NO_PHS_ADD + CHAN_VOICE,
-					ent->moveinfo.sound_start, 1,
-					ATTN_STATIC, 0);
+				ent->moveinfo.sound_start, 1,
+				ATTN_STATIC, 0);
 		}
 
 		ent->s.sound = ent->moveinfo.sound_middle;
@@ -1302,7 +1306,7 @@ plat2_operate(edict_t *ent, const edict_t *other)
 
 void
 Touch_Plat_Center2(edict_t *ent, edict_t *other,
-		const cplane_t *plane /* unused */, const csurface_t *surf /* unused */)
+	const cplane_t *plane /* unused */, const csurface_t *surf /* unused */)
 {
 	if (!ent || !other)
 	{
@@ -1336,7 +1340,7 @@ plat2_blocked(edict_t *self, edict_t *other)
 	{
 		/* give it a chance to go away on it's own terms (like gibs) */
 		T_Damage(other, self, self, vec3_origin, other->s.origin,
-				vec3_origin, 100000, 1, 0, MOD_CRUSH);
+			vec3_origin, 100000, 1, 0, MOD_CRUSH);
 
 		/* if it's still there, nuke it */
 		if (other->inuse)
@@ -1351,11 +1355,11 @@ plat2_blocked(edict_t *self, edict_t *other)
 	if (other->health < 1)
 	{
 		T_Damage(other, self, self, vec3_origin, other->s.origin,
-				vec3_origin, 100, 1, 0, MOD_CRUSH);
+			vec3_origin, 100, 1, 0, MOD_CRUSH);
 	}
 
 	T_Damage(other, self, self, vec3_origin, other->s.origin,
-			vec3_origin, self->dmg, 1, 0, MOD_CRUSH);
+		vec3_origin, self->dmg, 1, 0, MOD_CRUSH);
 
 	if (self->moveinfo.state == STATE_UP)
 	{
@@ -1369,7 +1373,7 @@ plat2_blocked(edict_t *self, edict_t *other)
 
 void
 Use_Plat2(edict_t *ent, edict_t *other /* unused */,
-		edict_t *activator)
+	edict_t *activator)
 {
 	edict_t *trigger;
 	int i;
@@ -1409,7 +1413,7 @@ Use_Plat2(edict_t *ent, edict_t *other /* unused */,
 
 void
 plat2_activate(edict_t *ent, edict_t *other /* unused */,
-		edict_t *activator /* unused */)
+	edict_t *activator /* unused */)
 {
 	edict_t *trigger;
 
@@ -1653,12 +1657,12 @@ rotating_blocked(edict_t *self, edict_t *other)
 	}
 
 	T_Damage(other, self, self, vec3_origin, other->s.origin,
-			vec3_origin, self->dmg, 1, 0, MOD_CRUSH);
+		vec3_origin, self->dmg, 1, 0, MOD_CRUSH);
 }
 
 void
 rotating_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	if (!self || !other)
 	{
@@ -1668,13 +1672,13 @@ rotating_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused */
 	if (self->avelocity[0] || self->avelocity[1] || self->avelocity[2])
 	{
 		T_Damage(other, self, self, vec3_origin, other->s.origin,
-				vec3_origin, self->dmg, 1, 0, MOD_CRUSH);
+			vec3_origin, self->dmg, 1, 0, MOD_CRUSH);
 	}
 }
 
 void
 rotating_use(edict_t *self, edict_t *other /* unused */,
-		edict_t *activator /* unused */)
+	edict_t *activator /* unused */)
 {
 	if (!self)
 	{
@@ -1946,8 +1950,8 @@ button_fire(edict_t *self)
 	if (self->moveinfo.sound_start && !(self->flags & FL_TEAMSLAVE))
 	{
 		gi.sound(self, CHAN_NO_PHS_ADD + CHAN_VOICE,
-				self->moveinfo.sound_start,
-				1, ATTN_STATIC, 0);
+			self->moveinfo.sound_start,
+			1, ATTN_STATIC, 0);
 	}
 
 	Move_Calc(self, self->moveinfo.end_origin, button_wait);
@@ -1967,7 +1971,7 @@ button_use(edict_t *self, edict_t *other /* unused */, edict_t *activator)
 
 void
 button_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	if (!self || !other)
 	{
@@ -1990,7 +1994,7 @@ button_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
 
 void
 button_killed(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker /* unsued */,
-		int damage /* unused */, const vec3_t point /* unused */)
+	int damage /* unused */, const vec3_t point /* unused */)
 {
 	if (!self || !attacker)
 	{
@@ -2160,8 +2164,8 @@ door_hit_top(edict_t *self)
 		if (self->moveinfo.sound_end)
 		{
 			gi.sound(self, CHAN_NO_PHS_ADD + CHAN_VOICE,
-					self->moveinfo.sound_end, 1,
-					ATTN_STATIC, 0);
+				self->moveinfo.sound_end, 1,
+				ATTN_STATIC, 0);
 		}
 
 		self->s.sound = 0;
@@ -2195,8 +2199,8 @@ door_hit_bottom(edict_t *self)
 		if (self->moveinfo.sound_end)
 		{
 			gi.sound(self, CHAN_NO_PHS_ADD + CHAN_VOICE,
-					self->moveinfo.sound_end, 1,
-					ATTN_STATIC, 0);
+				self->moveinfo.sound_end, 1,
+				ATTN_STATIC, 0);
 		}
 
 		self->s.sound = 0;
@@ -2219,8 +2223,8 @@ door_go_down(edict_t *self)
 		if (self->moveinfo.sound_start)
 		{
 			gi.sound(self, CHAN_NO_PHS_ADD + CHAN_VOICE,
-					self->moveinfo.sound_start,
-					1, ATTN_STATIC, 0);
+				self->moveinfo.sound_start,
+				1, ATTN_STATIC, 0);
 		}
 
 		self->s.sound = self->moveinfo.sound_middle;
@@ -2273,8 +2277,8 @@ door_go_up(edict_t *self, edict_t *activator)
 		if (self->moveinfo.sound_start)
 		{
 			gi.sound(self, CHAN_NO_PHS_ADD + CHAN_VOICE,
-					self->moveinfo.sound_start, 1,
-					ATTN_STATIC, 0);
+				self->moveinfo.sound_start, 1,
+				ATTN_STATIC, 0);
 		}
 
 		self->s.sound = self->moveinfo.sound_middle;
@@ -2336,8 +2340,8 @@ smart_water_go_up(edict_t *self)
 		if (self->moveinfo.sound_start)
 		{
 			gi.sound(self, CHAN_NO_PHS_ADD + CHAN_VOICE,
-					self->moveinfo.sound_start, 1,
-					ATTN_STATIC, 0);
+				self->moveinfo.sound_start, 1,
+				ATTN_STATIC, 0);
 		}
 
 		self->s.sound = self->moveinfo.sound_middle;
@@ -2463,7 +2467,7 @@ door_use(edict_t *self, edict_t *other /* unused */, edict_t *activator)
 
 void
 Touch_DoorTrigger(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	if (!self || !self->owner || !other)
 	{
@@ -2623,7 +2627,7 @@ door_blocked(edict_t *self, edict_t *other)
 	{
 		/* give it a chance to go away on it's own terms (like gibs) */
 		T_Damage(other, self, self, vec3_origin, other->s.origin,
-				vec3_origin, 100000, 1, 0, MOD_CRUSH);
+			vec3_origin, 100000, 1, 0, MOD_CRUSH);
 
 		/* if it's still there, nuke it */
 		if (other->inuse)
@@ -2637,7 +2641,7 @@ door_blocked(edict_t *self, edict_t *other)
 	}
 
 	T_Damage(other, self, self, vec3_origin, other->s.origin,
-			vec3_origin, self->dmg, 1, 0, MOD_CRUSH);
+		vec3_origin, self->dmg, 1, 0, MOD_CRUSH);
 
 	if (self->spawnflags & DOOR_CRUSHER)
 	{
@@ -2668,7 +2672,7 @@ door_blocked(edict_t *self, edict_t *other)
 
 void
 door_killed(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker,
-		int damage /* unused */, const vec3_t point /* unused */)
+	int damage /* unused */, const vec3_t point /* unused */)
 {
 	edict_t *ent;
 
@@ -2688,7 +2692,7 @@ door_killed(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker,
 
 void
 door_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
-		const csurface_t *surf /* unused */)
+	const csurface_t *surf /* unused */)
 {
 	int sound_index;
 
@@ -2710,8 +2714,7 @@ door_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
 	self->touch_debounce_time = level.time + 5.0;
 
 	sound_index = gi.soundindex("misc/talk1.wav");
-	gi.centerprintf(other, "%s", gi.LocalizationMessage(
-		self->message, &sound_index));
+	gi.centerprintf(other, "%s", gi.LocalizationMessage(self->message, &sound_index));
 	gi.sound(other, CHAN_AUTO, sound_index, 1, ATTN_NORM, 0);
 }
 
@@ -2780,8 +2783,7 @@ SP_func_door(edict_t *ent)
 	abs_movedir[0] = fabs(ent->movedir[0]);
 	abs_movedir[1] = fabs(ent->movedir[1]);
 	abs_movedir[2] = fabs(ent->movedir[2]);
-	ent->moveinfo.distance = abs_movedir[0] * ent->size[0] + abs_movedir[1] *
-							 ent->size[1] + abs_movedir[2] * ent->size[2] -
+	ent->moveinfo.distance = abs_movedir[0] * ent->size[0] + abs_movedir[1] * ent->size[1] + abs_movedir[2] * ent->size[2] -
 							 st.lip;
 	VectorMA(ent->pos1, ent->moveinfo.distance, ent->movedir, ent->pos2);
 
@@ -2858,7 +2860,7 @@ SP_func_door(edict_t *ent)
 
 void
 Door_Activate(edict_t *self, edict_t *other /* unused */,
-		edict_t *activator /* unused */)
+	edict_t *activator /* unused */)
 {
 	if (!self)
 	{
@@ -2953,7 +2955,7 @@ SP_func_door_rotating(edict_t *ent)
 	if (!st.distance)
 	{
 		gi.dprintf("%s at %s with no distance set\n", ent->classname,
-				vtos(ent->s.origin));
+			vtos(ent->s.origin));
 		st.distance = 90;
 	}
 
@@ -3078,7 +3080,7 @@ smart_water_blocked(edict_t *self, edict_t *other)
 	{
 		/* give it a chance to go away on it's own terms (like gibs) */
 		T_Damage(other, self, self, vec3_origin, other->s.origin,
-				vec3_origin, 100000, 1, 0, MOD_LAVA);
+			vec3_origin, 100000, 1, 0, MOD_LAVA);
 
 		/* if it's still there, nuke it */
 		if (other->inuse)
@@ -3090,7 +3092,7 @@ smart_water_blocked(edict_t *self, edict_t *other)
 	}
 
 	T_Damage(other, self, self, vec3_origin, other->s.origin,
-			vec3_origin, 100, 1, 0, MOD_LAVA);
+		vec3_origin, 100, 1, 0, MOD_LAVA);
 }
 
 /* ==================================================================== */
@@ -3145,8 +3147,7 @@ SP_func_water(edict_t *self)
 	abs_movedir[0] = fabs(self->movedir[0]);
 	abs_movedir[1] = fabs(self->movedir[1]);
 	abs_movedir[2] = fabs(self->movedir[2]);
-	self->moveinfo.distance = abs_movedir[0] * self->size[0] + abs_movedir[1] *
-							  self->size[1] + abs_movedir[2] * self->size[2] -
+	self->moveinfo.distance = abs_movedir[0] * self->size[0] + abs_movedir[1] * self->size[1] + abs_movedir[2] * self->size[2] -
 							  st.lip;
 	VectorMA(self->pos1, self->moveinfo.distance, self->movedir, self->pos2);
 
@@ -3173,7 +3174,7 @@ SP_func_water(edict_t *self)
 	self->moveinfo.accel = self->moveinfo.decel =
 		self->moveinfo.speed = self->speed;
 
-	if (self->spawnflags & SPAWNFLAG_WATER_SMART)   /* smart water */
+	if (self->spawnflags & SPAWNFLAG_WATER_SMART) /* smart water */
 	{
 		if (!self->accel)
 		{
@@ -3230,7 +3231,7 @@ train_blocked(edict_t *self, edict_t *other)
 	{
 		/* give it a chance to go away on it's own terms (like gibs) */
 		T_Damage(other, self, self, vec3_origin, other->s.origin,
-				vec3_origin, 100000, 1, 0, MOD_CRUSH);
+			vec3_origin, 100000, 1, 0, MOD_CRUSH);
 
 		/* if it's still there, nuke it */
 		if (other->inuse)
@@ -3255,7 +3256,7 @@ train_blocked(edict_t *self, edict_t *other)
 
 	self->touch_debounce_time = level.time + 0.5;
 	T_Damage(other, self, self, vec3_origin, other->s.origin,
-			vec3_origin, self->dmg, 1, 0, MOD_CRUSH);
+		vec3_origin, self->dmg, 1, 0, MOD_CRUSH);
 }
 
 /* ->moveinfo.endfunc = train_wait; */
@@ -3306,8 +3307,8 @@ train_wait(edict_t *self)
 			if (self->moveinfo.sound_end)
 			{
 				gi.sound(self, CHAN_NO_PHS_ADD + CHAN_VOICE,
-						self->moveinfo.sound_end, 1,
-						ATTN_STATIC, 0);
+					self->moveinfo.sound_end, 1,
+					ATTN_STATIC, 0);
 			}
 
 			self->s.sound = 0;
@@ -3356,7 +3357,7 @@ again:
 		if (!first)
 		{
 			gi.dprintf("connected teleport path_corners, see %s at %s\n",
-					ent->classname, vtos(ent->s.origin));
+				ent->classname, vtos(ent->s.origin));
 			return;
 		}
 
@@ -3418,8 +3419,8 @@ again:
 		if (self->moveinfo.sound_start)
 		{
 			gi.sound(self, CHAN_NO_PHS_ADD + CHAN_VOICE,
-					self->moveinfo.sound_start, 1,
-					ATTN_STATIC, 0);
+				self->moveinfo.sound_start, 1,
+				ATTN_STATIC, 0);
 		}
 
 		self->s.sound = self->moveinfo.sound_middle;
@@ -3544,7 +3545,7 @@ func_train_find(edict_t *self)
 
 void
 train_use(edict_t *self, edict_t *other /* unused */,
-		edict_t *activator)
+	edict_t *activator)
 {
 	if (!self || !activator)
 	{
@@ -3643,7 +3644,7 @@ SP_func_train(edict_t *self)
  */
 void
 trigger_elevator_use(edict_t *self, edict_t *other,
-		edict_t *activator /* unused */)
+	edict_t *activator /* unused */)
 {
 	edict_t *target;
 	edict_t *train;
@@ -3677,7 +3678,7 @@ trigger_elevator_use(edict_t *self, edict_t *other,
 	if (!target)
 	{
 		gi.dprintf("elevator used with bad pathtarget: %s\n",
-				other->pathtarget);
+			other->pathtarget);
 		return;
 	}
 
@@ -3806,7 +3807,7 @@ SP_func_timer(edict_t *self)
 	{
 		self->random = self->wait - FRAMETIME;
 		gi.dprintf("%s at %s has random >= wait\n",
-				self->classname, vtos(self->s.origin));
+			self->classname, vtos(self->s.origin));
 	}
 
 	if (self->spawnflags & SPAWNFLAG_TIMER_START_ON)
@@ -3832,7 +3833,7 @@ SP_func_timer(edict_t *self)
  */
 void
 func_conveyor_use(edict_t *self, edict_t *other /* unused */,
-		edict_t *activator /* unused */)
+	edict_t *activator /* unused */)
 {
 	if (!self)
 	{
@@ -3899,7 +3900,7 @@ SP_func_conveyor(edict_t *self)
  */
 void
 door_secret_use(edict_t *self, edict_t *other /* unused */,
-		edict_t *activator /*unused */)
+	edict_t *activator /*unused */)
 {
 	if (!self)
 	{
@@ -4023,7 +4024,7 @@ door_secret_blocked(edict_t *self, edict_t *other)
 	{
 		/* give it a chance to go away on it's own terms (like gibs) */
 		T_Damage(other, self, self, vec3_origin, other->s.origin,
-				vec3_origin, 100000, 1, 0, MOD_CRUSH);
+			vec3_origin, 100000, 1, 0, MOD_CRUSH);
 
 		/* if it's still there, nuke it */
 		if (other->inuse)
@@ -4044,12 +4045,12 @@ door_secret_blocked(edict_t *self, edict_t *other)
 	self->touch_debounce_time = level.time + 0.5;
 
 	T_Damage(other, self, self, vec3_origin, other->s.origin,
-			vec3_origin, self->dmg, 1, 0, MOD_CRUSH);
+		vec3_origin, self->dmg, 1, 0, MOD_CRUSH);
 }
 
 void
 door_secret_die(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker,
-		int damage /* unused */, const vec3_t point /* unused */)
+	int damage /* unused */, const vec3_t point /* unused */)
 {
 	if (!self || !attacker)
 	{
@@ -4102,7 +4103,7 @@ SP_func_door_secret(edict_t *ent)
 	}
 
 	ent->moveinfo.accel = ent->moveinfo.decel =
-			ent->moveinfo.speed = 50;
+		ent->moveinfo.speed = 50;
 
 	/* calculate positions */
 	AngleVectors(ent->s.angles, forward, right, up);
@@ -4158,7 +4159,7 @@ SP_func_door_secret(edict_t *ent)
  */
 void
 use_killbox(edict_t *self, edict_t *other /* unused */,
-		edict_t *activator /* unused */)
+	edict_t *activator /* unused */)
 {
 	if (!self)
 	{
@@ -4215,16 +4216,16 @@ rotating_light_alarm(edict_t *self)
 	else
 	{
 		gi.sound(self, CHAN_NO_PHS_ADD + CHAN_VOICE,
-				self->moveinfo.sound_start, 1,
-				ATTN_STATIC, 0);
+			self->moveinfo.sound_start, 1,
+			ATTN_STATIC, 0);
 		self->nextthink = level.time + 1;
 	}
 }
 
 void
 rotating_light_killed(edict_t *self, edict_t *inflictor /* unused */,
-		edict_t *attacker /* unused */, int damage /* unused */,
-		const vec3_t point /* unused */)
+	edict_t *attacker /* unused */, int damage /* unused */,
+	const vec3_t point /* unused */)
 {
 	if (!self)
 	{
@@ -4248,7 +4249,7 @@ rotating_light_killed(edict_t *self, edict_t *inflictor /* unused */,
 
 void
 rotating_light_use(edict_t *self, edict_t *other /* unused */,
-		edict_t *activator /* unused */)
+	edict_t *activator /* unused */)
 {
 	if (!self)
 	{
@@ -4450,7 +4451,7 @@ RotateTrain_MoveFinal(edict_t *self)
 	}
 
 	VectorScale(self->moveinfo.dir, self->moveinfo.remaining_distance * 10.0f,
-		    self->velocity);
+		self->velocity);
 
 	if (!VectorCompare(self->rotate, vec3_origin))
 	{
@@ -4560,7 +4561,7 @@ rotate_train_wait(edict_t *self)
 			if (self->moveinfo.sound_end)
 			{
 				gi.sound(self, CHAN_NO_PHS_ADD + CHAN_VOICE,
-					 self->moveinfo.sound_end, 1, ATTN_STATIC, 0);
+					self->moveinfo.sound_end, 1, ATTN_STATIC, 0);
 			}
 			self->s.sound = 0;
 		}
@@ -4594,7 +4595,7 @@ RotateTrain_MoveCalc(edict_t *self, vec3_t dest)
 		VectorCopy(self->s.angles, self->moveinfo.start_angles);
 		VectorCopy(self->s.angles, self->moveinfo.end_angles);
 		VectorAdd(self->moveinfo.end_angles, self->rotate,
-			  self->moveinfo.end_angles);
+			self->moveinfo.end_angles);
 	}
 	else if (!VectorCompare(self->speeds, vec3_origin))
 	{
@@ -4602,7 +4603,7 @@ RotateTrain_MoveCalc(edict_t *self, vec3_t dest)
 	}
 
 	if (level.current_entity ==
-	    ((self->flags & FL_TEAMSLAVE) ? self->teammaster : self))
+		((self->flags & FL_TEAMSLAVE) ? self->teammaster : self))
 	{
 		RotateTrain_MoveBegin(self);
 	}
@@ -4641,7 +4642,7 @@ again:
 		if (!first)
 		{
 			gi.dprintf("connected teleport path_corners, see %s at %s\n",
-				   ent->classname, vtos(ent->s.origin));
+				ent->classname, vtos(ent->s.origin));
 			return;
 		}
 
@@ -4661,7 +4662,7 @@ again:
 		if (self->moveinfo.sound_start)
 		{
 			gi.sound(self, CHAN_NO_PHS_ADD + CHAN_VOICE,
-				 self->moveinfo.sound_start, 1, ATTN_STATIC, 0);
+				self->moveinfo.sound_start, 1, ATTN_STATIC, 0);
 		}
 		self->s.sound = self->moveinfo.sound_middle;
 	}

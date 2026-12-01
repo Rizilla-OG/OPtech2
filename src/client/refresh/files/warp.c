@@ -36,8 +36,7 @@ static const vec3_t skyclip[6] = {
 	{0, -1, 1},
 	{0, 1, 1},
 	{1, 0, 1},
-	{-1, 0, 1}
-};
+	{-1, 0, 1}};
 
 static const int st_to_vec[6][3] = {
 	{3, -1, 2},
@@ -58,8 +57,7 @@ static const int vec_to_st[6][3] = {
 	{-1, 3, -2},
 
 	{-2, -1, 3},
-	{-2, 1, -3}
-};
+	{-2, 1, -3}};
 
 static void
 R_DrawSkyPolygon(int nump, vec_t *vecs, float skymins[2][6], float skymaxs[2][6])
@@ -322,7 +320,7 @@ R_ClearSkyBox(float skymins[2][6], float skymaxs[2][6])
 }
 
 void
-R_MakeSkyVec(float s, float t, int axis, mvtx_t* vert, const model_t *r_worldmodel,
+R_MakeSkyVec(float s, float t, int axis, mvtx_t *vert, const model_t *r_worldmodel,
 	float sky_min, float sky_max)
 {
 	vec3_t v, b;

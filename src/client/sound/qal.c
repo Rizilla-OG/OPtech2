@@ -68,7 +68,7 @@ static LPALCCAPTUREOPENDEVICE qalcCaptureOpenDevice;
 static LPALCCAPTURECLOSEDEVICE qalcCaptureCloseDevice;
 static LPALCCAPTURESTART qalcCaptureStart;
 static LPALCCAPTURESTOP qalcCaptureStop;
-static LPALCCAPTURESAMPLES qalcCaptureSamples ;
+static LPALCCAPTURESAMPLES qalcCaptureSamples;
 
 /* Declaration of function pointers used
    to connect OpenAL to our internal API */
@@ -162,10 +162,11 @@ LPALDELETEEFFECTS qalDeleteEffects;
  * Gives information over the OpenAL implementation and
  * its state, showing extensions or not.
  */
-void QAL_SoundInfo(qboolean show_ext)
+void
+QAL_SoundInfo(qboolean show_ext)
 {
 	void (*Printf_Ext)(const char *msg, ...) =
-		(show_ext) ? Com_Printf : Com_DPrintf ;
+		(show_ext) ? Com_Printf : Com_DPrintf;
 
 	Com_Printf("OpenAL features:\n");
 	Com_Printf("AL_VENDOR: %s\n", qalGetString(AL_VENDOR));
@@ -196,7 +197,7 @@ void QAL_SoundInfo(qboolean show_ext)
 		}
 	}
 
-   	if (qalcIsExtensionPresent(NULL, "ALC_ENUMERATE_ALL_EXT"))
+	if (qalcIsExtensionPresent(NULL, "ALC_ENUMERATE_ALL_EXT"))
 	{
 		const char *devs = qalcGetString(device, ALC_DEVICE_SPECIFIER);
 
@@ -277,14 +278,14 @@ QAL_Shutdown(void)
 {
 	if (context)
 	{
-		qalcMakeContextCurrent( NULL );
-		qalcDestroyContext( context );
+		qalcMakeContextCurrent(NULL);
+		qalcDestroyContext(context);
 		context = NULL;
 	}
 
 	if (device)
 	{
-		qalcCloseDevice( device );
+		qalcCloseDevice(device);
 		device = NULL;
 	}
 
@@ -411,7 +412,7 @@ QAL_Init(void)
 	/* DEFAULT_OPENAL_DRIVER is defined at compile time via the compiler */
 	al_driver = Cvar_Get("al_driver", DEFAULT_OPENAL_DRIVER, CVAR_ARCHIVE);
 
-	if (strstr(al_driver->string, "..") || strchr(al_driver->string, ':') || strchr(al_driver->string,         '/') || strchr(al_driver->string, '\\'))
+	if (strstr(al_driver->string, "..") || strchr(al_driver->string, ':') || strchr(al_driver->string, '/') || strchr(al_driver->string, '\\'))
 	{
 		Com_Printf("al_driver must not contain '..', ':', '/' or '\': %s\n", al_driver->string);
 		return false;
@@ -427,7 +428,7 @@ QAL_Init(void)
 		return false;
 	}
 
-	#define ALSYMBOL(handle, sym) Sys_GetProcAddress(handle, #sym)
+#define ALSYMBOL(handle, sym) Sys_GetProcAddress(handle, #sym)
 
 	/* Connect function pointers to management functions */
 	qalcCreateContext = ALSYMBOL(handle, alcCreateContext);
@@ -532,7 +533,7 @@ QAL_Init(void)
 
 	device = qalcOpenDevice(al_device->string[0] ? al_device->string : NULL);
 
-	if(!device)
+	if (!device)
 	{
 		Com_DPrintf("failed\n");
 		QAL_Shutdown();
@@ -546,7 +547,7 @@ QAL_Init(void)
 
 	context = qalcCreateContext(device, NULL);
 
-	if(!context)
+	if (!context)
 	{
 		Com_DPrintf("failed\n");
 		QAL_Shutdown();
@@ -565,7 +566,8 @@ QAL_Init(void)
 		return false;
 	}
 
-	if (qalcIsExtensionPresent(device, "ALC_EXT_EFX") != AL_FALSE) {
+	if (qalcIsExtensionPresent(device, "ALC_EXT_EFX") != AL_FALSE)
+	{
 		qalGenFilters = (LPALGENFILTERS)qalGetProcAddress("alGenFilters");
 		qalFilteri = (LPALFILTERI)qalGetProcAddress("alFilteri");
 		qalFilterf = (LPALFILTERF)qalGetProcAddress("alFilterf");
@@ -578,7 +580,9 @@ QAL_Init(void)
 		qalEffectfv = (LPALEFFECTFV)qalGetProcAddress("alEffectfv");
 		qalDeleteAuxiliaryEffectSlots = (LPALDELETEAUXILIARYEFFECTSLOTS)qalGetProcAddress("alDeleteAuxiliaryEffectSlots");
 		qalDeleteEffects = (LPALDELETEEFFECTS)qalGetProcAddress("alDeleteEffects");
-	} else {
+	}
+	else
+	{
 		qalGenFilters = NULL;
 		qalFilteri = NULL;
 		qalFilterf = NULL;
@@ -616,22 +620,23 @@ QAL_Init(void)
 				(LPALCRESETDEVICESOFT)qalcGetProcAddress(device, "alcResetDeviceSOFT");
 			if (qalcResetDeviceSOFT)
 			{
-				ALCint attrs[] = { ALC_HRTF_SOFT, ALC_TRUE, 0 };
+				ALCint attrs[] = {ALC_HRTF_SOFT, ALC_TRUE, 0};
 				if (qalcResetDeviceSOFT(device, attrs))
 				{
 					ALCint hrtf_enabled;
 					qalcGetIntegerv(device, ALC_HRTF_SOFT, 1, &hrtf_enabled);
 					Com_Printf("OpenAL HRTF: %s\n",
-							hrtf_enabled ? "enabled" : "not available");
+						hrtf_enabled ? "enabled" : "not available");
 				}
-			} else {
+			}
+			else
+			{
 				Com_Printf("OpenAL HRTF unsupported\n");
 			}
 		}
 	}
 
-
-    return true;
+	return true;
 }
 
 #endif /* USE_OPENAL */

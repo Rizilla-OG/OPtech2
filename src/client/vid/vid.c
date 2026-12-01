@@ -42,11 +42,11 @@
 #include "../../common/unzip/miniz/miniz.h"
 #endif
 
-static unsigned char*
+static unsigned char *
 compress_for_stbiw(const unsigned char *data, int data_len, int *out_len, int quality)
 {
 	uLongf bufSize = compressBound(data_len);
-	unsigned char* buf = malloc(bufSize);
+	unsigned char *buf = malloc(bufSize);
 
 	if (buf == NULL)
 	{
@@ -75,24 +75,30 @@ compress_for_stbiw(const unsigned char *data, int data_len, int *out_len, int qu
  * left.
  */
 static void
-VID_WriteScreenshot(int width, int height, int comp, const void* data)
+VID_WriteScreenshot(int width, int height, int comp, const void *data)
 {
-	enum {fmt_tga = 0, fmt_bmp = 1, fmt_png = 2, fmt_jpg = 3};
+	enum
+	{
+		fmt_tga = 0,
+		fmt_bmp = 1,
+		fmt_png = 2,
+		fmt_jpg = 3
+	};
 	char picname[80];
 	char checkname[MAX_OSPATH];
 	int i, success = 0;
-	static const char* supportedFormats[] = { "tga", "bmp", "png", "jpg" };
+	static const char *supportedFormats[] = {"tga", "bmp", "png", "jpg"};
 	static const int numFormats = ARRLEN(supportedFormats);
 	int format = fmt_tga;
 	int quality = 85;
 	int argc = Cmd_Argc();
-	const char* gameDir = FS_Gamedir();
+	const char *gameDir = FS_Gamedir();
 
 	// FS_InitFilesystem() made sure the screenshots dir exists./
 
 	if (argc > 1)
 	{
-		const char* maybeFormat = Cmd_Argv(1);
+		const char *maybeFormat = Cmd_Argv(1);
 
 		for (i = 0; i < numFormats; ++i)
 		{
@@ -111,7 +117,7 @@ VID_WriteScreenshot(int width, int height, int comp, const void* data)
 
 		if (argc > 2)
 		{
-			const char* q = Cmd_Argv(2);
+			const char *q = Cmd_Argv(2);
 			size_t qualityStrLen = strlen(q);
 
 			for (i = 0; i < qualityStrLen; ++i)
@@ -131,7 +137,7 @@ VID_WriteScreenshot(int width, int height, int comp, const void* data)
 			{
 				quality = Q_clamp(quality, 0, 9);
 			}
-			else if(format == fmt_jpg)
+			else if (format == fmt_jpg)
 			{
 				quality = Q_clamp(quality, 1, 100);
 			}
@@ -177,7 +183,7 @@ VID_WriteScreenshot(int width, int height, int comp, const void* data)
 			break;
 	}
 
-	if(success)
+	if (success)
 	{
 		Com_Printf("Wrote %s\n", picname);
 	}
@@ -286,7 +292,7 @@ cvar_t *vid_renderer;
 viddef_t viddef;
 
 // Struct with the pointers exported by the renderer.
-refexport_t	re;
+refexport_t re;
 
 // Handle / pointer the the loaded renderer DLL.
 void *reflib_handle = NULL;
@@ -299,11 +305,11 @@ ref_restart_t restart_state = RESTART_UNDEF;
 
 // Renderer lib extension.
 #ifdef __APPLE__
-const char* lib_ext = "dylib";
+const char *lib_ext = "dylib";
 #elif defined(_WIN32)
-const char* lib_ext = "dll";
+const char *lib_ext = "dll";
 #else
-const char* lib_ext = "so";
+const char *lib_ext = "so";
 #endif
 
 /*
@@ -350,7 +356,9 @@ VID_Restart_f(void)
 	if (restart_state == RESTART_UNDEF)
 	{
 		vid_fullscreen->modified = true;
-	} else {
+	}
+	else
+	{
 		restart_state = RESTART_FULL;
 	}
 }
@@ -384,8 +392,8 @@ VID_ShutdownRenderer(void)
 static qboolean
 VID_LoadRenderer(void)
 {
-	refimport_t	rimport;
-	GetRefAPI_t	GetRefAPI;
+	refimport_t rimport;
+	GetRefAPI_t GetRefAPI;
 
 	char reflib_name[64] = {0};
 	char reflib_path[MAX_OSPATH] = {0};
@@ -404,7 +412,7 @@ VID_LoadRenderer(void)
 	// Check if the renderer libs exists.
 	if (!VID_HasRenderer(vid_renderer->string))
 	{
-        Com_Printf("Library %s cannot be found!\n", reflib_name);
+		Com_Printf("Library %s cannot be found!\n", reflib_name);
 
 		return false;
 	}
@@ -506,8 +514,7 @@ VID_CheckChanges(void)
 	static const char *r_order[] = {
 		"vk",
 		"gl3",
-		"soft"
-	};
+		"soft"};
 	/* optech2: renderers retired in M3: configs naming them get OpenGL 3 */
 	static const char *retired[] = {"gl1", "gles1", "gl4", "gles3"};
 	static const int r_order_len = ARRLEN(r_order);
@@ -649,7 +656,7 @@ R_BeginRegistration(const char *map)
 	}
 }
 
-struct model_s*
+struct model_s *
 R_RegisterModel(const char *name)
 {
 	if (ref_active)
@@ -660,7 +667,7 @@ R_RegisterModel(const char *name)
 	return NULL;
 }
 
-struct image_s*
+struct image_s *
 R_RegisterSkin(const char *name)
 {
 	if (ref_active)
@@ -698,7 +705,7 @@ R_RenderFrame(refdef_t *fd)
 	}
 }
 
-struct image_s*
+struct image_s *
 Draw_FindPic(const char *name)
 {
 	if (ref_active)
@@ -708,7 +715,6 @@ Draw_FindPic(const char *name)
 
 	return NULL;
 }
-
 
 void
 Draw_GetPicSize(int *w, int *h, const char *name)
@@ -928,7 +934,7 @@ R_BeginFrame(float camera_separation)
 qboolean
 R_EndWorldRenderpass(void)
 {
-	if(ref_active)
+	if (ref_active)
 	{
 		return re.EndWorldRenderpass();
 	}
@@ -938,7 +944,7 @@ R_EndWorldRenderpass(void)
 void
 R_EndFrame(void)
 {
-	if(ref_active)
+	if (ref_active)
 	{
 		re.EndFrame();
 	}

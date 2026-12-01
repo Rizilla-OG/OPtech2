@@ -79,7 +79,7 @@ typedef struct
  * */
 typedef struct
 {
-	char	*mmoveStr;
+	char *mmoveStr;
 	mmove_t *mmovePtr;
 } mmoveList_t;
 

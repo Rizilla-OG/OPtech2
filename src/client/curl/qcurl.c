@@ -68,7 +68,8 @@ const char *(*qcurl_multi_strerror)(CURLMcode);
  * Load libcurl, connect the function pointer
  * and call cURLs global init function.
  */
-qboolean qcurlInit(void)
+qboolean
+qcurlInit(void)
 {
 	Com_Printf("------- curl initialization -------\n");
 
@@ -88,20 +89,20 @@ qboolean qcurlInit(void)
 	//    the next time the game is started.
 	//  - If we found none error out.
 #ifdef __APPLE__
-	const char *libcurl[] = { "libcurl.dylib", NULL };
+	const char *libcurl[] = {"libcurl.dylib", NULL};
 #elif __linux__
-	const char *libcurl[] = { "libcurl.so.3", "libcurl.so.4", "libcurl-gnutls.so.3",
+	const char *libcurl[] = {"libcurl.so.3", "libcurl.so.4", "libcurl-gnutls.so.3",
 		"libcurl-gnutls.so.4", "libcurl-nss.so.3", "libcurl-nss.so.4", "libcurl.so",
-		NULL };
+		NULL};
 #elif _WIN32
-	const char *libcurl[] = { "curl.dll", "libcurl.dll", NULL };
+	const char *libcurl[] = {"curl.dll", "libcurl.dll", NULL};
 #else
-	const char *libcurl[] = { "libcurl.so", NULL };
+	const char *libcurl[] = {"libcurl.so", NULL};
 #endif
 
 	// Mkay, let's try to find a working libcurl.
 	cl_libcurl = Cvar_Get("cl_libcurl", (char *)libcurl[0], CVAR_ARCHIVE);
-	if (strstr(cl_libcurl->string, "..") || strstr(cl_libcurl->string, ":") || strstr(cl_libcurl->string,         "/") || strstr(cl_libcurl->string, "\\"))
+	if (strstr(cl_libcurl->string, "..") || strstr(cl_libcurl->string, ":") || strstr(cl_libcurl->string, "/") || strstr(cl_libcurl->string, "\\"))
 	{
 		Com_Printf("cl_libcurl must not contain '..', ':', '/' or '\': %s\n", cl_libcurl->string);
 		goto error;
@@ -145,11 +146,14 @@ qboolean qcurlInit(void)
 		}
 	}
 
-	// libcurl loaded sucessfully, connect the pointers.
-	#define CONCURL(var, sym) do { \
+// libcurl loaded sucessfully, connect the pointers.
+#define CONCURL(var, sym)                          \
+	do                                             \
+	{                                              \
 		var = Sys_GetProcAddress(curlhandle, sym); \
-		if (!var) goto error; \
-	} while(0)
+		if (!var)                                  \
+			goto error;                            \
+	} while (0)
 
 	CONCURL(qcurl_easy_cleanup, "curl_easy_cleanup");
 	CONCURL(qcurl_easy_init, "curl_easy_init");
@@ -168,7 +172,7 @@ qboolean qcurlInit(void)
 	CONCURL(qcurl_multi_remove_handle, "curl_multi_remove_handle");
 	CONCURL(qcurl_multi_strerror, "curl_multi_strerror");
 
-	#undef CONCURL
+#undef CONCURL
 
 	// And finally the global cURL initialization.
 	qcurl_global_init(CURL_GLOBAL_NOTHING);
@@ -191,7 +195,8 @@ error:
  * unloads libcurl and set the function
  * pointers to NULL.
  */
-void qcurlShutdown(void)
+void
+qcurlShutdown(void)
 {
 	if (qcurlInitialized)
 	{

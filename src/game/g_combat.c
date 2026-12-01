@@ -66,7 +66,7 @@ CanDamage(edict_t *targ, edict_t *inflictor)
 		VectorAdd(targ->absmin, targ->absmax, dest);
 		VectorScale(dest, 0.5, dest);
 		trace = gi.trace(inflictor->s.origin, vec3_origin, vec3_origin,
-				dest, inflictor, MASK_SOLID);
+			dest, inflictor, MASK_SOLID);
 
 		if (trace.fraction == 1.0)
 		{
@@ -82,7 +82,7 @@ CanDamage(edict_t *targ, edict_t *inflictor)
 	}
 
 	trace = gi.trace(inflictor->s.origin, vec3_origin, vec3_origin,
-			targ->s.origin, inflictor, MASK_SOLID);
+		targ->s.origin, inflictor, MASK_SOLID);
 
 	if (trace.fraction == 1.0)
 	{
@@ -93,7 +93,7 @@ CanDamage(edict_t *targ, edict_t *inflictor)
 	dest[0] += 15.0;
 	dest[1] += 15.0;
 	trace = gi.trace(inflictor->s.origin, vec3_origin, vec3_origin,
-			dest, inflictor, MASK_SOLID);
+		dest, inflictor, MASK_SOLID);
 
 	if (trace.fraction == 1.0)
 	{
@@ -104,7 +104,7 @@ CanDamage(edict_t *targ, edict_t *inflictor)
 	dest[0] += 15.0;
 	dest[1] -= 15.0;
 	trace = gi.trace(inflictor->s.origin, vec3_origin, vec3_origin,
-			dest, inflictor, MASK_SOLID);
+		dest, inflictor, MASK_SOLID);
 
 	if (trace.fraction == 1.0)
 	{
@@ -115,7 +115,7 @@ CanDamage(edict_t *targ, edict_t *inflictor)
 	dest[0] -= 15.0;
 	dest[1] += 15.0;
 	trace = gi.trace(inflictor->s.origin, vec3_origin, vec3_origin,
-			dest, inflictor, MASK_SOLID);
+		dest, inflictor, MASK_SOLID);
 
 	if (trace.fraction == 1.0)
 	{
@@ -126,7 +126,7 @@ CanDamage(edict_t *targ, edict_t *inflictor)
 	dest[0] -= 15.0;
 	dest[1] -= 15.0;
 	trace = gi.trace(inflictor->s.origin, vec3_origin, vec3_origin,
-			dest, inflictor, MASK_SOLID);
+		dest, inflictor, MASK_SOLID);
 
 	if (trace.fraction == 1.0)
 	{
@@ -138,7 +138,7 @@ CanDamage(edict_t *targ, edict_t *inflictor)
 
 static void
 Killed(edict_t *targ, edict_t *inflictor, edict_t *attacker,
-		int damage, vec3_t point)
+	int damage, vec3_t point)
 {
 	if (!targ || !inflictor || !attacker)
 	{
@@ -296,7 +296,7 @@ SpawnDamage(int type, const vec3_t origin, const vec3_t normal)
  */
 static int
 CheckPowerArmor(edict_t *ent, const vec3_t point, const vec3_t normal,
-		int damage, int dflags)
+	int damage, int dflags)
 {
 	gclient_t *client;
 	int save;
@@ -448,7 +448,7 @@ CheckPowerArmor(edict_t *ent, const vec3_t point, const vec3_t normal,
 
 static int
 CheckArmor(edict_t *ent, vec3_t point, const vec3_t normal, int damage,
-		int te_sparks, int dflags)
+	int te_sparks, int dflags)
 {
 	gclient_t *client;
 	int save;
@@ -637,7 +637,7 @@ M_ReactToDamage(edict_t *targ, edict_t *attacker, edict_t *inflictor)
 	   different classname and it's not a tank
 	   (they spray too much), get mad at them */
 	if (((targ->flags & (FL_FLY | FL_SWIM)) ==
-		 (attacker->flags & (FL_FLY | FL_SWIM))) &&
+			(attacker->flags & (FL_FLY | FL_SWIM))) &&
 		(strcmp(targ->classname, attacker->classname) != 0) &&
 		(strcmp(attacker->classname, "monster_tank") != 0) &&
 		(strcmp(attacker->classname, "monster_supertank") != 0) &&
@@ -726,8 +726,8 @@ apply_knockback(edict_t *targ, vec3_t dir, float knockback, float scale)
 
 void
 T_Damage(edict_t *targ, edict_t *inflictor, edict_t *attacker, vec3_t dir,
-		vec3_t point, const vec3_t normal, int damage, int knockback, int dflags,
-		int mod)
+	vec3_t point, const vec3_t normal, int damage, int knockback, int dflags,
+	int mod)
 {
 	gclient_t *client;
 	int take;
@@ -753,8 +753,8 @@ T_Damage(edict_t *targ, edict_t *inflictor, edict_t *attacker, vec3_t dir,
 	   hurt teammates (but you can hurt yourself)
 	   knockback still occurs */
 	if ((targ != attacker) && ((deathmatch->value &&
-		((int)(dmflags->value) & (DF_MODELTEAMS | DF_SKINTEAMS))) ||
-		 coop->value))
+								   ((int)(dmflags->value) & (DF_MODELTEAMS | DF_SKINTEAMS))) ||
+								  coop->value))
 	{
 		if (OnSameTeam(targ, attacker))
 		{
@@ -869,7 +869,7 @@ T_Damage(edict_t *targ, edict_t *inflictor, edict_t *attacker, vec3_t dir,
 		(targ->movetype != MOVETYPE_PUSH) &&
 		(targ->movetype != MOVETYPE_STOP))
 	{
-		apply_knockback (targ, dir, knockback,
+		apply_knockback(targ, dir, knockback,
 			((client && attacker == targ) ? 1600.0f : 500.0f));
 	}
 
@@ -886,13 +886,12 @@ T_Damage(edict_t *targ, edict_t *inflictor, edict_t *attacker, vec3_t dir,
 
 	/* check for invincibility */
 	if ((client &&
-		 (client->invincible_framenum > level.framenum)) &&
+			(client->invincible_framenum > level.framenum)) &&
 		!(dflags & DAMAGE_NO_PROTECTION) && (mod != MOD_TRAP))
 	{
 		if (targ->pain_debounce_time < level.time)
 		{
-			gi.sound(targ, CHAN_ITEM, gi.soundindex(
-						"items/protect4.wav"), 1, ATTN_NORM, 0);
+			gi.sound(targ, CHAN_ITEM, gi.soundindex("items/protect4.wav"), 1, ATTN_NORM, 0);
 			targ->pain_debounce_time = level.time + 2;
 		}
 
@@ -902,13 +901,12 @@ T_Damage(edict_t *targ, edict_t *inflictor, edict_t *attacker, vec3_t dir,
 
 	/* check for monster invincibility */
 	if (((targ->svflags & SVF_MONSTER) &&
-		 (targ->monsterinfo.invincible_framenum > level.framenum)) &&
+			(targ->monsterinfo.invincible_framenum > level.framenum)) &&
 		!(dflags & DAMAGE_NO_PROTECTION))
 	{
 		if (targ->pain_debounce_time < level.time)
 		{
-			gi.sound(targ, CHAN_ITEM, gi.soundindex(
-				"items/protect4.wav"), 1, ATTN_NORM, 0);
+			gi.sound(targ, CHAN_ITEM, gi.soundindex("items/protect4.wav"), 1, ATTN_NORM, 0);
 			targ->pain_debounce_time = level.time + 2;
 		}
 
@@ -1036,7 +1034,7 @@ T_Damage(edict_t *targ, edict_t *inflictor, edict_t *attacker, vec3_t dir,
 			if (client->owned_sphere->pain)
 			{
 				client->owned_sphere->pain(client->owned_sphere, attacker, 0,
-						0);
+					0);
 			}
 		}
 	}
@@ -1109,7 +1107,7 @@ T_Damage(edict_t *targ, edict_t *inflictor, edict_t *attacker, vec3_t dir,
 
 void
 T_RadiusDamage(edict_t *inflictor, edict_t *attacker, float damage,
-		const edict_t *ignore, float radius, int mod)
+	const edict_t *ignore, float radius, int mod)
 {
 	float points;
 	edict_t *ent = NULL;
@@ -1171,8 +1169,8 @@ T_RadiusDamage(edict_t *inflictor, edict_t *attacker, float damage,
 			{
 				VectorSubtract(ent->s.origin, inflictor->s.origin, dir);
 				T_Damage(ent, inflictor, attacker, dir, inflictor->s.origin,
-						vec3_origin, (int)points, (int)points, DAMAGE_RADIUS,
-						mod);
+					vec3_origin, (int)points, (int)points, DAMAGE_RADIUS,
+					mod);
 			}
 		}
 	}
@@ -1180,7 +1178,7 @@ T_RadiusDamage(edict_t *inflictor, edict_t *attacker, float damage,
 
 void
 T_RadiusNukeDamage(edict_t *inflictor, edict_t *attacker, float damage,
-		edict_t *ignore, float radius, int mod)
+	edict_t *ignore, float radius, int mod)
 {
 	float points;
 	edict_t *ent = NULL;
@@ -1216,7 +1214,7 @@ T_RadiusNukeDamage(edict_t *inflictor, edict_t *attacker, float damage,
 		}
 
 		if (!(ent->client || (ent->svflags & SVF_MONSTER) ||
-			  (ent->svflags & SVF_DAMAGEABLE)))
+				(ent->svflags & SVF_DAMAGEABLE)))
 		{
 			continue;
 		}
@@ -1253,8 +1251,8 @@ T_RadiusNukeDamage(edict_t *inflictor, edict_t *attacker, float damage,
 
 			VectorSubtract(ent->s.origin, inflictor->s.origin, dir);
 			T_Damage(ent, inflictor, attacker, dir, inflictor->s.origin,
-					vec3_origin, (int)points, (int)points, DAMAGE_RADIUS,
-					mod);
+				vec3_origin, (int)points, (int)points, DAMAGE_RADIUS,
+				mod);
 		}
 	}
 
@@ -1270,7 +1268,7 @@ T_RadiusNukeDamage(edict_t *inflictor, edict_t *attacker, float damage,
 			trace_t tr;
 
 			tr = gi.trace(inflictor->s.origin, NULL, NULL, ent->s.origin,
-					inflictor, MASK_SOLID);
+				inflictor, MASK_SOLID);
 
 			if (tr.fraction == 1.0)
 			{
@@ -1285,12 +1283,12 @@ T_RadiusNukeDamage(edict_t *inflictor, edict_t *attacker, float damage,
 				if (dist < 2048)
 				{
 					ent->client->nuke_framenum = Q_max(ent->client->nuke_framenum,
-							level.framenum + 15);
+						level.framenum + 15);
 				}
 				else
 				{
 					ent->client->nuke_framenum = Q_max(ent->client->nuke_framenum,
-							level.framenum + 10);
+						level.framenum + 10);
 				}
 			}
 

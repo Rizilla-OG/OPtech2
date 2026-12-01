@@ -225,15 +225,13 @@ static mframe_t soldier_frames_stand1[] = {
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL}
-};
+	{ai_stand, 0, NULL}};
 
 static const mmove_t soldier_move_stand1_static = {
 	FRAME_stand101,
 	FRAME_stand130,
 	soldier_frames_stand1,
-	soldier_stand
-};
+	soldier_stand};
 
 static mframe_t soldier_frames_stand3[] = {
 	{ai_stand, 0, NULL},
@@ -277,15 +275,13 @@ static mframe_t soldier_frames_stand3[] = {
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL}
-};
+	{ai_stand, 0, NULL}};
 
 static const mmove_t soldier_move_stand3_static = {
 	FRAME_stand301,
 	FRAME_stand339,
 	soldier_frames_stand3,
-	soldier_stand
-};
+	soldier_stand};
 
 void
 soldier_stand(edict_t *self)
@@ -353,15 +349,13 @@ static mframe_t soldier_frames_walk1[] = {
 	{ai_walk, 0, NULL},
 	{ai_walk, 0, NULL},
 	{ai_walk, 0, NULL},
-	{ai_walk, 0, NULL}
-};
+	{ai_walk, 0, NULL}};
 
 static const mmove_t soldier_move_walk1_static = {
 	FRAME_walk101,
 	FRAME_walk133,
 	soldier_frames_walk1,
-	NULL
-};
+	NULL};
 
 static mframe_t soldier_frames_walk2[] = {
 	{ai_walk, 4, soldier_footstep},
@@ -373,15 +367,13 @@ static mframe_t soldier_frames_walk2[] = {
 	{ai_walk, 3, NULL},
 	{ai_walk, 7, NULL},
 	{ai_walk, 6, NULL},
-	{ai_walk, 7, NULL}
-};
+	{ai_walk, 7, NULL}};
 
 static const mmove_t soldier_move_walk2_static = {
 	FRAME_walk209,
 	FRAME_walk218,
 	soldier_frames_walk2,
-	NULL
-};
+	NULL};
 
 void
 soldier_walk(edict_t *self)
@@ -405,15 +397,13 @@ soldier_walk(edict_t *self)
 
 static mframe_t soldier_frames_start_run[] = {
 	{ai_run, 7, NULL},
-	{ai_run, 5, NULL}
-};
+	{ai_run, 5, NULL}};
 
 static const mmove_t soldier_move_start_run_static = {
 	FRAME_run01,
 	FRAME_run02,
 	soldier_frames_start_run,
-	soldier_run
-};
+	soldier_run};
 
 static mframe_t soldier_frames_run[] = {
 	{ai_run, 10, NULL},
@@ -421,15 +411,13 @@ static mframe_t soldier_frames_run[] = {
 	{ai_run, 11, NULL},
 	{ai_run, 16, NULL},
 	{ai_run, 10, soldier_footstep},
-	{ai_run, 15, NULL}
-};
+	{ai_run, 15, NULL}};
 
 static const mmove_t soldier_move_run_static = {
 	FRAME_run03,
 	FRAME_run08,
 	soldier_frames_run,
-	NULL
-};
+	NULL};
 
 void
 soldier_run(edict_t *self)
@@ -464,15 +452,13 @@ static mframe_t soldier_frames_pain1[] = {
 	{ai_move, 4, NULL},
 	{ai_move, 1, NULL},
 	{ai_move, 1, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t soldier_move_pain1_static = {
 	FRAME_pain101,
 	FRAME_pain105,
 	soldier_frames_pain1,
-	soldier_run
-};
+	soldier_run};
 
 static mframe_t soldier_frames_pain2[] = {
 	{ai_move, -13, NULL},
@@ -481,15 +467,13 @@ static mframe_t soldier_frames_pain2[] = {
 	{ai_move, 4, NULL},
 	{ai_move, 2, NULL},
 	{ai_move, 3, NULL},
-	{ai_move, 2, NULL}
-};
+	{ai_move, 2, NULL}};
 
 static const mmove_t soldier_move_pain2_static = {
 	FRAME_pain201,
 	FRAME_pain207,
 	soldier_frames_pain2,
-	soldier_run
-};
+	soldier_run};
 
 static mframe_t soldier_frames_pain3[] = {
 	{ai_move, -8, NULL},
@@ -509,15 +493,13 @@ static mframe_t soldier_frames_pain3[] = {
 	{ai_move, 2, NULL},
 	{ai_move, 4, NULL},
 	{ai_move, 3, NULL},
-	{ai_move, 2, soldier_footstep}
-};
+	{ai_move, 2, soldier_footstep}};
 
 static const mmove_t soldier_move_pain3_static = {
 	FRAME_pain301,
 	FRAME_pain318,
 	soldier_frames_pain3,
-	soldier_run
-};
+	soldier_run};
 
 static mframe_t soldier_frames_pain4[] = {
 	{ai_move, 0, NULL},
@@ -536,19 +518,17 @@ static mframe_t soldier_frames_pain4[] = {
 	{ai_move, -1, NULL},
 	{ai_move, 3, NULL},
 	{ai_move, 2, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t soldier_move_pain4_static = {
 	FRAME_pain401,
 	FRAME_pain417,
 	soldier_frames_pain4,
-	soldier_run
-};
+	soldier_run};
 
 void
 soldier_pain(edict_t *self, edict_t *other /* unused */,
-		float kick /* unused */, int damage /* unused */)
+	float kick /* unused */, int damage /* unused */)
 {
 	float r;
 	int n;
@@ -573,8 +553,8 @@ soldier_pain(edict_t *self, edict_t *other /* unused */,
 	{
 		if ((self->velocity[2] > 100) &&
 			((self->monsterinfo.currentmove == &soldier_move_pain1) ||
-			 (self->monsterinfo.currentmove == &soldier_move_pain2) ||
-			 (self->monsterinfo.currentmove == &soldier_move_pain3)))
+				(self->monsterinfo.currentmove == &soldier_move_pain2) ||
+				(self->monsterinfo.currentmove == &soldier_move_pain3)))
 		{
 			/* clear duck flag */
 			if (self->monsterinfo.aiflags & AI_DUCKED)
@@ -645,40 +625,37 @@ soldier_pain(edict_t *self, edict_t *other /* unused */,
 }
 
 static int blaster_flash[] =
-{
-	MZ2_SOLDIER_BLASTER_1,
-	MZ2_SOLDIER_BLASTER_2,
-	MZ2_SOLDIER_BLASTER_3,
-	MZ2_SOLDIER_BLASTER_4,
-	MZ2_SOLDIER_BLASTER_5,
-	MZ2_SOLDIER_BLASTER_6,
-	MZ2_SOLDIER_BLASTER_7,
-	MZ2_SOLDIER_BLASTER_8
-};
+	{
+		MZ2_SOLDIER_BLASTER_1,
+		MZ2_SOLDIER_BLASTER_2,
+		MZ2_SOLDIER_BLASTER_3,
+		MZ2_SOLDIER_BLASTER_4,
+		MZ2_SOLDIER_BLASTER_5,
+		MZ2_SOLDIER_BLASTER_6,
+		MZ2_SOLDIER_BLASTER_7,
+		MZ2_SOLDIER_BLASTER_8};
 
 static int shotgun_flash[] =
-{
-	MZ2_SOLDIER_SHOTGUN_1,
-	MZ2_SOLDIER_SHOTGUN_2,
-	MZ2_SOLDIER_SHOTGUN_3,
-	MZ2_SOLDIER_SHOTGUN_4,
-	MZ2_SOLDIER_SHOTGUN_5,
-	MZ2_SOLDIER_SHOTGUN_6,
-	MZ2_SOLDIER_SHOTGUN_7,
-	MZ2_SOLDIER_SHOTGUN_8
-};
+	{
+		MZ2_SOLDIER_SHOTGUN_1,
+		MZ2_SOLDIER_SHOTGUN_2,
+		MZ2_SOLDIER_SHOTGUN_3,
+		MZ2_SOLDIER_SHOTGUN_4,
+		MZ2_SOLDIER_SHOTGUN_5,
+		MZ2_SOLDIER_SHOTGUN_6,
+		MZ2_SOLDIER_SHOTGUN_7,
+		MZ2_SOLDIER_SHOTGUN_8};
 
 static int machinegun_flash[] =
-{
-	MZ2_SOLDIER_MACHINEGUN_1,
-	MZ2_SOLDIER_MACHINEGUN_2,
-	MZ2_SOLDIER_MACHINEGUN_3,
-	MZ2_SOLDIER_MACHINEGUN_4,
-	MZ2_SOLDIER_MACHINEGUN_5,
-	MZ2_SOLDIER_MACHINEGUN_6,
-	MZ2_SOLDIER_MACHINEGUN_7,
-	MZ2_SOLDIER_MACHINEGUN_8
-};
+	{
+		MZ2_SOLDIER_MACHINEGUN_1,
+		MZ2_SOLDIER_MACHINEGUN_2,
+		MZ2_SOLDIER_MACHINEGUN_3,
+		MZ2_SOLDIER_MACHINEGUN_4,
+		MZ2_SOLDIER_MACHINEGUN_5,
+		MZ2_SOLDIER_MACHINEGUN_6,
+		MZ2_SOLDIER_MACHINEGUN_7,
+		MZ2_SOLDIER_MACHINEGUN_8};
 
 static void
 soldier_fire(edict_t *self, int in_flash_number)
@@ -726,7 +703,7 @@ soldier_fire(edict_t *self, int in_flash_number)
 
 	AngleVectors(self->s.angles, forward, right, NULL);
 	M_ProjectFlashSource(self, monster_flash_offset[flash_index],
-			forward, right, start);
+		forward, right, start);
 
 	if ((flash_number == 5) || (flash_number == 6)) /* he's dead */
 	{
@@ -756,7 +733,7 @@ soldier_fire(edict_t *self, int in_flash_number)
 			VectorNormalize(aim_norm);
 			angle = DotProduct(aim_norm, forward);
 
-			if (angle < 0.9)  /* ~25 degree angle */
+			if (angle < 0.9) /* ~25 degree angle */
 			{
 				return;
 			}
@@ -803,8 +780,8 @@ soldier_fire(edict_t *self, int in_flash_number)
 	else if (self->s.skinnum <= 3)
 	{
 		monster_fire_shotgun(self, start, aim, 2, 1,
-				DEFAULT_SHOTGUN_HSPREAD, DEFAULT_SHOTGUN_VSPREAD,
-				DEFAULT_SHOTGUN_COUNT, flash_index);
+			DEFAULT_SHOTGUN_HSPREAD, DEFAULT_SHOTGUN_VSPREAD,
+			DEFAULT_SHOTGUN_COUNT, flash_index);
 
 		/* optech2: it has to cock before the next shot (re-release) */
 		self->dmg = 1;
@@ -818,8 +795,8 @@ soldier_fire(edict_t *self, int in_flash_number)
 		}
 
 		monster_fire_bullet(self, start, aim, 2, 4,
-				DEFAULT_BULLET_HSPREAD, DEFAULT_BULLET_VSPREAD,
-				flash_index);
+			DEFAULT_BULLET_HSPREAD, DEFAULT_BULLET_VSPREAD,
+			flash_index);
 
 		if (level.time >= self->monsterinfo.pausetime)
 		{
@@ -947,8 +924,7 @@ static const mmove_t soldier_move_attack1_static = {
 	FRAME_attak101,
 	FRAME_attak112,
 	soldier_frames_attack1,
-	soldier_run
-};
+	soldier_run};
 
 /* ATTACK2 (blaster/shotgun) */
 static void
@@ -1063,8 +1039,7 @@ static const mmove_t soldier_move_attack2_static = {
 	FRAME_attak201,
 	FRAME_attak218,
 	soldier_frames_attack2,
-	soldier_run
-};
+	soldier_run};
 
 /* ATTACK3 (duck and shoot) */
 static void
@@ -1141,15 +1116,13 @@ static mframe_t soldier_frames_attack3[] = {
 	{ai_charge, 0, soldier_attack3_refire},
 	{ai_charge, 0, soldier_duck_up},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}
-};
+	{ai_charge, 0, NULL}};
 
 static const mmove_t soldier_move_attack3_static = {
 	FRAME_attak301,
 	FRAME_attak309,
 	soldier_frames_attack3,
-	soldier_run
-};
+	soldier_run};
 
 /* ATTACK4 (machinegun) */
 static void
@@ -1169,15 +1142,13 @@ static mframe_t soldier_frames_attack4[] = {
 	{ai_charge, 0, soldier_fire4},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, soldier_footstep}
-};
+	{ai_charge, 0, soldier_footstep}};
 
 static const mmove_t soldier_move_attack4_static = {
 	FRAME_attak401,
 	FRAME_attak406,
 	soldier_frames_attack4,
-	soldier_run
-};
+	soldier_run};
 
 /* ATTACK6 (run & shoot) */
 static void
@@ -1292,8 +1263,7 @@ static const mmove_t soldier_move_attack6_static = {
 	FRAME_runs01,
 	FRAME_runs14,
 	soldier_frames_attack6,
-	soldier_run
-};
+	soldier_run};
 
 void
 soldier_attack(edict_t *self)
@@ -1446,15 +1416,13 @@ static mframe_t soldier_frames_duck[] = {
 	{ai_move, -1, soldier_duck_hold},
 	{ai_move, 1, NULL},
 	{ai_move, 0, soldier_duck_up},
-	{ai_move, 5, NULL}
-};
+	{ai_move, 5, NULL}};
 
 static const mmove_t soldier_move_duck_static = {
 	FRAME_duck01,
 	FRAME_duck05,
 	soldier_frames_duck,
-	soldier_run
-};
+	soldier_run};
 
 qboolean
 soldier_blocked(edict_t *self, float dist)
@@ -1656,15 +1624,13 @@ static mframe_t soldier_frames_death1[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t soldier_move_death1_static = {
 	FRAME_death101,
 	FRAME_death136,
 	soldier_frames_death1,
-	soldier_dead
-};
+	soldier_dead};
 
 static mframe_t soldier_frames_death2[] = {
 	{ai_move, -5, NULL},
@@ -1704,15 +1670,13 @@ static mframe_t soldier_frames_death2[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t soldier_move_death2_static = {
 	FRAME_death201,
 	FRAME_death235,
 	soldier_frames_death2,
-	soldier_dead
-};
+	soldier_dead};
 
 static mframe_t soldier_frames_death3[] = {
 	{ai_move, -5, NULL},
@@ -1770,8 +1734,7 @@ static const mmove_t soldier_move_death3_static = {
 	FRAME_death301,
 	FRAME_death345,
 	soldier_frames_death3,
-	soldier_dead
-};
+	soldier_dead};
 
 static mframe_t soldier_frames_death4[] = {
 	{ai_move, 0, NULL},
@@ -1831,15 +1794,13 @@ static mframe_t soldier_frames_death4[] = {
 
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t soldier_move_death4_static = {
 	FRAME_death401,
 	FRAME_death453,
 	soldier_frames_death4,
-	soldier_dead2
-};
+	soldier_dead2};
 
 static mframe_t soldier_frames_death5[] = {
 	{ai_move, -5, NULL},
@@ -1867,15 +1828,13 @@ static mframe_t soldier_frames_death5[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t soldier_move_death5_static = {
 	FRAME_death501,
 	FRAME_death524,
 	soldier_frames_death5,
-	soldier_dead
-};
+	soldier_dead};
 
 static mframe_t soldier_frames_death6[] = {
 	{ai_move, 0, NULL},
@@ -1887,20 +1846,18 @@ static mframe_t soldier_frames_death6[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t soldier_move_death6_static = {
 	FRAME_death601,
 	FRAME_death610,
 	soldier_frames_death6,
-	soldier_dead
-};
+	soldier_dead};
 
 void
 soldier_die(edict_t *self, edict_t *inflictor /* unused */,
-		edict_t *attacker /* unused */, int damage,
-		const vec3_t point /* unused */)
+	edict_t *attacker /* unused */, int damage,
+	const vec3_t point /* unused */)
 {
 	int n;
 
@@ -2063,15 +2020,13 @@ static mframe_t soldier_frames_blind[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t soldier_move_blind_static = {
 	FRAME_stand101,
 	FRAME_stand130,
 	soldier_frames_blind,
-	soldier_blind
-};
+	soldier_blind};
 
 void
 soldier_blind(edict_t *self)
@@ -2088,8 +2043,7 @@ static const mmove_t soldierh_move_stand1_static = {
 	FRAME_stand101,
 	FRAME_stand130,
 	soldier_frames_stand1,
-	soldierh_stand
-};
+	soldierh_stand};
 
 static mframe_t soldierh_frames_stand3[] = {
 	{ai_stand, 0, NULL},
@@ -2133,15 +2087,13 @@ static mframe_t soldierh_frames_stand3[] = {
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL}
-};
+	{ai_stand, 0, NULL}};
 
 static const mmove_t soldierh_move_stand3_static = {
 	FRAME_stand301,
 	FRAME_stand339,
 	soldierh_frames_stand3,
-	soldierh_stand
-};
+	soldierh_stand};
 
 void
 soldierh_stand(edict_t *self)
@@ -2194,15 +2146,13 @@ static mframe_t soldierh_frames_walk1[] = {
 	{ai_walk, 0, NULL},
 	{ai_walk, 0, NULL},
 	{ai_walk, 0, NULL},
-	{ai_walk, 0, NULL}
-};
+	{ai_walk, 0, NULL}};
 
 static const mmove_t soldierh_move_walk1_static = {
 	FRAME_walk101,
 	FRAME_walk133,
 	soldierh_frames_walk1,
-	NULL
-};
+	NULL};
 
 static mframe_t soldierh_frames_walk2[] = {
 	{ai_walk, 4, NULL},
@@ -2214,15 +2164,13 @@ static mframe_t soldierh_frames_walk2[] = {
 	{ai_walk, 3, NULL},
 	{ai_walk, 7, NULL},
 	{ai_walk, 6, NULL},
-	{ai_walk, 7, NULL}
-};
+	{ai_walk, 7, NULL}};
 
 static const mmove_t soldierh_move_walk2_static = {
 	FRAME_walk209,
 	FRAME_walk218,
 	soldierh_frames_walk2,
-	NULL
-};
+	NULL};
 
 void
 soldierh_walk(edict_t *self)
@@ -2246,8 +2194,7 @@ static const mmove_t soldierh_move_start_run_static = {
 	FRAME_run01,
 	FRAME_run02,
 	soldier_frames_start_run,
-	soldierh_run
-};
+	soldierh_run};
 
 static mframe_t soldierh_frames_run[] = {
 	{ai_run, 10, NULL},
@@ -2255,15 +2202,13 @@ static mframe_t soldierh_frames_run[] = {
 	{ai_run, 11, NULL},
 	{ai_run, 16, NULL},
 	{ai_run, 10, NULL},
-	{ai_run, 15, NULL}
-};
+	{ai_run, 15, NULL}};
 
 static const mmove_t soldierh_move_run_static = {
 	FRAME_run03,
 	FRAME_run08,
 	soldierh_frames_run,
-	NULL
-};
+	NULL};
 
 void
 soldierh_run(edict_t *self)
@@ -2295,15 +2240,13 @@ static const mmove_t soldierh_move_pain1_static = {
 	FRAME_pain101,
 	FRAME_pain105,
 	soldier_frames_pain1,
-	soldierh_run
-};
+	soldierh_run};
 
 static const mmove_t soldierh_move_pain2_static = {
 	FRAME_pain201,
 	FRAME_pain207,
 	soldier_frames_pain2,
-	soldierh_run
-};
+	soldierh_run};
 
 static mframe_t soldierh_frames_pain3[] = {
 	{ai_move, -8, NULL},
@@ -2323,26 +2266,23 @@ static mframe_t soldierh_frames_pain3[] = {
 	{ai_move, 2, NULL},
 	{ai_move, 4, NULL},
 	{ai_move, 3, NULL},
-	{ai_move, 2, NULL}
-};
+	{ai_move, 2, NULL}};
 
 static const mmove_t soldierh_move_pain3_static = {
 	FRAME_pain301,
 	FRAME_pain318,
 	soldierh_frames_pain3,
-	soldierh_run
-};
+	soldierh_run};
 
 static const mmove_t soldierh_move_pain4_static = {
 	FRAME_pain401,
 	FRAME_pain417,
 	soldier_frames_pain4,
-	soldierh_run
-};
+	soldierh_run};
 
 void
 soldierh_pain(edict_t *self, edict_t *other /* unused */,
-		float kick /* unused */, int damage /* unused */)
+	float kick /* unused */, int damage /* unused */)
 {
 	float r;
 	int n;
@@ -2361,8 +2301,8 @@ soldierh_pain(edict_t *self, edict_t *other /* unused */,
 	{
 		if ((self->velocity[2] > 100) &&
 			((self->monsterinfo.currentmove == &soldierh_move_pain1) ||
-		(self->monsterinfo.currentmove == &soldierh_move_pain2) ||
-		(self->monsterinfo.currentmove == &soldierh_move_pain3)))
+				(self->monsterinfo.currentmove == &soldierh_move_pain2) ||
+				(self->monsterinfo.currentmove == &soldierh_move_pain3)))
 		{
 			self->monsterinfo.currentmove = &soldierh_move_pain4;
 		}
@@ -2497,7 +2437,7 @@ soldierh_fire(edict_t *self, int flash_number)
 
 	AngleVectors(self->s.angles, forward, right, NULL);
 	M_ProjectFlashSource(self, monster_flash_offset[flash_index],
-			forward, right, start);
+		forward, right, start);
 
 	if ((flash_number == 5) || (flash_number == 6))
 	{
@@ -2532,12 +2472,12 @@ soldierh_fire(edict_t *self, int flash_number)
 	if (self->s.skinnum <= 1)
 	{
 		monster_fire_ionripper(self, start, aim, 5, 600,
-				flash_index, EF_IONRIPPER);
+			flash_index, EF_IONRIPPER);
 	}
 	else if (self->s.skinnum <= 3)
 	{
 		monster_fire_blueblaster(self, start, aim, 1, 600,
-				MZ_BLUEHYPERBLASTER, EF_BLUEHYPERBLASTER);
+			MZ_BLUEHYPERBLASTER, EF_BLUEHYPERBLASTER);
 	}
 	else
 	{
@@ -2699,15 +2639,13 @@ static mframe_t soldierh_frames_attack1[] = {
 	{ai_charge, 0, soldierh_attack1_refire2},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}
-};
+	{ai_charge, 0, NULL}};
 
 static const mmove_t soldierh_move_attack1_static = {
 	FRAME_attak101,
 	FRAME_attak112,
 	soldierh_frames_attack1,
-	soldierh_run
-};
+	soldierh_run};
 
 static void
 soldierh_hyper_refire2(edict_t *self)
@@ -2810,7 +2748,7 @@ soldierh_attack2_refire2(edict_t *self)
 	}
 
 	if (((skill->value == SKILL_HARDPLUS) &&
-		 (random() < 0.5)) ||
+			(random() < 0.5)) ||
 		((ai_range(self, self->enemy) == RANGE_MELEE) && (self->s.skinnum < 4)))
 	{
 		self->monsterinfo.nextframe = soldierh_move_attack2.firstframe + 3;
@@ -2835,15 +2773,13 @@ static mframe_t soldierh_frames_attack2[] = {
 	{ai_charge, 0, soldierh_attack2_refire2},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}
-};
+	{ai_charge, 0, NULL}};
 
 static const mmove_t soldierh_move_attack2_static = {
 	FRAME_attak201,
 	FRAME_attak218,
 	soldierh_frames_attack2,
-	soldierh_run
-};
+	soldierh_run};
 
 static void
 soldierh_duck_down(edict_t *self)
@@ -2914,15 +2850,13 @@ static mframe_t soldierh_frames_attack3[] = {
 	{ai_charge, 0, soldierh_attack3_refire},
 	{ai_charge, 0, soldierh_duck_up},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}
-};
+	{ai_charge, 0, NULL}};
 
 static const mmove_t soldierh_move_attack3_static = {
 	FRAME_attak301,
 	FRAME_attak309,
 	soldierh_frames_attack3,
-	soldierh_run
-};
+	soldierh_run};
 
 static void
 soldierh_fire4(edict_t *self)
@@ -2941,15 +2875,13 @@ static mframe_t soldierh_frames_attack4[] = {
 	{ai_charge, 0, soldierh_fire4},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}
-};
+	{ai_charge, 0, NULL}};
 
 static const mmove_t soldierh_move_attack4_static = {
 	FRAME_attak401,
 	FRAME_attak406,
 	soldierh_frames_attack4,
-	soldierh_run
-};
+	soldierh_run};
 
 static void
 soldierh_fire8(edict_t *self)
@@ -3000,15 +2932,13 @@ static mframe_t soldierh_frames_attack6[] = {
 	{ai_charge, 11, NULL},
 	{ai_charge, 12, NULL},
 	{ai_charge, 12, NULL},
-	{ai_charge, 17, soldierh_attack6_refire}
-};
+	{ai_charge, 17, soldierh_attack6_refire}};
 
 static const mmove_t soldierh_move_attack6_static = {
 	FRAME_runs01,
 	FRAME_runs14,
 	soldierh_frames_attack6,
-	soldierh_run
-};
+	soldierh_run};
 
 void
 soldierh_attack(edict_t *self)
@@ -3091,15 +3021,13 @@ static mframe_t soldierh_frames_duck[] = {
 	{ai_move, -1, soldierh_duck_hold},
 	{ai_move, 1, NULL},
 	{ai_move, 0, soldierh_duck_up},
-	{ai_move, 5, NULL}
-};
+	{ai_move, 5, NULL}};
 
 static const mmove_t soldierh_move_duck_static = {
 	FRAME_duck01,
 	FRAME_duck05,
 	soldierh_frames_duck,
-	soldierh_run
-};
+	soldierh_run};
 
 void
 soldierh_dodge(edict_t *self, edict_t *attacker, float eta,
@@ -3233,26 +3161,23 @@ static mframe_t soldierh_frames_death1[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t soldierh_move_death1_static = {
 	FRAME_death101,
 	FRAME_death136,
 	soldierh_frames_death1,
-	soldier_dead
-};
+	soldier_dead};
 
 static const mmove_t soldierh_move_death4_static = {
 	FRAME_death401,
 	FRAME_death453,
 	soldier_frames_death4,
-	soldier_dead
-};
+	soldier_dead};
 
 void
 soldierh_die(edict_t *self, edict_t *inflictor /* unused */,
-		edict_t *attacker /* unused */, int damage, const vec3_t point)
+	edict_t *attacker /* unused */, int damage, const vec3_t point)
 {
 	int n;
 

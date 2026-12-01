@@ -74,7 +74,8 @@ SV_EmitPacketEntities(const client_frame_t *from, const client_frame_t *to, size
 		else
 		{
 			newent = &svs.client_entities[(to->first_entity +
-					 newindex) % svs.num_client_entities];
+											  newindex) %
+										  svs.num_client_entities];
 			newnum = newent->number;
 		}
 
@@ -85,7 +86,8 @@ SV_EmitPacketEntities(const client_frame_t *from, const client_frame_t *to, size
 		else
 		{
 			oldent = &svs.client_entities[(from->first_entity +
-					 oldindex) % svs.num_client_entities];
+											  oldindex) %
+										  svs.num_client_entities];
 			oldnum = oldent->number;
 		}
 
@@ -97,7 +99,7 @@ SV_EmitPacketEntities(const client_frame_t *from, const client_frame_t *to, size
 			   note that players are always 'newentities', this
 			   updates their oldorigin always and prevents warping */
 			MSG_WriteDeltaEntity(oldent, newent, msg,
-					false, newent->number <= maxclients->value, protocol);
+				false, newent->number <= maxclients->value, protocol);
 			oldindex++;
 			newindex++;
 			continue;
@@ -152,7 +154,7 @@ SV_EmitPacketEntities(const client_frame_t *from, const client_frame_t *to, size
 
 static void
 SV_WritePlayerstateToClient(client_frame_t *from, client_frame_t *to,
-		sizebuf_t *msg, int protocol)
+	sizebuf_t *msg, int protocol)
 {
 	int statbits[8], stats_size, pflags, group, idummy[3];
 	const player_xstate_t *ps, *ops;
@@ -895,7 +897,7 @@ SV_BuildClientFrame(client_t *client)
 
 		/* add it to the circular client_entities array */
 		state = &svs.client_entities[svs.next_client_entities %
-				svs.num_client_entities];
+									 svs.num_client_entities];
 
 		if (ent->s.number != e)
 		{
@@ -961,7 +963,8 @@ SV_RecordDemoMessage(void)
 		/* ignore ents without visible models unless they have an effect */
 		if (ent->inuse && ent->s.number &&
 			(ent->s.modelindex || ent->s.effects || ent->s.sound ||
-			 ent->s.event) && !(ent->svflags & SVF_NOCLIENT))
+				ent->s.event) &&
+			!(ent->svflags & SVF_NOCLIENT))
 		{
 			entity_xstate_t state;
 
@@ -985,4 +988,3 @@ SV_RecordDemoMessage(void)
 	fwrite(&len, 4, 1, svs.demofile);
 	fwrite(buf.data, buf.cursize, 1, svs.demofile);
 }
-

@@ -40,7 +40,7 @@ vec3_t vec3_origin = {0, 0, 0};
 
 void
 RotatePointAroundVector(vec3_t dst, const vec3_t dir,
-		const vec3_t point, float degrees)
+	const vec3_t point, float degrees)
 {
 	float m[3][3];
 	float im[3][3];
@@ -91,8 +91,7 @@ RotatePointAroundVector(vec3_t dst, const vec3_t dir,
 
 	for (i = 0; i < 3; i++)
 	{
-		dst[i] = rot[i][0] * point[0] + rot[i][1] * point[1] + rot[i][2] *
-				 point[2];
+		dst[i] = rot[i][0] * point[0] + rot[i][1] * point[1] + rot[i][2] * point[2];
 	}
 }
 
@@ -121,15 +120,15 @@ AngleVectors(const vec3_t angles, vec3_t forward, vec3_t right, vec3_t up)
 
 	if (right)
 	{
-		right[0] = (-1 * sr * sp * cy + - 1 * cr * -sy);
-		right[1] = (-1 * sr * sp * sy + - 1 * cr * cy);
+		right[0] = (-1 * sr * sp * cy + -1 * cr * -sy);
+		right[1] = (-1 * sr * sp * sy + -1 * cr * cy);
 		right[2] = -1 * sr * cp;
 	}
 
 	if (up)
 	{
-		up[0] = (cr * sp * cy + - sr * -sy);
-		up[1] = (cr * sp * sy + - sr * cy);
+		up[0] = (cr * sp * cy + -sr * -sy);
+		up[1] = (cr * sp * sy + -sr * cy);
 		up[2] = cr * cp;
 	}
 }
@@ -618,8 +617,8 @@ vec_t
 VectorLength(const vec3_t v)
 {
 	return sqrtf((v[0] * v[0]) +
-               (v[1] * v[1]) +
-	       (v[2] * v[2]));
+				 (v[1] * v[1]) +
+				 (v[2] * v[2]));
 }
 
 void
@@ -765,7 +764,7 @@ COM_StripExtension(const char *in, char *out)
 char *
 COM_StripExtension2(char *path)
 {
-	char *s ;
+	char *s;
 
 	if (*path == '\0')
 	{
@@ -864,7 +863,7 @@ COM_DefaultExtension(char *path, const char *extension)
 	{
 		if (*src == '.')
 		{
-			return;                 /* it has an extension */
+			return; /* it has an extension */
 		}
 
 		src--;
@@ -1167,8 +1166,7 @@ skipwhite:
 
 		data++;
 		c = (unsigned char)*data;
-	}
-	while (c > 32);
+	} while (c > 32);
 
 done:
 	if (len == MAX_TOKEN_CHARS)
@@ -1247,13 +1245,13 @@ Q_strncasecmp(const char *s1, const char *s2, size_t n)
 				return -1; /* strings not equal */
 			}
 		}
-	}
-	while (c1);
+	} while (c1);
 
 	return 0; /* strings are equal */
 }
 
-char *Q_strcasestr(const char *haystack, const char *needle)
+char *
+Q_strcasestr(const char *haystack, const char *needle)
 {
 	size_t len = strlen(needle);
 
@@ -1504,7 +1502,8 @@ Q_strchr0(const char *s, char c)
 #include <sys/types.h>
 #include <sys/stat.h>
 #include <errno.h>
-FILE *Q_fopen(const char *file, const char *mode)
+FILE *
+Q_fopen(const char *file, const char *mode)
 {
 	WCHAR wfile[MAX_OSPATH];
 
@@ -1519,7 +1518,7 @@ FILE *Q_fopen(const char *file, const char *mode)
 			// make sure it's a regular file and not a directory or sth, see #394
 			struct _stat buf;
 			int statret = _wstat(wfile, &buf);
-			if((statret == 0 && (buf.st_mode & _S_IFREG) != 0) || (statret == -1 && errno == ENOENT))
+			if ((statret == 0 && (buf.st_mode & _S_IFREG) != 0) || (statret == -1 && errno == ENOENT))
 			{
 				return _wfopen(wfile, wmode);
 			}
@@ -1531,13 +1530,14 @@ FILE *Q_fopen(const char *file, const char *mode)
 #else
 #include <sys/stat.h>
 #include <errno.h>
-FILE *Q_fopen(const char *file, const char *mode)
+FILE *
+Q_fopen(const char *file, const char *mode)
 {
 	// make sure it's a regular file and not a directory or sth, see #394
 	struct stat statbuf;
 	int statret = stat(file, &statbuf);
 	// (it's ok if it doesn't exist though, maybe we wanna write/create)
-	if((statret == -1 && errno != ENOENT) || (statret == 0 && (statbuf.st_mode & S_IFREG) == 0))
+	if ((statret == -1 && errno != ENOENT) || (statret == 0 && (statbuf.st_mode & S_IFREG) == 0))
 	{
 		return NULL;
 	}
@@ -1548,7 +1548,7 @@ FILE *Q_fopen(const char *file, const char *mode)
 int
 Q_sort_stricmp(const void *s1, const void *s2)
 {
-	return Q_stricmp(*(char**)s1, *(char**)s2);
+	return Q_stricmp(*(char **)s1, *(char **)s2);
 }
 
 int
@@ -1961,11 +1961,12 @@ Word_Count(const char *s)
 	int n = 0;
 	qboolean in_word = false;
 
-	if (!s) return 0;
+	if (!s)
+		return 0;
 
 	for (; *s; ++s)
 	{
-		if ( isspace( (unsigned char)*s ) )
+		if (isspace((unsigned char)*s))
 		{
 			in_word = false;
 		}

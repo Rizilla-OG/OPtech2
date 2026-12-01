@@ -27,7 +27,6 @@
 
 #include "header/local.h"
 
-
 #define TEXNUM_LIGHTMAPS 1024
 
 extern gl3lightmapstate_t gl3_lms;
@@ -50,15 +49,15 @@ LM_UploadBlock(void)
 	GL3_BindLightmap(gl3_lms.current_lightmap_texture);
 
 	// upload all 4 lightmaps
-	for (map=0; map < MAX_LIGHTMAPS_PER_SURFACE; ++map)
+	for (map = 0; map < MAX_LIGHTMAPS_PER_SURFACE; ++map)
 	{
-		GL3_SelectTMU(GL_TEXTURE1+map); // this relies on GL_TEXTURE2 being GL_TEXTURE1+1 etc
+		GL3_SelectTMU(GL_TEXTURE1 + map); // this relies on GL_TEXTURE2 being GL_TEXTURE1+1 etc
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
 		glTexImage2D(GL_TEXTURE_2D, 0, GL_LIGHTMAP_FORMAT,
-		             BLOCK_WIDTH, BLOCK_HEIGHT, 0, GL_LIGHTMAP_FORMAT,
-		             GL_UNSIGNED_BYTE, gl3_lms.lightmap_buffers[map]);
+			BLOCK_WIDTH, BLOCK_HEIGHT, 0, GL_LIGHTMAP_FORMAT,
+			GL_UNSIGNED_BYTE, gl3_lms.lightmap_buffers[map]);
 	}
 
 	if (++gl3_lms.current_lightmap_texture == MAX_LIGHTMAPS)
@@ -98,7 +97,7 @@ LM_CreateSurfaceLightmap(msurface_t *surf)
 		{
 			Com_Error(ERR_FATAL,
 				"%s: Consecutive calls to LM_AllocBlock(%d,%d) failed\n",
-					__func__, smax, tmax);
+				__func__, smax, tmax);
 			return;
 		}
 	}
@@ -157,4 +156,3 @@ LM_EndBuildingLightmaps(void)
 {
 	LM_UploadBlock();
 }
-

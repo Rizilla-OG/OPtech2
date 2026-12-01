@@ -35,8 +35,8 @@ static int sound_punch;
 static int sound_sight;
 static int sound_search;
 
-static int  sound_step;
-static int  sound_step2;
+static int sound_step;
+static int sound_step2;
 
 mmove_t berserk_move_attack_club = {0};
 mmove_t berserk_move_attack_running_club = {0};
@@ -103,15 +103,13 @@ static mframe_t berserk_frames_stand[] = {
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL}
-};
+	{ai_stand, 0, NULL}};
 
 static const mmove_t berserk_move_stand_static = {
 	FRAME_stand1,
 	FRAME_stand5,
 	berserk_frames_stand,
-	NULL
-};
+	NULL};
 
 void
 berserk_stand(edict_t *self)
@@ -144,15 +142,13 @@ static mframe_t berserk_frames_stand_fidget[] = {
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
 	{ai_stand, 0, NULL},
-	{ai_stand, 0, NULL}
-};
+	{ai_stand, 0, NULL}};
 
 static const mmove_t berserk_move_stand_fidget_static = {
 	FRAME_standb1,
 	FRAME_standb20,
 	berserk_frames_stand_fidget,
-	berserk_stand
-};
+	berserk_stand};
 
 static void
 berserk_fidget(edict_t *self)
@@ -193,15 +189,13 @@ static mframe_t berserk_frames_walk[] = {
 	{ai_walk, 4.9, berserk_footstep},
 	{ai_walk, 4.7, NULL},
 	{ai_walk, 4.7, NULL},
-	{ai_walk, 4.8, NULL}
-};
+	{ai_walk, 4.8, NULL}};
 
 static const mmove_t berserk_move_walk_static = {
 	FRAME_walkc1,
 	FRAME_walkc11,
 	berserk_frames_walk,
-	NULL
-};
+	NULL};
 
 void
 berserk_walk(edict_t *self)
@@ -220,15 +214,13 @@ static mframe_t berserk_frames_run1[] = {
 	{ai_run, 21, NULL},
 	{ai_run, 25, monster_done_dodge},
 	{ai_run, 18, berserk_footstep},
-	{ai_run, 19, NULL}
-};
+	{ai_run, 19, NULL}};
 
 static const mmove_t berserk_move_run1_static = {
 	FRAME_run1,
 	FRAME_run6,
 	berserk_frames_run1,
-	NULL
-};
+	NULL};
 
 void
 berserk_run(edict_t *self)
@@ -282,15 +274,13 @@ static mframe_t berserk_frames_attack_spike[] = {
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}
-};
+	{ai_charge, 0, NULL}};
 
 static const mmove_t berserk_move_attack_spike_static = {
 	FRAME_att_c1,
 	FRAME_att_c8,
 	berserk_frames_attack_spike,
-	berserk_run
-};
+	berserk_run};
 
 static void
 berserk_attack_club(edict_t *self)
@@ -318,15 +308,13 @@ static mframe_t berserk_frames_attack_club[] = {
 	{ai_charge, 0, berserk_attack_club},
 	{ai_charge, 0, NULL},
 	{ai_charge, 0, NULL},
-	{ai_charge, 0, NULL}
-};
+	{ai_charge, 0, NULL}};
 
 static const mmove_t berserk_move_attack_club_static = {
 	FRAME_att_c9,
 	FRAME_att_c20,
 	berserk_frames_attack_club,
-	berserk_run
-};
+	berserk_run};
 
 static void
 berserk_strike(edict_t *self)
@@ -339,7 +327,7 @@ berserk_strike(edict_t *self)
 	}
 
 	VectorSet(aim, MELEE_DISTANCE, 0, -6);
-	fire_hit(self, aim, (10 + (randk() % 6)), 400);       /* Slower attack */
+	fire_hit(self, aim, (10 + (randk() % 6)), 400); /* Slower attack */
 }
 
 static mframe_t berserk_frames_attack_strike[] = {
@@ -356,15 +344,13 @@ static mframe_t berserk_frames_attack_strike[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 9.7, NULL},
-	{ai_move, 13.6, berserk_footstep}
-};
+	{ai_move, 13.6, berserk_footstep}};
 
 static const mmove_t berserk_move_attack_strike_static = {
 	FRAME_att_c21,
 	FRAME_att_c34,
 	berserk_frames_attack_strike,
-	berserk_run
-};
+	berserk_run};
 
 static void
 berserk_attack_running_club(edict_t *self)
@@ -378,7 +364,7 @@ berserk_attack_running_club(edict_t *self)
 	}
 
 	VectorSet(aim, MELEE_DISTANCE, self->mins[0], -4);
-	fire_hit(self, aim, (5 + (randk() % 6)), 400);       /* Slower attack */
+	fire_hit(self, aim, (5 + (randk() % 6)), 400); /* Slower attack */
 }
 
 static mframe_t berserk_frames_attack_running_club[] = {
@@ -399,15 +385,13 @@ static mframe_t berserk_frames_attack_running_club[] = {
 	{ai_charge, 21, NULL},
 	{ai_charge, 25, berserk_swing},
 	{ai_charge, 18, berserk_attack_running_club},
-	{ai_charge, 19, NULL}
-};
+	{ai_charge, 19, NULL}};
 
 static const mmove_t berserk_move_attack_running_club_static = {
 	FRAME_r_att1,
 	FRAME_r_att18,
 	berserk_frames_attack_running_club,
-	berserk_run
-};
+	berserk_run};
 
 void
 berserk_melee(edict_t *self)
@@ -441,7 +425,7 @@ berserk_melee(edict_t *self)
 
 void
 berserk_pain(edict_t *self, edict_t *other /* unused */,
-		float kick /* unused */, int damage)
+	float kick /* unused */, int damage)
 {
 	if (!self)
 	{
@@ -508,15 +492,13 @@ static mframe_t berserk_frames_death1[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t berserk_move_death1_static = {
 	FRAME_death1,
 	FRAME_death13,
 	berserk_frames_death1,
-	berserk_dead
-};
+	berserk_dead};
 
 static mframe_t berserk_frames_death2[] = {
 	{ai_move, 0, NULL},
@@ -526,19 +508,17 @@ static mframe_t berserk_frames_death2[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t berserk_move_death2_static = {
 	FRAME_deathc1,
 	FRAME_deathc8,
 	berserk_frames_death2,
-	berserk_dead
-};
+	berserk_dead};
 
 void
 berserk_die(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker /* unused */,
-		int damage, const vec3_t point /* unused */)
+	int damage, const vec3_t point /* unused */)
 {
 	if (!self)
 	{
@@ -554,7 +534,7 @@ berserk_die(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker /*
 		for (n = 0; n < 2; n++)
 		{
 			ThrowGib(self, "models/objects/gibs/bone/tris.md2",
-					damage, GIB_ORGANIC);
+				damage, GIB_ORGANIC);
 		}
 
 		for (n = 0; n < 4; n++)
@@ -610,7 +590,7 @@ berserk_jump_now(edict_t *self)
 static void
 berserk_jump2_now(edict_t *self)
 {
-	vec3_t forward,up;
+	vec3_t forward, up;
 
 	if (!self)
 	{
@@ -660,15 +640,13 @@ static mframe_t berserk_frames_jump[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, berserk_jump_wait_land},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t berserk_move_jump_static = {
 	FRAME_jump1,
 	FRAME_jump9,
 	berserk_frames_jump,
-	berserk_run
-};
+	berserk_run};
 
 static mframe_t berserk_frames_jump2[] = {
 	{ai_move, -8, NULL},
@@ -679,15 +657,13 @@ static mframe_t berserk_frames_jump2[] = {
 	{ai_move, 0, NULL},
 	{ai_move, 0, berserk_jump_wait_land},
 	{ai_move, 0, NULL},
-	{ai_move, 0, NULL}
-};
+	{ai_move, 0, NULL}};
 
 static const mmove_t berserk_move_jump2_static = {
 	FRAME_jump1,
 	FRAME_jump9,
 	berserk_frames_jump2,
-	berserk_run
-};
+	berserk_run};
 
 static void
 berserk_jump(edict_t *self)

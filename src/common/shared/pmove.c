@@ -273,10 +273,8 @@ PM_StepSlideMove(void)
 	VectorCopy(pml.origin, up);
 
 	/* decide which one went farther */
-	down_dist = (down_o[0] - start_o[0]) * (down_o[0] - start_o[0])
-				+ (down_o[1] - start_o[1]) * (down_o[1] - start_o[1]);
-	up_dist = (up[0] - start_o[0]) * (up[0] - start_o[0])
-			  + (up[1] - start_o[1]) * (up[1] - start_o[1]);
+	down_dist = (down_o[0] - start_o[0]) * (down_o[0] - start_o[0]) + (down_o[1] - start_o[1]) * (down_o[1] - start_o[1]);
+	up_dist = (up[0] - start_o[0]) * (up[0] - start_o[0]) + (up[1] - start_o[1]) * (up[1] - start_o[1]);
 
 	if ((down_dist > up_dist) || (trace.plane.normal[2] < MIN_STEP_NORMAL))
 	{
@@ -313,7 +311,8 @@ PM_Friction(void)
 
 	/* apply ground friction */
 	if ((pm->groundentity && pml.groundsurface &&
-		 !(pml.groundsurface->flags & SURF_SLICK)) || (pml.ladder))
+			!(pml.groundsurface->flags & SURF_SLICK)) ||
+		(pml.ladder))
 	{
 		float control;
 
@@ -1255,7 +1254,7 @@ PM_ClampAngles(void)
 	if (pm->s.pm_flags & PMF_TIME_TELEPORT)
 	{
 		pm->viewangles[YAW] = SHORT2ANGLE(
-				pm->cmd.angles[YAW] + pm->s.delta_angles[YAW]);
+			pm->cmd.angles[YAW] + pm->s.delta_angles[YAW]);
 		pm->viewangles[PITCH] = 0;
 		pm->viewangles[ROLL] = 0;
 	}
@@ -1427,7 +1426,6 @@ Pmove_(void)
 
 	/* set groundentity, watertype, and waterlevel for final spot */
 	PM_CatagorizePosition();
-
 
 	PM_SnapPosition();
 }
