@@ -354,7 +354,7 @@ checkForHelp(int argc, char **argv)
 				printf("    'gl3'  (the OpenGL 3.2 renderer),\n");
 				printf("    'vk'   (the Vulkan renderer)\n");
 #endif // DEDICATED_ONLY
-				printf("\nSee https://github.com/yquake2/yquake2/blob/master/doc/04_cvarlist.md\nfor some more cvars\n");
+				printf("\nSee https://github.com/Rizilla-OG/OPtech2/wiki/Console-Variables\nfor every cvar\n"); /* optech2: our wiki */
 
 				return true;
 			}

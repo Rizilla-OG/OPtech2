@@ -36,7 +36,7 @@ Have a look at the yquake2 repository for the "normal" Yamagi Quake II:
 If you downloaded the Source Code (ZIP) directly from GitHub, please note that GitHub does
 not include submodules in these archives. To build the project successfully, you have two options:
 
- * Follow the step-by-step instructions for a [lightweight setup](doc/020_installation.md#minimal-test-run-on-debian)
+ * Follow the step-by-step instructions for a [lightweight setup](https://github.com/yquake2/yquake2remaster/blob/master/doc/020_installation.md#minimal-test-run-on-debian)
  * Use CMake without submodules.
 
 ### Asset Support
