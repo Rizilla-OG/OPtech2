@@ -752,6 +752,17 @@ FX_EntityNetField(int entnum, int field, optech2_netvalue_t *current, optech2_ne
 	return true;
 }
 
+/* optech2: version 13, nothing of the map between two points */
+static qboolean
+FX_WorldVisible(const vec3_t from, const vec3_t to)
+{
+	vec3_t start, end;
+
+	VectorCopy(from, start);
+	VectorCopy(to, end);
+	return CM_BoxTrace(start, end, vec3_origin, vec3_origin, 0, MASK_SOLID).fraction >= 1.0f;
+}
+
 /* optech2: version 10, for the HUD drawing over entities */
 static int
 FX_EntityCount(void)
@@ -1043,7 +1054,8 @@ static const optech2_fx_import_t fx_import = {
 	FX_CvarString,
 	FX_NetFieldIndex, FX_EntityNetField,
 	FX_EntityCount, FX_EntityBox, FX_ProjectToScreen,
-	FX_LoadFile, FX_FreeFile};
+	FX_LoadFile, FX_FreeFile,
+	FX_WorldVisible};
 
 /* the game library's effects, if it has them */
 static void

@@ -96,7 +96,7 @@ typedef union
  * ones; types it doesn't handle get the engine's built-in effects.
  */
 #define OPTECH2_EXT_FX "optech2_fx"
-#define OPTECH2_FX_EXT_VERSION 12 /* optech2: 6 adds ClearModels, 7 AddEntityModels, 8 AddViewWeapon + AddShadowLight, 9 net fields, 10 EntityCount + EntityBox + ProjectToScreen, 11 animation layer in optech2_entity_t, 12 effect shader in optech2_entity_t */
+#define OPTECH2_FX_EXT_VERSION 13 /* optech2: 6 adds ClearModels, 7 AddEntityModels, 8 AddViewWeapon + AddShadowLight, 9 net fields, 10 EntityCount + EntityBox + ProjectToScreen, 11 animation layer in optech2_entity_t, 12 effect shader in optech2_entity_t, 13 WorldVisible */
 
 struct sfx_s;
 struct model_s;
@@ -323,6 +323,10 @@ typedef struct
 	   what it gave */
 	int (*LoadFile)(const char *path, void **buffer);
 	void (*FreeFile)(void *buffer);
+
+	/* optech2: version 13: true when no map geometry is between the two points
+	   (a monster's bar shows only when it can be seen) */
+	qboolean (*WorldVisible)(const vec3_t from, const vec3_t to);
 } optech2_fx_import_t;
 
 typedef struct

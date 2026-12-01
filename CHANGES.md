@@ -9,6 +9,10 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **Effects extension 13: WorldVisible.** A game library's client code can ask whether any map geometry lies
+  between two points (q2arpg shows a monster's bars only when it can be seen). Re-release game libraries can now
+  offer the effects extension too and read other entities' net fields (q2arpg's Borderlands-style monster bars).
+
 - **World text: damage numbers and other floating text (M3).** A game library sends text that floats at a point
   in the world with the server extension's `WorldText` (version 6): to one player or everyone who can see the
   spot, by a style name. Clients on our protocol (`svc_worldtext`) draw it outlined over the view, under the HUD:
