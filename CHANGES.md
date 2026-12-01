@@ -9,6 +9,10 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **Menu text at 1080p (and some other sizes) is back.** The TrueType font's glyph pages of 512x512 or smaller
+  went into the shared picture atlas, where their glyph positions were wrong, so text at those sizes drew nothing:
+  at 1920x1080 the video menu's rows were blank, and a long page shrunk to fit at 2560x1440 lost its text. Glyph
+  pages (`pics/ttf_*`) now always get their own texture, on Vulkan and OpenGL 3.
 - **The frontend runs on the main thread (M3 step 5).** What a 3D view draws (the world's visible surfaces, the
   entities in view) is now worked out on the main thread as the client hands the view over, while the render thread
   draws the frame before: the Doom 3 BFG split. The frontend keeps its own culling state and writes into a ring of
