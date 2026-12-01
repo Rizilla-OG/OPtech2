@@ -29,14 +29,15 @@
 #include "header/modelfx_glsl.h" /* optech2: the effect shaders on models */
 
 // TODO: remove eprintf() usage
-#define eprintf(...) R_Printf(PRINT_ALL, __VA_ARGS__)
+#define eprintf(...)  R_Printf(PRINT_ALL, __VA_ARGS__)
+
 
 static GLuint
-CompileShader(GLenum shaderType, const char *shaderSrc, const char *shaderSrc2)
+CompileShader(GLenum shaderType, const char* shaderSrc, const char* shaderSrc2)
 {
 	GLuint shader = glCreateShader(shaderType);
-	const char *version = glshader_version(gl3config.major_version, gl3config.minor_version);
-	const char *sources[3] = {version, shaderSrc, shaderSrc2};
+	const char* version = glshader_version(gl3config.major_version, gl3config.minor_version);
+	const char* sources[3] = { version, shaderSrc, shaderSrc2 };
 	int numSources = shaderSrc2 != NULL ? 3 : 2;
 
 	glShaderSource(shader, numSources, sources, NULL);
@@ -46,46 +47,41 @@ CompileShader(GLenum shaderType, const char *shaderSrc, const char *shaderSrc2)
 	if (status != GL_TRUE)
 	{
 		char buf[2048];
-		char *bufPtr = buf;
+		char* bufPtr = buf;
 		int bufLen = sizeof(buf);
 		GLint infoLogLength;
 		glGetShaderiv(shader, GL_INFO_LOG_LENGTH, &infoLogLength);
 		if (infoLogLength >= bufLen)
 		{
-			bufPtr = malloc(infoLogLength + 1);
-			bufLen = infoLogLength + 1;
+			bufPtr = malloc(infoLogLength+1);
+			bufLen = infoLogLength+1;
 			if (bufPtr == NULL)
 			{
 				bufPtr = buf;
 				bufLen = sizeof(buf);
-				eprintf("WARN: In CompileShader(), malloc(%d) failed!\n", infoLogLength + 1);
+				eprintf("WARN: In CompileShader(), malloc(%d) failed!\n", infoLogLength+1);
 			}
 		}
 
 		glGetShaderInfoLog(shader, bufLen, NULL, bufPtr);
 
-		const char *shaderTypeStr = "";
-		switch (shaderType)
+		const char* shaderTypeStr = "";
+		switch(shaderType)
 		{
-			case GL_VERTEX_SHADER:
-				shaderTypeStr = "Vertex";
-				break;
-			case GL_FRAGMENT_SHADER:
-				shaderTypeStr = "Fragment";
-				break;
-				// we don't use geometry shaders and GLES3.0 doesn't support them
-				// case GL_GEOMETRY_SHADER: shaderTypeStr = "Geometry"; break;
-				/* not supported in OpenGL3.2 and we're unlikely to need/use them anyway
-				case GL_COMPUTE_SHADER:  shaderTypeStr = "Compute"; break;
-				case GL_TESS_CONTROL_SHADER:    shaderTypeStr = "TessControl"; break;
-				case GL_TESS_EVALUATION_SHADER: shaderTypeStr = "TessEvaluation"; break;
-				*/
+			case GL_VERTEX_SHADER:   shaderTypeStr = "Vertex"; break;
+			case GL_FRAGMENT_SHADER: shaderTypeStr = "Fragment"; break;
+			// we don't use geometry shaders and GLES3.0 doesn't support them
+			// case GL_GEOMETRY_SHADER: shaderTypeStr = "Geometry"; break;
+			/* not supported in OpenGL3.2 and we're unlikely to need/use them anyway
+			case GL_COMPUTE_SHADER:  shaderTypeStr = "Compute"; break;
+			case GL_TESS_CONTROL_SHADER:    shaderTypeStr = "TessControl"; break;
+			case GL_TESS_EVALUATION_SHADER: shaderTypeStr = "TessEvaluation"; break;
+			*/
 		}
 		eprintf("ERROR: Compiling %s Shader failed: %s\n", shaderTypeStr, bufPtr);
 		glDeleteShader(shader);
 
-		if (bufPtr != buf)
-			free(bufPtr);
+		if (bufPtr != buf)  free(bufPtr);
 
 		return 0;
 	}
@@ -94,9 +90,9 @@ CompileShader(GLenum shaderType, const char *shaderSrc, const char *shaderSrc2)
 }
 
 static GLuint
-CreateShaderProgram(int numShaders, const GLuint *shaders)
+CreateShaderProgram(int numShaders, const GLuint* shaders)
 {
-	int i = 0;
+	int i=0;
 	GLuint shaderProgram = glCreateProgram();
 	if (shaderProgram == 0)
 	{
@@ -104,7 +100,7 @@ CreateShaderProgram(int numShaders, const GLuint *shaders)
 		return 0;
 	}
 
-	for (i = 0; i < numShaders; ++i)
+	for (i=0; i<numShaders; ++i)
 	{
 		glAttachShader(shaderProgram, shaders[i]);
 	}
@@ -128,19 +124,19 @@ CreateShaderProgram(int numShaders, const GLuint *shaders)
 	if (status != GL_TRUE)
 	{
 		char buf[2048];
-		char *bufPtr = buf;
+		char* bufPtr = buf;
 		int bufLen = sizeof(buf);
 		GLint infoLogLength;
 		glGetProgramiv(shaderProgram, GL_INFO_LOG_LENGTH, &infoLogLength);
 		if (infoLogLength >= bufLen)
 		{
-			bufPtr = malloc(infoLogLength + 1);
-			bufLen = infoLogLength + 1;
+			bufPtr = malloc(infoLogLength+1);
+			bufLen = infoLogLength+1;
 			if (bufPtr == NULL)
 			{
 				bufPtr = buf;
 				bufLen = sizeof(buf);
-				eprintf("WARN: In CreateShaderProgram(), malloc(%d) failed!\n", infoLogLength + 1);
+				eprintf("WARN: In CreateShaderProgram(), malloc(%d) failed!\n", infoLogLength+1);
 			}
 		}
 
@@ -150,8 +146,7 @@ CreateShaderProgram(int numShaders, const GLuint *shaders)
 
 		glDeleteProgram(shaderProgram);
 
-		if (bufPtr != buf)
-			free(bufPtr);
+		if (bufPtr != buf)  free(bufPtr);
 
 		return 0;
 	}
@@ -170,958 +165,1029 @@ CreateShaderProgram(int numShaders, const GLuint *shaders)
 
 // ############## shaders for 2D rendering (HUD, menus, console, videos, ..) #####################
 
-static const char *vertexSrc2D = MULTILINE_STRING(
+static const char* vertexSrc2D = MULTILINE_STRING(
 
-	in vec2 position; // GL3_ATTRIB_POSITION
-	in vec2 texCoord; // GL3_ATTRIB_TEXCOORD
+		in vec2 position; // GL3_ATTRIB_POSITION
+		in vec2 texCoord; // GL3_ATTRIB_TEXCOORD
 
-	// for UBO shared between 2D shaders
-	layout(std140) uniform uni2D {
-		mat4 trans;
-	};
+		// for UBO shared between 2D shaders
+		layout (std140) uniform uni2D
+		{
+			mat4 trans;
+		};
 
-	out vec2 passTexCoord;
+		out vec2 passTexCoord;
 
-	void main() {
-		gl_Position = trans * vec4(position, 0.0, 1.0);
-		passTexCoord = texCoord;
-	});
+		void main()
+		{
+			gl_Position = trans * vec4(position, 0.0, 1.0);
+			passTexCoord = texCoord;
+		}
+);
 
-static const char *fragmentSrc2D = MULTILINE_STRING(
+static const char* fragmentSrc2D = MULTILINE_STRING(
 
-	in vec2 passTexCoord;
+		in vec2 passTexCoord;
 
-	// for UBO shared between all shaders (incl. 2D)
-	layout(std140) uniform uniCommon {
-		float gamma;
-		float intensity;
-		float intensity2D; // for HUD, menu etc
+		// for UBO shared between all shaders (incl. 2D)
+		layout (std140) uniform uniCommon
+		{
+			float gamma;
+			float intensity;
+			float intensity2D; // for HUD, menu etc
 
-		vec4 color;
-	};
+			vec4 color;
+		};
 
-	uniform sampler2D tex;
+		uniform sampler2D tex;
 
-	out vec4 outColor;
+		out vec4 outColor;
 
-	void main() {
-		vec4 texel = texture(tex, passTexCoord);
-		// the gl1 renderer used glAlphaFunc(GL_GREATER, 0.666);
-		// and glEnable(GL_ALPHA_TEST); for 2D rendering
-		// this should do the same
-		if (texel.a <= 0.666)
-			discard;
+		void main()
+		{
+			vec4 texel = texture(tex, passTexCoord);
+			// the gl1 renderer used glAlphaFunc(GL_GREATER, 0.666);
+			// and glEnable(GL_ALPHA_TEST); for 2D rendering
+			// this should do the same
+			if (texel.a <= 0.666)
+				discard;
 
-		// apply gamma correction and intensity
-		texel.rgb *= intensity2D;
-		outColor.rgb = pow(texel.rgb, vec3(gamma));
-		outColor.a = texel.a; // I think alpha shouldn't be modified by gamma and intensity
-	});
+			// apply gamma correction and intensity
+			texel.rgb *= intensity2D;
+			outColor.rgb = pow(texel.rgb, vec3(gamma));
+			outColor.a = texel.a; // I think alpha shouldn't be modified by gamma and intensity
+		}
+);
 
 // like fragmentSrc2D, but also multiplies by color uniform for tinting (e.g. crosshair color)
-static const char *fragmentSrc2Dtinted = MULTILINE_STRING(
+static const char* fragmentSrc2Dtinted = MULTILINE_STRING(
 
-	in vec2 passTexCoord;
+		in vec2 passTexCoord;
 
-	// for UBO shared between all shaders (incl. 2D)
-	layout(std140) uniform uniCommon {
-		float gamma;
-		float intensity;
-		float intensity2D; // for HUD, menu etc
+		// for UBO shared between all shaders (incl. 2D)
+		layout (std140) uniform uniCommon
+		{
+			float gamma;
+			float intensity;
+			float intensity2D; // for HUD, menu etc
 
-		vec4 color;
-	};
+			vec4 color;
+		};
 
-	uniform sampler2D tex;
+		uniform sampler2D tex;
 
-	out vec4 outColor;
+		out vec4 outColor;
 
-	void main() {
-		vec4 texel = texture(tex, passTexCoord);
+		void main()
+		{
+			vec4 texel = texture(tex, passTexCoord);
 
-		if (texel.a <= 0.666)
-			discard;
+			if (texel.a <= 0.666)
+				discard;
 
-		// apply color tint
-		texel.rgb *= color.rgb;
+			// apply color tint
+			texel.rgb *= color.rgb;
 
-		// apply gamma correction and intensity
-		texel.rgb *= intensity2D;
-		outColor.rgb = pow(texel.rgb, vec3(gamma));
-		outColor.a = texel.a;
-	});
+			// apply gamma correction and intensity
+			texel.rgb *= intensity2D;
+			outColor.rgb = pow(texel.rgb, vec3(gamma));
+			outColor.a = texel.a;
+		}
+);
 
-static const char *fragmentSrc2Dpostprocess = MULTILINE_STRING(
-	in vec2 passTexCoord;
+static const char* fragmentSrc2Dpostprocess = MULTILINE_STRING(
+		in vec2 passTexCoord;
 
-	uniform sampler2D tex;
-	uniform vec4 v_blend;
+		uniform sampler2D tex;
+		uniform vec4 v_blend;
 
-	out vec4 outColor;
+		out vec4 outColor;
 
-	void main() {
-		// no gamma or intensity here, it has been applied before
-		// (this is just for postprocessing)
-		vec4 res = texture(tex, passTexCoord);
-		// apply the v_blend, usually blended as a colored quad with:
-		// glBlendEquation(GL_FUNC_ADD); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
-		res.rgb = v_blend.a * v_blend.rgb + (1.0 - v_blend.a) * res.rgb;
-		outColor = res;
-	});
+		void main()
+		{
+			// no gamma or intensity here, it has been applied before
+			// (this is just for postprocessing)
+			vec4 res = texture(tex, passTexCoord);
+			// apply the v_blend, usually blended as a colored quad with:
+			// glBlendEquation(GL_FUNC_ADD); glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+			res.rgb = v_blend.a * v_blend.rgb + (1.0 - v_blend.a) * res.rgb;
+			outColor =  res;
+		}
+);
 
-static const char *fragmentSrc2DpostprocessWater = MULTILINE_STRING(
-	in vec2 passTexCoord;
+static const char* fragmentSrc2DpostprocessWater = MULTILINE_STRING(
+		in vec2 passTexCoord;
 
-	const float PI = 3.14159265358979323846;
+		const float PI = 3.14159265358979323846;
 
-	uniform sampler2D tex;
+		uniform sampler2D tex;
 
-	uniform float time;
-	uniform vec4 v_blend;
+		uniform float time;
+		uniform vec4 v_blend;
 
-	out vec4 outColor;
+		out vec4 outColor;
 
-	void main() {
-		vec2 uv = passTexCoord;
+		void main()
+		{
+			vec2 uv = passTexCoord;
 
-		// warping based on ref_vk
-		float sx = 1.0 - abs(0.5 - uv.x) * 2.0;
-		float sy = 1.0 - abs(0.5 - uv.y) * 2.0;
-		float xShift = 2.0 * time + uv.y * PI * 10.0;
-		float yShift = 2.0 * time + uv.x * PI * 10.0;
-		vec2 distortion = vec2(sin(xShift) * sx, sin(yShift) * sy) * 0.00666;
+			// warping based on ref_vk
+			float sx = 1.0 - abs(0.5 - uv.x) * 2.0;
+			float sy = 1.0 - abs(0.5 - uv.y) * 2.0;
+			float xShift = 2.0 * time + uv.y * PI * 10.0;
+			float yShift = 2.0 * time + uv.x * PI * 10.0;
+			vec2 distortion = vec2(sin(xShift) * sx, sin(yShift) * sy) * 0.00666;
 
-		uv += distortion;
-		uv = clamp(uv, vec2(0.0, 0.0), vec2(1.0, 1.0));
+			uv += distortion;
+			uv = clamp(uv, vec2(0.0, 0.0), vec2(1.0, 1.0));
 
-		// no gamma or intensity here, it has been applied before
-		// (this is just for postprocessing)
-		vec4 res = texture(tex, uv);
+			// no gamma or intensity here, it has been applied before
+			// (this is just for postprocessing)
+			vec4 res = texture(tex, uv);
 
-		// apply the v_blend, usually blended as a colored quad with:
-		res.rgb = v_blend.a * v_blend.rgb + (1.0 - v_blend.a) * res.rgb;
-		outColor = res;
-	});
+			// apply the v_blend, usually blended as a colored quad with:
+			res.rgb = v_blend.a * v_blend.rgb + (1.0 - v_blend.a) * res.rgb;
+			outColor =  res;
+		}
+);
 
 // 2D color only rendering, GL3_Draw_Fill(), GL3_Draw_FadeScreen()
 // optech2: tool UI (the editor, Dear ImGui): texture times vertex color, blended
-static const char *vertexSrc2Dui = MULTILINE_STRING(
+static const char* vertexSrc2Dui = MULTILINE_STRING(
 
-	in vec2 position; // GL3_ATTRIB_POSITION
-	in vec2 texCoord; // GL3_ATTRIB_TEXCOORD
-	in vec4 vertColor; // GL3_ATTRIB_COLOR
+		in vec2 position; // GL3_ATTRIB_POSITION
+		in vec2 texCoord; // GL3_ATTRIB_TEXCOORD
+		in vec4 vertColor; // GL3_ATTRIB_COLOR
 
-	layout(std140) uniform uni2D {
-		mat4 trans;
-	};
+		layout (std140) uniform uni2D
+		{
+			mat4 trans;
+		};
 
-	out vec2 passTexCoord;
-	out vec4 passColor;
+		out vec2 passTexCoord;
+		out vec4 passColor;
 
-	void main() {
-		gl_Position = trans * vec4(position, 0.0, 1.0);
-		passTexCoord = texCoord;
-		passColor = vertColor;
-	});
+		void main()
+		{
+			gl_Position = trans * vec4(position, 0.0, 1.0);
+			passTexCoord = texCoord;
+			passColor = vertColor;
+		}
+);
 
-static const char *fragmentSrc2Dui = MULTILINE_STRING(
+static const char* fragmentSrc2Dui = MULTILINE_STRING(
 
-	in vec2 passTexCoord;
-	in vec4 passColor;
+		in vec2 passTexCoord;
+		in vec4 passColor;
 
-	uniform sampler2D tex;
+		uniform sampler2D tex;
 
-	out vec4 outColor;
+		out vec4 outColor;
 
-	void main() {
-		outColor = texture(tex, passTexCoord) * passColor;
-	});
+		void main()
+		{
+			outColor = texture(tex, passTexCoord) * passColor;
+		}
+);
 
-static const char *vertexSrc2Dcolor = MULTILINE_STRING(
+static const char* vertexSrc2Dcolor = MULTILINE_STRING(
 
-	in vec2 position; // GL3_ATTRIB_POSITION
+		in vec2 position; // GL3_ATTRIB_POSITION
 
-	// for UBO shared between 2D shaders
-	layout(std140) uniform uni2D {
-		mat4 trans;
-	};
+		// for UBO shared between 2D shaders
+		layout (std140) uniform uni2D
+		{
+			mat4 trans;
+		};
 
-	void main() {
-		gl_Position = trans * vec4(position, 0.0, 1.0);
-	});
+		void main()
+		{
+			gl_Position = trans * vec4(position, 0.0, 1.0);
+		}
+);
 
-static const char *fragmentSrc2Dcolor = MULTILINE_STRING(
+static const char* fragmentSrc2Dcolor = MULTILINE_STRING(
 
-	// for UBO shared between all shaders (incl. 2D)
-	layout(std140) uniform uniCommon {
-		float gamma;
-		float intensity;
-		float intensity2D; // for HUD, menus etc
+		// for UBO shared between all shaders (incl. 2D)
+		layout (std140) uniform uniCommon
+		{
+			float gamma;
+			float intensity;
+			float intensity2D; // for HUD, menus etc
 
-		vec4 color;
-	};
+			vec4 color;
+		};
 
-	out vec4 outColor;
+		out vec4 outColor;
 
-	void main() {
-		vec3 col = color.rgb * intensity2D;
-		outColor.rgb = pow(col, vec3(gamma));
-		outColor.a = color.a;
-	});
+		void main()
+		{
+			vec3 col = color.rgb * intensity2D;
+			outColor.rgb = pow(col, vec3(gamma));
+			outColor.a = color.a;
+		}
+);
 
 // ############## shaders for 3D rendering #####################
 
-static const char *vertexCommon3D = MULTILINE_STRING(
+static const char* vertexCommon3D = MULTILINE_STRING(
 
-	in vec3 position; // GL3_ATTRIB_POSITION
-	in vec2 texCoord; // GL3_ATTRIB_TEXCOORD
-	in vec2 lmTexCoord; // GL3_ATTRIB_LMTEXCOORD
-	in vec4 vertColor; // GL3_ATTRIB_COLOR
-	in vec3 normal; // GL3_ATTRIB_NORMAL
-	in uvec4 lightFlags; // GL3_ATTRIB_LIGHTFLAGS, optech2: was uint, one bit per dyn light
+		in vec3 position;   // GL3_ATTRIB_POSITION
+		in vec2 texCoord;   // GL3_ATTRIB_TEXCOORD
+		in vec2 lmTexCoord; // GL3_ATTRIB_LMTEXCOORD
+		in vec4 vertColor;  // GL3_ATTRIB_COLOR
+		in vec3 normal;     // GL3_ATTRIB_NORMAL
+		in uvec4 lightFlags; // GL3_ATTRIB_LIGHTFLAGS, optech2: was uint, one bit per dyn light
 
-	out vec2 passTexCoord;
+		out vec2 passTexCoord;
 
-	// for UBO shared between all 3D shaders
-	layout(std140) uniform uni3D {
-		mat4 transProjView;
-		mat4 transModel;
-
-		/* Fog parameters */
-		vec4 fogColor; // RGB + density in .w
-		vec4 heightfog_start; // RGB + start distance in .w
-		vec4 heightfog_end; // RGB + end distance in .w
-
-		float sscroll; // for SURF_FLOWING
-		float tscroll; // for SURF_FLOWING
-		float time;
-		float alpha;
-		float overbrightbits;
-		float particleFadeFactor;
-		float lightScaleForTurb; // surfaces with SURF_DRAWTURB (water, lava) don't have lightmaps, use this instead
-
-		float heightfog_density;
-		float heightfog_falloff;
-		// AMDs legacy windows driver needs this, otherwise uni3D has wrong non std140 size, round up to 16 bytes?
-		float celBands; // optech2: cel shading light steps (0: off), was padding
-		float _std140_pad2;
-		float _std140_pad3;
-		vec4 fx; // optech2: the model's effect shader (model_fx.glsl)
-		vec4 fxColor;
-		vec4 fxViewOrigin;
-	};);
-
-static const char *fragmentCommon3D = MULTILINE_STRING(
-
-	in vec2 passTexCoord;
-
-	out vec4 outColor;
-
-	// for UBO shared between all shaders (incl. 2D)
-	layout(std140) uniform uniCommon {
-		float gamma; // this is 1.0/vid_gamma
-		float intensity;
-		float intensity2D; // for HUD, menus etc
-
-		vec4 color; // really?
-	};
-	// for UBO shared between all 3D shaders
-	layout(std140) uniform uni3D {
-		mat4 transProjView;
-		mat4 transModel;
-
-		/* Fog parameters */
-		vec4 fogColor; // RGB + density in .w
-		vec4 heightfog_start; // RGB + start distance in .w
-		vec4 heightfog_end; // RGB + end distance in .w
-
-		float sscroll; // for SURF_FLOWING
-		float tscroll; // for SURF_FLOWING
-		float time;
-		float alpha;
-		float overbrightbits;
-		float particleFadeFactor;
-		float lightScaleForTurb; // surfaces with SURF_DRAWTURB (water, lava) don't have lightmaps, use this instead
-
-		float heightfog_density;
-		float heightfog_falloff;
-		// AMDs legacy windows driver needs this, otherwise uni3D has wrong non std140 size, round up to 16 bytes?
-		float celBands; // optech2: cel shading light steps (0: off), was padding
-		float _std140_pad2;
-		float _std140_pad3;
-		vec4 fx; // optech2: the model's effect shader (model_fx.glsl)
-		vec4 fxColor;
-		vec4 fxViewOrigin;
-	};);
-
-static const char *vertexSrc3D = MULTILINE_STRING(
-
-	// it gets attributes and uniforms from vertexCommon3D
-
-	void main() {
-		passTexCoord = texCoord;
-		gl_Position = transProjView * transModel * vec4(position, 1.0);
-	});
-
-static const char *vertexSrc3Dflow = MULTILINE_STRING(
-
-	// it gets attributes and uniforms from vertexCommon3D
-
-	void main() {
-		passTexCoord = texCoord + vec2(sscroll, tscroll);
-		gl_Position = transProjView * transModel * vec4(position, 1.0);
-	});
-
-static const char *vertexSrc3Dlm = MULTILINE_STRING(
-
-	// it gets attributes and uniforms from vertexCommon3D
-
-	out vec2 passLMcoord;
-	out vec3 passWorldCoord;
-	out vec3 passNormal;
-	flat out uvec4 passLightFlags;
-
-	void main() {
-		passTexCoord = texCoord;
-		passLMcoord = lmTexCoord;
-		vec4 worldCoord = transModel * vec4(position, 1.0);
-		passWorldCoord = worldCoord.xyz;
-		vec4 worldNormal = transModel * vec4(normal, 0.0f);
-		passNormal = normalize(worldNormal.xyz);
-		passLightFlags = lightFlags;
-
-		gl_Position = transProjView * worldCoord;
-	});
-
-static const char *vertexSrc3DlmFlow = MULTILINE_STRING(
-
-	// it gets attributes and uniforms from vertexCommon3D
-
-	out vec2 passLMcoord;
-	out vec3 passWorldCoord;
-	out vec3 passNormal;
-	flat out uvec4 passLightFlags;
-
-	void main() {
-		passTexCoord = texCoord + vec2(sscroll, tscroll);
-		passLMcoord = lmTexCoord;
-		vec4 worldCoord = transModel * vec4(position, 1.0);
-		passWorldCoord = worldCoord.xyz;
-		vec4 worldNormal = transModel * vec4(normal, 0.0f);
-		passNormal = normalize(worldNormal.xyz);
-		passLightFlags = lightFlags;
-
-		gl_Position = transProjView * worldCoord;
-	});
-
-static const char *fragmentSrc3D = MULTILINE_STRING(
-
-	// it gets attributes and uniforms from fragmentCommon3D
-
-	uniform sampler2D tex;
-
-	void main() {
-		vec4 texel = texture(tex, passTexCoord);
-
-		// apply intensity and gamma
-		texel.rgb *= intensity;
-		outColor.rgb = pow(texel.rgb, vec3(gamma));
-		outColor.a = texel.a * alpha; // I think alpha shouldn't be modified by gamma and intensity
-
-		// Apply global fog if enabled (density > 0)
-		if (fogColor.w > 0.0)
+		// for UBO shared between all 3D shaders
+		layout (std140) uniform uni3D
 		{
-			float depth = gl_FragCoord.z / gl_FragCoord.w;
-			float d = fogColor.w * depth;
-			float fogFactor = 1.0 - exp(-(d * d)); // quadratic exponential falloff
-			outColor.rgb = mix(outColor.rgb, fogColor.rgb, fogFactor);
+			mat4 transProjView;
+			mat4 transModel;
+
+			/* Fog parameters */
+			vec4 fogColor; // RGB + density in .w
+			vec4 heightfog_start; // RGB + start distance in .w
+			vec4 heightfog_end; // RGB + end distance in .w
+
+			float sscroll; // for SURF_FLOWING
+			float tscroll; // for SURF_FLOWING
+			float time;
+			float alpha;
+			float overbrightbits;
+			float particleFadeFactor;
+			float lightScaleForTurb; // surfaces with SURF_DRAWTURB (water, lava) don't have lightmaps, use this instead
+
+			float heightfog_density;
+			float heightfog_falloff;
+			// AMDs legacy windows driver needs this, otherwise uni3D has wrong non std140 size, round up to 16 bytes?
+			float celBands; // optech2: cel shading light steps (0: off), was padding
+			float _std140_pad2;
+			float _std140_pad3;
+			vec4 fx; // optech2: the model's effect shader (model_fx.glsl)
+			vec4 fxColor;
+			vec4 fxViewOrigin;
+		};
+);
+
+static const char* fragmentCommon3D = MULTILINE_STRING(
+
+		in vec2 passTexCoord;
+
+		out vec4 outColor;
+
+		// for UBO shared between all shaders (incl. 2D)
+		layout (std140) uniform uniCommon
+		{
+			float gamma; // this is 1.0/vid_gamma
+			float intensity;
+			float intensity2D; // for HUD, menus etc
+
+			vec4 color; // really?
+		};
+		// for UBO shared between all 3D shaders
+		layout (std140) uniform uni3D
+		{
+			mat4 transProjView;
+			mat4 transModel;
+
+			/* Fog parameters */
+			vec4 fogColor; // RGB + density in .w
+			vec4 heightfog_start; // RGB + start distance in .w
+			vec4 heightfog_end; // RGB + end distance in .w
+
+			float sscroll; // for SURF_FLOWING
+			float tscroll; // for SURF_FLOWING
+			float time;
+			float alpha;
+			float overbrightbits;
+			float particleFadeFactor;
+			float lightScaleForTurb; // surfaces with SURF_DRAWTURB (water, lava) don't have lightmaps, use this instead
+
+			float heightfog_density;
+			float heightfog_falloff;
+			// AMDs legacy windows driver needs this, otherwise uni3D has wrong non std140 size, round up to 16 bytes?
+			float celBands; // optech2: cel shading light steps (0: off), was padding
+			float _std140_pad2;
+			float _std140_pad3;
+			vec4 fx; // optech2: the model's effect shader (model_fx.glsl)
+			vec4 fxColor;
+			vec4 fxViewOrigin;
+		};
+);
+
+static const char* vertexSrc3D = MULTILINE_STRING(
+
+		// it gets attributes and uniforms from vertexCommon3D
+
+		void main()
+		{
+			passTexCoord = texCoord;
+			gl_Position = transProjView * transModel * vec4(position, 1.0);
 		}
-	});
+);
 
-static const char *fragmentSrc3Dwater = MULTILINE_STRING(
+static const char* vertexSrc3Dflow = MULTILINE_STRING(
 
-	// it gets attributes and uniforms from fragmentCommon3D
+		// it gets attributes and uniforms from vertexCommon3D
 
-	uniform sampler2D tex;
-
-	void main() {
-		vec2 tc = passTexCoord;
-		tc.s += sin(passTexCoord.t * 0.125 + time) * 4.0;
-		tc.s += sscroll;
-		tc.t += sin(passTexCoord.s * 0.125 + time) * 4.0;
-		tc.s += tscroll;
-		tc *= 1.0 / 64.0; // do this last
-
-		vec4 texel = texture(tex, tc);
-
-		// apply intensity and gamma
-		texel.rgb *= intensity * lightScaleForTurb;
-		outColor.rgb = pow(texel.rgb, vec3(gamma));
-		outColor.a = texel.a * alpha; // I think alpha shouldn't be modified by gamma and intensity
-
-		// Apply global fog if enabled (density > 0)
-		if (fogColor.w > 0.0)
+		void main()
 		{
-			float depth = gl_FragCoord.z / gl_FragCoord.w;
-			float d = fogColor.w * depth;
-			float fogFactor = 1.0 - exp(-(d * d)); // quadratic exponential falloff
-			outColor.rgb = mix(outColor.rgb, fogColor.rgb, fogFactor);
+			passTexCoord = texCoord + vec2(sscroll, tscroll);
+			gl_Position = transProjView * transModel * vec4(position, 1.0);
 		}
-	});
+);
 
-static const char *fragmentSrc3Dlm = MULTILINE_STRING(
+static const char* vertexSrc3Dlm = MULTILINE_STRING(
 
-	// it gets attributes and uniforms from fragmentCommon3D
+		// it gets attributes and uniforms from vertexCommon3D
 
-	struct DynLight { // gl3UniDynLight in C
-		vec3 lightOrigin;
-		float _pad;
-		// vec3 lightColor;
-		// float lightIntensity;
-		vec4 lightColor; // .a is intensity; this way it also works on OSX...
-		// (otherwise lightIntensity always contained 1 there)
-	};
+		out vec2 passLMcoord;
+		out vec3 passWorldCoord;
+		out vec3 passNormal;
+		flat out uvec4 passLightFlags;
 
-	layout(std140) uniform uniLights {
-		DynLight dynLights[128]; // optech2: must match MAX_DLIGHTS
-		uint numDynLights;
-		uint _pad1;
-		uint _pad2;
-		uint _pad3; // FFS, AMD!
-	};
-
-	uniform sampler2D tex;
-
-	uniform sampler2D lightmap0;
-	uniform sampler2D lightmap1;
-	uniform sampler2D lightmap2;
-	uniform sampler2D lightmap3;
-
-	uniform vec4 lmScales[4];
-
-	in vec2 passLMcoord;
-	in vec3 passWorldCoord;
-	in vec3 passNormal;
-	flat in uvec4 passLightFlags;
-
-	void main() {
-		vec4 texel = texture(tex, passTexCoord);
-
-		// apply intensity
-		texel.rgb *= intensity;
-
-		// apply lightmap
-		vec4 lmTex = texture(lightmap0, passLMcoord) * lmScales[0];
-		lmTex += texture(lightmap1, passLMcoord) * lmScales[1];
-		lmTex += texture(lightmap2, passLMcoord) * lmScales[2];
-		lmTex += texture(lightmap3, passLMcoord) * lmScales[3];
-
-		// optech2: every light is tested below (no per-surface light bits)
+		void main()
 		{
-			// TODO: or is hardcoding 32 better?
-			for (uint i = 0u; i < numDynLights; ++i)
+			passTexCoord = texCoord;
+			passLMcoord = lmTexCoord;
+			vec4 worldCoord = transModel * vec4(position, 1.0);
+			passWorldCoord = worldCoord.xyz;
+			vec4 worldNormal = transModel * vec4(normal, 0.0f);
+			passNormal = normalize(worldNormal.xyz);
+			passLightFlags = lightFlags;
+
+			gl_Position = transProjView * worldCoord;
+		}
+);
+
+static const char* vertexSrc3DlmFlow = MULTILINE_STRING(
+
+		// it gets attributes and uniforms from vertexCommon3D
+
+		out vec2 passLMcoord;
+		out vec3 passWorldCoord;
+		out vec3 passNormal;
+		flat out uvec4 passLightFlags;
+
+		void main()
+		{
+			passTexCoord = texCoord + vec2(sscroll, tscroll);
+			passLMcoord = lmTexCoord;
+			vec4 worldCoord = transModel * vec4(position, 1.0);
+			passWorldCoord = worldCoord.xyz;
+			vec4 worldNormal = transModel * vec4(normal, 0.0f);
+			passNormal = normalize(worldNormal.xyz);
+			passLightFlags = lightFlags;
+
+			gl_Position = transProjView * worldCoord;
+		}
+);
+
+static const char* fragmentSrc3D = MULTILINE_STRING(
+
+		// it gets attributes and uniforms from fragmentCommon3D
+
+		uniform sampler2D tex;
+
+		void main()
+		{
+			vec4 texel = texture(tex, passTexCoord);
+
+			// apply intensity and gamma
+			texel.rgb *= intensity;
+			outColor.rgb = pow(texel.rgb, vec3(gamma));
+			outColor.a = texel.a*alpha; // I think alpha shouldn't be modified by gamma and intensity
+
+			// Apply global fog if enabled (density > 0)
+			if (fogColor.w > 0.0)
 			{
-				// I made the following up, it's probably not too cool..
-				// it basically checks if the light is on the right side of the surface
-				// and, if it is, sets intensity according to distance between light and pixel on surface
-
-				// optech2: which lights reach this surface is decided here, as the
-				// CPU's R_MarkLights did: in front of the surface and within the
-				// light's intensity less DLIGHT_CUTOFF (64) of its plane. A lit
-				// surface needs no per-frame light bits and stays in the static buffer.
-				float intens = dynLights[i].lightColor.a;
-
-				vec3 lightToPos = dynLights[i].lightOrigin - passWorldCoord;
-				float planeDist = dot(lightToPos, passNormal);
-
-				if (planeDist < 0.0 || planeDist > intens - 64.0)
-					continue;
-
-				float distLightToPos = length(lightToPos);
-				float fact = max(0.0, intens - distLightToPos - 52.0);
-
-				// move the light source a bit further above the surface
-				// => helps if the lightsource is so close to the surface (e.g. grenades, rockets)
-				//    that the dot product below would return 0
-				// (light sources that are below the surface are filtered out by lightFlags)
-				lightToPos += passNormal * 32.0;
-
-				// also factor in angle between light and point on surface
-				fact *= max(0.0, dot(passNormal, normalize(lightToPos)));
-
-				lmTex.rgb += dynLights[i].lightColor.rgb * fact * (1.0 / 256.0);
+				float depth = gl_FragCoord.z / gl_FragCoord.w;
+				float d = fogColor.w * depth;
+				float fogFactor = 1.0 - exp(-(d * d)); // quadratic exponential falloff
+				outColor.rgb = mix(outColor.rgb, fogColor.rgb, fogFactor);
 			}
 		}
+);
 
-		lmTex.rgb *= overbrightbits;
-		outColor = lmTex * texel;
-		outColor.rgb = pow(outColor.rgb, vec3(gamma)); // apply gamma correction to result
+static const char* fragmentSrc3Dwater = MULTILINE_STRING(
 
-		// Apply fog if enabled
-		if (fogColor.w > 0.0)
+		// it gets attributes and uniforms from fragmentCommon3D
+
+		uniform sampler2D tex;
+
+		void main()
 		{
-			float depth = gl_FragCoord.z / gl_FragCoord.w;
-			float d = fogColor.w * depth;
-			float fogFactor = 1.0 - exp(-(d * d));
-			outColor.rgb = mix(outColor.rgb, fogColor.rgb, fogFactor);
-		}
+			vec2 tc = passTexCoord;
+			tc.s += sin( passTexCoord.t*0.125 + time ) * 4.0;
+			tc.s += sscroll;
+			tc.t += sin( passTexCoord.s*0.125 + time ) * 4.0;
+			tc.s += tscroll;
+			tc *= 1.0/64.0; // do this last
 
-		outColor.a = 1.0; // lightmaps aren't used with translucent surfaces
-	});
+			vec4 texel = texture(tex, tc);
 
-static const char *fragmentSrc3DlmNoColor = MULTILINE_STRING(
+			// apply intensity and gamma
+			texel.rgb *= intensity * lightScaleForTurb;
+			outColor.rgb = pow(texel.rgb, vec3(gamma));
+			outColor.a = texel.a*alpha; // I think alpha shouldn't be modified by gamma and intensity
 
-	// it gets attributes and uniforms from fragmentCommon3D
-
-	struct DynLight { // gl3UniDynLight in C
-		vec3 lightOrigin;
-		float _pad;
-		// vec3 lightColor;
-		// float lightIntensity;
-		vec4 lightColor; // .a is intensity; this way it also works on OSX...
-		// (otherwise lightIntensity always contained 1 there)
-	};
-
-	layout(std140) uniform uniLights {
-		DynLight dynLights[128]; // optech2: must match MAX_DLIGHTS
-		uint numDynLights;
-		uint _pad1;
-		uint _pad2;
-		uint _pad3; // FFS, AMD!
-	};
-
-	uniform sampler2D tex;
-
-	uniform sampler2D lightmap0;
-	uniform sampler2D lightmap1;
-	uniform sampler2D lightmap2;
-	uniform sampler2D lightmap3;
-
-	uniform vec4 lmScales[4];
-
-	in vec2 passLMcoord;
-	in vec3 passWorldCoord;
-	in vec3 passNormal;
-	flat in uvec4 passLightFlags;
-
-	void main() {
-		vec4 texel = texture(tex, passTexCoord);
-
-		// apply intensity
-		texel.rgb *= intensity;
-
-		// apply lightmap
-		vec4 lmTex = texture(lightmap0, passLMcoord) * lmScales[0];
-		lmTex += texture(lightmap1, passLMcoord) * lmScales[1];
-		lmTex += texture(lightmap2, passLMcoord) * lmScales[2];
-		lmTex += texture(lightmap3, passLMcoord) * lmScales[3];
-
-		// optech2: every light is tested below (no per-surface light bits)
-		{
-			// TODO: or is hardcoding 32 better?
-			for (uint i = 0u; i < numDynLights; ++i)
+			// Apply global fog if enabled (density > 0)
+			if (fogColor.w > 0.0)
 			{
-				// I made the following up, it's probably not too cool..
-				// it basically checks if the light is on the right side of the surface
-				// and, if it is, sets intensity according to distance between light and pixel on surface
-
-				// optech2: which lights reach this surface is decided here, as the
-				// CPU's R_MarkLights did: in front of the surface and within the
-				// light's intensity less DLIGHT_CUTOFF (64) of its plane. A lit
-				// surface needs no per-frame light bits and stays in the static buffer.
-				float intens = dynLights[i].lightColor.a;
-
-				vec3 lightToPos = dynLights[i].lightOrigin - passWorldCoord;
-				float planeDist = dot(lightToPos, passNormal);
-
-				if (planeDist < 0.0 || planeDist > intens - 64.0)
-					continue;
-
-				float distLightToPos = length(lightToPos);
-				float fact = max(0.0, intens - distLightToPos - 52.0);
-
-				// move the light source a bit further above the surface
-				// => helps if the lightsource is so close to the surface (e.g. grenades, rockets)
-				//    that the dot product below would return 0
-				// (light sources that are below the surface are filtered out by lightFlags)
-				lightToPos += passNormal * 32.0;
-
-				// also factor in angle between light and point on surface
-				fact *= max(0.0, dot(passNormal, normalize(lightToPos)));
-
-				lmTex.rgb += dynLights[i].lightColor.rgb * fact * (1.0 / 256.0);
+				float depth = gl_FragCoord.z / gl_FragCoord.w;
+				float d = fogColor.w * depth;
+				float fogFactor = 1.0 - exp(-(d * d)); // quadratic exponential falloff
+				outColor.rgb = mix(outColor.rgb, fogColor.rgb, fogFactor);
 			}
 		}
+);
 
-		// turn lightcolor into grey for gl3_colorlight 0
-		lmTex.rgb = vec3(0.333 * (lmTex.r + lmTex.g + lmTex.b));
+static const char* fragmentSrc3Dlm = MULTILINE_STRING(
 
-		lmTex.rgb *= overbrightbits;
-		outColor = lmTex * texel;
-		outColor.rgb = pow(outColor.rgb, vec3(gamma)); // apply gamma correction to result
+		// it gets attributes and uniforms from fragmentCommon3D
 
-		// Apply fog if enabled
-		if (fogColor.w > 0.0)
+		struct DynLight { // gl3UniDynLight in C
+			vec3 lightOrigin;
+			float _pad;
+			//vec3 lightColor;
+			//float lightIntensity;
+			vec4 lightColor; // .a is intensity; this way it also works on OSX...
+			// (otherwise lightIntensity always contained 1 there)
+		};
+
+		layout (std140) uniform uniLights
 		{
-			float depth = gl_FragCoord.z / gl_FragCoord.w;
-			float d = fogColor.w * depth;
-			float fogFactor = 1.0 - exp(-(d * d));
-			outColor.rgb = mix(outColor.rgb, fogColor.rgb, fogFactor);
-		}
+			DynLight dynLights[128]; // optech2: must match MAX_DLIGHTS
+			uint numDynLights;
+			uint _pad1; uint _pad2; uint _pad3; // FFS, AMD!
+		};
 
-		outColor.a = 1; // lightmaps aren't used with translucent surfaces
-	});
+		uniform sampler2D tex;
 
-static const char *fragmentSrc3Dcolor = MULTILINE_STRING(
+		uniform sampler2D lightmap0;
+		uniform sampler2D lightmap1;
+		uniform sampler2D lightmap2;
+		uniform sampler2D lightmap3;
 
-	// it gets attributes and uniforms from fragmentCommon3D
+		uniform vec4 lmScales[4];
 
-	void main() {
-		vec4 texel = color;
+		in vec2 passLMcoord;
+		in vec3 passWorldCoord;
+		in vec3 passNormal;
+		flat in uvec4 passLightFlags;
 
-		// apply gamma correction and intensity
-		// texel.rgb *= intensity; TODO: use intensity here? (this is used for beams)
-		outColor.rgb = pow(texel.rgb, vec3(gamma));
-
-		// Apply fog if enabled
-		if (fogColor.w > 0.0)
+		void main()
 		{
-			float depth = gl_FragCoord.z / gl_FragCoord.w;
-			float d = fogColor.w * depth;
-			float fogFactor = 1.0 - exp(-(d * d));
-			outColor.rgb = mix(outColor.rgb, fogColor.rgb, fogFactor);
+			vec4 texel = texture(tex, passTexCoord);
+
+			// apply intensity
+			texel.rgb *= intensity;
+
+			// apply lightmap
+			vec4 lmTex = texture(lightmap0, passLMcoord) * lmScales[0];
+			lmTex     += texture(lightmap1, passLMcoord) * lmScales[1];
+			lmTex     += texture(lightmap2, passLMcoord) * lmScales[2];
+			lmTex     += texture(lightmap3, passLMcoord) * lmScales[3];
+
+			// optech2: every light is tested below (no per-surface light bits)
+			{
+				// TODO: or is hardcoding 32 better?
+				for (uint i=0u; i<numDynLights; ++i)
+				{
+					// I made the following up, it's probably not too cool..
+					// it basically checks if the light is on the right side of the surface
+					// and, if it is, sets intensity according to distance between light and pixel on surface
+
+					// optech2: which lights reach this surface is decided here, as the
+					// CPU's R_MarkLights did: in front of the surface and within the
+					// light's intensity less DLIGHT_CUTOFF (64) of its plane. A lit
+					// surface needs no per-frame light bits and stays in the static buffer.
+					float intens = dynLights[i].lightColor.a;
+
+					vec3 lightToPos = dynLights[i].lightOrigin - passWorldCoord;
+					float planeDist = dot(lightToPos, passNormal);
+
+					if (planeDist < 0.0 || planeDist > intens - 64.0)  continue;
+
+					float distLightToPos = length(lightToPos);
+					float fact = max(0.0, intens - distLightToPos - 52.0);
+
+					// move the light source a bit further above the surface
+					// => helps if the lightsource is so close to the surface (e.g. grenades, rockets)
+					//    that the dot product below would return 0
+					// (light sources that are below the surface are filtered out by lightFlags)
+					lightToPos += passNormal*32.0;
+
+					// also factor in angle between light and point on surface
+					fact *= max(0.0, dot(passNormal, normalize(lightToPos)));
+
+
+					lmTex.rgb += dynLights[i].lightColor.rgb * fact * (1.0/256.0);
+				}
+			}
+
+			lmTex.rgb *= overbrightbits;
+			outColor = lmTex*texel;
+			outColor.rgb = pow(outColor.rgb, vec3(gamma)); // apply gamma correction to result
+
+			// Apply fog if enabled
+			if (fogColor.w > 0.0)
+			{
+				float depth = gl_FragCoord.z / gl_FragCoord.w;
+				float d = fogColor.w * depth;
+				float fogFactor = 1.0 - exp(-(d * d));
+				outColor.rgb = mix(outColor.rgb, fogColor.rgb, fogFactor);
+			}
+
+			outColor.a = 1.0; // lightmaps aren't used with translucent surfaces
 		}
+);
 
-		outColor.a = texel.a; // I think alpha shouldn't be modified by gamma and intensity
-	});
+static const char* fragmentSrc3DlmNoColor = MULTILINE_STRING(
 
-static const char *fragmentSrc3Dsky = MULTILINE_STRING(
+		// it gets attributes and uniforms from fragmentCommon3D
 
-	// it gets attributes and uniforms from fragmentCommon3D
+		struct DynLight { // gl3UniDynLight in C
+			vec3 lightOrigin;
+			float _pad;
+			//vec3 lightColor;
+			//float lightIntensity;
+			vec4 lightColor; // .a is intensity; this way it also works on OSX...
+			// (otherwise lightIntensity always contained 1 there)
+		};
 
-	uniform sampler2D tex;
-
-	void main() {
-		vec4 texel = texture(tex, passTexCoord);
-
-		// TODO: something about GL_BLEND vs GL_ALPHATEST etc
-
-		// apply gamma correction
-		// texel.rgb *= intensity; // TODO: really no intensity for sky?
-		outColor.rgb = pow(texel.rgb, vec3(gamma));
-
-		// Apply fog if enabled
-		if (fogColor.w > 0.0)
+		layout (std140) uniform uniLights
 		{
-			float depth = gl_FragCoord.z / gl_FragCoord.w;
-			float d = fogColor.w * depth;
-			float fogFactor = 1.0 - exp(-(d * d));
-			outColor.rgb = mix(outColor.rgb, fogColor.rgb, fogFactor);
-		}
+			DynLight dynLights[128]; // optech2: must match MAX_DLIGHTS
+			uint numDynLights;
+			uint _pad1; uint _pad2; uint _pad3; // FFS, AMD!
+		};
 
-		outColor.a = texel.a * alpha; // I think alpha shouldn't be modified by gamma and intensity
-	});
+		uniform sampler2D tex;
 
-static const char *fragmentSrc3Dsprite = MULTILINE_STRING(
+		uniform sampler2D lightmap0;
+		uniform sampler2D lightmap1;
+		uniform sampler2D lightmap2;
+		uniform sampler2D lightmap3;
 
-	// it gets attributes and uniforms from fragmentCommon3D
+		uniform vec4 lmScales[4];
 
-	uniform sampler2D tex;
+		in vec2 passLMcoord;
+		in vec3 passWorldCoord;
+		in vec3 passNormal;
+		flat in uvec4 passLightFlags;
 
-	void main() {
-		vec4 texel = texture(tex, passTexCoord);
-
-		// apply gamma correction and intensity
-		texel.rgb *= intensity;
-		outColor.rgb = pow(texel.rgb, vec3(gamma));
-
-		// Apply fog if enabled
-		if (fogColor.w > 0.0)
+		void main()
 		{
-			float depth = gl_FragCoord.z / gl_FragCoord.w;
-			float d = fogColor.w * depth;
-			float fogFactor = 1.0 - exp(-(d * d));
-			outColor.rgb = mix(outColor.rgb, fogColor.rgb, fogFactor);
+			vec4 texel = texture(tex, passTexCoord);
+
+			// apply intensity
+			texel.rgb *= intensity;
+
+			// apply lightmap
+			vec4 lmTex = texture(lightmap0, passLMcoord) * lmScales[0];
+			lmTex     += texture(lightmap1, passLMcoord) * lmScales[1];
+			lmTex     += texture(lightmap2, passLMcoord) * lmScales[2];
+			lmTex     += texture(lightmap3, passLMcoord) * lmScales[3];
+
+			// optech2: every light is tested below (no per-surface light bits)
+			{
+				// TODO: or is hardcoding 32 better?
+				for (uint i=0u; i<numDynLights; ++i)
+				{
+					// I made the following up, it's probably not too cool..
+					// it basically checks if the light is on the right side of the surface
+					// and, if it is, sets intensity according to distance between light and pixel on surface
+
+					// optech2: which lights reach this surface is decided here, as the
+					// CPU's R_MarkLights did: in front of the surface and within the
+					// light's intensity less DLIGHT_CUTOFF (64) of its plane. A lit
+					// surface needs no per-frame light bits and stays in the static buffer.
+					float intens = dynLights[i].lightColor.a;
+
+					vec3 lightToPos = dynLights[i].lightOrigin - passWorldCoord;
+					float planeDist = dot(lightToPos, passNormal);
+
+					if (planeDist < 0.0 || planeDist > intens - 64.0)  continue;
+
+					float distLightToPos = length(lightToPos);
+					float fact = max(0.0, intens - distLightToPos - 52.0);
+
+					// move the light source a bit further above the surface
+					// => helps if the lightsource is so close to the surface (e.g. grenades, rockets)
+					//    that the dot product below would return 0
+					// (light sources that are below the surface are filtered out by lightFlags)
+					lightToPos += passNormal*32.0;
+
+					// also factor in angle between light and point on surface
+					fact *= max(0.0, dot(passNormal, normalize(lightToPos)));
+
+
+					lmTex.rgb += dynLights[i].lightColor.rgb * fact * (1.0/256.0);
+				}
+			}
+
+			// turn lightcolor into grey for gl3_colorlight 0
+			lmTex.rgb = vec3(0.333 * (lmTex.r+lmTex.g+lmTex.b));
+
+			lmTex.rgb *= overbrightbits;
+			outColor = lmTex*texel;
+			outColor.rgb = pow(outColor.rgb, vec3(gamma)); // apply gamma correction to result
+
+			// Apply fog if enabled
+			if (fogColor.w > 0.0)
+			{
+				float depth = gl_FragCoord.z / gl_FragCoord.w;
+				float d = fogColor.w * depth;
+				float fogFactor = 1.0 - exp(-(d * d));
+				outColor.rgb = mix(outColor.rgb, fogColor.rgb, fogFactor);
+			}
+
+			outColor.a = 1; // lightmaps aren't used with translucent surfaces
 		}
+);
 
-		outColor.a = texel.a * alpha; // I think alpha shouldn't be modified by gamma and intensity
-	});
+static const char* fragmentSrc3Dcolor = MULTILINE_STRING(
 
-static const char *fragmentSrc3DspriteAlpha = MULTILINE_STRING(
+		// it gets attributes and uniforms from fragmentCommon3D
 
-	// it gets attributes and uniforms from fragmentCommon3D
-
-	uniform sampler2D tex;
-
-	void main() {
-		vec4 texel = texture(tex, passTexCoord);
-
-		if (texel.a <= 0.666)
-			discard;
-
-		// apply gamma correction and intensity
-		texel.rgb *= intensity;
-		outColor.rgb = pow(texel.rgb, vec3(gamma));
-
-		// Apply fog if enabled
-		if (fogColor.w > 0.0)
+		void main()
 		{
-			float depth = gl_FragCoord.z / gl_FragCoord.w;
-			float d = fogColor.w * depth;
-			float fogFactor = 1.0 - exp(-(d * d));
-			outColor.rgb = mix(outColor.rgb, fogColor.rgb, fogFactor);
+			vec4 texel = color;
+
+			// apply gamma correction and intensity
+			// texel.rgb *= intensity; TODO: use intensity here? (this is used for beams)
+			outColor.rgb = pow(texel.rgb, vec3(gamma));
+
+			// Apply fog if enabled
+			if (fogColor.w > 0.0)
+			{
+				float depth = gl_FragCoord.z / gl_FragCoord.w;
+				float d = fogColor.w * depth;
+				float fogFactor = 1.0 - exp(-(d * d));
+				outColor.rgb = mix(outColor.rgb, fogColor.rgb, fogFactor);
+			}
+
+			outColor.a = texel.a; // I think alpha shouldn't be modified by gamma and intensity
 		}
+);
 
-		// outColor.a = texel.a*alpha; // I think alpha shouldn't be modified by gamma and intensity
-		outColor.a = texel.a; // I think in this case alpha from uni3d shouldn't be used
-	});
+static const char* fragmentSrc3Dsky = MULTILINE_STRING(
 
-static const char *vertexSrc3Dwater = MULTILINE_STRING(
+		// it gets attributes and uniforms from fragmentCommon3D
 
-	// it gets attributes and uniforms from vertexCommon3D
-	void main() {
-		passTexCoord = texCoord;
+		uniform sampler2D tex;
 
-		gl_Position = transProjView * transModel * vec4(position, 1.0);
-	});
-
-static const char *vertexSrcAlias = MULTILINE_STRING(
-
-	// it gets attributes and uniforms from vertexCommon3D
-
-	out vec4 passColor;
-	out vec3 passWorldPos; // optech2: for the effect shaders
-
-	void main() {
-		passColor = vertColor * overbrightbits;
-		passTexCoord = texCoord;
-		vec4 world = transModel * vec4(position, 1.0);
-		passWorldPos = world.xyz;
-		gl_Position = transProjView * world;
-	});
-
-static const char *fragmentSrcAlias = MULTILINE_STRING(
-
-	// it gets attributes and uniforms from fragmentCommon3D
-
-	uniform sampler2D tex;
-
-	in vec4 passColor;
-	in vec3 passWorldPos; // optech2
-
-	void main() {
-		vec4 texel = texture(tex, passTexCoord);
-
-		// apply gamma correction and intensity
-		texel.rgb *= intensity;
-		texel.a *= alpha; // is alpha even used here?
-		vec4 light = min(vec4(1.5), passColor);
-
-		// optech2: cel shading: the light in a few flat steps, its colour kept
-		if (celBands >= 1.0)
+		void main()
 		{
-			float brightest = max(max(light.r, light.g), light.b);
-			float stepped = 1.5 * ceil(brightest / 1.5 * celBands) / celBands;
-			light.rgb *= (brightest > 0.0) ? stepped / brightest : 0.0;
+			vec4 texel = texture(tex, passTexCoord);
+
+			// TODO: something about GL_BLEND vs GL_ALPHATEST etc
+
+			// apply gamma correction
+			// texel.rgb *= intensity; // TODO: really no intensity for sky?
+			outColor.rgb = pow(texel.rgb, vec3(gamma));
+
+			// Apply fog if enabled
+			if (fogColor.w > 0.0)
+			{
+				float depth = gl_FragCoord.z / gl_FragCoord.w;
+				float d = fogColor.w * depth;
+				float fogFactor = 1.0 - exp(-(d * d));
+				outColor.rgb = mix(outColor.rgb, fogColor.rgb, fogFactor);
+			}
+
+			outColor.a = texel.a*alpha; // I think alpha shouldn't be modified by gamma and intensity
 		}
+);
 
-		texel *= light;
+static const char* fragmentSrc3Dsprite = MULTILINE_STRING(
 
-		// optech2: an effect the game put on this entity (frozen, burning...)
-		texel.rgb = ModelFx(texel.rgb, passWorldPos, fxViewOrigin.xyz, fx, fxColor.rgb);
+		// it gets attributes and uniforms from fragmentCommon3D
 
-		outColor.rgb = pow(texel.rgb, vec3(gamma));
+		uniform sampler2D tex;
 
-		// Apply fog if enabled
-		if (fogColor.w > 0.0)
+		void main()
 		{
-			float depth = gl_FragCoord.z / gl_FragCoord.w;
-			float d = fogColor.w * depth;
-			float fogFactor = 1.0 - exp(-(d * d));
-			outColor.rgb = mix(outColor.rgb, fogColor.rgb, fogFactor);
+			vec4 texel = texture(tex, passTexCoord);
+
+			// apply gamma correction and intensity
+			texel.rgb *= intensity;
+			outColor.rgb = pow(texel.rgb, vec3(gamma));
+
+			// Apply fog if enabled
+			if (fogColor.w > 0.0)
+			{
+				float depth = gl_FragCoord.z / gl_FragCoord.w;
+				float d = fogColor.w * depth;
+				float fogFactor = 1.0 - exp(-(d * d));
+				outColor.rgb = mix(outColor.rgb, fogColor.rgb, fogFactor);
+			}
+
+			outColor.a = texel.a*alpha; // I think alpha shouldn't be modified by gamma and intensity
 		}
+);
 
-		outColor.a = texel.a; // I think alpha shouldn't be modified by gamma and intensity
-	});
+static const char* fragmentSrc3DspriteAlpha = MULTILINE_STRING(
 
-static const char *fragmentSrcAliasColor = MULTILINE_STRING(
+		// it gets attributes and uniforms from fragmentCommon3D
 
-	// it gets attributes and uniforms from fragmentCommon3D
+		uniform sampler2D tex;
 
-	in vec4 passColor;
-	in vec3 passWorldPos; // optech2
-
-	void main() {
-		vec4 texel = passColor;
-
-		// apply gamma correction and intensity
-		// texel.rgb *= intensity; // TODO: color-only rendering probably shouldn't use intensity?
-		texel.a *= alpha; // is alpha even used here?
-
-		// optech2: the shield's bubble on a shell (model_fx.glsl)
-		texel.rgb = ModelFx(texel.rgb, passWorldPos, fxViewOrigin.xyz, fx, fxColor.rgb);
-		outColor.rgb = pow(texel.rgb, vec3(gamma));
-
-		// Apply fog if enabled
-		if (fogColor.w > 0.0)
+		void main()
 		{
-			float depth = gl_FragCoord.z / gl_FragCoord.w;
-			float d = fogColor.w * depth;
-			float fogFactor = 1.0 - exp(-(d * d));
-			outColor.rgb = mix(outColor.rgb, fogColor.rgb, fogFactor);
+			vec4 texel = texture(tex, passTexCoord);
+
+			if (texel.a <= 0.666)
+				discard;
+
+			// apply gamma correction and intensity
+			texel.rgb *= intensity;
+			outColor.rgb = pow(texel.rgb, vec3(gamma));
+
+			// Apply fog if enabled
+			if (fogColor.w > 0.0)
+			{
+				float depth = gl_FragCoord.z / gl_FragCoord.w;
+				float d = fogColor.w * depth;
+				float fogFactor = 1.0 - exp(-(d * d));
+				outColor.rgb = mix(outColor.rgb, fogColor.rgb, fogFactor);
+			}
+
+			//outColor.a = texel.a*alpha; // I think alpha shouldn't be modified by gamma and intensity
+			outColor.a = texel.a; // I think in this case alpha from uni3d shouldn't be used
 		}
+);
 
-		outColor.a = texel.a; // I think alpha shouldn't be modified by gamma and intensity
-	});
+static const char* vertexSrc3Dwater = MULTILINE_STRING(
 
-static const char *vertexSrcParticles = MULTILINE_STRING(
-
-	// it gets attributes and uniforms from vertexCommon3D
-
-	out vec4 passColor;
-
-	void main() {
-		passColor = vertColor;
-		gl_Position = transProjView * transModel * vec4(position, 1.0);
-
-		// abusing texCoord for pointSize, pointDist for particles
-		float pointDist = texCoord.y * 0.1; // with factor 0.1 it looks good.
-
-		gl_PointSize = texCoord.x / pointDist;
-	});
-
-static const char *fragmentSrcParticles = MULTILINE_STRING(
-
-	// it gets attributes and uniforms from fragmentCommon3D
-
-	in vec4 passColor;
-
-	void main() {
-		vec2 offsetFromCenter = 2.0 * (gl_PointCoord - vec2(0.5, 0.5)); // normalize so offset is between 0 and 1 instead 0 and 0.5
-		float distSquared = dot(offsetFromCenter, offsetFromCenter);
-		if (distSquared > 1.0) // this makes sure the particle is round
-			discard;
-
-		vec4 texel = passColor;
-
-		// apply gamma correction and intensity
-		// texel.rgb *= intensity; TODO: intensity? Probably not?
-		outColor.rgb = pow(texel.rgb, vec3(gamma));
-
-		// Apply fog if enabled
-		if (fogColor.w > 0.0)
+		// it gets attributes and uniforms from vertexCommon3D
+		void main()
 		{
-			float depth = gl_FragCoord.z / gl_FragCoord.w;
-			float d = fogColor.w * depth;
-			float fogFactor = 1.0 - exp(-(d * d));
-			outColor.rgb = mix(outColor.rgb, fogColor.rgb, fogFactor);
+			passTexCoord = texCoord;
+
+			gl_Position = transProjView * transModel * vec4(position, 1.0);
 		}
+);
 
-		// I want the particles to fade out towards the edge, the following seems to look nice
-		texel.a *= min(1.0, particleFadeFactor * (1.0 - distSquared));
+static const char* vertexSrcAlias = MULTILINE_STRING(
 
-		outColor.a = texel.a; // I think alpha shouldn't be modified by gamma and intensity
-	});
+		// it gets attributes and uniforms from vertexCommon3D
 
-static const char *fragmentSrcParticlesSquare = MULTILINE_STRING(
+		out vec4 passColor;
+		out vec3 passWorldPos; // optech2: for the effect shaders
 
-	// it gets attributes and uniforms from fragmentCommon3D
-
-	in vec4 passColor;
-
-	void main() {
-		// outColor = passColor;
-		// so far we didn't use gamma correction for square particles, but this way
-		// uniCommon is referenced so hopefully Intels Ivy Bridge HD4000 GPU driver
-		// for Windows stops shitting itself (see https://github.com/yquake2/yquake2/issues/391)
-		outColor.rgb = pow(passColor.rgb, vec3(gamma));
-
-		// Apply fog if enabled
-		if (fogColor.w > 0.0)
+		void main()
 		{
-			float depth = gl_FragCoord.z / gl_FragCoord.w;
-			float d = fogColor.w * depth;
-			float fogFactor = 1.0 - exp(-(d * d));
-			outColor.rgb = mix(outColor.rgb, fogColor.rgb, fogFactor);
+			passColor = vertColor*overbrightbits;
+			passTexCoord = texCoord;
+			vec4 world = transModel * vec4(position, 1.0);
+			passWorldPos = world.xyz;
+			gl_Position = transProjView * world;
 		}
+);
 
-		outColor.a = passColor.a;
-	});
+static const char* fragmentSrcAlias = MULTILINE_STRING(
 
-static const char *vertexBloomSrcFullScreen = MULTILINE_STRING(
+		// it gets attributes and uniforms from fragmentCommon3D
 
-	in vec2 position; // GL4_ATTRIB_POSITION
-	in vec2 texCoord; // GL4_ATTRIB_TEXCOORD
+		uniform sampler2D tex;
 
-	layout(std140) uniform uni2D {
-		mat4 trans;
-	};
+		in vec4 passColor;
+		in vec3 passWorldPos; // optech2
 
-	out vec2 passTexCoord;
-
-	void main() {
-		gl_Position = trans * vec4(position, 0.0, 1.0);
-		passTexCoord = texCoord;
-	});
-
-static const char *fragmentBloomBright = MULTILINE_STRING(
-
-	in vec2 passTexCoord;
-
-	uniform sampler2D tex;
-	uniform float threshold;
-
-	out vec4 outColor;
-
-	void main() {
-		vec3 c = texture(tex, passTexCoord).rgb;
-		float lum = max(max(c.r, c.g), c.b);
-
-		if (lum > threshold)
+		void main()
 		{
-			outColor = vec4(c, 1.0);
+			vec4 texel = texture(tex, passTexCoord);
+
+			// apply gamma correction and intensity
+			texel.rgb *= intensity;
+			texel.a *= alpha; // is alpha even used here?
+			vec4 light = min(vec4(1.5), passColor);
+
+			// optech2: cel shading: the light in a few flat steps, its colour kept
+			if (celBands >= 1.0)
+			{
+				float brightest = max(max(light.r, light.g), light.b);
+				float stepped = 1.5 * ceil(brightest / 1.5 * celBands) / celBands;
+				light.rgb *= (brightest > 0.0) ? stepped / brightest : 0.0;
+			}
+
+			texel *= light;
+
+			// optech2: an effect the game put on this entity (frozen, burning...)
+			texel.rgb = ModelFx(texel.rgb, passWorldPos, fxViewOrigin.xyz, fx, fxColor.rgb);
+
+			outColor.rgb = pow(texel.rgb, vec3(gamma));
+
+			// Apply fog if enabled
+			if (fogColor.w > 0.0)
+			{
+				float depth = gl_FragCoord.z / gl_FragCoord.w;
+				float d = fogColor.w * depth;
+				float fogFactor = 1.0 - exp(-(d * d));
+				outColor.rgb = mix(outColor.rgb, fogColor.rgb, fogFactor);
+			}
+
+			outColor.a = texel.a; // I think alpha shouldn't be modified by gamma and intensity
 		}
-		else
+);
+
+static const char* fragmentSrcAliasColor = MULTILINE_STRING(
+
+		// it gets attributes and uniforms from fragmentCommon3D
+
+		in vec4 passColor;
+		in vec3 passWorldPos; // optech2
+
+		void main()
 		{
-			outColor = vec4(0.0, 0.0, 0.0, 1.0);
+			vec4 texel = passColor;
+
+			// apply gamma correction and intensity
+			// texel.rgb *= intensity; // TODO: color-only rendering probably shouldn't use intensity?
+			texel.a *= alpha; // is alpha even used here?
+
+			// optech2: the shield's bubble on a shell (model_fx.glsl)
+			texel.rgb = ModelFx(texel.rgb, passWorldPos, fxViewOrigin.xyz, fx, fxColor.rgb);
+			outColor.rgb = pow(texel.rgb, vec3(gamma));
+
+			// Apply fog if enabled
+			if (fogColor.w > 0.0)
+			{
+				float depth = gl_FragCoord.z / gl_FragCoord.w;
+				float d = fogColor.w * depth;
+				float fogFactor = 1.0 - exp(-(d * d));
+				outColor.rgb = mix(outColor.rgb, fogColor.rgb, fogFactor);
+			}
+
+			outColor.a = texel.a; // I think alpha shouldn't be modified by gamma and intensity
 		}
-	});
+);
 
-static const char *fragmentBloomBlur = MULTILINE_STRING(
+static const char* vertexSrcParticles = MULTILINE_STRING(
 
-	in vec2 passTexCoord;
+		// it gets attributes and uniforms from vertexCommon3D
 
-	uniform sampler2D tex;
-	uniform vec2 dir;
+		out vec4 passColor;
 
-	out vec4 outColor;
+		void main()
+		{
+			passColor = vertColor;
+			gl_Position = transProjView * transModel * vec4(position, 1.0);
 
-	void main() {
-		vec3 sum = vec3(0.0);
+			// abusing texCoord for pointSize, pointDist for particles
+			float pointDist = texCoord.y*0.1; // with factor 0.1 it looks good.
 
-		float w0 = 0.204164;
-		float w1 = 0.304005;
-		float w2 = 0.093913;
-		float w3 = 0.010381;
-		float w4 = 0.000489;
+			gl_PointSize = texCoord.x/pointDist;
+		}
+);
 
-		sum += texture(tex, passTexCoord).rgb * w0;
-		sum += texture(tex, passTexCoord + dir * 1.0).rgb * w1;
-		sum += texture(tex, passTexCoord - dir * 1.0).rgb * w1;
-		sum += texture(tex, passTexCoord + dir * 2.0).rgb * w2;
-		sum += texture(tex, passTexCoord - dir * 2.0).rgb * w2;
-		sum += texture(tex, passTexCoord + dir * 3.0).rgb * w3;
-		sum += texture(tex, passTexCoord - dir * 3.0).rgb * w3;
-		sum += texture(tex, passTexCoord + dir * 4.0).rgb * w4;
-		sum += texture(tex, passTexCoord - dir * 4.0).rgb * w4;
+static const char* fragmentSrcParticles = MULTILINE_STRING(
 
-		outColor = vec4(sum, 1.0);
-	});
+		// it gets attributes and uniforms from fragmentCommon3D
+
+		in vec4 passColor;
+
+		void main()
+		{
+			vec2 offsetFromCenter = 2.0*(gl_PointCoord - vec2(0.5, 0.5)); // normalize so offset is between 0 and 1 instead 0 and 0.5
+			float distSquared = dot(offsetFromCenter, offsetFromCenter);
+			if (distSquared > 1.0) // this makes sure the particle is round
+				discard;
+
+			vec4 texel = passColor;
+
+			// apply gamma correction and intensity
+			//texel.rgb *= intensity; TODO: intensity? Probably not?
+			outColor.rgb = pow(texel.rgb, vec3(gamma));
+
+			// Apply fog if enabled
+			if (fogColor.w > 0.0)
+			{
+				float depth = gl_FragCoord.z / gl_FragCoord.w;
+				float d = fogColor.w * depth;
+				float fogFactor = 1.0 - exp(-(d * d));
+				outColor.rgb = mix(outColor.rgb, fogColor.rgb, fogFactor);
+			}
+
+			// I want the particles to fade out towards the edge, the following seems to look nice
+			texel.a *= min(1.0, particleFadeFactor*(1.0 - distSquared));
+
+			outColor.a = texel.a; // I think alpha shouldn't be modified by gamma and intensity
+		}
+);
+
+static const char* fragmentSrcParticlesSquare = MULTILINE_STRING(
+
+		// it gets attributes and uniforms from fragmentCommon3D
+
+		in vec4 passColor;
+
+		void main()
+		{
+			// outColor = passColor;
+			// so far we didn't use gamma correction for square particles, but this way
+			// uniCommon is referenced so hopefully Intels Ivy Bridge HD4000 GPU driver
+			// for Windows stops shitting itself (see https://github.com/yquake2/yquake2/issues/391)
+			outColor.rgb = pow(passColor.rgb, vec3(gamma));
+
+			// Apply fog if enabled
+			if (fogColor.w > 0.0)
+			{
+				float depth = gl_FragCoord.z / gl_FragCoord.w;
+				float d = fogColor.w * depth;
+				float fogFactor = 1.0 - exp(-(d * d));
+				outColor.rgb = mix(outColor.rgb, fogColor.rgb, fogFactor);
+			}
+
+			outColor.a = passColor.a;
+		}
+);
+
+static const char* vertexBloomSrcFullScreen = MULTILINE_STRING(
+
+		in vec2 position; // GL4_ATTRIB_POSITION
+		in vec2 texCoord; // GL4_ATTRIB_TEXCOORD
+
+		layout (std140) uniform uni2D
+		{
+			mat4 trans;
+		};
+
+		out vec2 passTexCoord;
+
+		void main()
+		{
+			gl_Position = trans * vec4(position, 0.0, 1.0);
+			passTexCoord = texCoord;
+		}
+);
+
+static const char* fragmentBloomBright = MULTILINE_STRING(
+
+		in vec2 passTexCoord;
+
+		uniform sampler2D tex;
+		uniform float threshold;
+
+		out vec4 outColor;
+
+		void main()
+		{
+			vec3 c = texture(tex, passTexCoord).rgb;
+			float lum = max(max(c.r, c.g), c.b);
+
+			if (lum > threshold)
+			{
+				outColor = vec4(c, 1.0);
+			}
+			else
+			{
+				outColor = vec4(0.0, 0.0, 0.0, 1.0);
+			}
+		}
+);
+
+static const char* fragmentBloomBlur = MULTILINE_STRING(
+
+		in vec2 passTexCoord;
+
+		uniform sampler2D tex;
+		uniform vec2 dir;
+
+		out vec4 outColor;
+
+		void main()
+		{
+			vec3 sum = vec3(0.0);
+
+			float w0 = 0.204164;
+			float w1 = 0.304005;
+			float w2 = 0.093913;
+			float w3 = 0.010381;
+			float w4 = 0.000489;
+
+			sum += texture(tex, passTexCoord               ).rgb * w0;
+			sum += texture(tex, passTexCoord + dir * 1.0   ).rgb * w1;
+			sum += texture(tex, passTexCoord - dir * 1.0   ).rgb * w1;
+			sum += texture(tex, passTexCoord + dir * 2.0   ).rgb * w2;
+			sum += texture(tex, passTexCoord - dir * 2.0   ).rgb * w2;
+			sum += texture(tex, passTexCoord + dir * 3.0   ).rgb * w3;
+			sum += texture(tex, passTexCoord - dir * 3.0   ).rgb * w3;
+			sum += texture(tex, passTexCoord + dir * 4.0   ).rgb * w4;
+			sum += texture(tex, passTexCoord - dir * 4.0   ).rgb * w4;
+
+			outColor = vec4(sum, 1.0);
+		}
+);
 
 #undef MULTILINE_STRING
 
-enum
-{
+enum {
 	GL3_BINDINGPOINT_UNICOMMON,
 	GL3_BINDINGPOINT_UNI2D,
 	GL3_BINDINGPOINT_UNI3D,
@@ -1129,7 +1195,7 @@ enum
 };
 
 static qboolean
-initShader2D(gl3ShaderInfo_t *shaderInfo, const char *vertSrc, const char *fragSrc,
+initShader2D(gl3ShaderInfo_t* shaderInfo, const char* vertSrc, const char* fragSrc,
 	qboolean uniCommonRequired)
 {
 	GLuint shaders2D[2] = {0};
@@ -1187,7 +1253,7 @@ initShader2D(gl3ShaderInfo_t *shaderInfo, const char *vertSrc, const char *fragS
 		if (blockSize != sizeof(gl3state.uniCommonData))
 		{
 			Com_Printf("WARNING: OpenGL driver disagrees with us about UBO size of 'uniCommon': %i vs %i\n",
-				blockSize, (int)sizeof(gl3state.uniCommonData));
+					blockSize, (int)sizeof(gl3state.uniCommonData));
 
 			goto err_cleanup;
 		}
@@ -1242,11 +1308,11 @@ err_cleanup:
 }
 
 static qboolean
-initShader3D(gl3ShaderInfo_t *shaderInfo, const char *vertSrc, const char *fragSrc)
+initShader3D(gl3ShaderInfo_t* shaderInfo, const char* vertSrc, const char* fragSrc)
 {
 	GLuint shaders3D[2] = {0};
 	GLuint prog = 0;
-	int i = 0;
+	int i=0;
 
 	if (shaderInfo->shaderProgram != 0)
 	{
@@ -1259,8 +1325,7 @@ initShader3D(gl3ShaderInfo_t *shaderInfo, const char *vertSrc, const char *fragS
 	shaderInfo->uniVblend = -1;
 
 	shaders3D[0] = CompileShader(GL_VERTEX_SHADER, vertexCommon3D, vertSrc);
-	if (shaders3D[0] == 0)
-		return false;
+	if (shaders3D[0] == 0)  return false;
 
 	shaders3D[1] = CompileShader(GL_FRAGMENT_SHADER, fragmentCommon3D, fragSrc);
 	if (shaders3D[1] == 0)
@@ -1346,13 +1411,13 @@ initShader3D(gl3ShaderInfo_t *shaderInfo, const char *vertSrc, const char *fragS
 
 	// ..  and the 4 lightmap texture use GL_TEXTURE1..4
 	char lmName[10] = "lightmapX";
-	for (i = 0; i < 4; ++i)
+	for (i=0; i<4; ++i)
 	{
-		lmName[8] = '0' + i;
+		lmName[8] = '0'+i;
 		GLint lmLoc = glGetUniformLocation(prog, lmName);
 		if (lmLoc != -1)
 		{
-			glUniform1i(lmLoc, i + 1); // lightmap0 belongs to GL_TEXTURE1, lightmap1 to GL_TEXTURE2 etc
+			glUniform1i(lmLoc, i+1); // lightmap0 belongs to GL_TEXTURE1, lightmap1 to GL_TEXTURE2 etc
 		}
 	}
 
@@ -1362,8 +1427,7 @@ initShader3D(gl3ShaderInfo_t *shaderInfo, const char *vertSrc, const char *fragS
 	{
 		shaderInfo->lmScales[0] = HMM_Vec4(1.0f, 1.0f, 1.0f, 1.0f);
 
-		for (i = 1; i < 4; ++i)
-			shaderInfo->lmScales[i] = HMM_Vec4(0.0f, 0.0f, 0.0f, 0.0f);
+		for (i=1; i<4; ++i)  shaderInfo->lmScales[i] = HMM_Vec4(0.0f, 0.0f, 0.0f, 0.0f);
 
 		glUniform4fv(lmScalesLoc, 4, shaderInfo->lmScales[0].Elements);
 	}
@@ -1389,10 +1453,9 @@ err_cleanup:
 	return false;
 }
 
-static void
-initUBOs(void)
+static void initUBOs(void)
 {
-	gl3state.uniCommonData.gamma = 1.0f / vid_gamma->value;
+	gl3state.uniCommonData.gamma = 1.0f/vid_gamma->value;
 	gl3state.uniCommonData.intensity = gl3_intensity->value;
 	gl3state.uniCommonData.intensity2D = gl3_intensity_2D->value;
 	gl3state.uniCommonData.color = HMM_Vec4(1, 1, 1, 1);
@@ -1487,9 +1550,8 @@ createShaders(void)
 		return false;
 	}
 
-	const char *lightmappedFrag = (gl3_colorlight->value == 0.0f)
-									  ? fragmentSrc3DlmNoColor
-									  : fragmentSrc3Dlm;
+	const char* lightmappedFrag = (gl3_colorlight->value == 0.0f)
+	                               ? fragmentSrc3DlmNoColor : fragmentSrc3Dlm;
 
 	if (!initShader3D(&gl3state.si3Dlm, vertexSrc3Dlm, lightmappedFrag))
 	{
@@ -1596,7 +1658,7 @@ createShaders(void)
 	/* optech2: GPU model animation's programs, with the same fragment shaders */
 	GL3_GpuModel_InitShaders(initShader3D, aliasFragment ? aliasFragment : fragmentSrcAlias, aliasColorFragment);
 
-	const char *particleFrag = fragmentSrcParticles;
+	const char* particleFrag = fragmentSrcParticles;
 	if (gl3_particle_square->value != 0.0f)
 	{
 		particleFrag = fragmentSrcParticlesSquare;
@@ -1621,11 +1683,10 @@ GL3_InitShaders(void)
 	return createShaders();
 }
 
-static void
-deleteShaders(void)
+static void deleteShaders(void)
 {
 	const gl3ShaderInfo_t siZero = {0};
-	for (gl3ShaderInfo_t *si = &gl3state.si2D; si <= &gl3state.siParticle; ++si)
+	for (gl3ShaderInfo_t* si = &gl3state.si2D; si <= &gl3state.siParticle; ++si)
 	{
 		if (si->shaderProgram != 0)
 		{
@@ -1686,14 +1747,14 @@ updateUBO(GLuint ubo, GLsizeiptr size, const void *data)
 	// AMD open source linux (R3 370) is also slower here (not as bad as OSX though)
 	// intel linux doesn't seem to care either (maybe 3% faster, but that might be imagination)
 	// AMD Windows legacy driver (Radeon HD 6950) doesn't care, all 3 alternatives seem to be equally fast
-	// glBufferData(GL_UNIFORM_BUFFER, size, NULL, GL_DYNAMIC_DRAW); // orphan
+	//glBufferData(GL_UNIFORM_BUFFER, size, NULL, GL_DYNAMIC_DRAW); // orphan
 	glBufferSubData(GL_UNIFORM_BUFFER, 0, size, data);
 #else
 	// with my current nvidia-driver (GTX 770, 375.39), the following *really* makes it slower. (<140fps instead of ~850)
 	// on OSX (Intel Haswell Iris Pro, OSX 10.11) this is fastest (~500fps instead of ~470)
 	// on Linux/intel (Ivy Bridge HD-4000, Linux 4.4) this might be a tiny bit faster than the alternatives..
 	glBufferData(GL_UNIFORM_BUFFER, size, NULL, GL_DYNAMIC_DRAW); // orphan
-	GLvoid *ptr = glMapBuffer(GL_UNIFORM_BUFFER, GL_WRITE_ONLY);
+	GLvoid* ptr = glMapBuffer(GL_UNIFORM_BUFFER, GL_WRITE_ONLY);
 	memcpy(ptr, data, size);
 	glUnmapBuffer(GL_UNIFORM_BUFFER);
 #endif
