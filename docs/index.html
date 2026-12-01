@@ -87,7 +87,7 @@
           language, and achievements.</p>
       </li>
       <li class="milestone later">
-        <span class="id">M3</span><h3>Multi-threaded renderer</h3><span class="status">NEXT</span>
+        <span class="id">M3</span><h3>Multi-threaded renderer</h3><span class="status">IN PROGRESS</span>
         <p>Vulkan as the flagship and OpenGL 3 for compatibility, both drawn from a frontend on its own thread
           (after the Doom 3 BFG design). Fixes Vulkan's speed on big maps, and adds frame pacing, FreeSync-aware
           frame caps, FSR 1 upscaling and a new video menu.</p>
@@ -108,6 +108,63 @@
       </li>
     </ol>
     <p class="roadmap-link"><a href="roadmap.html">Full roadmap, task by task &rarr;</a></p>
+  </div>
+</section>
+
+<section id="m3-coming">
+  <div class="wrap">
+    <h2>Coming in the next preview</h2>
+    <p class="lead">M3 is under way on <code>main</code>: two renderers, a much faster Vulkan, modern display options,
+      AMD FSR 1, cel shading and a new video menu.</p>
+    <div class="features">
+      <div class="feature">
+        <h3>Vulkan and OpenGL 3</h3>
+        <p>Two renderers from here on. Vulkan, the flagship, now keeps the whole world on the GPU and only sends what
+          to draw each frame: Call of the Machine's mgu2m1 went from 36 to about 1000 frames a second, and its worst
+          dips in play from 45 to 400. The in-game editor runs on both. The old OpenGL 1.4, 4.6 and ES renderers are
+          retired; old settings start OpenGL 3.</p>
+      </div>
+      <div class="feature">
+        <h3>Display options</h3>
+        <p>A frame pacer that sleeps instead of spinning (a capped game no longer burns a CPU core), vertical sync
+          off, on, adaptive or mailbox, an automatic frame cap that stays just under a FreeSync or G-Sync display's
+          refresh, a lower cap while the window is in the background, and AMD Anti-Lag 2 on Vulkan.</p>
+      </div>
+      <div class="feature">
+        <h3>AMD FSR 1 and sharpening</h3>
+        <p>Draw the 3D view at a lower render scale and let AMD's FidelityFX Super Resolution 1 scale it back up with
+          clean edges, on Vulkan and OpenGL 3, plus its contrast adaptive sharpening at any scale. Or pick nearest for
+          big square pixels.</p>
+      </div>
+      <div class="feature">
+        <h3>Cel shading</h3>
+        <p>A comic book look: dark outlines on models and world edges, and models lit in a few flat steps. Line
+          width and the number of steps are settings, and a game can turn it on by default.</p>
+      </div>
+      <div class="feature">
+        <h3>A new video menu</h3>
+        <p>Five pages (display, quality, upscaling, performance, advanced) and presets from low to ultra, plus
+          classic: the original look at today's speed. Every option says what it does, and options that can't work
+          right now are dimmed with the reason.</p>
+      </div>
+    </div>
+    <div class="gallery" style="margin-top:16px">
+      <figure class="wide">
+        <a href="assets/img/m3-cel.jpg"><img src="assets/img/m3-cel.jpg" width="1120" height="400" loading="lazy"
+          alt="The same view of base1 twice: plain on the left, cel shaded on the right with black outlines on the gun, the window frame and a barrel"></a>
+        <figcaption>Cel shading off and on (Vulkan).</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/m3-fsr1.jpg"><img src="assets/img/m3-fsr1.jpg" width="1400" height="1040" loading="lazy"
+          alt="Four zoomed crops of the same view: native, half resolution with nearest pixels, half resolution with AMD FSR 1, and FSR 1 with sharpening"></a>
+        <figcaption>Native, half resolution with nearest, with FSR 1, with FSR 1 and sharpening.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/m3-video-menu.jpg"><img src="assets/img/m3-video-menu.jpg" width="1280" height="720" loading="lazy"
+          alt="The new video menu's upscaling page: preset, page, render scale, a dimmed upscaler row, and sharpening"></a>
+        <figcaption>The upscaling page: the upscaler is dimmed at full render scale.</figcaption>
+      </figure>
+    </div>
   </div>
 </section>
 

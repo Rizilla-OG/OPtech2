@@ -57,7 +57,7 @@ Early days. Each milestone builds on the formats the one before it settles. The 
 | **M0 Foundation**: one-command build, screenshot regression check, benchmark | Done |
 | **M1 Remove limits**: 60 Hz server tick, 8192 entities, maps past +-4096 units (extended QBSP, BSPX lightmaps), packet splitting, IQM models, true-color textures, more sound formats, saves that load across builds | Done |
 | **M2 Modding and gameplay systems** | Done: released as `m2` |
-| **M3 Multi-threaded renderer and presentation**: Vulkan (flagship) and OpenGL 3 drawn from a threaded frontend (after Doom 3 BFG), Vulkan's speed on big maps, frame pacing, FreeSync-aware caps, FSR 1, a new video menu | Next |
+| **M3 Multi-threaded renderer and presentation**: Vulkan (flagship) and OpenGL 3 drawn from a threaded frontend (after Doom 3 BFG), Vulkan's speed on big maps, frame pacing, FreeSync-aware caps, FSR 1, a new video menu | In progress: 8 of 16 (on `main`, not in a download yet) |
 | **M3.5 Temporal image quality**: TAA, AMD FSR 2/3 upscaling, FSR 3 frame generation on Vulkan | Planned |
 | **M4 Lighting and shadows**: materials, per-pixel lights, shadow maps, optional ray tracing, HDR, a light editor; lightmaps stay as the low-end option | Planned |
 | **M5 Supporting systems**: hot reload of everything, Steam Workshop from the editor, replays, one-click game packaging, sound occlusion and reverb, large outdoor spaces, a Blender pipeline, bots for the re-release | Planned |
@@ -84,6 +84,21 @@ What M2 brought:
   and can be typed; a language choice in Options for the re-release's translations.
 - **Achievements:** defined per game and mod in text files, earned from maps, Lua or game libraries, with
   a popup and a page; the re-release's own count, and OpenTech2 adds Ragdoll Physics.
+
+What M3 has so far (on `main`, coming in the next preview):
+
+- **Two renderers, Vulkan and OpenGL 3.** OpenGL 1.4, 4.6 and the ES builds are retired (old settings start
+  OpenGL 3); the software renderer stays for the automated tests.
+- **Vulkan keeps the world on the GPU:** Call of the Machine's mgu2m1 went from 36 to about 1000 frames a
+  second in `timerefresh`, its worst dips in play from 45 to 400.
+- **Display options:** a frame pacer (a capped game no longer burns a CPU core), vertical sync off, on,
+  adaptive or mailbox, an automatic frame cap that knows FreeSync and G-Sync displays, a background cap, and
+  AMD Anti-Lag 2 on Vulkan.
+- **Render scale with AMD FSR 1** (upscaling and sharpening) on both renderers.
+- **Cel shading:** outlines and toon lighting for a comic book look, on both renderers.
+- **A new video menu:** five pages, presets from low to ultra plus classic, a help line on every option,
+  and options that can't work right now shown dimmed with the reason.
+- **The in-game editor runs on Vulkan** as well as OpenGL 3.
 
 ## Build
 
@@ -210,6 +225,26 @@ settle where they land, ride lifts and get pushed by doors, get thrown around by
 and players and monsters shove them aside when they walk through. Re-release game libraries can use the
 same world (q2arpg's loot drops do). Players and monsters themselves still move the Quake II way.
 `g_physics 0` gives the stock behaviour back.
+
+## Graphics
+
+Two renderers: **Vulkan** (`vid_renderer vk`), the flagship that gets every new feature, and **OpenGL 3**
+(`gl3`, OpenGL 3.2 or newer). Options → video has five pages (display, quality, upscaling, performance,
+advanced) and presets; the same settings are cvars:
+
+| cvar | what it does |
+|---|---|
+| `r_vsync` | 0 off, 1 on (default), 2 adaptive, 3 mailbox (Vulkan) |
+| `vid_maxfps` | frame cap; 0 (default) automatic: the refresh rate, a few under it with `vid_vrr 1` |
+| `vid_vrr` | 1: the display is FreeSync or G-Sync |
+| `vid_maxfps_background` | frame cap while the window isn't in front (30) |
+| `vk_antilag` | AMD Anti-Lag 2 on Vulkan, where the driver has it (on) |
+| `r_renderscale` | draw the 3D view at this fraction (0.25 to 1) and scale it up |
+| `r_upscaler` | 1 AMD FSR 1 (default), 0 nearest (big square pixels) |
+| `r_sharpen` | AMD contrast adaptive sharpening, 0 off to 1 |
+| `r_celshading`, `r_cel_outline`, `r_cel_bands` | cel shading: on, line width, light steps |
+
+AMD FidelityFX FSR 1 is MIT licensed; its shader code is in `stuff/shaders` with its licence.
 
 ## Editor
 

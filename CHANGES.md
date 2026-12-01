@@ -9,6 +9,9 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-11-30
 
+- **Docs for M3 so far:** README (what M3 has so far, a Graphics section with the new cvars), the site ("Coming in
+  the next preview" with pictures, the roadmap at 8 of 16), the wiki.
+
 - **A new video menu (M3).** Options → video has five pages, switched with left and right on a "page" row
   (the cursor stays there, so right again goes on): **display** (renderer, mode, fullscreen, ui scale, vertical
   sync, variable refresh, max fps, background fps, brightness, field of view), **quality** (texture filter,
