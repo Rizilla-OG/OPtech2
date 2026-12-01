@@ -9,6 +9,8 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **Site and README: the speed work.**
+
 - **Navigation builds on every core.** A map's first visit builds its monster navigation tile by tile; the tiles
   now build in parallel and join the mesh in the same order, so the mesh and its cache file are the same.
   mgu2m1: 4.2 s to 0.6 s.

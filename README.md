@@ -105,6 +105,8 @@ What M3 has so far (on `main`, coming in the next preview):
 - **Damage numbers and world text** drawn by the engine, styled in `worldtext.txt`.
 - **Toon explosions** (`cl_explosion_fx`): a banded fireball, streaks, debris and a flash; games can colour
   them (server extension 7).
+- **Faster:** renderer worker threads kept between frames (a crowded q2arpg fight about 1.8x the frame rate),
+  a frame cap that uses about half the CPU, faster map loads, first-visit navigation built on every core.
 - **For q2arpg:** its elements on monsters, dissolving corpses, Borderlands-style monster bars, loot glowing
   by rarity, painted chests, shield bubbles and element-coloured blasts.
 
