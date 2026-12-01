@@ -94,6 +94,9 @@ getBestPhysicalDevice(const VkPhysicalDevice *devices, int preferredIdx,
 			uint32_t presentModesCount = 0;
 
 			// check if requested device extensions are present
+			/* optech2: cppcheck's normal level can't see the Vulkan loader fill in the
+			   extension count, so it takes this as always true */
+			// cppcheck-suppress knownConditionTrueFalse
 			if (!deviceExtensionsSupported(&devices[i], VK_KHR_SWAPCHAIN_EXTENSION_NAME))
 			{
 				// no required extensions? try next device

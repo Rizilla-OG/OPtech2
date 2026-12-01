@@ -12,7 +12,12 @@ changes were made, with new things first and fixes after. The upstream history i
 - **All our C and C++ code is in one style.** The whole tree (Yamagi's code and ours, not the bundled libraries)
   went through `.clang-format` once: mostly the indent of wrapped lines and spacing in macros, about 5% of lines.
   No code changed; both renderers draw the same frames to the pixel. `git blame` skips this commit through
-  `.git-blame-ignore-revs`.
+  `.git-blame-ignore-revs`. What the pre-commit hook never formats stays as it was: the re-release game code (kept
+  close to id's), the shader-source files and a generated table.
+- **The pre-commit cppcheck takes seconds, not minutes.** It ran cppcheck's exhaustive level, which spent 5 minutes
+  each on `vid.c` and `sv_entities.c`; the hook now uses the normal level (all our sources in about 7 s instead of
+  5.5 minutes) and CI keeps the exhaustive one. Two pointer-to-const fixes in the software renderer and one
+  explained suppression (a false positive about the Vulkan device check) came with it.
 - **Dynamic lights keep the world on the GPU (OpenGL 3 too).** As on Vulkan: the lightmap shader works out which
   lights reach a surface (in front of it, within the light's reach of its plane, as the CPU marked them), so a
   surface lit by a rocket or a muzzle flash stays in the static world buffer instead of going back to the per-frame

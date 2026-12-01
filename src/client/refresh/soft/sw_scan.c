@@ -180,7 +180,7 @@ TurbulentPow2
 =============
 */
 void
-TurbulentPow2(espan_t *pspan, float d_ziorigin, float d_zistepu, float d_zistepv)
+TurbulentPow2(const espan_t *pspan, float d_ziorigin, float d_zistepu, float d_zistepv)
 {
 	float sdivzpow2stepu, tdivzpow2stepu, zipow2stepu;
 	int spanstep_shift, spanstep_value;
@@ -335,7 +335,7 @@ NonTurbulentPow2 - this is for drawing scrolling textures. they're warping water
 =============
 */
 void
-NonTurbulentPow2(espan_t *pspan, float d_ziorigin, float d_zistepu, float d_zistepv)
+NonTurbulentPow2(const espan_t *pspan, float d_ziorigin, float d_zistepu, float d_zistepv)
 {
 	float sdivzpow2stepu, tdivzpow2stepu, zipow2stepu;
 	int spanstep_shift, spanstep_value;

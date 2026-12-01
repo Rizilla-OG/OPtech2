@@ -2,11 +2,19 @@
 # Runs cppcheck like CI (.github/workflows/linux_aarch64.yml) and prints one
 # line per finding (file:line|rule|severity|message); no output = clean.
 # Needs cppcheck 2.13 or newer.
-# Usage: tools/ci/run_cppcheck.sh [-o output file] [source files...]
+# Usage: tools/ci/run_cppcheck.sh [--quick] [-o output file] [source files...]
+# --quick (the pre-commit hook): cppcheck's normal check level instead of
+# exhaustive: all our sources in about 7 s instead of 5.5 min (vid.c and
+# sv_entities.c alone took 5 min each). CI keeps exhaustive.
 # With source files, only those are checked (the pre-commit hook does this);
 # checks that need the whole program are then left out.
 cd "$(dirname "$0")/../.." || exit 1
 out=/dev/stdout
+level="--check-level=exhaustive"
+if [ "$1" = "--quick" ]; then
+	level="--check-level=normal --suppress=normalCheckLevelMaxBranches --suppress=checkLevelNormal"
+	shift
+fi
 if [ "$1" = "-o" ]; then
 	out="$2"
 	shift 2
@@ -19,7 +27,7 @@ else
 fi
 cppcheck -j "$(nproc)" --enable=all \
   --inconclusive --library=posix \
-  --suppress=missingIncludeSystem --check-level=exhaustive \
+  --suppress=missingIncludeSystem $level \
   --suppress=missingInclude:src/client/input/sdl3.c \
   --suppress=constParameterCallback --inline-suppr \
   --include=tools/ci/cppcheck_shims.h \

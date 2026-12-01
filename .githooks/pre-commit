@@ -35,7 +35,8 @@ if ! command -v cppcheck >/dev/null 2>&1; then
 fi
 sources=$(git diff --cached --name-only --diff-filter=ACM -- 'src/*.c' 'src/*.cpp' ':!src/game/lua/*' ':!src/common/nav/recast/*' ':!src/common/physics/jolt/*' ':!src/client/editor/imgui/*' ':!src/common/unzip/*' ':!src/client/refresh/vk/volk/*' ':!src/client/refresh/*/glad*/*')
 [ -z "$sources" ] && exit 0
-findings=$(tools/ci/run_cppcheck.sh $sources)
+# optech2: --quick: cppcheck's normal check level, seconds not minutes (CI checks exhaustively)
+findings=$(tools/ci/run_cppcheck.sh --quick $sources)
 if [ -n "$findings" ]; then
 	echo "pre-commit: cppcheck found problems in the staged files:" >&2
 	echo "$findings" >&2
