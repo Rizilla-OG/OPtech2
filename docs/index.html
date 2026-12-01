@@ -69,12 +69,12 @@
           language, and achievements.</p>
       </li>
       <li class="milestone next">
-        <span class="id">M3</span><h3>Multi-threaded renderer</h3><span class="status">IN PROGRESS · 14 / 19</span>
+        <span class="id">M3</span><h3>Multi-threaded renderer</h3><span class="status">IN PROGRESS · 20 / 20</span>
         <p>Vulkan as the flagship and OpenGL 3 for compatibility, both fed by one shared frontend whose work runs
           on every CPU core, with drawing on its own render thread (the Doom 3 BFG design). Done so far: Vulkan's speed on big maps, frame pacing, FreeSync-aware caps,
           AMD Anti-Lag 2, FSR 1, SMAA, cel shading with hand-drawn line work, a new video menu and a new menu look,
-          effect shaders, damage numbers, Borderlands-style monster bars and toon explosions for q2arpg.
-          Still to come: the threaded renderer itself.</p>
+          effect shaders, damage numbers, Borderlands-style monster bars and toon explosions for q2arpg, and the
+          threaded renderer itself: faster than M0 everywhere, checked with a thread sanitizer. Next: its release.</p>
       </li>
       <li class="milestone later">
         <span class="id">M3.5</span><h3>Temporal image quality</h3><span class="status">PLANNED</span>
@@ -103,8 +103,8 @@
 <section id="m3">
   <div class="wrap">
     <h2>M3 so far</h2>
-    <p class="lead">On <code>main</code>, coming in the next preview: two renderers, a much faster Vulkan, modern
-      display options, AMD FSR 1, SMAA, cel shading with hand-drawn lines, and a new look for every menu.</p>
+    <p class="lead">On <code>main</code>, coming in the M3 release: a threaded renderer, two renderers, a much faster
+      Vulkan, modern display options, AMD FSR 1, SMAA, cel shading with hand-drawn lines, and a new look for every menu.</p>
     <div class="features">
       <div class="feature">
         <h3>Vulkan and OpenGL 3</h3>
@@ -113,6 +113,14 @@
           play from 45 to 400. OpenGL 3 keeps the world on the GPU too, and on both, models animate on the GPU,
           skinned re-release monsters included. The in-game editor runs on both. The old OpenGL 1.4, 4.6 and ES renderers are retired;
           old settings start OpenGL 3.</p>
+      </div>
+      <div class="feature">
+        <h3>The threaded renderer</h3>
+        <p>The Doom 3 BFG split: the main thread runs the game and works out what each view draws (its culling spread
+          over every core) while the render thread draws the frame before. Faster than M0 everywhere: the classic demos
+          on OpenGL 3 from 0.30 to 0.19 ms a frame, the re-release's on Vulkan from 1.3 to 0.26 ms. The 3823-entity
+          stress map, which M0 couldn't load, runs at 905 fps idle and 716 in a 300-soldier fight. A thread sanitizer
+          run found two small races, both fixed. <code>r_framestats 1</code> shows where the time goes.</p>
       </div>
       <div class="feature">
         <h3>Display options</h3>
@@ -124,7 +132,8 @@
         <h3>FSR 1, SMAA, a crisp default</h3>
         <p>AMD FidelityFX Super Resolution 1 scales a smaller 3D view back up with clean edges, with contrast
           adaptive sharpening at any scale. SMAA smooths jagged edges on the finished image for much less than
-          multisampling costs. New games start crisp: native resolution, SMAA and 4x anisotropic filtering.</p>
+          multisampling costs. New games start on the High preset: native resolution, borderless, 4x multisampling, SMAA
+          and 16x anisotropic filtering. The menus draw readable text down to 1280x720 (smaller windows use Quake's own font).</p>
       </div>
       <div class="feature">
         <h3>Cel shading, hand-drawn</h3>
@@ -143,6 +152,12 @@
         <p>Every menu in OpenTech2's own colours: a top bar with the page's name and tabs, the selected row lit with
           a prompt, sliders as rows of blocks, an info box with each setting's help and console variable, and a bar
           with the keys and the renderer, resolution and frame rate. In Share Tech Mono.</p>
+      </div>
+      <div class="feature">
+        <h3>Key bindings in tabs</h3>
+        <p>Every re-release bind: the weapon and inventory wheels, one key per weapon slot, chat, the scoreboard and the
+          gestures, in tabs for player, weapon, inventory and multiplayer. A mod adds its own tab with one menu file;
+          q2arpg's lists its loot, skills and gun slot keys, and its keys screen shows what you bound.</p>
       </div>
       <div class="feature">
         <h3>Effect shaders</h3>
@@ -174,6 +189,16 @@
       </div>
     </div>
     <div class="gallery" style="margin-top:16px">
+      <figure>
+        <a href="assets/img/m3-stress-fight.jpg"><img src="assets/img/m3-stress-fight.jpg" width="1280" height="720" loading="lazy"
+          alt="The stress map: 300 soldiers attacking among spinning pillars and 3000 items"></a>
+        <figcaption>The stress map, 3823 entities: 764 fps in the fight on OpenGL 3 (M2: 435).</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/m3-key-bindings.jpg"><img src="assets/img/m3-key-bindings.jpg" width="1600" height="900" loading="lazy"
+          alt="The key bindings menu with its player, weapon, inventory and multiplayer tabs"></a>
+        <figcaption>Key bindings in tabs, with every re-release bind; mods add a tab of their own.</figcaption>
+      </figure>
       <figure class="wide">
         <a href="assets/img/m3-loot-glow.jpg"><img src="assets/img/m3-loot-glow.jpg" width="1600" height="900" loading="lazy"
           alt="q2arpg: a pile of guns glowing green, blue, purple and orange by rarity, with rarity beams rising from it"></a>

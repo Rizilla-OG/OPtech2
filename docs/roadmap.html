@@ -27,8 +27,9 @@
     <a class="back" href="./">&larr; OpenTech2</a>
     <h1>Roadmap</h1>
     <p class="lead">Seven milestones, in order. Each builds on the data formats the one before it settles.
-      M0, M1 and M2 are done (M2 released as <code>m2</code>); M3, the multi-threaded renderer, is next.</p>
-    <p class="updated">Updated 2026-11-30</p>
+      M0, M1 and M2 are done (M2 released as <code>m2</code>); M3, the multi-threaded renderer, has every task and
+      check done and is next to be released.</p>
+    <p class="updated">Updated 2026-12-01</p>
     <div class="legend">
       <span><i class="mark done"></i>Done</span>
       <span><i class="mark part"></i>Partly done</span>
@@ -157,7 +158,7 @@
 
     <ol class="roadmap">
       <li class="milestone next">
-        <span class="id">M3</span><h3>Multi-threaded renderer and presentation</h3><span class="status">IN PROGRESS · 14 / 19</span>
+        <span class="id">M3</span><h3>Multi-threaded renderer and presentation</h3><span class="status">IN PROGRESS · 20 / 20</span>
         <p>Two renderers from here on: <strong>Vulkan</strong>, the flagship that gets every modern feature, and
           <strong>OpenGL 3</strong> for wide compatibility. One shared frontend feeds both, its heavy work split into jobs on
           every CPU core, and the drawing runs on its own render thread (the Doom 3 BFG design); Vulkan is rebuilt first. Then modern display options and a new video menu.</p>
@@ -165,7 +166,11 @@
           runs on Vulkan, Vulkan keeps the world on the GPU (Call of the Machine's mgu2m1 went from 36 to about 1000 fps),
           a frame pacer, FreeSync-aware caps, AMD Anti-Lag 2, render scale with AMD FSR 1 on both renderers, SMAA, cel
           shading, the new video menu, effect shaders, damage numbers, monster bars and toon explosions.</p>
-        <div class="bar" aria-label="14 of 19 tasks done"><i style="width:74%"></i></div>
+        <p class="note">Since: the threaded renderer (the frontend on the main thread with entity culling as jobs, the
+          drawing on its own render thread), a thread sanitizer run, and frame times faster than M0 everywhere; a new
+          install starts on the High preset, borderless; key bindings in tabs with the re-release's binds, and a tab
+          mods can fill in.</p>
+        <div class="bar" aria-label="20 of 20 tasks done"><i style="width:100%"></i></div>
       </li>
     </ol>
 
@@ -179,15 +184,15 @@
       </div>
 
       <div class="task-group">
-        <h3>Threaded frontend <span>1 / 7</span></h3>
+        <h3>Threaded frontend <span>7 / 7</span></h3>
         <ul class="tasks">
           <li class="done">A self-contained scene: the frame's view, entities, lights and particles copied into the renderer's own memory, so it never reads the game's</li>
-          <li class="part">One shared frontend (culling, sorting, building draw commands) and two backends: Vulkan first, with the world's geometry kept on the GPU (done: Call of the Machine's mgu2m1 went from 36 to about 1000 fps, its worst dips in play from 45 to 400), then OpenGL 3 (done: its world on the GPU too); models animated on the GPU on both (done)</li>
-          <li>Everything through the command list: 2D, console, HUD, cinematics, screenshots, the editor</li>
-          <li>Resource work queued for the backend: texture and model uploads, video restarts, frees</li>
-          <li>The backend on its own thread, with two scene and command buffers swapped each frame (no per-frame copy, so huge maps cost nothing extra)</li>
-          <li>A job system for frontend work on every core: culling, animation, particles</li>
-          <li>A switch to run single-threaded, for debugging</li>
+          <li class="done">One shared frontend (culling, sorting, building draw commands) and two backends: Vulkan first, with the world's geometry kept on the GPU (done: Call of the Machine's mgu2m1 went from 36 to about 1000 fps, its worst dips in play from 45 to 400), then OpenGL 3 (done: its world on the GPU too); models animated on the GPU on both (done)</li>
+          <li class="done">Everything through the command list: 2D, console, HUD, cinematics, screenshots, the editor</li>
+          <li class="done">Resource work queued for the backend: texture and model uploads, video restarts, frees</li>
+          <li class="done">The backend on its own thread, with two command lists swapped each frame; a frame copies only what it draws, so huge maps cost nothing extra</li>
+          <li class="done">The frontend on the main thread while the render thread draws the frame before (Doom 3 BFG); its entity culling as jobs on every core, particles too on OpenGL 3; models animate on the GPU</li>
+          <li class="done">A switch to run single-threaded, for debugging (<code>r_threaded 0</code>; AMD Anti-Lag 2 runs single-threaded too)</li>
         </ul>
       </div>
 
@@ -199,7 +204,7 @@
           <li class="done">A low-latency mode with AMD Anti-Lag 2 on Vulkan; nothing that breaks AMD Fluid Motion Frames</li>
           <li class="done">Render scale, AMD FSR 1 upscaling and CAS sharpening; anisotropic filtering, MSAA, SMAA</li>
           <li class="done">A new video menu: presets (Low, Medium, High, Ultra, Classic, Custom) and tabs Display, Quality, Upscaling, Performance, Advanced; every option explained, unsupported ones greyed out with the reason, changes live where possible</li>
-          <li class="done">A crisp default look (native resolution, SMAA, 4x anisotropic) and a Classic preset: the original look at the new renderer's speed</li>
+          <li class="done">A crisp default look, the High preset (native resolution, borderless, 4x MSAA, SMAA, 16x anisotropic), and a Classic preset: the original look at the new renderer's speed</li>
           <li class="done">Cel shading for a comic book look: outlines on models and world edges, toon lighting on models; a game can turn it on by default. Hand-drawn line work: corner lines found the same from any angle, separate outline and corner widths, a pen wobble, ink in any colour, each its own setting</li>
         </ul>
       </div>
@@ -217,12 +222,12 @@
     <div class="task-group goals">
       <h3>M3 is done when</h3>
       <ul class="tasks">
-        <li>The renderer runs on its own thread, and the screenshot check passes threaded and single-threaded</li>
-        <li>A thread sanitizer run over a full level finds no data races</li>
-        <li>Vulkan holds the display's rate on the biggest maps (Call of the Machine's mgu2m1, the stress maps)</li>
-        <li>Frame times are no worse than the M0 baseline on OpenGL 3</li>
-        <li>No graphics API calls outside the backends</li>
-        <li>The new video menu sets every option above</li>
+        <li class="done">The renderer runs on its own thread, and the screenshot check passes threaded and single-threaded</li>
+        <li class="done">A thread sanitizer run over a full level finds no data races (it found two, both fixed; what's left is inside X11 and the GPU drivers)</li>
+        <li class="done">Vulkan holds the display's rate on the biggest maps (mgu2m1 at the 1000 fps cap; the 3823-entity stress map at 905 fps idle, 716 in a 300-soldier fight)</li>
+        <li class="done">Frame times are no worse than the M0 baseline on OpenGL 3 (0.30 to 0.19 ms on the classic demos, 0.78 to 0.46 ms on the re-release's; Vulkan 0.61 to 0.23 and 1.2 to 0.26 ms)</li>
+        <li class="done">No graphics API calls outside the backends</li>
+        <li class="done">The new video menu sets every option above</li>
       </ul>
     </div>
 

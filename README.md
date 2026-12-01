@@ -57,7 +57,7 @@ Early days. Each milestone builds on the formats the one before it settles. The 
 | **M0 Foundation**: one-command build, screenshot regression check, benchmark | Done |
 | **M1 Remove limits**: 60 Hz server tick, 8192 entities, maps past +-4096 units (extended QBSP, BSPX lightmaps), packet splitting, IQM models, true-color textures, more sound formats, saves that load across builds | Done |
 | **M2 Modding and gameplay systems** | Done: released as `m2` |
-| **M3 Multi-threaded renderer and presentation**: Vulkan (flagship) and OpenGL 3 drawn from a threaded frontend (after Doom 3 BFG), Vulkan's speed on big maps, frame pacing, FreeSync-aware caps, FSR 1, a new video menu, effect shaders and toon explosions | In progress: 14 of 19 (on `main`, not in a download yet) |
+| **M3 Multi-threaded renderer and presentation**: Vulkan (flagship) and OpenGL 3 drawn from a threaded frontend (after Doom 3 BFG), Vulkan's speed on big maps, frame pacing, FreeSync-aware caps, FSR 1, a new video menu, effect shaders and toon explosions | In progress: all 20 tasks and every check done, release next (on `main`) |
 | **M3.5 Temporal image quality**: TAA, AMD FSR 2/3 upscaling, FSR 3 frame generation on Vulkan | Planned |
 | **M4 Lighting and shadows**: materials, per-pixel lights, shadow maps, optional ray tracing, HDR, a light editor; lightmaps stay as the low-end option | Planned |
 | **M5 Supporting systems**: hot reload of everything, Steam Workshop from the editor, replays, one-click game packaging, sound occlusion and reverb, large outdoor spaces, a Blender pipeline, bots for the re-release | Planned |
@@ -85,8 +85,13 @@ What M2 brought:
 - **Achievements:** defined per game and mod in text files, earned from maps, Lua or game libraries, with
   a popup and a page; the re-release's own count, and OpenTech2 adds Ragdoll Physics.
 
-What M3 has so far (on `main`, coming in the next preview):
+What M3 has so far (on `main`, coming in the M3 release):
 
+- **A threaded renderer** (after Doom 3 BFG): the main thread works out what each view draws, its culling on
+  every core, while the render thread draws the frame before. Faster than M0 everywhere (the classic demos on
+  OpenGL 3: 0.30 to 0.19 ms a frame; the re-release's on Vulkan: 1.3 to 0.26 ms); the 3823-entity stress map
+  runs at 905 fps idle and 716 in a 300-soldier fight. Checked with a thread sanitizer. Numbers in the wiki's
+  Graphics and Display and Maps, Models and Limits pages.
 - **Two renderers, Vulkan and OpenGL 3.** OpenGL 1.4, 4.6 and the ES builds are retired (old settings start
   OpenGL 3); the software renderer stays for the automated tests.
 - **The world and models on the GPU:** Vulkan keeps the whole world there (Call of the Machine's mgu2m1 went
@@ -96,7 +101,10 @@ What M3 has so far (on `main`, coming in the next preview):
   adaptive or mailbox, an automatic frame cap that knows FreeSync and G-Sync displays, a background cap, and
   AMD Anti-Lag 2 on Vulkan.
 - **Render scale with AMD FSR 1** (upscaling and sharpening) on both renderers.
-- **SMAA anti-aliasing**, on by default with 4x anisotropic filtering: a crisp look for little cost.
+- **SMAA anti-aliasing**: a crisp look for little cost. New installs start on the High preset (borderless,
+  4x multisampling, SMAA, 16x anisotropic).
+- **Key bindings in tabs** with every re-release bind (wheels, weapon slots, chat, gestures), and a tab a mod
+  fills in with `menus/keys_game.menu` (see mods/MENUS.md).
 - **Cel shading:** outlines and toon lighting for a comic book look, on both renderers.
 - **A new video menu:** five pages, presets from low to ultra plus classic, a help line on every option,
   and options that can't work right now shown dimmed with the reason.

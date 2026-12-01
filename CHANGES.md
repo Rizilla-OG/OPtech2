@@ -9,6 +9,9 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **Docs: M3's numbers.** README, the site and the roadmap show M3's tasks and checks done: the threaded renderer,
+  frame times against M0, the stress map over the milestones (new screenshot `m3_stress_fight.png`), the key binding
+  tabs and the High default.
 - **OpenGL 3: skeletal models no longer stall the driver.** Each MD5/IQM model wrote its bones into the uniform
   buffer the model before was still being drawn from, so the driver waited on the GPU once per model; each model now
   gets a fresh buffer store. The re-release demos on OpenGL 3 went from 0.65-0.90 ms a frame to 0.46-0.52 ms (p99
