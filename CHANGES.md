@@ -9,6 +9,10 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **OpenGL 3: skeletal models no longer stall the driver.** Each MD5/IQM model wrote its bones into the uniform
+  buffer the model before was still being drawn from, so the driver waited on the GPU once per model; each model now
+  gets a fresh buffer store. The re-release demos on OpenGL 3 went from 0.65-0.90 ms a frame to 0.46-0.52 ms (p99
+  1.6-1.75 ms to about 0.8 ms), now faster than M0 there too. Pictures unchanged.
 - **Two data races fixed, found by a thread sanitizer run (M3).** The view weapon's light level (`r_lightlevel`,
   sent to the server for the muzzle flash) was written on the render thread while the client read it; both now use
   atomic stores and loads. The renderers' thread pool marked itself busy with SDL's atomics, which a sanitizer can't
