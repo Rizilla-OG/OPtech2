@@ -114,13 +114,13 @@ G_UpdateNetFields(edict_t *ent)
 		/* optech2: g_fx_test "<effect> <amount>" puts an effect shader on every live monster */
 		if (g_fx_test && g_fx_test->string[0])
 		{
-			int effect = 0;
+			int effect = 0, walls = 0;
 			float amount = 1.0f;
 
-			/* "<effect> <amount>" or "<effect>,<amount>" (the console keeps one word: g_fx_test 4,0.5) */
-			if (sscanf(g_fx_test->string, "%d%*[ ,]%f", &effect, &amount) >= 1)
+			/* "<effect>,<amount>,<through walls>" (the console keeps one word: g_fx_test 4,0.5) */
+			if (sscanf(g_fx_test->string, "%d%*[ ,]%f%*[ ,]%d", &effect, &amount, &walls) >= 1)
 			{
-				ent->net.fx = (effect & 255) | ((int)(Q_clamp(amount, 0.0f, 1.0f) * 255.0f) << 8);
+				ent->net.fx = (effect & 255) | ((int)(Q_clamp(amount, 0.0f, 1.0f) * 255.0f) << 8) | (walls ? (1 << 16) : 0);
 			}
 		}
 	}

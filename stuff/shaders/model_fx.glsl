@@ -1,7 +1,7 @@
 // optech2: effect shaders on models (M3), shared by Vulkan (model.frag
 // includes it) and OpenGL 3 (gen_gl3_modelfx.py embeds it). A game picks one
 // per entity with the "fx" net field; the engine passes:
-//   fx       id (1 frozen, 2 burning, 3 shock, 4 dissolve, 5 hologram, 6 ghost),
+//   fx       id (1 frozen, 2 burning, 3 shock, 4 dissolve, 5 hologram, 6 ghost, 7 glow),
 //            amount 0 to 1, time in seconds
 //   fxColor  the effect's colour (the game's, or the effect's own)
 // worldPos is the fragment's position in the world, viewOrigin the camera's.
@@ -100,6 +100,15 @@ vec3 ModelFx(vec3 color, vec3 worldPos, vec3 viewOrigin, vec4 fx, vec3 fxColor)
 		vec3 holo = fxColor * (luma * 1.4 + rim * 1.2) * lines;
 
 		return mix(color, holo, amount);
+	}
+
+	if (id == 7)
+	{
+		// glow: a soft pulsing light at the edges and a touch of the colour (loot by rarity)
+		float pulse = 0.75 + 0.25 * sin(time * 4.0);
+		vec3 tinted = mix(color, color * 0.7 + fxColor * luma * 1.2, 0.35 * amount);
+
+		return tinted + fxColor * (rim * 1.6 + 0.12) * amount * pulse;
 	}
 
 	if (id == 6)

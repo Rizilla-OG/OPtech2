@@ -270,15 +270,17 @@ CL_AddModelBeam(struct model_s *model, const char *model_name, const vec3_t star
 
 /* optech2: the effect shader a game put on an entity: its "fx" net field
    (bits 0-7 the effect: 1 frozen, 2 burning, 3 shock, 4 dissolve,
-   5 hologram, 6 ghost; bits 8-15 the amount, 0-255) and "fx_color"
-   (0xRRGGBB; 0: the effect's own colour). Hologram and ghost are drawn
-   see-through. A server without the fields leaves entities as they are. */
+   5 hologram, 6 ghost, 7 glow; bits 8-15 the amount, 0-255; bit 16 seen
+   through walls) and "fx_color" (0xRRGGBB; 0: the effect's own colour).
+   Hologram and ghost are drawn see-through; seen through walls adds a
+   faint glowing copy drawn in front of the world. A server without the
+   fields leaves entities as they are. */
 void
 CL_EntityFx(const entity_xstate_t *s1, entity_t *ent)
 {
-	static const float own_colors[7][3] = {
+	static const float own_colors[8][3] = {
 		{0.0f, 0.0f, 0.0f}, {0.7f, 0.9f, 1.0f}, {1.0f, 0.45f, 0.1f}, {0.55f, 0.75f, 1.0f},
-		{1.0f, 0.5f, 0.1f}, {0.2f, 0.9f, 1.0f}, {0.8f, 0.9f, 1.0f}};
+		{1.0f, 0.5f, 0.1f}, {0.2f, 0.9f, 1.0f}, {0.8f, 0.9f, 1.0f}, {1.0f, 0.95f, 0.7f}};
 	int fx_field = -1, color_field = -1, i, packed, id;
 	unsigned color;
 
@@ -302,7 +304,7 @@ CL_EntityFx(const entity_xstate_t *s1, entity_t *ent)
 	packed = s1->netfields[fx_field];
 	id = packed & 255;
 
-	if ((id < 1) || (id > 6))
+	if ((id < 1) || (id > 7))
 	{
 		return;
 	}
@@ -328,6 +330,19 @@ CL_EntityFx(const entity_xstate_t *s1, entity_t *ent)
 
 		ent->flags |= RF_TRANSLUCENT;
 		ent->alpha = 1.0f - ent->fx_amount * (1.0f - see_through);
+	}
+
+	/* seen through walls: a faint glowing copy over the world (once: the copy
+	   itself goes in without this) */
+	if (packed & (1 << 16))
+	{
+		entity_t xray = *ent;
+
+		xray.flags |= RF_DEPTHHACK | RF_TRANSLUCENT;
+		xray.alpha = 0.3f;
+		xray.fx = 7;
+		xray.fx_amount = 1.0f;
+		V_AddEntity(&xray);
 	}
 }
 

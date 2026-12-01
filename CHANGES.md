@@ -9,6 +9,9 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **Glow effect shader (fx 7).** A soft pulsing rim glow and tint in the game's colour (q2arpg: floor loot by
+  rarity). Bit 16 of `fx` also draws a faint glowing copy over walls, for modders. `g_fx_test 7,1,1` to try it.
+
 - **Effects extension 13: WorldVisible.** A game library's client code can ask whether any map geometry lies
   between two points (q2arpg shows a monster's bars only when it can be seen). Re-release game libraries can now
   offer the effects extension too and read other entities' net fields (q2arpg's Borderlands-style monster bars).
