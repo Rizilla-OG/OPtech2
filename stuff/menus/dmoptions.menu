@@ -1,6 +1,7 @@
 // optech2: the deathmatch flags menu as a data page (stock: menu_builtin dmoptions).
 // Each item is one bit of dmflags ("mask"); "no" first, as the stock menu.
 {
+"bar_title" "deathmatch flags"
 "status" "dmflags = $dmflags"
 }
 {

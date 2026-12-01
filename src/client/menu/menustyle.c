@@ -15,11 +15,14 @@
  * =======================================================================
  *
  * optech2: the re-release menu look, for every menu (data pages and the
- * stock C menus alike), drawn from the menu's widgets: a dark panel under
- * the banner's place, rows 14 units high with a bar on the selected one,
- * labels left and values right, sliders as bars, fields as boxes, section
- * labels in blue and the status line under the rows, in the TrueType
- * font. A page too tall for the room is drawn smaller; its top stays put.
+ * stock C menus alike), drawn from the menu's widgets in OpenTech2's "ops
+ * terminal" style (M3): a top bar naming the page (from its banner or title)
+ * with its tabs, a navy panel of rows 14 units high (the selected one lit
+ * and outlined, with a prompt), labels left and amber values right, sliders
+ * as rows of blocks, fields as boxes, section labels as "// NAME", an info
+ * box beside the rows (the help line and the cvar), and a bottom bar with the
+ * keys and the renderer, size and frame rate. All in the menus' own font
+ * (Share Tech Mono). A page too tall for the room is drawn smaller.
  *
  * The mouse works it: a pointer follows the mouse while a menu is open
  * (hidden again by a key or the gamepad), hovering selects, a click picks
@@ -36,20 +39,42 @@
 #define STYLE_PADDING_UNITS 10
 #define STYLE_WIDTH_UNITS 380
 #define STYLE_SLIDER_UNITS 110
+#define STYLE_SLIDER_SEGMENTS 12
+#define STYLE_INFO_UNITS 220 /* optech2: the info box beside the rows */
+#define STYLE_GAP_UNITS 16
+#define STYLE_TOPBAR_UNITS 24
+#define STYLE_HINTBAR_UNITS 16
+#define STYLE_MAX_TABS 9
 
-static const float style_panel[4] = {0.0f, 0.0f, 0.0f, 0.70f};
-static const float style_edge[4] = {0.95f, 0.60f, 0.15f, 0.60f};
-static const float style_bar[4] = {0.95f, 0.55f, 0.10f, 0.28f};
-static const float style_accent[4] = {1.00f, 0.65f, 0.15f, 0.95f};
-static const float style_slider_back[4] = {1.0f, 1.0f, 1.0f, 0.15f};
-static const float style_slider_fill[4] = {1.00f, 0.65f, 0.15f, 0.90f};
-static const float style_field_back[4] = {1.0f, 1.0f, 1.0f, 0.10f};
-static const float style_label[3] = {0.82f, 0.82f, 0.82f};
+/* optech2: the "ops terminal" look in OpenTech2's colours (its site's): deep
+   navy panels, cyan accent, amber values, grey lines */
+static const float style_panel[4] = {0.051f, 0.067f, 0.090f, 0.92f}; /* #0d1117 */
+static const float style_bar_back[4] = {0.051f, 0.067f, 0.090f, 0.97f};
+static const float style_line[4] = {0.165f, 0.192f, 0.235f, 1.0f}; /* #2a313c */
+static const float style_edge[4] = {0.200f, 0.710f, 0.788f, 1.0f}; /* #33b5c9 */
+static const float style_bar[4] = {0.200f, 0.710f, 0.788f, 0.14f};
+static const float style_slider_back[4] = {0.165f, 0.192f, 0.235f, 1.0f};
+static const float style_slider_fill[4] = {0.200f, 0.710f, 0.788f, 1.0f};
+static const float style_slider_dim[4] = {0.290f, 0.325f, 0.380f, 1.0f};
+static const float style_field_back[4] = {1.0f, 1.0f, 1.0f, 0.06f};
+static const float style_label[3] = {0.902f, 0.902f, 0.902f}; /* #e6e6e6 */
 static const float style_selected[3] = {1.0f, 1.0f, 1.0f};
-static const float style_value[3] = {1.00f, 0.80f, 0.45f};
-static const float style_header[3] = {0.55f, 0.72f, 0.95f};
-static const float style_dim[3] = {0.45f, 0.45f, 0.45f};
-static const float style_status[3] = {0.70f, 0.70f, 0.70f};
+static const float style_value[3] = {0.949f, 0.718f, 0.020f}; /* #f2b705 */
+static const float style_header[3] = {0.200f, 0.710f, 0.788f};
+static const float style_dim[3] = {0.290f, 0.325f, 0.380f}; /* #4a5361 */
+static const float style_status[3] = {0.788f, 0.820f, 0.851f}; /* #c9d1d9 */
+static const float style_muted[3] = {0.604f, 0.643f, 0.698f}; /* #9aa4b2 */
+static const float style_hint[3] = {0.420f, 0.463f, 0.522f}; /* #6b7685 */
+static const float style_dark[3] = {0.051f, 0.067f, 0.090f};
+
+/* optech2: the top bar's title this frame (a banner's name or a data page's title) */
+static char style_title[64];
+
+/* optech2: where the top bar's tabs were drawn (pixels), for the mouse */
+static int style_tab_count, style_tab_left[STYLE_MAX_TABS], style_tab_right[STYLE_MAX_TABS], style_topbar_height;
+
+/* optech2: frames a second, for the bottom bar's readout */
+static int style_fps_frames, style_fps_start, style_fps;
 
 /* optech2: the menu pointer, moved by the mouse while a menu is open */
 static float style_pointer_x, style_pointer_y;
@@ -138,6 +163,24 @@ Style_ChoiceValue(const menulist_s *list, char *out, size_t size)
 	{
 		*newline = '\0';
 	}
+
+	/* optech2: a stock list's "[Vulkan    ]" is shown as its name */
+	if (out[0] == '[')
+	{
+		size_t length = strlen(out);
+
+		if ((length > 1) && (out[length - 1] == ']'))
+		{
+			out[length - 1] = '\0';
+		}
+
+		memmove(out, out + 1, strlen(out));
+
+		for (length = strlen(out); (length > 0) && (out[length - 1] == ' '); length--)
+		{
+			out[length - 1] = '\0';
+		}
+	}
 }
 
 /* optech2: the slider bar's left edge and width in a row ending at right */
@@ -157,6 +200,330 @@ Style_Unnamed(const menucommon_s *item)
 		   (!item->name || !item->name[0]);
 }
 
+/* optech2: the top bar's title this frame */
+void
+Menu_StyledTitle(const char *title)
+{
+	Q_strlcpy(style_title, title ? title : "", sizeof(style_title));
+}
+
+/* optech2: a banner picture's name as the top bar's title: "m_banner_load_game"
+   reads LOAD GAME (the stock player setup banner's name is misspelt) */
+void
+Menu_StyledBanner(const char *banner)
+{
+	const char *name = banner;
+	char title[64];
+	int i;
+
+	if (!Q_strncasecmp(name, "m_banner_", 9))
+	{
+		name += 9;
+	}
+
+	if (!Q_stricmp(name, "plauer_setup"))
+	{
+		name = "player_setup";
+	}
+
+	Q_strlcpy(title, name, sizeof(title));
+
+	for (i = 0; title[i]; i++)
+	{
+		title[i] = (title[i] == '_') ? ' ' : title[i];
+	}
+
+	Menu_StyledTitle(title);
+}
+
+/* optech2: text in capitals (only ASCII changes, so UTF-8 stays whole) */
+static void
+Style_Upper(char *out, const char *text, size_t size)
+{
+	size_t i;
+
+	Q_strlcpy(out, text, size);
+
+	for (i = 0; out[i]; i++)
+	{
+		if ((unsigned char)out[i] < 128)
+		{
+			out[i] = (char)toupper((unsigned char)out[i]);
+		}
+	}
+}
+
+/* optech2: a one pixel (or more) outline */
+static void
+Style_Outline(int x, int y, int width, int height, int thickness, const float *color)
+{
+	Draw_FillColor(x, y, width, thickness, color);
+	Draw_FillColor(x, y + height - thickness, width, thickness, color);
+	Draw_FillColor(x, y, thickness, height, color);
+	Draw_FillColor(x + width - thickness, y, thickness, height, color);
+}
+
+/* optech2: text wrapped at spaces to a width, at most max_lines lines; the
+   height used, in pixels */
+static int
+Style_WrapText(int x, int y, int width, float scale, const float *color, const char *text, int max_lines)
+{
+	char line[256];
+	const int line_height = (int)(12 * scale);
+	int lines = 0;
+
+	if (!text)
+	{
+		return 0;
+	}
+
+	while (*text && (lines < max_lines))
+	{
+		size_t length = 0, fits = 0;
+
+		/* the longest run of whole words that fits */
+		while (text[length])
+		{
+			size_t next = length;
+
+			while (text[next] == ' ')
+			{
+				next++;
+			}
+
+			while (text[next] && (text[next] != ' '))
+			{
+				next++;
+			}
+
+			if (next >= sizeof(line))
+			{
+				break;
+			}
+
+			memcpy(line, text, next);
+			line[next] = '\0';
+
+			if ((Style_TextWidth(scale, line) > width) && fits)
+			{
+				break;
+			}
+
+			fits = next;
+			length = next;
+		}
+
+		if (!fits)
+		{
+			fits = Q_min(strlen(text), sizeof(line) - 1);
+		}
+
+		memcpy(line, text, fits);
+		line[fits] = '\0';
+		Style_Text(x, y + lines * line_height, scale, color, line);
+		lines++;
+		text += fits;
+
+		while (*text == ' ')
+		{
+			text++;
+		}
+	}
+
+	return lines * line_height;
+}
+
+/* optech2: the label of a tab ("label=page;..."), false past the last */
+static qboolean
+Style_TabLabel(const char *tabs, int index, char *out, size_t size)
+{
+	int i;
+
+	for (i = 0; tabs && *tabs; i++)
+	{
+		const char *end = strchr(tabs, ';');
+		const char *equals = strchr(tabs, '=');
+		const char *label_end;
+
+		if (!end)
+		{
+			end = tabs + strlen(tabs);
+		}
+
+		label_end = (equals && (equals < end)) ? equals : end;
+
+		if (i == index)
+		{
+			size_t length = Q_min((size_t)(label_end - tabs), size - 1);
+
+			memcpy(out, tabs, length);
+			out[length] = '\0';
+			return true;
+		}
+
+		tabs = *end ? end + 1 : end;
+	}
+
+	return false;
+}
+
+/* optech2: is this page the tab's (the part after '=') */
+static qboolean
+Style_TabIsPage(const char *tabs, int index, const char *page)
+{
+	int i;
+
+	for (i = 0; tabs && *tabs; i++)
+	{
+		const char *end = strchr(tabs, ';');
+		const char *equals = strchr(tabs, '=');
+
+		if (!end)
+		{
+			end = tabs + strlen(tabs);
+		}
+
+		if (i == index)
+		{
+			const char *name = (equals && (equals < end)) ? equals + 1 : tabs;
+
+			return page && ((size_t)(end - name) == strlen(page)) && !Q_strncasecmp(name, page, end - name);
+		}
+
+		tabs = *end ? end + 1 : end;
+	}
+
+	return false;
+}
+
+/* optech2: the top bar: "OT2 :: TITLE", then the page's tabs */
+static void
+Style_DrawTopBar(const menuframework_s *menu, float menu_scale)
+{
+	const int height = (int)(STYLE_TOPBAR_UNITS * menu_scale);
+	const int line = Q_max(1, (int)(menu_scale * 0.5f));
+	const float title_scale = menu_scale * 1.25f;
+	char title[96], upper[64], label[64];
+	int x = (int)(16 * menu_scale), i;
+
+	style_topbar_height = height;
+	style_tab_count = 0;
+	Draw_FillColor(0, 0, viddef.width, height, style_bar_back);
+	Draw_FillColor(0, height - line, viddef.width, line, style_edge);
+
+	Style_Upper(upper, style_title[0] ? style_title : "menu", sizeof(upper));
+	Com_sprintf(title, sizeof(title), "OT2 :: %s", upper);
+	Style_Text(x, (height - (int)(8 * title_scale)) / 2, title_scale, style_header, title);
+	x += Style_TextWidth(title_scale, title) + (int)(24 * menu_scale);
+
+	for (i = 0; menu->style_tabs && (i < STYLE_MAX_TABS) && Style_TabLabel(menu->style_tabs, i, label, sizeof(label)); i++)
+	{
+		const qboolean current = Style_TabIsPage(menu->style_tabs, i, menu->style_page);
+		const int pad = (int)(9 * menu_scale);
+		char text[80];
+		int width;
+
+		Style_Upper(upper, label, sizeof(upper));
+		Com_sprintf(text, sizeof(text), "[%d] %s", i + 1, upper);
+		width = Style_TextWidth(menu_scale, text) + 2 * pad;
+
+		if (current)
+		{
+			Draw_FillColor(x, 0, width, height - line, style_slider_fill);
+		}
+
+		Style_Text(x + pad, (height - (int)(8 * menu_scale)) / 2, menu_scale, current ? style_dark : style_muted, text);
+		style_tab_left[i] = x;
+		style_tab_right[i] = x + width;
+		style_tab_count = i + 1;
+		x += width;
+	}
+}
+
+/* optech2: the bottom bar: the keys, and the renderer, size and frame rate */
+static void
+Style_DrawHintBar(const menuframework_s *menu, float menu_scale)
+{
+	const int height = (int)(STYLE_HINTBAR_UNITS * menu_scale);
+	const int top = viddef.height - height;
+	const int line = Q_max(1, (int)(menu_scale * 0.5f));
+	const float scale = menu_scale * 0.9f;
+	const int text_y = top + (height - (int)(8 * scale)) / 2;
+	const char *renderer = Cvar_VariableString("vid_renderer");
+	char readout[96];
+
+	/* frames a second, counted over half a second */
+	style_fps_frames++;
+
+	if (cls.realtime - style_fps_start >= 500)
+	{
+		style_fps = (cls.realtime > style_fps_start) ? style_fps_frames * 1000 / (cls.realtime - style_fps_start) : 0;
+		style_fps_frames = 0;
+		style_fps_start = cls.realtime;
+	}
+
+	Draw_FillColor(0, top, viddef.width, height, style_bar_back);
+	Draw_FillColor(0, top, viddef.width, line, style_line);
+	Style_Text((int)(16 * menu_scale), text_y, scale, style_hint,
+		menu->style_tabs ? "\xe2\x86\x91\xe2\x86\x93 move   \xe2\x86\x90\xe2\x86\x92 change   ENTER select   TAB page   ESC back"
+						 : "\xe2\x86\x91\xe2\x86\x93 move   \xe2\x86\x90\xe2\x86\x92 change   ENTER select   ESC back");
+
+	Com_sprintf(readout, sizeof(readout), "%s \xc2\xb7 %dx%d \xc2\xb7 %d FPS",
+		!Q_stricmp(renderer, "vk") ? "VULKAN" : !Q_stricmp(renderer, "gl3") ? "OPENGL 3"
+											: !Q_stricmp(renderer, "soft")	? "SOFTWARE"
+																			: "RENDERER",
+		viddef.width, viddef.height, style_fps);
+	Style_Text(viddef.width - (int)(16 * menu_scale) - Style_TextWidth(scale, readout), text_y, scale, style_header, readout);
+}
+
+/* optech2: the info box: the selected item's name, its help, its cvar */
+static void
+Style_DrawInfo(int x, int y, int width, int height, float scale, const menucommon_s *item, const char *status)
+{
+	const int line = Q_max(1, (int)(scale * 0.5f));
+	const int padding = (int)(8 * scale);
+	const int header_height = (int)(16 * scale);
+	char upper[64], header[96];
+	int text_y = y + header_height + padding;
+
+	Draw_FillColor(x, y, width, height, style_panel);
+	Style_Outline(x, y, width, height, line, style_line);
+	Draw_FillColor(x, y + header_height, width, line, style_line);
+
+	Style_Upper(upper, item ? Style_Label(item) : "", sizeof(upper));
+	Com_sprintf(header, sizeof(header), upper[0] ? "// INFO \xc2\xb7 %s" : "// INFO", upper);
+	Style_Text(x + padding, y + (header_height - (int)(8 * scale)) / 2, scale, style_header, header);
+
+	if (status && status[0])
+	{
+		text_y += Style_WrapText(x + padding, text_y, width - 2 * padding, scale, style_status, status, 8);
+	}
+
+	/* the setting behind it, when it's a real one (not a menu's pending copy) */
+	if (item)
+	{
+		const char *cvar = item->cvar_name;
+
+		if (!cvar && (item->type == MTYPE_SLIDER))
+		{
+			cvar = ((const menuslider_s *)item)->cvar;
+		}
+
+		if (cvar && cvar[0] && Q_strncasecmp(cvar, "ui_", 3))
+		{
+			char name[64], shown[96];
+			size_t length = strcspn(cvar, " ");
+
+			length = Q_min(length, sizeof(name) - 1);
+			memcpy(name, cvar, length);
+			name[length] = '\0';
+			Com_sprintf(shown, sizeof(shown), "cvar .... %s", name);
+			Style_Text(x + padding, Q_max(text_y + padding, y + height - padding - (int)(8 * scale)), scale,
+				style_muted, shown);
+		}
+	}
+}
+
 void
 Menu_DrawStyled(menuframework_s *menu)
 {
@@ -167,8 +534,9 @@ Menu_DrawStyled(menuframework_s *menu)
 	const char *labels[MAXMENUITEMS];
 	float units = 0, panel_units, scale;
 	int previous_y = 0, i;
-	qboolean any = false, half_gap = false;
-	int panel_top, padding, row_height, text_offset, width, content_height, panel_height, x;
+	qboolean any = false, half_gap = false, info_box;
+	int area_top, area_bottom, panel_top, padding, row_height, text_offset, width, content_height, panel_height, x;
+	int info_width, gap, line;
 	const menucommon_s *selected_item;
 	const char *status = NULL;
 
@@ -222,19 +590,30 @@ Menu_DrawStyled(menuframework_s *menu)
 
 	if (!any)
 	{
+		style_title[0] = '\0';
 		return;
 	}
 
-	/* optech2: the rows, plus padding and a status line */
-	panel_units = units + STYLE_ROW_UNITS + 2 * STYLE_PADDING_UNITS + STYLE_ROW_UNITS;
-	/* optech2: the top stays put, under the banner's place, whatever the rows */
-	panel_top = viddef.height / 2 - (int)(76 * menu_scale);
-	/* optech2: a page too tall for the room under it is drawn smaller */
-	scale = Q_min(menu_scale, (viddef.height - panel_top + 2 * menu_scale) / panel_units);
+	Draw_SetFont(1); /* optech2: the menus' own font */
+	Style_DrawTopBar(menu, menu_scale);
+	Style_DrawHintBar(menu, menu_scale);
+
+	/* optech2: the panel hangs under the top bar; the info box takes the
+	   status line beside it when there's room (not beside a picture) */
+	area_top = style_topbar_height + (int)(20 * menu_scale);
+	area_bottom = viddef.height - (int)((STYLE_HINTBAR_UNITS + 12) * menu_scale);
+	info_box = !menu->style_right &&
+			   ((STYLE_WIDTH_UNITS + STYLE_GAP_UNITS + STYLE_INFO_UNITS + 2 * STYLE_PADDING_UNITS) * menu_scale <= viddef.width);
+	panel_units = units + STYLE_ROW_UNITS + 2 * STYLE_PADDING_UNITS + (info_box ? 0 : STYLE_ROW_UNITS);
+	/* optech2: a page too tall for the room is drawn smaller */
+	scale = Q_min(menu_scale, (area_bottom - area_top) / panel_units);
 	padding = (int)(STYLE_PADDING_UNITS * scale);
 	row_height = (int)(STYLE_ROW_UNITS * scale);
 	text_offset = (row_height - (int)(8 * scale)) / 2;
 	width = (int)(STYLE_WIDTH_UNITS * scale);
+	info_width = info_box ? (int)(STYLE_INFO_UNITS * scale) : 0;
+	gap = info_box ? (int)(STYLE_GAP_UNITS * scale) : 0;
+	line = Q_max(1, (int)(scale * 0.5f));
 
 	if (width > viddef.width - 2 * padding)
 	{
@@ -242,9 +621,9 @@ Menu_DrawStyled(menuframework_s *menu)
 	}
 
 	content_height = (int)((units + STYLE_ROW_UNITS) * scale);
-	panel_height = content_height + 2 * padding + row_height;
-	panel_top += padding - (int)(STYLE_PADDING_UNITS * menu_scale); /* optech2: the panel's edge stays put too */
-	x = (viddef.width - width) / 2;
+	panel_height = content_height + 2 * padding + (info_box ? 0 : row_height);
+	panel_top = area_top + padding;
+	x = (viddef.width - width - gap - info_width) / 2;
 
 	if (menu->style_right)
 	{
@@ -255,9 +634,8 @@ Menu_DrawStyled(menuframework_s *menu)
 		x = right - width;
 	}
 
-	Draw_FillColor(x, panel_top - padding, width, panel_height, style_panel);
-	Draw_FillColor(x, panel_top - padding, width, (int)scale, style_edge);
-	Draw_FillColor(x, panel_top - padding + panel_height - (int)scale, width, (int)scale, style_edge);
+	Draw_FillColor(x, area_top, width, panel_height, style_panel);
+	Style_Outline(x, area_top, width, panel_height, line, style_line);
 
 	menu->style_x = x;
 	menu->style_width = width;
@@ -293,35 +671,58 @@ Menu_DrawStyled(menuframework_s *menu)
 		int text_y = top + text_offset;
 		int right = x + width - padding;
 		qboolean selected = (i == menu->cursor);
+		/* optech2: disabled (or inactive) rows go dark; grayed ones (the key bindings' labels) stay readable */
+		qboolean dimmed = (item->flags & (QMF_INACTIVE | QMF_DISABLED)) != 0;
 		const float *text_color = selected ? style_selected : style_label;
+		const float *value_color = dimmed ? style_dim : (selected ? style_selected : style_value);
+		const char *label;
 
 		if (top < 0)
 		{
 			continue; /* optech2: hidden, a bitmap, a blank line, or a heading drawn on its value's row */
 		}
 
-		if (item->flags & (QMF_GRAYED | QMF_INACTIVE | QMF_DISABLED)) /* optech2: + disabled */
+		if (dimmed)
 		{
 			text_color = style_dim;
+		}
+		else if ((item->flags & QMF_GRAYED) && !selected)
+		{
+			text_color = style_muted;
 		}
 
 		if (item->type == MTYPE_SEPARATOR)
 		{
 			if (item->name && item->name[0])
 			{
-				Style_Text(x + padding, text_y, scale, style_header, Style_Label(item));
+				char upper[64], heading[80];
+
+				Style_Upper(upper, Style_Label(item), sizeof(upper));
+				Com_sprintf(heading, sizeof(heading), "// %s", upper);
+				Style_Text(x + padding, text_y, scale, style_header, heading);
 			}
 
 			continue;
 		}
 
+		label = labels[i] ? labels[i] : Style_Label(item);
+
 		if (selected)
 		{
-			Draw_FillColor(x + (int)scale, top, width - 2 * (int)scale, row_height, style_bar);
-			Draw_FillColor(x + (int)scale, top, (int)(3 * scale), row_height, style_accent);
-		}
+			char shown[96];
 
-		Style_Text(x + padding, text_y, scale, text_color, labels[i] ? labels[i] : Style_Label(item));
+			/* optech2: a lit, outlined row, a prompt and a blinking cursor */
+			Draw_FillColor(x + line, top, width - 2 * line, row_height, style_bar);
+			Style_Outline(x + line, top, width - 2 * line, row_height, line, style_edge);
+			Style_Text(x + padding / 3, text_y, scale, style_header, ">");
+			Com_sprintf(shown, sizeof(shown), "%s%s", label,
+				(!dimmed && (item->type != MTYPE_FIELD) && ((cls.realtime / 400) & 1)) ? "_" : "");
+			Style_Text(x + padding, text_y, scale, text_color, shown);
+		}
+		else
+		{
+			Style_Text(x + padding, text_y, scale, text_color, label);
+		}
 
 		switch (item->type)
 		{
@@ -331,8 +732,8 @@ Menu_DrawStyled(menuframework_s *menu)
 				char value[96], shown[104];
 
 				Style_ChoiceValue((const menulist_s *)item, value, sizeof(value));
-				Com_sprintf(shown, sizeof(shown), selected ? "< %s >" : "%s", value);
-				Style_Text(right - Style_TextWidth(scale, shown), text_y, scale, style_value, shown);
+				Com_sprintf(shown, sizeof(shown), (selected && !dimmed) ? "[ %s ]" : "%s", value);
+				Style_Text(right - Style_TextWidth(scale, shown), text_y, scale, value_color, shown);
 				break;
 			}
 
@@ -342,7 +743,8 @@ Menu_DrawStyled(menuframework_s *menu)
 				float value = slider->cvar ? Cvar_VariableValue(slider->cvar) : 0;
 				float range = slider->maxvalue - slider->minvalue;
 				float fraction;
-				int bar_x, bar_width, bar_height = (int)(4 * scale);
+				int bar_x, bar_width, bar_height = (int)(6 * scale), segment;
+				int segment_gap = Q_max(1, (int)(2 * scale)), segment_width, lit;
 				char text[32];
 
 				if (slider->abs && (value < 0))
@@ -352,11 +754,20 @@ Menu_DrawStyled(menuframework_s *menu)
 
 				fraction = (range != 0) ? Q_clamp((value - slider->minvalue) / range, 0.0f, 1.0f) : 0;
 				Style_SliderBar(scale, right, &bar_x, &bar_width);
-				Draw_FillColor(bar_x, top + (row_height - bar_height) / 2, bar_width, bar_height, style_slider_back);
-				Draw_FillColor(bar_x, top + (row_height - bar_height) / 2, (int)(bar_width * fraction), bar_height,
-					style_slider_fill);
+				segment_width = (bar_width - (STYLE_SLIDER_SEGMENTS - 1) * segment_gap) / STYLE_SLIDER_SEGMENTS;
+				lit = (int)(fraction * STYLE_SLIDER_SEGMENTS + 0.5f);
+
+				/* optech2: a row of blocks, lit up to the value */
+				for (segment = 0; segment < STYLE_SLIDER_SEGMENTS; segment++)
+				{
+					const float *color = (segment < lit) ? (dimmed ? style_slider_dim : style_slider_fill) : style_slider_back;
+
+					Draw_FillColor(bar_x + segment * (segment_width + segment_gap), top + (row_height - bar_height) / 2,
+						segment_width, bar_height, color);
+				}
+
 				Com_sprintf(text, sizeof(text), slider->printformat ? slider->printformat : "%.1f", value);
-				Style_Text(right - Style_TextWidth(scale, text), text_y, scale, style_value, text);
+				Style_Text(right - Style_TextWidth(scale, text), text_y, scale, value_color, text);
 				break;
 			}
 
@@ -368,6 +779,8 @@ Menu_DrawStyled(menuframework_s *menu)
 
 				Draw_FillColor(right - field_width - (int)(2 * scale), top + (int)scale, field_width + (int)(4 * scale),
 					row_height - 2 * (int)scale, style_field_back);
+				Style_Outline(right - field_width - (int)(2 * scale), top + (int)scale, field_width + (int)(4 * scale),
+					row_height - 2 * (int)scale, line, selected ? style_edge : style_line);
 				Com_sprintf(text, sizeof(text), "%s%s", field->buffer,
 					(selected && ((cls.realtime / 250) & 1)) ? "_" : "");
 				Style_Text(right - field_width, text_y, scale, style_value, text);
@@ -385,7 +798,7 @@ Menu_DrawStyled(menuframework_s *menu)
 				}
 				else if (item->flags & QMF_SUBMENU)
 				{
-					Style_Text(right - Style_TextWidth(scale, ">"), text_y, scale, style_value, ">");
+					Style_Text(right - Style_TextWidth(scale, "->"), text_y, scale, style_header, "->");
 				}
 
 				break;
@@ -409,7 +822,12 @@ Menu_DrawStyled(menuframework_s *menu)
 		status = menu->statusbar;
 	}
 
-	if (status && status[0])
+	if (info_box)
+	{
+		Style_DrawInfo(x + width + gap, area_top, info_width, Q_max(panel_height, (int)(140 * scale)), scale,
+			(selected_item && (selected_item->type != MTYPE_SEPARATOR)) ? selected_item : NULL, status);
+	}
+	else if (status && status[0])
 	{
 		Style_Text(x + (width - Style_TextWidth(scale, status)) / 2,
 			panel_top + content_height + padding / 2 + text_offset, scale, style_status, status);
@@ -419,12 +837,15 @@ Menu_DrawStyled(menuframework_s *menu)
 	if (style_pointer_shown)
 	{
 		static const float pointer_edge[4] = {0.0f, 0.0f, 0.0f, 1.0f};
-		static const float pointer_fill[4] = {1.0f, 1.0f, 1.0f, 1.0f};
+		static const float pointer_fill[4] = {0.200f, 0.710f, 0.788f, 1.0f};
 		int size = (int)(6 * menu_scale);
 
 		Draw_FillColor((int)style_pointer_x - 1, (int)style_pointer_y - 1, size + 2, size + 2, pointer_edge);
 		Draw_FillColor((int)style_pointer_x, (int)style_pointer_y, size, size, pointer_fill);
 	}
+
+	style_title[0] = '\0';
+	Draw_SetFont(0);
 }
 
 /* optech2: the row under the menu pointer, -1 if none */
@@ -490,6 +911,24 @@ Menu_StyledMouse(menuframework_s *menu, int key, int *replacement, const char **
 		{
 			int row = Style_RowAtPointer(menu);
 			menucommon_s *item;
+
+			/* optech2: a tab in the top bar */
+			if ((style_pointer_y < style_topbar_height) && menu->style_tab)
+			{
+				int tab;
+
+				for (tab = 0; tab < style_tab_count; tab++)
+				{
+					if ((style_pointer_x >= style_tab_left[tab]) && (style_pointer_x < style_tab_right[tab]))
+					{
+						menu->style_tab(menu, tab);
+						*sound_name = menu_move_sound;
+						return true;
+					}
+				}
+
+				return true;
+			}
 
 			if (row < 0)
 			{

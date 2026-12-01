@@ -5,6 +5,9 @@
 "banner" "m_banner_video"
 "open" "open_performance"
 "script" "video"
+"tabs" "display=video;quality=video_quality;upscaling=video_upscaling;performance=video_performance;advanced=video_advanced"
+"tab_cvar" "ui_v_tab"
+"tab_lua" "switch_tab"
 "x" "-8"
 "y" "-64"
 }
@@ -20,6 +23,7 @@
 "type" "choice"
 "label" "page"
 "cvar" "ui_v_tab"
+"if" "!styled"
 "options" "display=video;quality=video_quality;upscaling=video_upscaling;performance=video_performance;advanced=video_advanced"
 "lua" "switch_tab"
 "status" "left and right: the other pages of video settings"

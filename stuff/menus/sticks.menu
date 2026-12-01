@@ -1,5 +1,6 @@
 // optech2: the sticks menu as a data page (stock: menu_builtin sticks).
 {
+"bar_title" "sticks"
 "open" "on_open"
 }
 {

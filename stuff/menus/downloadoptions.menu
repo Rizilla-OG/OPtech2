@@ -1,5 +1,6 @@
 // optech2: the download options menu as a data page (stock: menu_builtin downloadoptions)
 {
+"bar_title" "download options"
 }
 {
 "type" "label"

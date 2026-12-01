@@ -57,7 +57,7 @@ comment. The first block is the page, every block after it an item:
 
 | key | meaning |
 |---|---|
-| `banner` | a pic above the items (`m_banner_options`) |
+| `banner` | a pic above the items (`m_banner_options`); the re-release look names the page in its top bar instead (LOAD GAME from `m_banner_load_game`) |
 | `title` | a line of text instead, when there's no banner |
 | `status` | a status line; `$name` is a cvar's value (`dmflags = $dmflags`) |
 | `if` | a condition (below): when it doesn't hold, the page isn't there and the stock menu of the same name opens instead |
@@ -66,6 +66,9 @@ comment. The first block is the page, every block after it an item:
 | `picture`, `picture_text` | the classic look draws this picture alone (quit), `picture_text` when it's missing; the items still take keys; the re-release look draws the items |
 | `preview` | `player`: draws the player setup's turning model of `ui_pmodel` / `ui_pskin` (and, classic look, the skin's icon) |
 | `panel_right` | the re-release look: the panel ends this many units right of the middle (room for a preview) |
+| `bar_title` | the re-release look: the top bar's title when the page has no `banner` or `title` (else the page's name) |
+| `tabs` | the re-release look: tabs in the top bar, `label=page;label=page;...` (this page among them). TAB, `1`-`9` or a click picks one |
+| `tab_cvar`, `tab_lua` | what picking a tab does: sets `tab_cvar` to the tab's page, then runs the script's `tab_lua`; with no `tab_lua` the tab's page replaces this one |
 | `height` | the classic look: centered as if the page were this tall (pixels) |
 | `line` | pixels between rows in the classic look (10; the binding pages use 9 as the stock ones) |
 | `script` | the script file to use instead of `menus/<name>.lua` (pages sharing one: `loadgame` and `savegame` use `saves`) |

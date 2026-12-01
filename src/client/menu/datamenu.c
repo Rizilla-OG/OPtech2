@@ -144,6 +144,13 @@ typedef struct
 	qboolean player_preview; /* optech2: "preview" "player": the player setup's turning model */
 	int panel_right; /* optech2: "panel_right": the re-release look's panel ends this far right of the middle */
 	qboolean has_script; /* optech2: menus/<name>.lua ran */
+	/* optech2: "tabs" ("label=page;..."): the re-release look's top bar switches
+	   between them (TAB, 1-9, a click), setting "tab_cvar" to the page and
+	   running the script's "tab_lua"; without it, this page is replaced */
+	char bar_title[64]; /* optech2: "bar_title": the re-release look's top bar title when there's no banner or title */
+	char tabs[256];
+	char tab_cvar[64];
+	char tab_lua[64];
 	menuframework_s frame;
 	int item_count;
 	datamenu_item_t items[DATAMENU_MAX_ITEMS];
@@ -669,6 +676,98 @@ DataMenu_OpensMenu(const datamenu_item_t *item)
 	return true;
 }
 
+/* optech2: the page a tab opens ("label=page;..."), false past the last */
+static qboolean
+DataMenu_TabPage(const datamenu_page_t *page, int index, char *target, size_t size)
+{
+	const char *entry = page->tabs;
+	int i;
+
+	for (i = 0; entry && *entry; i++)
+	{
+		const char *end = strchr(entry, ';');
+		const char *equals = strchr(entry, '=');
+
+		if (!end)
+		{
+			end = entry + strlen(entry);
+		}
+
+		if (i == index)
+		{
+			const char *name = (equals && (equals < end)) ? equals + 1 : entry;
+			size_t length = Q_min((size_t)(end - name), size - 1);
+
+			memcpy(target, name, length);
+			target[length] = '\0';
+			return true;
+		}
+
+		entry = *end ? end + 1 : end;
+	}
+
+	return false;
+}
+
+static int
+DataMenu_TabCount(const datamenu_page_t *page)
+{
+	char target[MAX_QPATH];
+	int count = 0;
+
+	while (DataMenu_TabPage(page, count, target, sizeof(target)))
+	{
+		count++;
+	}
+
+	return count;
+}
+
+/* this page's place among its tabs, 0 when it isn't one */
+static int
+DataMenu_CurrentTab(const datamenu_page_t *page)
+{
+	char target[MAX_QPATH];
+	int i;
+
+	for (i = 0; DataMenu_TabPage(page, i, target, sizeof(target)); i++)
+	{
+		if (!Q_stricmp(target, page->name))
+		{
+			return i;
+		}
+	}
+
+	return 0;
+}
+
+/* optech2: a top bar tab picked: its page replaces this one */
+static void
+DataMenu_PickTab(menuframework_s *frame, int index)
+{
+	const datamenu_page_t *page = DataMenu_FramePage(frame);
+	char target[MAX_QPATH];
+
+	if (!page || !DataMenu_TabPage(page, index, target, sizeof(target)) || !Q_stricmp(target, page->name))
+	{
+		return;
+	}
+
+	if (page->tab_cvar[0])
+	{
+		Cvar_Set(page->tab_cvar, target);
+	}
+
+	if (page->tab_lua[0] && page->has_script)
+	{
+		MenuLua_Call(page->name, page->tab_lua);
+	}
+	else
+	{
+		Cbuf_AddText(va("menu_back\nmenu %s\n", target));
+	}
+}
+
 static void
 DataMenu_Draw(menuframework_s *frame)
 {
@@ -712,15 +811,10 @@ DataMenu_Draw(menuframework_s *frame)
 	{
 		M_Banner(page->banner);
 	}
-	else if (page->title[0] && DataMenu_Styled())
+	else if (DataMenu_Styled())
 	{
-		/* optech2: above the re-release look's panel, whose edge sits at the middle less 86 units */
-		float scale = SCR_GetMenuScale();
-		vec3_t white = {1, 1, 1};
-		int width = (int)(Draw_StringWidth(page->title) * scale * 1.5f);
-
-		Draw_StringScaledCol((viddef.width - width) / 2, viddef.height / 2 - (int)(104 * scale), scale * 1.5f,
-			white, page->title);
+		/* optech2: in the re-release look's top bar */
+		Menu_StyledTitle(page->title[0] ? page->title : page->bar_title);
 	}
 	else if (page->title[0])
 	{
@@ -804,6 +898,7 @@ DataMenu_BuildItem(datamenu_item_t *item, const datamenu_pair_t *pairs, int pair
 	generic->x = (int)(atoi(DataMenu_Value(pairs, pair_count, "x", "0")) * SCR_GetMenuScale());
 	generic->y = y;
 	generic->statusbar = item->status[0] ? item->status : NULL;
+	generic->cvar_name = item->cvar[0] ? item->cvar : NULL;
 
 	if (!Q_stricmp(type, "slider"))
 	{
@@ -1078,6 +1173,10 @@ DataMenu_LoadPage(const char *name)
 		Q_strlcpy(page->picture_text, DataMenu_Value(pairs, pair_count, "picture_text", ""), sizeof(page->picture_text));
 		page->player_preview = !Q_stricmp(DataMenu_Value(pairs, pair_count, "preview", ""), "player");
 		page->panel_right = atoi(DataMenu_Value(pairs, pair_count, "panel_right", "0"));
+		Q_strlcpy(page->tabs, DataMenu_Value(pairs, pair_count, "tabs", ""), sizeof(page->tabs));
+		Q_strlcpy(page->bar_title, DataMenu_Value(pairs, pair_count, "bar_title", page->name), sizeof(page->bar_title));
+		Q_strlcpy(page->tab_cvar, DataMenu_Value(pairs, pair_count, "tab_cvar", ""), sizeof(page->tab_cvar));
+		Q_strlcpy(page->tab_lua, DataMenu_Value(pairs, pair_count, "tab_lua", ""), sizeof(page->tab_lua));
 
 		/* optech2: a page whose "if" doesn't hold isn't there: the stock menu opens instead */
 		if (!DataMenu_Condition(page, DataMenu_Value(pairs, pair_count, "if", "")))
@@ -1214,6 +1313,22 @@ DataMenu_Key(menuframework_s *frame, int key)
 
 	selected = (const datamenu_item_t *)Menu_ItemAtCursor(frame);
 
+	/* optech2: TAB and 1-9 switch the top bar's tabs (not while typing in a field) */
+	if (page->tabs[0] && DataMenu_Styled() && !(selected && (selected->kind == DATAMENU_FIELD)))
+	{
+		if (menu_key == K_TAB)
+		{
+			DataMenu_PickTab(frame, (DataMenu_CurrentTab(page) + 1) % Q_max(DataMenu_TabCount(page), 1));
+			return menu_move_sound;
+		}
+
+		if ((key >= '1') && (key <= '9') && (key - '1' < DataMenu_TabCount(page)))
+		{
+			DataMenu_PickTab(frame, key - '1');
+			return menu_move_sound;
+		}
+	}
+
 	/* optech2: a bind item takes enter, del, backspace and the key it waits for */
 	if (selected && (selected->kind == DATAMENU_BIND) &&
 		M_BindingKey(frame, selected->command, selected->scope, key, &bind_sound))
@@ -1296,6 +1411,9 @@ DataMenu_Open(const char *name)
 	page->frame.key = DataMenu_Key;
 	page->frame.close = DataMenu_Close;
 	page->frame.style_right = page->panel_right;
+	page->frame.style_tabs = page->tabs[0] ? page->tabs : NULL;
+	page->frame.style_page = page->name;
+	page->frame.style_tab = DataMenu_PickTab;
 
 	for (i = 0; i < page->item_count; i++)
 	{

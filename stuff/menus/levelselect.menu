@@ -3,6 +3,7 @@
 // their level starts; picking one remembers it for the next new game (with
 // episodes, the re-release's data, it asks for the skill at once).
 {
+"bar_title" "level select"
 "open" "on_open"
 "height" "180"
 }

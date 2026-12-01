@@ -3,6 +3,7 @@
 // turning model ("preview" "player"; the classic look adds the skin's icon).
 // Headings and their values are separate items, placed as the stock page.
 {
+"bar_title" "player setup"
 "preview" "player"
 "open" "on_open"
 "x" "-95"

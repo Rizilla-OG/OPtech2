@@ -20,6 +20,10 @@
  * r_ttffont_fallback (the re-release's Noto Sans, Japanese and Korean when
  * its data is there). The first font with a character draws it.
  *
+ * Two faces share those files: face 0 is that chain, face 1 (the menus)
+ * puts r_ttffont_menu (Share Tech Mono, shipped) in front of it. The menus
+ * pick their face with DrawSetFont around their drawing.
+ *
  * Metrics stay those of the old baked font: at scale 1 a line is 8 units
  * high with the baseline 8 units down, and the em is 12 units, so layouts
  * don't move.
@@ -37,6 +41,7 @@
 #define FONT_PAGE_COLUMNS 8
 #define FONT_EM_UNITS 12.0f /* the em, in units at scale 1 */
 #define FONT_MAX_CODEPOINT 0x10FFFF
+#define FONT_FACES 2 /* optech2: 0 everything, 1 the menus */
 
 typedef struct
 {
@@ -57,6 +62,7 @@ typedef struct
 typedef struct
 {
 	int pixel_height; /* the em in pixels */
+	int face; /* which chain of fonts drew it */
 	unsigned block; /* codepoint >> FONT_PAGE_BITS */
 	qboolean alt; /* green (Quake's alternate text) */
 	struct image_s *image;
@@ -71,18 +77,41 @@ static int font_page_count;
 static unsigned font_use_counter;
 static loadimage_t font_load_image;
 static cvar_t *r_ttffont_fallback;
-static float font_em_ratio = 1.0f; /* the first font's em per pixel of line height */
+static cvar_t *r_ttffont_menu;
+/* each face: the fonts it tries, in order (indices into font_files), and its
+   first font's em per pixel of line height */
+static int font_chain[FONT_FACES][FONT_MAX_FONTS];
+static int font_chain_count[FONT_FACES];
+static float font_em_ratio[FONT_FACES] = {1.0f, 1.0f};
+static int font_face; /* the face text is drawn in now */
 
-/* fonts/<name>.ttf, else .otf; true if it loaded and stb_truetype reads it */
-static qboolean
+/* fonts/<name>.ttf, else .otf; its index in font_files if it loaded (once)
+   and stb_truetype reads it, else -1 */
+static int
 R_FontAdd(const char *name)
 {
 	static const char *extensions[] = {".ttf", ".otf"};
 	size_t i;
+	int loaded;
 
 	if (!name || !name[0] || font_count >= FONT_MAX_FONTS)
 	{
-		return false;
+		return -1;
+	}
+
+	for (loaded = 0; loaded < font_count; loaded++)
+	{
+		for (i = 0; i < sizeof(extensions) / sizeof(extensions[0]); i++)
+		{
+			char path[MAX_QPATH];
+
+			snprintf(path, sizeof(path), "fonts/%s%s", name, extensions[i]);
+
+			if (!strcmp(font_files[loaded].name, path))
+			{
+				return loaded;
+			}
+		}
 	}
 
 	for (i = 0; i < sizeof(extensions) / sizeof(extensions[0]); i++)
@@ -109,11 +138,27 @@ R_FontAdd(const char *name)
 
 		font->scale_per_em_pixel = stbtt_ScaleForMappingEmToPixels(&font->info, 1.0f);
 		Q_strlcpy(font->name, path, sizeof(font->name));
-		font_count++;
-		return true;
+		return font_count++;
 	}
 
-	return false;
+	return -1;
+}
+
+/* a loaded font onto the end of a face's chain */
+static void
+R_FontChain(int face, int index)
+{
+	if ((index >= 0) && (font_chain_count[face] < FONT_MAX_FONTS))
+	{
+		font_chain[face][font_chain_count[face]++] = index;
+	}
+}
+
+static float
+R_FontEmRatio(int index)
+{
+	return stbtt_ScaleForPixelHeight(&font_files[index].info, 1.0f) /
+		   stbtt_ScaleForMappingEmToPixels(&font_files[index].info, 1.0f);
 }
 
 void
@@ -128,6 +173,8 @@ R_FontInit(loadimage_t load_image)
 	{
 		r_ttffont_fallback = ri.Cvar_Get("r_ttffont_fallback",
 			"NotoSans-Bold;NotoSansJP-Regular;NotoSansKR-Regular", CVAR_ARCHIVE);
+		/* optech2: the menus' font, in front of the rest ("": the same as everything) */
+		r_ttffont_menu = ri.Cvar_Get("r_ttffont_menu", "ShareTechMono-Regular", CVAR_ARCHIVE);
 	}
 
 	if (!r_ttffont->string[0])
@@ -135,9 +182,15 @@ R_FontInit(loadimage_t load_image)
 		return; /* the bitmap font */
 	}
 
-	if (!R_FontAdd(r_ttffont->string) && strcmp(r_ttffont->string, "Hack-Regular"))
 	{
-		R_FontAdd("Hack-Regular"); /* an old config's font that isn't there: the shipped one */
+		int first = R_FontAdd(r_ttffont->string);
+
+		if ((first < 0) && strcmp(r_ttffont->string, "Hack-Regular"))
+		{
+			first = R_FontAdd("Hack-Regular"); /* an old config's font that isn't there: the shipped one */
+		}
+
+		R_FontChain(0, first);
 	}
 
 	if (!font_count)
@@ -145,8 +198,6 @@ R_FontInit(loadimage_t load_image)
 		return;
 	}
 
-	font_em_ratio = stbtt_ScaleForPixelHeight(&font_files[0].info, 1.0f) /
-					stbtt_ScaleForMappingEmToPixels(&font_files[0].info, 1.0f);
 	Q_strlcpy(list, r_ttffont_fallback->string, sizeof(list));
 
 	for (name = list; name && *name; name = rest)
@@ -158,11 +209,30 @@ R_FontInit(loadimage_t load_image)
 			*rest++ = '\0';
 		}
 
-		R_FontAdd(name);
+		R_FontChain(0, R_FontAdd(name));
 	}
 
-	Com_Printf("%s(): %s, %d fallback font%s\n", __func__, font_files[0].name, font_count - 1,
-		(font_count == 2) ? "" : "s");
+	/* optech2: the menus: their font, then everything's */
+	{
+		int menu_font = R_FontAdd(r_ttffont_menu->string);
+		int i;
+
+		if ((menu_font >= 0) && (menu_font != font_chain[0][0]))
+		{
+			R_FontChain(1, menu_font);
+		}
+
+		for (i = 0; i < font_chain_count[0]; i++)
+		{
+			R_FontChain(1, font_chain[0][i]);
+		}
+	}
+
+	font_em_ratio[0] = R_FontEmRatio(font_chain[0][0]);
+	font_em_ratio[1] = R_FontEmRatio(font_chain[1][0]);
+
+	Com_Printf("%s(): %s, %d fallback font%s; menus: %s\n", __func__, font_files[font_chain[0][0]].name,
+		font_chain_count[0] - 1, (font_chain_count[0] == 2) ? "" : "s", font_files[font_chain[1][0]].name);
 }
 
 void
@@ -184,6 +254,15 @@ R_FontShutdown(void)
 	}
 
 	font_count = 0;
+	font_chain_count[0] = font_chain_count[1] = 0;
+	font_face = 0;
+}
+
+/* optech2: the face text is drawn in from now on: 0 everything, 1 the menus */
+void
+R_FontSetFace(int face)
+{
+	font_face = (face == 1) ? 1 : 0;
 }
 
 qboolean
@@ -192,17 +271,17 @@ R_FontActive(void)
 	return font_count > 0 && font_load_image != NULL;
 }
 
-/* the first font that has the codepoint (-1: none) */
+/* the first font of the face that has the codepoint (-1: none) */
 static int
-R_FontFor(unsigned codepoint)
+R_FontFor(int face, unsigned codepoint)
 {
 	int i;
 
-	for (i = 0; i < font_count; i++)
+	for (i = 0; i < font_chain_count[face]; i++)
 	{
-		if (stbtt_FindGlyphIndex(&font_files[i].info, (int)codepoint))
+		if (stbtt_FindGlyphIndex(&font_files[font_chain[face][i]].info, (int)codepoint))
 		{
-			return i;
+			return font_chain[face][i];
 		}
 	}
 
@@ -211,7 +290,7 @@ R_FontFor(unsigned codepoint)
 
 /* rasterizes a page: 64 codepoints at one pixel height, white or green */
 static font_page_t *
-R_FontMakePage(int pixel_height, unsigned block, qboolean alt)
+R_FontMakePage(int face, int pixel_height, unsigned block, qboolean alt)
 {
 	const int cell = (int)ceilf(pixel_height * 1.6f) + 2;
 	const int rows = FONT_PAGE_GLYPHS / FONT_PAGE_COLUMNS;
@@ -243,6 +322,7 @@ R_FontMakePage(int pixel_height, unsigned block, qboolean alt)
 	}
 
 	page->pixel_height = pixel_height;
+	page->face = face;
 	page->block = block;
 	page->alt = alt;
 
@@ -250,7 +330,7 @@ R_FontMakePage(int pixel_height, unsigned block, qboolean alt)
 	{
 		const unsigned codepoint = (block << FONT_PAGE_BITS) + i;
 		font_glyph_t *glyph = &page->glyphs[i];
-		const int which = (codepoint >= 32 && codepoint <= FONT_MAX_CODEPOINT) ? R_FontFor(codepoint) : -1;
+		const int which = (codepoint >= 32 && codepoint <= FONT_MAX_CODEPOINT) ? R_FontFor(face, codepoint) : -1;
 		int advance, left_bearing, x0, y0, x1, y1, cell_x, cell_y;
 		const font_file_t *font;
 		float scale;
@@ -264,7 +344,7 @@ R_FontMakePage(int pixel_height, unsigned block, qboolean alt)
 		font = &font_files[which];
 		/* every font at the same em size (the first font's, sized by its line
 		   height as before), so fallback scripts match the letters around them */
-		scale = font->scale_per_em_pixel * pixel_height * font_em_ratio;
+		scale = font->scale_per_em_pixel * pixel_height * font_em_ratio[face];
 		glyph_index = stbtt_FindGlyphIndex(&font->info, (int)codepoint);
 		stbtt_GetGlyphHMetrics(&font->info, glyph_index, &advance, &left_bearing);
 		stbtt_GetGlyphBitmapBox(&font->info, glyph_index, scale, scale, &x0, &y0, &x1, &y1);
@@ -311,7 +391,7 @@ R_FontMakePage(int pixel_height, unsigned block, qboolean alt)
 	}
 
 	/* not under "pics/conchars": that name is drawn unfiltered, glyphs need smoothing */
-	snprintf(name, sizeof(name), "pics/ttf_%d_%x%s", pixel_height, block, alt ? "_alt" : "");
+	snprintf(name, sizeof(name), "pics/ttf_%d_%d_%x%s", face, pixel_height, block, alt ? "_alt" : "");
 	page->image = font_load_image(name, rgba, width, width, height, height, (size_t)width * height /* pixels, as every renderer counts it */, it_pic, 32);
 
 	free(mask);
@@ -320,7 +400,7 @@ R_FontMakePage(int pixel_height, unsigned block, qboolean alt)
 }
 
 static font_page_t *
-R_FontPage(int pixel_height, unsigned block, qboolean alt)
+R_FontPage(int face, int pixel_height, unsigned block, qboolean alt)
 {
 	font_page_t *page;
 	int i;
@@ -329,7 +409,7 @@ R_FontPage(int pixel_height, unsigned block, qboolean alt)
 	{
 		page = font_pages[i];
 
-		if (page->pixel_height == pixel_height && page->block == block && page->alt == alt)
+		if (page->pixel_height == pixel_height && page->face == face && page->block == block && page->alt == alt)
 		{
 			page->last_used = ++font_use_counter;
 			return page;
@@ -341,7 +421,7 @@ R_FontPage(int pixel_height, unsigned block, qboolean alt)
 		return NULL; /* that many sizes and scripts at once: the rest stay blank */
 	}
 
-	page = R_FontMakePage(pixel_height, block, alt);
+	page = R_FontMakePage(face, pixel_height, block, alt);
 
 	if (!page)
 	{
@@ -376,7 +456,7 @@ R_FontGlyph(unsigned codepoint, float scale, qboolean alt, r_fontglyph_t *out)
 		return false;
 	}
 
-	page = R_FontPage(pixel_height, codepoint >> FONT_PAGE_BITS, alt);
+	page = R_FontPage(font_face, pixel_height, codepoint >> FONT_PAGE_BITS, alt);
 
 	if (!page || !page->image)
 	{

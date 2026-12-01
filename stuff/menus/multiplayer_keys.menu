@@ -1,6 +1,7 @@
 // optech2: multiplayer bindings (stock: menu_builtin multiplayer_keys).
 // Each "bind" shows the keys bound to its command: enter binds, del unbinds.
 {
+"bar_title" "multiplayer keys"
 "line" "9"
 }
 {

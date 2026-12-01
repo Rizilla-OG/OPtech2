@@ -137,7 +137,9 @@ function switch_tab()
 	menu.set("ui_v_tabbing", 1)
 	menu.command("menu_back")
 	menu.command("menu " .. menu.cvar("ui_v_tab"))
-	menu.command("menu_cursor 1") -- stay on the page row: right again goes on
+	-- the classic look's page row is the second: stay on it, so right again goes on;
+	-- the re-release look switches from its top bar's tabs, and starts at the top
+	menu.command("menu_cursor " .. (menu.condition("styled") and 0 or 1))
 end
 
 -- optech2: a preset sets its values (the pending ones wait for apply)

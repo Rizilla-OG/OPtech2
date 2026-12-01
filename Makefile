@@ -940,7 +940,7 @@ $(BINDIR)/baseq2/models/entity.dat: stuff/models/entity.dat
 # optech2: the console and text font (Hack, its license beside it)
 $(BINDIR)/baseq2/fonts/Hack-Regular.ttf: stuff/fonts/Hack-Regular.ttf
 	${Q}mkdir -p $(BINDIR)/baseq2/fonts
-	cp stuff/fonts/Hack-Regular.ttf stuff/fonts/Hack-LICENSE.txt $(BINDIR)/baseq2/fonts/
+	cp stuff/fonts/Hack-Regular.ttf stuff/fonts/Hack-LICENSE.txt stuff/fonts/ShareTechMono-Regular.ttf stuff/fonts/ShareTechMono-OFL.txt $(BINDIR)/baseq2/fonts/
 
 # optech2: the default key bindings (WASD, weapon and powerup wheels), run after default.cfg
 $(BINDIR)/baseq2/yq2.cfg: stuff/yq2.cfg

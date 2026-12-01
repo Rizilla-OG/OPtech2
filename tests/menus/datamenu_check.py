@@ -381,11 +381,12 @@ def main():
         report(differing(data, builtin) > 500,
                f"menu_builtin options opens the stock menu ({differing(data, builtin)} pixels differ)")
 
-    # optech2: the re-release style at 640x480 (menu scale 1): the panel's rows start at 164 (under the
-    # banner's place: 240 - 76), 14 high (slider at 164, choice at 178); the slider bar spans x 344-454
+    # optech2: the re-release style ("ops terminal") at 640x480 (menu scale 1): the top bar is 24 high, the
+    # panel 20 under it, its rows from 54 (padding 10), 14 high (slider at 54, choice at 68), x 12-392 beside
+    # the info box; the slider bar spans about x 236-346 (it moves a little with the menu font's advance)
     style_log, style_shots = run("style", [
         "set crosshair 0", "set menutest_slider 0", "menu test", "clear", "screenshot png",
-        "menu_pointer 320 184", "presskey mouse1", "menu_pointer 399 171", "presskey mouse1",
+        "menu_pointer 200 75", "presskey mouse1", "menu_pointer 291 61", "presskey mouse1",
         "presskey mouse2", "crosshair", "menutest_slider", "echo style done",
     ], style=1)
     report(len(style_shots) == 1 and len(shots) >= 2 and differing(style_shots[0], shots[1]) > 500,
@@ -464,7 +465,7 @@ def main():
     log += player_log
 
     # optech2: a click on a key binding row (re-release look) starts binding, as enter
-    bind_log, _ = run("bind-click", ["unbind k", "menu_keys", "menu_pointer 320 171", "presskey mouse1",
+    bind_log, _ = run("bind-click", ["unbind k", "menu_keys", "menu_pointer 200 61", "presskey mouse1",
                                      "presskey k", "presskey escape", "bind k"], mods=False, style=1)
     report('"k" = "+attack"' in bind_log, "mouse: a click on a key binding row binds the next key")
     log += bind_log

@@ -749,6 +749,16 @@ Draw_StringWidth(const char *text)
 	return text ? strlen(text) * Draw_CharAdvance() : 0;
 }
 
+/* optech2: the face text is drawn in: 0 everything, 1 the menus (Share Tech Mono) */
+void
+Draw_SetFont(int face)
+{
+	if (ref_active && re.DrawSetFont)
+	{
+		re.DrawSetFont(face);
+	}
+}
+
 /* optech2: a translucent rectangle (renderers from before it draw nothing) */
 void
 Draw_FillColor(int x, int y, int w, int h, const float *rgba)

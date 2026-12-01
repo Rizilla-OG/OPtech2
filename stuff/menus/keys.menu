@@ -1,6 +1,7 @@
 // optech2: keyboard and mouse bindings (stock: menu_builtin keys).
 // Each "bind" shows the keys bound to its command: enter binds, del unbinds.
 {
+"bar_title" "key bindings"
 "line" "9"
 }
 {

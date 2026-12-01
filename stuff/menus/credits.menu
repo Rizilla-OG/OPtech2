@@ -2,5 +2,6 @@
 // names a text file scrolled up the screen ("+" starts a bold line); without
 // that file the id credits scroll. A mod ships its own "credits" file.
 {
+"bar_title" "credits"
 "scroll" "credits"
 }

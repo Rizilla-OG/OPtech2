@@ -1,5 +1,6 @@
 // optech2: the mods menu as a data page (stock: menu_builtin mods).
 {
+"bar_title" "mods"
 "open" "on_open"
 }
 {

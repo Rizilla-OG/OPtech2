@@ -9,6 +9,16 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-11-30
 
+- **A new menu look (M3): "ops terminal".** The re-release menu look (every menu on the re-release data, or
+  `ui_menustyle 1`) is redrawn in OpenTech2's colours with a sci-fi terminal feel: a top bar naming the page
+  (`OT2 :: VIDEO`) with its tabs (`[1] DISPLAY` ... `[5] ADVANCED`: TAB, 1-9 or a click), navy panels with grey
+  lines, the selected row lit and outlined with a `>` prompt and a blinking cursor, amber values (`[ ON ]` when
+  selected), sliders as rows of blocks, headings as `// NAME`, an info box beside the rows with the help line
+  and the setting's cvar, and a bottom bar with the keys and the renderer, resolution and frame rate. Menus use
+  their own font, **Share Tech Mono** (SIL Open Font License, shipped in `baseq2/fonts/`; `r_ttffont_menu`),
+  with Hack and Noto behind it for other scripts. Data pages take `tabs`, `tab_cvar` and `tab_lua`; the video
+  pages use them, and keep their page row in the classic look only. Renderer API 16 adds `DrawSetFont`.
+
 - **SMAA anti-aliasing (M3), and a crisp default look.** `r_smaa 1` (Options → video → quality → SMAA)
   smooths jagged edges on the finished image, on Vulkan and OpenGL 3: SMAA 1x at its High preset (Jorge Jimenez
   et al., MIT licence, in `stuff/shaders`). It runs after FSR's upscale, so it works at any render scale, and on

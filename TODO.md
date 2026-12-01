@@ -158,6 +158,10 @@ something unfinished; remove an entry in the commit that fixes it.
   fewer images than minImageCount (VUID-VkSwapchainCreateInfoKHR-presentMode-02839).
   Also, under gamescope with screenshots: "layout transition on presentable image ... not acquired" (vkQueueSubmit).
 
+- **Next after the menu look: run the test suite in parallel** (riz, 2026-11-30). The checks are independent;
+  3-4 at once (each with its own temporary HOME, build dir and gamescope) should bring a full `--data both` run
+  from ~37 min to 10-15.
+
 - **GL3: SMAA doesn't smooth the cel outlines** (they're drawn on top after it; Vulkan draws them first).
 
 - **GL3 particles at a reduced render scale** keep their full pixel size (Vulkan scales them down with

@@ -1,5 +1,6 @@
 // optech2: the gamepad menu as a data page (stock: menu_builtin joy).
 {
+"bar_title" "gamepad"
 "open" "on_open"
 }
 {

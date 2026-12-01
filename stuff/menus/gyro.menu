@@ -1,5 +1,6 @@
 // optech2: the gyro menu as a data page (stock: menu_builtin gyro).
 {
+"bar_title" "gyro"
 "open" "on_open"
 }
 {

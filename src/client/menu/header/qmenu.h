@@ -84,6 +84,11 @@ typedef struct _tag_menuframework
 	   of the screen's middle (negative: left of it), for menus with a
 	   picture beside them (player setup's model) */
 	int style_right;
+	/* optech2: tabs in the re-release look's top bar ("label=page;..."), this
+	   page's name among them, and what picks one (data pages) */
+	const char *style_tabs;
+	const char *style_page;
+	void (*style_tab)(struct _tag_menuframework *m, int index);
 } menuframework_s;
 
 typedef struct
@@ -103,6 +108,7 @@ typedef struct
 	void (*statusbarfunc)(void *self);
 	void (*ownerdraw)(void *self);
 	void (*cursordraw)(void *self);
+	const char *cvar_name; /* optech2: shown in the re-release look's info box */
 } menucommon_s;
 
 typedef struct
@@ -179,6 +185,8 @@ qboolean Menu_SlideItem(const menuframework_s *s, int dir);
 qboolean Menu_Styled(void);
 void Menu_DrawStyled(menuframework_s *menu);
 void Menu_StyledValue(const char *text);
+void Menu_StyledTitle(const char *title); /* optech2: the top bar's title this frame */
+void Menu_StyledBanner(const char *banner); /* optech2: a banner picture's name as that title */
 qboolean Menu_StyledMouse(menuframework_s *menu, int key, int *replacement, const char **sound_name);
 void Menu_SetPointer(float x, float y);
 void M_PopMenu(qboolean silent); /* optech2: data pages reload */

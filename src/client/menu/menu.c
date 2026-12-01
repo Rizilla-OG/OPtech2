@@ -132,6 +132,13 @@ M_Banner(const char *name)
 		return;
 	}
 
+	/* optech2: the re-release look names the page in its top bar instead */
+	if (Menu_Styled())
+	{
+		Menu_StyledBanner(name);
+		return;
+	}
+
 	scale = SCR_GetMenuScale();
 
 	Draw_GetPicSize(&w, &h, name);
