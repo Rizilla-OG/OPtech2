@@ -32,6 +32,8 @@
 #include <cstdlib>
 #include <cstring>
 #include <vector>
+#include <atomic>
+#include <thread>
 
 #include "recast/Recast/Include/Recast.h"
 #include "recast/Detour/Include/DetourCommon.h"
@@ -1432,31 +1434,64 @@ BuildMesh(const NavGeometry &geometry, int agent)
 		return nullptr;
 	}
 
-	/* the floor, tile by tile */
+	/* the floor, tile by tile. optech2: the tiles build on every core (each
+	   only reads the geometry, with its own Recast context), then go into the
+	   mesh in the same order as before, so the mesh and its cache file are the
+	   same; a big map's first visit built for seconds on one core */
 	std::vector<NavTile> tiles;
 	const std::vector<NavLink> no_links;
+	const int tile_count = tiles_x * tiles_y;
+	std::vector<NavTile> built(tile_count);
+	std::vector<char> ok(tile_count, 0);
+	std::atomic<int> next_tile(0);
+	const unsigned cores = std::thread::hardware_concurrency();
+	const int workers = (int)((cores < 1) ? 1 : (cores > 8) ? 8 : cores);
 
-	for (int y = 0; y < tiles_y; y++)
-	{
-		for (int x = 0; x < tiles_x; x++)
+	(void)context;
+
+	auto build_some = [&]() {
+		NavContext own_context;
+
+		for (int i = next_tile++; i < tile_count; i = next_tile++)
 		{
-			NavTile tile = {x, y, nullptr, nullptr};
-			int size;
-
-			if (!BuildTile(context, geometry, config, &tile))
-			{
-				continue;
-			}
-
-			unsigned char *data = TileData(tile, agent, no_links, &size);
-
-			if (data && dtStatusFailed(mesh->addTile(data, size, DT_TILE_FREE_DATA, 0, nullptr)))
-			{
-				dtFree(data);
-			}
-
-			tiles.push_back(tile);
+			built[i] = {i % tiles_x, i / tiles_x, nullptr, nullptr};
+			ok[i] = BuildTile(own_context, geometry, config, &built[i]) ? 1 : 0;
 		}
+	};
+
+	{
+		std::vector<std::thread> threads;
+
+		for (int w = 1; w < workers && w < tile_count; w++)
+		{
+			threads.emplace_back(build_some);
+		}
+
+		build_some();
+
+		for (std::thread &thread : threads)
+		{
+			thread.join();
+		}
+	}
+
+	for (int i = 0; i < tile_count; i++)
+	{
+		int size;
+
+		if (!ok[i])
+		{
+			continue;
+		}
+
+		unsigned char *data = TileData(built[i], agent, no_links, &size);
+
+		if (data && dtStatusFailed(mesh->addTile(data, size, DT_TILE_FREE_DATA, 0, nullptr)))
+		{
+			dtFree(data);
+		}
+
+		tiles.push_back(built[i]);
 	}
 
 	/* then the ledge drops, found on that floor: each tile with some is
