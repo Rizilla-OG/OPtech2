@@ -270,10 +270,11 @@ debug draw scan. Left, biggest first:
   and weights live on the GPU, both renderers' vertex shaders lerp/skin; CPU per frame down a third (Vulkan) and a
   quarter (GL3) in a q2arpg crowd, pixel-identical. Left in it: the joints' pose (slerp per joint) is still on the
   CPU (cheap); Vulkan stencil shadows (`r_shadows`) keep the CPU path.
-- **Next biggest now: Vulkan dynamic lights** (below): R_BuildLightMap tops the GPU-model profile (6-11%), more with
-  quad damage glow or explosions.
-- **Vulkan dynamic lights rebuild lightmaps on the CPU** (R_BuildLightMap, 2% and growing with explosions); GL3
-  lights per pixel in the shader. Same per-pixel lights on Vulkan.
+- ~~Vulkan dynamic lights / lightmaps~~: done 2026-12-01 (branch m3-vk-dlights). The cost was animated light
+  styles (1-31) rebuilding + uploading every frame (never cached); now only when a style value changes. Dynamic lights
+  were already per pixel; the shader now decides light reach itself, so lit surfaces stay in the static buffer.
+  Left: GL3 does the same (per-frame path for dlit surfaces) once m3-gl3-static-world is merged; a style change still
+  rebuilds on the CPU at 10 Hz (lightmap layers per style in the shader, as GL3, would end that).
 - **MD5 model conversion on every map load** (Mod_LoadModel_MD5, quaternions, Mod_LoadCmdCompress: about 30% of a
   warm mgu2m1 load). Cache the converted models (as nav caches are).
 - **Image format probing:** each image still tries png/tga/jpg/its own in every loose folder (32k failed opens on
