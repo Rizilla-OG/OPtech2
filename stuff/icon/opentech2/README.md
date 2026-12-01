@@ -1,7 +1,7 @@
 # OpenTech2 brand assets
 
 The OpenTech2 icon and logo. The old Quake II icon files (`stuff/icon/Quake2.*`,
-`src/client/vid/icon/q2icon64.h`) are kept but no longer used.
+`src/client/vid/icon/q2icon64.h`) were removed in M3.
 
 | Path | What it is |
 |---|---|

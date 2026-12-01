@@ -9,6 +9,9 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **Old files out of the repo:** the Quake II icon and its header (the OpenTech2 icon replaced them), Yamagi's
+  `quake2.exe` wrapper, the entity.dat generator, the Dockerfile and uncrustify config, `quake2-start.sh`, the stale
+  `shaders.bat` (`shaders.sh` builds every shader) and three site pictures no page shows.
 - **32-bit Windows builds again.** The frame pacer's high-resolution timer (`CreateWaitableTimerExW`) is looked up at
   run time: 32-bit MinGW's headers don't declare it. Windows without it falls back to the plain timer, as before.
 - **CI builds again (Linux, Windows MSVC, MinGW, macOS).** The Makefile (what CI and the Windows downloads build
