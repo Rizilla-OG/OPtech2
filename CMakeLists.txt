@@ -982,6 +982,7 @@ set(VK-Source
 	${REF_SRC_DIR}/vk/vk_lightmap.c
 	${REF_SRC_DIR}/vk/vk_main.c
 	${REF_SRC_DIR}/vk/vk_mesh.c
+	${REF_SRC_DIR}/vk/vk_gpumodel.c
 	${REF_SRC_DIR}/vk/vk_misc.c
 	${REF_SRC_DIR}/vk/vk_model.c
 	${REF_SRC_DIR}/vk/vk_pipeline.c

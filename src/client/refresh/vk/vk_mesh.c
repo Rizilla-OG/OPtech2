@@ -638,8 +638,8 @@ R_DrawAliasModel(entity_t *currententity, const model_t *currentmodel)
 	VkDescriptorSet uboDescriptorSet;
 	uint8_t *uboData = QVk_GetUniformBuffer(sizeof(meshUbo), &uboOffset, &uboDescriptorSet);
 	memcpy(uboData, &meshUbo, sizeof(meshUbo));
-	VkBuffer *buffer;
-	VkDeviceSize dstOffset;
+	VkBuffer *buffer = NULL;
+	VkDeviceSize dstOffset = 0;
 
 	/* draw model */
 	{
@@ -692,10 +692,16 @@ R_DrawAliasModel(entity_t *currententity, const model_t *currentmodel)
 			currententity->backlerp = 0;
 		}
 
-		Vk_DrawAliasFrameLerp(currententity, paliashdr, currententity->backlerp,
-			skin, leftHandOffset, (currententity->flags & RF_TRANSLUCENT) ? 1 : 0,
-			s_lerped, shadelight, shadevector, uboOffset, uboDescriptorSet,
-			&index_pos, &buffer, &dstOffset);
+		/* optech2: animated on the GPU where it can be, else on the CPU */
+		if (!Vk_GpuModel_Draw(currententity, (model_t *)currentmodel, paliashdr, skin,
+				meshUbo.model, meshUbo.textured, meshUbo.fx, meshUbo.fxColor, shadelight, shadevector,
+				leftHandOffset, (currententity->flags & RF_TRANSLUCENT) ? 1 : 0))
+		{
+			Vk_DrawAliasFrameLerp(currententity, paliashdr, currententity->backlerp,
+				skin, leftHandOffset, (currententity->flags & RF_TRANSLUCENT) ? 1 : 0,
+				s_lerped, shadelight, shadevector, uboOffset, uboDescriptorSet,
+				&index_pos, &buffer, &dstOffset);
+		}
 	}
 
 	if ( ( currententity->flags & RF_WEAPONMODEL ) && ( r_lefthand->value == 1.0F ) )

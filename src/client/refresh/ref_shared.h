@@ -391,6 +391,7 @@ typedef struct model_s
 
 	int extradatasize;
 	void *extradata;
+	void *gpumodel; /* optech2: the renderer's GPU copy for animation (vk_gpumodel.c) */
 
 	/* submodules */
 	vec3_t origin;	/* for sounds or lights */
@@ -544,6 +545,14 @@ extern void R_LerpVerts(const dmdx_t *paliashdr, int frame, int oldframe, float 
 	float backlerp, float *lerp, const float base_move[3], const float *scale,
 	qboolean colorOnly, const entity_t *entity);
 extern void R_ConvertNormalMDL(byte in_normal, signed char *normal);
+/* optech2: GPU model animation: skinned or lerped, and the joints' matrices
+   (per joint: rot 3x3 rows, pos; 12 floats) for this frame */
+extern qboolean R_ModelSkinned(const dmdx_t *paliashdr, qboolean colorOnly);
+extern void R_ShellShape(int powerUpEffect, int nverts, const dxtrivertx_t *v, const float move[3],
+	const float frontv[3], const float backv[3], const float *scale,
+	float *push, float *grow, float center[3]);
+extern const float *R_SkeletalBones(const dmdx_t *pheader, int frame, int oldframe, float frontlerp,
+	float backlerp, const entity_t *entity);
 extern vec4_t *R_VertBufferRealloc(size_t num);
 extern float r_byteNormalScale[256];
 extern void R_VertBufferInit(void);

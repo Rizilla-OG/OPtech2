@@ -9,6 +9,13 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **Models animate on the GPU (Vulkan).** Each model's frames, and the skinning weights of MD5 and IQM models, go to
+  the GPU once, the first time the model is drawn; the vertex shader blends the frames or skins the vertex there.
+  Each frame the CPU now only sends a small block per model, plus the joints' matrices for a skinned one, instead of
+  blending, skinning and lighting every vertex itself. Pictures match the old path pixel for pixel (frames, skinned
+  re-release models, IQM animation layers, powerup shells). In a q2arpg crowd the CPU's work per frame fell by about a
+  third, and model drawing went from about 9% of the frame to under 1%. `r_gpumodels 0` goes back to the CPU path;
+  models that cast stencil shadows (`r_shadows`) keep it.
 - **Moving beams are drawn.** A beam whose start moves (q2arpg's sliding tracer, moving lasers) vanished: the
   server sized it at its start only, so once the start slid into a wall it was in no area and stopped being sent.
   Beams are now linked over their whole line and sent when any part of it can be heard. Our own game also stopped

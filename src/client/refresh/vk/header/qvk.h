@@ -219,7 +219,7 @@ typedef enum
 /* number of image semaphores */
 #define NUM_IMG_SEMAPHORES (NUM_CMDBUFFERS * 2)
 /* bytes a single dynamic uniform buffer binding can address */
-#define UNIFORM_ALLOC_SIZE 1024
+#define UNIFORM_ALLOC_SIZE 4096 /* optech2: was 1024; GPU skinning's joints take up to 85 * 48 bytes */
 #define PUSH_CONSTANT_VERTEX_SIZE 17
 // the last two floats are the world postprocess (see QVk_BindPipeline), they sit
 // past every shader's own fragment constants so a bind can never clobber them
@@ -269,6 +269,11 @@ void QVk_SmaaDestroy(void);
 const VkDescriptorSet *QVk_SmaaRun(const qvktexture_t *source);
 extern qvkpipeline_t vk_drawNoDepthModelPipelineFan;
 extern qvkpipeline_t vk_drawLefthandModelPipelineFan;
+/* optech2: GPU model animation (vk_gpumodel.c) */
+extern qvkpipeline_t vk_drawGpuModelPipeline[RP_COUNT];
+extern qvkpipeline_t vk_drawGpuNoDepthModelPipeline;
+extern qvkpipeline_t vk_drawGpuLefthandModelPipeline;
+extern VkDescriptorSetLayout vk_gpuModelDescSetLayout;
 extern qvkpipeline_t vk_drawNullModelPipeline;
 extern qvkpipeline_t vk_drawParticlesPipeline;
 extern qvkpipeline_t vk_drawPointParticlesPipeline;
@@ -355,6 +360,7 @@ void		QVk_BeginRenderpass(qvkrenderpasstype_t rpType);
 qboolean	QVk_RecreateSwapchain();
 void		QVk_FreeStagingBuffer(qvkstagingbuffer_t *buffer);
 void		QVk_FreeBuffer(qvkbuffer_t *buffer);
+void QVk_CreateStagedBuffer(const void *data, VkDeviceSize size, qvkbuffer_t *dstBuffer, qvkbufferopts_t bufferOpts); /* optech2 */
 VkResult	QVk_CreateStagingBuffer(VkDeviceSize size, qvkstagingbuffer_t *dstBuffer, VkMemoryPropertyFlags reqMemFlags, VkMemoryPropertyFlags prefMemFlags);
 VkResult	QVk_CreateUniformBuffer(VkDeviceSize size, qvkbuffer_t *dstBuffer, VkMemoryPropertyFlags reqMemFlags, VkMemoryPropertyFlags prefMemFlags);
 void		QVk_CreateVertexBuffer(const void *data, VkDeviceSize size, qvkbuffer_t *dstBuffer, VkMemoryPropertyFlags reqMemFlags, VkMemoryPropertyFlags prefMemFlags);

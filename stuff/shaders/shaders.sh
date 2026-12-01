@@ -5,6 +5,8 @@ glslangValidator --variable-name basic_frag_spv -V basic.frag -o ../../src/clien
 glslangValidator --variable-name basic_color_quad_vert_spv -V basic_color_quad.vert -o ../../src/client/refresh/vk/spirv/basic_color_quad_vert.c
 glslangValidator --variable-name basic_color_quad_frag_spv -V basic_color_quad.frag -o ../../src/client/refresh/vk/spirv/basic_color_quad_frag.c
 glslangValidator --variable-name model_vert_spv -V model.vert -o ../../src/client/refresh/vk/spirv/model_vert.c
+# optech2: GPU model animation (vk_gpumodel.c)
+glslangValidator --variable-name model_gpu_vert_spv -V model_gpu.vert -o ../../src/client/refresh/vk/spirv/model_gpu_vert.c
 glslangValidator --variable-name model_frag_spv -V -I. model.frag -o ../../src/client/refresh/vk/spirv/model_frag.c
 glslangValidator --variable-name nullmodel_vert_spv -V nullmodel.vert -o ../../src/client/refresh/vk/spirv/nullmodel_vert.c
 glslangValidator --variable-name particle_vert_spv -V particle.vert -o ../../src/client/refresh/vk/spirv/particle_vert.c

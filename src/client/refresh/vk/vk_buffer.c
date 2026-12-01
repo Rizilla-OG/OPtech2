@@ -114,6 +114,14 @@ createStagedBuffer(const void *data, VkDeviceSize size, qvkbuffer_t * dstBuffer,
 	free(stgBuffer);
 }
 
+/* optech2: a device buffer filled from data through a staging copy */
+void
+QVk_CreateStagedBuffer(const void *data, VkDeviceSize size, qvkbuffer_t *dstBuffer,
+	qvkbufferopts_t bufferOpts)
+{
+	createStagedBuffer(data, size, dstBuffer, bufferOpts);
+}
+
 void
 QVk_FreeBuffer(qvkbuffer_t *buffer)
 {

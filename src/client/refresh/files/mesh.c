@@ -182,30 +182,18 @@ R_StaticVerts_Worker(size_t start, size_t end, void *user)
 	}
 }
 
-static void
-R_StaticVerts(qboolean powerUpEffect, int nverts,
-		const dxtrivertx_t *v, const dxtrivertx_t *ov,
-		float *lerp, const float move[3],
-		const float frontv[3], const float backv[3], const float *scale)
+/* optech2: a powerup shell's shape: how far it stands off the model (push,
+   along the normals), and for small items how much it grows from their
+   center. powerUpEffect 1: a shell; 2: the view weapon's (a thin rim). Shared
+   by the CPU path below and the renderers' GPU model shaders. */
+void
+R_ShellShape(int powerUpEffect, int nverts, const dxtrivertx_t *v, const float move[3],
+	const float frontv[3], const float backv[3], const float *scale,
+	float *push, float *grow, float center[3])
 {
-	static_verts_job_t job;
-
-	if (nverts <= 0)
-	{
-		return;
-	}
-
-	job.powerUpEffect = powerUpEffect;
-	job.shell_push = POWERSUIT_SCALE;
-	job.shell_grow = 1.0f;
-	VectorClear(job.shell_center);
-	job.v = v;
-	job.ov = ov;
-	job.lerp = lerp;
-	job.move = move;
-	job.frontv = frontv;
-	job.backv = backv;
-	job.scale = scale;
+	*push = POWERSUIT_SCALE;
+	*grow = 1.0f;
+	VectorClear(center);
 
 	/* optech2: a shell stands 4 units off the model, the size of a
 	   player; small items (the re-release's gold cash on armor shards) get a
@@ -217,7 +205,7 @@ R_StaticVerts(qboolean powerUpEffect, int nverts,
 	   plates across the view; a thin rim like the re-release's instead */
 	if (powerUpEffect == 2)
 	{
-		job.shell_push = 0.15f;
+		*push = 0.15f;
 	}
 	else if (powerUpEffect == 1)
 	{
@@ -247,16 +235,41 @@ R_StaticVerts(qboolean powerUpEffect, int nverts,
 		if (extent < 48.0f)
 		{
 			extent = extent > 6.0f ? extent : 6.0f;
-			job.shell_push = POWERSUIT_SCALE * extent / 48.0f;
-			job.shell_grow = 1.0f + 2.0f * job.shell_push / extent;
+			*push = POWERSUIT_SCALE * extent / 48.0f;
+			*grow = 1.0f + 2.0f * *push / extent;
 
 			for (n = 0; n < 3; n++)
 			{
-				job.shell_center[n] = (scale ? scale[n] : 1.0f) *
-									  (move[n] + (low[n] + high[n]) * 0.5f * (frontv[n] + backv[n]));
+				center[n] = (scale ? scale[n] : 1.0f) *
+							(move[n] + (low[n] + high[n]) * 0.5f * (frontv[n] + backv[n]));
 			}
 		}
 	}
+}
+
+static void
+R_StaticVerts(qboolean powerUpEffect, int nverts,
+	const dxtrivertx_t *v, const dxtrivertx_t *ov,
+	float *lerp, const float move[3],
+	const float frontv[3], const float backv[3], const float *scale)
+{
+	static_verts_job_t job;
+
+	if (nverts <= 0)
+	{
+		return;
+	}
+
+	job.powerUpEffect = powerUpEffect;
+	job.v = v;
+	job.ov = ov;
+	job.lerp = lerp;
+	job.move = move;
+	job.frontv = frontv;
+	job.backv = backv;
+	job.scale = scale;
+	R_ShellShape(powerUpEffect, nverts, v, move, frontv, backv, scale, &job.shell_push, &job.shell_grow,
+		job.shell_center);
 
 	R_ParallelTasks(nverts, 2048, R_StaticVerts_Worker, &job, __func__);
 }
@@ -607,21 +620,17 @@ R_SkeletalLayer(const dmdx_t *pheader, const entity_t *entity, skeletal_pose_t *
 	}
 }
 
-static void
-R_SkeletalVerts(const dmdx_t *pheader, int frame, int oldframe, float frontlerp,
-	float backlerp, float *lerp, const float move[3], const float *scale, const entity_t *entity)
+/* optech2: each joint's model-space matrix this frame (rot 3x3 rows, then
+   pos), the animation layer mixed in; NULL on no memory. The GPU skinning
+   path (the renderers' model shaders) takes these; R_SkeletalVerts skins on
+   the CPU with them. */
+const float *
+R_SkeletalBones(const dmdx_t *pheader, int frame, int oldframe, float frontlerp,
+	float backlerp, const entity_t *entity)
 {
-	int num_joints, num_verts, num_weights, i;
-	const dmdx_vertex_t *mesh_verteces;
-	const dmdx_weight_t *weights;
+	int num_joints, i;
 	skeletal_bone_t *bonematrix;
 	skeletal_pose_t *pose;
-	skeletal_verts_job_t job;
-
-	if (pheader->num_xyz <= 0)
-	{
-		return;
-	}
 
 	num_joints = pheader->num_joints;
 	bonematrix = R_BonesBufferRealloc(num_joints);
@@ -629,13 +638,8 @@ R_SkeletalVerts(const dmdx_t *pheader, int frame, int oldframe, float frontlerp,
 
 	if (!bonematrix || !pose)
 	{
-		return;
+		return NULL;
 	}
-
-	weights = (const dmdx_weight_t *)((const byte *)pheader + pheader->ofs_weights);
-	mesh_verteces = (const dmdx_vertex_t *)((const byte *)pheader + pheader->ofs_mesh_verteces);
-	num_weights = pheader->num_weights;
-	num_verts = pheader->num_xyz;
 
 	/* lerp/slerp each bone */
 	R_SkeletalPose(pheader, frame, oldframe, frontlerp, backlerp, pose);
@@ -656,6 +660,37 @@ R_SkeletalVerts(const dmdx_t *pheader, int frame, int oldframe, float frontlerp,
 		Quat_toMat3(pose[i].orient, bonematrix[i].rot);
 	}
 
+	return (const float *)bonematrix;
+}
+
+static void
+R_SkeletalVerts(const dmdx_t *pheader, int frame, int oldframe, float frontlerp,
+	float backlerp, float *lerp, const float move[3], const float *scale, const entity_t *entity)
+{
+	int num_joints, num_verts, num_weights;
+	const dmdx_vertex_t *mesh_verteces;
+	const dmdx_weight_t *weights;
+	const skeletal_bone_t *bonematrix;
+	skeletal_verts_job_t job;
+
+	if (pheader->num_xyz <= 0)
+	{
+		return;
+	}
+
+	bonematrix = (const skeletal_bone_t *)R_SkeletalBones(pheader, frame, oldframe, frontlerp, backlerp, entity);
+
+	if (!bonematrix)
+	{
+		return;
+	}
+
+	num_joints = pheader->num_joints;
+	weights = (const dmdx_weight_t *)((const byte *)pheader + pheader->ofs_weights);
+	mesh_verteces = (const dmdx_vertex_t *)((const byte *)pheader + pheader->ofs_mesh_verteces);
+	num_weights = pheader->num_weights;
+	num_verts = pheader->num_xyz;
+
 	/* skin each vertex using parallel tasks */
 	job.num_joints = num_joints;
 	job.num_weights = num_weights;
@@ -669,13 +704,20 @@ R_SkeletalVerts(const dmdx_t *pheader, int frame, int oldframe, float frontlerp,
 	R_ParallelTasks(num_verts, 1024, R_SkeletalVerts_Worker, &job, __func__);
 }
 
+/* optech2: this model is skinned from its joints (else its frames are lerped) */
+qboolean
+R_ModelSkinned(const dmdx_t *paliashdr, qboolean colorOnly)
+{
+	return r_skeletalanimation->value && !colorOnly &&
+		   paliashdr->ofs_baseframe_joints != 0 && paliashdr->num_weights > 0;
+}
+
 void
 R_LerpVerts(const dmdx_t *paliashdr, int frame, int oldframe, float frontlerp,
 	float backlerp, float *lerp, const float base_move[3], const float *scale,
 	qboolean colorOnly, const entity_t *entity)
 {
-	if (r_skeletalanimation->value && !colorOnly &&
-		paliashdr->ofs_baseframe_joints != 0 && paliashdr->num_weights > 0)
+	if (R_ModelSkinned(paliashdr, colorOnly))
 	{
 		R_SkeletalVerts(paliashdr, frame, oldframe, frontlerp, backlerp, lerp, base_move, scale, entity);
 	}

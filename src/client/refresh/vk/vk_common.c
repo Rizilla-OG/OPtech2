@@ -171,6 +171,11 @@ qvkpipeline_t vk_drawModelPipelineFan[RP_COUNT]   = {
 	QVKPIPELINE_INIT, QVKPIPELINE_INIT, QVKPIPELINE_INIT };
 qvkpipeline_t vk_drawNoDepthModelPipelineFan = QVKPIPELINE_INIT;
 qvkpipeline_t vk_drawLefthandModelPipelineFan = QVKPIPELINE_INIT;
+/* optech2: GPU model animation */
+qvkpipeline_t vk_drawGpuModelPipeline[RP_COUNT] = {
+	QVKPIPELINE_INIT, QVKPIPELINE_INIT, QVKPIPELINE_INIT};
+qvkpipeline_t vk_drawGpuNoDepthModelPipeline = QVKPIPELINE_INIT;
+qvkpipeline_t vk_drawGpuLefthandModelPipeline = QVKPIPELINE_INIT;
 qvkpipeline_t vk_drawNullModelPipeline = QVKPIPELINE_INIT;
 qvkpipeline_t vk_drawParticlesPipeline = QVKPIPELINE_INIT;
 qvkpipeline_t vk_drawPointParticlesPipeline = QVKPIPELINE_INIT;
@@ -1640,6 +1645,37 @@ CreatePipelines(void)
 	QVk_DebugSetObjectName((uint64_t)vk_drawLefthandModelPipelineFan.layout, VK_OBJECT_TYPE_PIPELINE_LAYOUT, "Pipeline Layout: left-handed model: fan");
 	QVk_DebugSetObjectName((uint64_t)vk_drawLefthandModelPipelineFan.pl, VK_OBJECT_TYPE_PIPELINE, "Pipeline: left-handed model: fan");
 
+	/* optech2: GPU model animation: the model's vertex (texcoord, index) in;
+	   its frames and weights (set 2) and joints (set 3) in buffers */
+	{
+		VK_VERTINFO(GPUMODEL, sizeof(float) * 3, VK_INPUTATTR_DESC(0, VK_FORMAT_R32G32_SFLOAT, 0),
+			VK_INPUTATTR_DESC(1, VK_FORMAT_R32_UINT, sizeof(float) * 2));
+		const VkDescriptorSetLayout gpuModelDsLayouts[] = {
+			vk_samplerDescSetLayout,
+			vk_uboDescSetLayout,
+			vk_gpuModelDescSetLayout,
+			vk_uboDescSetLayout};
+
+		VK_LOAD_VERTFRAG_SHADERS(shaders, model_gpu, model);
+
+		for (int i = 0; i < RP_COUNT; ++i)
+		{
+			vk_drawGpuModelPipeline[i].topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
+			QVk_CreatePipeline(gpuModelDsLayouts, 4, &vertInfoGPUMODEL, &vk_drawGpuModelPipeline[i], &vk_renderpasses[i], shaders, 2);
+			QVk_DebugSetObjectName((uint64_t)vk_drawGpuModelPipeline[i].pl, VK_OBJECT_TYPE_PIPELINE,
+				va("Pipeline: GPU model (%s)", renderpassObjectNames[i]));
+		}
+
+		vk_drawGpuNoDepthModelPipeline.topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
+		vk_drawGpuNoDepthModelPipeline.depthWriteEnable = VK_FALSE;
+		vk_drawGpuNoDepthModelPipeline.blendOpts.blendEnable = VK_TRUE;
+		QVk_CreatePipeline(gpuModelDsLayouts, 4, &vertInfoGPUMODEL, &vk_drawGpuNoDepthModelPipeline, &vk_renderpasses[RP_WORLD], shaders, 2);
+
+		vk_drawGpuLefthandModelPipeline.topology = VK_PRIMITIVE_TOPOLOGY_TRIANGLE_LIST;
+		vk_drawGpuLefthandModelPipeline.cullMode = VK_CULL_MODE_FRONT_BIT;
+		QVk_CreatePipeline(gpuModelDsLayouts, 4, &vertInfoGPUMODEL, &vk_drawGpuLefthandModelPipeline, &vk_renderpasses[RP_WORLD], shaders, 2);
+	}
+
 	// draw sprite pipeline
 	VK_LOAD_VERTFRAG_SHADERS(shaders, sprite, basic);
 	vk_drawSpritePipeline.blendOpts.blendEnable = VK_TRUE;
@@ -1855,6 +1891,13 @@ QVk_Shutdown(void)
 		QVk_DestroyPipeline(&vk_drawNullModelPipeline);
 		QVk_DestroyPipeline(&vk_drawNoDepthModelPipelineFan);
 		QVk_DestroyPipeline(&vk_drawLefthandModelPipelineFan);
+		QVk_DestroyPipeline(&vk_drawGpuNoDepthModelPipeline); /* optech2 */
+		QVk_DestroyPipeline(&vk_drawGpuLefthandModelPipeline);
+
+		for (int pass = 0; pass < RP_COUNT; ++pass)
+		{
+			QVk_DestroyPipeline(&vk_drawGpuModelPipeline[pass]);
+		}
 		QVk_DestroyPipeline(&vk_drawParticlesPipeline);
 		QVk_DestroyPipeline(&vk_drawPointParticlesPipeline);
 		QVk_DestroyPipeline(&vk_drawSpritePipeline);
@@ -1909,6 +1952,8 @@ QVk_Shutdown(void)
 		{
 			vkDestroyDescriptorPool(vk_device.logical, vk_descriptorPool, NULL);
 		}
+
+		Vk_GpuModel_Shutdown(); /* optech2 */
 
 		if (vk_uboDescSetLayout != VK_NULL_HANDLE)
 		{
@@ -2538,6 +2583,7 @@ QVk_Init(void)
 
 	CreateDescriptorSetLayouts();
 	CreateDescriptorPool();
+	Vk_GpuModel_Init(); /* optech2: its set layout, before the pipelines */
 	// create static index buffers reused in the games
 	CreateStaticBuffers();
 	// create vertex, index and uniform buffer pools
