@@ -241,7 +241,7 @@ same world (q2arpg's loot drops do). Players and monsters themselves still move 
 
 ## Graphics
 
-Two renderers: **Vulkan** (`vid_renderer vk`), the flagship that gets every new feature, and **OpenGL 3**
+Two renderers: **Vulkan** (`vid_renderer vk`, the default), the flagship that gets every new feature, and **OpenGL 3**
 (`gl3`, OpenGL 3.2 or newer). Options → video has five pages (display, quality, upscaling, performance,
 advanced) and presets; the same settings are cvars:
 
