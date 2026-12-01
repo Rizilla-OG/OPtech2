@@ -553,6 +553,15 @@ GL3_SelectTMU(GLenum tmu)
 	}
 }
 
+/* optech2: GPU model animation (gl3_gpumodel.c) */
+extern void GL3_GpuModel_InitShaders(qboolean (*initShader3D)(gl3ShaderInfo_t *, const char *, const char *),
+	const char *texturedFragment, const char *colorFragment);
+extern void GL3_GpuModel_ShutdownShaders(void);
+extern void GL3_GpuModel_Shutdown(void);
+extern void GL3_GpuModel_Free(model_t *mod);
+extern qboolean GL3_GpuModel_Draw(entity_t *entity, const dmdx_t *hdr, const float *shadelight,
+	const float *shadevector, float alpha, qboolean colorOnly, const float *move);
+
 extern void GL3_TextureMode(const char *string);
 extern void GL3_Scrap_Upload(void);
 extern qboolean GL3_Bind(GLuint texnum);

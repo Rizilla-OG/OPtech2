@@ -216,15 +216,6 @@ DrawAliasFrameLerp(dmdx_t *paliashdr, entity_t* entity, vec3_t shadelight,
 		alpha = 1.0;
 	}
 
-	if (colorOnly)
-	{
-		GL3_UseProgram(gl3state.si3DaliasColor.shaderProgram);
-	}
-	else
-	{
-		GL3_UseProgram(gl3state.si3Dalias.shaderProgram);
-	}
-
 	if (gl3_colorlight->value == 0.0f)
 	{
 		float avg = 0.333333f * (shadelight[0]+shadelight[1]+shadelight[2]);
@@ -239,10 +230,26 @@ DrawAliasFrameLerp(dmdx_t *paliashdr, entity_t* entity, vec3_t shadelight,
 	move[1] = -DotProduct(delta, vectors[1]); /* left */
 	move[2] = DotProduct(delta, vectors[2]); /* up */
 
+	VectorScale(move, backlerp, move);
+
+	/* optech2: animated on the GPU where it can be, else on the CPU below */
+	if (GL3_GpuModel_Draw(entity, paliashdr, shadelight, shadevector, alpha, colorOnly, move))
+	{
+		++gl3_num3Ddraws;
+		return;
+	}
+
+	if (colorOnly)
+	{
+		GL3_UseProgram(gl3state.si3DaliasColor.shaderProgram);
+	}
+	else
+	{
+		GL3_UseProgram(gl3state.si3Dalias.shaderProgram);
+	}
+
 	/* buffer for scalled vert from frame */
 	s_lerped = R_VertBufferRealloc(paliashdr->num_xyz);
-
-	VectorScale(move, backlerp, move);
 
 	R_LerpVerts(paliashdr, entity->frame, entity->oldframe,
 		frontlerp, backlerp, (float *)s_lerped, move, entity->scale,

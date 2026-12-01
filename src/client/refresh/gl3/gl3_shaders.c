@@ -1645,6 +1645,9 @@ createShaders(void)
 		return false;
 	}
 
+	/* optech2: GPU model animation's programs, with the same fragment shaders */
+	GL3_GpuModel_InitShaders(initShader3D, aliasFragment ? aliasFragment : fragmentSrcAlias, aliasColorFragment);
+
 	const char* particleFrag = fragmentSrcParticles;
 	if (gl3_particle_square->value != 0.0f)
 	{
@@ -1688,6 +1691,7 @@ void
 GL3_ShutdownShaders(void)
 {
 	deleteShaders();
+	GL3_GpuModel_Shutdown(); /* optech2 */
 	GL3_ShutdownFsr(); /* optech2 */
 	GL3_ShutdownSmaa();
 

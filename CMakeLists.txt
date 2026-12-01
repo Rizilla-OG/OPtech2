@@ -880,6 +880,7 @@ set(GL3-Source
 	${REF_SRC_DIR}/gl3/gl3_lightmap.c
 	${REF_SRC_DIR}/gl3/gl3_main.c
 	${REF_SRC_DIR}/gl3/gl3_mesh.c
+	${REF_SRC_DIR}/gl3/gl3_gpumodel.c
 	${REF_SRC_DIR}/gl3/gl3_misc.c
 	${REF_SRC_DIR}/gl3/gl3_model.c
 	${REF_SRC_DIR}/gl3/gl3_sdl.c

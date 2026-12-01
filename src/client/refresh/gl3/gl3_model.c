@@ -414,6 +414,7 @@ Mod_Free(model_t *mod)
 		Com_Printf("%s: Unload %s\n", __func__, mod->name);
 	}
 
+	GL3_GpuModel_Free(mod); /* optech2 */
 	Hunk_Free(mod->extradata);
 
 	if (mod->type == mod_alias || mod->type == mod_sprite)
