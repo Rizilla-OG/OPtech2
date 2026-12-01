@@ -430,20 +430,11 @@ GL3_DrawAliasModel(entity_t *currententity)
 	vec3_t shadelight;
 	vec3_t shadevector;
 	const gl3image_t *skin = NULL;
-	const model_t *currentmodel = currententity->model;
 	hmm_mat4 origProjViewMat = {0}; // use for left-handed rendering
 	// used to restore ModelView matrix after changing it for this entities position/rotation
 	hmm_mat4 origModelMat = {0};
 
-	if (!(currententity->flags & RF_WEAPONMODEL))
-	{
-		vec3_t bbox[8];
-
-		if (R_CullAliasModel(currentmodel, bbox, currententity))
-		{
-			return;
-		}
-	}
+	/* optech2: out-of-view models were culled by the shared frontend (r_view) */
 
 	if (currententity->flags & RF_WEAPONMODEL)
 	{

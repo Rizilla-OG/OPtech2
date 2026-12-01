@@ -296,27 +296,12 @@ R_DrawEntitiesOnList(void)
 	}
 
 	/* draw non-transparent first */
-	for (i = 0; i < r_newrefdef.num_entities; i++)
+	/* optech2: the frontend's solid entities (scale fixed, out-of-view alias models culled) */
+	translucent_entities = r_view.num_translucent > 0;
+
+	for (i = 0; i < r_view.num_solid; i++)
 	{
-		entity_t *currententity;
-		size_t j;
-
-		currententity = &r_newrefdef.entities[i];
-
-		for (j = 0; j < 3; j++)
-		{
-			/* fix scale */
-			if (!currententity->scale[j])
-			{
-				currententity->scale[j] = 1.0f;
-			}
-		}
-
-		if (currententity->flags & (RF_TRANSLUCENT | RF_FLARE))
-		{
-			translucent_entities = true;
-			continue; /* not solid */
-		}
+		entity_t *currententity = r_view.solid[i];
 
 		if (currententity->flags & RF_BEAM)
 		{
@@ -360,14 +345,10 @@ R_DrawEntitiesOnList(void)
 	   we could sort these if it ever
 	   becomes a problem... */
 
-	for (i = 0; i < r_newrefdef.num_entities; i++)
+	/* optech2: the frontend's translucent entities */
+	for (i = 0; i < r_view.num_translucent; i++)
 	{
-		entity_t *currententity = &r_newrefdef.entities[i];
-
-		if (!(currententity->flags & (RF_TRANSLUCENT | RF_FLARE)))
-		{
-			continue; /* solid */
-		}
+		entity_t *currententity = r_view.translucent[i];
 
 		if (currententity->flags & RF_BEAM)
 		{
@@ -1024,6 +1005,8 @@ RE_RenderView(const refdef_t *fd)
 	R_SetupVulkan();
 
 	R_MarkLeaves(r_worldmodel); /* done here so we know if we're in water */
+
+	R_FrontendBuildView(r_worldmodel, &r_newrefdef); /* optech2: what the frame draws */
 
 	R_DrawWorld();
 

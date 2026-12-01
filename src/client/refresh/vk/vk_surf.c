@@ -1284,39 +1284,11 @@ R_DrawBrushModel(entity_t *currententity, const model_t *currentmodel)
 	R_DrawInlineBModel(currententity, currentmodel, model);
 }
 
-static void
-R_RenderFace(entity_t *currententity, msurface_t *surf, int clipflags)
-{
-	if (surf->texinfo->flags & SURF_SKY)
-	{
-		/* just adds to visible sky bounds */
-		RE_AddSkySurface(surf);
-	}
-	else if (surf->texinfo->flags & SURF_TRANSPARENT)
-	{
-		/* add to the translucent chain */
-		surf->texturechain = r_alpha_surfaces;
-		r_alpha_surfaces = surf;
-	}
-	else if (surf->texinfo->flags & SURF_NODRAW)
-	{
-		/* Surface should be skipped */
-	}
-	else
-	{
-		image_t *image;
-
-		/* the polygon is visible, so add it to the texture sorted chain */
-		image = R_TextureAnimation(currententity, surf->texinfo);
-		surf->texturechain = image->texturechain;
-		image->texturechain = surf;
-	}
-}
-
 void
 R_DrawWorld(void)
 {
 	entity_t ent;
+	int i;
 
 	if ((!r_drawworld->value) || (r_newrefdef.rdflags & RDF_NOWORLDMODEL))
 	{
@@ -1325,17 +1297,40 @@ R_DrawWorld(void)
 
 	VectorCopy(r_newrefdef.vieworg, modelorg);
 
-	/* auto cycle the world frame for texture animation */
-	memset(&ent, 0, sizeof(ent));
-	ent.frame = (int)(r_newrefdef.time * 2);
-	ent.model = r_worldmodel;
-	VectorCopy(r_newrefdef.vieworg, ent.origin);
+	/* optech2: the frontend walked the world (r_view); chain its surfaces as
+	   the walk did, in the same order */
+	if (!r_view.world_drawn)
+	{
+		return;
+	}
+
+	ent = r_view.worldentity;
 
 	memset(r_lms.lightmap_surfaces, 0, sizeof(r_lms.lightmap_surfaces));
 
 	RE_ClearSkyBox();
-	R_RecursiveWorldNode(&ent, r_worldmodel->nodes, ALIAS_XY_CLIP_MASK,
-		R_RenderFace);
+
+	for (i = 0; i < r_view.num_sky; i++)
+	{
+		RE_AddSkySurface(r_view.sky[i]);
+	}
+
+	for (i = 0; i < r_view.num_alpha; i++)
+	{
+		msurface_t *surf = r_view.alpha[i];
+
+		surf->texturechain = r_alpha_surfaces;
+		r_alpha_surfaces = surf;
+	}
+
+	for (i = 0; i < r_view.num_opaque; i++)
+	{
+		msurface_t *surf = r_view.opaque[i];
+		image_t *image = R_TextureAnimation(&ent, surf->texinfo);
+
+		surf->texturechain = image->texturechain;
+		image->texturechain = surf;
+	}
 
 	/*
 	** theoretically nothing should happen in the next two functions

@@ -514,15 +514,7 @@ R_DrawAliasModel(entity_t *currententity, const model_t *currentmodel)
 		float viewOrigin[4];
 	} meshUbo;
 
-	if (!(currententity->flags & RF_WEAPONMODEL))
-	{
-		vec3_t bbox[8];
-
-		if (R_CullAliasModel(currentmodel, bbox, currententity))
-		{
-			return;
-		}
-	}
+	/* optech2: out-of-view models were culled by the shared frontend (r_view) */
 
 	if (currententity->flags & RF_WEAPONMODEL)
 	{

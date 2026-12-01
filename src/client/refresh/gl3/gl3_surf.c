@@ -734,52 +734,11 @@ GL3_DrawBrushModel(entity_t *e, model_t *currentmodel)
 	DrawInlineBModel(e, currentmodel, drawCmd);
 }
 
-static void
-R_RenderFace(entity_t *currententity, msurface_t *surf, int clipflags)
-{
-	if (surf->texinfo->flags & SURF_SKY)
-	{
-		/* just adds to visible sky bounds */
-		RE_AddSkySurface(surf);
-	}
-	else if (surf->texinfo->flags & SURF_TRANSPARENT)
-	{
-		/* add to the translucent chain */
-		surf->texturechain = gl3_alpha_surfaces;
-		gl3_alpha_surfaces = surf;
-		gl3_alpha_surfaces->texinfo->image = R_TextureAnimation(currententity, surf->texinfo);
-	}
-	else if (surf->texinfo->flags & SURF_NODRAW)
-	{
-		/* Surface should be skipped */
-	}
-	else
-	{
-		// calling RenderLightmappedPoly() here probably isn't optimal, rendering everything
-		// through texturechains should be faster, because far less glBindTexture() is needed
-		// (and it might allow batching the drawcalls of surfaces with the same texture)
-#if 0
-		if (!(surf->flags & SURF_DRAWTURB))
-		{
-			RenderLightmappedPoly(surf);
-		}
-		else
-#endif // 0
-		{
-			gl3image_t *image;
-
-			/* the polygon is visible, so add it to the texture sorted chain */
-			image = R_TextureAnimation(currententity, surf->texinfo);
-			surf->texturechain = image->texturechain;
-			image->texturechain = surf;
-		}
-	}
-}
-
 void
 GL3_DrawWorld(void)
 {
 	entity_t ent;
+	int i;
 
 	if ((!r_drawworld->value) || (r_newrefdef.rdflags & RDF_NOWORLDMODEL))
 	{
@@ -789,17 +748,41 @@ GL3_DrawWorld(void)
 	VectorCopy(r_newrefdef.vieworg, modelorg);
 	GL3_BuildStaticWorld(); /* optech2 (M3): once per map */
 
-	/* auto cycle the world frame for texture animation */
-	memset(&ent, 0, sizeof(ent));
-	ent.frame = (int)(r_newrefdef.time * 2);
-	ent.model = r_worldmodel;
-	VectorCopy(r_newrefdef.vieworg, ent.origin);
+	/* optech2: the frontend walked the world (r_view); chain its surfaces as
+	   the walk did, in the same order */
+	if (!r_view.world_drawn)
+	{
+		return;
+	}
+
+	ent = r_view.worldentity;
 
 	gl3state.currenttexture = -1;
 
 	RE_ClearSkyBox();
-	R_RecursiveWorldNode(&ent, r_worldmodel->nodes, ALIAS_XY_CLIP_MASK,
-		R_RenderFace);
+
+	for (i = 0; i < r_view.num_sky; i++)
+	{
+		RE_AddSkySurface(r_view.sky[i]);
+	}
+
+	for (i = 0; i < r_view.num_alpha; i++)
+	{
+		msurface_t *surf = r_view.alpha[i];
+
+		surf->texturechain = gl3_alpha_surfaces;
+		gl3_alpha_surfaces = surf;
+		gl3_alpha_surfaces->texinfo->image = R_TextureAnimation(&ent, surf->texinfo);
+	}
+
+	for (i = 0; i < r_view.num_opaque; i++)
+	{
+		msurface_t *surf = r_view.opaque[i];
+		gl3image_t *image = R_TextureAnimation(&ent, surf->texinfo);
+
+		surf->texturechain = image->texturechain;
+		image->texturechain = surf;
+	}
 	DrawTextureChains(&ent);
 	GL3_DrawSkyBox();
 	DrawTriangleOutlines();

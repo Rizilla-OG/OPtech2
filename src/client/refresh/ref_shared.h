@@ -532,6 +532,27 @@ extern int *pfrustum_indexes[4];
 
 typedef void (*facerender_t)(entity_t *currententity, msurface_t *surf, int clipflags);
 extern void R_RecursiveWorldNode(entity_t *currententity, mnode_t *node, int clipflags, facerender_t facerender);
+
+/* optech2: the shared frontend's list of what a frame draws (files/frontend.c) */
+typedef struct
+{
+	entity_t worldentity; /* the world, its frame for animated textures */
+	qboolean world_drawn;
+	msurface_t **opaque; /* visible world surfaces, in the BSP walk's order */
+	int num_opaque, max_opaque;
+	msurface_t **alpha; /* translucent ones (water, windows) */
+	int num_alpha, max_alpha;
+	msurface_t **sky;
+	int num_sky, max_sky;
+	entity_t **solid; /* drawn entities, scale fixed, out-of-view alias models left out */
+	int num_solid, max_solid;
+	entity_t **translucent;
+	int num_translucent, max_translucent;
+} r_view_t;
+
+extern r_view_t r_view;
+extern void R_FrontendBuildView(model_t *worldmodel, refdef_t *refdef);
+extern void R_FrontendShutdown(void);
 extern void R_TransformFrustum(vec3_t modelorg, vec3_t vright, vec3_t vup, vec3_t vpn);
 extern void R_MarkLeaves(const model_t *r_worldmodel);
 extern void R_SetClusters(const model_t *r_worldmodel, const vec3_t r_origin);

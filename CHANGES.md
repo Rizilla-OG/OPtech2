@@ -9,6 +9,11 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **M3: a shared frontend works out what each frame draws.** Once a frame, after the view is set up, one piece of
+  shared code walks the world and lists its visible surfaces (opaque, translucent, sky, in the walk's order) and the
+  entities that are drawn (scale fixed, models out of view culled, solid and translucent apart). Vulkan and OpenGL 3
+  used to do this each their own way; both now draw from that list. Nothing looks different: two demos on both
+  data sets and both renderers match the old builds to the pixel. It's the list the render thread will take later.
 - **Fixes from the second M3 code review.** Vulkan with `r_flashblend 1` lit walls twice (the glow blob and the
   shader); the shader now leaves them to the blob. Navigation tiles built in parallel could print Recast errors at
   the same moment; they take turns now. A beam or shadow light in no visible cluster (a light inside a ceiling

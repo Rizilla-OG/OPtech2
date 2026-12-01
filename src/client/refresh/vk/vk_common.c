@@ -2052,6 +2052,7 @@ QVk_WaitAndShutdownAll(void)
 
 	Mod_FreeAll();
 	Mod_FreeModelsKnown();
+	R_FrontendShutdown(); /* optech2 */
 	Vk_ShutdownImages();
 	Draw_FreeLocal();
 	Mesh_Free();
