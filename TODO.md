@@ -262,3 +262,25 @@ two frames in flight, dynamic uniform offsets, present-mode choice.
 - SV_WorldText PVS from feet (add viewheight); SV_WorldText/SV_Explosion bypass server demo recording; SV_Explosion's
   fallback should reject non-explosion types.
 - The moving-beam bug above (suspects: server beam culling by clusternums[0], old_origin overwrite, client lerp).
+
+## Performance: what the 2026-12-01 bottleneck pass found and left (perf profiles, Vulkan + GL3, 1080p)
+
+Done that day: frame pacer spin margin (about half the CPU at a cap), cvar hash, renderer worker pool (crowded
+q2arpg scene 320 -> 580 fps), map-load file lookups (358k -> 32k failed opens), parallel nav tiles (4.2 -> 0.6 s),
+debug draw scan. Left, biggest first:
+- **Models are animated on the CPU every frame (both renderers):** R_DrawAliasModel / GL3_DrawAliasModel lerp every
+  vertex, build an expanded vertex list with per-vertex light, memcpy it to the GPU (Vulkan: about 20% of a
+  crowded frame in memcpy alone) and regenerate the triangle indices; MD5 skinning runs on the CPU too
+  (R_SkeletalVerts_Worker 8-12%). Upload each model's frames once and lerp/skin in the vertex shader: half of a
+  crowded frame. Part of M3's backend rebuild.
+- **Vulkan dynamic lights rebuild lightmaps on the CPU** (R_BuildLightMap, 2% and growing with explosions); GL3
+  lights per pixel in the shader. Same per-pixel lights on Vulkan.
+- **MD5 model conversion on every map load** (Mod_LoadModel_MD5, quaternions, Mod_LoadCmdCompress: about 30% of a
+  warm mgu2m1 load). Cache the converted models (as nav caches are).
+- **Image format probing:** each image still tries png/tga/jpg/its own in every loose folder (32k failed opens on
+  mgu2m1). An index of each folder's loose files at start would answer most without a syscall.
+- **pk3/kpf archives:** every file opened from one re-opens the archive and scans its directory (minizip). Keep
+  each archive's file list in memory, as PAKs are. Cheap on stock data, costly for big mod archives.
+- Validation layer warnings at start (unrelated, older): VUID-vkCreateDevice-ppEnabledExtensionNames-01387,
+  VUID-VkSwapchainCreateInfoKHR-presentMode-02839.
+
