@@ -9,6 +9,12 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **Dynamic lights keep the world on the GPU (Vulkan).** The shader already lit surfaces per pixel, but a surface a
+  light reached (a rocket, a muzzle flash, a glowing powerup) left the static world buffer and had its vertices
+  copied every frame to carry the light's flag. The shader now works out itself which lights reach a surface (in
+  front of it, within the light's reach of its plane, as the CPU marked them), so lit surfaces stay in the static
+  buffer. Same picture (within rounding, checked with hyperblaster fire lighting ~180,000 pixels), and firing no
+  longer costs measurable CPU.
 - **Flickering lights cost far less on Vulkan.** A surface lit by an animated light style (flicker, pulse, strobe)
   had its lightmap rebuilt and uploaded every frame, though light styles change only 10 times a second. Now it's
   rebuilt only when one of its styles has changed; the picture is the same frame for frame. In q2arpg's opening

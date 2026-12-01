@@ -48,16 +48,20 @@ void main()
 	vec4 color = texture(sTexture, texCoord);
 	vec4 light = texture(sLightmap, texCoordLmap);
 
-	if (lightFlags != 0u)
+	// optech2: which lights reach this surface is decided here, as the CPU's
+	// R_MarkLights did: the light in front of the surface and within its
+	// intensity less DLIGHT_CUTOFF (64) of the surface's plane. So a lit
+	// surface needs no per-frame vertex flags and stays in the static world buffer.
 	{
 		for (uint i = 0u; i < ubo.numDynLights; ++i)
 		{
-			// dynamic light i does not reach this surface, skip it
-			if ((lightFlags & (1u << i)) == 0u)  continue;
-
 			float intens = lights.dynLights[i].color.a;
 
 			vec3 lightToPos = lights.dynLights[i].origin.xyz - worldCoord;
+			float planeDist = dot(lightToPos, worldNormal);
+
+			if (planeDist < 0.0 || planeDist > intens - 64.0)  continue;
+
 			float distLightToPos = length(lightToPos);
 			float fact = max(0.0, intens - distLightToPos - 52.0);
 

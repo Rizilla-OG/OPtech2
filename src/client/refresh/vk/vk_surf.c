@@ -739,10 +739,8 @@ DrawLightmappedChains(const entity_t *currententity)
 					&sscroll, &tscroll);
 
 			/* optech2 (M3): a still surface draws from the static world buffer */
-			/* a surface a dynamic light reaches this frame keeps the per-frame path,
-			   with that light's bit in its vertices */
-			if (!SurfaceScrolls(s) && !(r_dynamic->value && (s->dlightframe == r_framecount)) &&
-				AddStaticSurface(s, &static_count))
+			/* optech2: dynamic lights too: the shader works out which reach it */
+			if (!SurfaceScrolls(s) && AddStaticSurface(s, &static_count))
 			{
 				c_brush_polys++;
 				continue;
