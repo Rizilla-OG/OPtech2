@@ -430,6 +430,7 @@ InitGame(void)
 	g_physics = gi.cvar("g_physics", "1", CVAR_ARCHIVE); /* optech2: gibs and debris as rigid bodies */
 	g_physics_push = gi.cvar("g_physics_push", "1", CVAR_ARCHIVE); /* optech2: how hard shots and blasts throw them */
 	g_monster_freeze = gi.cvar("g_monster_freeze", "0", 0); /* optech2: monsters stand still, for tests */
+	g_fx_test = gi.cvar("g_fx_test", "", 0); /* optech2: an effect shader on every live monster, for tests */
 	sv_stopspeed = gi.cvar("sv_stopspeed", "100", 0);
 	g_showlogic = gi.cvar("g_showlogic", "0", 0);
 	huntercam = gi.cvar("huntercam", "1", CVAR_SERVERINFO|CVAR_LATCH);

@@ -7,6 +7,39 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ## Not released yet
 
+### 2026-12-01
+
+- **Glow effect shader (fx 7).** A soft pulsing rim glow and tint in the game's colour (q2arpg: floor loot by
+  rarity). Bit 16 of `fx` also draws a faint glowing copy over walls, for modders. `g_fx_test 7,1,1` to try it.
+
+- **Effects extension 13: WorldVisible.** A game library's client code can ask whether any map geometry lies
+  between two points (q2arpg shows a monster's bars only when it can be seen). Re-release game libraries can now
+  offer the effects extension too and read other entities' net fields (q2arpg's Borderlands-style monster bars).
+
+- **World text: damage numbers and other floating text (M3).** A game library sends text that floats at a point
+  in the world with the server extension's `WorldText` (version 6): to one player or everyone who can see the
+  spot, by a style name. Clients on our protocol (`svc_worldtext`) draw it outlined over the view, under the HUD:
+  it pops in, rises, shrinks away, grows when near, and hides behind walls if its style says so. Any number at
+  once (64), each at its own spot. Styles are built in (`damage`, `damage_crit`, `damage_fire`, `damage_shock`,
+  `damage_corrosive`, `damage_cryo`, `damage_explosive`, `damage_shield`, `pickup`, `status`, `default`); a game
+  or mod adds or changes them in `worldtext.txt` (colour, size, rise, life, pop, walls, spread). The server
+  extension now also accepts games built for an older version (they get the table with their own version), so
+  q2arpg 0.9.13 keeps its physics.
+
+- **Net fields from re-release game libraries.** A re-release game library (q2arpg) can now send net fields
+  too: the server reads them from the game's own entities (they used to be read from our copies of them, so
+  re-release libraries were left out). q2arpg sends its monsters' effect shaders and bars this way.
+
+- **Effect shaders on models (M3).** A game puts an effect on any entity's model with two net fields: `fx`
+  (bits 0-7 the effect: 1 frozen, 2 burning, 3 shock, 4 dissolve, 5 hologram, 6 ghost; bits 8-15 the amount,
+  0-255) and `fx_color` (`0xRRGGBB`; 0 is the effect's own colour). Frozen turns it to ice with frosted edges and
+  glints, burning chars it with flame bands crawling up, shock runs flickering arcs over it, dissolve eats it away
+  as the amount rises with a glowing edge, hologram and ghost draw it see-through, in one colour with scanlines or
+  pale with a glowing rim. On Vulkan and OpenGL 3, from one shader file (`stuff/shaders/model_fx.glsl`; OpenGL 3
+  embeds it with `gen_gl3_modelfx.py`). Our game sends both fields; `g_fx_test 1` (or `g_fx_test 4,0.5`: effect,
+  amount) puts an effect on every live monster to try them. Renderer API 17 (entity_t's `fx`, `fx_amount`,
+  `fx_color`); the effects extension goes to version 12 (the same fields in `optech2_entity_t`).
+
 ### 2026-11-30
 
 - **Menu readout:** the bottom bar's frame rate shows "--" until it has a number, instead of 0 when a menu

@@ -78,6 +78,7 @@ cvar_t *g_coop_squad_respawn; /* optech2 */
 cvar_t *g_coop_enable_lives; /* optech2 */
 cvar_t *g_coop_num_lives; /* optech2 */
 cvar_t *g_monster_freeze; /* optech2 */
+cvar_t *g_fx_test; /* optech2 */
 
 cvar_t *sv_rollspeed;
 cvar_t *sv_rollangle;

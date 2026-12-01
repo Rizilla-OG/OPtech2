@@ -74,6 +74,7 @@ static const char *svc_strings[] = {
 	/* Quake World */
 	"svc_chokecount",
 	"svc_netfields",
+	"svc_worldtext",
 };
 
 void
@@ -2862,6 +2863,10 @@ CL_ParseServerMessage(void)
 			/* Quake World */
 			case svc_netfields: /* optech2 */
 				CL_ParseNetFields();
+				break;
+
+			case svc_worldtext: /* optech2: floating text (cl_worldtext.c) */
+				CL_ParseWorldText();
 				break;
 
 			case svc_chokecount:

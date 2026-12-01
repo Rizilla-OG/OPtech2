@@ -96,6 +96,32 @@ RR_EdictNum(int number)
 	return (rr_edict_t *)((byte *)rr_ge->edicts + rr_ge->edict_size * number);
 }
 
+/* optech2: net fields (sv_game.c) read a re-release game's own edicts: the
+   one with this number, NULL past them; the part the engine knows, and an
+   edict's whole size */
+const byte *
+SV_RR_EdictBytes(int number)
+{
+	if (!rr_ge || (number < 0) || (number >= rr_ge->num_edicts))
+	{
+		return NULL;
+	}
+
+	return (const byte *)RR_EdictNum(number);
+}
+
+int
+SV_RR_EdictKnownSize(void)
+{
+	return (int)sizeof(rr_edict_t);
+}
+
+int
+SV_RR_EdictSize(void)
+{
+	return rr_ge ? rr_ge->edict_size : 0;
+}
+
 static int
 RR_NumForEdict(const rr_edict_t *ent)
 {

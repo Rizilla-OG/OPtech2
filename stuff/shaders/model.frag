@@ -1,4 +1,5 @@
 #version 450
+#extension GL_GOOGLE_include_directive : require
 
 layout(push_constant) uniform PostPushConstant
 {
@@ -13,9 +14,22 @@ layout(push_constant) uniform PostPushConstant
 
 layout(set = 0, binding = 0) uniform sampler2D sTexture;
 
+// optech2: the model's effect (model_fx.glsl)
+layout(set = 1, binding = 0) uniform UniformBufferObject
+{
+	mat4 model;
+	int textured;
+	vec4 fx;
+	vec4 fxColor;
+	vec4 viewOrigin;
+} ubo;
+
+#include "model_fx.glsl"
+
 layout(location = 0) in vec4 color;
 layout(location = 1) in vec2 texCoord;
 layout(location = 2) in flat int textured;
+layout(location = 3) in vec3 worldPos;
 
 layout(location = 0) out vec4 fragmentColor;
 
@@ -37,6 +51,9 @@ void main()
 	}
 	else
 		fragmentColor = color;
+
+	// optech2: an effect the game put on this entity (frozen, burning...)
+	fragmentColor.rgb = ModelFx(fragmentColor.rgb, worldPos, ubo.viewOrigin.xyz, ubo.fx, ubo.fxColor.rgb);
 
 	if (pcPost.fogColor.a > 0.0)
 	{

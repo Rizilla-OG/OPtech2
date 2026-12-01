@@ -625,6 +625,7 @@ _Static_assert(sizeof(optech2_entity_t) == sizeof(entity_t), "optech2_entity_t l
 _Static_assert(offsetof(optech2_entity_t, skin) == offsetof(entity_t, skin), "optech2_entity_t layout");
 _Static_assert(offsetof(optech2_entity_t, flags) == offsetof(entity_t, flags), "optech2_entity_t layout");
 _Static_assert(offsetof(optech2_entity_t, layer_joint) == offsetof(entity_t, layer_joint), "optech2_entity_t layout");
+_Static_assert(offsetof(optech2_entity_t, fx_color) == offsetof(entity_t, fx_color), "optech2_entity_t layout");
 
 static void
 FX_Printf(const char *fmt, ...)
@@ -749,6 +750,17 @@ FX_EntityNetField(int entnum, int field, optech2_netvalue_t *current, optech2_ne
 	}
 
 	return true;
+}
+
+/* optech2: version 13, nothing of the map between two points */
+static qboolean
+FX_WorldVisible(const vec3_t from, const vec3_t to)
+{
+	vec3_t start, end;
+
+	VectorCopy(from, start);
+	VectorCopy(to, end);
+	return CM_BoxTrace(start, end, vec3_origin, vec3_origin, 0, MASK_SOLID).fraction >= 1.0f;
 }
 
 /* optech2: version 10, for the HUD drawing over entities */
@@ -890,9 +902,25 @@ FX_RegisterPic(const char *name)
 {
 	Draw_FindPic(name);
 }
+/* optech2: the entity whose models the game library is adding (CL_CGame_EntityModels), else NULL */
+static const entity_xstate_t *cgame_drawing_entity;
+
 static void
 FX_AddEntity(const optech2_entity_t *ent)
 {
+	/* optech2: models the game library draws for an entity (AddEntityModels)
+	   take that entity's effect shader, as the engine's own drawing does;
+	   powerup shells keep theirs */
+	if (cgame_drawing_entity && !(ent->flags & (RF_SHELL_RED | RF_SHELL_GREEN | RF_SHELL_BLUE | RF_SHELL_DOUBLE |
+												   RF_SHELL_HALF_DAM)))
+	{
+		entity_t drawn = *(const entity_t *)ent;
+
+		CL_EntityFx(cgame_drawing_entity, &drawn);
+		V_AddEntity(&drawn);
+		return;
+	}
+
 	V_AddEntity((const entity_t *)ent);
 }
 
@@ -1026,7 +1054,8 @@ static const optech2_fx_import_t fx_import = {
 	FX_CvarString,
 	FX_NetFieldIndex, FX_EntityNetField,
 	FX_EntityCount, FX_EntityBox, FX_ProjectToScreen,
-	FX_LoadFile, FX_FreeFile};
+	FX_LoadFile, FX_FreeFile,
+	FX_WorldVisible};
 
 /* the game library's effects, if it has them */
 static void
@@ -1181,10 +1210,15 @@ CL_CGame_EntityModels(const entity_xstate_t *s1, unsigned int effects, entity_t 
 	VectorCopy(ent->angles, info.angles);
 	info.trails = false;
 
+	cgame_drawing_entity = s1;
+
 	if (!cgame_fx->AddEntityModels(&info))
 	{
+		cgame_drawing_entity = NULL;
 		return false;
 	}
+
+	cgame_drawing_entity = NULL;
 
 	VectorCopy(info.origin, ent->origin);
 	VectorCopy(info.angles, ent->angles);

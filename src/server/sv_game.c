@@ -570,6 +570,51 @@ SV_ModelBounds(const char *name, float *mins, float *maxs)
 	return Mod_GetFrameBounds(name, 0, mins, maxs); /* its first frame: a spinning item's all-frames box is a cube */
 }
 
+/* optech2: server extension 6, floating text for clients on our protocol
+   (svc_worldtext): one player (0-based client number), or every one whose
+   view can see the spot (-1) */
+static void
+SV_WorldText(int player, const float *origin, const char *text, const char *style)
+{
+	int i;
+
+	if (!origin || !text || !text[0])
+	{
+		return;
+	}
+
+	for (i = 0; i < maxclients->value; i++)
+	{
+		client_t *client = &svs.clients[i];
+		vec3_t spot;
+
+		if ((client->state < cs_spawned) || (client->protocol != PROTOCOL_VERSION) || ((player >= 0) && (i != player)))
+		{
+			continue;
+		}
+
+		VectorCopy(origin, spot);
+
+		if (player < 0)
+		{
+			const edict_t *viewer = EDICT_NUM(i + 1);
+			vec3_t eye;
+
+			VectorCopy(viewer->s.origin, eye);
+
+			if (!PF_inPVS(eye, spot))
+			{
+				continue;
+			}
+		}
+
+		MSG_WriteByte(&client->datagram, svc_worldtext);
+		MSG_WritePos(&client->datagram, spot, client->protocol);
+		MSG_WriteString(&client->datagram, style ? style : "");
+		MSG_WriteString(&client->datagram, text);
+	}
+}
+
 /* optech2: engine services for our game library (optech2_ext.h) */
 static const optech2_server_import_t sv_optech2_import = {
 	OPTECH2_SERVER_EXT_VERSION,
@@ -583,7 +628,12 @@ static const optech2_server_import_t sv_optech2_import = {
 	Phys_RadialPush,
 	Phys_BodyCount,
 	SV_ModelBounds,
+	SV_WorldText,
 };
+
+/* optech2: the import as a game built for an older version expects it (the
+   table grows at its end, so its fields come first) */
+static optech2_server_import_t sv_optech2_import_for_game;
 
 static const optech2_server_ext_t *sv_optech2_ext;
 static const optech2_edit_ext_t *sv_edit_ext; /* optech2: live editing, NULL if the game hasn't it */
@@ -604,10 +654,12 @@ SV_ConnectGameExtensions(void)
 		sv_edit_ext = edit;
 	}
 
-	if (ext && ext->version == OPTECH2_SERVER_EXT_VERSION && ext->SetImport)
+	if (ext && (ext->version >= 5) && (ext->version <= OPTECH2_SERVER_EXT_VERSION) && ext->SetImport)
 	{
 		sv_optech2_ext = ext;
-		ext->SetImport(&sv_optech2_import);
+		sv_optech2_import_for_game = sv_optech2_import;
+		sv_optech2_import_for_game.version = ext->version;
+		ext->SetImport(&sv_optech2_import_for_game);
 		Com_DPrintf("game library: optech2_server extension connected\n");
 	}
 }
@@ -654,7 +706,11 @@ SV_ConnectNetFields(void)
 
 	sv_num_netfields = 0;
 
-	if (!ext || sv_rerelease_game)
+	/* optech2: a re-release game's fields are in its own edicts (not our shadows) */
+	const int known_size = sv_rerelease_game ? SV_RR_EdictKnownSize() : (int)sizeof(edict_t);
+	const int edict_size = sv_rerelease_game ? SV_RR_EdictSize() : ge->edict_size;
+
+	if (!ext)
 	{
 		return;
 	}
@@ -679,7 +735,7 @@ SV_ConnectNetFields(void)
 		int size = SV_NetFieldSize(field->type);
 
 		if (!field->name || !field->name[0] || (strlen(field->name) >= sizeof(sv_netfields[0].name)) || !size ||
-			(field->offset < (int)sizeof(edict_t)) || (field->offset + size > ge->edict_size))
+			(field->offset < known_size) || (field->offset + size > edict_size))
 		{
 			Com_Printf("game library: net field %d (%s) is bad; no net fields\n", i,
 				field->name ? field->name : "no name");
@@ -708,10 +764,16 @@ SV_ConnectNetFields(void)
 void
 SV_GetNetFields(const edict_t *svent, int *values)
 {
-	const byte *base = (const byte *)svent;
+	/* optech2: a re-release game's own edict of this number, not its shadow */
+	const byte *base = sv_rerelease_game ? SV_RR_EdictBytes(NUM_FOR_EDICT(svent)) : (const byte *)svent;
 	int i;
 
 	memset(values, 0, OPTECH2_MAX_NETFIELDS * sizeof(int));
+
+	if (!base)
+	{
+		return;
+	}
 
 	for (i = 0; i < sv_num_netfields; i++)
 	{

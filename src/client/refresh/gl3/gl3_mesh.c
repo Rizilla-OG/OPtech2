@@ -513,6 +513,13 @@ GL3_DrawAliasModel(entity_t *currententity)
 	//glPushMatrix();
 	origModelMat = gl3state.uni3DData.transModelMat4;
 
+	/* optech2: the entity's effect shader (model_fx.glsl); the block goes up with the rotation */
+	gl3state.uni3DData.fx = HMM_Vec4((currententity->fx > 0) ? (float)currententity->fx : 0.0f,
+		currententity->fx_amount, r_newrefdef.time, 0.0f);
+	gl3state.uni3DData.fxColor = HMM_Vec4(currententity->fx_color[0], currententity->fx_color[1],
+		currententity->fx_color[2], 1.0f);
+	gl3state.uni3DData.fxViewOrigin = HMM_Vec4(gl3_origin[0], gl3_origin[1], gl3_origin[2], 1.0f);
+
 	currententity->angles[PITCH] = -currententity->angles[PITCH];
 	GL3_RotateUni3DforEntity(currententity);
 	currententity->angles[PITCH] = -currententity->angles[PITCH];
@@ -578,6 +585,7 @@ GL3_DrawAliasModel(entity_t *currententity)
 
 	//glPopMatrix();
 	gl3state.uni3DData.transModelMat4 = origModelMat;
+	gl3state.uni3DData.fx = HMM_Vec4(0.0f, 0.0f, 0.0f, 0.0f); /* optech2: no effect on what's drawn next */
 	GL3_UpdateUBO3D();
 
 	if (currententity->flags & RF_TRANSLUCENT)

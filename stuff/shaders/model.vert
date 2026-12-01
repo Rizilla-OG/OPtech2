@@ -14,18 +14,24 @@ layout(set = 1, binding = 0) uniform UniformBufferObject
 {
     mat4 model;
     int textured;
+    vec4 fx; // optech2: effect id, amount, time (model_fx.glsl)
+    vec4 fxColor;
+    vec4 viewOrigin;
 } ubo;
 
 layout(location = 0) out vec4 color;
 layout(location = 1) out vec2 texCoord;
 layout(location = 2) out int textured;
+layout(location = 3) out vec3 worldPos; // optech2: for the effect shaders
 
 out gl_PerVertex {
     vec4 gl_Position;
 };
 
 void main() {
-    gl_Position = pc.vpMatrix * ubo.model * vec4(inVertex, 1.0);
+    vec4 world = ubo.model * vec4(inVertex, 1.0);
+    gl_Position = pc.vpMatrix * world;
+    worldPos = world.xyz;
     color = inColor;
     texCoord = inTexCoord;
     textured = ubo.textured;

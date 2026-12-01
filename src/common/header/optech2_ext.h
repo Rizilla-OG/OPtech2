@@ -96,7 +96,7 @@ typedef union
  * ones; types it doesn't handle get the engine's built-in effects.
  */
 #define OPTECH2_EXT_FX "optech2_fx"
-#define OPTECH2_FX_EXT_VERSION 11 /* optech2: 6 adds ClearModels, 7 AddEntityModels, 8 AddViewWeapon + AddShadowLight, 9 net fields, 10 EntityCount + EntityBox + ProjectToScreen, 11 animation layer in optech2_entity_t */
+#define OPTECH2_FX_EXT_VERSION 13 /* optech2: 6 adds ClearModels, 7 AddEntityModels, 8 AddViewWeapon + AddShadowLight, 9 net fields, 10 EntityCount + EntityBox + ProjectToScreen, 11 animation layer in optech2_entity_t, 12 effect shader in optech2_entity_t, 13 WorldVisible */
 
 struct sfx_s;
 struct model_s;
@@ -153,6 +153,11 @@ typedef struct
 	float layer_backlerp;
 	float layer_weight;
 	const char *layer_joint;
+	/* version 12: an effect shader on the model (entity_t's fx: 0 none, 1 frozen,
+	   2 burning, 3 shock, 4 dissolve, 5 hologram, 6 ghost; amount and colour 0 to 1) */
+	int fx;
+	float fx_amount;
+	float fx_color[3];
 } optech2_entity_t;
 
 /* an entity with effect flags, for its trail and flying light */
@@ -318,6 +323,10 @@ typedef struct
 	   what it gave */
 	int (*LoadFile)(const char *path, void **buffer);
 	void (*FreeFile)(void *buffer);
+
+	/* optech2: version 13: true when no map geometry is between the two points
+	   (a monster's bar shows only when it can be seen) */
+	qboolean (*WorldVisible)(const vec3_t from, const vec3_t to);
 } optech2_fx_import_t;
 
 typedef struct
@@ -380,7 +389,7 @@ typedef struct
  * table; a game library without it just doesn't get them.
  */
 #define OPTECH2_EXT_SERVER "optech2_server"
-#define OPTECH2_SERVER_EXT_VERSION 5 /* optech2: 3 adds LocalSound, 4 rigid body physics, 5 ModelBounds */
+#define OPTECH2_SERVER_EXT_VERSION 6 /* optech2: 3 adds LocalSound, 4 rigid body physics, 5 ModelBounds, 6 WorldText */
 
 typedef struct
 {
@@ -419,11 +428,20 @@ typedef struct
 	   yet; false for a model the engine can't read. For sizing a rigid body
 	   to its model */
 	int (*ModelBounds)(const char *name, float *mins, float *maxs);
+
+	/* version 6: text floating at a point in the world (damage numbers,
+	   pickups, names, status), drawn by clients on our protocol: style is
+	   a name from the built-in styles or worldtext.txt (damage, damage_crit,
+	   damage_fire, pickup, status...). player: a client number (0-based)
+	   for one player only, -1 for everyone who can see the spot */
+	void (*WorldText)(int player, const float *origin, const char *text, const char *style);
 } optech2_server_import_t;
 
+/* The import only grows at its end: a game built for an older version gets
+   the table with its own version number (and the fields it knows). */
 typedef struct
 {
-	int version; /* OPTECH2_SERVER_EXT_VERSION */
+	int version; /* OPTECH2_SERVER_EXT_VERSION, or an older one */
 	void (*SetImport)(const optech2_server_import_t *import); /* NULL when the game unloads */
 } optech2_server_ext_t;
 

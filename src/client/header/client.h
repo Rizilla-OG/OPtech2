@@ -533,6 +533,7 @@ qboolean CL_CGame_ParseMuzzleFlash(int kind); /* optech2 */
 qboolean CL_CGame_EntityEvent(const entity_xstate_t *ent); /* optech2 */
 qboolean CL_CGame_EntityTrails(centity_t *cent, const entity_xstate_t *s1, unsigned int effects, entity_t *ent); /* optech2 */
 qboolean CL_CGame_ViewWeapon(const entity_t *gun, int gunindex, float fov); /* optech2 */
+void CL_EntityFx(const entity_xstate_t *s1, entity_t *ent); /* optech2: its "fx" net field, cl_entities.c */
 qboolean CL_CGame_EntityModels(const entity_xstate_t *s1, unsigned int effects, entity_t *ent, qboolean *trails); /* optech2 */
 void CL_CGame_RegisterEffects(void); /* optech2 */
 void CL_CGame_NewLevel(void); /* optech2 */
@@ -629,6 +630,9 @@ void V_Init(void);
 void V_RenderView(float stereo_separation);
 void V_DrawDebugOverlay(void); /* optech2 */
 qboolean V_ProjectToScreen(const float *origin, float *x, float *y); /* optech2 */
+void CL_ParseWorldText(void); /* optech2: floating text, cl_worldtext.c */
+void CL_WorldText_Draw(void);
+void CL_WorldText_Clear(void);
 
 /* optech2: re-release markers (cl_markers.c) */
 void CL_Markers_HelpPath(qboolean first, const vec3_t pos, const vec3_t dir);
