@@ -354,6 +354,9 @@ qboolean SV_RR_CanSave(void);
 qboolean SV_GameRunsAtTickrate(void); /* optech2 */
 qboolean SV_RR_VisibleTo(const edict_t *shadow, const edict_t *client_shadow); /* optech2 */
 int SV_RR_ChooseSlot(const char *userinfo); /* optech2 */
+const byte *SV_RR_EdictBytes(int number); /* optech2: net fields of a re-release game */
+int SV_RR_EdictKnownSize(void);
+int SV_RR_EdictSize(void);
 void SV_RR_LoopSound(const edict_t *shadow, float *volume, float *attenuation); /* optech2 */
 qboolean SV_RR_SlowTime(void); /* optech2 */
 int SV_RR_LockedDoors(float (*boxes)[6], int max_boxes); /* optech2: -1 without a re-release game */

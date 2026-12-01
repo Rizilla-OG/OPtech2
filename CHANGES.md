@@ -9,6 +9,10 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **Net fields from re-release game libraries.** A re-release game library (q2arpg) can now send net fields
+  too: the server reads them from the game's own entities (they used to be read from our copies of them, so
+  re-release libraries were left out). q2arpg sends its monsters' effect shaders and bars this way.
+
 - **Effect shaders on models (M3).** A game puts an effect on any entity's model with two net fields: `fx`
   (bits 0-7 the effect: 1 frozen, 2 burning, 3 shock, 4 dissolve, 5 hologram, 6 ghost; bits 8-15 the amount,
   0-255) and `fx_color` (`0xRRGGBB`; 0 is the effect's own colour). Frozen turns it to ice with frosted edges and

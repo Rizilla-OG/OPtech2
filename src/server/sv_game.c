@@ -654,7 +654,11 @@ SV_ConnectNetFields(void)
 
 	sv_num_netfields = 0;
 
-	if (!ext || sv_rerelease_game)
+	/* optech2: a re-release game's fields are in its own edicts (not our shadows) */
+	const int known_size = sv_rerelease_game ? SV_RR_EdictKnownSize() : (int)sizeof(edict_t);
+	const int edict_size = sv_rerelease_game ? SV_RR_EdictSize() : ge->edict_size;
+
+	if (!ext)
 	{
 		return;
 	}
@@ -679,7 +683,7 @@ SV_ConnectNetFields(void)
 		int size = SV_NetFieldSize(field->type);
 
 		if (!field->name || !field->name[0] || (strlen(field->name) >= sizeof(sv_netfields[0].name)) || !size ||
-			(field->offset < (int)sizeof(edict_t)) || (field->offset + size > ge->edict_size))
+			(field->offset < known_size) || (field->offset + size > edict_size))
 		{
 			Com_Printf("game library: net field %d (%s) is bad; no net fields\n", i,
 				field->name ? field->name : "no name");
@@ -708,10 +712,16 @@ SV_ConnectNetFields(void)
 void
 SV_GetNetFields(const edict_t *svent, int *values)
 {
-	const byte *base = (const byte *)svent;
+	/* optech2: a re-release game's own edict of this number, not its shadow */
+	const byte *base = sv_rerelease_game ? SV_RR_EdictBytes(NUM_FOR_EDICT(svent)) : (const byte *)svent;
 	int i;
 
 	memset(values, 0, OPTECH2_MAX_NETFIELDS * sizeof(int));
+
+	if (!base)
+	{
+		return;
+	}
 
 	for (i = 0; i < sv_num_netfields; i++)
 	{
