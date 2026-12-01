@@ -9,6 +9,11 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **Coloured explosions: server extension 7 `Explosion(origin, type, color, scale)`.** A game sets off an
+  explosion of a temp entity type (its sound and model) in a colour and size: the fireball's bands, streaks and
+  light follow the colour (q2arpg's element blasts: shock blue, corrosive green, cryo ice). Sent as `svc_explosion`
+  to clients on our protocol; others get the plain temp entity. Games built for extension 5 and 6 still connect.
+
 - **New explosions (`cl_explosion_fx`, on by default).** Rockets, grenades and barrels go off as a toon
   fireball (effect shader 11 on the explosion model: white-hot where it faces you, through yellow and orange to
   smoke, cooling and breaking apart), with bright streaks shooting out, dark debris and hot sparks, and a hard

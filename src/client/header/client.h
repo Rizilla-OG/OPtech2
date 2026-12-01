@@ -631,6 +631,7 @@ void V_RenderView(float stereo_separation);
 void V_DrawDebugOverlay(void); /* optech2 */
 qboolean V_ProjectToScreen(const float *origin, float *x, float *y); /* optech2 */
 void CL_ParseWorldText(void); /* optech2: floating text, cl_worldtext.c */
+void CL_ParseExplosion(void); /* optech2: a coloured explosion, cl_tempentities.c */
 void CL_WorldText_Draw(void);
 void CL_WorldText_Clear(void);
 
