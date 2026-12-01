@@ -43,7 +43,7 @@ not include submodules in these archives. To build the project successfully, you
 
 Yamagi Quake II Remaster supports a wide variety of model, texture, sprite, map, sound, and package formats from classic id Tech games and related titles (such as Quake, Quake 2, Half-Life, Hexen 2, Daikatana, SiN, Anachronox, Heretic 2, and Quake 3).
 
-For complete technical specifications and compatibility tables, see [.agents/docs/asset_support.md](.agents/docs/asset_support.md).
+For complete technical specifications and compatibility tables, see [asset_support.md](https://github.com/yquake2/yquake2remaster/blob/master/.agents/docs/asset_support.md) in the Yamagi Quake II Remaster repository.
 
 ### Games:
 
