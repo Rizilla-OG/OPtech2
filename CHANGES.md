@@ -9,6 +9,9 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-11-30
 
+- **Menu readout:** the bottom bar's frame rate shows "--" until it has a number, instead of 0 when a menu
+  has just opened.
+
 - **The site follows M3.** The front page is about M3's progress (a new hero shot from q2arpg, the features
   so far with fresh pictures, what's next), and all the M0 to M2 news moved to `docs/news.html`. The roadmap has
   M3 at 10 of 18 (with the q2arpg tasks) and the new M4.5, modder visuals.

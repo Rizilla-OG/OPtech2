@@ -74,7 +74,7 @@ static char style_title[64];
 static int style_tab_count, style_tab_left[STYLE_MAX_TABS], style_tab_right[STYLE_MAX_TABS], style_topbar_height;
 
 /* optech2: frames a second, for the bottom bar's readout */
-static int style_fps_frames, style_fps_start, style_fps;
+static int style_fps_frames, style_fps_start, style_fps, style_fps_last_draw;
 
 /* optech2: the menu pointer, moved by the mouse while a menu is open */
 static float style_pointer_x, style_pointer_y;
@@ -452,7 +452,16 @@ Style_DrawHintBar(const menuframework_s *menu, float menu_scale)
 	const char *renderer = Cvar_VariableString("vid_renderer");
 	char readout[96];
 
-	/* frames a second, counted over half a second */
+	/* frames a second, counted over half a second; a menu just opened starts
+	   counting again (shown as "--" until there's a number) */
+	if (cls.realtime - style_fps_last_draw > 250)
+	{
+		style_fps = 0;
+		style_fps_frames = 0;
+		style_fps_start = cls.realtime;
+	}
+
+	style_fps_last_draw = cls.realtime;
 	style_fps_frames++;
 
 	if (cls.realtime - style_fps_start >= 500)
@@ -468,7 +477,7 @@ Style_DrawHintBar(const menuframework_s *menu, float menu_scale)
 		menu->style_tabs ? "\xe2\x86\x91\xe2\x86\x93 move   \xe2\x86\x90\xe2\x86\x92 change   ENTER select   TAB page   ESC back"
 						 : "\xe2\x86\x91\xe2\x86\x93 move   \xe2\x86\x90\xe2\x86\x92 change   ENTER select   ESC back");
 
-	Com_sprintf(readout, sizeof(readout), "%s \xc2\xb7 %dx%d \xc2\xb7 %d FPS",
+	Com_sprintf(readout, sizeof(readout), style_fps ? "%s \xc2\xb7 %dx%d \xc2\xb7 %d FPS" : "%s \xc2\xb7 %dx%d \xc2\xb7 -- FPS",
 		!Q_stricmp(renderer, "vk") ? "VULKAN" : !Q_stricmp(renderer, "gl3") ? "OPENGL 3"
 											: !Q_stricmp(renderer, "soft")	? "SOFTWARE"
 																			: "RENDERER",

@@ -162,10 +162,6 @@ something unfinished; remove an entry in the commit that fixes it.
   3-4 at once (each with its own temporary HOME, build dir and gamescope) should bring a full `--data both` run
   from ~37 min to 10-15.
 
-- **Menu readout shows "0 FPS" when a menu just opened** (the count spans the gap since the last menu frame):
-  restart the count after a gap of more than 250 ms and show "-- FPS" until there's a number (menustyle.c,
-  Style_DrawHintBar).
-
 - **Bug (riz, 2026-11-30): a gun's beam jumps off its muzzle now and then.** In riz's q2arpg clip (GL3, cel
   shading on; ~/Videos/Desktop/OpenTech2 v0.3.0-dev ... 23-19-17-clipped.mp4, 0:28.6-0:29.2) the Fire SMG's orange
   tracer starts at the muzzle in most frames but at 0:29.15 from the bottom centre of the screen. Find whether the
