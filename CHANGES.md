@@ -9,6 +9,9 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **Site, README and wiki: GPU models and lights.** The speed sections, `r_gpumodels`, the formatting and the faster
+  hook; a CPU-vs-GPU comparison shot. `tools/code_stats.py` leaves out changes to spacing alone, so the tree-wide
+  formatting doesn't count as new code.
 - **All our C and C++ code is in one style.** The whole tree (Yamagi's code and ours, not the bundled libraries)
   went through `.clang-format` once: mostly the indent of wrapped lines and spacing in macros, about 5% of lines.
   No code changed; both renderers draw the same frames to the pixel. `git blame` skips this commit through

@@ -89,8 +89,9 @@ What M3 has so far (on `main`, coming in the next preview):
 
 - **Two renderers, Vulkan and OpenGL 3.** OpenGL 1.4, 4.6 and the ES builds are retired (old settings start
   OpenGL 3); the software renderer stays for the automated tests.
-- **Vulkan keeps the world on the GPU:** Call of the Machine's mgu2m1 went from 36 to about 1000 frames a
-  second in `timerefresh`, its worst dips in play from 45 to 400.
+- **The world and models on the GPU:** Vulkan keeps the whole world there (Call of the Machine's mgu2m1 went
+  from 36 to about 1000 frames a second in `timerefresh`, its worst dips in play from 45 to 400), OpenGL 3 now
+  too, and on both renderers models animate on the GPU, skinned MD5 and IQM models included.
 - **Display options:** a frame pacer (a capped game no longer burns a CPU core), vertical sync off, on,
   adaptive or mailbox, an automatic frame cap that knows FreeSync and G-Sync displays, a background cap, and
   AMD Anti-Lag 2 on Vulkan.
@@ -105,8 +106,10 @@ What M3 has so far (on `main`, coming in the next preview):
 - **Damage numbers and world text** drawn by the engine, styled in `worldtext.txt`.
 - **Toon explosions** (`cl_explosion_fx`): a banded fireball, streaks, debris and a flash; games can colour
   them (server extension 7).
-- **Faster:** renderer worker threads kept between frames (a crowded q2arpg fight about 1.8x the frame rate),
-  a frame cap that uses about half the CPU, faster map loads, first-visit navigation built on every core.
+- **Faster:** models animated on the GPU (a third less CPU per frame in a q2arpg crowd), flickering lights no
+  longer rebuilt every frame (another third), dynamic lights that keep lit walls on the GPU, renderer worker
+  threads kept between frames (a crowded fight about 1.8x the frame rate), a frame cap that uses about half the
+  CPU, faster map loads, first-visit navigation built on every core.
 - **For q2arpg:** its elements on monsters, dissolving corpses, Borderlands-style monster bars, loot glowing
   by rarity, painted chests, shield bubbles and element-coloured blasts.
 

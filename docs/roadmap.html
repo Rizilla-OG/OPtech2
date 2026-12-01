@@ -182,7 +182,7 @@
         <h3>Threaded frontend <span>1 / 7</span></h3>
         <ul class="tasks">
           <li class="done">A self-contained scene: the frame's view, entities, lights and particles copied into the renderer's own memory, so it never reads the game's</li>
-          <li class="part">One shared frontend (culling, sorting, building draw commands) and two backends: Vulkan first, with the world's geometry kept on the GPU (done: Call of the Machine's mgu2m1 went from 36 to about 1000 fps, its worst dips in play from 45 to 400), then OpenGL 3</li>
+          <li class="part">One shared frontend (culling, sorting, building draw commands) and two backends: Vulkan first, with the world's geometry kept on the GPU (done: Call of the Machine's mgu2m1 went from 36 to about 1000 fps, its worst dips in play from 45 to 400), then OpenGL 3 (done: its world on the GPU too); models animated on the GPU on both (done)</li>
           <li>Everything through the command list: 2D, console, HUD, cinematics, screenshots, the editor</li>
           <li>Resource work queued for the backend: texture and model uploads, video restarts, frees</li>
           <li>The backend on its own thread, with two scene and command buffers swapped each frame (no per-frame copy, so huge maps cost nothing extra)</li>

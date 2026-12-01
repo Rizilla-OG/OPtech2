@@ -110,7 +110,8 @@
         <h3>Vulkan and OpenGL 3</h3>
         <p>Two renderers from here on. Vulkan, the flagship, keeps the whole world on the GPU and only sends what to
           draw each frame: Call of the Machine's mgu2m1 went from 36 to about 1000 frames a second, its worst dips in
-          play from 45 to 400. The in-game editor runs on both. The old OpenGL 1.4, 4.6 and ES renderers are retired;
+          play from 45 to 400. OpenGL 3 keeps the world on the GPU too, and on both, models animate on the GPU,
+          skinned re-release monsters included. The in-game editor runs on both. The old OpenGL 1.4, 4.6 and ES renderers are retired;
           old settings start OpenGL 3.</p>
       </div>
       <div class="feature">
@@ -158,8 +159,11 @@
       </div>
       <div class="feature">
         <h3>Faster where it counts</h3>
-        <p>A pass with a profiler over the inherited code: renderer worker threads kept instead of made every frame
-          (a crowded q2arpg fight went from about 320 to 580 frames a second), a frame cap that uses half the CPU,
+        <p>A pass with a profiler over the inherited code: models animated on the GPU instead of the CPU (a third less
+          CPU per frame in a q2arpg crowd), flickering lights rebuilt only when they change instead of every frame
+          (another third), dynamic lights that no longer push lit walls back to the CPU, renderer worker threads kept
+          instead of made every frame (a crowded q2arpg fight went from about 320 to 580 frames a second), a frame cap
+          that uses half the CPU,
           maps that load with 91% fewer file lookups, and first-visit monster navigation built on every core
           (Call of the Machine's biggest map: 4.2 to 0.6 seconds).</p>
       </div>
@@ -239,6 +243,11 @@
         <a href="assets/img/m3-smaa.jpg"><img src="assets/img/m3-smaa.jpg" width="1400" height="420" loading="lazy"
           alt="Thin white triangle outlines over a level, jagged on the left and smoothed by SMAA on the right"></a>
         <figcaption>SMAA off and on, over the jagged lines of <code>r_showtris</code>.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/m3-gpu-models.jpg"><img src="assets/img/m3-gpu-models.jpg" width="1600" height="456" loading="lazy"
+          alt="The same frame with monsters animated on the CPU and on the GPU side by side, and a black difference panel"></a>
+        <figcaption>Models animated on the CPU (left) and on the GPU (middle): the difference (right) is black.</figcaption>
       </figure>
       <figure>
         <a href="assets/img/m3-static-world.jpg"><img src="assets/img/m3-static-world.jpg" width="1600" height="450" loading="lazy"

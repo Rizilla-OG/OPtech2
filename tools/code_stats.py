@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Lines OpenTech2 added on top of Yamagi Quake II Remaster, for the wiki's Home
-page ("By the numbers"). Counts git diff lines from the last upstream commit
+page ("By the numbers"). Counts git diff lines (whitespace-only changes left out, so the 2026-12-01
+tree-wide formatting doesn't count) from the last upstream commit
 (511b7b0e2) to a revision (default HEAD), split into our code, the adapted
 re-release client game, tests and tools, docs, and bundled libraries.
 
@@ -18,7 +19,7 @@ BUNDLED = ["src/common/physics/jolt", "src/common/nav/recast", "src/game/lua", "
 
 
 def added_removed(revision, paths):
-    output = subprocess.run(["git", "diff", "--numstat", UPSTREAM, revision, "--", *paths], cwd=REPO_DIR,
+    output = subprocess.run(["git", "diff", "--numstat", "-w", "--ignore-blank-lines", UPSTREAM, revision, "--", *paths], cwd=REPO_DIR,
                             capture_output=True, text=True, check=True).stdout
     added = removed = files = 0
     for line in output.splitlines():
