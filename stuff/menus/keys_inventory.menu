@@ -1,0 +1,63 @@
+// optech2: keyboard and mouse bindings (stock: menu_builtin keys), in four tabs
+// (keys, keys_weapon, keys_inventory, keys_multiplayer; keys.lua switches them).
+// Each "bind" shows the keys bound to its command: enter binds, del unbinds.
+{
+"bar_title" "key bindings"
+"line" "9"
+"script" "keys"
+"open" "open_inventory"
+"tabs" "player=keys;weapon=keys_weapon;inventory=keys_inventory;multiplayer=keys_multiplayer"
+"tab_cvar" "ui_k_tab"
+"tab_lua" "switch_tab"
+}
+{
+"type" "choice"
+"label" "page"
+"cvar" "ui_k_tab"
+"if" "!styled"
+"options" "player=keys;weapon=keys_weapon;inventory=keys_inventory;multiplayer=keys_multiplayer"
+"lua" "switch_tab"
+"status" "left and right: the other pages of key bindings"
+}
+{
+"type" "bind"
+"label" "inventory wheel"
+"command" "+wheel2"
+"scope" "keyboard"
+}
+{
+"type" "bind"
+"label" "inventory"
+"command" "inven"
+"scope" "keyboard"
+}
+{
+"type" "bind"
+"label" "use item"
+"command" "invuse"
+"scope" "keyboard"
+}
+{
+"type" "bind"
+"label" "drop item"
+"command" "invdrop"
+"scope" "keyboard"
+}
+{
+"type" "bind"
+"label" "prev item"
+"command" "invprev"
+"scope" "keyboard"
+}
+{
+"type" "bind"
+"label" "next item"
+"command" "invnext"
+"scope" "keyboard"
+}
+{
+"type" "bind"
+"label" "help computer"
+"command" "cmd help"
+"scope" "keyboard"
+}

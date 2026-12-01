@@ -26,9 +26,11 @@ changes were made, with new things first and fixes after. The upstream history i
 - **Software renderer: no crash from text past the screen's edge.** A bitmap character past the left or right edge
   wrote beyond the screen buffer (rows aren't clipped); such characters are now skipped. Small windows showed it once
   their text moved to the bitmap font.
-- **The key bindings page has the re-release's binds.** Sections Player, Weapon, Inventory and Multiplayer, adding the
+- **The key bindings page has the re-release's binds,** in four tabs (Player, Weapon, Inventory, Multiplayer; TAB or
+  1-4 switch them, and the classic look has a "page" row; one long page was shrunk until it couldn't be read). New: the
   weapon wheel (`+wheel`), the inventory wheel (`+wheel2`), run / walk, one key per weapon slot (pressing again
   cycles the slot's weapons, as the re-release does), chat, team chat, the scoreboard, and the gestures with point / ping.
+  While a bind waits for its key, TAB and 1-9 go to the bind, not the tabs.
 - **720p is the smallest listed resolution; small windows use the bitmap font.** The TrueType font turned to mush
   at 640x480, so the video menu now lists 1280x720 and up (Auto and Custom stay). A window under 720 lines tall
   (a custom size, an old config) draws menus and the console with Quake's bitmap font, readable at any size.

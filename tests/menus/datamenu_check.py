@@ -398,13 +398,14 @@ def main():
     report("style done" in style_log, "mouse: right click goes back without trouble")
     log += style_log
 
-    # optech2: the shipped key binding page (section labels are skipped: down once is backpedal): enter then a
-    # key binds, escape cancels, del unbinds
-    binds_log, _ = run("binds", ["unbind k", "menu_keys", "presskey downarrow", "presskey enter", "presskey k",
+    # optech2: the shipped key binding page (classic look: the "page" row, then the binds; down ten times is
+    # sidestep, which has at most one key on either data set: a row with two clears them on enter, as stock):
+    # enter then a key binds, escape cancels, del unbinds
+    binds_log, _ = run("binds", ["unbind k", "menu_keys"] + ["presskey downarrow"] * 10 + ["presskey enter", "presskey k",
                                  "bind k", "presskey enter", "presskey escape", "bind k", "presskey del", "bind k"],
                        mods=False)
     bound = re.findall(r'"k" = "([^"]*)"|"k" is not bound', binds_log)
-    report(bool(bound) and bound[0] == "+back" and bound[-1] == "",
+    report(bool(bound) and bound[0] == "+strafe" and bound[-1] == "",
            f"bind page: enter + key binds, del unbinds ({bound})")
     log += binds_log
 

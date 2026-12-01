@@ -1314,7 +1314,8 @@ DataMenu_Key(menuframework_s *frame, int key)
 	selected = (const datamenu_item_t *)Menu_ItemAtCursor(frame);
 
 	/* optech2: TAB and 1-9 switch the top bar's tabs (not while typing in a field) */
-	if (page->tabs[0] && DataMenu_Styled() && !(selected && (selected->kind == DATAMENU_FIELD)))
+	if (page->tabs[0] && DataMenu_Styled() && !(selected && (selected->kind == DATAMENU_FIELD)) &&
+		!M_BindingWaiting()) /* optech2: a bind waiting for its key takes TAB and 1-9 */
 	{
 		if (menu_key == K_TAB)
 		{
