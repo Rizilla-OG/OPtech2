@@ -620,10 +620,3 @@ RE_Draw_StretchRaw(int x, int y, int w, int h, int cols, int rows, const byte *d
 	QVk_Draw2DCallsRender();
 }
 
-/* optech2: how far apart text characters are at scale 1: the TrueType
-   font's width of "M" (it's monospaced for the console), 8 for the bitmap font */
-float
-RE_Draw_CharAdvance(void)
-{
-	return R_FontActive() ? R_FontAdvance() : 8.0f;
-}

@@ -1855,8 +1855,8 @@ GetRefAPI(refimport_t imp)
 	refexport.DrawFill = RE_Draw_Fill;
 	refexport.DrawFadeScreen = RE_Draw_FadeScreen;
 	refexport.DrawFillColor = RE_Draw_FillColor;
-	refexport.DrawCharAdvance = RE_Draw_CharAdvance;
-	refexport.DrawStringWidth = R_FontStringWidth; /* optech2: files/font.c */
+	refexport.DrawCharAdvance = R_FontAdvanceFace; /* optech2: files/font.c */
+	refexport.DrawStringWidth = R_FontStringWidthFace;
 	refexport.DrawSetFont = R_FontSetFace;
 	refexport.DrawStringScaledCol = RE_Draw_StringScaledCol;
 

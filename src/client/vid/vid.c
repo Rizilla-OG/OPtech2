@@ -287,6 +287,9 @@ VID_GetModeInfo(int *width, int *height, int mode)
 cvar_t *vid_gamma;
 cvar_t *vid_fullscreen;
 cvar_t *vid_renderer;
+static cvar_t *r_syncdebug; /* optech2: see R_SyncRenderer */
+static int draw_font_face; /* optech2: the face the client draws text in (see Draw_SetFont) */
+static void R_PicSizeClear(void);
 
 // Global video state, used throughout the client.
 viddef_t viddef;
@@ -372,7 +375,10 @@ VID_ShutdownRenderer(void)
 	if (ref_active)
 	{
 		/* Shut down the renderer */
+		R_SyncRenderer(__func__);
 		RCmd_Clear();
+		draw_font_face = 0; /* optech2: a new renderer starts in face 0 */
+		R_PicSizeClear();
 		re.Shutdown();
 		GLimp_ShutdownGraphics();
 		Sys_FreeLibrary(reflib_handle);
@@ -610,6 +616,7 @@ VID_Init(void)
 	vid_gamma = Cvar_Get("vid_gamma", "1.0", CVAR_ARCHIVE);
 	vid_fullscreen = Cvar_Get("vid_fullscreen", "0", CVAR_ARCHIVE);
 	vid_renderer = Cvar_Get("vid_renderer", "gl3", CVAR_ARCHIVE);
+	r_syncdebug = Cvar_Get("r_syncdebug", "0", 0);
 
 	// Commands
 	Cmd_AddCommand("vid_restart", VID_Restart_f);
@@ -649,11 +656,132 @@ VID_Shutdown(void)
 // Wrappers for the functions provided by the renderer libs.
 // =========================================================
 
+/* optech2: the renderer sync (M3). Drawing goes to the renderer through the
+   command list (vid/cmdlist.c); everything else (registration, picture and
+   text questions, editor textures, a restart) is a direct call, and each one
+   passes here first. With the renderer on its own thread this is where the
+   client waits for it to finish what it was given, so the two never touch the
+   renderer's models and images at once. A frame of play should never need
+   it: r_syncdebug 1 prints the frames that did, 2 every sync with its caller. */
+static int renderer_syncs_this_frame;
+static const char *renderer_last_sync;
+
+void
+R_SyncRenderer(const char *caller)
+{
+	renderer_syncs_this_frame++;
+	renderer_last_sync = caller;
+
+	if (r_syncdebug && (r_syncdebug->value > 1))
+	{
+		Com_Printf("renderer sync: %s\n", caller);
+	}
+}
+
+/* optech2: picture sizes the client asked for, kept so the menus and the HUD
+   ask the renderer (a sync) once a picture, not every frame. Emptied when a
+   map's registration starts and when the renderer goes, the times pictures
+   can change. */
+#define PIC_SIZE_BUCKETS 256
+
+typedef struct pic_size_s
+{
+	struct pic_size_s *next;
+	int width, height;
+	char name[1]; /* the rest follows */
+} pic_size_t;
+
+static pic_size_t *pic_size_buckets[PIC_SIZE_BUCKETS];
+
+static unsigned
+R_PicSizeHash(const char *name)
+{
+	unsigned hash = 5381;
+
+	while (*name)
+	{
+		hash = hash * 33 + (unsigned char)*name++;
+	}
+
+	return hash % PIC_SIZE_BUCKETS;
+}
+
+static void
+R_PicSizeLookup(int *w, int *h, const char *name)
+{
+	const unsigned bucket = name ? R_PicSizeHash(name) : 0;
+	pic_size_t *entry;
+	size_t length;
+
+	if (!name)
+	{
+		*w = *h = 0;
+		return;
+	}
+
+	for (entry = pic_size_buckets[bucket]; entry; entry = entry->next)
+	{
+		if (!strcmp(entry->name, name))
+		{
+			*w = entry->width;
+			*h = entry->height;
+			return;
+		}
+	}
+
+	R_SyncRenderer(__func__);
+	re.DrawGetPicSize(w, h, name);
+
+	length = strlen(name);
+	entry = malloc(sizeof(*entry) + length);
+
+	if (entry)
+	{
+		entry->width = *w;
+		entry->height = *h;
+		memcpy(entry->name, name, length + 1);
+		entry->next = pic_size_buckets[bucket];
+		pic_size_buckets[bucket] = entry;
+	}
+}
+
+static void
+R_PicSizeClear(void)
+{
+	int i;
+
+	for (i = 0; i < PIC_SIZE_BUCKETS; i++)
+	{
+		while (pic_size_buckets[i])
+		{
+			pic_size_t *next = pic_size_buckets[i]->next;
+
+			free(pic_size_buckets[i]);
+			pic_size_buckets[i] = next;
+		}
+	}
+}
+
+/* at a frame's end: how many syncs it had */
+static void
+R_SyncFrameReport(void)
+{
+	if (r_syncdebug && r_syncdebug->value && renderer_syncs_this_frame)
+	{
+		Com_Printf("frame had %d renderer syncs, the last from %s\n", renderer_syncs_this_frame,
+			renderer_last_sync);
+	}
+
+	renderer_syncs_this_frame = 0;
+}
+
 void
 R_BeginRegistration(const char *map)
 {
 	if (ref_active)
 	{
+		R_SyncRenderer(__func__);
+		R_PicSizeClear();
 		re.BeginRegistration(map);
 	}
 }
@@ -663,6 +791,7 @@ R_RegisterModel(const char *name)
 {
 	if (ref_active)
 	{
+		R_SyncRenderer(__func__);
 		return re.RegisterModel(name);
 	}
 
@@ -674,6 +803,7 @@ R_RegisterSkin(const char *name)
 {
 	if (ref_active)
 	{
+		R_SyncRenderer(__func__);
 		return re.RegisterSkin(name);
 	}
 
@@ -685,6 +815,7 @@ R_SetSky(const char *name, float rotate, int autorotate, const vec3_t axis)
 {
 	if (ref_active)
 	{
+		R_SyncRenderer(__func__);
 		re.SetSky(name, rotate, autorotate, axis);
 	}
 }
@@ -694,6 +825,7 @@ R_EndRegistration(void)
 {
 	if (ref_active)
 	{
+		R_SyncRenderer(__func__);
 		re.EndRegistration();
 	}
 }
@@ -712,6 +844,7 @@ Draw_FindPic(const char *name)
 {
 	if (ref_active)
 	{
+		R_SyncRenderer(__func__);
 		return re.DrawFindPic(name);
 	}
 
@@ -723,7 +856,7 @@ Draw_GetPicSize(int *w, int *h, const char *name)
 {
 	if (ref_active)
 	{
-		re.DrawGetPicSize(w, h, name);
+		R_PicSizeLookup(w, h, name);
 	}
 }
 
@@ -733,7 +866,8 @@ Draw_CharAdvance(void)
 {
 	if (ref_active && re.DrawCharAdvance)
 	{
-		const float advance = re.DrawCharAdvance();
+		/* optech2: the font files only, no sync */
+		const float advance = re.DrawCharAdvance(draw_font_face);
 
 		if (advance >= 4.0f && advance <= 16.0f)
 		{
@@ -751,7 +885,7 @@ Draw_StringWidth(const char *text)
 {
 	if (ref_active && re.DrawStringWidth)
 	{
-		return re.DrawStringWidth(text);
+		return re.DrawStringWidth(draw_font_face, text);
 	}
 
 	return text ? strlen(text) * Draw_CharAdvance() : 0;
@@ -763,8 +897,9 @@ Draw_SetFont(int face)
 {
 	if (ref_active && re.DrawSetFont)
 	{
-		/* optech2: now for text width questions, and in the list for drawing */
-		re.DrawSetFont(face);
+		/* optech2: the client keeps it for text width questions; the
+		   renderer gets it in order with the drawing */
+		draw_font_face = face;
 		RCmd_SetFont(face);
 	}
 }
@@ -844,7 +979,13 @@ R_HasUIDrawing(void)
 int
 R_UITexture(int texture, int width, int height, const byte *rgba)
 {
-	return R_HasUIDrawing() ? re.UITexture(texture, width, height, rgba) : 0;
+	if (!R_HasUIDrawing())
+	{
+		return 0;
+	}
+
+	R_SyncRenderer(__func__);
+	return re.UITexture(texture, width, height, rgba);
 }
 
 void
@@ -942,6 +1083,7 @@ R_EndFrame(void)
 		/* optech2: play the frame's command list, then end it */
 		RCmd_Play();
 		re.EndFrame();
+		R_SyncFrameReport();
 	}
 }
 

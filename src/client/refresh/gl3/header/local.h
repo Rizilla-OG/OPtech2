@@ -542,7 +542,6 @@ extern void GL3_ShutdownSmaa(void);
 extern void GL3_Draw_Fill(int x, int y, int w, int h, int c);
 extern void GL3_Draw_FadeScreen(void);
 extern void GL3_Draw_FillColor(int x, int y, int w, int h, const float *rgba); /* optech2 */
-float GL3_Draw_CharAdvance(void); /* optech2 */
 void GL3_Draw_StringScaledCol(int x, int y, float scale, const vec3_t color, const char *message); /* optech2 */
 int GL3_UITexture(int texture, int width, int height, const byte *rgba); /* optech2 */
 void GL3_DrawUITriangles(int texture, const refui_vertex_t *vertices, int num_vertices, const unsigned short *indices,

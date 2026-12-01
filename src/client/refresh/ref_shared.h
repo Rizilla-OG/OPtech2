@@ -480,7 +480,8 @@ extern void R_FontShutdown(void);
 extern qboolean R_FontActive(void);
 extern qboolean R_FontGlyph(unsigned codepoint, float scale, qboolean alt, r_fontglyph_t *out);
 extern float R_FontAdvance(void);
-extern float R_FontStringWidth(const char *text);
+extern float R_FontAdvanceFace(int face);
+extern float R_FontStringWidthFace(int face, const char *text);
 extern void R_FontSetFace(int face);
 extern unsigned R_NextTextCode(const char **text);
 

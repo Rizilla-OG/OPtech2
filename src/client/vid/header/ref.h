@@ -161,7 +161,7 @@ typedef enum
 	RESTART_PARTIAL
 } ref_restart_t;
 
-#define API_VERSION 17 /* optech2: 9 added DrawFillColor, 10 DrawCharAdvance, 11 DrawStringScaledCol, 12 entity_t animation layer, 13 UITexture + DrawUITriangles, 14 DrawStringWidth, 15 LatencyMarker, 16 DrawSetFont, 17 entity_t fx */
+#define API_VERSION 18 /* optech2: 9 added DrawFillColor, 10 DrawCharAdvance, 11 DrawStringScaledCol, 12 entity_t animation layer, 13 UITexture + DrawUITriangles, 14 DrawStringWidth, 15 LatencyMarker, 16 DrawSetFont, 17 entity_t fx, 18 text metrics take a face */
 #define EXPORT
 #define IMPORT
 
@@ -265,8 +265,10 @@ typedef struct
 
 	/* optech2: how far apart text characters are at scale 1: the TrueType
 	   font's character width, 8 for the bitmap font */
-	float(EXPORT *DrawCharAdvance)(void);
-	float(EXPORT *DrawStringWidth)(const char *text); /* optech2: in units at scale 1 */
+	/* optech2: text metrics in a face (0 everything, 1 the menus), in units at
+	   scale 1; they only read the font files, so they need no renderer sync */
+	float(EXPORT *DrawCharAdvance)(int face);
+	float(EXPORT *DrawStringWidth)(int face, const char *text);
 	/* optech2: the face text is drawn in from now on: 0 everything, 1 the menus */
 	void(EXPORT *DrawSetFont)(int face);
 
@@ -364,6 +366,7 @@ void RCmd_StretchRaw(int x, int y, int w, int h, int cols, int rows, const byte 
 void RCmd_Play(void);
 void RCmd_Clear(void);
 void RCmd_Shutdown(void);
+void R_SyncRenderer(const char *caller);
 extern refimport_t ri;
 
 /*

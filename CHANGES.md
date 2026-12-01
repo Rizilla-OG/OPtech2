@@ -9,6 +9,14 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **M3: the client only reaches the renderer directly at known sync points.** Map registration, picture and
+  model loading, editor textures and renderer restarts each pass one gate first, where the coming render thread
+  will be waited for; nothing else calls the renderer outside the command list. Text widths no longer go
+  through the renderer's font pages (which could make textures while the client asked): they are read from the
+  font files in the face the client draws in, so they are safe to ask at any time. Picture sizes are kept by the
+  client after the first question, until the next map or renderer restart. A frame of play, the menus and the
+  editor now need no sync at all; the new `r_syncdebug` cvar (1: frames that synced, 2: every sync and its
+  caller) shows any that do. Renderer API 18.
 - **M3: everything the client draws goes through one command list.** The frame's start, the 3D view, the end
   of the world pass, the palette, the font and every 2D draw (the console, the HUD, the menus, cinematic frames,
   the editor's interface) are now written to a list with their own copies of the names, text, pixels and

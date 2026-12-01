@@ -2340,8 +2340,8 @@ GetRefAPI(refimport_t imp)
 	exports.DrawFill = GL3_Draw_Fill;
 	exports.DrawFadeScreen = GL3_Draw_FadeScreen;
 	exports.DrawFillColor = GL3_Draw_FillColor;
-	exports.DrawCharAdvance = GL3_Draw_CharAdvance;
-	exports.DrawStringWidth = R_FontStringWidth; /* optech2: files/font.c */
+	exports.DrawCharAdvance = R_FontAdvanceFace; /* optech2: files/font.c */
+	exports.DrawStringWidth = R_FontStringWidthFace;
 	exports.DrawSetFont = R_FontSetFace;
 	exports.DrawStringScaledCol = GL3_Draw_StringScaledCol;
 	exports.UITexture = GL3_UITexture;

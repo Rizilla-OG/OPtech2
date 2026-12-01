@@ -483,33 +483,78 @@ R_FontGlyph(unsigned codepoint, float scale, qboolean alt, r_fontglyph_t *out)
 	return true;
 }
 
-/* how far apart characters are at scale 1: the width of "M" (the console's
-   column), 8 for the bitmap font */
-float
-R_FontAdvance(void)
+/* optech2: a glyph's advance at scale 1, in units, read from the font files
+   alone: the same number a glyph page holds (see R_FontMakePage and
+   R_FontGlyph), without making the page. It only reads what R_FontInit set
+   up, so the client can ask while the renderer draws. */
+static qboolean
+R_FontMetricAdvance(int face, unsigned codepoint, float *out)
 {
-	r_fontglyph_t glyph;
+	const int pixel_height = R_FontPixelHeight(1.0f);
+	const float units_per_pixel = FONT_EM_UNITS / pixel_height;
+	const font_file_t *font;
+	int which, glyph_index, advance, left_bearing;
+	float scale, glyph_advance;
 
-	if (R_FontGlyph('M', 1.0f, false, &glyph))
+	if (!R_FontActive() || (codepoint < 32) || (codepoint > FONT_MAX_CODEPOINT))
 	{
-		return glyph.advance;
+		return false;
+	}
+
+	which = R_FontFor(face, codepoint);
+
+	if (which < 0)
+	{
+		return false;
+	}
+
+	font = &font_files[which];
+	scale = font->scale_per_em_pixel * pixel_height * font_em_ratio[face];
+	glyph_index = stbtt_FindGlyphIndex(&font->info, (int)codepoint);
+	stbtt_GetGlyphHMetrics(&font->info, glyph_index, &advance, &left_bearing);
+	glyph_advance = advance * scale;
+	*out = glyph_advance * units_per_pixel;
+	return true;
+}
+
+/* how far apart characters are at scale 1 in a face: the width of "M" (the
+   console's column), 8 for the bitmap font */
+float
+R_FontAdvanceFace(int face)
+{
+	float advance;
+
+	face = (face == 1) ? 1 : 0;
+
+	if (R_FontMetricAdvance(face, 'M', &advance))
+	{
+		return advance;
 	}
 
 	return 8.0f;
 }
 
-/* a string's width at scale 1, in units: each glyph's own width (a column for
-   one no font has, or for the bitmap font) */
+/* the same in the face text is drawn in now */
 float
-R_FontStringWidth(const char *text)
+R_FontAdvance(void)
 {
-	const float column = R_FontActive() ? R_FontAdvance() : 8.0f;
+	return R_FontAdvanceFace(font_face);
+}
+
+/* a string's width at scale 1 in a face, in units: each glyph's own width (a
+   column for one no font has, or for the bitmap font) */
+float
+R_FontStringWidthFace(int face, const char *text)
+{
+	const float column = R_FontActive() ? R_FontAdvanceFace(face) : 8.0f;
 	float width = 0;
+
+	face = (face == 1) ? 1 : 0;
 
 	while (text && *text)
 	{
 		unsigned value = R_NextTextCode(&text);
-		r_fontglyph_t glyph;
+		float glyph_advance;
 
 		if (value & R_FONT_LEGACY)
 		{
@@ -522,7 +567,7 @@ R_FontStringWidth(const char *text)
 			}
 		}
 
-		width += R_FontGlyph(value, 1.0f, false, &glyph) ? glyph.advance : column;
+		width += R_FontMetricAdvance(face, value, &glyph_advance) ? glyph_advance : column;
 	}
 
 	return width;
