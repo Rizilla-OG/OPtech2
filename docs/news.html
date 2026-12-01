@@ -1,0 +1,705 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenTech2: news archive (M0 to M2)</title>
+<meta name="description" content="OpenTech2 is a Quake II derived engine for building new games: no arbitrary limits for mappers and modders, 60 Hz simulation, thousands of entities, IQM models, a client game module and mods without engine changes.">
+<meta property="og:title" content="OpenTech2">
+<meta property="og:description" content="A Quake II derived engine for building new games, with the stock limits removed.">
+<meta property="og:image" content="https://rizilla-og.github.io/OPtech2/assets/img/q64-complex.jpg">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="hero wrap">
+  <div class="badge">NEWS ARCHIVE · M0 TO M2</div>
+  <h1>Open<span>Tech</span>2</h1>
+  <p class="tagline">Everything from the foundation, limits and modding milestones</p>
+  <p class="sub">M2 was released as <code>m2</code>; M3 is under way. The front page follows M3; this page keeps
+    the earlier news, newest first, as it was written at the time.</p>
+  <div class="buttons">
+    <a class="btn primary" href="index.html">M3 progress</a>
+    <a class="btn ghost" href="roadmap.html">Roadmap</a>
+    <a class="btn ghost" href="https://github.com/Rizilla-OG/OPtech2/releases">All releases</a>
+  </div>
+  <figure class="hero-shot">
+    <video src="assets/video/stress1k.mp4" poster="assets/img/stress1k-poster.jpg" width="1280" height="720"
+      autoplay muted loop playsinline preload="metadata"
+      aria-label="A thousand soldiers rush the player across a huge room, with performance numbers in the corner"></video>
+    <figcaption>
+      <p>From M1 and M2: 1,000 soldiers attacking at once on the stress map, recorded straight from the engine. The overlay is
+        <code>cl_perf</code>: about 56 frames per second here, with the game code using some 14 ms of each
+        16.7 ms tick at 60 Hz, close to the limit.</p>
+      <p>The red-white damage flash is turned off for this clip (<code>r_polyblend 0</code>). With hundreds of
+        soldiers hitting the player every second, the flash whites out the whole screen and you can't see the
+        fight; the player is in god mode, so nothing else changes.</p>
+      <dl class="specs">
+        <dt>Machine</dt>
+        <dd>AMD Ryzen 9 5900X (12 cores, 24 threads), AMD Radeon RX 6750 XT, 64 GB RAM, Linux (CachyOS, Mesa 26.2)</dd>
+        <dt>Display</dt>
+        <dd>OpenGL 3 renderer, 1280×720 window, vsync off (<code>r_vsync 0</code>), frame cap 240
+          (<code>vid_maxfps 240</code>)</dd>
+        <dt>Textures</dt>
+        <dd>bilinear filtering (<code>gl_texturemode GL_LINEAR_MIPMAP_NEAREST</code>), anisotropic filtering off
+          (<code>r_anisotropic 0</code>), anti-aliasing off (<code>r_msaa_samples 0</code>), the original 1997
+          textures</dd>
+        <dt>Picture</dt>
+        <dd>brightness <code>gl3_intensity 1.5</code>, <code>gl3_overbrightbits 1.3</code>, gamma 1, field of view 90,
+          shadows off, damage flash off (<code>r_polyblend 0</code>)</dd>
+        <dt>Game</dt>
+        <dd>60 Hz server tick (<code>sv_tickrate 60</code>), god mode; all else at the engine's defaults</dd>
+      </dl>
+    </figcaption>
+  </figure>
+</header>
+
+<section id="m2-final">
+  <div class="wrap">
+    <h2>New in M2</h2>
+    <p class="lead">The last of the modding milestone, since the seventh preview: tools for mappers and modders, text
+      in any language, achievements.</p>
+    <div class="features">
+      <div class="feature">
+        <h3>Editor tools for modders</h3>
+        <p>Pick many entities at once (Ctrl+click, Ctrl+A, or everything a search finds) and move, turn, copy or
+          delete them together. Moves snap to a grid you set with <code>[</code> and <code>]</code>, the arrow keys
+          nudge, End drops things to the floor, F flies the camera to them, and Shift-dragging an arrow moves copies.
+          Lines show what triggers what; L and a click links a button to a door, and P and a click places a new
+          entity on the floor where you point.</p>
+      </div>
+      <div class="feature">
+        <h3>Box volumes, no compile</h3>
+        <p>Any trigger can be a plain box placed in the editor: drag the handle on each face to fit it to a
+          doorway or a room, and it works at once. <code>misc_spawn_zone</code> fills its box with monsters (how many
+          at once, how many in all, which kinds) and fires when they're all dead; <code>trigger_lua</code> tells a mod's
+          Lua script when a player walks in and out.</p>
+      </div>
+      <div class="feature">
+        <h3>The TrenchBroom loop</h3>
+        <p>Save your map in TrenchBroom and the game compiles it in the background with ericw-tools and loads it
+          again, with you standing where you were. A fast compile on every save, a full one from a button. No compile
+          window, no restarting the game.</p>
+      </div>
+      <div class="feature">
+        <h3>Achievements</h3>
+        <p>The re-release's achievements count on OpenTech2, with a popup when you earn one and a page that lists
+          them. Mods add their own in a text file and give them from a map or a Lua script. And one only happens here:
+          <em>Ragdoll Physics</em>, for blowing a prop or barrel clear across the room.</p>
+      </div>
+      <div class="feature">
+        <h3>Text in any language</h3>
+        <p>Text is drawn from TrueType fonts at the size it's shown, so it stays sharp at any HUD or menu scale.
+          Accents, Greek, Cyrillic and, with the re-release's fonts, Japanese and Korean all show, in the HUD, the
+          console, menus and chat, and you can type them. Options has a language choice for the re-release's
+          translations, and old mods' green text looks the same as ever.</p>
+      </div>
+    </div>
+    <div class="gallery" style="margin-top:16px">
+      <figure class="wide">
+        <a href="assets/img/editor-tools.jpg"><img src="assets/img/editor-tools.jpg" width="2000" height="1125" loading="lazy"
+          alt="The in-game editor with three health packs picked at once, drawn in white, and yellow lines from them to the dead soldier they trigger"></a>
+        <figcaption>Three entities picked at once, with lines to the one they trigger.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/editor-box-volume.jpg"><img src="assets/img/editor-box-volume.jpg" width="2000" height="1125" loading="lazy"
+          alt="A trigger_multiple as a box volume in the editor, with a square handle on each face and its mins and maxs keys"></a>
+        <figcaption>A trigger as a box volume: drag the face handles to size it.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/editor-spawn-zone.jpg"><img src="assets/img/editor-spawn-zone.jpg" width="2000" height="1125" loading="lazy"
+          alt="A misc_spawn_zone box over base1's start room in the editor, with its monsters, count and wait keys"></a>
+        <figcaption>A monster spawn zone: which monsters, how many at once.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/editor-trenchbroom-loop.jpg"><img src="assets/img/editor-trenchbroom-loop.jpg" width="2000" height="1125" loading="lazy"
+          alt="The editor window's TrenchBroom loop panel saying a fast compile finished and the level reloaded"></a>
+        <figcaption>The TrenchBroom loop: saved, compiled and reloaded in a blink.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/text-unicode.jpg"><img src="assets/img/text-unicode.jpg" width="2000" height="1125" loading="lazy"
+          alt="A centerprint on base1 in German, Russian, Japanese, Korean and Greek, sharp at a large HUD scale"></a>
+        <figcaption>One line, five scripts, sharp at any scale.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/text-language-menu.jpg"><img src="assets/img/text-language-menu.jpg" width="2000" height="1125" loading="lazy"
+          alt="The Options menu with the language set to Russian, its translated items in Russian"></a>
+        <figcaption>The language choice: the re-release's translations, switched at once.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/achievements.jpg"><img src="assets/img/achievements.jpg" width="2000" height="1125" loading="lazy"
+          alt="The Achievements page over the game: three earned and ticked, the rest listed below, and a popup for Ragdoll Physics at the top"></a>
+        <figcaption>Achievements: the popup and the page.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="m2-preview-7">
+  <div class="wrap">
+    <h2>New in M2 preview 7</h2>
+    <p class="lead">Physics, an animation system, the first in-game editor, and q2arpg in the box. The editor is
+      experimental: only use it on backed-up maps and game folders, and please
+      <a href="https://github.com/Rizilla-OG/OPtech2/issues">report problems on GitHub</a>.</p>
+    <div class="features">
+      <div class="feature">
+        <h3>Things that tumble</h3>
+        <p>Gibs, debris and exploding barrels are rigid bodies (Jolt Physics): they bounce, roll, settle where they
+          land, get thrown by blasts and shots, and you shove them aside as you walk. Doors, lifts and trains push and
+          carry them. Mappers get <code>misc_physics_prop</code> for any model. <code>g_physics 0</code> brings back
+          the stock gibs.</p>
+      </div>
+      <div class="feature">
+        <h3>Animation layers and events</h3>
+        <p>A model can play two animations at once, its legs running while its upper body shoots, and fire events
+          on a frame: footsteps, sounds, effects. Set in the model's <code>.anim</code> file, no code.</p>
+      </div>
+      <div class="feature">
+        <h3>An editor in the game</h3>
+        <p>Press F8 to edit the map you're playing: fly around, click an entity, drag it with the gizmo, change its
+          keys, add or delete things, undo and redo, and it all happens live in the running level. Changes are saved
+          beside the map, never into it, and load with it;
+          bake them into a copy of the map or export them to its source for TrenchBroom.</p>
+      </div>
+      <div class="feature">
+        <h3>q2arpg comes with it</h3>
+        <p>The looter-shooter mod q2arpg (0.9.12) ships in the <code>q2rpg</code> folder, Windows and Linux, ready
+          in the Mods menu. On OpenTech2 its loot drops as tumbling bodies with rarity beams and sparkles, and its maps
+          can be edited live. Other re-release game libraries can use the physics world and live editing too.</p>
+      </div>
+    </div>
+    <div class="gallery" style="margin-top:16px">
+      <figure class="wide">
+        <a href="assets/img/editor-gizmo.jpg"><img src="assets/img/editor-gizmo.jpg" width="2400" height="1350" loading="lazy"
+          alt="The in-game editor on base1: tool windows on both sides, coloured boxes around entities, and arrows and a ring on a picked dead soldier"></a>
+        <figcaption>The editor: entity boxes by kind, the picked entity's keys, and the gizmo to move and turn it.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/physics-gibs.jpg"><img src="assets/img/physics-gibs.jpg" width="1280" height="720" loading="lazy"
+          alt="Gibs scattered on the floor around exploding barrels, one resting on top of a barrel"></a>
+        <figcaption>Gibs where they came to rest, one on top of a barrel.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/q2arpg-loot-pile.jpg"><img src="assets/img/q2arpg-loot-pile.jpg" width="2400" height="1350" loading="lazy"
+          alt="A pile of guns lying on the floor with blue and green rarity beams rising from them"></a>
+        <figcaption>q2arpg, a mod running on OpenTech2: loot drops as physics bodies with rarity beams.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="m2-preview-6">
+  <div class="wrap">
+    <h2>New in M2 preview 6</h2>
+    <p class="lead">Every menu as a data page, mods with their own game library from the Mods menu, monsters that
+      know how far they can drop, and Call of the Machine's watching cameras. Screenshots at 2560&times;1440,
+      OpenGL 3.</p>
+    <div class="features">
+      <div class="feature">
+        <h3>Every menu is a data page</h3>
+        <p>All the stock menus are text files a mod can change now: load and save (with pages and deleting),
+          the key and gamepad bindings, video, start and join server, player setup with its turning model, mods,
+          level select, credits and quit. They look like the old ones; <code>menu_builtin &lt;name&gt;</code> still
+          opens the C version. See mods/MENUS.md.</p>
+      </div>
+      <div class="feature">
+        <h3>More settings in the menus</h3>
+        <p>A new Options &rarr; game and HUD page: FPS counter, speed meter, performance overlay, HUD safe zone,
+          crosshair size, message time, console text size, gun hand, view kick, footsteps and more. The video page
+          gains a frame cap and dynamic lights, and multisampling offers only what the graphics card can do.</p>
+      </div>
+      <div class="feature">
+        <h3>Mods from the Mods menu</h3>
+        <p>A folder with a game library is a mod even without a pak, so q2arpg starts from the Mods menu with
+          its own game code, no launcher script needed. Mods with a single episode, like the re-release's
+          Quake II PSX, start that episode from New Game.</p>
+      </div>
+      <div class="feature">
+        <h3>Monsters know their limits</h3>
+        <p>Each monster drops off ledges only as far as it should: most up to 256 units, Gladiators and Medics 192,
+          Tanks 128, the Supertank 64, bosses never. Monster definitions take <code>drop_height</code>. Re-release
+          games' monsters now path on the mesh for their own size too.</p>
+      </div>
+      <div class="feature">
+        <h3>Cameras that watch you</h3>
+        <p>The hanging cameras in Call of the Machine's hub turn to follow you while you are in view, fire
+          their map events the first time they see you, and turn back when you leave.</p>
+      </div>
+      <div class="feature">
+        <h3>Fixes from playing</h3>
+        <p>Bloom no longer hides the menu panels (OpenGL 3 and 4); the CTF HUD shows the right team, flag and
+          tech; a single player game after CTF is no longer deathmatch; level select starts the picked level on the
+          re-release's data; a save of a missing map is refused instead of a fatal error.</p>
+      </div>
+    </div>
+    <div class="gallery" style="margin-top:16px">
+      <figure class="wide">
+        <a href="assets/img/menus-gameoptions.jpg"><img src="assets/img/menus-gameoptions.jpg" width="2560" height="1440" loading="lazy"
+          alt="A menu page with HUD, view and game settings: show FPS, HUD safe zone, gun hand, footsteps"></a>
+        <figcaption>Options &rarr; game and HUD: settings the stock menus never had, as a data page.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/menus-loadgame.jpg"><img src="assets/img/menus-loadgame.jpg" width="2560" height="1440" loading="lazy"
+          alt="The load game page listing save slots, with pages 1 to 4 at the bottom"></a>
+        <figcaption>Load game as a data page: slots a page at a time, del then y deletes.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/menus-video.jpg"><img src="assets/img/menus-video.jpg" width="2560" height="1440" loading="lazy"
+          alt="The video page: renderer, mode, max fps, brightness and the renderer's own settings"></a>
+        <figcaption>The video page: settings that restart the video wait for Apply.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/rr-func-eye.jpg"><img src="assets/img/rr-func-eye.jpg" width="2560" height="1440" loading="lazy"
+          alt="A camera hanging from the ceiling, its red lens turned toward the viewer"></a>
+        <figcaption>One of the hub's cameras in Call of the Machine, turned to look at you.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/nav-drop-height.jpg"><img src="assets/img/nav-drop-height.jpg" width="2560" height="1440" loading="lazy"
+          alt="A Supertank standing on top of a wall of crates, above the player"></a>
+        <figcaption>A Supertank stays on a 128-unit ledge and fires from it; a Berserker would drop down.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="m2-preview-5">
+  <div class="wrap">
+    <h2>New in M2 preview 5</h2>
+    <p class="lead">The re-release's monster AI, the Gunner Commander, menus mods can change (in the re-release's
+      look), crash reports, and every entity drawn by the game library.</p>
+    <div class="features">
+      <div class="feature">
+        <h3>Monsters that fight smarter</h3>
+        <p>From the re-release: monsters check their shot is clear before firing, so a soldier behind cover moves
+          instead of shooting the wall, and they dodge rockets, grenades and blaster bolts in flight, ducking or
+          stepping aside. Each monster gets the re-release's own tweaks: soldiers cock and refire, gunners aim
+          their grenades, infantry shoot on the run, Tanks fire blind, Stalkers drop from the ceiling.</p>
+      </div>
+      <div class="feature">
+        <h3>The Gunner Commander</h3>
+        <p>Call of the Machine's big gunner, with the re-release game data: a flechette chaingun it fires on the
+          run and while dodging, mortar and grenade volleys aimed to land, a crouching counter that slams the
+          floor, a kick for anyone too close, and a power shield. On the classic data it stays a gunner.</p>
+      </div>
+      <div class="feature">
+        <h3>Menus mods can change</h3>
+        <p>Menu pages are text files now: a mod changes the options, single player or deathmatch menus, or adds its
+          own, with a small Lua script for lists. On the re-release's data every menu takes its look: a dark panel,
+          a bar on the selected row, sliders as bars, the mouse to point and click, and a text main menu. The
+          classic data keeps the classic look. See mods/MENUS.md.</p>
+      </div>
+      <div class="feature">
+        <h3>Crash reports</h3>
+        <p>A fatal error or a crash writes a report to <code>crashes/</code> in the user folder: the reason, a
+          backtrace, the map and settings, and the last console lines, ready to attach to a bug report. Fatal
+          errors also reach the console log now.</p>
+      </div>
+      <div class="feature">
+        <h3>Entities from the game library</h3>
+        <p>How every entity is drawn now comes from the game library too: powerup shells, see-through models,
+          rotating items, linked weapon models and flares. A new check draws the same scenes both ways and
+          compares them pixel for pixel.</p>
+      </div>
+      <div class="feature">
+        <h3>Fixes from playing</h3>
+        <p>The screen no longer turns orange or white near the re-release's lens flares (OpenGL 3 and 4); saves
+          take milliseconds instead of seconds; the software renderer draws Call of the Machine's big maps; level
+          changes find their spawn points on maps where two sit close together.</p>
+      </div>
+    </div>
+    <div class="gallery" style="margin-top:16px">
+      <figure class="wide">
+        <a href="assets/img/menus-options.jpg"><img src="assets/img/menus-options.jpg" width="2560" height="1440" loading="lazy"
+          alt="The options menu in the re-release look: a dark panel, a highlighted row, sliders as bars, values on the right"></a>
+        <figcaption>The options menu in the re-release look, a data page mods can replace: the crosshair list names the
+          re-release's own 29 crosshairs, and the last line opens the new game and HUD page.</figcaption>
+      </figure>
+      <figure class="wide">
+        <a href="assets/img/menus-main.jpg"><img src="assets/img/menus-main.jpg" width="2560" height="1440" loading="lazy"
+          alt="The main menu as a text list in a dark panel over the game"></a>
+        <figcaption>The main menu as a text list on the re-release's data; the classic data keeps its pictures.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="m2-preview-4">
+  <div class="wrap">
+    <h2>New in M2 preview 4</h2>
+    <p class="lead">The rest of the re-release's game features, a full code review with its fixes, and monsters
+      that behave. Screenshots at 2560&times;1440, OpenGL 3.</p>
+    <div class="features">
+      <div class="feature">
+        <h3>Re-release features in the stock game</h3>
+        <p>The compass draws a trail of arrows along the walking path to your objective. Co-op gets squad respawn
+          and limited lives, the end-of-unit screen lists each level's kills, secrets and time, and the weapon
+          wheel slows time while it is open. <code>g_skip_cameras</code> lets you skip any camera scene.</p>
+      </div>
+      <div class="feature">
+        <h3>Monsters that behave</h3>
+        <p>Monsters look for a player in plain sight before chasing noises, so firing every frame no longer makes
+          them twitch in place, and they turn instead of snapping round. Weapons and monsters use the re-release's
+          balance; <code>g_classic_balance 1</code> brings back the original numbers.</p>
+      </div>
+      <div class="feature">
+        <h3>Footsteps on every floor</h3>
+        <p>Step sounds follow the floor's material (metal, grates, glass, carpet, ladders and more) from the
+          re-release's sound set, where most floors used to be silent.</p>
+      </div>
+      <div class="feature">
+        <h3>Two code reviews</h3>
+        <p>Everything written since the fork was reviewed area by area (server, client, game, common code,
+          effects) and every finding fixed: memory errors, save and load gaps, network numbering, timing at
+          60&nbsp;Hz. A second review checked the fixes themselves.</p>
+      </div>
+    </div>
+    <div class="gallery" style="margin-top:16px">
+      <figure class="wide">
+        <a href="assets/img/compass.jpg"><img src="assets/img/compass.jpg" width="2560" height="1440" loading="lazy"
+          alt="Green arrows on the floor of a Quake II base room lead toward a green objective marker"></a>
+        <figcaption>The compass in the stock game: arrows every few steps along the walking path, fading after
+          10 seconds, lead to the objective marker.</figcaption>
+      </figure>
+    </div>
+    <div class="gallery" style="margin-top:16px">
+      <figure>
+        <a href="assets/img/end-of-unit.jpg"><img src="assets/img/end-of-unit.jpg" width="2560" height="1440" loading="lazy"
+          alt="A table over the level lists each level of the unit with its kills, secrets and time"></a>
+        <figcaption>The end-of-unit screen: kills, secrets and time for each level of the unit. Levels you
+          skipped show as ???.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/hit-markers.jpg"><img src="assets/img/hit-markers.jpg" width="2560" height="1440" loading="lazy"
+          alt="A gunner and an enemy soldier are hit by machine gun fire; a white X marks the hits on the crosshair"></a>
+        <figcaption>Hit markers: an X on the crosshair confirms each hit.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="m2-so-far">
+  <div class="wrap">
+    <h2>M2 so far</h2>
+    <p class="lead">M2 moves what a mod might change out of the engine and into game code or data files. In the
+      M2 preview: the HUD, player movement and every effect the server triggers come from the game library, mods
+      stack and bring their own scripts and definitions, monsters find their way to you, the re-release's
+      episodes are playable from the menu, and game libraries built for the re-release run unchanged.</p>
+    <div class="features">
+      <div class="feature">
+        <h3>Re-release game libraries</h3>
+        <p>Game libraries built for the 2023 re-release (its game API, <code>game_x64</code>) load and play:
+          id's own game code and mods built on it, such as the loot mod q2arpg, picked from the Mods menu. Saves,
+          loads and level changes use the game's own save files, and the client predicts with the library's movement
+          code, so it moves exactly like the server.</p>
+      </div>
+      <div class="feature">
+        <h3>Wheels, kill feed, chat</h3>
+        <p>Hold E for the weapon wheel, Q for powerups: point with the mouse, let go to switch. Re-release games
+          draw their kill feed and chat, and colored text works in every renderer. Default keys are WASD.
+          Autosaves and "Restart level" (the load menu, on death) work as in the re-release.</p>
+      </div>
+      <div class="feature">
+        <h3>A modern console</h3>
+        <p>A dark see-through panel with text in Hack, a TrueType font, laid out like a terminal, with keys that
+          repeat while typing. <code>con_style 0</code> brings back the classic one.</p>
+      </div>
+      <div class="feature">
+        <h3>Vulkan built by default</h3>
+        <p>The Vulkan renderer is now part of the default build and every download (<code>vid_renderer vk</code>),
+          with its own screenshot check and see-through 2D drawing like the OpenGL renderers.</p>
+      </div>
+
+      <div class="feature">
+        <h3>Re-release episodes</h3>
+        <p>With the 2023 re-release data, the Game menu lists Quake II, The Reckoning, Ground Zero, Call of the
+          Machine and Quake II 64, each starting with its own intro. Map texts come translated from the
+          re-release's localization files.</p>
+      </div>
+      <div class="feature">
+        <h3>Client game module</h3>
+        <p>The HUD is drawn by id's re-release HUD code, built into the game library through the re-release's
+          own client game interface. Explosions, beams, muzzle flashes, trails and footsteps come from the game
+          library too.</p>
+      </div>
+      <div class="feature">
+        <h3>Movement as game code</h3>
+        <p>Player movement lives in the game library and the client predicts with the same code, so a mod that
+          changes movement keeps prediction smooth. Lifts no longer jitter while you ride them.</p>
+      </div>
+      <div class="feature">
+        <h3>Mods without engine changes</h3>
+        <p>The test mod in <code>mods/testmod</code> adds the Test Gun, a new weapon with its own effect, puts its
+          own label on the HUD and makes you jump twice as high, all by changing game code only. The engine binary
+          stays the same.</p>
+      </div>
+      <div class="feature">
+        <h3>Clean code scanning</h3>
+        <p>CodeQL and cppcheck check every push across the whole engine, with the full cppcheck rule set, and
+          report nothing. The automated checks run on a fixed clock, so each one plays out the same way every
+          time.</p>
+      </div>
+      <div class="feature">
+        <h3>Monsters find their way</h3>
+        <p>Every map gets a navigation mesh when it loads (Recast/Detour, built in under a second and cached), in
+          three sizes so a Tank isn't sent through a gap only a soldier fits (in re-release games too). Walking
+          monsters follow it around walls, step off ledges as high as each can take, and ride lifts to reach you,
+          where stock monsters gave up. On the re-release's
+          maps, the jumps in its bot navigation files are read too, so monsters that can jump leap onto
+          ledges and across gaps, climb ladders and take teleporters to get at you.</p>
+      </div>
+    </div>
+    <div class="gallery" style="margin-top:16px">
+      <figure class="wide">
+        <a href="assets/img/q2arpg-vendor.jpg"><img src="assets/img/q2arpg-vendor.jpg" width="2560" height="1440" loading="lazy"
+          alt="A vendor menu listing guns with rarity, damage and price, over a Quake II base room"></a>
+        <figcaption>q2arpg, a re-release game mod, running unchanged: its vendor, minimap and stat colors are
+          drawn by the mod's own client game.</figcaption>
+      </figure>
+      <figure class="wide">
+        <a href="assets/img/weapon-wheel.jpg"><img src="assets/img/weapon-wheel.jpg" width="2560" height="1440" loading="lazy"
+          alt="A ring of weapon icons around the screen center, the pointed one named in the middle"></a>
+        <figcaption>The weapon wheel (hold E): weapons in a ring, the pointed one's name and ammo in the
+          middle.</figcaption>
+      </figure>
+      <figure class="wide">
+        <a href="assets/img/console.jpg"><img src="assets/img/console.jpg" width="2560" height="1440" loading="lazy"
+          alt="A dark see-through console over the game, text in a clean monospaced font"></a>
+        <figcaption>The new console: see-through panel, Hack font, terminal layout.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/kill-feed.jpg"><img src="assets/img/kill-feed.jpg" width="2560" height="1440" loading="lazy"
+          alt="Two chat lines in the top-left corner over a Quake II base room"></a>
+        <figcaption>Chat and the kill feed in the top-left corner, drawn by the re-release client game.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/q2arpg-minimap.jpg"><img src="assets/img/q2arpg-minimap.jpg" width="2560" height="1440" loading="lazy"
+          alt="A large see-through green map overlay showing the explored rooms"></a>
+        <figcaption>q2arpg's minimap: see-through boxes from the client game, which used to go missing.</figcaption>
+      </figure>
+
+      <figure class="wide">
+        <a href="assets/img/q64-complex.jpg"><img src="assets/img/q64-complex.jpg" width="1600" height="900" loading="lazy"
+          alt="A Quake II 64 level: a riveted metal room with a blue lit window ahead"></a>
+        <figcaption>Quake II 64's second level, Central Complex, with the re-release HUD drawn by the client game
+          module.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/episodes-menu.jpg"><img src="assets/img/episodes-menu.jpg" width="1600" height="900" loading="lazy"
+          alt="The Game menu listing Quake II, Call of the Machine, The Reckoning, Ground Zero and Quake II 64"></a>
+        <figcaption>The Game menu reads the episodes from the re-release data; pick one, then the skill.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/episodes-starts.jpg"><img src="assets/img/episodes-starts.jpg" width="808" height="608" loading="lazy"
+          alt="Four screenshots: the first levels of The Reckoning, Ground Zero, Call of the Machine and the Quake II 64 title"></a>
+        <figcaption>First steps into The Reckoning, Ground Zero and Call of the Machine, and Quake II 64's
+          title scene.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/testmod-testgun.jpg"><img src="assets/img/testmod-testgun.jpg" width="1600" height="900" loading="lazy"
+          alt="The Test Gun firing a purple and green spiral beam"></a>
+        <figcaption>The Test Gun from the test mod: its spiral beam is a new effect the engine knows nothing
+          about, drawn by the mod's own client code.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/nav-live-path.jpg"><img src="assets/img/nav-live-path.jpg" width="1600" height="900" loading="lazy"
+          alt="A magenta dotted path runs from the player to a slot in a low wall, where a Berserker stands"></a>
+        <figcaption><code>g_monster_nav 3</code>: a Berserker's path, live, through the slot in the wall it
+          can't climb.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/nav-ledge.jpg"><img src="assets/img/nav-ledge.jpg" width="1600" height="900" loading="lazy"
+          alt="A Berserker on top of a crate ledge, walking toward its edge"></a>
+        <figcaption>Ledge drops: a Berserker heads for the edge of a 128-unit ledge to drop down to the
+          player. On a 320-unit ledge, too high to drop, it stays up.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/nav-mesh-base1.jpg"><img src="assets/img/nav-mesh-base1.jpg" width="1280" height="800" loading="lazy"
+          alt="Green dotted lines outline the walkable floor in the first level of Quake II"></a>
+        <figcaption><code>cl_shownav 1</code>: the navigation mesh in base1, the walkable floor kept clear of
+          walls by a monster's width.</figcaption>
+      </figure>
+      <figure class="wide">
+        <a href="assets/img/perf-overlay.jpg"><img src="assets/img/perf-overlay.jpg" width="1600" height="900" loading="lazy"
+          alt="Performance numbers in the top-left corner over a firing chaingun"></a>
+        <figcaption><code>cl_perf 1</code>: frame, server, client and render times (all systems), the load of
+          every CPU core and the busiest threads (Linux), and GPU load, memory, temperatures and clocks (Linux with
+          an AMD card).</figcaption>
+      </figure>
+      <figure class="wide">
+        <a href="assets/img/effects-compare.jpg"><img src="assets/img/effects-compare.jpg" width="972" height="488" loading="lazy"
+          alt="Two rows of three screenshots: a rocket explosion, a railgun trail and a hyperblaster, top and bottom"></a>
+        <figcaption>Effects drawn by the game library (top) and by the engine's own copy (bottom): the same
+          explosion and railgun spiral. Game libraries without the effects extension still get the engine's.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section id="m1">
+  <div class="wrap">
+    <h2>What M1 changed</h2>
+    <div class="features">
+      <div class="feature">
+        <span class="stat">60 Hz</span>
+        <h3>Smooth simulation</h3>
+        <p>The server runs 60 frames a second (stock: 10). Physics, weapons and monster AI run every frame;
+          monster animation keeps its 0.1 s rhythm with client smoothing. Doors, fire rates, rockets and monster
+          speed measure the same at 10 and 60 Hz.</p>
+      </div>
+      <div class="feature">
+        <span class="stat">8192</span>
+        <h3>Thousands of entities</h3>
+        <p>A 3800 entity stress map (300 soldiers, 500 spinning pillars, 3000 items) runs with a server frame
+          under 1 ms idle and about 3 ms in a full fight. Pushers ask the area tree for nearby entities
+          instead of checking all of them.</p>
+      </div>
+      <div class="feature">
+        <span class="stat">past ±4096</span>
+        <h3>Bigger worlds</h3>
+        <p>Positions travel as floats, so maps reach past the old ±4096 unit edge. Extended QBSP maps and
+          decoupled BSPX lightmaps, compiled with ericw-tools.</p>
+      </div>
+      <div class="feature">
+        <span class="stat">IQM</span>
+        <h3>Skeletal models</h3>
+        <p>IQM is the project's model format: one file with mesh, skeleton and named animations, exported
+          straight from Blender.</p>
+      </div>
+      <div class="feature">
+        <span class="stat">PNG · TGA</span>
+        <h3>True-color textures</h3>
+        <p>Any size, no .wal needed: checked with 300x200, 1024x1024 and 4096x4096 textures.</p>
+      </div>
+      <div class="feature">
+        <span class="stat">24-bit</span>
+        <h3>Modern sound files</h3>
+        <p>24 bit, 32 bit and float WAV, any sample rate, minutes long, mono or stereo, on both sound backends.</p>
+      </div>
+      <div class="feature">
+        <span class="stat">By name</span>
+        <h3>Savegames that last</h3>
+        <p>Every saved field is stored with its name, so new builds keep loading old saves after fields are
+          added, removed or reordered.</p>
+      </div>
+      <div class="feature">
+        <span class="stat">1200 B</span>
+        <h3>Network packets</h3>
+        <p>Big updates are split into 1200 byte packets instead of relying on IP fragmentation; tested with
+          25% packet loss. The rate limiter works at any tick rate.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="limits">
+  <div class="wrap">
+    <h2>Limits</h2>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Limit</th><th>Quake II</th><th>OpenTech2 M1</th></tr></thead>
+        <tbody>
+          <tr><td>Server frames per second</td><td>10</td><td>60</td></tr>
+          <tr><td>Map coordinates</td><td>±4096</td><td>float (tested to ±6144)</td></tr>
+          <tr><td>Entities</td><td>1024</td><td>8192</td></tr>
+          <tr><td>Models per map</td><td>256</td><td>1024</td></tr>
+          <tr><td>Sounds per map</td><td>256</td><td>1024</td></tr>
+          <tr><td>Images per map</td><td>256</td><td>2048</td></tr>
+          <tr><td>Entities drawn per frame</td><td>128</td><td>4096</td></tr>
+          <tr><td>Dynamic lights</td><td>32</td><td>128</td></tr>
+          <tr><td>Particles</td><td>4096</td><td>16384</td></tr>
+          <tr><td>Sound channels</td><td>32</td><td>128</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<section id="m1-m2-screens">
+  <div class="wrap">
+    <h2>Screenshots</h2>
+    <p class="lead">From the test maps that check each change. Every check is a script in the repository.</p>
+    <div class="gallery">
+      <figure class="wide">
+        <a href="assets/img/stress-fight.jpg"><img src="assets/img/stress-fight.jpg" width="1280" height="720" loading="lazy"
+          alt="Soldiers rushing the player between items and red pillars"></a>
+        <figcaption>Stress map: about 3800 entities at 60 Hz. Here 300 soldiers rush the player; the screen is pale from the
+          hits. Soldiers spawned last still reach the client, because the nearest entities go first when more than
+          1024 are visible.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/limits-east.jpg"><img src="assets/img/limits-east.jpg" width="800" height="600" loading="lazy"
+          alt="The far end wall of a long hall"></a>
+        <figcaption>Limits map: the far end of a 12288 unit hall, past the old ±4096 edge.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/limits-hall.jpg"><img src="assets/img/limits-hall.jpg" width="800" height="600" loading="lazy"
+          alt="Rows of red pillars in a long hall"></a>
+        <figcaption>320 brush models and 300 sounds in one map (stock limit: 256 each).</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/iqm-showcase.jpg"><img src="assets/img/iqm-showcase.jpg" width="800" height="600" loading="lazy"
+          alt="Red and blue test bars, some bent"></a>
+        <figcaption>IQM test model: still frames at the back, looping animations in front.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/iqm-bend.jpg"><img src="assets/img/iqm-bend.jpg" width="800" height="600" loading="lazy"
+          alt="Four test bars: straight, bent 45 degrees, bent 90 degrees, straight"></a>
+        <figcaption>Two-bone IQM bar at bend frames 1, 5 and 10, and idle.</figcaption>
+      </figure>
+      <figure class="wide">
+        <a href="assets/img/bspx-compare.jpg"><img src="assets/img/bspx-compare.jpg" width="1280" height="478" loading="lazy"
+          alt="Two views of a post's shadow: blurry on the left, sharp on the right"></a>
+        <figcaption>Lightmaps: the stock lightmap (left) against a 4 unit decoupled BSPX lightmap (right).</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/dlights.jpg"><img src="assets/img/dlights.jpg" width="1200" height="600" loading="lazy"
+          alt="The same room lit by 32 and by 128 test lights in two renderers, with the difference marked"></a>
+        <figcaption>Dynamic lights: 32 (stock) against 128.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/packet-entities.jpg"><img src="assets/img/packet-entities.jpg" width="1000" height="375" loading="lazy"
+          alt="Rows of items in a room, with all 270 sent at cap 1024 and some dropped at cap 128"></a>
+        <figcaption>Hundreds of entities visible in one network frame.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/truecolor.jpg"><img src="assets/img/truecolor.jpg" width="800" height="600" loading="lazy"
+          alt="A wall with a red, green, blue and yellow texture"></a>
+        <figcaption>A 300x200 PNG texture with no .wal behind it.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/multiplayer.jpg"><img src="assets/img/multiplayer.jpg" width="800" height="600" loading="lazy"
+          alt="Four views from two players in a corridor: away, in view, walked back, seen from the other side"></a>
+        <figcaption>Multiplayer check: two clients on a dedicated server.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/windows-build.jpg"><img src="assets/img/windows-build.jpg" width="640" height="480" loading="lazy"
+          alt="The first room of the first level with the blaster in hand"></a>
+        <figcaption>The Windows build running base1 (here under Wine).</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <nav>
+      <a href="index.html">M3 progress</a>
+      <a href="roadmap.html">Roadmap</a>
+      <a href="https://github.com/Rizilla-OG/OPtech2">GitHub</a>
+      <a href="https://github.com/Rizilla-OG/OPtech2/blob/main/CHANGES.md">Changes</a>
+      <a href="https://github.com/Rizilla-OG/OPtech2/issues">Issues</a>
+      <a href="https://github.com/Rizilla-OG/OPtech2/blob/main/CONTRIBUTING.md">Contributing</a>
+      <a href="https://github.com/Rizilla-OG/OPtech2/blob/main/SECURITY.md">Security</a>
+    </nav>
+    <p>OpenTech2 is based on <a href="https://github.com/yquake2/yquake2remaster">Yamagi Quake II Remaster</a> and
+      released under the GNU GPL version 2. Quake II is a trademark of id Software; the game data is not included.</p>
+  </div>
+</footer>
+
+</body>
+</html>

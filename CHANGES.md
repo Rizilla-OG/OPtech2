@@ -9,6 +9,10 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-11-30
 
+- **The site follows M3.** The front page is about M3's progress (a new hero shot from q2arpg, the features
+  so far with fresh pictures, what's next), and all the M0 to M2 news moved to `docs/news.html`. The roadmap has
+  M3 at 10 of 18 (with the q2arpg tasks) and the new M4.5, modder visuals.
+
 - **Cel shading: hand-drawn line work.** Lines are found by how the slope of 1/distance turns: a flat surface
   keeps its slope from any angle, so a corner now gets its line however it's seen (before, the same corner had a
   line from some angles and none from others). Each part has its own setting, all on Vulkan and OpenGL 3:
