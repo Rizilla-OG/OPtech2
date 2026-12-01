@@ -9,6 +9,9 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **rr-hud check: explosion effects off.** base1's opening explosions, now bright toon fireballs, could land in
+  the kill feed's corner and count as text.
+
 - **Windows CI downloads its build tools reliably.** `makebuildenv.sh` fails on HTTP errors, retries, checks
   each archive arrived whole and stops if one won't unpack: a truncated SDL3 download broke the 32-bit build twice
   (it went on and died later on missing headers, showing the README badge as failing).

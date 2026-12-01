@@ -38,8 +38,11 @@ DOC_SHOTS_WANTED = rr_game_check.DOC_SHOTS_WANTED
 OUTPUT_DIR = rr_game_check.REPO_DIR / "build" / "rr-hud-check"
 FEED_BOX = (0, 0, 480, 70)  # the notify lines' corner at 1280x720
 
+# optech2: cl_explosion_fx 0: base1's opening explosions, drawn as bright toon
+# fireballs, can land in the feed's corner and count as text
 SINGLE = """set cheats 1
 set name Riz
+set cl_explosion_fx 0
 set cl_notifytime {notifytime}
 map base1
 delay 3000 "god"
