@@ -9,6 +9,11 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **Mods define their own effect shaders in `effects.txt`.** Effect numbers 32 to 255 are a mod's: a line each
+  gives one a name, a built-in look (frozen, burning, shock, dissolve, hologram, ghost, glow, shield, shield break,
+  paint), its colour, and how it's tuned: speed, pattern size, rim glow and how see-through it is. The game sends the
+  number in the `fx` net field as for a built-in look. Vulkan and OpenGL 3; the built-in looks draw exactly as before.
+  See mods/EFFECTS.md. Renderer API 21 (`entity_t.fx_shape`); game libraries built for the fx extension are unchanged.
 - **Docs: M3's numbers.** README, the site and the roadmap show M3's tasks and checks done: the threaded renderer,
   frame times against M0, the stress map over the milestones (new screenshot `m3_stress_fight.png`), the key binding
   tabs and the High default.

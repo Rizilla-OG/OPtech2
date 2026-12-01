@@ -512,6 +512,7 @@ R_DrawAliasModel(entity_t *currententity, const model_t *currentmodel)
 		float fx[4]; /* optech2: effect id, amount, time (model_fx.glsl) */
 		float fxColor[4];
 		float viewOrigin[4];
+		float fxShape[4]; /* optech2: a mod's effect tuning (effects.txt): speed, pattern size, rim; 0 = 1 */
 	} meshUbo;
 
 	/* optech2: out-of-view models were culled by the shared frontend (r_view) */
@@ -623,6 +624,8 @@ R_DrawAliasModel(entity_t *currententity, const model_t *currentmodel)
 	meshUbo.fxColor[3] = 1.0f;
 	VectorCopy(r_origin, meshUbo.viewOrigin);
 	meshUbo.viewOrigin[3] = 1.0f;
+	VectorCopy(currententity->fx_shape, meshUbo.fxShape);
+	meshUbo.fxShape[3] = 0.0f;
 
 	uint32_t uboOffset;
 	VkDescriptorSet uboDescriptorSet;
@@ -682,7 +685,7 @@ R_DrawAliasModel(entity_t *currententity, const model_t *currentmodel)
 
 		/* optech2: animated on the GPU where it can be, else on the CPU */
 		if (!Vk_GpuModel_Draw(currententity, (model_t *)currentmodel, paliashdr, skin,
-				meshUbo.model, meshUbo.textured, meshUbo.fx, meshUbo.fxColor, shadelight, shadevector,
+				meshUbo.model, meshUbo.textured, meshUbo.fx, meshUbo.fxColor, meshUbo.fxShape, shadelight, shadevector,
 				leftHandOffset, (currententity->flags & RF_TRANSLUCENT) ? 1 : 0))
 		{
 			Vk_DrawAliasFrameLerp(currententity, paliashdr, currententity->backlerp,

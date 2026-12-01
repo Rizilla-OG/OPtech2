@@ -24,6 +24,7 @@ layout(set = 1, binding = 0) uniform UniformBufferObject
     vec4 fx;
     vec4 fxColor;
     vec4 viewOrigin;
+    vec4 fxShape;     // optech2: a mod's effect tuning (effects.txt)
     // the animation and light
     vec4 move;        // xyz: added before the entity's scale (lerp move, frame translates)
     vec4 frontv;      // xyz: the current frame's scale times its share

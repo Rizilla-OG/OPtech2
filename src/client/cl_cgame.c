@@ -621,7 +621,11 @@ _Static_assert(sizeof(optech2_particle_t) == sizeof(cparticle_t), "optech2_parti
 _Static_assert(offsetof(optech2_particle_t, alphavel) == offsetof(cparticle_t, alphavel), "optech2_particle_t layout");
 _Static_assert(sizeof(optech2_dlight_t) == sizeof(cdlight_t), "optech2_dlight_t layout");
 _Static_assert(offsetof(optech2_dlight_t, minlight) == offsetof(cdlight_t, minlight), "optech2_dlight_t layout");
-_Static_assert(sizeof(optech2_entity_t) == sizeof(entity_t), "optech2_entity_t layout");
+/* optech2: optech2_entity_t is entity_t's front part (entity_t's later fields, fx_shape from API 21, stay the
+   engine's own: game libraries built for the extension keep working) */
+_Static_assert(offsetof(optech2_entity_t, fx_color) + sizeof(((optech2_entity_t *)0)->fx_color) ==
+				   offsetof(entity_t, fx_shape),
+	"optech2_entity_t layout");
 _Static_assert(offsetof(optech2_entity_t, skin) == offsetof(entity_t, skin), "optech2_entity_t layout");
 _Static_assert(offsetof(optech2_entity_t, flags) == offsetof(entity_t, flags), "optech2_entity_t layout");
 _Static_assert(offsetof(optech2_entity_t, layer_joint) == offsetof(entity_t, layer_joint), "optech2_entity_t layout");
@@ -911,17 +915,18 @@ FX_AddEntity(const optech2_entity_t *ent)
 	/* optech2: models the game library draws for an entity (AddEntityModels)
 	   take that entity's effect shader, as the engine's own drawing does;
 	   powerup shells keep theirs */
+	entity_t drawn = {0};
+
+	/* optech2: the game's entity is entity_t's front part; the rest (fx_shape) stays 0 */
+	memcpy(&drawn, ent, offsetof(entity_t, fx_shape));
+
 	if (cgame_drawing_entity && !(ent->flags & (RF_SHELL_RED | RF_SHELL_GREEN | RF_SHELL_BLUE | RF_SHELL_DOUBLE |
 												   RF_SHELL_HALF_DAM)))
 	{
-		entity_t drawn = *(const entity_t *)ent;
-
 		CL_EntityFx(cgame_drawing_entity, &drawn);
-		V_AddEntity(&drawn);
-		return;
 	}
 
-	V_AddEntity((const entity_t *)ent);
+	V_AddEntity(&drawn);
 }
 
 static void

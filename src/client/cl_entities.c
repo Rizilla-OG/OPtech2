@@ -268,6 +268,135 @@ CL_AddModelBeam(struct model_s *model, const char *model_name, const vec3_t star
 	}
 }
 
+/* optech2: effects a mod defines (effects.txt in its folder, numbers 32 to
+   255): a built-in look with its own colour and tuning, a line each:
+
+	 // number  name  look  red green blue  speed  size  rim  see_through
+	 32  plasma_burn  burning  0.3 0.6 1  2  1.5  1.3  0
+
+   look: frozen, burning, shock, dissolve, hologram, ghost, glow, shield,
+   shield_break or paint (or its number); the colour (0 to 1) is used when
+   the game sends no fx_color; speed, size (of its pattern) and rim (glow at
+   the edges) scale the look, 1 as built; see_through 0 to 1 how much of the
+   model shows through at full strength (0: the look's own). Read when the
+   game folder changes. */
+#define FX_RECIPE_FIRST 32
+#define FX_RECIPE_LAST 255
+
+typedef struct
+{
+	qboolean defined;
+	char name[32];
+	int look;
+	float color[3];
+	float shape[3];
+	float see_through;
+} fx_recipe_t;
+
+static fx_recipe_t fx_recipes[FX_RECIPE_LAST + 1];
+static char fx_recipes_gamedir[MAX_OSPATH];
+
+static int
+CL_FxLookByName(const char *name)
+{
+	static const char *const looks[] = {"", "frozen", "burning", "shock", "dissolve", "hologram", "ghost", "glow",
+		"shield", "shield_break", "paint"};
+	int i;
+
+	for (i = 1; i < (int)(sizeof(looks) / sizeof(looks[0])); i++)
+	{
+		if (!Q_stricmp(name, looks[i]))
+		{
+			return i;
+		}
+	}
+
+	i = atoi(name);
+	return ((i >= 1) && (i <= 10)) ? i : 0;
+}
+
+/* effects.txt, read again when the game folder changes */
+static void
+CL_FxLoadRecipes(void)
+{
+	char *buffer, *text, *line, *next;
+	int length;
+
+	if (!strcmp(fx_recipes_gamedir, FS_Gamedir()))
+	{
+		return;
+	}
+
+	Q_strlcpy(fx_recipes_gamedir, FS_Gamedir(), sizeof(fx_recipes_gamedir));
+	memset(fx_recipes, 0, sizeof(fx_recipes));
+	length = FS_LoadFile("effects.txt", (void **)&buffer);
+
+	if ((length <= 0) || !buffer)
+	{
+		return;
+	}
+
+	text = Z_Malloc(length + 1);
+	memcpy(text, buffer, length);
+	text[length] = '\0';
+	FS_FreeFile(buffer);
+
+	for (line = text; line && *line; line = next)
+	{
+		fx_recipe_t recipe = {0};
+		char look[32];
+		int number, fields;
+
+		next = strchr(line, '\n');
+
+		if (next)
+		{
+			*next++ = '\0';
+		}
+
+		if (strstr(line, "//"))
+		{
+			*strstr(line, "//") = '\0';
+		}
+
+		fields = sscanf(line, "%d %31s %31s %f %f %f %f %f %f %f", &number, recipe.name, look, &recipe.color[0],
+			&recipe.color[1], &recipe.color[2], &recipe.shape[0], &recipe.shape[1], &recipe.shape[2],
+			&recipe.see_through);
+
+		if (fields < 6)
+		{
+			if (fields >= 1)
+			{
+				/* a line that starts like an effect but isn't one: say so, a blank or comment line is fine */
+				Com_Printf("effects.txt: line \"%s\" needs: number name look red green blue [speed size rim "
+						   "see_through]\n",
+					line);
+			}
+
+			continue;
+		}
+
+		recipe.look = CL_FxLookByName(look);
+
+		if ((number < FX_RECIPE_FIRST) || (number > FX_RECIPE_LAST) || !recipe.look)
+		{
+			Com_Printf("effects.txt: \"%s\" needs a number from %d to %d and a known look\n", recipe.name,
+				FX_RECIPE_FIRST, FX_RECIPE_LAST);
+			continue;
+		}
+
+		/* 0 or missing: as built */
+		recipe.shape[0] = Q_clamp(recipe.shape[0], 0.0f, 20.0f);
+		recipe.shape[1] = Q_clamp(recipe.shape[1], 0.0f, 20.0f);
+		recipe.shape[2] = Q_clamp(recipe.shape[2], 0.0f, 20.0f);
+		recipe.see_through = Q_clamp(recipe.see_through, 0.0f, 1.0f);
+		recipe.defined = true;
+		fx_recipes[number] = recipe;
+	}
+
+	Z_Free(text);
+}
+
 /* optech2: the effect shader a game put on an entity: its "fx" net field
    (bits 0-7 the effect: 1 frozen, 2 burning, 3 shock, 4 dissolve,
    5 hologram, 6 ghost, 7 glow, 8 shield, 9 shield break, 10 paint; bits 8-15 the amount, 0-255; bit 16 seen
@@ -284,6 +413,7 @@ CL_EntityFx(const entity_xstate_t *s1, entity_t *ent)
 		{0.35f, 0.65f, 1.0f}, {0.6f, 0.85f, 1.0f}, {1.0f, 1.0f, 1.0f}};
 	int fx_field = -1, color_field = -1, i, packed, id;
 	unsigned color;
+	const fx_recipe_t *recipe;
 
 	for (i = 0; i < cl.num_netfields; i++)
 	{
@@ -304,6 +434,21 @@ CL_EntityFx(const entity_xstate_t *s1, entity_t *ent)
 
 	packed = s1->netfields[fx_field];
 	id = packed & 255;
+	recipe = NULL;
+
+	/* a mod's own effect (effects.txt): its look, colour and tuning */
+	if (id >= FX_RECIPE_FIRST)
+	{
+		CL_FxLoadRecipes();
+
+		if (!fx_recipes[id].defined)
+		{
+			return;
+		}
+
+		recipe = &fx_recipes[id];
+		id = recipe->look;
+	}
 
 	if ((id < 1) || (id > 10))
 	{
@@ -314,6 +459,15 @@ CL_EntityFx(const entity_xstate_t *s1, entity_t *ent)
 	ent->fx_amount = ((packed >> 8) & 255) / 255.0f;
 	color = (color_field >= 0) ? (unsigned)s1->netfields[color_field] : 0;
 
+	if (recipe)
+	{
+		VectorCopy(recipe->shape, ent->fx_shape);
+	}
+	else
+	{
+		VectorClear(ent->fx_shape);
+	}
+
 	if (color)
 	{
 		ent->fx_color[0] = ((color >> 16) & 255) / 255.0f;
@@ -322,12 +476,21 @@ CL_EntityFx(const entity_xstate_t *s1, entity_t *ent)
 	}
 	else
 	{
-		VectorCopy(own_colors[id], ent->fx_color);
+		if (recipe)
+		{
+			VectorCopy(recipe->color, ent->fx_color);
+		}
+		else
+		{
+			VectorCopy(own_colors[id], ent->fx_color);
+		}
 	}
 
-	if ((id == 5) || (id == 6))
+	if ((recipe && (recipe->see_through > 0.0f)) || (id == 5) || (id == 6))
 	{
-		const float see_through = (id == 5) ? 0.55f : 0.45f;
+		/* how much of the model stays at full strength: the recipe's, or the look's own */
+		const float see_through = (recipe && (recipe->see_through > 0.0f)) ? 1.0f - recipe->see_through : (id == 5) ? 0.55f
+																													: 0.45f;
 
 		ent->flags |= RF_TRANSLUCENT;
 		ent->alpha = 1.0f - ent->fx_amount * (1.0f - see_through);
