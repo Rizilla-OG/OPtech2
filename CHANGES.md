@@ -9,6 +9,15 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-11-30
 
+- **SMAA anti-aliasing (M3), and a crisp default look.** `r_smaa 1` (Options → video → quality → SMAA)
+  smooths jagged edges on the finished image, on Vulkan and OpenGL 3: SMAA 1x at its High preset (Jorge Jimenez
+  et al., MIT licence, in `stuff/shaders`). It runs after FSR's upscale, so it works at any render scale, and on
+  Vulkan after the cel shading outlines, so those come out smooth too (on OpenGL 3 the outlines are drawn after
+  it). It costs three quick full screen passes, much less than multisampling. New games start with SMAA on and
+  4x anisotropic filtering, which is the medium preset; every preset but classic turns SMAA on. `r_smaa 2` and
+  `3` show its edges and blending weights, for debugging. The screenshot check pins both off, so its references
+  stay those of the plain renderer.
+
 - **Docs for M3 so far:** README (what M3 has so far, a Graphics section with the new cvars), the site ("Coming in
   the next preview" with pictures, the roadmap at 8 of 16), the wiki.
 

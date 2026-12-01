@@ -517,6 +517,10 @@ extern float GL3_RenderScale(void);
 extern qboolean GL3_WantsScaledView(void);
 extern float GL3_CelOutlineWidth(void);
 extern void GL3_ShutdownFsr(void);
+/* optech2: SMAA (gl3_smaa.c) */
+extern qboolean GL3_SmaaWanted(void);
+extern GLuint GL3_SmaaApply(GLuint sceneTex, int width, int height);
+extern void GL3_ShutdownSmaa(void);
 extern void GL3_Draw_Fill(int x, int y, int w, int h, int c);
 extern void GL3_Draw_FadeScreen(void);
 extern void GL3_Draw_FillColor(int x, int y, int w, int h, const float *rgba); /* optech2 */

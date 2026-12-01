@@ -37,6 +37,8 @@
 
 // world rendered and ready to render 2d elements
 static qboolean world_rendered;
+/* optech2: SMAA's result for the postprocess pass this frame, NULL: none */
+static const VkDescriptorSet *world_smaa_view = NULL;
 // RP_WORLD starts before this frame's refdef is known, so whether the warp
 // pass has anything to do is decided from the previous frame
 static qboolean world_warp_wanted;
@@ -1067,6 +1069,9 @@ qboolean RE_EndWorldRenderpass(void)
 		// vk_colorbuffer to vk_colorbufferWarp pixel for pixel; the
 		// postprocess step reads vk_colorbuffer directly instead
 
+		/* optech2: SMAA on the world image (not when it went straight to the screen) */
+		world_smaa_view = (QVk_SmaaActive() && !vk_worldDirectRender) ? QVk_SmaaRun(&vk_colorbuffer) : NULL;
+
 		// start drawing UI
 		QVk_BeginRenderpass(RP_UI);
 
@@ -1111,6 +1116,9 @@ qboolean RE_EndWorldRenderpass(void)
 	vk_num2Ddraws++;
 	vkCmdEndRenderPass(vk_activeCmdbuffer);
 
+	/* optech2: SMAA after the warp, FSR and the cel outlines */
+	world_smaa_view = QVk_SmaaActive() ? QVk_SmaaRun(&vk_colorbufferWarp) : NULL;
+
 	// start drawing UI
 	QVk_BeginRenderpass(RP_UI);
 
@@ -1148,8 +1156,9 @@ R_SetVulkan2D(const VkViewport* viewport, const VkRect2D* scissor)
 		};
 		vkCmdPushConstants(vk_activeCmdbuffer, vk_postprocessPipeline.layout,
 			VK_SHADER_STAGE_FRAGMENT_BIT, PUSH_CONSTANT_VERTEX_SIZE * sizeof(float), sizeof(pushConsts), pushConsts);
-		const VkDescriptorSet *worldView = vk_skipWorldWarp ?
-			&vk_colorbuffer.descriptorSet : &vk_colorbufferWarp.descriptorSet;
+		const VkDescriptorSet *worldView = world_smaa_view ? world_smaa_view : /* optech2 */
+											   vk_skipWorldWarp ? &vk_colorbuffer.descriptorSet
+																: &vk_colorbufferWarp.descriptorSet;
 
 		vkCmdBindDescriptorSets(vk_activeCmdbuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, vk_postprocessPipeline.layout, 0, 1, worldView, 0, NULL);
 		QVk_BindPipeline(&vk_postprocessPipeline);
@@ -1459,6 +1468,8 @@ RE_BeginFrame(float camera_separation)
 		r_videos_unfiltered->modified = false;
 	}
 
+	world_smaa_view = NULL; /* optech2: set again when SMAA runs this frame */
+
 	if (QVk_BeginFrame(&vk_viewport, &vk_scissor) == VK_SUCCESS)
 	{
 		// with nothing to warp and nothing to upscale the warp pass is a
@@ -1477,6 +1488,7 @@ RE_BeginFrame(float camera_separation)
 		vk_worldDirectRender = vk_skipWorldWarp &&
 							   vk_directrender->value &&
 							   (R_SharpenStops() < 0.0f) && /* optech2: sharpening runs in the postprocess pass */
+							   !QVk_SmaaActive() && /* optech2: so does SMAA, before it */
 							   viewsize->value >= 100.0f &&
 							   !QVk_WorldIsMultisampled();
 

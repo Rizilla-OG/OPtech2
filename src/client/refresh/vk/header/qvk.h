@@ -256,6 +256,17 @@ extern qvkpipeline_t vk_drawColorQuadPipeline[RP_COUNT];
 extern qvkpipeline_t vk_drawModelPipelineFan[RP_COUNT];
 extern qvkpipeline_t vk_drawTexQuadTintedPipeline[RP_COUNT];
 extern qvkpipeline_t vk_drawUIPipeline[RP_COUNT]; /* optech2: tool UI triangles */
+/* optech2: SMAA (vk_smaa.c) */
+extern qvkrenderpass_t vk_renderpasses[RP_COUNT];
+#define QVK_SMAA_DESCRIPTORS 10
+extern qvkpipeline_t vk_smaaEdgePipeline;
+extern qvkpipeline_t vk_smaaWeightPipeline;
+extern qvkpipeline_t vk_smaaBlendPipeline;
+qboolean QVk_SmaaActive(void);
+void QVk_SmaaInit(void);
+void QVk_SmaaResize(void);
+void QVk_SmaaDestroy(void);
+const VkDescriptorSet *QVk_SmaaRun(const qvktexture_t *source);
 extern qvkpipeline_t vk_drawNoDepthModelPipelineFan;
 extern qvkpipeline_t vk_drawLefthandModelPipelineFan;
 extern qvkpipeline_t vk_drawNullModelPipeline;

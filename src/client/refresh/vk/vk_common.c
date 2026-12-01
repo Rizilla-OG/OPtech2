@@ -188,6 +188,10 @@ qvkpipeline_t vk_shadowsPipelineStrip = QVKPIPELINE_INIT;
 qvkpipeline_t vk_shadowsPipelineFan = QVKPIPELINE_INIT;
 qvkpipeline_t vk_worldWarpPipeline = QVKPIPELINE_INIT;
 qvkpipeline_t vk_postprocessPipeline = QVKPIPELINE_INIT;
+/* optech2: SMAA's three passes */
+qvkpipeline_t vk_smaaEdgePipeline = QVKPIPELINE_INIT;
+qvkpipeline_t vk_smaaWeightPipeline = QVKPIPELINE_INIT;
+qvkpipeline_t vk_smaaBlendPipeline = QVKPIPELINE_INIT;
 
 // samplers
 static VkSampler vk_samplers[NUM_SAMPLERS];
@@ -1183,7 +1187,7 @@ CreateDescriptorPool(void)
 		{
 			.type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
 			/* + 3 == vk_colorbuffer, vk_colorbufferWarp, vk_rawTexture; optech2: + the tool UI's */
-			.descriptorCount = MAX_TEXTURES + MAX_LIGHTMAPS * 2 + MAX_SCRAPS + 3 + MAX_UI_TEXTURES + 1}}; /* optech2: + the depth */
+			.descriptorCount = MAX_TEXTURES + MAX_LIGHTMAPS * 2 + MAX_SCRAPS + 3 + MAX_UI_TEXTURES + 1 + QVK_SMAA_DESCRIPTORS}}; /* optech2: + the depth, + SMAA's */
 
 	VkDescriptorPoolCreateInfo poolInfo = {
 		.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO,
@@ -1760,6 +1764,35 @@ CreatePipelines(void)
 	QVk_DebugSetObjectName((uint64_t)vk_postprocessPipeline.layout, VK_OBJECT_TYPE_PIPELINE_LAYOUT, "Pipeline Layout: world postprocess");
 	QVk_DebugSetObjectName((uint64_t)vk_postprocessPipeline.pl, VK_OBJECT_TYPE_PIPELINE, "Pipeline: world postprocess");
 
+	/* optech2: SMAA, three full screen passes into images like the warp pass's */
+	{
+		const VkDescriptorSetLayout smaaLayouts[] = {vk_samplerDescSetLayout, vk_samplerDescSetLayout, vk_samplerDescSetLayout};
+		qvkpipeline_t *smaaPipelines[] = {&vk_smaaEdgePipeline, &vk_smaaWeightPipeline, &vk_smaaBlendPipeline};
+		const uint32_t smaaSetCounts[] = {1, 3, 2};
+		int pass;
+
+		for (pass = 0; pass < 3; pass++)
+		{
+			if (pass == 0)
+			{
+				VK_LOAD_VERTFRAG_SHADERS(shaders, smaa_edge, smaa_edge);
+			}
+			else if (pass == 1)
+			{
+				VK_LOAD_VERTFRAG_SHADERS(shaders, smaa_weight, smaa_weight);
+			}
+			else
+			{
+				VK_LOAD_VERTFRAG_SHADERS(shaders, smaa_blend, smaa_blend);
+			}
+
+			smaaPipelines[pass]->depthTestEnable = VK_FALSE;
+			smaaPipelines[pass]->depthWriteEnable = VK_FALSE;
+			smaaPipelines[pass]->cullMode = VK_CULL_MODE_NONE;
+			QVk_CreatePipeline(smaaLayouts, smaaSetCounts[pass], &vertInfoNull, smaaPipelines[pass], &vk_renderpasses[RP_WORLD_WARP], shaders, 2);
+		}
+	}
+
 	DestroyShaderModule(shaders);
 }
 
@@ -1827,6 +1860,10 @@ QVk_Shutdown(void)
 		QVk_DestroyPipeline(&vk_shadowsPipelineFan);
 		QVk_DestroyPipeline(&vk_worldWarpPipeline);
 		QVk_DestroyPipeline(&vk_postprocessPipeline);
+		QVk_DestroyPipeline(&vk_smaaEdgePipeline); /* optech2 */
+		QVk_DestroyPipeline(&vk_smaaWeightPipeline);
+		QVk_DestroyPipeline(&vk_smaaBlendPipeline);
+		QVk_SmaaDestroy();
 		QVk_FreeBuffer(&vk_rectIbo);
 
 		for (i = 0; i < NUM_DYNBUFFERS; ++i)
@@ -2516,6 +2553,7 @@ QVk_Init(void)
 	QVk_UpdateTextureSampler(&vk_colorbufferWarp, S_NEAREST_UNNORMALIZED, false);
 	VK_VERIFY(vkAllocateDescriptorSets(vk_device.logical, &dsAllocInfo, &vk_depthDescriptorSet));
 	QVk_UpdateDepthDescriptor(); /* optech2 */
+	QVk_SmaaInit(); /* optech2: SMAA's images, look-up textures and descriptors */
 
 	QVk_DebugSetObjectName((uint64_t)vk_colorbuffer.descriptorSet,
 		VK_OBJECT_TYPE_DESCRIPTOR_SET, "Descriptor Set: World Color Buffer");
@@ -2802,6 +2840,7 @@ QVk_RecreateSwapchain()
 	QVk_UpdateTextureSampler(&vk_colorbuffer, S_NEAREST_UNNORMALIZED, false);
 	QVk_UpdateTextureSampler(&vk_colorbufferWarp, S_NEAREST_UNNORMALIZED, false);
 	QVk_UpdateDepthDescriptor(); /* optech2: the depth buffer was made again */
+	QVk_SmaaResize(); /* optech2: SMAA's images at the new size */
 
 	vk_recreateSwapchainNeeded = false;
 	return true;

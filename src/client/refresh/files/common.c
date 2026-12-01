@@ -69,6 +69,7 @@ cvar_t *r_vsync;
 cvar_t *r_renderscale;
 cvar_t *r_upscaler;
 cvar_t *r_sharpen;
+cvar_t *r_smaa; /* optech2 */
 cvar_t *r_celshading;
 cvar_t *r_cel_outline;
 cvar_t *r_cel_bands;
@@ -266,6 +267,8 @@ R_InitCvar(void)
 	r_renderscale = ri.Cvar_Get("r_renderscale", "1", CVAR_ARCHIVE);
 	r_upscaler = ri.Cvar_Get("r_upscaler", "1", CVAR_ARCHIVE);
 	r_sharpen = ri.Cvar_Get("r_sharpen", "0", CVAR_ARCHIVE);
+	/* optech2: SMAA, edge smoothing on the finished image (cel outlines too) */
+	r_smaa = ri.Cvar_Get("r_smaa", "1", CVAR_ARCHIVE);
 	/* optech2: cel shading: dark outlines where the depth jumps or bends (models
 	   and world), models lit in r_cel_bands flat steps; r_cel_outline is the
 	   line width in pixels */
@@ -292,7 +295,8 @@ R_InitCvar(void)
 	r_scale8bittextures = ri.Cvar_Get("r_scale8bittextures", "0", CVAR_ARCHIVE);
 	r_scale32bittextures = ri.Cvar_Get("r_scale32bittextures", "0", CVAR_ARCHIVE);
 	r_skeletalanimation = ri.Cvar_Get("r_skeletalanimation", "1", CVAR_ARCHIVE);
-	r_anisotropic = ri.Cvar_Get("r_anisotropic", "0", CVAR_ARCHIVE);
+	/* optech2: 4x by default (the medium preset): sharper floors at an angle, almost free */
+	r_anisotropic = ri.Cvar_Get("r_anisotropic", "4", CVAR_ARCHIVE);
 	/* don't bilerp characters and crosshairs */
 	r_nolerp_list = ri.Cvar_Get("r_nolerp_list", DEFAULT_NOLERP_LIST, CVAR_ARCHIVE);
 	/* textures that should always be filtered, even if r_2D_unfiltered or an unfiltered gl mode is used */

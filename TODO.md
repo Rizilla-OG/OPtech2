@@ -156,6 +156,9 @@ something unfinished; remove an entry in the commit that fixes it.
 - **Vulkan validation warnings older than M3** (also in main): VK_EXT_surface_maintenance1 needs its instance
   extension (VUID-vkCreateDevice-ppEnabledExtensionNames-01387, under gamescope) and the swapchain asks for
   fewer images than minImageCount (VUID-VkSwapchainCreateInfoKHR-presentMode-02839).
+  Also, under gamescope with screenshots: "layout transition on presentable image ... not acquired" (vkQueueSubmit).
+
+- **GL3: SMAA doesn't smooth the cel outlines** (they're drawn on top after it; Vulkan draws them first).
 
 - **GL3 particles at a reduced render scale** keep their full pixel size (Vulkan scales them down with
   the view); scale `gl3_particle_size` by `r_renderscale` when the FBO is smaller.

@@ -872,6 +872,7 @@ set(Viewer-Header
 
 set(GL3-Source
 	${REF_SRC_DIR}/gl3/gl3_draw.c
+	${REF_SRC_DIR}/gl3/gl3_smaa.c
 	${REF_SRC_DIR}/gl3/gl3_image.c
 	${REF_SRC_DIR}/gl3/gl3_light.c
 	${REF_SRC_DIR}/gl3/gl3_lightmap.c
@@ -982,6 +983,7 @@ set(VK-Source
 	${REF_SRC_DIR}/vk/vk_misc.c
 	${REF_SRC_DIR}/vk/vk_model.c
 	${REF_SRC_DIR}/vk/vk_pipeline.c
+	${REF_SRC_DIR}/vk/vk_smaa.c
 	${REF_SRC_DIR}/vk/vk_shaders.c
 	${REF_SRC_DIR}/vk/vk_surf.c
 	${REF_SRC_DIR}/vk/vk_swapchain.c

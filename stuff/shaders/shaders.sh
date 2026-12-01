@@ -25,3 +25,9 @@ glslangValidator --variable-name world_warp_vert_spv -V world_warp.vert -o ../..
 glslangValidator --variable-name world_warp_frag_spv -V -I. world_warp.frag -o ../../src/client/refresh/vk/spirv/world_warp_frag.c
 glslangValidator --variable-name basic_tinted_vert_spv -V basic_tinted.vert -o ../../src/client/refresh/vk/spirv/basic_tinted_vert.c
 glslangValidator --variable-name ui_vert_spv -V ui.vert -o ../../src/client/refresh/vk/spirv/ui_vert.c
+glslangValidator --variable-name smaa_edge_vert_spv -V -I. smaa_edge.vert -o ../../src/client/refresh/vk/spirv/smaa_edge_vert.c
+glslangValidator --variable-name smaa_edge_frag_spv -V -I. smaa_edge.frag -o ../../src/client/refresh/vk/spirv/smaa_edge_frag.c
+glslangValidator --variable-name smaa_weight_vert_spv -V -I. smaa_weight.vert -o ../../src/client/refresh/vk/spirv/smaa_weight_vert.c
+glslangValidator --variable-name smaa_weight_frag_spv -V -I. smaa_weight.frag -o ../../src/client/refresh/vk/spirv/smaa_weight_frag.c
+glslangValidator --variable-name smaa_blend_vert_spv -V -I. smaa_blend.vert -o ../../src/client/refresh/vk/spirv/smaa_blend_vert.c
+glslangValidator --variable-name smaa_blend_frag_spv -V -I. smaa_blend.frag -o ../../src/client/refresh/vk/spirv/smaa_blend_frag.c

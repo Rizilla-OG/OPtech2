@@ -43,6 +43,12 @@
 "source" "msaa"
 }
 {
+"type" "toggle"
+"label" "SMAA"
+"cvar" "r_smaa"
+"status" "smooths jagged edges on the finished image, cel outlines too; cheap"
+}
+{
 "type" "list"
 "source" "renderer_settings"
 }

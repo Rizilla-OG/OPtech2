@@ -46,6 +46,7 @@ VIDEO_SETTINGS = [
     "+set", "r_customwidth", str(SCREEN_WIDTH), "+set", "r_customheight", str(SCREEN_HEIGHT),
     "+set", "fixedtime", "16667", "+set", "r_vsync", "0", "+set", "cl_maxfps", "60",
     "+set", "s_initsound", "0",  # no sound: the fixed clock garbles it, and it's not checked here
+    "+set", "r_smaa", "0", "+set", "r_anisotropic", "0",  # the plain renderer, as the references were taken
 ]
 
 

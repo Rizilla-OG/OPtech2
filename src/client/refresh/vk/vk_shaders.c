@@ -47,6 +47,13 @@
 #include "spirv/postprocess_frag.c"
 #include "spirv/world_warp_vert.c"
 #include "spirv/world_warp_frag.c"
+/* optech2: SMAA */
+#include "spirv/smaa_edge_vert.c"
+#include "spirv/smaa_edge_frag.c"
+#include "spirv/smaa_weight_vert.c"
+#include "spirv/smaa_weight_frag.c"
+#include "spirv/smaa_blend_vert.c"
+#include "spirv/smaa_blend_frag.c"
 
 const size_t basic_vert_size = sizeof(basic_vert_spv);
 const size_t basic_tinted_vert_size = sizeof(basic_tinted_vert_spv);
@@ -88,3 +95,9 @@ const size_t postprocess_frag_size = sizeof(postprocess_frag_spv);
 
 const size_t world_warp_vert_size = sizeof(world_warp_vert_spv);
 const size_t world_warp_frag_size = sizeof(world_warp_frag_spv);
+const size_t smaa_edge_vert_size = sizeof(smaa_edge_vert_spv);
+const size_t smaa_edge_frag_size = sizeof(smaa_edge_frag_spv);
+const size_t smaa_weight_vert_size = sizeof(smaa_weight_vert_spv);
+const size_t smaa_weight_frag_size = sizeof(smaa_weight_frag_spv);
+const size_t smaa_blend_vert_size = sizeof(smaa_blend_vert_spv);
+const size_t smaa_blend_frag_size = sizeof(smaa_blend_frag_spv);

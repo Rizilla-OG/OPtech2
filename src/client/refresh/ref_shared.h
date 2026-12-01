@@ -625,6 +625,7 @@ extern cvar_t *r_vsync;
 extern cvar_t *r_renderscale;
 extern cvar_t *r_upscaler;
 extern cvar_t *r_sharpen;
+extern cvar_t *r_smaa; /* optech2: SMAA (M3) */
 /* optech2: cel shading (outlines and toon bands) */
 extern cvar_t *r_celshading;
 extern cvar_t *r_cel_outline;

@@ -574,7 +574,7 @@ VID_MenuInit(void)
 
 	if (!gl_anisotropic)
 	{
-		gl_anisotropic = Cvar_Get("r_anisotropic", "0", CVAR_ARCHIVE);
+		gl_anisotropic = Cvar_Get("r_anisotropic", "4", CVAR_ARCHIVE); /* optech2: 4, as the renderers */
 	}
 
 	if (!gl_msaa_samples)

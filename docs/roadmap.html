@@ -157,15 +157,15 @@
 
     <ol class="roadmap">
       <li class="milestone next">
-        <span class="id">M3</span><h3>Multi-threaded renderer and presentation</h3><span class="status">IN PROGRESS · 8 / 16</span>
+        <span class="id">M3</span><h3>Multi-threaded renderer and presentation</h3><span class="status">IN PROGRESS · 10 / 16</span>
         <p>Two renderers from here on: <strong>Vulkan</strong>, the flagship that gets every modern feature, and
           <strong>OpenGL 3</strong> for wide compatibility. One frontend on its own thread feeds both, after the Doom 3 BFG
           design; Vulkan is rebuilt first. Then modern display options and a new video menu.</p>
         <p class="note">On <code>main</code>, coming in the next preview: the old renderers are retired, the in-game editor
           runs on Vulkan, Vulkan keeps the world on the GPU (Call of the Machine's mgu2m1 went from 36 to about 1000 fps),
-          a frame pacer, FreeSync-aware caps, AMD Anti-Lag 2, render scale with AMD FSR 1 on both renderers, cel shading,
-          and the new video menu.</p>
-        <div class="bar" aria-label="8 of 16 tasks done"><i style="width:50%"></i></div>
+          a frame pacer, FreeSync-aware caps, AMD Anti-Lag 2, render scale with AMD FSR 1 on both renderers, SMAA, cel
+          shading, and the new video menu.</p>
+        <div class="bar" aria-label="10 of 16 tasks done"><i style="width:63%"></i></div>
       </li>
     </ol>
 
@@ -192,14 +192,14 @@
       </div>
 
       <div class="task-group">
-        <h3>Presentation and the video menu <span>5 / 7</span></h3>
+        <h3>Presentation and the video menu <span>7 / 7</span></h3>
         <ul class="tasks">
           <li class="done">A frame pacer and present modes (immediate, mailbox, FIFO, relaxed FIFO), borderless and fullscreen</li>
           <li class="done">A frame rate target that knows about FreeSync and G-Sync: a few fps under the refresh with VRR, V-Sync without; off, 30, 60, the display's rate or custom; a background fps</li>
           <li class="done">A low-latency mode with AMD Anti-Lag 2 on Vulkan; nothing that breaks AMD Fluid Motion Frames</li>
-          <li class="part">Render scale, AMD FSR 1 upscaling and CAS sharpening; anisotropic filtering, MSAA, SMAA (all but SMAA done)</li>
+          <li class="done">Render scale, AMD FSR 1 upscaling and CAS sharpening; anisotropic filtering, MSAA, SMAA</li>
           <li class="done">A new video menu: presets (Low, Medium, High, Ultra, Classic, Custom) and tabs Display, Quality, Upscaling, Performance, Advanced; every option explained, unsupported ones greyed out with the reason, changes live where possible</li>
-          <li class="part">A crisp default look (native resolution, MSAA or SMAA) and a Classic preset: the original look at the new renderer's speed (the Classic preset is done)</li>
+          <li class="done">A crisp default look (native resolution, SMAA, 4x anisotropic) and a Classic preset: the original look at the new renderer's speed</li>
           <li class="done">Cel shading for a comic book look: outlines on models and world edges, toon lighting on models; a game can turn it on by default</li>
         </ul>
       </div>

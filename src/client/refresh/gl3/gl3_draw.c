@@ -1253,14 +1253,26 @@ GL3_DrawFrameBufferObject(int x, int y, int w, int h, GLuint fboTexture, const f
 	sceneTex = finalTex;
 
 	/* optech2: AMD FSR 1 upscale and sharpening (not underwater: the warp moves every pixel) */
-	if (!underwater && GL3_FsrReady())
-	{
-		if (scaled && r_upscaler->value && GL3_FsrEasu(sceneTex, sceneW, sceneH, w, h))
-		{
-			sceneTex = gl3state.fsrTex;
-			scaled = false;
-		}
+	const qboolean fsr = !underwater && GL3_FsrReady();
+	qboolean smoothed = false;
 
+	if (fsr && scaled && r_upscaler->value && GL3_FsrEasu(sceneTex, sceneW, sceneH, w, h))
+	{
+		sceneTex = gl3state.fsrTex;
+		scaled = false;
+	}
+
+	/* optech2: SMAA on the scene as it will be shown (after the upscale, before sharpening) */
+	if (GL3_SmaaWanted())
+	{
+		const GLuint smaaTex = GL3_SmaaApply(sceneTex, scaled ? sceneW : w, scaled ? sceneH : h);
+
+		smoothed = (smaaTex != sceneTex);
+		sceneTex = smaaTex;
+	}
+
+	if (fsr)
+	{
 		if (!scaled && (GL3_SharpenStops() >= 0.0f))
 		{
 			GL3_FsrRcas(sceneTex, x, y, w, h, v_blend);
@@ -1283,7 +1295,7 @@ GL3_DrawFrameBufferObject(int x, int y, int w, int h, GLuint fboTexture, const f
 	GL3_Bind(sceneTex);
 
 	/* optech2: r_upscaler 0 stretches a smaller view with nearest pixels (the retro look) */
-	if (sceneTex == fboTexture)
+	if ((sceneTex == fboTexture) || smoothed)
 	{
 		const GLint filter = (scaled && !r_upscaler->value) ? GL_NEAREST : GL_LINEAR;
 
