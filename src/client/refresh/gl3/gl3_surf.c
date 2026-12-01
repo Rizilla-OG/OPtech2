@@ -396,14 +396,13 @@ DrawTriangleOutlines(void)
 	curr_vtx = 0;
 
 	memset(vtx, 0, sizeof(vtx));
-	for (i = 0, surf = r_worldmodel->surfaces; i < r_worldmodel->numsurfaces; i++, surf++)
+	/* optech2: the surfaces this view draws (the frontend's lists), not every
+	   surface of the map with a frame mark */
+	for (i = 0; i < (size_t)(r_view.num_opaque + r_view.num_alpha + r_view.num_sky); i++)
 	{
 		const mpoly_t *p;
 
-		if (surf->visframe != r_framecount)
-		{
-			continue;
-		}
+		surf = R_ViewSurface(i);
 
 		for (p = surf->polys; p != NULL; p = p->chain)
 		{

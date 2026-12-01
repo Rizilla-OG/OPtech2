@@ -562,7 +562,11 @@ GL3_LoadPic(const char *name, byte *pic, int width, int realwidth,
 	}
 
 	/* load little pics into the scrap */
-	if ((image->type == it_pic) && (width <= BLOCK_WIDTH) && (height <= BLOCK_HEIGHT))
+	/* optech2: not the TrueType font's glyph pages (pics/ttf_*): their glyphs'
+	   texture coordinates are for a page of its own, so a page in the scrap drew
+	   nothing, or the wrong glyphs */
+	if ((image->type == it_pic) && (width <= BLOCK_WIDTH) && (height <= BLOCK_HEIGHT) &&
+		strncmp(name, "pics/ttf_", 9))
 	{
 		int texnum = -1;
 		int x, y;

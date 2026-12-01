@@ -1,0 +1,112 @@
+// optech2: keyboard and mouse bindings (stock: menu_builtin keys), in four tabs
+// (keys, keys_weapon, keys_inventory, keys_multiplayer; keys.lua switches them). A fifth tab,
+// "game", shows when a mod ships menus/keys_game.menu with its own binds (see mods/menus.md).
+// Each "bind" shows the keys bound to its command: enter binds, del unbinds.
+{
+"bar_title" "key bindings"
+"line" "9"
+"script" "keys"
+"open" "open_weapon"
+"tabs" "player=keys;weapon=keys_weapon;inventory=keys_inventory;multiplayer=keys_multiplayer;game=keys_game"
+"tab_cvar" "ui_k_tab"
+"tab_lua" "switch_tab"
+}
+{
+"type" "choice"
+"label" "page"
+"cvar" "ui_k_tab"
+"if" "!styled"
+"options" "$tabs"
+"lua" "switch_tab"
+"status" "left and right: the other pages of key bindings"
+}
+{
+"type" "bind"
+"label" "attack"
+"command" "+attack"
+"scope" "keyboard"
+}
+{
+"type" "bind"
+"label" "next weapon"
+"command" "weapnext"
+"scope" "keyboard"
+}
+{
+"type" "bind"
+"label" "previous weapon"
+"command" "weapprev"
+"scope" "keyboard"
+}
+{
+"type" "bind"
+"label" "weapon wheel"
+"command" "+wheel"
+"scope" "keyboard"
+}
+{
+"type" "bind"
+"label" "blaster / grapple / chainfist"
+"command" "use Blaster"
+"scope" "keyboard"
+}
+{
+"type" "bind"
+"label" "shotgun"
+"command" "use Shotgun"
+"scope" "keyboard"
+}
+{
+"type" "bind"
+"label" "super shotgun"
+"command" "use Super Shotgun"
+"scope" "keyboard"
+}
+{
+"type" "bind"
+"label" "machinegun / etf rifle"
+"command" "use Machinegun"
+"scope" "keyboard"
+}
+{
+"type" "bind"
+"label" "chaingun"
+"command" "use Chaingun"
+"scope" "keyboard"
+}
+{
+"type" "bind"
+"label" "grenade / prox launcher"
+"command" "use Grenade Launcher"
+"scope" "keyboard"
+}
+{
+"type" "bind"
+"label" "rocket launcher"
+"command" "use Rocket Launcher"
+"scope" "keyboard"
+}
+{
+"type" "bind"
+"label" "hyperblaster / ripper / beam"
+"command" "use HyperBlaster"
+"scope" "keyboard"
+}
+{
+"type" "bind"
+"label" "railgun / phalanx"
+"command" "use Railgun"
+"scope" "keyboard"
+}
+{
+"type" "bind"
+"label" "bfg10k / disintegrator"
+"command" "use BFG10K"
+"scope" "keyboard"
+}
+{
+"type" "bind"
+"label" "grenades / trap / tesla"
+"command" "use Grenades"
+"scope" "keyboard"
+}

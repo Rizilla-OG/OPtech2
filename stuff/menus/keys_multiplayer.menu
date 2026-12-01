@@ -1,0 +1,70 @@
+// optech2: keyboard and mouse bindings (stock: menu_builtin keys), in four tabs
+// (keys, keys_weapon, keys_inventory, keys_multiplayer; keys.lua switches them). A fifth tab,
+// "game", shows when a mod ships menus/keys_game.menu with its own binds (see mods/menus.md).
+// Each "bind" shows the keys bound to its command: enter binds, del unbinds.
+{
+"bar_title" "key bindings"
+"line" "9"
+"script" "keys"
+"open" "open_multiplayer"
+"tabs" "player=keys;weapon=keys_weapon;inventory=keys_inventory;multiplayer=keys_multiplayer;game=keys_game"
+"tab_cvar" "ui_k_tab"
+"tab_lua" "switch_tab"
+}
+{
+"type" "choice"
+"label" "page"
+"cvar" "ui_k_tab"
+"if" "!styled"
+"options" "$tabs"
+"lua" "switch_tab"
+"status" "left and right: the other pages of key bindings"
+}
+{
+"type" "bind"
+"label" "chat"
+"command" "messagemode"
+"scope" "keyboard"
+}
+{
+"type" "bind"
+"label" "team chat"
+"command" "messagemode2"
+"scope" "keyboard"
+}
+{
+"type" "bind"
+"label" "scoreboard"
+"command" "score"
+"scope" "keyboard"
+}
+{
+"type" "bind"
+"label" "point / ping"
+"command" "wave 4"
+"scope" "keyboard"
+}
+{
+"type" "bind"
+"label" "wave"
+"command" "wave 3"
+"scope" "keyboard"
+}
+{
+"type" "bind"
+"label" "salute"
+"command" "wave 1"
+"scope" "keyboard"
+}
+{
+"type" "bind"
+"label" "taunt"
+"command" "wave 2"
+"scope" "keyboard"
+}
+{
+"type" "bind"
+"label" "flip off"
+"command" "wave 0"
+"scope" "keyboard"
+}

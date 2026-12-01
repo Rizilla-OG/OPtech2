@@ -119,6 +119,65 @@ RThread_OnRenderThread(void)
 /* ---------------------------------------------------------------------- */
 /* the thread */
 
+/* optech2: r_framestats 1: the render thread's time per frame (playing the
+   list, then EndFrame: submit and present) and the main thread's wait for it,
+   averaged and printed every 2 seconds */
+static double stats_play, stats_present, stats_wait, stats_frame;
+static int stats_frames;
+static Uint64 stats_since, stats_last_end;
+
+static double
+RThread_StatsNow(void)
+{
+	return (double)SDL_GetPerformanceCounter() * 1000000.0 / (double)SDL_GetPerformanceFrequency();
+}
+
+static void
+RThread_StatsFrame(double wait)
+{
+	static const cvar_t *r_framestats;
+	const Uint64 now = SDL_GetPerformanceCounter();
+
+	if (!r_framestats)
+	{
+		r_framestats = Cvar_Get("r_framestats", "0", 0);
+	}
+
+	if (!r_framestats->value)
+	{
+		stats_frames = 0;
+		stats_play = stats_present = stats_wait = stats_frame = 0;
+		stats_last_end = 0;
+		return;
+	}
+
+	if (stats_last_end)
+	{
+		stats_frame += (double)(now - stats_last_end) * 1000000.0 / (double)SDL_GetPerformanceFrequency();
+		stats_wait += wait;
+		stats_frames++;
+	}
+
+	stats_last_end = now;
+
+	if (!stats_since)
+	{
+		stats_since = SDL_GetTicks();
+	}
+
+	if (stats_frames && (SDL_GetTicks() - stats_since >= 2000))
+	{
+		/* the thread's sums are read without the lock: a few frames off at worst */
+		Com_Printf("framestats thread (us): frame %.1f, main waits %.1f; render thread plays %.1f, ends %.1f "
+				   "(%d frames)\n",
+			stats_frame / stats_frames, stats_wait / stats_frames, stats_play / stats_frames,
+			stats_present / stats_frames, stats_frames);
+		stats_play = stats_present = stats_wait = stats_frame = 0;
+		stats_frames = 0;
+		stats_since = SDL_GetTicks();
+	}
+}
+
 static int SDLCALL
 RThread_Main(void *unused)
 {
@@ -158,8 +217,14 @@ RThread_Main(void *unused)
 
 			if (setjmp(rthread_abort) == 0)
 			{
+				const double play_start = RThread_StatsNow();
+				double played;
+
 				RCmd_PlayList(list);
+				played = RThread_StatsNow();
 				re.EndFrame();
+				stats_play += played - play_start;
+				stats_present += RThread_StatsNow() - played;
 			}
 		}
 
@@ -446,7 +511,12 @@ RThread_EndFrame(void)
 	}
 
 	/* the frame before is done; this one's list is the thread's */
-	RThread_WaitIdle();
+	{
+		const double wait_start = RThread_StatsNow();
+
+		RThread_WaitIdle();
+		RThread_StatsFrame(RThread_StatsNow() - wait_start);
+	}
 
 	if (main_has_context)
 	{

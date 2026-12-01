@@ -1465,7 +1465,7 @@ SetupFrame(void)
 
 	AngleVectors(r_newrefdef.viewangles, vpn, vright, vup);
 
-	R_SetClusters(r_worldmodel, gl3_origin);
+	/* optech2: the view clusters and leaves are the frontend's (main thread) */
 
 	R_CombineBlendWithFog(v_blend, true);
 
@@ -1937,9 +1937,13 @@ GL3_RenderView(const refdef_t *fd)
 		return;
 	}
 
+	const double stats_start = R_FrameStatsNow();
+	double stats_copied, stats_built;
+
 	/* optech2: a self-contained copy: nothing in it points into the client
 	   (step 1 of the multi-threaded renderer) */
 	r_newrefdef = *R_CopyScene(fd);
+	stats_copied = R_FrameStatsNow();
 
 	if (!r_worldmodel && !(r_newrefdef.rdflags & RDF_NOWORLDMODEL))
 	{
@@ -1972,9 +1976,8 @@ GL3_RenderView(const refdef_t *fd)
 
 	SetupGL();
 
-	R_MarkLeaves(r_worldmodel); /* done here so we know if we're in water */
-
-	R_FrontendBuildView(r_worldmodel, &r_newrefdef); /* optech2: what the frame draws */
+	R_FrontendUseView(r_worldmodel, &r_newrefdef); /* optech2: what the frame draws (the frontend's) */
+	stats_built = R_FrameStatsNow();
 
 	GL3_DrawWorld();
 
@@ -1986,6 +1989,8 @@ GL3_RenderView(const refdef_t *fd)
 
 	// make sure all remaining batched 3D stuff is drawn
 	GL3_Draw3DBatchesNow();
+
+	R_FrameStatsView(stats_start, stats_copied, stats_built, R_FrameStatsNow());
 
 	// Note: R_Flash() is now GL3_Draw_Flash() and called from GL3_RenderFrame()
 
@@ -2065,6 +2070,13 @@ GL3_SetLightLevel(const entity_t *currententity)
 			r_lightlevel->value = 150 * shadelight[2];
 		}
 	}
+}
+
+/* optech2: the frontend, on the main thread (refexport FrontendFrame) */
+static int
+GL3_FrontendFrame(const refdef_t *fd)
+{
+	return R_FrontendFrame(r_worldmodel, fd);
 }
 
 static void
@@ -2320,6 +2332,7 @@ GetRefAPI(refimport_t imp)
 	exports.ShutdownContext = GL3_ShutdownContext;
 	exports.IsVSyncActive = GL3_IsVsyncActive;
 	exports.SetThreadCurrent = GL3_SetThreadCurrent; /* optech2: the render thread */
+	exports.FrontendFrame = GL3_FrontendFrame; /* optech2: the frontend, on the main thread */
 
 	exports.BeginRegistration = GL3_BeginRegistration;
 	exports.RegisterModel = GL3_RegisterModel;

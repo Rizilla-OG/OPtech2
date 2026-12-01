@@ -152,6 +152,10 @@ typedef struct
 
 	/* fog */
 	svc_fog_data_t fog;
+
+	/* optech2: the frontend's view for this refdef (FrontendFrame); 0 = none,
+	   the backend builds it itself */
+	int frontend_view;
 } refdef_t;
 
 // Renderer restart type.
@@ -163,7 +167,7 @@ typedef enum
 	RESTART_PARTIAL
 } ref_restart_t;
 
-#define API_VERSION 19 /* optech2: 9 added DrawFillColor, 10 DrawCharAdvance, 11 DrawStringScaledCol, 12 entity_t animation layer, 13 UITexture + DrawUITriangles, 14 DrawStringWidth, 15 LatencyMarker, 16 DrawSetFont, 17 entity_t fx, 18 text metrics take a face, 19 SetThreadCurrent + LowLatencyActive */
+#define API_VERSION 20 /* optech2: 20 FrontendFrame + refdef_t.frontend_view, 9 added DrawFillColor, 10 DrawCharAdvance, 11 DrawStringScaledCol, 12 entity_t animation layer, 13 UITexture + DrawUITriangles, 14 DrawStringWidth, 15 LatencyMarker, 16 DrawSetFont, 17 entity_t fx, 18 text metrics take a face, 19 SetThreadCurrent + LowLatencyActive */
 #define EXPORT
 #define IMPORT
 
@@ -295,6 +299,12 @@ typedef struct
 	   (Vulkan Anti-Lag 2), so it runs single threaded; may be NULL */
 	void(EXPORT *SetThreadCurrent)(qboolean bind);
 	qboolean(EXPORT *LowLatencyActive)(void);
+
+	/* optech2: the shared frontend, on the main thread (the Doom 3 BFG split):
+	   works out what a 3D view draws while the render thread draws the frame
+	   before. Returns the view's number for refdef_t.frontend_view (0: none).
+	   May fill in the refdef's entities (scale, bad frames). May be NULL */
+	int(EXPORT *FrontendFrame)(const refdef_t *fd);
 
 	// void	(EXPORT *AppActivate)( qboolean activate );
 } refexport_t;

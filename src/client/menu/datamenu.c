@@ -741,6 +741,52 @@ DataMenu_CurrentTab(const datamenu_page_t *page)
 	return 0;
 }
 
+/* optech2: the page's tabs, leaving out pages that aren't there: a tab a mod
+   fills in (the key bindings' "mod" tab, menus/keys_game.menu) shows only when
+   it ships the page. Checked once, as the page opens */
+static void
+DataMenu_FilterTabs(datamenu_page_t *page, const char *tabs)
+{
+	const char *entry = tabs;
+
+	page->tabs[0] = '\0';
+
+	while (entry && *entry)
+	{
+		const char *end = strchr(entry, ';');
+		const char *equals = strchr(entry, '=');
+		const char *name;
+		char target[MAX_QPATH], piece[MAX_QPATH + 64];
+		size_t length;
+
+		if (!end)
+		{
+			end = entry + strlen(entry);
+		}
+
+		name = (equals && (equals < end)) ? equals + 1 : entry;
+		length = Q_min((size_t)(end - name), sizeof(target) - 1);
+		memcpy(target, name, length);
+		target[length] = '\0';
+
+		if (!Q_stricmp(target, page->name) || (FS_LoadFile(va("menus/%s.menu", target), NULL) > 0))
+		{
+			length = Q_min((size_t)(end - entry), sizeof(piece) - 1);
+			memcpy(piece, entry, length);
+			piece[length] = '\0';
+
+			if (page->tabs[0])
+			{
+				Q_strlcat(page->tabs, ";", sizeof(page->tabs));
+			}
+
+			Q_strlcat(page->tabs, piece, sizeof(page->tabs));
+		}
+
+		entry = *end ? end + 1 : end;
+	}
+}
+
 /* optech2: a top bar tab picked: its page replaces this one */
 static void
 DataMenu_PickTab(menuframework_s *frame, int index)
@@ -921,8 +967,18 @@ DataMenu_BuildItem(datamenu_item_t *item, const datamenu_pair_t *pairs, int pair
 		item->mask = atoi(DataMenu_Value(pairs, pair_count, "mask", "0"));
 		generic->type = MTYPE_SPINCONTROL;
 		generic->callback = DataMenu_ChoiceChanged;
-		DataMenu_ParseOptions(item, DataMenu_Value(pairs, pair_count, "options",
-										Q_stricmp(type, "choice") ? "no=0;yes=1" : ""));
+		{
+			const char *options = DataMenu_Value(pairs, pair_count, "options",
+				Q_stricmp(type, "choice") ? "no=0;yes=1" : "");
+
+			/* optech2: "$tabs": the page's tabs, as its top bar shows them (the classic look's "page" row) */
+			if (!Q_stricmp(options, "$tabs") && datamenu_loading)
+			{
+				options = datamenu_loading->tabs;
+			}
+
+			DataMenu_ParseOptions(item, options);
+		}
 		item->widget.list.itemnames = item->option_name_list;
 		item->widget.list.curvalue = item->cvar[0] ? DataMenu_CurrentOption(item) : 0;
 	}
@@ -1173,7 +1229,7 @@ DataMenu_LoadPage(const char *name)
 		Q_strlcpy(page->picture_text, DataMenu_Value(pairs, pair_count, "picture_text", ""), sizeof(page->picture_text));
 		page->player_preview = !Q_stricmp(DataMenu_Value(pairs, pair_count, "preview", ""), "player");
 		page->panel_right = atoi(DataMenu_Value(pairs, pair_count, "panel_right", "0"));
-		Q_strlcpy(page->tabs, DataMenu_Value(pairs, pair_count, "tabs", ""), sizeof(page->tabs));
+		DataMenu_FilterTabs(page, DataMenu_Value(pairs, pair_count, "tabs", ""));
 		Q_strlcpy(page->bar_title, DataMenu_Value(pairs, pair_count, "bar_title", page->name), sizeof(page->bar_title));
 		Q_strlcpy(page->tab_cvar, DataMenu_Value(pairs, pair_count, "tab_cvar", ""), sizeof(page->tab_cvar));
 		Q_strlcpy(page->tab_lua, DataMenu_Value(pairs, pair_count, "tab_lua", ""), sizeof(page->tab_lua));
@@ -1314,7 +1370,8 @@ DataMenu_Key(menuframework_s *frame, int key)
 	selected = (const datamenu_item_t *)Menu_ItemAtCursor(frame);
 
 	/* optech2: TAB and 1-9 switch the top bar's tabs (not while typing in a field) */
-	if (page->tabs[0] && DataMenu_Styled() && !(selected && (selected->kind == DATAMENU_FIELD)))
+	if (page->tabs[0] && DataMenu_Styled() && !(selected && (selected->kind == DATAMENU_FIELD)) &&
+		!M_BindingWaiting()) /* optech2: a bind waiting for its key takes TAB and 1-9 */
 	{
 		if (menu_key == K_TAB)
 		{
