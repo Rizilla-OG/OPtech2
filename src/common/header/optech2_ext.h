@@ -389,7 +389,7 @@ typedef struct
  * table; a game library without it just doesn't get them.
  */
 #define OPTECH2_EXT_SERVER "optech2_server"
-#define OPTECH2_SERVER_EXT_VERSION 6 /* optech2: 3 adds LocalSound, 4 rigid body physics, 5 ModelBounds, 6 WorldText */
+#define OPTECH2_SERVER_EXT_VERSION 7 /* optech2: 3 adds LocalSound, 4 rigid body physics, 5 ModelBounds, 6 WorldText, 7 Explosion */
 
 typedef struct
 {
@@ -435,6 +435,13 @@ typedef struct
 	   damage_fire, pickup, status...). player: a client number (0-based)
 	   for one player only, -1 for everyone who can see the spot */
 	void (*WorldText)(int player, const float *origin, const char *text, const char *style);
+
+	/* version 7: an explosion in a colour (element blasts): type is the
+	   temp entity it would be (TE_ROCKET_EXPLOSION, TE_GRENADE_EXPLOSION,
+	   TE_EXPLOSION1_NP...), giving its sound and model; color 0xRRGGBB (0:
+	   fire's own), scale its size (1 normal). Sent to everyone who can hear
+	   it; clients on other protocols get the plain temp entity */
+	void (*Explosion)(const float *origin, int type, int color, float scale);
 } optech2_server_import_t;
 
 /* The import only grows at its end: a game built for an older version gets

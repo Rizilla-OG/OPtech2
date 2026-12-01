@@ -45,7 +45,12 @@ typedef struct
 	/* optech2: cl_explosion_fx: drawn as a toon fireball with streaks */
 	qboolean fx;
 	unsigned fx_seed;
+	vec3_t fx_color; /* the fireball's colour (fire's own unless svc_explosion gave one) */
+	float fx_scale;
+	int streak_colors[2]; /* palette: hot, base */
 } explosion_t;
+
+static explosion_t *CL_AllocExplosion(void);
 
 #define MAX_EXPLOSIONS 256 // optech2: was 64
 #define MAX_BEAMS 256 // optech2: was 64
@@ -123,6 +128,12 @@ CL_ExplosionStart(explosion_t *ex, const vec3_t pos, qboolean particles)
 	}
 
 	ex->fx_seed = randk();
+	ex->fx_color[0] = 1.0f;
+	ex->fx_color[1] = 0.55f;
+	ex->fx_color[2] = 0.1f;
+	ex->fx_scale = 1.0f;
+	ex->streak_colors[0] = 0xdf; /* yellow */
+	ex->streak_colors[1] = 0xe0; /* orange */
 	ex->light = 300;
 	ex->lightcolor[0] = 1.0f;
 	ex->lightcolor[1] = 0.75f;
@@ -152,10 +163,8 @@ CL_AddExplosionFx(explosion_t *ex, float age)
 	ent->flags &= ~RF_TRANSLUCENT; /* solid (alpha left to dim the light) */
 	ent->fx = 11;
 	ent->fx_amount = age;
-	ent->fx_color[0] = 1.0f;
-	ent->fx_color[1] = 0.6f;
-	ent->fx_color[2] = 0.2f;
-	ent->scale[0] = ent->scale[1] = ent->scale[2] = 1.0f + age * 0.5f;
+	VectorCopy(ex->fx_color, ent->fx_color);
+	ent->scale[0] = ent->scale[1] = ent->scale[2] = ex->fx_scale * (1.0f + age * 0.5f);
 
 	/* streaks: thin bright lines shooting out fast, gone in 300 ms */
 	if ((since >= 0) && (since < 300.0f))
@@ -172,8 +181,8 @@ CL_AddExplosionFx(explosion_t *ex, float age)
 			const float z = CL_ExplosionRand(seed + 1) * 1.6f - 0.6f; /* more up than down */
 			const float flat = sqrtf(Q_max(0.0f, 1.0f - z * z));
 			const float speed = 0.7f + CL_ExplosionRand(seed + 2) * 0.6f;
-			const float inner = (16.0f + t * 150.0f) * speed;
-			const float length = (70.0f - t * 55.0f) * speed;
+			const float inner = (16.0f + t * 150.0f) * speed * ex->fx_scale;
+			const float length = (70.0f - t * 55.0f) * speed * ex->fx_scale;
 			vec3_t dir;
 
 			dir[0] = cosf(yaw) * flat;
@@ -184,7 +193,7 @@ CL_AddExplosionFx(explosion_t *ex, float age)
 			VectorMA(ent->origin, inner + length, dir, streak.oldorigin);
 			streak.flags = RF_BEAM | RF_TRANSLUCENT | RF_FULLBRIGHT | RF_NOSHADOW;
 			streak.frame = (t < 0.5f) ? 2 : 1;
-			streak.skinnum = (i & 1) ? 0xdf : 0xe0; /* yellow, orange */
+			streak.skinnum = ex->streak_colors[i & 1];
 			streak.alpha = 1.0f - t * 0.6f;
 			V_AddEntity(&streak);
 		}
@@ -785,6 +794,166 @@ static unsigned int splash_color[] = {
 	0xff001f9b, 0xff00001b,
 };
 
+/* optech2: an explosion of a temp entity type at pos (svc_temp_entity, or
+   svc_explosion with a colour); NULL if type isn't one */
+static explosion_t *
+CL_SpawnExplosion(int type, const vec3_t where)
+{
+	vec3_t pos;
+	explosion_t *ex = NULL;
+
+	VectorCopy(where, pos);
+
+	switch (type)
+	{
+		case TE_EXPLOSION2:
+		case TE_EXPLOSION2_NL:
+		case TE_GRENADE_EXPLOSION:
+		case TE_GRENADE_EXPLOSION_WATER:
+			ex = CL_AllocExplosion();
+			VectorCopy(pos, ex->ent.origin);
+			ex->type = ex_poly;
+			ex->ent.flags = RF_FULLBRIGHT | RF_NOSHADOW;
+			ex->start = cl.frame.servertime - 100.0f;
+			ex->light = 350;
+			ex->lightcolor[0] = 1.0;
+			ex->lightcolor[1] = 0.5;
+			ex->lightcolor[2] = 0.5;
+			ex->ent.model = cl_mod_explo4;
+			ex->frames = 19;
+			ex->baseframe = 30;
+			ex->ent.angles[1] = (float)(randk() % 360);
+			CL_ExplosionStart(ex, pos, true); /* optech2: or Quake's particles */
+
+			if (type == TE_GRENADE_EXPLOSION_WATER)
+			{
+				S_StartSound(pos, 0, 0, cl_sfx_watrexp, 1, ATTN_NORM, 0);
+			}
+			else
+			{
+				S_StartSound(pos, 0, 0, cl_sfx_grenexp, 1, ATTN_NORM, 0);
+			}
+
+			break;
+
+		case TE_EXPLOSION1_BIG:
+		case TE_EXPLOSION1_NP:
+		case TE_EXPLOSION1_NL:
+		case TE_EXPLOSION1:
+		case TE_ROCKET_EXPLOSION:
+		case TE_ROCKET_EXPLOSION_WATER:
+		case TE_PLASMA_EXPLOSION:
+			ex = CL_AllocExplosion();
+			VectorCopy(pos, ex->ent.origin);
+			ex->type = ex_poly;
+			ex->ent.flags = RF_FULLBRIGHT | RF_NOSHADOW;
+			ex->start = cl.frame.servertime - 100.0f;
+			ex->light = 350;
+			ex->lightcolor[0] = 1.0;
+			ex->lightcolor[1] = 0.5;
+			ex->lightcolor[2] = 0.5;
+			ex->ent.angles[1] = (float)(randk() % 360);
+
+			if (type != TE_EXPLOSION1_BIG)
+			{
+				ex->ent.model = cl_mod_explo4;
+			}
+			else
+			{
+				ex->ent.model = cl_mod_explo4_big;
+			}
+
+			if (frandk() < 0.5)
+			{
+				ex->baseframe = 15;
+			}
+
+			ex->frames = 15;
+
+			/* optech2: the fireball look, or Quake's particles */
+			CL_ExplosionStart(ex, pos, (type != TE_EXPLOSION1_BIG) && (type != TE_EXPLOSION1_NP));
+
+			if (type == TE_ROCKET_EXPLOSION_WATER)
+			{
+				S_StartSound(pos, 0, 0, cl_sfx_watrexp, 1, ATTN_NORM, 0);
+			}
+			else
+			{
+				S_StartSound(pos, 0, 0, cl_sfx_rockexp, 1, ATTN_NORM, 0);
+			}
+
+			break;
+
+		default:
+			break;
+	}
+
+	return ex;
+}
+
+/* optech2: the palette colour nearest an RGB one (0 to 1), for beams */
+static int
+CL_NearestPaletteColor(float red, float green, float blue)
+{
+	int best = 0, i;
+	float best_distance = 1e9f;
+
+	for (i = 0; i < 255; i++) /* 255 is see-through */
+	{
+		const unsigned rgba = VID_PaletteColor((byte)i);
+		const float dr = (rgba & 255) / 255.0f - red;
+		const float dg = ((rgba >> 8) & 255) / 255.0f - green;
+		const float db = ((rgba >> 16) & 255) / 255.0f - blue;
+		const float distance = dr * dr + dg * dg + db * db;
+
+		if (distance < best_distance)
+		{
+			best_distance = distance;
+			best = i;
+		}
+	}
+
+	return best;
+}
+
+/* optech2: svc_explosion: [byte] temp entity type [pos] [long] 0xRRGGBB
+   [byte] scale * 32: an explosion in a colour (server extension 7) */
+void
+CL_ParseExplosion(void)
+{
+	vec3_t pos;
+	const int type = MSG_ReadByte(&net_message);
+	int color;
+	float scale;
+	explosion_t *ex;
+
+	MSG_ReadPos(&net_message, pos, cls.serverProtocol);
+	color = MSG_ReadLong(&net_message);
+	scale = MSG_ReadByte(&net_message) / 32.0f;
+
+	ex = CL_SpawnExplosion(type, pos);
+
+	if (!ex || !ex->fx)
+	{
+		return;
+	}
+
+	ex->fx_scale = Q_clamp(scale, 0.25f, 4.0f);
+
+	if (color)
+	{
+		ex->fx_color[0] = ((color >> 16) & 255) / 255.0f;
+		ex->fx_color[1] = ((color >> 8) & 255) / 255.0f;
+		ex->fx_color[2] = (color & 255) / 255.0f;
+		ex->lightcolor[0] = ex->fx_color[0];
+		ex->lightcolor[1] = ex->fx_color[1];
+		ex->lightcolor[2] = ex->fx_color[2];
+		ex->streak_colors[0] = CL_NearestPaletteColor(Q_min(1.0f, ex->fx_color[0] * 0.8f + 0.2f),
+			Q_min(1.0f, ex->fx_color[1] * 0.8f + 0.2f), Q_min(1.0f, ex->fx_color[2] * 0.8f + 0.2f));
+		ex->streak_colors[1] = CL_NearestPaletteColor(ex->fx_color[0], ex->fx_color[1], ex->fx_color[2]);
+	}
+}
+
 void
 CL_ParseTEnt(void)
 {
@@ -999,37 +1168,11 @@ CL_ParseTEnt(void)
 			S_StartSound(pos2, 0, 0, cl_sfx_railg, 1, ATTN_NORM, 0);
 			break;
 
+		/* optech2: explosions are made in CL_SpawnExplosion (svc_explosion too) */
 		case TE_EXPLOSION2:
 		case TE_EXPLOSION2_NL:
 		case TE_GRENADE_EXPLOSION:
 		case TE_GRENADE_EXPLOSION_WATER:
-			MSG_ReadPos(&net_message, pos, cls.serverProtocol);
-			ex = CL_AllocExplosion();
-			VectorCopy(pos, ex->ent.origin);
-			ex->type = ex_poly;
-			ex->ent.flags = RF_FULLBRIGHT | RF_NOSHADOW;
-			ex->start = cl.frame.servertime - 100.0f;
-			ex->light = 350;
-			ex->lightcolor[0] = 1.0;
-			ex->lightcolor[1] = 0.5;
-			ex->lightcolor[2] = 0.5;
-			ex->ent.model = cl_mod_explo4;
-			ex->frames = 19;
-			ex->baseframe = 30;
-			ex->ent.angles[1] = (float)(randk() % 360);
-			CL_ExplosionStart(ex, pos, true); /* optech2: or Quake's particles */
-
-			if (type == TE_GRENADE_EXPLOSION_WATER)
-			{
-				S_StartSound(pos, 0, 0, cl_sfx_watrexp, 1, ATTN_NORM, 0);
-			}
-			else
-			{
-				S_StartSound(pos, 0, 0, cl_sfx_grenexp, 1, ATTN_NORM, 0);
-			}
-
-			break;
-
 		case TE_EXPLOSION1_BIG:
 		case TE_EXPLOSION1_NP:
 		case TE_EXPLOSION1_NL:
@@ -1038,45 +1181,7 @@ CL_ParseTEnt(void)
 		case TE_ROCKET_EXPLOSION_WATER:
 		case TE_PLASMA_EXPLOSION:
 			MSG_ReadPos(&net_message, pos, cls.serverProtocol);
-			ex = CL_AllocExplosion();
-			VectorCopy(pos, ex->ent.origin);
-			ex->type = ex_poly;
-			ex->ent.flags = RF_FULLBRIGHT | RF_NOSHADOW;
-			ex->start = cl.frame.servertime - 100.0f;
-			ex->light = 350;
-			ex->lightcolor[0] = 1.0;
-			ex->lightcolor[1] = 0.5;
-			ex->lightcolor[2] = 0.5;
-			ex->ent.angles[1] = (float)(randk() % 360);
-
-			if (type != TE_EXPLOSION1_BIG)
-			{
-				ex->ent.model = cl_mod_explo4;
-			}
-			else
-			{
-				ex->ent.model = cl_mod_explo4_big;
-			}
-
-			if (frandk() < 0.5)
-			{
-				ex->baseframe = 15;
-			}
-
-			ex->frames = 15;
-
-			/* optech2: the fireball look, or Quake's particles */
-			CL_ExplosionStart(ex, pos, (type != TE_EXPLOSION1_BIG) && (type != TE_EXPLOSION1_NP));
-
-			if (type == TE_ROCKET_EXPLOSION_WATER)
-			{
-				S_StartSound(pos, 0, 0, cl_sfx_watrexp, 1, ATTN_NORM, 0);
-			}
-			else
-			{
-				S_StartSound(pos, 0, 0, cl_sfx_rockexp, 1, ATTN_NORM, 0);
-			}
-
+			CL_SpawnExplosion(type, pos);
 			break;
 
 		case TE_BLUEHYPERBLASTER_2:

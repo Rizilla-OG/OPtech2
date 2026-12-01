@@ -75,6 +75,7 @@ static const char *svc_strings[] = {
 	"svc_chokecount",
 	"svc_netfields",
 	"svc_worldtext",
+	"svc_explosion",
 };
 
 void
@@ -2867,6 +2868,10 @@ CL_ParseServerMessage(void)
 
 			case svc_worldtext: /* optech2: floating text (cl_worldtext.c) */
 				CL_ParseWorldText();
+				break;
+
+			case svc_explosion: /* optech2: a coloured explosion (cl_tempentities.c) */
+				CL_ParseExplosion();
 				break;
 
 			case svc_chokecount:

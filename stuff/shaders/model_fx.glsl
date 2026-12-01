@@ -200,12 +200,14 @@ vec3 ModelFx(vec3 color, vec3 worldPos, vec3 viewOrigin, vec4 fx, vec3 fxColor)
 
 		heat = floor(heat * 4.0 + 0.5) / 4.0;
 
-		vec3 smoke = mix(vec3(0.28, 0.12, 0.06), vec3(0.12, 0.11, 0.1), amount);
-		vec3 fire = (heat > 0.7) ? vec3(1.15, 1.1, 0.85) :
-			(heat > 0.45) ? vec3(1.1, 0.78, 0.15) :
-			(heat > 0.2) ? vec3(0.95, 0.38, 0.05) : smoke;
+		// the bands from the colour: fire's (1, 0.55, 0.1) gives yellow and orange; an element's its own hues
+		vec3 hot = min(fxColor * vec3(1.1, 1.4, 1.5) + vec3(0.0, 0.0, 0.0), vec3(1.5));
+		vec3 core = mix(hot, vec3(1.15, 1.1, 0.95), 0.7);
+		vec3 outer = fxColor * vec3(0.95, 0.7, 0.5);
+		vec3 smoke = mix(mix(vec3(0.28, 0.12, 0.06), fxColor * 0.3, 0.4), vec3(0.12, 0.11, 0.1), amount);
+		vec3 fire = (heat > 0.7) ? core : (heat > 0.45) ? hot : (heat > 0.2) ? outer : smoke;
 
-		return fire * mix(vec3(1.0), fxColor * 1.4, 0.25) * (0.85 + 0.15 * luma);
+		return fire * (0.85 + 0.15 * luma);
 	}
 
 	if (id == 6)

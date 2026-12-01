@@ -615,6 +615,57 @@ SV_WorldText(int player, const float *origin, const char *text, const char *styl
 	}
 }
 
+/* optech2: server extension 7, a coloured explosion: svc_explosion to
+   clients on our protocol that can hear it, the plain temp entity to the
+   rest */
+static void
+SV_Explosion(const float *origin, int type, int color, float scale)
+{
+	vec3_t spot;
+	int i;
+
+	if (!origin)
+	{
+		return;
+	}
+
+	VectorCopy(origin, spot);
+
+	for (i = 0; i < maxclients->value; i++)
+	{
+		client_t *client = &svs.clients[i];
+		const edict_t *listener = EDICT_NUM(i + 1);
+		vec3_t ear;
+
+		if (client->state < cs_spawned)
+		{
+			continue;
+		}
+
+		VectorCopy(listener->s.origin, ear);
+
+		if (!PF_inPHS(ear, spot))
+		{
+			continue;
+		}
+
+		if (client->protocol == PROTOCOL_VERSION)
+		{
+			MSG_WriteByte(&client->datagram, svc_explosion);
+			MSG_WriteByte(&client->datagram, type & 255);
+			MSG_WritePos(&client->datagram, spot, client->protocol);
+			MSG_WriteLong(&client->datagram, color);
+			MSG_WriteByte(&client->datagram, (int)Q_clamp(scale * 32.0f, 1.0f, 255.0f));
+		}
+		else
+		{
+			MSG_WriteByte(&client->datagram, svc_temp_entity);
+			MSG_WriteByte(&client->datagram, type & 255);
+			MSG_WritePos(&client->datagram, spot, client->protocol);
+		}
+	}
+}
+
 /* optech2: engine services for our game library (optech2_ext.h) */
 static const optech2_server_import_t sv_optech2_import = {
 	OPTECH2_SERVER_EXT_VERSION,
@@ -629,6 +680,7 @@ static const optech2_server_import_t sv_optech2_import = {
 	Phys_BodyCount,
 	SV_ModelBounds,
 	SV_WorldText,
+	SV_Explosion,
 };
 
 /* optech2: the import as a game built for an older version expects it (the
