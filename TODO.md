@@ -179,8 +179,6 @@ something unfinished; remove an entry in the commit that fixes it.
 - **Vulkan's textures look a little sharper than OpenGL 3's** (same views of mgu2m1, after matching their
   brightness on 2026-11-30): compare default texture filtering and anisotropy (`vk_texturemode`,
   `r_anisotropic`) with GL3's; the new video menu's quality settings should mean the same on both.
-- **GPU model animation (Vulkan)**: only 0.7% of CPU in a mgu2m1 session (2026-11-30), so later; profile
-  a q2arpg horde first.
 
 **Vulkan review (2026-11-30, for M3).** In order of payoff:
 1. **[done 2026-11-30: static world buffer, water included; 36 -> 172 fps on mgu2m1. Left: driver
@@ -268,11 +266,12 @@ two frames in flight, dynamic uniform offsets, present-mode choice.
 Done that day: frame pacer spin margin (about half the CPU at a cap), cvar hash, renderer worker pool (crowded
 q2arpg scene 320 -> 580 fps), map-load file lookups (358k -> 32k failed opens), parallel nav tiles (4.2 -> 0.6 s),
 debug draw scan. Left, biggest first:
-- **Models are animated on the CPU every frame (both renderers):** R_DrawAliasModel / GL3_DrawAliasModel lerp every
-  vertex, build an expanded vertex list with per-vertex light, memcpy it to the GPU (Vulkan: about 20% of a
-  crowded frame in memcpy alone) and regenerate the triangle indices; MD5 skinning runs on the CPU too
-  (R_SkeletalVerts_Worker 8-12%). Upload each model's frames once and lerp/skin in the vertex shader: half of a
-  crowded frame. Part of M3's backend rebuild.
+- ~~Models are animated on the CPU every frame~~: done 2026-12-01 (branch m3-gpu-models, `r_gpumodels`). Frames
+  and weights live on the GPU, both renderers' vertex shaders lerp/skin; CPU per frame down a third (Vulkan) and a
+  quarter (GL3) in a q2arpg crowd, pixel-identical. Left in it: the joints' pose (slerp per joint) is still on the
+  CPU (cheap); Vulkan stencil shadows (`r_shadows`) keep the CPU path.
+- **Next biggest now: Vulkan dynamic lights** (below): R_BuildLightMap tops the GPU-model profile (6-11%), more with
+  quad damage glow or explosions.
 - **Vulkan dynamic lights rebuild lightmaps on the CPU** (R_BuildLightMap, 2% and growing with explosions); GL3
   lights per pixel in the shader. Same per-pixel lights on Vulkan.
 - **MD5 model conversion on every map load** (Mod_LoadModel_MD5, quaternions, Mod_LoadCmdCompress: about 30% of a
