@@ -9,6 +9,10 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **A new install starts on the High preset.** The video menu showed "custom" on a fresh config because the
+  defaults matched no preset. Now MSAA defaults to 4x (`r_msaa_samples 4`, was 0), GL3's texture filter to
+  trilinear (`gl_texturemode GL_LINEAR_MIPMAP_LINEAR`), and the High preset uses 16x anisotropic filtering (was 8x),
+  the default since earlier today. Existing configs keep their values; pick High once to match.
 - **Vulkan is the default renderer.** New installs start on Vulkan (`vid_renderer vk`, was `gl3`); if it can't
   start, OpenGL 3 and then the software renderer are tried, as before.
 - **New installs start sharper and at the desktop's size.** `r_anisotropic` now defaults to 16 (was 4): floors and

@@ -61,7 +61,7 @@ PRESETS = {
 		r_bloom = 0, r_celshading = 0, r_smaa = 1 }, filter = "trilinear" },
 	{ "medium", { r_renderscale = 1, r_upscaler = 1, r_sharpen = 0, ui_v_msaa = 0, ui_v_anisotropic = 4,
 		r_bloom = 0, r_celshading = 0, r_smaa = 1 }, filter = "trilinear" },
-	{ "high", { r_renderscale = 1, r_upscaler = 1, r_sharpen = 0, ui_v_msaa = 4, ui_v_anisotropic = 8,
+	{ "high", { r_renderscale = 1, r_upscaler = 1, r_sharpen = 0, ui_v_msaa = 4, ui_v_anisotropic = 16,
 		r_bloom = 0, r_celshading = 0, r_smaa = 1 }, filter = "trilinear" },
 	{ "ultra", { r_renderscale = 1, r_upscaler = 1, r_sharpen = 0.2, ui_v_msaa = 8, ui_v_anisotropic = 16,
 		r_bloom = 1, r_celshading = 0, r_smaa = 1 }, filter = "trilinear" },
