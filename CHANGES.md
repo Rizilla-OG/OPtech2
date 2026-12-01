@@ -17,7 +17,7 @@ changes were made, with new things first and fixes after. The upstream history i
 - **Shield effect shaders (fx 8 shield, 9 shield break).** A bubble floating just off the body: a cage of
   glowing hex edges, solid toward its outline, with a light sweeping up (the amount sets its strength: a hit's
   flash, a faint recharge shimmer); the break pops it apart cell by cell. The body itself stays plain (the bubble
-  is drawn as a shell; on a model the effect still paints the skin). Vulkan and GL3; `g_fx_test 8` or `g_fx_test 9,0.6` to try them.
+  is drawn as a shell, pushed out along the model's normals). Vulkan and GL3; `g_fx_test 8` or `g_fx_test 9,0.6` to try them.
 
 - **Glow effect shader (fx 7).** A soft pulsing rim glow and tint in the game's colour (q2arpg: floor loot by
   rarity, screenshot `m3_q2arpg_loot_pile_glow.png`). Bit 16 of `fx` also draws a faint glowing copy over walls, for modders. `g_fx_test 7,1,1` to try it.
