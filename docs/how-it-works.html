@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How OpenTech2 Works</title>
+<meta name="description" content="How the OpenTech2 engine runs a game tick and a frame, from mods to the display, and how M3's threads overlap frames.">
+<meta property="og:title" content="How OpenTech2 Works">
+<meta property="og:description" content="From a game tick to your screen: OpenTech2's design, part by part.">
+<meta property="og:image" content="https://rizilla-og.github.io/OPtech2/assets/img/q64-complex.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans:wght@400;500;600&family=Share+Tech+Mono&display=swap">
+<style>
+body { margin: 0; }
+/* Layout: one column of ops-terminal panels; each figure is a wide SVG that scrolls on its own on phones. Single dark look, OpenTech2's menu colours. */
+:root {
+  --bg: #0a1018;
+  --panel: #101b27;
+  --line: #22344a;
+  --fg: #d8e6f0;
+  --muted: #8297aa;
+  --cyan: #33b5c9;
+  --amber: #f2b705;
+  --display: "Chakra Petch", "Space Grotesk", system-ui, sans-serif;
+  --body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "Share Tech Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--fg); font: 16px/1.6 var(--body); }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 40px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.eyebrow { font: 13px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--cyan); margin: 0 0 10px; }
+h1 { font: 700 clamp(30px, 5vw, 46px)/1.1 var(--display); margin: 0 0 14px; text-wrap: balance; letter-spacing: .01em; }
+h2 { font: 700 22px/1.25 var(--display); margin: 0 0 8px; text-wrap: balance; }
+p { margin: 0; max-width: 68ch; }
+.lead { color: var(--fg); font-size: 18px; }
+.muted { color: var(--muted); }
+section { margin-top: 40px; display: grid; gap: 14px; }
+figure { margin: 0; background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 18px; display: grid; gap: 12px; }
+.scroll { overflow-x: auto; }
+.scroll svg { display: block; width: 100%; min-width: 900px; height: auto; color: var(--fg); }
+figcaption { font-size: 14px; color: var(--muted); max-width: 90ch; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 22px; font: 13px/1.4 var(--mono); color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 8px; }
+.sw { width: 26px; height: 14px; border-radius: 2px; border: 2px solid; }
+.sw.done { border-color: var(--cyan); }
+.sw.m3 { border-color: var(--amber); }
+.sw.later { border-color: var(--muted); border-style: dashed; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 14px; }
+.card { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 16px; min-width: 0; }
+.card h3 { font: 700 16px/1.3 var(--display); margin: 0 0 6px; color: var(--cyan); }
+.card p { font-size: 15px; color: var(--fg); }
+code { font: 14px var(--mono); color: var(--amber); }
+table { border-collapse: collapse; width: 100%; min-width: 560px; font-size: 15px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 13px var(--mono); letter-spacing: .08em; text-transform: uppercase; color: var(--muted); font-weight: 400; }
+td:first-child { color: var(--muted); }
+td:last-child { color: var(--cyan); }
+a { color: var(--cyan); }
+a:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
+</style>
+
+</head>
+<body>
+<div class="wrap">
+  <p><a href="index.html">&larr; OpenTech2</a></p>
+  <p class="eyebrow">OpenTech2 · engine design</p>
+  <h1>How OpenTech2 works</h1>
+  <p class="lead">OpenTech2 is a modern Quake II engine. The game runs at 60 ticks a second; every frame the client turns
+    what the game sent into a scene, a frontend thread decides what to draw, and a backend thread draws it on Vulkan or
+    OpenGL 3. This page shows the finished design and how far along each part is.</p>
+
+  <section aria-labelledby="before">
+    <h2 id="before">How Quake II did it</h2>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1120 250" role="img" aria-label="Quake II's loop on one thread: the game at 10 Hz, the client, then the renderer walking the map and sending every visible polygon to OpenGL each frame, then the display; each step waits for the one before.">
+          <defs>
+            <marker id="arrow-old" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+            </marker>
+          </defs>
+          <rect x="10" y="20" width="1100" height="110" rx="4" fill="#0d1620" stroke="#22344a"/>
+          <g font-family="Share Tech Mono, monospace" font-size="13" fill="#8297aa">
+            <text x="26" y="70">ONE THREAD</text><text x="26" y="88">step by step</text>
+          </g>
+          <g font-family="IBM Plex Sans, sans-serif" text-anchor="middle">
+            <g fill="#101b27" stroke="#8297aa" stroke-width="2">
+              <rect x="170" y="47" width="190" height="56" rx="3"/><rect x="394" y="47" width="190" height="56" rx="3"/>
+              <rect x="618" y="47" width="190" height="56" rx="3"/><rect x="842" y="47" width="190" height="56" rx="3"/>
+            </g>
+            <text x="265" y="70" font-size="13" font-weight="600" fill="#d8e6f0">Game DLL</text>
+            <text x="265" y="88" font-size="11" fill="#8297aa">10 Hz tick, C code only</text>
+            <text x="489" y="70" font-size="13" font-weight="600" fill="#d8e6f0">Client</text>
+            <text x="489" y="88" font-size="11" fill="#8297aa">HUD, particles, sounds</text>
+            <text x="713" y="70" font-size="13" font-weight="600" fill="#d8e6f0">Renderer</text>
+            <text x="713" y="88" font-size="11" fill="#8297aa">OpenGL 1 or software</text>
+            <text x="937" y="70" font-size="13" font-weight="600" fill="#d8e6f0">Display</text>
+            <text x="937" y="88" font-size="11" fill="#8297aa">V-Sync or flat out</text>
+          </g>
+          <g stroke="currentColor" stroke-width="1.6" fill="none" marker-end="url(#arrow-old)">
+            <line x1="360" y1="75" x2="392" y2="75"/><line x1="584" y1="75" x2="616" y2="75"/><line x1="808" y1="75" x2="840" y2="75"/>
+            <path d="M937 103 V160 H265 V105"/>
+          </g>
+          <text x="600" y="176" text-anchor="middle" font-family="Share Tech Mono, monospace" font-size="12" fill="#f2b705">and again: each step waits for the last one to finish</text>
+          <g font-family="Share Tech Mono, monospace" font-size="12" fill="#8297aa" text-anchor="middle">
+            <text x="713" y="210">walks the map and re-sends every visible</text>
+            <text x="713" y="226">polygon to the GPU, every frame</text>
+            <line x1="713" y1="196" x2="713" y2="106" stroke="#8297aa" stroke-dasharray="3 3"/>
+          </g>
+        </svg>
+      </div>
+      <figcaption>The 1997 design: a simple loop on one CPU thread. It ran on the hardware of its day, but it
+        wastes a modern machine: the game only updates 10 times a second, big maps choke the CPU on vertices, and the GPU
+        sits idle while the frame is prepared.</figcaption>
+    </figure>
+    <div class="scroll">
+      <table>
+        <thead><tr><th scope="col">Part</th><th scope="col">Quake II (1997)</th><th scope="col">OpenTech2</th></tr></thead>
+        <tbody>
+          <tr><td>Game tick</td><td>10 Hz</td><td>60 Hz</td></tr>
+          <tr><td>Threads</td><td>one does everything</td><td>game, frontend and backend on their own (M3)</td></tr>
+          <tr><td>The world on the GPU</td><td>re-sent every frame</td><td>uploaded once per map; a frame sends only what changed</td></tr>
+          <tr><td>Renderers</td><td>OpenGL 1, software</td><td>Vulkan, OpenGL 3</td></tr>
+          <tr><td>Mods</td><td>a C library</td><td>data files, Lua, re-release libraries with extensions</td></tr>
+          <tr><td>Physics</td><td>boxes sliding</td><td>Quake II movement plus Jolt for gibs, props, ragdolls</td></tr>
+          <tr><td>Limits</td><td>fixed, small</td><td>raised for huge maps</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section aria-labelledby="flow">
+    <h2 id="flow">How OpenTech2 does it: from a game tick to your screen</h2>
+    <div class="legend" aria-label="Legend">
+      <span><i class="sw done"></i>working today</span>
+      <span><i class="sw m3"></i>being built in M3</span>
+      <span><i class="sw later"></i>later milestone</span>
+    </div>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1120 610" role="img" aria-label="Four bands, top to bottom: the game thread at 60 Hz sends snapshots to the client, the client builds the frame's scene, the frontend thread culls, animates, sorts and fills a command list, and the backend thread draws it on Vulkan or OpenGL 3, post-processes it, paces it and shows it.">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+              <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
+            </marker>
+          </defs>
+
+          <!-- bands -->
+          <g fill="#0d1620" stroke="#22344a">
+            <rect x="10" y="20" width="1100" height="110" rx="4"/>
+            <rect x="10" y="174" width="1100" height="110" rx="4"/>
+            <rect x="10" y="328" width="1100" height="110" rx="4"/>
+            <rect x="10" y="482" width="1100" height="110" rx="4"/>
+          </g>
+          <g font-family="Share Tech Mono, monospace" font-size="13" fill="#8297aa">
+            <text x="26" y="70">GAME THREAD</text><text x="26" y="88" fill="#33b5c9">60 Hz tick</text>
+            <text x="26" y="224">CLIENT</text><text x="26" y="242" fill="#33b5c9">every frame</text>
+            <text x="26" y="378">FRONTEND</text><text x="26" y="396" fill="#f2b705">own thread · M3</text>
+            <text x="26" y="532">BACKEND</text><text x="26" y="550" fill="#f2b705">own thread · M3</text>
+          </g>
+
+          <!-- boxes: done = cyan, M3 = amber, later = dashed grey -->
+          <g font-family="IBM Plex Sans, sans-serif" text-anchor="middle">
+            <!-- band 1 -->
+            <rect x="170" y="47" width="190" height="56" rx="3" fill="#101b27" stroke="#33b5c9" stroke-width="2"/>
+            <text x="265" y="70" font-size="13" font-weight="600" fill="#d8e6f0">Mods and data</text>
+            <text x="265" y="88" font-size="11" fill="#8297aa">definitions, Lua 5.4, menus</text>
+            <rect x="394" y="47" width="190" height="56" rx="3" fill="#101b27" stroke="#33b5c9" stroke-width="2"/>
+            <text x="489" y="70" font-size="13" font-weight="600" fill="#d8e6f0">Game library</text>
+            <text x="489" y="88" font-size="11" fill="#8297aa">re-release API + extensions</text>
+            <rect x="618" y="47" width="190" height="56" rx="3" fill="#101b27" stroke="#33b5c9" stroke-width="2"/>
+            <text x="713" y="70" font-size="13" font-weight="600" fill="#d8e6f0">Physics and navigation</text>
+            <text x="713" y="88" font-size="11" fill="#8297aa">Jolt bodies, Recast paths</text>
+            <rect x="842" y="47" width="190" height="56" rx="3" fill="#101b27" stroke="#8297aa" stroke-width="2" stroke-dasharray="6 4"/>
+            <text x="937" y="70" font-size="13" font-weight="600" fill="#d8e6f0">Bots</text>
+            <text x="937" y="88" font-size="11" fill="#8297aa">engine-side AI · M5</text>
+
+            <!-- band 2 -->
+            <rect x="170" y="201" width="190" height="56" rx="3" fill="#101b27" stroke="#33b5c9" stroke-width="2"/>
+            <text x="265" y="224" font-size="13" font-weight="600" fill="#d8e6f0">Input and prediction</text>
+            <text x="265" y="242" font-size="11" fill="#8297aa">you move before the server answers</text>
+            <rect x="394" y="201" width="190" height="56" rx="3" fill="#101b27" stroke="#33b5c9" stroke-width="2"/>
+            <text x="489" y="224" font-size="13" font-weight="600" fill="#d8e6f0">Client game</text>
+            <text x="489" y="242" font-size="11" fill="#8297aa">HUD, monster bars, menus</text>
+            <rect x="618" y="201" width="190" height="56" rx="3" fill="#101b27" stroke="#33b5c9" stroke-width="2"/>
+            <text x="713" y="224" font-size="13" font-weight="600" fill="#d8e6f0">Effects</text>
+            <text x="713" y="242" font-size="11" fill="#8297aa">particles, explosions, effect shaders</text>
+            <rect x="842" y="201" width="190" height="56" rx="3" fill="#101b27" stroke="#33b5c9" stroke-width="2"/>
+            <text x="937" y="224" font-size="13" font-weight="600" fill="#d8e6f0">The frame's scene</text>
+            <text x="937" y="242" font-size="11" fill="#8297aa">view, entities, lights</text>
+
+            <!-- band 3 -->
+            <rect x="170" y="355" width="190" height="56" rx="3" fill="#101b27" stroke="#f2b705" stroke-width="2"/>
+            <text x="265" y="378" font-size="13" font-weight="600" fill="#d8e6f0">Cull</text>
+            <text x="265" y="396" font-size="11" fill="#8297aa">keep only what's in view</text>
+            <rect x="394" y="355" width="190" height="56" rx="3" fill="#101b27" stroke="#f2b705" stroke-width="2"/>
+            <text x="489" y="378" font-size="13" font-weight="600" fill="#d8e6f0">Animate and simulate</text>
+            <text x="489" y="396" font-size="11" fill="#8297aa">split across CPU cores (jobs)</text>
+            <rect x="618" y="355" width="190" height="56" rx="3" fill="#101b27" stroke="#f2b705" stroke-width="2"/>
+            <text x="713" y="378" font-size="13" font-weight="600" fill="#d8e6f0">Sort and batch</text>
+            <text x="713" y="396" font-size="11" fill="#8297aa">by texture and lightmap</text>
+            <rect x="842" y="355" width="190" height="56" rx="3" fill="#101b27" stroke="#f2b705" stroke-width="2"/>
+            <text x="937" y="378" font-size="13" font-weight="600" fill="#d8e6f0">Command list</text>
+            <text x="937" y="396" font-size="11" fill="#8297aa">every draw, 2D and 3D</text>
+
+            <!-- band 4 -->
+            <rect x="170" y="509" width="190" height="56" rx="3" fill="#101b27" stroke="#33b5c9" stroke-width="2"/>
+            <text x="265" y="532" font-size="13" font-weight="600" fill="#d8e6f0">Vulkan or OpenGL 3</text>
+            <text x="265" y="550" font-size="11" fill="#8297aa">world kept on the GPU</text>
+            <rect x="394" y="509" width="190" height="56" rx="3" fill="#101b27" stroke="#33b5c9" stroke-width="2"/>
+            <text x="489" y="532" font-size="13" font-weight="600" fill="#d8e6f0">Post-processing</text>
+            <text x="489" y="550" font-size="11" fill="#8297aa">cel lines, SMAA, AMD FSR 1</text>
+            <rect x="618" y="509" width="190" height="56" rx="3" fill="#101b27" stroke="#33b5c9" stroke-width="2"/>
+            <text x="713" y="532" font-size="13" font-weight="600" fill="#d8e6f0">Frame pacer</text>
+            <text x="713" y="550" font-size="11" fill="#8297aa">FreeSync-aware cap, Anti-Lag 2</text>
+            <rect x="842" y="509" width="190" height="56" rx="3" fill="#101b27" stroke="#33b5c9" stroke-width="2"/>
+            <text x="937" y="532" font-size="13" font-weight="600" fill="#d8e6f0">Your display</text>
+            <text x="937" y="550" font-size="11" fill="#8297aa">VRR or V-Sync</text>
+          </g>
+
+          <!-- arrows within bands -->
+          <g stroke="currentColor" stroke-width="1.6" fill="none" marker-end="url(#arrow)">
+            <line x1="360" y1="75" x2="392" y2="75"/><line x1="584" y1="75" x2="616" y2="75"/><line x1="808" y1="75" x2="840" y2="75"/>
+            <line x1="360" y1="229" x2="392" y2="229"/><line x1="584" y1="229" x2="616" y2="229"/><line x1="808" y1="229" x2="840" y2="229"/>
+            <line x1="360" y1="383" x2="392" y2="383"/><line x1="584" y1="383" x2="616" y2="383"/><line x1="808" y1="383" x2="840" y2="383"/>
+            <line x1="360" y1="537" x2="392" y2="537"/><line x1="584" y1="537" x2="616" y2="537"/><line x1="808" y1="537" x2="840" y2="537"/>
+            <!-- between bands -->
+            <line x1="489" y1="103" x2="489" y2="199"/>
+            <path d="M937 257 V306 H265 V353"/>
+            <path d="M937 411 V460 H265 V507"/>
+          </g>
+          <g font-family="Share Tech Mono, monospace" font-size="12" fill="#33b5c9">
+            <text x="500" y="148">snapshots: entities, net fields, damage numbers, explosions</text>
+            <text x="600" y="300" text-anchor="middle">the scene, handed to the frontend</text>
+            <text x="600" y="454" text-anchor="middle" fill="#f2b705">command list, two buffers swapped each frame (no copy)</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption>A game tick and a frame, top to bottom. Each band runs on its own: the game ticks at 60 Hz whatever your
+        frame rate, and once M3 is done the frontend and backend each get a CPU thread, so preparing a frame and drawing
+        the last one happen at the same time.</figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="overlap">
+    <h2 id="overlap">Three frames in flight</h2>
+    <figure>
+      <div class="scroll">
+        <svg viewBox="0 0 1120 220" role="img" aria-label="A timeline with three rows: while the client builds frame 3, the frontend prepares frame 2 and the backend draws frame 1.">
+          <g font-family="Share Tech Mono, monospace" font-size="13" fill="#8297aa">
+            <text x="20" y="62">CLIENT</text>
+            <text x="20" y="112">FRONTEND</text>
+            <text x="20" y="162">BACKEND</text>
+            <text x="170" y="208">time →</text>
+          </g>
+          <rect x="606" y="24" width="208" height="166" rx="3" fill="#33b5c9" fill-opacity="0.08" stroke="#33b5c9" stroke-dasharray="4 4"/>
+          <text x="710" y="18" font-family="Share Tech Mono, monospace" font-size="12" fill="#33b5c9" text-anchor="middle">at this moment</text>
+          <g font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#d8e6f0">
+            <g fill="#101b27" stroke="#33b5c9" stroke-width="2">
+              <rect x="170" y="38" width="200" height="38" rx="3"/><rect x="390" y="38" width="200" height="38" rx="3"/>
+              <rect x="610" y="38" width="200" height="38" rx="3"/><rect x="830" y="38" width="200" height="38" rx="3"/>
+            </g>
+            <text x="270" y="62">frame 1</text><text x="490" y="62">frame 2</text><text x="710" y="62">frame 3</text><text x="930" y="62">frame 4</text>
+            <g fill="#101b27" stroke="#f2b705" stroke-width="2">
+              <rect x="390" y="88" width="200" height="38" rx="3"/><rect x="610" y="88" width="200" height="38" rx="3"/>
+              <rect x="830" y="88" width="200" height="38" rx="3"/>
+            </g>
+            <text x="490" y="112">frame 1</text><text x="710" y="112">frame 2</text><text x="930" y="112">frame 3</text>
+            <g fill="#101b27" stroke="#f2b705" stroke-width="2">
+              <rect x="610" y="138" width="200" height="38" rx="3"/><rect x="830" y="138" width="200" height="38" rx="3"/>
+            </g>
+            <text x="710" y="162">frame 1</text><text x="930" y="162">frame 2</text>
+          </g>
+        </svg>
+      </div>
+      <figcaption>Today one thread does all three jobs one after another. With M3's threads they overlap: the GPU is fed
+        while the next frame is being prepared, which matters most on huge maps and busy fights.</figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="mods">
+    <h2 id="mods">Where modders plug in</h2>
+    <div class="grid">
+      <div class="card"><h3>Data first</h3><p>Items, monsters, weapons, materials, menus and achievements are text files a
+        mod ships and the engine reloads live.</p></div>
+      <div class="card"><h3>Lua scripts</h3><p>Sandboxed Lua 5.4 for logic the data can't express: map events, menus,
+        test scripts.</p></div>
+      <div class="card"><h3>Game libraries</h3><p>Re-release mods load unchanged. OpenTech2 adds extensions for
+        physics, net fields, effect shaders, damage numbers and coloured explosions.</p></div>
+      <div class="card"><h3>Looks from content</h3><p>Effect shaders, cel shading, explosions and menu styles are picked
+        per entity or per game, with no engine code.</p></div>
+    </div>
+  </section>
+
+  <section aria-labelledby="next">
+    <h2 id="next">After M3</h2>
+    <p class="muted">M3.5 adds temporal image quality (TAA, AMD FSR 2 and 3, frame generation on Vulkan). M4 adds dynamic
+      shadows and global illumination, with ray-traced options on Vulkan and HDR output. M4.5 brings more visuals for
+      modders, and M5 the supporting systems, bots included. Progress lives on the
+      <a href="https://rizilla-og.github.io/OPtech2/roadmap.html">roadmap</a>.</p>
+  </section>
+</div>
+
+</body>
+</html>

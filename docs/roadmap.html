@@ -157,15 +157,15 @@
 
     <ol class="roadmap">
       <li class="milestone next">
-        <span class="id">M3</span><h3>Multi-threaded renderer and presentation</h3><span class="status">IN PROGRESS · 10 / 18</span>
+        <span class="id">M3</span><h3>Multi-threaded renderer and presentation</h3><span class="status">IN PROGRESS · 14 / 19</span>
         <p>Two renderers from here on: <strong>Vulkan</strong>, the flagship that gets every modern feature, and
           <strong>OpenGL 3</strong> for wide compatibility. One frontend on its own thread feeds both, after the Doom 3 BFG
           design; Vulkan is rebuilt first. Then modern display options and a new video menu.</p>
         <p class="note">On <code>main</code>, coming in the next preview: the old renderers are retired, the in-game editor
           runs on Vulkan, Vulkan keeps the world on the GPU (Call of the Machine's mgu2m1 went from 36 to about 1000 fps),
           a frame pacer, FreeSync-aware caps, AMD Anti-Lag 2, render scale with AMD FSR 1 on both renderers, SMAA, cel
-          shading, and the new video menu.</p>
-        <div class="bar" aria-label="10 of 18 tasks done"><i style="width:56%"></i></div>
+          shading, the new video menu, effect shaders, damage numbers, monster bars and toon explosions.</p>
+        <div class="bar" aria-label="14 of 19 tasks done"><i style="width:74%"></i></div>
       </li>
     </ol>
 
@@ -204,11 +204,12 @@
         </ul>
       </div>
       <div class="task-group">
-        <h3>For q2arpg <span>0 / 3</span></h3>
+        <h3>For q2arpg <span>4 / 4</span></h3>
         <ul class="tasks">
-          <li>Effect shaders on any model: dissolve, frozen and frosted, burning, shock, hologram, ghost; picked by the game per entity, defined in text files</li>
-          <li>Damage numbers and world-space text drawn by the engine: any number per frame, each at its own spot, exact values, optionally hidden behind walls, styles in a text file</li>
-          <li>Borderlands-style monster bars: health and shield bars on every monster in sight within range, the full plate on the one aimed at; monsters that have aggroed keep theirs behind walls</li>
+          <li class="done">Effect shaders on any model, picked by the game per entity with a strength and colour: dissolve, frozen, burning, shock, hologram, ghost, glow, paint, a shield bubble and its break (built in; effects defined by mods come later)</li>
+          <li class="done">Damage numbers and world-space text drawn by the engine: any number per frame, each at its own spot, exact values, optionally hidden behind walls, styles in a text file</li>
+          <li class="done">Borderlands-style monster bars: health and shield bars on every monster in sight within range, the full plate on the one aimed at; monsters that have aggroed keep theirs behind walls</li>
+          <li class="done">Toon explosions: a banded fireball, streaks, debris and a flash, coloured by the game (q2arpg's element blasts); the classic preset keeps Quake's</li>
         </ul>
       </div>
     </div>

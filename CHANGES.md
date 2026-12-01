@@ -9,6 +9,10 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **Site: "How it works" page,** a flow chart from a game tick to the display (game thread, client, M3's
+  frontend and backend threads) beside how Quake II did it; M3 progress with effect shaders, explosions, damage
+  numbers and monster bars, and their screenshots; roadmap at 14 of 19.
+
 - **Coloured explosions: server extension 7 `Explosion(origin, type, color, scale)`.** A game sets off an
   explosion of a temp entity type (its sound and model) in a colour and size: the fireball's bands, streaks and
   light follow the colour (q2arpg's element blasts: shock blue, corrosive green, cryo ice). Sent as `svc_explosion`

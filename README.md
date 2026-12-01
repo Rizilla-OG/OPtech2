@@ -57,7 +57,7 @@ Early days. Each milestone builds on the formats the one before it settles. The 
 | **M0 Foundation**: one-command build, screenshot regression check, benchmark | Done |
 | **M1 Remove limits**: 60 Hz server tick, 8192 entities, maps past +-4096 units (extended QBSP, BSPX lightmaps), packet splitting, IQM models, true-color textures, more sound formats, saves that load across builds | Done |
 | **M2 Modding and gameplay systems** | Done: released as `m2` |
-| **M3 Multi-threaded renderer and presentation**: Vulkan (flagship) and OpenGL 3 drawn from a threaded frontend (after Doom 3 BFG), Vulkan's speed on big maps, frame pacing, FreeSync-aware caps, FSR 1, a new video menu | In progress: 10 of 16 (on `main`, not in a download yet) |
+| **M3 Multi-threaded renderer and presentation**: Vulkan (flagship) and OpenGL 3 drawn from a threaded frontend (after Doom 3 BFG), Vulkan's speed on big maps, frame pacing, FreeSync-aware caps, FSR 1, a new video menu, effect shaders and toon explosions | In progress: 14 of 19 (on `main`, not in a download yet) |
 | **M3.5 Temporal image quality**: TAA, AMD FSR 2/3 upscaling, FSR 3 frame generation on Vulkan | Planned |
 | **M4 Lighting and shadows**: materials, per-pixel lights, shadow maps, optional ray tracing, HDR, a light editor; lightmaps stay as the low-end option | Planned |
 | **M5 Supporting systems**: hot reload of everything, Steam Workshop from the editor, replays, one-click game packaging, sound occlusion and reverb, large outdoor spaces, a Blender pipeline, bots for the re-release | Planned |
@@ -100,6 +100,13 @@ What M3 has so far (on `main`, coming in the next preview):
 - **A new video menu:** five pages, presets from low to ultra plus classic, a help line on every option,
   and options that can't work right now shown dimmed with the reason.
 - **The in-game editor runs on Vulkan** as well as OpenGL 3.
+- **Effect shaders on any model**, picked by the game with net fields: frozen, burning, shock, dissolve,
+  hologram, ghost, glow, paint, and a shield bubble that shatters (see the wiki's Net Fields page).
+- **Damage numbers and world text** drawn by the engine, styled in `worldtext.txt`.
+- **Toon explosions** (`cl_explosion_fx`): a banded fireball, streaks, debris and a flash; games can colour
+  them (server extension 7).
+- **For q2arpg:** its elements on monsters, dissolving corpses, Borderlands-style monster bars, loot glowing
+  by rarity, painted chests, shield bubbles and element-coloured blasts.
 
 ## Build
 
@@ -245,6 +252,7 @@ advanced) and presets; the same settings are cvars:
 | `r_sharpen` | AMD contrast adaptive sharpening, 0 off to 1 |
 | `r_smaa` | SMAA anti-aliasing on the finished image (on by default) |
 | `r_celshading`, `r_cel_outline`, `r_cel_bands` | cel shading: on, line width, light steps |
+| `cl_explosion_fx` | toon fireball explosions (on); 0 keeps Quake's |
 
 AMD FidelityFX FSR 1 and SMAA are MIT licensed; their shader code is in `stuff/shaders` with their licences.
 

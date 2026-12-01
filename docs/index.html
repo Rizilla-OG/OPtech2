@@ -27,6 +27,7 @@
   <div class="buttons">
     <a class="btn primary" href="https://github.com/Rizilla-OG/OPtech2/releases/tag/m2">Download M2</a>
     <a class="btn ghost" href="roadmap.html">Roadmap</a>
+    <a class="btn ghost" href="how-it-works.html">How it works</a>
     <a class="btn ghost" href="news.html">M0 to M2 news</a>
     <a class="btn ghost" href="https://github.com/Rizilla-OG/OPtech2">View on GitHub</a>
   </div>
@@ -68,12 +69,12 @@
           language, and achievements.</p>
       </li>
       <li class="milestone next">
-        <span class="id">M3</span><h3>Multi-threaded renderer</h3><span class="status">IN PROGRESS · 10 / 18</span>
+        <span class="id">M3</span><h3>Multi-threaded renderer</h3><span class="status">IN PROGRESS · 14 / 19</span>
         <p>Vulkan as the flagship and OpenGL 3 for compatibility, both drawn from a frontend on its own thread
           (after the Doom 3 BFG design). Done so far: Vulkan's speed on big maps, frame pacing, FreeSync-aware caps,
-          AMD Anti-Lag 2, FSR 1, SMAA, cel shading with hand-drawn line work, a new video menu and a new menu look.
-          Still to come: the threaded renderer itself, and effect shaders, damage numbers and Borderlands-style
-          monster bars for q2arpg.</p>
+          AMD Anti-Lag 2, FSR 1, SMAA, cel shading with hand-drawn line work, a new video menu and a new menu look,
+          effect shaders, damage numbers, Borderlands-style monster bars and toon explosions for q2arpg.
+          Still to come: the threaded renderer itself.</p>
       </li>
       <li class="milestone later">
         <span class="id">M3.5</span><h3>Temporal image quality</h3><span class="status">PLANNED</span>
@@ -142,8 +143,66 @@
           a prompt, sliders as rows of blocks, an info box with each setting's help and console variable, and a bar
           with the keys and the renderer, resolution and frame rate. In Share Tech Mono.</p>
       </div>
+      <div class="feature">
+        <h3>Effect shaders</h3>
+        <p>A game picks a look for any model: frozen, burning, shock, dissolving, hologram, ghost, a glow, a paint
+          colour, or a shield bubble of glowing hex cells that floats off the body and shatters when it breaks.
+          q2arpg puts its elements on monsters, dissolves corpses, glows loot in its rarity's colour and paints its
+          red and white chests.</p>
+      </div>
+      <div class="feature">
+        <h3>Toon explosions</h3>
+        <p>A banded fireball, white-hot through yellow and orange to smoke, with bright streaks bursting out, dark
+          debris, hot sparks and a hard flash. A game can colour them: q2arpg's shock blasts go blue, corrosive
+          green, cryo ice. The classic preset keeps Quake's.</p>
+      </div>
+      <div class="feature">
+        <h3>Damage numbers and monster bars</h3>
+        <p>Exact damage floats over what you hit, coloured by kind, hidden behind walls. In q2arpg every monster in
+          sight shows its health and shield bars, Borderlands style, and the one you aim at its full plate.</p>
+      </div>
     </div>
     <div class="gallery" style="margin-top:16px">
+      <figure class="wide">
+        <a href="assets/img/m3-loot-glow.jpg"><img src="assets/img/m3-loot-glow.jpg" width="1600" height="900" loading="lazy"
+          alt="q2arpg: a pile of guns glowing green, blue, purple and orange by rarity, with rarity beams rising from it"></a>
+        <figcaption>q2arpg: a loot pile glowing by rarity (Vulkan, cel shaded).</figcaption>
+      </figure>
+      <figure class="wide">
+        <a href="assets/img/m3-explosion-elements.jpg"><img src="assets/img/m3-explosion-elements.jpg" width="1920" height="328" loading="lazy"
+          alt="Four toon explosions: orange fire, blue shock, green corrosive and icy cyan cryo, each with streaks"></a>
+        <figcaption>q2arpg's element blasts: fire, shock, corrosive, cryo.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/m3-explosion.jpg"><img src="assets/img/m3-explosion.jpg" width="1280" height="356" loading="lazy"
+          alt="A rocket explosion as a banded fireball with yellow streaks, on Vulkan and OpenGL 3"></a>
+        <figcaption>A rocket's toon explosion, Vulkan and OpenGL 3.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/m3-shield.jpg"><img src="assets/img/m3-shield.jpg" width="880" height="300" loading="lazy"
+          alt="A soldier inside a cage of glowing blue hex cells, then the cage breaking apart"></a>
+        <figcaption>The shield bubble, and breaking (Vulkan, OpenGL 3).</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/m3-monster-bars.jpg"><img src="assets/img/m3-monster-bars.jpg" width="1280" height="360" loading="lazy"
+          alt="q2arpg: three monsters with health and shield bars over their heads, one with a level plate"></a>
+        <figcaption>q2arpg: Borderlands-style bars on every monster in sight.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/m3-chests.jpg"><img src="assets/img/m3-chests.jpg" width="1080" height="252" loading="lazy"
+          alt="q2arpg: a loot chest painted solid red with a white chest behind it, on Vulkan and OpenGL 3"></a>
+        <figcaption>q2arpg: red and white chests, painted their colour.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/m3-damage-numbers.jpg"><img src="assets/img/m3-damage-numbers.jpg" width="1600" height="322" loading="lazy"
+          alt="q2arpg: damage numbers floating over a soldier as he is shot, white for health and blue for shield"></a>
+        <figcaption>q2arpg: damage numbers drawn by the engine (white health, blue shield).</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/m3-model-fx.jpg"><img src="assets/img/m3-model-fx.jpg" width="1890" height="466" loading="lazy"
+          alt="A soldier frozen, burning, with shock arcs, dissolving, as a hologram and as a ghost"></a>
+        <figcaption>Frozen, burning, shock, dissolve, hologram, ghost.</figcaption>
+      </figure>
       <figure class="wide">
         <a href="assets/img/m3-cel-lines.jpg"><img src="assets/img/m3-cel-lines.jpg" width="1400" height="875" loading="lazy"
           alt="Four views of base1: outlines only; plus corner lines; plus wobbly pen lines; with dark brown ink"></a>
@@ -185,8 +244,6 @@
       <li><strong>The threaded renderer:</strong> one shared frontend for both renderers, everything through a command
         list, uploads queued for the backend, the backend on its own thread with double buffers (huge maps cost
         nothing extra), a job system for culling, animation and particles, and a single-thread switch for debugging.</li>
-      <li><strong>For q2arpg:</strong> effect shaders on any model (frozen, burning, shock, dissolving), engine damage
-        numbers and world text, and Borderlands-style health and shield bars on every monster in sight.</li>
     </ul>
   </div>
 </section>
@@ -436,6 +493,7 @@ instead of the game library (shells, linked models, flares), to compare the two.
   <div class="wrap">
     <nav>
       <a href="roadmap.html">Roadmap</a>
+      <a href="how-it-works.html">How it works</a>
       <a href="news.html">M0 to M2 news</a>
       <a href="https://github.com/Rizilla-OG/OPtech2">GitHub</a>
       <a href="https://github.com/Rizilla-OG/OPtech2/blob/main/CHANGES.md">Changes</a>
