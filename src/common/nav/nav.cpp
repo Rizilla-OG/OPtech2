@@ -34,6 +34,7 @@
 #include <vector>
 #include <atomic>
 #include <thread>
+#include <mutex>
 
 #include "recast/Recast/Include/Recast.h"
 #include "recast/Detour/Include/DetourCommon.h"
@@ -265,6 +266,10 @@ class NavContext : public rcContext
 	{
 		if (category == RC_LOG_ERROR)
 		{
+			/* optech2: tiles build on several threads; one at a time into the console */
+			static std::mutex log_mutex;
+			std::lock_guard<std::mutex> lock(log_mutex);
+
 			Com_Printf("nav: %s\n", message);
 		}
 	}

@@ -175,6 +175,23 @@ GL3_FreeStaticWorld(void)
 		return;
 	}
 
+	/* optech2: forget them in the bind cache too, or a new buffer given the
+	   same name would never be bound */
+	if (gl3state.currentVBO == gl3state.vboStatic)
+	{
+		gl3state.currentVBO = 0;
+	}
+
+	if (gl3state.currentEBO == gl3state.eboStatic)
+	{
+		gl3state.currentEBO = 0;
+	}
+
+	if (gl3state.currentVAO == gl3state.vaoStatic)
+	{
+		GL3_BindVAO(0);
+	}
+
 	glDeleteBuffers(1, &gl3state.eboStatic);
 	glDeleteBuffers(1, &gl3state.vboStatic);
 	glDeleteVertexArrays(1, &gl3state.vaoStatic);

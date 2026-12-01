@@ -21,13 +21,26 @@
 
 #include "header/local.h"
 
+/* optech2: how many extensions the device lists (0 when it can't list them) */
+static uint32_t
+deviceExtensionCount(VkPhysicalDevice physicalDevice)
+{
+	uint32_t count = 0;
+
+	if (vkEnumerateDeviceExtensionProperties(physicalDevice, NULL, &count, NULL) != VK_SUCCESS)
+	{
+		return 0;
+	}
+
+	return count;
+}
+
 /* internal helper */
 static qboolean
 deviceExtensionsSupported(const VkPhysicalDevice *physicalDevice, const char *extensionName)
 {
-	uint32_t availableExtCount = 0;
+	uint32_t availableExtCount = deviceExtensionCount(*physicalDevice);
 	qboolean vk_extension_available = false;
-	VK_VERIFY(vkEnumerateDeviceExtensionProperties(*physicalDevice, NULL, &availableExtCount, NULL));
 
 	if (availableExtCount > 0)
 	{
@@ -94,9 +107,6 @@ getBestPhysicalDevice(const VkPhysicalDevice *devices, int preferredIdx,
 			uint32_t presentModesCount = 0;
 
 			// check if requested device extensions are present
-			/* optech2: cppcheck's normal level can't see the Vulkan loader fill in the
-			   extension count, so it takes this as always true */
-			// cppcheck-suppress knownConditionTrueFalse
 			if (!deviceExtensionsSupported(&devices[i], VK_KHR_SWAPCHAIN_EXTENSION_NAME))
 			{
 				// no required extensions? try next device

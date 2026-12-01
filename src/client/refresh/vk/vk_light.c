@@ -150,7 +150,9 @@ Vk_UpdateDynamicLights(void)
 		sizeof(vkUniDynLight_t) * VK_MAX_DLIGHTS, &vk_dlightUboOffset,
 		&vk_dlightUboDescriptorSet);
 
-	num_dlights = r_dynamic->value ? r_newrefdef.num_dlights : 0;
+	/* optech2: with r_flashblend the lights are drawn as glow blobs only; the
+	   shader would light the walls as well, each light twice */
+	num_dlights = (r_dynamic->value && !r_flashblend->value) ? r_newrefdef.num_dlights : 0;
 
 	if (num_dlights > VK_MAX_DLIGHTS)
 	{

@@ -9,6 +9,14 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **Fixes from the second M3 code review.** Vulkan with `r_flashblend 1` lit walls twice (the glow blob and the
+  shader); the shader now leaves them to the blob. Navigation tiles built in parallel could print Recast errors at
+  the same moment; they take turns now. A beam or shadow light in no visible cluster (a light inside a ceiling
+  fixture) was never sent; the cluster at its origin decides now, and inside solid it's sent. Configs from
+  m3-preview-1 kept `cl_update_previews 1` (its old default) so a full release would still report previews; it's
+  set back to "follow the build" once. World text for one player stays out of server demos. OpenGL 3 forgot to
+  clear its bind cache when it freed the static world. Vulkan waits for the GPU once, not once per model, when a map
+  change frees hundreds of models. The Vulkan device check is restructured instead of hiding a cppcheck finding.
 - **Site, README and wiki: GPU models and lights.** The speed sections, `r_gpumodels`, the formatting and the faster
   hook; a CPU-vs-GPU comparison shot. `tools/code_stats.py` leaves out changes to spacing alone, so the tree-wide
   formatting doesn't count as new code.

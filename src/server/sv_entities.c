@@ -774,6 +774,18 @@ SV_BuildClientFrame(client_t *client)
 						continue;
 					}
 				}
+				else if (ent->num_clusters == 0)
+				{
+					/* optech2: in no visible cluster (a light inside a ceiling
+					   fixture): the cluster at its origin decides; inside solid
+					   there too, it's sent rather than lost */
+					l = CM_LeafCluster(CM_PointLeafnum(ent->s.origin));
+
+					if ((l >= 0) && !(((l >> 3) < phs_size) && (clientphs[l >> 3] & (1 << (l & 7)))))
+					{
+						continue;
+					}
+				}
 				else
 				{
 					for (i = 0; i < ent->num_clusters; i++)

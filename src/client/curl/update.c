@@ -386,6 +386,19 @@ CL_Update_Init(void)
 {
 	cl_update_check = Cvar_Get("cl_update_check", "1", CVAR_ARCHIVE);
 	cl_update_previews = Cvar_Get("cl_update_previews", "-1", CVAR_ARCHIVE);
+
+	/* optech2: m3-preview-1 defaulted this to 1 and saved it, so every config
+	   from it says 1 whether the player chose it or not; once, set such a 1
+	   back to -1 (follow the build). cl_update_migrated remembers it's done. */
+	if (!Cvar_Get("cl_update_migrated", "0", CVAR_ARCHIVE)->value)
+	{
+		if (cl_update_previews->value == 1)
+		{
+			Cvar_Set("cl_update_previews", "-1");
+		}
+
+		Cvar_Set("cl_update_migrated", "1");
+	}
 	Cvar_Get("cl_update_found", "0", CVAR_NOSET);
 	Cvar_Get("cl_update_version", "", CVAR_NOSET);
 	Cmd_AddCommand("update_open", Update_Open_f);

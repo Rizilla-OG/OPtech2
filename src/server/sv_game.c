@@ -601,7 +601,8 @@ SV_WorldText(int player, const float *origin, const char *text, const char *styl
 
 	VectorCopy(origin, spot);
 
-	if (svs.demofile)
+	/* optech2: text for one player stays out of the demo, which every viewer sees */
+	if (svs.demofile && (player < 0))
 	{
 		MSG_WriteByte(&svs.demo_multicast, svc_worldtext);
 		MSG_WritePos(&svs.demo_multicast, spot, PROTOCOL_VERSION);

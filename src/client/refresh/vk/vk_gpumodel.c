@@ -78,6 +78,9 @@ typedef struct
 VkDescriptorSetLayout vk_gpuModelDescSetLayout = VK_NULL_HANDLE;
 static VkDescriptorPool gpumodel_pool = VK_NULL_HANDLE;
 static cvar_t *r_gpumodels;
+/* no GPU model drawn since the last wait for the device: freeing more needs no new wait
+   (a map change frees hundreds at once) */
+static qboolean gpumodel_idle;
 
 void
 Vk_GpuModel_Init(void)
@@ -138,7 +141,12 @@ Vk_GpuModel_Free(model_t *mod)
 	if (gpu->usable)
 	{
 		/* frames in flight may still draw it */
-		vkDeviceWaitIdle(vk_device.logical);
+		if (!gpumodel_idle)
+		{
+			vkDeviceWaitIdle(vk_device.logical);
+			gpumodel_idle = true;
+		}
+
 		vkFreeDescriptorSets(vk_device.logical, gpumodel_pool, 1, &gpu->descriptorSet);
 		QVk_FreeBuffer(&gpu->vertices);
 		QVk_FreeBuffer(&gpu->indices);
@@ -484,6 +492,7 @@ Vk_GpuModel_Draw(entity_t *entity, model_t *mod, const dmdx_t *hdr, image_t *ski
 		return false;
 	}
 
+	gpumodel_idle = false;
 	backlerp = entity->backlerp;
 	frontlerp = 1.0f - backlerp;
 	frame = (const daliasxframe_t *)((const byte *)hdr + hdr->ofs_frames + entity->frame * hdr->framesize);
