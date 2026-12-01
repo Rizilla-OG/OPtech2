@@ -295,6 +295,8 @@ Mod_LoadSetSurfaceLighting(byte *lightdata, int size, msurface_t *out,
 		out->styles[i] = styles[i];
 	}
 
+	out->dyn_built = false; /* optech2: no copy on Vulkan's dynamic lightmap page yet */
+
 	if (lightofs == -1 || lightdata == NULL || lightofs >= size)
 	{
 		out->samples = NULL;

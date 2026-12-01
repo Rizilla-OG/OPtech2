@@ -30,6 +30,7 @@
 #include "header/local.h"
 
 int c_visible_textures;
+static unsigned R_SurfaceLightmap(msurface_t *surf); /* optech2 */
 static vec3_t modelorg; /* relative to viewpoint */
 msurface_t *r_alpha_surfaces;
 
@@ -693,8 +694,6 @@ DrawLightmappedChains(const entity_t *currententity)
 
 		for (s = image->texturechain; s; s = s->texturechain)
 		{
-			int map;
-			qboolean is_dynamic = false;
 			unsigned lmtex;
 			float sscroll, tscroll;
 			const mpoly_t *p;
@@ -709,60 +708,9 @@ DrawLightmappedChains(const entity_t *currententity)
 				continue;
 			}
 
-			lmtex = s->lightmaptexturenum;
-
-			/* check for a light style that changed since the lightmap was
-			   built, dynamic lights are applied by the shader */
-			for (map = 0; map < MAXLIGHTMAPS && s->styles[map] != 255; map++)
-			{
-				if (r_newrefdef.lightstyles[s->styles[map]].white !=
-						s->cached_light[map])
-				{
-					if (r_dynamic->value &&
-						!(s->texinfo->flags &
-							(SURF_SKY | SURF_TRANSPARENT | SURF_WARP)))
-					{
-						is_dynamic = true;
-					}
-
-					break;
-				}
-			}
-
-			if (is_dynamic)
-			{
-				int smax, tmax, size, dlightframe;
-				byte *temp;
-
-				smax = (s->extents[0] >> s->lmshift) + 1;
-				tmax = (s->extents[1] >> s->lmshift) + 1;
-
-				size = smax * tmax * LIGHTMAP_BYTES;
-				temp = R_GetTemporaryLMBuffer(size);
-
-				/* R_BuildLightMap bakes the dynamic lights of a marked
-				   surface in, which the shader already applies */
-				dlightframe = s->dlightframe;
-				s->dlightframe = -1;
-				R_BuildLightMap(s, temp, smax * 4,
-						&r_newrefdef, r_modulate->value, NULL, NULL);
-				s->dlightframe = dlightframe;
-
-				if (map < MAXLIGHTMAPS && (s->styles[map] >= 32 || s->styles[map] == 0))
-				{
-					R_SetCacheState(s, &r_newrefdef);
-					lmtex = s->lightmaptexturenum;
-				}
-				else
-				{
-					lmtex = s->lightmaptexturenum + DYNLIGHTMAP_OFFSET;
-				}
-
-				QVk_UpdateTextureData(
-						&vk_state.lightmap_textures[lmtex],
-						(byte*)temp, s->light_s, s->light_t,
-						smax, tmax);
-			}
+			/* optech2: a changed light style rebuilds its lightmap first (shared
+			   with the other paths) */
+			lmtex = R_SurfaceLightmap(s);
 
 			/* lightmap changed — flush current batch and rebind */
 			if (lmtex != lastLmtex)
@@ -891,6 +839,29 @@ DrawTextureChains(const entity_t *currententity)
 	}
 }
 
+/* optech2: the surface's copy on the dynamic lightmap page was built with
+   today's style values */
+static qboolean
+R_DynamicLightmapCurrent(const msurface_t *surf)
+{
+	int n;
+
+	if (!surf->dyn_built || (surf->dyn_modulate != r_modulate->value))
+	{
+		return false;
+	}
+
+	for (n = 0; n < MAXLIGHTMAPS && surf->styles[n] != 255; n++)
+	{
+		if (r_newrefdef.lightstyles[surf->styles[n]].white != surf->dyn_cached_light[n])
+		{
+			return false;
+		}
+	}
+
+	return true;
+}
+
 /* optech2 (M3): the lightmap page a surface draws with this frame; a light
    style that changed since its lightmap was built rebuilds it first */
 static unsigned
@@ -918,8 +889,18 @@ R_SurfaceLightmap(msurface_t *surf)
 
 	if (is_dynamic)
 	{
+		const qboolean onDynamicPage = !(map < MAXLIGHTMAPS && (surf->styles[map] >= 32 || surf->styles[map] == 0));
 		int smax, tmax, size, dlightframe;
 		byte *temp;
+
+		/* optech2: an animated style (flicker, pulse: 1-31) draws from the
+		   surface's own spot on the dynamic page; it used to be rebuilt and
+		   uploaded every frame, though styles change only 10 times a second.
+		   Rebuild it only when a style's value has changed since. */
+		if (onDynamicPage && R_DynamicLightmapCurrent(surf))
+		{
+			return surf->lightmaptexturenum + DYNLIGHTMAP_OFFSET;
+		}
 
 		smax = (surf->extents[0] >> surf->lmshift) + 1;
 		tmax = (surf->extents[1] >> surf->lmshift) + 1;
@@ -935,7 +916,7 @@ R_SurfaceLightmap(msurface_t *surf)
 			&r_newrefdef, r_modulate->value, NULL, NULL);
 		surf->dlightframe = dlightframe;
 
-		if (map < MAXLIGHTMAPS && (surf->styles[map] >= 32 || surf->styles[map] == 0))
+		if (!onDynamicPage)
 		{
 			R_SetCacheState(surf, &r_newrefdef);
 
@@ -943,6 +924,15 @@ R_SurfaceLightmap(msurface_t *surf)
 		}
 		else
 		{
+			int n;
+
+			for (n = 0; n < MAXLIGHTMAPS && surf->styles[n] != 255; n++)
+			{
+				surf->dyn_cached_light[n] = r_newrefdef.lightstyles[surf->styles[n]].white;
+			}
+
+			surf->dyn_modulate = r_modulate->value;
+			surf->dyn_built = true;
 			lmtex = surf->lightmaptexturenum + DYNLIGHTMAP_OFFSET;
 		}
 

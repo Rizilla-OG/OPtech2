@@ -9,6 +9,11 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **Flickering lights cost far less on Vulkan.** A surface lit by an animated light style (flicker, pulse, strobe)
+  had its lightmap rebuilt and uploaded every frame, though light styles change only 10 times a second. Now it's
+  rebuilt only when one of its styles has changed; the picture is the same frame for frame. In q2arpg's opening
+  room the CPU's work per frame fell by more than a third (light map building was the top item, 13% of the frame;
+  now it no longer shows). Dynamic lights were already drawn per pixel by the shader.
 - **Models animate on the GPU (Vulkan and OpenGL 3).** Each model's frames, and the skinning weights of MD5 and IQM
   models, go to the GPU once, the first time the model is drawn (OpenGL 3 keeps them in texture buffers); the vertex
   shader blends the frames or skins the vertex there. Each frame the CPU now only sends a small block per model, plus

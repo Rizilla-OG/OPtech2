@@ -277,6 +277,11 @@ typedef struct msurface_s
 
 	/* unused in gl* renders */
 	float	cached_light[MAXLIGHTMAPS];       /* values currently used in lightmap */
+	/* optech2: Vulkan: the light style values (and modulate) its copy on the
+	   dynamic lightmap page was built with; dyn_built 0 until it has one */
+	float dyn_cached_light[MAXLIGHTMAPS];
+	float dyn_modulate;
+	qboolean dyn_built;
 
 	/* used in soft only */
 	struct msurface_s	*nextalphasurface;
