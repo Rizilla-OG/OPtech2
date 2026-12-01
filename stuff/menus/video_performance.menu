@@ -35,7 +35,7 @@
 "type" "toggle"
 "label" "AMD Anti-Lag 2"
 "cvar" "vk_antilag"
-"status" "the driver times the frame so your input reaches the screen sooner"
+"status" "input reaches the screen sooner; the renderer then runs on one thread"
 "disabled" "lua:no_antilag"
 "disabled_status" "Vulkan on an AMD driver that has Anti-Lag 2 only"
 }

@@ -251,7 +251,7 @@ advanced) and presets; the same settings are cvars:
 | `vid_maxfps` | frame cap; 0 (default) automatic: the refresh rate, a few under it with `vid_vrr 1` |
 | `vid_vrr` | 1: the display is FreeSync or G-Sync |
 | `vid_maxfps_background` | frame cap while the window isn't in front (30) |
-| `vk_antilag` | AMD Anti-Lag 2 on Vulkan, where the driver has it (on) |
+| `vk_antilag` | AMD Anti-Lag 2 on Vulkan, where the driver has it (off; on draws single threaded) |
 | `r_renderscale` | draw the 3D view at this fraction (0.25 to 1) and scale it up |
 | `r_upscaler` | 1 AMD FSR 1 (default), 0 nearest (big square pixels) |
 | `r_sharpen` | AMD contrast adaptive sharpening, 0 off to 1 |

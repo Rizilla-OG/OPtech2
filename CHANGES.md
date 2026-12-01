@@ -16,7 +16,8 @@ changes were made, with new things first and fixes after. The upstream history i
   thread (files, memory, cvars, commands, screenshots) runs on the main thread, its prints are passed on, and an
   error in it ends the frame and is raised on the main thread. Changing a cvar the renderer reads, and running a
   renderer command, wait for the thread first. The new `r_threaded` cvar (default 1) turns it off; the software
-  renderer, and Vulkan with AMD Anti-Lag 2 on (`vk_antilag`), always draw on the main thread. OpenGL 3
+  renderer, and Vulkan with AMD Anti-Lag 2 on, always draw on the main thread; `vk_antilag` now defaults
+  to 0 (off), so Vulkan is threaded by default too, and the menu says what turning it on costs. OpenGL 3
   screenshots read the screen where the frame is drawn and write the file on the main thread. Every test shot is
   identical threaded and not; demo1's timedemo runs 8 to 18% faster. Renderer API 19.
 - **M3: the client only reaches the renderer directly at known sync points.** Map registration, picture and
