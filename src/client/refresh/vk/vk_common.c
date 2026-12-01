@@ -1639,6 +1639,9 @@ CreatePipelines(void)
 	vk_drawSpriteFlaresPipeline.blendOpts.dstColorBlendFactor = VK_BLEND_FACTOR_ONE;
 	vk_drawSpriteFlaresPipeline.blendOpts.srcAlphaBlendFactor = VK_BLEND_FACTOR_ONE;
 	vk_drawSpriteFlaresPipeline.blendOpts.dstAlphaBlendFactor = VK_BLEND_FACTOR_ONE;
+	/* optech2: a glow adds light and hides nothing: no depth, or cel shading's
+	   depth-edge outline draws the flare's whole square */
+	vk_drawSpriteFlaresPipeline.depthWriteEnable = VK_FALSE;
 	QVk_CreatePipeline(&vk_samplerDescSetLayout, 1, &vertInfoRGB_RG, &vk_drawSpriteFlaresPipeline, &vk_renderpasses[RP_WORLD], shaders, 2);
 	QVk_DebugSetObjectName((uint64_t)vk_drawSpriteFlaresPipeline.layout, VK_OBJECT_TYPE_PIPELINE_LAYOUT, "Pipeline Layout: sprite flares");
 	QVk_DebugSetObjectName((uint64_t)vk_drawSpriteFlaresPipeline.pl, VK_OBJECT_TYPE_PIPELINE, "Pipeline: sprite flares");

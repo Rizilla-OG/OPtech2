@@ -24,6 +24,10 @@ changes were made, with new things first and fixes after. The upstream history i
   to 0 (off), so Vulkan is threaded by default too, and the menu says what turning it on costs. OpenGL 3
   screenshots read the screen where the frame is drawn and write the file on the main thread. Every test shot is
   identical threaded and not; demo1's timedemo runs 8 to 18% faster. Renderer API 19.
+- **Fix: flares no longer get a black square around them with cel shading.** Light flares (the PSX maps have
+  dozens, the N64 and mission pack maps some) wrote to the depth buffer as whole squares, so cel shading's outline,
+  which draws where depth jumps, traced the square's edges on Vulkan. Flares only add light, so they no longer
+  write depth, on Vulkan and OpenGL 3.
 - **M3: the client only reaches the renderer directly at known sync points.** Map registration, picture and
   model loading, editor textures and renderer restarts each pass one gate first, where the coming render thread
   will be waited for; nothing else calls the renderer outside the command list. Text widths no longer go

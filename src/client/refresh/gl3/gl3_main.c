@@ -1134,7 +1134,9 @@ GL3_DrawSpriteModel(entity_t *e, const model_t *currentmodel)
 
 	if (e->flags & RF_FLARE)
 	{
-		drawCmd.flags |= DCFlag_Blend | DCFlag_Flare;
+		/* optech2: a glow adds light and hides nothing: no depth, or cel
+		   shading's depth-edge outline draws the flare's whole square */
+		drawCmd.flags |= DCFlag_Blend | DCFlag_Flare | DCFlag_DisableDepthMask;
 
 		GL3_SetDrawCmdShader(&drawCmd, &gl3state.si3Dsprite);
 	}
