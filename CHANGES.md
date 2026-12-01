@@ -9,6 +9,8 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **32-bit Windows builds again.** The frame pacer's high-resolution timer (`CreateWaitableTimerExW`) is looked up at
+  run time: 32-bit MinGW's headers don't declare it. Windows without it falls back to the plain timer, as before.
 - **CI builds again (Linux, Windows MSVC, MinGW, macOS).** The Makefile (what CI and the Windows downloads build
   with) was missing the shared frontend and the GPU model files, and today's thread fixes used GCC's atomic
   builtins, which MSVC lacks; small atomic helpers in `shared.h` now cover both. Downloads built with CMake were fine.

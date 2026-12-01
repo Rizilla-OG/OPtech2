@@ -330,7 +330,16 @@ Sys_Nanosleep(int nanosec)
 
 	if (!timer)
 	{
-		timer = CreateWaitableTimerExW(NULL, NULL, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
+		/* optech2: CreateWaitableTimerExW is looked up at run time: 32-bit MinGW's headers
+		   (an older Windows target) don't declare it, and old Windows doesn't have it */
+		typedef HANDLE(WINAPI * create_timer_ex_t)(LPSECURITY_ATTRIBUTES, LPCWSTR, DWORD, DWORD);
+		const create_timer_ex_t create_timer_ex =
+			(create_timer_ex_t)(void *)GetProcAddress(GetModuleHandleW(L"kernel32.dll"), "CreateWaitableTimerExW");
+
+		if (create_timer_ex)
+		{
+			timer = create_timer_ex(NULL, NULL, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
+		}
 
 		if (!timer)
 		{
