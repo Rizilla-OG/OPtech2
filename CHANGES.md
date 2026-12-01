@@ -16,6 +16,9 @@ changes were made, with new things first and fixes after. The upstream history i
 - **Borderless by default, and the menu pointer follows the desktop cursor.** New installs start borderless
   (`vid_fullscreen 2`); the Fullscreen choices now read windowed / exclusive / borderless. In a window the menu
   pointer sits under the desktop cursor (it used to drift away from it) and the desktop cursor hides over the game.
+- **Software renderer: no crash from text past the screen's edge.** A bitmap character past the left or right edge
+  wrote beyond the screen buffer (rows aren't clipped); such characters are now skipped. Small windows showed it once
+  their text moved to the bitmap font.
 - **The key bindings page has the re-release's binds.** Sections Player, Weapon, Inventory and Multiplayer, adding the
   weapon wheel (`+wheel`), the inventory wheel (`+wheel2`), run / walk, one key per weapon slot (pressing again
   cycles the slot's weapons, as the re-release does), chat, team chat, the scoreboard, and the gestures with point / ping.
