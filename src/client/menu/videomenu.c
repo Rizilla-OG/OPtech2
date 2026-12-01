@@ -570,7 +570,7 @@ VID_MenuInit(void)
 
 	if (!gl_msaa_samples)
 	{
-		gl_msaa_samples = Cvar_Get("r_msaa_samples", "0", CVAR_ARCHIVE);
+		gl_msaa_samples = Cvar_Get("r_msaa_samples", "4", CVAR_ARCHIVE); /* optech2: 4x, as the high preset */
 	}
 
 	s_opengl_menu.x = viddef.width * 0.50;

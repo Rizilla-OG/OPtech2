@@ -875,7 +875,26 @@ IN_Update(void)
 				}
 				else if (cls.key_dest == key_menu)
 				{
-					Menu_MouseMove(event.motion.xrel, event.motion.yrel); /* optech2: the menu pointer */
+					SDL_Window *motion_window = SDL_GetWindowFromID(event.motion.windowID);
+
+					if (motion_window && !SDL_GetWindowRelativeMouseMode(motion_window))
+					{
+						/* optech2: a free desktop cursor (windowed): the menu pointer sits
+						   right under it. Adding up moves drifted away from it */
+						int window_width = 0, window_height = 0;
+
+						SDL_GetWindowSize(motion_window, &window_width, &window_height);
+
+						if (window_width > 0 && window_height > 0)
+						{
+							Menu_SetPointer(event.motion.x * viddef.width / window_width,
+								event.motion.y * viddef.height / window_height);
+						}
+					}
+					else
+					{
+						Menu_MouseMove(event.motion.xrel, event.motion.yrel); /* optech2: the menu pointer */
+					}
 				}
 				break;
 
@@ -1227,6 +1246,27 @@ IN_Update(void)
 	// calling GLimp_GrabInput() each frame is a bit ugly but simple and should work.
 	// The called SDL functions return after a cheap check, if there's nothing to do.
 	GLimp_GrabInput(want_grab);
+
+	/* optech2: the menu draws its own pointer; over a free (windowed) desktop
+	   cursor it hides the desktop's, so only one shows */
+	{
+		static qboolean desktop_cursor_hidden;
+		const qboolean hide_desktop_cursor = (cls.key_dest == key_menu) && !want_grab && !Editor_Active();
+
+		if (hide_desktop_cursor != desktop_cursor_hidden)
+		{
+			if (hide_desktop_cursor)
+			{
+				SDL_HideCursor();
+			}
+			else
+			{
+				SDL_ShowCursor();
+			}
+
+			desktop_cursor_hidden = hide_desktop_cursor;
+		}
+	}
 
 	// We need to save the frame time so other subsystems
 	// know the exact time of the last input events.

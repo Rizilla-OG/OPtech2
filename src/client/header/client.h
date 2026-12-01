@@ -712,6 +712,7 @@ const char *M_ServerAddress(int index); /* optech2 */
 void DataMenu_SetStatus(const char *text); /* optech2 */
 qboolean M_SaveSlot(const char *slot, char *comment, size_t size); /* optech2: menu/menu.c */
 void Menu_MouseMove(float dx, float dy); /* optech2: the menu pointer (menu/menustyle.c) */
+void Menu_SetPointer(float x, float y); /* optech2: the menu pointer at a spot (menu/menustyle.c) */
 qboolean DataMenu_Styled(void); /* optech2: the re-release menu look is on */
 
 /* optech2: a key/value pair of a data menu item (menu/datamenu.c, menu_lua.c) */

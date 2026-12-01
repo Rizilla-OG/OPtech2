@@ -9,6 +9,24 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **A new install starts on the High preset.** The video menu showed "custom" on a fresh config because the
+  defaults matched no preset. Now MSAA defaults to 4x (`r_msaa_samples 4`, was 0), GL3's texture filter to
+  trilinear (`gl_texturemode GL_LINEAR_MIPMAP_LINEAR`), and the High preset uses 16x anisotropic filtering (was 8x),
+  the default since earlier today. Existing configs keep their values; pick High once to match.
+- **Borderless by default, and the menu pointer follows the desktop cursor.** New installs start borderless
+  (`vid_fullscreen 2`); the Fullscreen choices now read windowed / exclusive / borderless. In a window the menu
+  pointer sits under the desktop cursor (it used to drift away from it) and the desktop cursor hides over the game.
+- **Software renderer: no crash from text past the screen's edge.** A bitmap character past the left or right edge
+  wrote beyond the screen buffer (rows aren't clipped); such characters are now skipped. Small windows showed it once
+  their text moved to the bitmap font.
+- **The key bindings page has the re-release's binds.** Sections Player, Weapon, Inventory and Multiplayer, adding the
+  weapon wheel (`+wheel`), the inventory wheel (`+wheel2`), run / walk, one key per weapon slot (pressing again
+  cycles the slot's weapons, as the re-release does), chat, team chat, the scoreboard, and the gestures with point / ping.
+- **720p is the smallest listed resolution; small windows use the bitmap font.** The TrueType font turned to mush
+  at 640x480, so the video menu now lists 1280x720 and up (Auto and Custom stay). A window under 720 lines tall
+  (a custom size, an old config) draws menus and the console with Quake's bitmap font, readable at any size.
+- **Vulkan tells the video menu its MSAA limit.** It now sets `vid_msaa_max` from the GPU's sample counts, as GL3
+  does, so the menu's multisampling list and the preset match the hardware (Vulkan showed "custom" without it).
 - **Vulkan is the default renderer.** New installs start on Vulkan (`vid_renderer vk`, was `gl3`); if it can't
   start, OpenGL 3 and then the software renderer are tried, as before.
 - **New installs start sharper and at the desktop's size.** `r_anisotropic` now defaults to 16 (was 4): floors and

@@ -1519,7 +1519,7 @@ Key_Event(int key, qboolean down, qboolean special)
 	{
 		const cvar_t *fullscreen;
 
-		fullscreen = Cvar_Get("vid_fullscreen", "0", CVAR_ARCHIVE);
+		fullscreen = Cvar_Get("vid_fullscreen", "2", CVAR_ARCHIVE); /* optech2: borderless by default */
 
 		if (!fullscreen->value)
 		{

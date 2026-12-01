@@ -297,14 +297,14 @@ R_InitCvar(void)
 	r_modulate = ri.Cvar_Get("r_modulate", "1", CVAR_ARCHIVE);
 	r_shadows = ri.Cvar_Get("r_shadows", "0", CVAR_ARCHIVE);
 	r_dynamic = ri.Cvar_Get("r_dynamic", "1", 0);
-	r_msaa_samples = ri.Cvar_Get("r_msaa_samples", "0", CVAR_ARCHIVE);
+	r_msaa_samples = ri.Cvar_Get("r_msaa_samples", "4", CVAR_ARCHIVE); /* optech2: 4x, as the high preset */
 	r_showtris = ri.Cvar_Get("r_showtris", "0", 0);
 	r_lightmap = ri.Cvar_Get("r_lightmap", "0", 0);
 	r_retexturing = ri.Cvar_Get("r_retexturing", "1", CVAR_ARCHIVE);
 	r_scale8bittextures = ri.Cvar_Get("r_scale8bittextures", "0", CVAR_ARCHIVE);
 	r_scale32bittextures = ri.Cvar_Get("r_scale32bittextures", "0", CVAR_ARCHIVE);
 	r_skeletalanimation = ri.Cvar_Get("r_skeletalanimation", "1", CVAR_ARCHIVE);
-	/* optech2: 4x by default (the medium preset): sharper floors at an angle, almost free */
+	/* optech2: 16x by default (the high preset): sharper floors at an angle, almost free */
 	r_anisotropic = ri.Cvar_Get("r_anisotropic", "16", CVAR_ARCHIVE);
 	/* don't bilerp characters and crosshairs */
 	r_nolerp_list = ri.Cvar_Get("r_nolerp_list", DEFAULT_NOLERP_LIST, CVAR_ARCHIVE);
@@ -317,7 +317,7 @@ R_InitCvar(void)
 	r_fixsurfsky = ri.Cvar_Get("r_fixsurfsky", "0", CVAR_ARCHIVE);
 	/* font should looks good with 8 pixels size */
 	r_ttffont = ri.Cvar_Get("r_ttffont", "Hack-Regular", CVAR_ARCHIVE); /* optech2: shipped in baseq2/fonts; "" = the bitmap font */
-	vid_fullscreen = ri.Cvar_Get("vid_fullscreen", "0", CVAR_ARCHIVE);
+	vid_fullscreen = ri.Cvar_Get("vid_fullscreen", "2", CVAR_ARCHIVE); /* optech2: borderless by default */
 	vid_gamma = ri.Cvar_Get("vid_gamma", "1.0", CVAR_ARCHIVE);
 	viewsize = ri.Cvar_Get("viewsize", "100", CVAR_ARCHIVE);
 	r_znear = ri.Cvar_Get("r_znear", "4", CVAR_ARCHIVE);

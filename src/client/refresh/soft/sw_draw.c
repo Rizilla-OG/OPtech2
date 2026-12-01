@@ -88,6 +88,13 @@ RE_Draw_CharScaled(int x, int y, int c, float scale)
 		return;
 	}
 
+	/* optech2: a character past the left or right edge is skipped: rows have no
+	   clipping, so it wrote past the buffer's end on the last lines */
+	if ((x < 0) || ((x + 8 * (int)scale) > vid_buffer_width))
+	{
+		return;
+	}
+
 	row = c >> 4;
 	col = c & 15;
 

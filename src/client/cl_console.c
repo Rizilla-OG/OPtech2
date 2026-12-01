@@ -49,7 +49,9 @@ Con_TrueTypeFont(void)
 		r_ttffont_cvar = Cvar_Get("r_ttffont", "Hack-Regular", CVAR_ARCHIVE); /* as the renderer registers it */
 	}
 
-	return r_ttffont_cvar && r_ttffont_cvar->string && r_ttffont_cvar->string[0];
+	/* optech2: as the renderer, the bitmap font in a small window */
+	return r_ttffont_cvar && r_ttffont_cvar->string && r_ttffont_cvar->string[0] &&
+		   viddef.height >= FONT_TTF_MIN_HEIGHT;
 }
 
 static int

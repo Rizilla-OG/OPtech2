@@ -575,7 +575,7 @@ GLimp_InitGraphics(int fullscreen, int *pwidth, int *pheight)
 	flags = Glimp_DetermineHighDPISupport(flags);
 
 	/* Mkay, now the hard work. Let's create the window. */
-	const cvar_t *gl_msaa_samples = Cvar_Get("r_msaa_samples", "0", CVAR_ARCHIVE);
+	const cvar_t *gl_msaa_samples = Cvar_Get("r_msaa_samples", "4", CVAR_ARCHIVE); /* optech2: 4x, as the high preset */
 	qboolean msaa_reverted = false; /* optech2: a sample count was refused */
 
 	while (1)
