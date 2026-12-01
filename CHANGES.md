@@ -9,6 +9,8 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **Site: the download section names M3 preview 1.**
+
 - **Update check (Linux and Windows).** A few seconds after start, one request asks GitHub for OpenTech2's
   releases (nothing else is sent; the user agent is just "OpenTech2"). When a newer release is out, the console
   says so and the main menu shows "Update available", which opens its page (`update_open`). It never blocks
