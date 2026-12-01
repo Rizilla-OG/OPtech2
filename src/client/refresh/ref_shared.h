@@ -553,6 +553,17 @@ typedef struct
 
 extern r_view_t r_view;
 
+/* optech2: r_lightlevel (the view weapon's light, sent to the server) is
+   written on the render thread and read by the client on the main thread:
+   stored atomically (CL_FinalizeCmd loads it the same way) */
+extern cvar_t *r_lightlevel;
+
+static inline void
+R_StoreLightLevel(float level)
+{
+	__atomic_store(&r_lightlevel->value, &level, __ATOMIC_RELAXED);
+}
+
 /* optech2: the view's world surfaces as one list: opaque, translucent, sky */
 static inline msurface_t *
 R_ViewSurface(size_t index)

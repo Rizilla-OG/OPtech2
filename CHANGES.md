@@ -9,6 +9,12 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **Two data races fixed, found by a thread sanitizer run (M3).** The view weapon's light level (`r_lightlevel`,
+  sent to the server for the muzzle flash) was written on the render thread while the client read it; both now use
+  atomic stores and loads. The renderers' thread pool marked itself busy with SDL's atomics, which a sanitizer can't
+  see; it now uses the compiler's (same ordering), so the main thread's frontend and the render thread sharing the
+  pool show clean. The sanitizer runs (demos, menus, video restarts, threading switched off and on, a live fight;
+  Vulkan and OpenGL 3) report nothing else in the engine: what's left is inside libxcb and the GPU drivers.
 - **Menu text at 1080p (and some other sizes) is back.** The TrueType font's glyph pages of 512x512 or smaller
   went into the shared picture atlas, where their glyph positions were wrong, so text at those sizes drew nothing:
   at 1920x1080 the video menu's rows were blank, and a long page shrunk to fit at 2560x1440 lost its text. Glyph
