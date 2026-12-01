@@ -561,7 +561,7 @@ extern cvar_t *r_lightlevel;
 static inline void
 R_StoreLightLevel(float level)
 {
-	__atomic_store(&r_lightlevel->value, &level, __ATOMIC_RELAXED);
+	Q_AtomicStoreFloat(&r_lightlevel->value, level);
 }
 
 /* optech2: the view's world surfaces as one list: opaque, translucent, sky */

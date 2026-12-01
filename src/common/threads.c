@@ -98,14 +98,8 @@ typedef SDL_sem pool_sem_t;
    main-thread frontend and its render thread can both ask for the pool; the
    one that finds it busy runs its work inline */
 typedef int pool_atomic_t;
-#define POOL_CAS(a, old, new) Pool_CompareAndSwap(a, old, new)
-#define POOL_SET(a, v) __atomic_store_n(a, v, __ATOMIC_RELEASE)
-
-static int
-Pool_CompareAndSwap(pool_atomic_t *value, int old_value, int new_value)
-{
-	return __atomic_compare_exchange_n(value, &old_value, new_value, false, __ATOMIC_ACQUIRE, __ATOMIC_RELAXED);
-}
+#define POOL_CAS(a, old, new) Q_AtomicCompareAndSwapInt(a, old, new)
+#define POOL_SET(a, v) Q_AtomicStoreInt(a, v)
 
 static SDL_Thread *pool_threads[R_MAX_THREADS];
 static pool_sem_t *pool_start[R_MAX_THREADS];

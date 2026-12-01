@@ -1394,6 +1394,7 @@ REFGL3_OBJS_ := \
 	src/client/refresh/gl3/gl3_lightmap.o \
 	src/client/refresh/gl3/gl3_main.o \
 	src/client/refresh/gl3/gl3_mesh.o \
+	src/client/refresh/gl3/gl3_gpumodel.o \
 	src/client/refresh/gl3/gl3_misc.o \
 	src/client/refresh/gl3/gl3_model.o \
 	src/client/refresh/gl3/gl3_sdl.o \
@@ -1411,6 +1412,7 @@ REFGL3_OBJS_ := \
 	src/client/refresh/files/stb.o \
 	src/client/refresh/files/font.o \
 	src/client/refresh/files/scene.o \
+	src/client/refresh/files/frontend.o \
 	src/client/refresh/files/wal.o \
 	src/client/refresh/files/warp.o \
 	src/common/threads.o \
@@ -1461,6 +1463,7 @@ REFSOFT_OBJS_ := \
 	src/client/refresh/files/stb.o \
 	src/client/refresh/files/font.o \
 	src/client/refresh/files/scene.o \
+	src/client/refresh/files/frontend.o \
 	src/client/refresh/files/wal.o \
 	src/client/refresh/files/warp.o \
 	src/common/threads.o \
@@ -1490,6 +1493,7 @@ REFVK_OBJS_ := \
 	src/client/refresh/vk/vk_light.o \
 	src/client/refresh/vk/vk_lightmap.o \
 	src/client/refresh/vk/vk_mesh.o \
+	src/client/refresh/vk/vk_gpumodel.o \
 	src/client/refresh/vk/vk_model.o \
 	src/client/refresh/vk/vk_pipeline.o \
 	src/client/refresh/vk/vk_smaa.o \
@@ -1513,6 +1517,7 @@ REFVK_OBJS_ := \
 	src/client/refresh/files/stb.o \
 	src/client/refresh/files/font.o \
 	src/client/refresh/files/scene.o \
+	src/client/refresh/files/frontend.o \
 	src/client/refresh/files/wal.o \
 	src/client/refresh/files/warp.o \
 	src/common/threads.o \

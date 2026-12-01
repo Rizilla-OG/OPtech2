@@ -1746,4 +1746,73 @@ void StrList_Print(const strlist_t *sl, void (*printfunc)(const char *fmt, ...))
  */
 int Word_Count(const char *s);
 
+/* optech2: small atomics for values two threads share (the render thread, the
+   renderer's thread pool): GCC and Clang's builtins, which a thread sanitizer
+   understands, and MSVC's Interlocked functions */
+#if defined(_MSC_VER) && !defined(__clang__)
+#include <intrin.h>
+
+static inline void
+Q_AtomicStoreFloat(float *where, float value)
+{
+	long bits;
+
+	memcpy(&bits, &value, sizeof(bits));
+	_InterlockedExchange((volatile long *)where, bits);
+}
+
+static inline float
+Q_AtomicLoadFloat(float *where)
+{
+	const long bits = _InterlockedOr((volatile long *)where, 0);
+	float value;
+
+	memcpy(&value, &bits, sizeof(value));
+	return value;
+}
+
+/* true when *where was old_value and is now new_value */
+static inline qboolean
+Q_AtomicCompareAndSwapInt(int *where, int old_value, int new_value)
+{
+	return _InterlockedCompareExchange((volatile long *)where, new_value, old_value) == old_value;
+}
+
+static inline void
+Q_AtomicStoreInt(int *where, int value)
+{
+	_InterlockedExchange((volatile long *)where, value);
+}
+#else
+static inline void
+Q_AtomicStoreFloat(float *where, float value)
+{
+	__atomic_store(where, &value, __ATOMIC_RELAXED);
+}
+
+static inline float
+Q_AtomicLoadFloat(float *where)
+{
+	float value;
+
+	__atomic_load(where, &value, __ATOMIC_RELAXED);
+	return value;
+}
+
+/* true when *where was old_value and is now new_value (acquire: what the owner
+   before wrote is seen) */
+static inline qboolean
+Q_AtomicCompareAndSwapInt(int *where, int old_value, int new_value)
+{
+	return __atomic_compare_exchange_n(where, &old_value, new_value, false, __ATOMIC_ACQUIRE, __ATOMIC_RELAXED);
+}
+
+/* release: what this thread wrote before is seen by the next owner */
+static inline void
+Q_AtomicStoreInt(int *where, int value)
+{
+	__atomic_store_n(where, value, __ATOMIC_RELEASE);
+}
+#endif
+
 #endif /* COMMON_SHARED_H */

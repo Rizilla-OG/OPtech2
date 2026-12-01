@@ -7,6 +7,12 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ## Not released yet
 
+### 2026-12-01
+
+- **CI builds again (Linux, Windows MSVC, MinGW, macOS).** The Makefile (what CI and the Windows downloads build
+  with) was missing the shared frontend and the GPU model files, and today's thread fixes used GCC's atomic
+  builtins, which MSVC lacks; small atomic helpers in `shared.h` now cover both. Downloads built with CMake were fine.
+
 ## M3 (`m3`, 2026-11-30 to 2026-12-01)
 
 ### 2026-12-01

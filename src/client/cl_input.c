@@ -723,10 +723,7 @@ CL_FinalizeCmd(void)
 	// Set light level for muzzle flash
 	{
 		/* optech2: the renderer writes it on the render thread (R_StoreLightLevel) */
-		float level;
-
-		__atomic_load(&cl_lightlevel->value, &level, __ATOMIC_RELAXED);
-		cmd->lightlevel = (byte)level;
+		cmd->lightlevel = (byte)Q_AtomicLoadFloat(&cl_lightlevel->value);
 	}
 }
 
