@@ -74,12 +74,134 @@ R_NumHWThreads(void)
 	return u;
 }
 
+/* optech2: a pool of workers made once and kept, instead of new threads
+   for every call (skinned models and particles call this every frame, and a
+   thread cost about as much to make as the work it was given). The caller
+   takes the first share itself; the workers sleep on their own semaphore
+   until handed a share, and signal one shared semaphore when done. A call
+   made while the pool is busy (from inside a job) runs inline. Each renderer
+   library has its own pool, stopped by R_ParallelTasksShutdown before it is
+   unloaded. */
+#ifdef USE_SDL3
+typedef SDL_Semaphore pool_sem_t;
+#define POOL_SEM_WAIT(s) SDL_WaitSemaphore(s)
+#define POOL_SEM_POST(s) SDL_SignalSemaphore(s)
+typedef SDL_AtomicInt pool_atomic_t;
+#define POOL_CAS(a, old, new) SDL_CompareAndSwapAtomicInt(a, old, new)
+#define POOL_SET(a, v) SDL_SetAtomicInt(a, v)
+#else
+typedef SDL_sem pool_sem_t;
+#define POOL_SEM_WAIT(s) SDL_SemWait(s)
+#define POOL_SEM_POST(s) SDL_SemPost(s)
+typedef SDL_atomic_t pool_atomic_t;
+#define POOL_CAS(a, old, new) SDL_AtomicCAS(a, old, new)
+#define POOL_SET(a, v) SDL_AtomicSet(a, v)
+#endif
+
+static SDL_Thread *pool_threads[R_MAX_THREADS];
+static pool_sem_t *pool_start[R_MAX_THREADS];
+static pool_sem_t *pool_done;
+static rowjob_t pool_jobs[R_MAX_THREADS];
+static int pool_workers = -1; /* -1: not made yet, 0: none (run inline) */
+static volatile int pool_quit;
+static pool_atomic_t pool_busy;
+
 static int
-R_RowWorker(void *p)
+R_PoolWorker(void *p)
 {
-	const rowjob_t *j = (const rowjob_t *)p;
-	j->fn(j->row_start, j->row_end, j->user);
+	const int index = (int)(size_t)p;
+
+	for (;;)
+	{
+		POOL_SEM_WAIT(pool_start[index]);
+
+		if (pool_quit)
+		{
+			break;
+		}
+
+		pool_jobs[index].fn(pool_jobs[index].row_start, pool_jobs[index].row_end, pool_jobs[index].user);
+		POOL_SEM_POST(pool_done);
+	}
+
 	return 0;
+}
+
+/* the workers: one fewer than the hardware threads (the caller is one) */
+static void
+R_PoolStart(void)
+{
+	const int wanted = (int)R_NumHWThreads() - 1;
+	int i;
+
+	pool_workers = 0;
+	pool_quit = 0;
+	pool_done = SDL_CreateSemaphore(0);
+
+	if (!pool_done)
+	{
+		return;
+	}
+
+	for (i = 0; i < wanted; i++)
+	{
+		char name[32];
+
+		pool_start[i] = SDL_CreateSemaphore(0);
+
+		if (!pool_start[i])
+		{
+			break;
+		}
+
+		Com_sprintf(name, sizeof(name), "render_worker_%d", i);
+		pool_threads[i] = SDL_CreateThread(R_PoolWorker, name, (void *)(size_t)i);
+
+		if (!pool_threads[i])
+		{
+			SDL_DestroySemaphore(pool_start[i]);
+			pool_start[i] = NULL;
+			break;
+		}
+
+		pool_workers++;
+	}
+}
+
+/* optech2: stops the workers (a renderer calls it before it is unloaded) */
+void
+R_ParallelTasksShutdown(void)
+{
+	int i;
+
+	if (pool_workers < 0)
+	{
+		return;
+	}
+
+	pool_quit = 1;
+
+	for (i = 0; i < pool_workers; i++)
+	{
+		POOL_SEM_POST(pool_start[i]);
+	}
+
+	for (i = 0; i < pool_workers; i++)
+	{
+		SDL_WaitThread(pool_threads[i], NULL);
+		SDL_DestroySemaphore(pool_start[i]);
+		pool_threads[i] = NULL;
+		pool_start[i] = NULL;
+	}
+
+	if (pool_done)
+	{
+		SDL_DestroySemaphore(pool_done);
+		pool_done = NULL;
+	}
+
+	pool_workers = -1;
+	POOL_SET(&pool_busy, 0);
 }
 
 void
@@ -87,12 +209,18 @@ R_ParallelTasks(size_t rows, size_t min_rows_per_task,
 	void (*fn)(size_t, size_t, void *), void *user, const char *func_name)
 {
 	size_t chunk, t, jobcount, threads;
-	SDL_Thread *th[R_MAX_THREADS];
-	rowjob_t jobs[R_MAX_THREADS];
 
-	threads = R_NumHWThreads();
+	(void)func_name;
 
-	if (threads <= 1 || rows <= min_rows_per_task)
+	if (pool_workers < 0)
+	{
+		R_PoolStart();
+	}
+
+	threads = (size_t)pool_workers + 1;
+
+	/* small, no workers, or the pool already busy (a call from inside a job): inline */
+	if ((threads <= 1) || (rows <= min_rows_per_task) || !POOL_CAS(&pool_busy, 0, 1))
 	{
 		fn(0, rows, user);
 		return;
@@ -106,52 +234,31 @@ R_ParallelTasks(size_t rows, size_t min_rows_per_task,
 	chunk = (rows + threads - 1) / threads;
 	jobcount = 0;
 
-	for (t = 0; t < threads; ++t)
+	/* shares 1.. to the workers, the first to this thread */
+	for (t = 1; t < threads; ++t)
 	{
-		size_t start, end;
-		char name[32];
-
-		start = t * chunk;
-		end = start + chunk;
+		const size_t start = t * chunk;
+		const size_t end = (start + chunk > rows) ? rows : start + chunk;
 
 		if (start >= rows)
 		{
 			break;
 		}
 
-		if (end > rows)
-		{
-			end = rows;
-		}
-
-		jobs[jobcount].row_start = start;
-		jobs[jobcount].row_end = end;
-		jobs[jobcount].fn = fn;
-		jobs[jobcount].user = user;
-
-		Com_sprintf(name, sizeof(name), "%s_" YQ2_COM_PRIdS,
-			func_name, jobcount);
-		th[jobcount] = SDL_CreateThread(R_RowWorker, name, &jobs[jobcount]);
-
-		if (!th[jobcount])
-		{
-			Com_Printf("%s: Failed to create thread "YQ2_COM_PRIdS": %s\n",
-				__func__, jobcount, SDL_GetError());
-			fn(start, rows, user);
-			break;
-		}
-
+		pool_jobs[jobcount].row_start = start;
+		pool_jobs[jobcount].row_end = end;
+		pool_jobs[jobcount].fn = fn;
+		pool_jobs[jobcount].user = user;
+		POOL_SEM_POST(pool_start[jobcount]);
 		++jobcount;
 	}
 
+	fn(0, (chunk < rows) ? chunk : rows, user);
+
 	for (t = 0; t < jobcount; ++t)
 	{
-		if (th[t])
-		{
-			SDL_WaitThread(th[t], NULL);
-		}
+		POOL_SEM_WAIT(pool_done);
 	}
 
-	Com_DPrintf("%s: %s threads " YQ2_COM_PRIdS " # " YQ2_COM_PRIdS " \n",
-		__func__, func_name, jobcount, min_rows_per_task);
+	POOL_SET(&pool_busy, 0);
 }

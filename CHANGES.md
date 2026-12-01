@@ -9,6 +9,12 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **Renderer work on all cores without new threads every frame.** Skinned models (the re-release's MD5
+  monsters), particles and image smoothing were split across new threads made and joined on every call, costing
+  about as much as the work. A pool of workers is made once per renderer and kept; the calling thread does a share
+  too. q2arpg on base1 with 150 guns and six monsters in view: `timerefresh` went from about 320 to 580 fps
+  (Vulkan, 1080p). The per-call debug line that filled the log with `developer 1` is gone.
+
 - **The frame pacer spins far less.** With a frame cap it slept until 2 ms before each frame and spun the rest;
   it now learns how much its naps overshoot and spins only that much (a few hundred microseconds on Linux).
   Same frame timing, about half the CPU: a 144 fps cap went from 10.8 to 5.7 CPU seconds over a 19 s run, 60 fps

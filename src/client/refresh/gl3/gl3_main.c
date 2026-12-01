@@ -549,6 +549,7 @@ GL3_Init(void)
 static void
 GL3_Shutdown(void)
 {
+	R_ParallelTasksShutdown(); /* optech2: the worker pool, before the library goes */
 	ri.Cmd_RemoveCommand("modellist");
 	ri.Cmd_RemoveCommand("screenshot");
 	ri.Cmd_RemoveCommand("gl3_screenshot_capture");

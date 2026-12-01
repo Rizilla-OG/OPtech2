@@ -1422,6 +1422,7 @@ RE_Shutdown(void)
 
 	LM_FreeLightmapBuffers();
 	R_FreeTemporaryLMBuffer();
+	R_ParallelTasksShutdown(); /* optech2: the worker pool, before the library goes */
 }
 
 static void

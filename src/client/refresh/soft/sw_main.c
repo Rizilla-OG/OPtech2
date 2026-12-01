@@ -435,6 +435,8 @@ RE_Shutdown
 static void
 RE_Shutdown(void)
 {
+	R_ParallelTasksShutdown(); /* optech2: the worker pool, before the library goes */
+
 	// free z buffer
 	if (d_pzbuffer)
 	{
