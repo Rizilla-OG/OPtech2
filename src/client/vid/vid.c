@@ -376,10 +376,12 @@ VID_ShutdownRenderer(void)
 	{
 		/* Shut down the renderer */
 		R_SyncRenderer(__func__);
+		RThread_Stop(); /* optech2: the main thread has it all */
 		RCmd_Clear();
 		draw_font_face = 0; /* optech2: a new renderer starts in face 0 */
 		R_PicSizeClear();
 		re.Shutdown();
+		RThread_RendererGone();
 		GLimp_ShutdownGraphics();
 		Sys_FreeLibrary(reflib_handle);
 		reflib_handle = NULL;
@@ -463,6 +465,7 @@ VID_LoadRenderer(void)
 	rimport.VID_GetPalette = VID_GetPalette;
 	rimport.VID_GetPalette24to8 = VID_GetPalette24to8;
 	rimport.Vid_RequestRestart = VID_RequestRestart;
+	RThread_WrapImports(&rimport); /* optech2: safe to call from the render thread */
 
 	// Exchange our export struct with the renderers import struct.
 	re = GetRefAPI(rimport);
@@ -617,6 +620,7 @@ VID_Init(void)
 	vid_fullscreen = Cvar_Get("vid_fullscreen", "0", CVAR_ARCHIVE);
 	vid_renderer = Cvar_Get("vid_renderer", "gl3", CVAR_ARCHIVE);
 	r_syncdebug = Cvar_Get("r_syncdebug", "0", 0);
+	RThread_Init();
 
 	// Commands
 	Cmd_AddCommand("vid_restart", VID_Restart_f);
@@ -644,6 +648,7 @@ void
 VID_Shutdown(void)
 {
 	VID_ShutdownRenderer();
+	RThread_Shutdown();
 	RCmd_Shutdown();
 
 	VID_ImageDestroy();
@@ -676,6 +681,8 @@ R_SyncRenderer(const char *caller)
 	{
 		Com_Printf("renderer sync: %s\n", caller);
 	}
+
+	RThread_Sync();
 }
 
 /* optech2: picture sizes the client asked for, kept so the menus and the HUD
@@ -1080,9 +1087,9 @@ R_EndFrame(void)
 {
 	if (ref_active)
 	{
-		/* optech2: play the frame's command list, then end it */
-		RCmd_Play();
-		re.EndFrame();
+		/* optech2: play the frame's command list and end the frame, on the
+		   render thread unless r_threaded is 0 */
+		RThread_EndFrame();
 		R_SyncFrameReport();
 	}
 }
@@ -1091,7 +1098,8 @@ R_EndFrame(void)
 void
 R_LatencyMarker(void)
 {
-	if (ref_active && re.LatencyMarker)
+	/* optech2: never with the render thread (a frame of its own in flight) */
+	if (ref_active && re.LatencyMarker && !RThread_Running())
 	{
 		re.LatencyMarker();
 	}

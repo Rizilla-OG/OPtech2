@@ -269,6 +269,9 @@ Com_MDPrintf(const char *fmt, ...)
 	Com_Printf("%s", msg);
 }
 
+/* optech2: told first thing on an error (see common.h) */
+void (*Com_ErrorHook)(void);
+
 /*
  * Both client and server can use this, and it will
  * do the apropriate things.
@@ -287,6 +290,11 @@ Com_Error(int code, const char *fmt, ...)
 	}
 
 	recursive = true;
+
+	if (Com_ErrorHook)
+	{
+		Com_ErrorHook(); /* optech2: the render thread's calls (client/vid/rthread.c) */
+	}
 
 	va_start(argptr, fmt);
 	vsnprintf(msg, MAXPRINTMSG, fmt, argptr);

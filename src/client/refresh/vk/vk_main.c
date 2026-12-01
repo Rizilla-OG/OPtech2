@@ -1763,6 +1763,14 @@ RE_LatencyMarker(void)
 	QVk_AntiLag(false);
 }
 
+/* optech2: Vulkan has no context to move between threads; the render thread
+   is the only one calling it between syncs */
+static void
+RE_SetThreadCurrent(qboolean bind)
+{
+	(void)bind;
+}
+
 static qboolean
 RE_IsVsyncActive(void)
 {
@@ -1869,6 +1877,8 @@ GetRefAPI(refimport_t imp)
 	refexport.Init = RE_Init;
 	refexport.IsVSyncActive = RE_IsVsyncActive;
 	refexport.LatencyMarker = RE_LatencyMarker; /* optech2: Anti-Lag 2 */
+	refexport.SetThreadCurrent = RE_SetThreadCurrent; /* optech2: the render thread */
+	refexport.LowLatencyActive = QVk_AntiLagActive;
 	refexport.Shutdown = RE_Shutdown;
 	refexport.InitContext = RE_InitContext;
 	refexport.GetDrawableSize = QVk_GetDrawableSize;

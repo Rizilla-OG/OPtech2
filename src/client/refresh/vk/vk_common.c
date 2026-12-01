@@ -3699,12 +3699,35 @@ QVk_ReleaseUITextures(void)
    is read as late as possible before the GPU needs the frame: called before
    the client reads input (present false) and before the frame is presented
    (present true), with the same frame number. vk_antilag 0 turns it off. */
+static cvar_t *vk_antilag;
+
+/* optech2: Anti-Lag 2 is on: the client then draws single threaded (input and
+   present paced frame by frame need both on one thread) */
+qboolean
+QVk_AntiLagActive(void)
+{
+#ifdef VK_AMD_anti_lag
+	if (!vk_device.antiLag || !vkAntiLagUpdateAMD)
+	{
+		return false;
+	}
+
+	if (!vk_antilag)
+	{
+		vk_antilag = ri.Cvar_Get("vk_antilag", "1", CVAR_ARCHIVE);
+	}
+
+	return vk_antilag->value != 0;
+#else
+	return false;
+#endif
+}
+
 void
 QVk_AntiLag(qboolean present)
 {
 #ifdef VK_AMD_anti_lag
 	static uint64_t frame_index;
-	static cvar_t *vk_antilag;
 
 	if (!vk_device.antiLag || !vkAntiLagUpdateAMD)
 	{

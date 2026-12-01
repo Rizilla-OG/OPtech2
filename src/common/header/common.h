@@ -578,6 +578,9 @@ extern cvar_t *cvar_vars;
 extern qboolean frame_window_focused;
 
 cvar_t *Cvar_Get(const char *var_name, const char *var_value, int flags);
+/* optech2: called before a cvar's value changes, NULL for none (the client's
+   render thread waits there when the renderer reads that cvar) */
+extern void (*Cvar_ChangeHook)(const cvar_t *var);
 
 /* creates the variable if it doesn't exist, or returns the existing one */
 /* if it exists, the value will not be changed, but flags will be ORed in */
@@ -941,6 +944,9 @@ void Com_DPrintf(const char *fmt, ...) PRINTF_ATTR(1, 2);
 void Com_VPrintf(int print_level, const char *fmt, va_list argptr); /* print_level is PRINT_ALL or PRINT_DEVELOPER */
 void Com_MDPrintf(const char *fmt, ...) PRINTF_ATTR(1, 2);
 YQ2_ATTR_NORETURN_FUNCPTR void Com_Error(int code, const char *fmt, ...) PRINTF_ATTR(2, 3);
+/* optech2: called first thing in Com_Error, NULL for none (the client's render
+   thread frees a call it is waiting on) */
+extern void (*Com_ErrorHook)(void);
 YQ2_ATTR_NORETURN void Com_Quit(void);
 
 /* Ugly work around for unsupported

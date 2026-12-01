@@ -481,6 +481,17 @@ GL3_ShutdownContext()
 	}
 }
 
+/* optech2: the render thread (M3): the context on the calling thread, or on
+   none, so the other thread can take it */
+void
+GL3_SetThreadCurrent(qboolean bind)
+{
+	if (window && context)
+	{
+		SDL_GL_MakeCurrent(window, bind ? context : NULL);
+	}
+}
+
 /*
  * Returns the SDL major version. Implemented
  * here to not polute gl3_main.c with the SDL

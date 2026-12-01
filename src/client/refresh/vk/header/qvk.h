@@ -379,6 +379,7 @@ void RE_DrawUITriangles(int texture, const refui_vertex_t *vertices, int num_ver
 void QVk_ReleaseUITextures(void);
 /* optech2: AMD Anti-Lag 2 markers: before reading input (false), before presenting (true) */
 void QVk_AntiLag(qboolean present);
+qboolean QVk_AntiLagActive(void);
 /* optech2: the world depth buffer for the cel outline pass (or a stand-in when it can't be read) */
 extern VkDescriptorSet vk_depthDescriptorSet;
 qboolean QVk_DepthReadable(void);

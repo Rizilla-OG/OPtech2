@@ -422,6 +422,9 @@ Cvar_Get(const char *var_name, const char *var_value, int flags)
 	return Cvar_AddToList(var_name, var_value, flags);
 }
 
+/* optech2: told before a cvar's value changes (see common.h) */
+void (*Cvar_ChangeHook)(const cvar_t *var);
+
 static cvar_t *
 Cvar_SetVar(cvar_t *var, const char *value, qboolean force)
 {
@@ -476,6 +479,11 @@ Cvar_SetVar(cvar_t *var, const char *value, qboolean force)
 			}
 			else
 			{
+				if (Cvar_ChangeHook)
+				{
+					Cvar_ChangeHook(var); /* optech2: the render thread syncs first */
+				}
+
 				var->string = Cvar_CopyString(var->string, value);
 				var->value = (float)strtod(var->string, (char **)NULL);
 				var->integer = (int)var->value; /* optech2 */
@@ -505,6 +513,11 @@ Cvar_SetVar(cvar_t *var, const char *value, qboolean force)
 	if (!strcmp(value, var->string))
 	{
 		return var;
+	}
+
+	if (Cvar_ChangeHook)
+	{
+		Cvar_ChangeHook(var); /* optech2: the render thread syncs first */
 	}
 
 	var->modified++; /* optech2: change count */
@@ -555,6 +568,11 @@ Cvar_FullSet(const char *var_name, const char *value, int flags)
 	if (!var)
 	{
 		return Cvar_GetNew(var_name, value, flags);
+	}
+
+	if (Cvar_ChangeHook)
+	{
+		Cvar_ChangeHook(var); /* optech2: the render thread syncs first */
 	}
 
 	var->modified++; /* optech2: change count */
@@ -611,6 +629,11 @@ Cvar_GetLatchedVars(void)
 		if (!var->latched_string)
 		{
 			continue;
+		}
+
+		if (Cvar_ChangeHook)
+		{
+			Cvar_ChangeHook(var); /* optech2: the render thread syncs first */
 		}
 
 		Z_Free(var->string);

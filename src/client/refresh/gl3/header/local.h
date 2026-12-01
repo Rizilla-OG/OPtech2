@@ -498,6 +498,7 @@ extern qboolean GL3_IsVsyncActive(void);
 extern void GL3_SwapWindow(void);
 extern void GL3_SetVsync(void);
 extern void GL3_ShutdownContext(void);
+extern void GL3_SetThreadCurrent(qboolean bind);
 extern int GL3_GetSDLVersion(void);
 
 // gl3_misc.c

@@ -9,6 +9,16 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **M3: the renderer draws on its own thread.** The game and the client build the next frame while a render
+  thread draws and shows the one before (the Doom 3 BFG split; one frame of extra latency). Two command lists take
+  turns: the client writes one, the thread plays the other. At each sync point the client waits for the thread to
+  finish, and OpenGL 3's context moves to whichever thread draws. Whatever the renderer asks of the engine from the
+  thread (files, memory, cvars, commands, screenshots) runs on the main thread, its prints are passed on, and an
+  error in it ends the frame and is raised on the main thread. Changing a cvar the renderer reads, and running a
+  renderer command, wait for the thread first. The new `r_threaded` cvar (default 1) turns it off; the software
+  renderer, and Vulkan with AMD Anti-Lag 2 on (`vk_antilag`), always draw on the main thread. OpenGL 3
+  screenshots read the screen where the frame is drawn and write the file on the main thread. Every test shot is
+  identical threaded and not; demo1's timedemo runs 8 to 18% faster. Renderer API 19.
 - **M3: the client only reaches the renderer directly at known sync points.** Map registration, picture and
   model loading, editor textures and renderer restarts each pass one gate first, where the coming render thread
   will be waited for; nothing else calls the renderer outside the command list. Text widths no longer go

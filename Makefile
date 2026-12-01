@@ -1289,6 +1289,7 @@ CLIENT_OBJS_ := \
 	src/client/sound/sound.o \
 	src/client/sound/wave.o \
 	src/client/vid/cmdlist.o \
+	src/client/vid/rthread.o \
 	src/client/vid/vid.o \
 	src/common/argproc.o \
 	src/common/clientserver.o \

@@ -134,36 +134,23 @@ GL3_ScreenShot(void)
 	screenshot_pending = true;
 }
 
-// optech2: called at the end of a frame, before the swap
-void
-GL3_CapturePendingScreenShot(void)
-{
-	char capture_command[300];
-
-	if (!screenshot_pending)
-	{
-		return;
-	}
-	screenshot_pending = false;
-	// Run the capture as a command so the screenshot writer sees the original arguments.
-	Com_sprintf(capture_command, sizeof(capture_command), "gl3_screenshot_capture%s\n", screenshot_arguments);
-	ri.Cmd_ExecuteText(EXEC_NOW, capture_command);
-}
+// optech2: the pixels read for the pending screenshot, written by the
+// gl3_screenshot_capture command (which needs no GL: with the render thread it
+// runs on the main thread, while the context stays with the render thread)
+static byte *screenshot_pixels;
+static size_t screenshot_width, screenshot_height;
 
 // optech2: reads the back buffer; only valid before the buffer swap
-void
-GL3_ScreenShotCapture(void)
+static byte *
+GL3_ReadScreen(size_t w, size_t h, int comps)
 {
-	size_t w = vid.width, h = vid.height;
-
-	static const int comps = 3;
 	byte *buffer = malloc(w * h * comps);
 
 	if (!buffer)
 	{
 		Com_Printf("%s: Couldn't malloc " YQ2_COM_PRIdS " bytes\n",
-			__func__, w * h * 3);
-		return;
+			__func__, w * h * comps);
+		return NULL;
 	}
 
 	glPixelStorei(GL_PACK_ALIGNMENT, 1);
@@ -190,7 +177,46 @@ GL3_ScreenShotCapture(void)
 		YQ2_VLAFREE(rowBuffer);
 	}
 
-	ri.Vid_WriteScreenshot(w, h, comps, buffer);
+	return buffer;
+}
 
-	free(buffer);
+// optech2: called at the end of a frame, before the swap
+void
+GL3_CapturePendingScreenShot(void)
+{
+	char capture_command[300];
+
+	if (!screenshot_pending)
+	{
+		return;
+	}
+	screenshot_pending = false;
+
+	free(screenshot_pixels);
+	screenshot_width = vid.width;
+	screenshot_height = vid.height;
+	screenshot_pixels = GL3_ReadScreen(screenshot_width, screenshot_height, 3);
+
+	if (!screenshot_pixels)
+	{
+		return;
+	}
+
+	// Run the writer as a command so it sees the original arguments.
+	Com_sprintf(capture_command, sizeof(capture_command), "gl3_screenshot_capture%s\n", screenshot_arguments);
+	ri.Cmd_ExecuteText(EXEC_NOW, capture_command);
+}
+
+// optech2: writes the pixels GL3_CapturePendingScreenShot read
+void
+GL3_ScreenShotCapture(void)
+{
+	if (!screenshot_pixels)
+	{
+		return;
+	}
+
+	ri.Vid_WriteScreenshot(screenshot_width, screenshot_height, 3, screenshot_pixels);
+	free(screenshot_pixels);
+	screenshot_pixels = NULL;
 }

@@ -161,7 +161,7 @@ typedef enum
 	RESTART_PARTIAL
 } ref_restart_t;
 
-#define API_VERSION 18 /* optech2: 9 added DrawFillColor, 10 DrawCharAdvance, 11 DrawStringScaledCol, 12 entity_t animation layer, 13 UITexture + DrawUITriangles, 14 DrawStringWidth, 15 LatencyMarker, 16 DrawSetFont, 17 entity_t fx, 18 text metrics take a face */
+#define API_VERSION 19 /* optech2: 9 added DrawFillColor, 10 DrawCharAdvance, 11 DrawStringScaledCol, 12 entity_t animation layer, 13 UITexture + DrawUITriangles, 14 DrawStringWidth, 15 LatencyMarker, 16 DrawSetFont, 17 entity_t fx, 18 text metrics take a face, 19 SetThreadCurrent + LowLatencyActive */
 #define EXPORT
 #define IMPORT
 
@@ -286,6 +286,14 @@ typedef struct
 	void(EXPORT *DrawUITriangles)(int texture, const refui_vertex_t *vertices, int num_vertices,
 		const unsigned short *indices, int num_indices, int clip_x, int clip_y, int clip_w, int clip_h);
 
+	/* optech2: the render thread (client vid/rthread.c). SetThreadCurrent
+	   binds the renderer to the calling thread (true) or lets go of it
+	   (false): OpenGL's context; nothing for Vulkan. NULL: the renderer is
+	   never threaded. LowLatencyActive: the renderer paces frames itself
+	   (Vulkan Anti-Lag 2), so it runs single threaded; may be NULL */
+	void(EXPORT *SetThreadCurrent)(qboolean bind);
+	qboolean(EXPORT *LowLatencyActive)(void);
+
 	// void	(EXPORT *AppActivate)( qboolean activate );
 } refexport_t;
 
@@ -363,7 +371,19 @@ void RCmd_TileClear(int x, int y, int w, int h, const char *name);
 void RCmd_Fill(int x, int y, int w, int h, int c);
 void RCmd_FadeScreen(void);
 void RCmd_StretchRaw(int x, int y, int w, int h, int cols, int rows, const byte *data, int bits);
+typedef struct rcmd_list_s rcmd_list_t;
 void RCmd_Play(void);
+void RCmd_PlayList(rcmd_list_t *list);
+rcmd_list_t *RCmd_Detach(void);
+void RThread_Init(void);
+void RThread_Shutdown(void);
+void RThread_WrapImports(refimport_t *imports);
+void RThread_RendererGone(void);
+void RThread_Sync(void);
+void RThread_Stop(void);
+void RThread_EndFrame(void);
+qboolean RThread_Running(void);
+qboolean RThread_Wanted(void);
 void RCmd_Clear(void);
 void RCmd_Shutdown(void);
 void R_SyncRenderer(const char *caller);

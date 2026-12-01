@@ -18,8 +18,8 @@
  * fills, the console, the HUD, the menus, cinematic frames and the editor's
  * triangles) is written here as a command, with its own copy of whatever it
  * points at. R_EndFrame then plays the list to the renderer in order and ends
- * the frame. The list owns all it needs, so a later step can hand it to the
- * renderer's own thread while the client fills the next one.
+ * the frame. The list owns all it needs, so it can be handed to the render
+ * thread (vid/rthread.c) while the client fills the other one.
  *
  * Questions (picture sizes, text widths) and resource work (registration,
  * editor textures) still go to the renderer at once.
@@ -82,9 +82,17 @@ typedef struct
 	int areabits, lightstyles, entities, dlights, particles;
 } rcmd_frame_t;
 
-static byte *cmdlist_buffer;
-static size_t cmdlist_used;
-static size_t cmdlist_capacity;
+/* optech2: two lists (M3 step 4): the client writes one while the render
+   thread plays the other */
+struct rcmd_list_s
+{
+	byte *buffer;
+	size_t used;
+	size_t capacity;
+};
+
+static rcmd_list_t cmdlists[2];
+static rcmd_list_t *recording = &cmdlists[0];
 
 #define RCMD_ALIGN(n) (((n) + 15) & ~(size_t)15)
 
@@ -92,32 +100,32 @@ static size_t cmdlist_capacity;
 static size_t
 RCmd_Reserve(size_t size)
 {
-	const size_t offset = cmdlist_used;
+	const size_t offset = recording->used;
 
 	size = RCMD_ALIGN(size);
 
-	if (cmdlist_used + size > cmdlist_capacity)
+	if (recording->used + size > recording->capacity)
 	{
-		size_t grown = cmdlist_capacity ? cmdlist_capacity : (256 * 1024);
+		size_t grown = recording->capacity ? recording->capacity : (256 * 1024);
 		byte *resized;
 
-		while (cmdlist_used + size > grown)
+		while (recording->used + size > grown)
 		{
 			grown *= 2;
 		}
 
-		resized = realloc(cmdlist_buffer, grown);
+		resized = realloc(recording->buffer, grown);
 		YQ2_COM_CHECK_OOM(resized, "realloc()", grown)
 		if (!resized)
 		{
 			return 0;
 		}
 
-		cmdlist_buffer = resized;
-		cmdlist_capacity = grown;
+		recording->buffer = resized;
+		recording->capacity = grown;
 	}
 
-	cmdlist_used += size;
+	recording->used += size;
 	return offset;
 }
 
@@ -134,8 +142,8 @@ RCmd_Copy(size_t command_offset, const void *source, size_t size)
 	}
 
 	offset = RCmd_Reserve(size);
-	memcpy(cmdlist_buffer + offset, source, size);
-	((rcmd_header_t *)(cmdlist_buffer + command_offset))->size = (int)(cmdlist_used - command_offset);
+	memcpy(recording->buffer + offset, source, size);
+	((rcmd_header_t *)(recording->buffer + command_offset))->size = (int)(recording->used - command_offset);
 
 	return (int)(offset - command_offset);
 }
@@ -151,7 +159,7 @@ static size_t
 RCmd_NewDraw(int type)
 {
 	const size_t offset = RCmd_Reserve(sizeof(rcmd_draw_t));
-	rcmd_draw_t *command = (rcmd_draw_t *)(cmdlist_buffer + offset);
+	rcmd_draw_t *command = (rcmd_draw_t *)(recording->buffer + offset);
 
 	memset(command, 0, sizeof(*command));
 	command->header.type = type;
@@ -160,7 +168,7 @@ RCmd_NewDraw(int type)
 	return offset;
 }
 
-#define RCMD_DRAW(offset) ((rcmd_draw_t *)(cmdlist_buffer + (offset)))
+#define RCMD_DRAW(offset) ((rcmd_draw_t *)(recording->buffer + (offset)))
 
 static void
 RCmd_Rect(int type, int x, int y, int w, int h, int number)
@@ -187,7 +195,7 @@ void
 RCmd_RenderFrame(const refdef_t *refdef)
 {
 	const size_t offset = RCmd_Reserve(sizeof(rcmd_frame_t));
-	rcmd_frame_t *command = (rcmd_frame_t *)(cmdlist_buffer + offset);
+	rcmd_frame_t *command = (rcmd_frame_t *)(recording->buffer + offset);
 	int areabits, lightstyles, entities, dlights, particles;
 
 	memset(command, 0, sizeof(*command));
@@ -202,7 +210,7 @@ RCmd_RenderFrame(const refdef_t *refdef)
 	dlights = RCmd_Copy(offset, refdef->dlights, sizeof(dlight_t) * Q_max(refdef->num_dlights, 0));
 	particles = RCmd_Copy(offset, refdef->particles, sizeof(particle_t) * Q_max(refdef->num_particles, 0));
 
-	command = (rcmd_frame_t *)(cmdlist_buffer + offset);
+	command = (rcmd_frame_t *)(recording->buffer + offset);
 	command->areabits = areabits;
 	command->lightstyles = lightstyles;
 	command->entities = entities;
@@ -483,15 +491,15 @@ RCmd_PlayDraw(const rcmd_draw_t *command)
 	}
 }
 
-/* play the list to the renderer, in order, and empty it */
+/* play a list to the renderer, in order, and empty it */
 void
-RCmd_Play(void)
+RCmd_PlayList(rcmd_list_t *list)
 {
 	size_t offset = 0;
 
-	while (offset < cmdlist_used)
+	while (offset < list->used)
 	{
-		rcmd_header_t *header = (rcmd_header_t *)(cmdlist_buffer + offset);
+		rcmd_header_t *header = (rcmd_header_t *)(list->buffer + offset);
 
 		if (header->type == RCMD_RENDER_FRAME)
 		{
@@ -505,21 +513,46 @@ RCmd_Play(void)
 		offset += header->size;
 	}
 
-	cmdlist_used = 0;
+	list->used = 0;
+}
+
+/* play the list being written, on this thread */
+void
+RCmd_Play(void)
+{
+	RCmd_PlayList(recording);
+}
+
+/* the list written so far, to play elsewhere; writing goes on in the other
+   one, which must be played (empty) by then */
+rcmd_list_t *
+RCmd_Detach(void)
+{
+	rcmd_list_t *written = recording;
+
+	recording = (recording == &cmdlists[0]) ? &cmdlists[1] : &cmdlists[0];
+	recording->used = 0;
+	return written;
 }
 
 /* drop what was written (the renderer is going away) */
 void
 RCmd_Clear(void)
 {
-	cmdlist_used = 0;
+	cmdlists[0].used = 0;
+	cmdlists[1].used = 0;
 }
 
 void
 RCmd_Shutdown(void)
 {
-	free(cmdlist_buffer);
-	cmdlist_buffer = NULL;
-	cmdlist_used = 0;
-	cmdlist_capacity = 0;
+	int i;
+
+	for (i = 0; i < 2; i++)
+	{
+		free(cmdlists[i].buffer);
+		memset(&cmdlists[i], 0, sizeof(cmdlists[i]));
+	}
+
+	recording = &cmdlists[0];
 }

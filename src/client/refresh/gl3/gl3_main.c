@@ -2317,6 +2317,7 @@ GetRefAPI(refimport_t imp)
 	exports.GetDrawableSize = GL3_GetDrawableSize;
 	exports.ShutdownContext = GL3_ShutdownContext;
 	exports.IsVSyncActive = GL3_IsVsyncActive;
+	exports.SetThreadCurrent = GL3_SetThreadCurrent; /* optech2: the render thread */
 
 	exports.BeginRegistration = GL3_BeginRegistration;
 	exports.RegisterModel = GL3_RegisterModel;
