@@ -9,6 +9,16 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **World text: damage numbers and other floating text (M3).** A game library sends text that floats at a point
+  in the world with the server extension's `WorldText` (version 6): to one player or everyone who can see the
+  spot, by a style name. Clients on our protocol (`svc_worldtext`) draw it outlined over the view, under the HUD:
+  it pops in, rises, shrinks away, grows when near, and hides behind walls if its style says so. Any number at
+  once (64), each at its own spot. Styles are built in (`damage`, `damage_crit`, `damage_fire`, `damage_shock`,
+  `damage_corrosive`, `damage_cryo`, `damage_explosive`, `damage_shield`, `pickup`, `status`, `default`); a game
+  or mod adds or changes them in `worldtext.txt` (colour, size, rise, life, pop, walls, spread). The server
+  extension now also accepts games built for an older version (they get the table with their own version), so
+  q2arpg 0.9.13 keeps its physics.
+
 - **Net fields from re-release game libraries.** A re-release game library (q2arpg) can now send net fields
   too: the server reads them from the game's own entities (they used to be read from our copies of them, so
   re-release libraries were left out). q2arpg sends its monsters' effect shaders and bars this way.

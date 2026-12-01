@@ -313,6 +313,7 @@ enum svc_ops_e
 
 	/* optech2: our protocol only */
 	svc_netfields, /* [byte] count, then [byte] type [string] name each */
+	svc_worldtext, /* [pos] [string] style [string] text: floating text (damage numbers) */
 };
 
 /* ============================================== */

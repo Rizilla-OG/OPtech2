@@ -385,7 +385,7 @@ typedef struct
  * table; a game library without it just doesn't get them.
  */
 #define OPTECH2_EXT_SERVER "optech2_server"
-#define OPTECH2_SERVER_EXT_VERSION 5 /* optech2: 3 adds LocalSound, 4 rigid body physics, 5 ModelBounds */
+#define OPTECH2_SERVER_EXT_VERSION 6 /* optech2: 3 adds LocalSound, 4 rigid body physics, 5 ModelBounds, 6 WorldText */
 
 typedef struct
 {
@@ -424,11 +424,20 @@ typedef struct
 	   yet; false for a model the engine can't read. For sizing a rigid body
 	   to its model */
 	int (*ModelBounds)(const char *name, float *mins, float *maxs);
+
+	/* version 6: text floating at a point in the world (damage numbers,
+	   pickups, names, status), drawn by clients on our protocol: style is
+	   a name from the built-in styles or worldtext.txt (damage, damage_crit,
+	   damage_fire, pickup, status...). player: a client number (0-based)
+	   for one player only, -1 for everyone who can see the spot */
+	void (*WorldText)(int player, const float *origin, const char *text, const char *style);
 } optech2_server_import_t;
 
+/* The import only grows at its end: a game built for an older version gets
+   the table with its own version number (and the fields it knows). */
 typedef struct
 {
-	int version; /* OPTECH2_SERVER_EXT_VERSION */
+	int version; /* OPTECH2_SERVER_EXT_VERSION, or an older one */
 	void (*SetImport)(const optech2_server_import_t *import); /* NULL when the game unloads */
 } optech2_server_ext_t;
 

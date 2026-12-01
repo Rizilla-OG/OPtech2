@@ -630,6 +630,9 @@ void V_Init(void);
 void V_RenderView(float stereo_separation);
 void V_DrawDebugOverlay(void); /* optech2 */
 qboolean V_ProjectToScreen(const float *origin, float *x, float *y); /* optech2 */
+void CL_ParseWorldText(void); /* optech2: floating text, cl_worldtext.c */
+void CL_WorldText_Draw(void);
+void CL_WorldText_Clear(void);
 
 /* optech2: re-release markers (cl_markers.c) */
 void CL_Markers_HelpPath(qboolean first, const vec3_t pos, const vec3_t dir);
