@@ -94,6 +94,47 @@ CL_PicInOtherFormat(const char *stem)
 	return false;
 }
 
+/* optech2: a texture name seen before in this map's surfaces (by an earlier
+   surface index), so the download check runs once per texture. A table of
+   the first surface with each name; index 0 starts it over. */
+#define TEXTURE_SEEN_SIZE 8192 /* a power of two */
+
+static qboolean
+CL_TextureSeen(const char *name, int surface)
+{
+	static int first[TEXTURE_SEEN_SIZE]; /* surface + 1, 0 = empty */
+	static int count;
+	unsigned hash = 2166136261u, slot;
+	const char *c;
+
+	if (surface == 0)
+	{
+		memset(first, 0, sizeof(first));
+		count = 0;
+	}
+
+	for (c = name; *c; c++)
+	{
+		hash = (hash ^ (unsigned char)*c) * 16777619u;
+	}
+
+	for (slot = hash & (TEXTURE_SEEN_SIZE - 1); first[slot]; slot = (slot + 1) & (TEXTURE_SEEN_SIZE - 1))
+	{
+		if (!strcmp(CM_MapSurfaces(first[slot] - 1)->rname, name))
+		{
+			return true;
+		}
+	}
+
+	if (count < TEXTURE_SEEN_SIZE * 3 / 4)
+	{
+		first[slot] = surface + 1;
+		count++;
+	}
+
+	return false;
+}
+
 void
 CL_RequestNextDownload(void)
 {
@@ -533,9 +574,16 @@ CL_RequestNextDownload(void)
 			while (precache_tex < numtexinfo)
 			{
 				char fn[MAX_OSPATH];
+				const char *rname = CM_MapSurfaces(precache_tex)->rname;
 
-				sprintf(fn, "textures/%s.wal",
-						CM_MapSurfaces(precache_tex++)->rname);
+				/* optech2: each texture once: a big map names the same few
+				   hundred textures in tens of thousands of surfaces */
+				if (CL_TextureSeen(rname, precache_tex++))
+				{
+					continue;
+				}
+
+				sprintf(fn, "textures/%s.wal", rname);
 
 				if (!CL_CheckOrDownloadFile(fn))
 				{
@@ -660,6 +708,15 @@ CL_CheckOrDownloadFile(const char *filename)
 	char name[MAX_OSPATH];
 	char *ptr;
 
+	/* optech2: the server runs in this process and reads the same files:
+	   whatever we lack, it lacks too. Downloads are for remote servers. (It
+	   came after the filter, whose existence check opened every file: tens
+	   of thousands of lookups on a big map's textures.) */
+	if (Com_ServerState())
+	{
+		return true;
+	}
+
 	/* fix backslashes - this is mostly für UNIX comaptiblity */
 	while ((ptr = (char *)strchr(filename, '\\')))
 	{
@@ -667,13 +724,6 @@ CL_CheckOrDownloadFile(const char *filename)
 	}
 
 	if (CL_DownloadFilter(filename))
-	{
-		return true;
-	}
-
-	/* optech2: the server runs in this process and reads the same files:
-	   whatever we lack, it lacks too. Downloads are for remote servers. */
-	if (Com_ServerState())
 	{
 		return true;
 	}

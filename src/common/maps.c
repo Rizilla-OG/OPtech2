@@ -449,29 +449,81 @@ Mod_Load2QBSP_IBSP46_NODES(byte *outbuf, dheader_t *outheader,
 static void
 Mod_Load2QBSP_MATERIALS_TEXINFO(xtexinfo_t *out, size_t count)
 {
+	/* optech2: each texture's material once: a big map names the same few
+	   hundred textures in tens of thousands of texinfos, and every load of
+	   textures/<name>.mat searched every game folder (most have none). The
+	   table holds the first texinfo with each name; later ones copy it. */
+	enum
+	{
+		MATERIAL_SEEN_SIZE = 8192
+	}; /* a power of two */
+	static int first[MATERIAL_SEEN_SIZE]; /* texinfo index + 1, 0 = empty */
+	static qboolean has_file[MATERIAL_SEEN_SIZE]; /* that texinfo's texture has a .mat */
+	xtexinfo_t *start = out;
+	int seen = 0;
 	size_t i;
+
+	memset(first, 0, sizeof(first));
+	memset(has_file, 0, sizeof(has_file));
 
 	for (i = 0; i < count; i++)
 	{
 		if (out->texture[0])
 		{
-			char material_path[80];
-			byte *raw;
-			int len;
+			unsigned hash = 2166136261u, slot;
+			const char *c;
+			qboolean copied = false;
 
-			snprintf(material_path, sizeof(material_path), "textures/%s.mat", out->texture);
-
-			/* load the file */
-			len = FS_LoadFile(material_path, (void **)&raw);
-			if (len > 0)
+			for (c = out->texture; *c; c++)
 			{
-				int j;
+				hash = (hash ^ (unsigned char)*c) * 16777619u;
+			}
 
-				j = Q_min(sizeof(out->material) - 1, len);
-				memcpy(out->material, raw, j);
-				out->material[j] = 0;
+			for (slot = hash & (MATERIAL_SEEN_SIZE - 1); first[slot]; slot = (slot + 1) & (MATERIAL_SEEN_SIZE - 1))
+			{
+				const xtexinfo_t *earlier = start + (first[slot] - 1);
 
-				FS_FreeFile(raw);
+				if (!strcmp(earlier->texture, out->texture))
+				{
+					/* its .mat (if any) is the earlier one's, already read; the
+					   texture patterns below give the same result again */
+					if (has_file[slot])
+					{
+						memcpy(out->material, earlier->material, sizeof(out->material));
+					}
+
+					copied = true;
+					break;
+				}
+			}
+
+			if (!copied)
+			{
+				char material_path[80];
+				byte *raw;
+				int len;
+
+				snprintf(material_path, sizeof(material_path), "textures/%s.mat", out->texture);
+
+				/* load the file */
+				len = FS_LoadFile(material_path, (void **)&raw);
+				if (len > 0)
+				{
+					int j;
+
+					j = Q_min(sizeof(out->material) - 1, len);
+					memcpy(out->material, raw, j);
+					out->material[j] = 0;
+
+					FS_FreeFile(raw);
+				}
+
+				if (seen < MATERIAL_SEEN_SIZE * 3 / 4)
+				{
+					first[slot] = (int)i + 1;
+					has_file[slot] = (len > 0);
+					seen++;
+				}
 			}
 
 			/* optech2: a material file's texture patterns win */

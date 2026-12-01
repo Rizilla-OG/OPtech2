@@ -9,6 +9,13 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **Maps load faster: 91% fewer file lookups.** Loading mgu2m1 tried and failed to open 358,135 files: the
+  client checked every surface's texture for a download (about 40,000 surfaces naming 167 textures), even with the
+  server in the same process, and the map loader read each surface's `.mat` file the same way, each lookup
+  searching every game folder first. Now a local game skips the download check, a remote one checks each texture
+  once, and each texture's material file is read once: 32,219 failed lookups, start to loaded and quit in 2.8 s
+  instead of 3.5 s.
+
 - **Renderer work on all cores without new threads every frame.** Skinned models (the re-release's MD5
   monsters), particles and image smoothing were split across new threads made and joined on every call, costing
   about as much as the work. A pool of workers is made once per renderer and kept; the calling thread does a share
