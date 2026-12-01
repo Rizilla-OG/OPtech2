@@ -398,12 +398,13 @@ def main():
     report("style done" in style_log, "mouse: right click goes back without trouble")
     log += style_log
 
-    # optech2: the shipped key binding page: enter then a key binds, escape cancels, del unbinds
+    # optech2: the shipped key binding page (section labels are skipped: down once is backpedal): enter then a
+    # key binds, escape cancels, del unbinds
     binds_log, _ = run("binds", ["unbind k", "menu_keys", "presskey downarrow", "presskey enter", "presskey k",
                                  "bind k", "presskey enter", "presskey escape", "bind k", "presskey del", "bind k"],
                        mods=False)
     bound = re.findall(r'"k" = "([^"]*)"|"k" is not bound', binds_log)
-    report(bool(bound) and bound[0] == "weapnext" and bound[-1] == "",
+    report(bool(bound) and bound[0] == "+back" and bound[-1] == "",
            f"bind page: enter + key binds, del unbinds ({bound})")
     log += binds_log
 
@@ -467,7 +468,7 @@ def main():
     # optech2: a click on a key binding row (re-release look) starts binding, as enter
     bind_log, _ = run("bind-click", ["unbind k", "menu_keys", "menu_pointer 200 61", "presskey mouse1",
                                      "presskey k", "presskey escape", "bind k"], mods=False, style=1)
-    report('"k" = "+attack"' in bind_log, "mouse: a click on a key binding row binds the next key")
+    report('"k" = "+forward"' in bind_log, "mouse: a click on a key binding row binds the next key")
     log += bind_log
 
     # optech2: ui_menustyle -1 (the default) picks the look by data set: the re-release look on its data,
@@ -521,6 +522,12 @@ def main():
         if page == "options":
             # optech2: options adds "game and HUD" under the stock lines (fixed y: nothing above moves)
             data, stock = data[:362], stock[:362]
+        if page == "keys":
+            # optech2: keys.menu adds the re-release's binds in sections (wheels, weapons, gestures), so it is
+            # meant to differ from the stock page; it must still draw
+            report(differing(data, stock) > 0,
+                   f"shipped menus/keys.menu draws its own sectioned list ({differing(data, stock)} pixels differ)")
+            continue
         report(differing(data, stock) == 0,
                f"shipped menus/{page}.menu draws as the stock menu ({differing(data, stock)} pixels differ)")
     if episodes:
