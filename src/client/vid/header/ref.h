@@ -31,6 +31,8 @@
 #include "vid.h"
 
 #define DLIGHT_CUTOFF 64
+// optech2: below this many lines the TrueType font is unreadable; text uses the bitmap font
+#define FONT_TTF_MIN_HEIGHT 720
 #define MAX_DLIGHTS 128 // optech2: was 32; renderers keep a bitmask of DLIGHT_MASK_WORDS uints
 #define MAX_ENTITIES 4096 // optech2: was 512, raised for bigger scenes
 #define MAX_PARTICLES 16384 // optech2: was 4096

@@ -13,6 +13,9 @@ changes were made, with new things first and fixes after. The upstream history i
   defaults matched no preset. Now MSAA defaults to 4x (`r_msaa_samples 4`, was 0), GL3's texture filter to
   trilinear (`gl_texturemode GL_LINEAR_MIPMAP_LINEAR`), and the High preset uses 16x anisotropic filtering (was 8x),
   the default since earlier today. Existing configs keep their values; pick High once to match.
+- **720p is the smallest listed resolution; small windows use the bitmap font.** The TrueType font turned to mush
+  at 640x480, so the video menu now lists 1280x720 and up (Auto and Custom stay). A window under 720 lines tall
+  (a custom size, an old config) draws menus and the console with Quake's bitmap font, readable at any size.
 - **Vulkan tells the video menu its MSAA limit.** It now sets `vid_msaa_max` from the GPU's sample counts, as GL3
   does, so the menu's multisampling list and the preset match the hardware (Vulkan showed "custom" without it).
 - **Vulkan is the default renderer.** New installs start on Vulkan (`vid_renderer vk`, was `gl3`); if it can't

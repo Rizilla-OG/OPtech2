@@ -268,7 +268,8 @@ R_FontSetFace(int face)
 qboolean
 R_FontActive(void)
 {
-	return font_count > 0 && font_load_image != NULL;
+	/* optech2: a small window draws the bitmap font, which stays readable at any size */
+	return font_count > 0 && font_load_image != NULL && vid.height >= FONT_TTF_MIN_HEIGHT;
 }
 
 /* the first font of the face that has the codepoint (-1: none) */
