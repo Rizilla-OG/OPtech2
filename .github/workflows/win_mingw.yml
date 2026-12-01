@@ -54,7 +54,7 @@ jobs:
           export PKG_CONFIG_PATH="${GITHUB_WORKSPACE}/buildenv/dep/SDL3/${{matrix.family}}-w64-mingw32/lib/pkgconfig"
           # Public runners come with 4 CPUs.
           sed -i 's|WITH_AVCODEC:=yes|WITH_AVCODEC:=no|g' Makefile
-          set -e  # optech2: a failed renderer used to skip the assets (fonts, yq2.cfg) silently
+          set -e  # optech2: a failed renderer used to skip the assets (fonts, op2.cfg) silently
           # optech2: what the package ships (pakextract needs zlib, which the build env lacks)
           make -j4 config client server game ref_gl3 ref_soft ref_vk assets
       - name: Create testbuild package
@@ -65,7 +65,7 @@ jobs:
           # Copy release assets
           cp -r release/* publish/OpenTech2-${{matrix.winapi}}-${{github.sha}}/
           # Copy misc assets
-          cp -r stuff/yq2.cfg publish/OpenTech2-${{matrix.winapi}}-${{github.sha}}/misc/yq2.cfg
+          cp -r stuff/op2.cfg publish/OpenTech2-${{matrix.winapi}}-${{github.sha}}/misc/op2.cfg
           cp -r stuff/models publish/OpenTech2-${{matrix.winapi}}-${{github.sha}}/misc
           cp -r stuff/mapfixes publish/OpenTech2-${{matrix.winapi}}-${{github.sha}}/misc
           cp LICENSE publish/OpenTech2-${{matrix.winapi}}-${{github.sha}}/misc/docs/LICENSE.txt

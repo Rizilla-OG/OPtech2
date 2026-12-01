@@ -923,7 +923,7 @@ assets:
 	${Q}mkdir -p $(BINDIR)/baseq2
 	$(MAKE) $(BINDIR)/baseq2/models/entity.dat
 	$(MAKE) $(BINDIR)/baseq2/fonts/Hack-Regular.ttf
-	$(MAKE) $(BINDIR)/baseq2/yq2.cfg
+	$(MAKE) $(BINDIR)/baseq2/op2.cfg
 	${Q}mkdir -p $(BINDIR)/baseq2/menus
 	cp stuff/menus/*.menu stuff/menus/*.lua $(BINDIR)/baseq2/menus/
 	${Q}mkdir -p $(BINDIR)/baseq2/defs
@@ -943,9 +943,9 @@ $(BINDIR)/baseq2/fonts/Hack-Regular.ttf: stuff/fonts/Hack-Regular.ttf
 	cp stuff/fonts/Hack-Regular.ttf stuff/fonts/Hack-LICENSE.txt stuff/fonts/ShareTechMono-Regular.ttf stuff/fonts/ShareTechMono-OFL.txt $(BINDIR)/baseq2/fonts/
 
 # optech2: the default key bindings (WASD, weapon and powerup wheels), run after default.cfg
-$(BINDIR)/baseq2/yq2.cfg: stuff/yq2.cfg
+$(BINDIR)/baseq2/op2.cfg: stuff/op2.cfg
 	${Q}mkdir -p $(BINDIR)/baseq2
-	cp stuff/yq2.cfg $(BINDIR)/baseq2/yq2.cfg
+	cp stuff/op2.cfg $(BINDIR)/baseq2/op2.cfg
 
 # ----------
 

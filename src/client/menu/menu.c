@@ -2806,7 +2806,7 @@ static void
 ControlsResetDefaultsFunc(void *unused)
 {
 	Cbuf_AddText("exec default.cfg\n");
-	Cbuf_AddText("exec yq2.cfg\n");
+	Cbuf_AddText("exec op2.cfg\n"); /* optech2: was yq2.cfg */
 	Cbuf_Execute();
 
 	ControlsSetMenuItemValues();
@@ -3943,7 +3943,8 @@ typedef struct
 
 #define MAX_CAMPAIGNS 16
 #define MAX_LEVELSTARTS 16
-#define LS_FILENAME "yq2_levelsel.lst"
+#define LS_FILENAME "op2_levelsel.lst" /* optech2: was yq2_levelsel.lst, still read when there is no op2 one */
+#define LS_FILENAME_OLD "yq2_levelsel.lst"
 
 static menuframework_s s_levelsel;
 static menulist_s s_ls_campaign;
@@ -4344,8 +4345,8 @@ LevelSelect_NamesInit(void)
 		}
 	}
 
-	/* Fallback to yq2_levelsel.lst if mapdb.json didn't work or didn't provide campaigns */
-	if (FS_LoadFile(LS_FILENAME, (void **)&buffer) <= 0)
+	/* Fallback to op2_levelsel.lst (or the old yq2_levelsel.lst) if mapdb.json didn't work or didn't provide campaigns */
+	if ((FS_LoadFile(LS_FILENAME, (void **)&buffer) <= 0) && (FS_LoadFile(LS_FILENAME_OLD, (void **)&buffer) <= 0))
 	{
 		return;
 	}

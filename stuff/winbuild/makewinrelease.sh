@@ -144,7 +144,7 @@ cd $QUAKE2
 make cleanall
 make -j4
 cp -r release/* $OUTDIR
-cp stuff/yq2.cfg $OUTDIR/misc/
+cp stuff/op2.cfg $OUTDIR/misc/
 cp -r stuff/mapfixes/baseq2/ $OUTDIR/misc/mapfixes/
 cp -r stuff/mapfixes/juggernaut/ $OUTDIR/misc/mapfixes/
 for FILE in $(ls -1 doc/) ; do

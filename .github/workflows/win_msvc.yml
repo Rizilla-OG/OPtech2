@@ -71,7 +71,7 @@ jobs:
         cp baseq2/*.pdb ../../../debug-syms/$PKGDIR/
         cd ../../..
         # Copy misc assets
-        cp -r stuff/yq2.cfg publish/$PKGDIR/misc/yq2.cfg
+        cp -r stuff/op2.cfg publish/$PKGDIR/misc/op2.cfg
         cp -r stuff/models publish/$PKGDIR/misc
         cp -r stuff/mapfixes publish/$PKGDIR/misc
         cp LICENSE publish/$PKGDIR/misc/docs/LICENSE.txt
@@ -152,7 +152,7 @@ jobs:
         cp baseq2/*.pdb ../../../debug-syms/$PKGDIR/
         cd ../../..
         # Copy misc assets
-        cp -r stuff/yq2.cfg publish/$PKGDIR/misc/yq2.cfg
+        cp -r stuff/op2.cfg publish/$PKGDIR/misc/op2.cfg
         cp -r stuff/models publish/$PKGDIR/misc
         cp -r stuff/mapfixes publish/$PKGDIR/misc
         cp LICENSE publish/$PKGDIR/misc/docs/LICENSE.txt

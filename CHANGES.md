@@ -9,6 +9,9 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **`yq2.cfg` is now `op2.cfg`, `yq2_levelsel.lst` is `op2_levelsel.lst`.** The defaults file the builds ship (run
+  right after `default.cfg`, and by "reset to defaults") and the level select list take OpenTech2's name. A game
+  folder with only the old names still gets them read.
 - **Screenshots moved to the wiki.** The 125 test and A/B shots no page linked moved from `docs/screenshots/` to
   the wiki's `images/`, each on the page it belongs to; 16 that the wiki already had were removed. `docs/screenshots/`
   keeps the shots the README, site and wiki link.

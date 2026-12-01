@@ -52,7 +52,7 @@ jobs:
         cp -r release/* publish/OpenTech2-linux_aarch64-${{github.sha}}/
         cp -r debug/* publish/OpenTech2-linux_aarch64-${{github.sha}}/debug/
         # Copy misc assets
-        cp -r stuff/yq2.cfg publish/OpenTech2-linux_aarch64-${{github.sha}}/misc/yq2.cfg
+        cp -r stuff/op2.cfg publish/OpenTech2-linux_aarch64-${{github.sha}}/misc/op2.cfg
         cp -r stuff/models publish/OpenTech2-linux_aarch64-${{github.sha}}/misc
         cp -r stuff/mapfixes publish/OpenTech2-linux_aarch64-${{github.sha}}/misc
         cp LICENSE publish/OpenTech2-linux_aarch64-${{github.sha}}/misc/docs/LICENSE.txt
