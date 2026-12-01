@@ -23,6 +23,8 @@ import tempfile
 from pathlib import Path
 
 from PIL import Image, ImageChops
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # optech2: tests/hidden_display.py
+from hidden_display import hidden  # noqa: E402
 
 CHECK_DIR = Path(__file__).resolve().parent
 REPO_DIR = CHECK_DIR.parent.parent
@@ -89,8 +91,8 @@ def capture_map(map_name, spots, data_dir, temp_home, renderer):
     log_path = OUTPUT_DIR / f"{map_name}_{renderer}.log"
     with open(log_path, "w") as log_file:
         subprocess.run(
-            [str(GAME_BINARY), "-datadir", str(data_dir), *VIDEO_SETTINGS, "+set", "vid_renderer", renderer,
-             "+exec", "screenshot_check.cfg"],
+            hidden([str(GAME_BINARY), "-datadir", str(data_dir), *VIDEO_SETTINGS, "+set", "vid_renderer", renderer,
+                    "+exec", "screenshot_check.cfg"], SCREEN_WIDTH, SCREEN_HEIGHT),
             env=environment, stdout=log_file, stderr=subprocess.STDOUT,
             timeout=GAME_TIMEOUT_SECONDS, check=False)
 

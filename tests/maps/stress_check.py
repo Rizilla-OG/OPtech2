@@ -28,6 +28,8 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # optech2: tests/hidden_display.py
+from hidden_display import hidden  # noqa: E402
 
 CHECK_DIR = Path(__file__).resolve().parent
 REPO_DIR = CHECK_DIR.parent.parent
@@ -90,7 +92,8 @@ def run_session(map_name, data_dir):
         (game_dir / "stress.cfg").write_text("\n".join(script_lines(map_name)) + "\n")
         environment = dict(os.environ, HOME=home, SDL_AUDIODRIVER="dummy")
         with open(log_path, "w") as log_file:
-            subprocess.run([str(CLIENT_BINARY), "-datadir", str(data_dir), *CLIENT_SETTINGS, "+exec", "stress.cfg"],
+            subprocess.run(hidden([str(CLIENT_BINARY), "-datadir", str(data_dir), *CLIENT_SETTINGS, "+exec", "stress.cfg"],
+                                  1280, 720),
                            env=environment, stdout=log_file, stderr=subprocess.STDOUT,
                            timeout=GAME_TIMEOUT_SECONDS, check=False)
         shot_dir = game_dir / "scrnshot"

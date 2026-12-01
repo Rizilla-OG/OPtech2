@@ -38,6 +38,8 @@ sys.path.insert(0, str(CHECK_DIR))
 import make_limits_map as map_tools  # noqa: E402
 
 from PIL import Image, ImageDraw  # noqa: E402
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # optech2: tests/hidden_display.py
+from hidden_display import hidden  # noqa: E402
 
 CLIENT_BINARY = REPO_DIR / "build" / "release" / "OpenTech2"
 OUTPUT_DIR = REPO_DIR / "build" / "texture-check"
@@ -167,7 +169,7 @@ def run(name, renderer, retexturing, data_dir, bsp_path):
         log_path = OUTPUT_DIR / f"{name}.log"
         with open(log_path, "w") as log_file:
             try:
-                subprocess.run([str(CLIENT_BINARY), "-datadir", str(data_dir), *settings, "+exec", "tex.cfg"],
+                subprocess.run(hidden([str(CLIENT_BINARY), "-datadir", str(data_dir), *settings, "+exec", "tex.cfg"], 640, 480),
                                env=environment, stdout=log_file, stderr=subprocess.STDOUT,
                                timeout=GAME_TIMEOUT_SECONDS, check=False)
             except subprocess.TimeoutExpired:

@@ -28,6 +28,8 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent))  # optech2: tests/hidden_display.py
+from hidden_display import hidden  # noqa: E402
 
 REPO_DIR = Path(__file__).resolve().parent.parent.parent
 DOC_SHOTS_WANTED = os.environ.get("OPTECH2_DOC_SHOTS") == "1"  # run_all.py --doc-shots: refresh docs/screenshots/
@@ -87,7 +89,7 @@ def play(name, mod_library=None):
                      "+set", "s_initsound", "0", "+set", "cheats", "1", "+set", "cl_showmiss", "1",
                      "+set", "developer", "1", "+set", "con_notifytime", "0", "+exec", "m.cfg"]
         with open(log_path, "w") as log_file:
-            subprocess.run(arguments, env=environment, stdout=log_file, stderr=subprocess.STDOUT,
+            subprocess.run(hidden(arguments, 640, 480), env=environment, stdout=log_file, stderr=subprocess.STDOUT,
                            timeout=90, check=False)
         shots = sorted((game_dir / "scrnshot").glob("*.png")) if (game_dir / "scrnshot").exists() else []
         shot = None
