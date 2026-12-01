@@ -124,15 +124,13 @@ R_DrawTriangleOutlines(void)
 	vkCmdBindDescriptorSets(vk_activeCmdbuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, vk_showTrisPipeline.layout, 0, 1, &uboDescriptorSet, 1, &uboOffset);
 
 	curr_vtx = 0;
-	for (i = 0, surf = r_worldmodel->surfaces; i < r_worldmodel->numsurfaces; i++, surf++)
+	/* optech2: the surfaces this view draws (the frontend's lists), not every
+	   surface of the map with a frame mark */
+	for (i = 0; i < (size_t)(r_view.num_opaque + r_view.num_alpha + r_view.num_sky); i++)
 	{
 		const mpoly_t *p;
 
-		if (surf->visframe != r_framecount)
-		{
-			continue;
-		}
-
+		surf = R_ViewSurface(i);
 		p = surf->polys;
 		for (; p; p = p->chain)
 		{

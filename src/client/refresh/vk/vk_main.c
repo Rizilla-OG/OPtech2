@@ -679,7 +679,7 @@ R_SetupFrame(void)
 
 	AngleVectors(r_newrefdef.viewangles, vpn, vright, vup);
 
-	R_SetClusters(r_worldmodel, r_origin);
+	/* optech2: the view clusters and leaves are the frontend's (main thread) */
 
 	R_CombineBlendWithFog(v_blend, true);
 
@@ -959,7 +959,11 @@ RE_RenderView(const refdef_t *fd)
 
 	/* optech2: a self-contained copy: nothing in it points into the client
 	   (step 1 of the multi-threaded renderer) */
+	const double stats_start = R_FrameStatsNow();
+	double stats_copied, stats_built;
+
 	r_newrefdef = *R_CopyScene(fd);
+	stats_copied = R_FrameStatsNow();
 
 	if (!r_worldmodel && !(r_newrefdef.rdflags & RDF_NOWORLDMODEL))
 	{
@@ -1004,9 +1008,8 @@ RE_RenderView(const refdef_t *fd)
 
 	R_SetupVulkan();
 
-	R_MarkLeaves(r_worldmodel); /* done here so we know if we're in water */
-
-	R_FrontendBuildView(r_worldmodel, &r_newrefdef); /* optech2: what the frame draws */
+	R_FrontendUseView(r_worldmodel, &r_newrefdef); /* optech2: what the frame draws (the frontend's) */
+	stats_built = R_FrameStatsNow();
 
 	R_DrawWorld();
 
@@ -1019,6 +1022,8 @@ RE_RenderView(const refdef_t *fd)
 	R_DrawAlphaSurfaces();
 
 	R_Flash();
+
+	R_FrameStatsView(stats_start, stats_copied, stats_built, R_FrameStatsNow());
 }
 
 qboolean
@@ -1211,6 +1216,13 @@ R_SetLightLevel(const entity_t *currententity)
 			r_lightlevel->value = 150 * shadelight[2];
 		}
 	}
+}
+
+/* optech2: the frontend, on the main thread (refexport FrontendFrame) */
+static int
+RE_FrontendFrame(const refdef_t *fd)
+{
+	return R_FrontendFrame(r_worldmodel, fd);
 }
 
 static void
@@ -1878,6 +1890,7 @@ GetRefAPI(refimport_t imp)
 	refexport.IsVSyncActive = RE_IsVsyncActive;
 	refexport.LatencyMarker = RE_LatencyMarker; /* optech2: Anti-Lag 2 */
 	refexport.SetThreadCurrent = RE_SetThreadCurrent; /* optech2: the render thread */
+	refexport.FrontendFrame = RE_FrontendFrame; /* optech2: the frontend, on the main thread */
 	refexport.LowLatencyActive = QVk_AntiLagActive;
 	refexport.Shutdown = RE_Shutdown;
 	refexport.InitContext = RE_InitContext;

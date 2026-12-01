@@ -552,11 +552,34 @@ typedef struct
 } r_view_t;
 
 extern r_view_t r_view;
-extern void R_FrontendBuildView(model_t *worldmodel, refdef_t *refdef);
+
+/* optech2: the view's world surfaces as one list: opaque, translucent, sky */
+static inline msurface_t *
+R_ViewSurface(size_t index)
+{
+	if (index < (size_t)r_view.num_opaque)
+	{
+		return r_view.opaque[index];
+	}
+
+	index -= r_view.num_opaque;
+
+	if (index < (size_t)r_view.num_alpha)
+	{
+		return r_view.alpha[index];
+	}
+
+	return r_view.sky[index - r_view.num_alpha];
+}
+extern int R_FrontendFrame(model_t *worldmodel, const refdef_t *refdef); /* main thread */
+extern void R_FrontendUseView(model_t *worldmodel, refdef_t *refdef); /* backend */
 extern void R_FrontendShutdown(void);
+extern double R_FrameStatsNow(void); /* optech2: r_framestats timing */
+extern void R_FrameStatsView(double start, double copied, double built, double drawn);
 extern void R_TransformFrustum(vec3_t modelorg, vec3_t vright, vec3_t vup, vec3_t vpn);
 extern void R_MarkLeaves(const model_t *r_worldmodel);
 extern void R_SetClusters(const model_t *r_worldmodel, const vec3_t r_origin);
+extern void R_SetClustersFlags(const model_t *r_worldmodel, const vec3_t r_origin, int rdflags);
 extern void R_PushDlights(refdef_t *newrefdef, mnode_t *nodes, int lightframecount,
 	msurface_t *surfaces);
 extern struct image_s *R_TextureAnimation(const entity_t *currententity,
@@ -565,6 +588,8 @@ extern qboolean R_AreaVisible(const byte *areabits, const mleaf_t *pleaf);
 extern qboolean R_CullBox(vec3_t mins, vec3_t maxs);
 extern void R_SetFrustum(vec3_t vup, vec3_t vpn, vec3_t vright, vec3_t r_origin,
 	float fov_x, float fov_y);
+extern void R_FrustumPlanes(cplane_t *frustum, const vec3_t vup, const vec3_t vpn, const vec3_t vright,
+	const vec3_t r_origin, float fov_x, float fov_y);
 extern void R_SubdivideSurface(const int *surfedges, mvertex_t *vertexes, medge_t *edges,
 	msurface_t *fa);
 extern void R_BuildLMPolygonFromSurface(model_t *currentmodel, msurface_t *fa,
@@ -572,6 +597,7 @@ extern void R_BuildLMPolygonFromSurface(model_t *currentmodel, msurface_t *fa,
 
 /* Mesh logic */
 extern qboolean R_CullAliasModel(const model_t *currentmodel, vec3_t bbox[8], entity_t *e);
+extern qboolean R_CullAliasModelPlanes(const cplane_t *frustum, const model_t *currentmodel, entity_t *e);
 extern void R_LerpVerts(const dmdx_t *paliashdr, int frame, int oldframe, float frontlerp,
 	float backlerp, float *lerp, const float base_move[3], const float *scale,
 	qboolean colorOnly, const entity_t *entity);

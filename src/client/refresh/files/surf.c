@@ -30,7 +30,7 @@ int r_viewcluster, r_oldviewcluster;
 static int r_viewcluster2, r_oldviewcluster2;
 int r_visframecount; /* bumped when going to a new PVS */
 int r_currentkey;
-static cplane_t frustum[4];
+static cplane_t backend_frustum[4]; /* optech2: the backend's (the frontend has its own) */
 clipplane_t view_clipplanes[4];
 int *pfrustum_indexes[4];
 /* screen edges and transformed clip planes (used for software-style clip testing) */
@@ -103,7 +103,7 @@ R_CullBox(vec3_t mins, vec3_t maxs)
 
 	for (i = 0; i < 4; i++)
 	{
-		if (BOX_ON_PLANE_SIDE(mins, maxs, frustum + i) == 2)
+		if (BOX_ON_PLANE_SIDE(mins, maxs, backend_frustum + i) == 2)
 		{
 			return true;
 		}
@@ -134,6 +134,15 @@ R_SignbitsForPlane(const cplane_t *out)
 void
 R_SetFrustum(vec3_t vup, vec3_t vpn, vec3_t vright, vec3_t r_origin,
 	float fov_x, float fov_y)
+{
+	R_FrustumPlanes(backend_frustum, vup, vpn, vright, r_origin, fov_x, fov_y);
+}
+
+/* optech2: the view's four frustum planes into planes (the shared frontend keeps
+   its own, apart from the backend's, as it runs on another thread) */
+void
+R_FrustumPlanes(cplane_t *frustum, const vec3_t vup, const vec3_t vpn, const vec3_t vright,
+	const vec3_t r_origin, float fov_x, float fov_y)
 {
 	int i;
 
@@ -475,8 +484,15 @@ R_MarkLeaves(const model_t *r_worldmodel)
 void
 R_SetClusters(const model_t *r_worldmodel, const vec3_t r_origin)
 {
+	R_SetClustersFlags(r_worldmodel, r_origin, r_newrefdef.rdflags);
+}
+
+/* optech2: as R_SetClusters, for a view's flags (the frontend's view, not r_newrefdef) */
+void
+R_SetClustersFlags(const model_t *r_worldmodel, const vec3_t r_origin, int rdflags)
+{
 	/* current viewcluster */
-	if (!(r_newrefdef.rdflags & RDF_NOWORLDMODEL))
+	if (!(rdflags & RDF_NOWORLDMODEL))
 	{
 		const mleaf_t *leaf;
 
@@ -526,7 +542,7 @@ R_SetClusters(const model_t *r_worldmodel, const vec3_t r_origin)
 }
 
 static qboolean
-R_CullAliasMeshModel(dmdx_t *paliashdr, int frame, int oldframe, vec3_t e_angles,
+R_CullAliasMeshModel(const cplane_t *frustum, dmdx_t *paliashdr, int frame, int oldframe, vec3_t e_angles,
 	vec3_t e_origin, vec3_t bbox[8])
 {
 	int i;
@@ -688,7 +704,23 @@ R_CullAliasModel(const model_t *currentmodel, vec3_t bbox[8], entity_t *e)
 		e->oldframe = 0;
 	}
 
-	return R_CullAliasMeshModel(paliashdr, e->frame, e->oldframe,
+	return R_CullAliasMeshModel(backend_frustum, paliashdr, e->frame, e->oldframe,
+		e->angles, e->origin, bbox);
+}
+
+/* optech2: as R_CullAliasModel, against the given planes and without printing
+   (the frontend's jobs call it; R_FrontendCheckAlias checked the frames first) */
+qboolean
+R_CullAliasModelPlanes(const cplane_t *frustum, const model_t *currentmodel, entity_t *e)
+{
+	vec3_t bbox[8];
+
+	if (!currentmodel->extradata)
+	{
+		return true;
+	}
+
+	return R_CullAliasMeshModel(frustum, (dmdx_t *)currentmodel->extradata, e->frame, e->oldframe,
 		e->angles, e->origin, bbox);
 }
 

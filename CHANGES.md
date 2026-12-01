@@ -9,6 +9,13 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **The frontend runs on the main thread (M3 step 5).** What a 3D view draws (the world's visible surfaces, the
+  entities in view) is now worked out on the main thread as the client hands the view over, while the render thread
+  draws the frame before: the Doom 3 BFG split. The frontend keeps its own culling state and writes into a ring of
+  view slots; the frame's command list carries the slot's number and the backend draws from it. Entity culling runs
+  as jobs on every core. Pictures are unchanged. `r_framestats 1` prints where a frame's time goes every 2 seconds
+  (scene copy, frontend, drawing; the render thread's play and present time, the main thread's wait). `r_showtris`
+  now shows the view's drawn surfaces instead of scanning the whole map.
 - **A new install starts on the High preset.** The video menu showed "custom" on a fresh config because the
   defaults matched no preset. Now MSAA defaults to 4x (`r_msaa_samples 4`, was 0), GL3's texture filter to
   trilinear (`gl_texturemode GL_LINEAR_MIPMAP_LINEAR`), and the High preset uses 16x anisotropic filtering (was 8x),

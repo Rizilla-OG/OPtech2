@@ -842,7 +842,19 @@ R_RenderFrame(const refdef_t *fd)
 {
 	if (ref_active)
 	{
-		RCmd_RenderFrame(fd);
+		if (re.FrontendFrame)
+		{
+			/* optech2: the frontend works out what the view draws here, on the
+			   main thread, while the render thread draws the frame before */
+			refdef_t view = *fd;
+
+			view.frontend_view = re.FrontendFrame(fd);
+			RCmd_RenderFrame(&view);
+		}
+		else
+		{
+			RCmd_RenderFrame(fd);
+		}
 	}
 }
 
