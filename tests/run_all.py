@@ -57,6 +57,9 @@ import sys
 import time
 from pathlib import Path
 
+# optech2: the games the checks start never ask GitHub for updates (curl/update.c)
+os.environ["OPTECH2_NO_UPDATE_CHECK"] = "1"
+
 REPO_DIR = Path(__file__).resolve().parent.parent
 OUTPUT_DIR = REPO_DIR / "build" / "run-all"
 TIMES_FILE = REPO_DIR / "build" / "run-all-times.json"  # optech2: each run's seconds last time, longest first

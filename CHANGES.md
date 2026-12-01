@@ -9,6 +9,9 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **The test suite no longer asks GitHub for updates** (`OPTECH2_NO_UPDATE_CHECK`, set by `run_all.py` and the
+  q2arpg check): its dozens of game starts ran into GitHub's request limit.
+
 - **Cel shading works with multisampling on Vulkan.** Its outlines read the world depth, which MSAA makes
   multisampled; they switched themselves off then, so with MSAA on (the High and Ultra presets) turning cel shading
   on seemed to do nothing. The outline pass now reads the first sample of a multisampled depth.
@@ -26,8 +29,8 @@ changes were made, with new things first and fixes after. The upstream history i
 
 - **Update check (Linux and Windows).** A few seconds after start, one request asks GitHub for OpenTech2's
   releases (nothing else is sent; the user agent is just "OpenTech2"). When a newer release is out, the console
-  says so and the main menu shows "Update available", which opens its page (`update_open`). It never blocks
-  and doesn't run in builds made from source. `cl_update_check` turns it off and `cl_update_previews` picks
+  says so and the main menu shows "Update available", which opens its page (`update_open`). It never blocks;
+  the test suite turns it off (`OPTECH2_NO_UPDATE_CHECK`). `cl_update_check` turns it off and `cl_update_previews` picks
   whether previews count (on in preview builds); both are in Options, game and HUD. Releases are ordered
   m2-preview-7 < m2 < m3-preview-1 < m3, so an older full release never shows as an update.
 

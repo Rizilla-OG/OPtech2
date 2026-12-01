@@ -17,8 +17,8 @@
  * the user agent is just "OpenTech2"). If one newer than this build is out,
  * the console says so and the main menu shows an "Update available" line
  * that opens its page. It runs in the frame loop without blocking, and only
- * in a build made for a release (OPTECH2_RELEASE): one built from source
- * never asks.
+ * when the build names its release (OPTECH2_RELEASE in common.h; "" turns it
+ * off), and not when OPTECH2_NO_UPDATE_CHECK is set (the test suite sets it).
  *
  * cl_update_check 0 turns it off. cl_update_previews: 1 tells about
  * previews too, 0 only full releases, -1 (the default) follows the build:
@@ -313,6 +313,14 @@ CL_Update_Frame(void)
 		return;
 	}
 
+	/* optech2: automated runs (the test suite) never ask GitHub: dozens of
+	   starts would only use up the address's request limit */
+	if (getenv("OPTECH2_NO_UPDATE_CHECK"))
+	{
+		update_done = true;
+		return;
+	}
+
 	if (!update_multi)
 	{
 		if (!cl_update_check->value)
@@ -350,8 +358,7 @@ CL_Update_Frame(void)
 			}
 			else
 			{
-				Com_DPrintf("update check: no answer (%s, HTTP %ld)\n",
-					qcurl_easy_strerror(message->data.result), status);
+				Com_DPrintf("update check: no list from GitHub (HTTP %ld)\n", status);
 			}
 
 			Update_Finish();

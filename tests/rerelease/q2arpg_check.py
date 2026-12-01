@@ -29,6 +29,9 @@ import sys
 import tempfile
 from pathlib import Path
 
+# optech2: never ask GitHub for updates from a check (curl/update.c)
+os.environ["OPTECH2_NO_UPDATE_CHECK"] = "1"
+
 from PIL import Image
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
