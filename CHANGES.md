@@ -9,6 +9,14 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-11-30
 
+- **Cel shading (Vulkan and OpenGL 3)**, for a comic book look (KMQuake2 has one; q2arpg's standalone game will
+  use it). `r_celshading 1` draws dark outlines wherever the view's depth bends or jumps: model silhouettes,
+  world corners and creases (a screen-space pass over the depth, so models and the world share one style, and it
+  works with any model format and with render scale); `r_cel_outline` is the line width in pixels (1.5). Models
+  are lit in `r_cel_bands` flat steps (3), keeping their light's colour. Vulkan keeps the world depth readable
+  after its pass for this (outlines are off with multisampling for now); OpenGL 3's postprocess framebuffer
+  holds its depth in a texture instead of a renderbuffer. A game can turn it on in its own config.
+
 - **Render scale with AMD FSR 1 on OpenGL 3 too.** `r_renderscale`, `r_upscaler` and `r_sharpen` work as on
   Vulkan: the view is drawn into the postprocess framebuffer at the render scale, FSR 1's edge adaptive upscale
   fills a full size buffer, and its sharpening runs on the way to the screen with the screen blend. It needs

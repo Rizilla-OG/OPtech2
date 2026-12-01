@@ -544,6 +544,21 @@ Vk_DrawParticles(int num_particles, const particle_t particles[])
 	vk_num3Ddraws++;
 }
 
+/* optech2: cel shading outline width in screen pixels, 0 when off or when the
+   depth buffer can't be read (multisampling) */
+static float cel_znear = 4.0f, cel_zfar = 4096.0f;
+
+static float
+R_CelOutline(void)
+{
+	if (!r_celshading->value || (r_cel_outline->value <= 0.0f) || !QVk_DepthReadable())
+	{
+		return 0.0f;
+	}
+
+	return r_cel_outline->value;
+}
+
 /* optech2: how many window pixels one world pixel covers: vk_pixel_size (the
    retro look) and r_renderscale (draw smaller, upscale with FSR 1) together */
 static float
@@ -877,6 +892,8 @@ R_SetupVulkan(void)
 	r_proj_fovy = r_newrefdef.fov_y;
 	r_proj_aspect = (float)r_newrefdef.width / r_newrefdef.height;
 	Mat_Perspective(r_projection_matrix, r_vulkan_correction, r_proj_fovy, r_proj_aspect, zNear, dist);
+	cel_znear = zNear; /* optech2: the cel outline pass turns depth back into distance */
+	cel_zfar = dist;
 
 	R_SetFrustum(vup, vpn, vright, r_origin, r_proj_fovx, r_proj_fovy);
 	/* compute view-space clip planes and indexes for software-style culling */
@@ -1075,12 +1092,17 @@ qboolean RE_EndWorldRenderpass(void)
 			r_newrefdef.height,
 			/* optech2: AMD FSR 1 for a world drawn smaller */
 			(r_upscaler->value && (R_PixelSize() > 1.0f)) ? 1.0f : 0.0f,
+			/* optech2: cel shading outline width (0: off), the projection's near and far */
+			R_CelOutline(),
+			cel_znear,
+			cel_zfar,
 	};
 	vkCmdPushConstants(vk_activeCmdbuffer, vk_worldWarpPipeline.layout,
 		VK_SHADER_STAGE_VERTEX_BIT, 0, sizeof(dummy), dummy);
 	vkCmdPushConstants(vk_activeCmdbuffer, vk_worldWarpPipeline.layout,
 		VK_SHADER_STAGE_FRAGMENT_BIT, PUSH_CONSTANT_VERTEX_SIZE * sizeof(float), sizeof(pushConsts), pushConsts);
 	vkCmdBindDescriptorSets(vk_activeCmdbuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, vk_worldWarpPipeline.layout, 0, 1, &vk_colorbuffer.descriptorSet, 0, NULL);
+	vkCmdBindDescriptorSets(vk_activeCmdbuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, vk_worldWarpPipeline.layout, 1, 1, &vk_depthDescriptorSet, 0, NULL); /* optech2 */
 	QVk_BindPipeline(&vk_worldWarpPipeline);
 	// Restore full viewport for future steps.
 	vkCmdSetViewport(vk_activeCmdbuffer, 0u, 1u, &vk_viewport);
@@ -1443,6 +1465,7 @@ RE_BeginFrame(float camera_separation)
 		// plain full screen copy, so leave it out of the frame entirely
 		vk_skipWorldWarp = !world_warp_wanted &&
 						   R_PixelSize() <= 1.0f &&
+						   (R_CelOutline() <= 0.0f) && /* optech2: outlines are drawn in the warp pass */
 						   vk_viewport.x == 0.f && vk_viewport.y == 0.f;
 
 		// and with no offscreen work left at all the world can go straight

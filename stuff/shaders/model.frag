@@ -7,6 +7,7 @@ layout(push_constant) uniform PostPushConstant
 	layout(offset = 72) float postprocess;
 	layout(offset = 76) float postGamma;
 	layout(offset = 80) vec4 fogColor;
+	layout(offset = 96) float celBands; // optech2: cel shading light steps, 0: off
 } pcPost;
 
 
@@ -21,7 +22,19 @@ layout(location = 0) out vec4 fragmentColor;
 void main()
 {
 	if(textured != 0)
-		fragmentColor = texture(sTexture, texCoord) * clamp(color, 0.0, 1.0);
+	{
+		vec4 light = clamp(color, 0.0, 1.0);
+
+		// optech2: cel shading: the light in a few flat steps, its colour kept
+		if (pcPost.celBands >= 1.0)
+		{
+			float brightest = max(max(light.r, light.g), light.b);
+			float stepped = ceil(brightest * pcPost.celBands) / pcPost.celBands;
+			light.rgb *= (brightest > 0.0) ? stepped / brightest : 0.0;
+		}
+
+		fragmentColor = texture(sTexture, texCoord) * light;
+	}
 	else
 		fragmentColor = color;
 

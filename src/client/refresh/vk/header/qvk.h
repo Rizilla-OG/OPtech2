@@ -223,7 +223,8 @@ typedef enum
 #define PUSH_CONSTANT_VERTEX_SIZE 17
 // the last two floats are the world postprocess (see QVk_BindPipeline), they sit
 // past every shader's own fragment constants so a bind can never clobber them
-#define PUSH_CONSTANT_FRAGMENT_SIZE 13 /* optech2: was 11; + FSR upscaler, sharpening */
+#define PUSH_CONSTANT_FRAGMENT_SIZE 15 /* optech2: was 11; + FSR upscaler, sharpening, cel shading (128 bytes in all) */
+#define PUSH_CONSTANT_CEL_BANDS_INDEX 7 /* optech2: toon light steps for models, 0: off */
 #define PUSH_CONSTANT_FOG_INDEX 3
 #define PUSH_CONSTANT_POSTPROCESS_INDEX 1
 
@@ -362,6 +363,9 @@ void RE_DrawUITriangles(int texture, const refui_vertex_t *vertices, int num_ver
 void QVk_ReleaseUITextures(void);
 /* optech2: AMD Anti-Lag 2 markers: before reading input (false), before presenting (true) */
 void QVk_AntiLag(qboolean present);
+/* optech2: the world depth buffer for the cel outline pass (or a stand-in when it can't be read) */
+extern VkDescriptorSet vk_depthDescriptorSet;
+qboolean QVk_DepthReadable(void);
 void		QVk_Draw2DCallsRender(void);
 void		QVk_DrawColorRect(float x, float y, float w, float h,
 				float r, float g, float b, float a, qvkrenderpasstype_t rpType);

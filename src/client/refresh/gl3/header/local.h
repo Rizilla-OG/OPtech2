@@ -159,7 +159,7 @@ typedef struct
 	GLfloat heightfog_density;
 	GLfloat heightfog_falloff;
 	// again, some padding to ensure this has right std140 size, round up to 16 bytes?
-	GLfloat _padding1;
+	GLfloat celBands; /* optech2: cel shading light steps for models (0: off), was padding */
 	GLfloat _padding2;
 	GLfloat _padding3;
 } gl3Uni3D_t;
@@ -209,6 +209,8 @@ typedef struct
 	GLuint ppFBtex; // ppFBO's texture for color buffer
 	int ppFBtexWidth, ppFBtexHeight;
 	GLuint ppFBrbo; // ppFBO's renderbuffer object for depth and stencil buffer
+	GLuint ppFBdepthTex; /* optech2: ppFBO's depth as a texture, read by the cel outline pass */
+	GLuint fsrOutlineProgram; /* optech2: cel shading outlines */
 	qboolean ppFBObound; // is it currently bound (rendered to)?
 
 	/* optech2: AMD FSR 1 (render scale upscaling, sharpening): a full size
@@ -513,6 +515,7 @@ extern void GL3_DrawFrameBufferObject(int x, int y, int w, int h, GLuint fboText
 /* optech2: render scale and FSR 1 */
 extern float GL3_RenderScale(void);
 extern qboolean GL3_WantsScaledView(void);
+extern float GL3_CelOutlineWidth(void);
 extern void GL3_ShutdownFsr(void);
 extern void GL3_Draw_Fill(int x, int y, int w, int h, int c);
 extern void GL3_Draw_FadeScreen(void);

@@ -625,6 +625,10 @@ extern cvar_t *r_vsync;
 extern cvar_t *r_renderscale;
 extern cvar_t *r_upscaler;
 extern cvar_t *r_sharpen;
+/* optech2: cel shading (outlines and toon bands) */
+extern cvar_t *r_celshading;
+extern cvar_t *r_cel_outline;
+extern cvar_t *r_cel_bands;
 extern cvar_t *vid_fullscreen;
 extern cvar_t *vid_gamma;
 extern cvar_t *viewsize;

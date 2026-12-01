@@ -69,6 +69,9 @@ cvar_t *r_vsync;
 cvar_t *r_renderscale;
 cvar_t *r_upscaler;
 cvar_t *r_sharpen;
+cvar_t *r_celshading;
+cvar_t *r_cel_outline;
+cvar_t *r_cel_bands;
 cvar_t *vid_fullscreen;
 cvar_t *vid_gamma;
 cvar_t *viewsize;
@@ -263,6 +266,12 @@ R_InitCvar(void)
 	r_renderscale = ri.Cvar_Get("r_renderscale", "1", CVAR_ARCHIVE);
 	r_upscaler = ri.Cvar_Get("r_upscaler", "1", CVAR_ARCHIVE);
 	r_sharpen = ri.Cvar_Get("r_sharpen", "0", CVAR_ARCHIVE);
+	/* optech2: cel shading: dark outlines where the depth jumps or bends (models
+	   and world), models lit in r_cel_bands flat steps; r_cel_outline is the
+	   line width in pixels */
+	r_celshading = ri.Cvar_Get("r_celshading", "0", CVAR_ARCHIVE);
+	r_cel_outline = ri.Cvar_Get("r_cel_outline", "1.5", CVAR_ARCHIVE);
+	r_cel_bands = ri.Cvar_Get("r_cel_bands", "3", CVAR_ARCHIVE);
 	r_gunfov = ri.Cvar_Get("r_gunfov", "80", CVAR_ARCHIVE);
 	r_farsee = ri.Cvar_Get("r_farsee", "0", CVAR_LATCH | CVAR_ARCHIVE);
 	r_customwidth = ri.Cvar_Get("r_customwidth", "1024", CVAR_ARCHIVE);

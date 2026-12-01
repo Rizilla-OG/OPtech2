@@ -19,9 +19,36 @@ layout(push_constant) uniform PushConstant
 	layout(offset = 104) float refdefWidth;
 	layout(offset = 108) float refdefHeight;
 	layout(offset = 112) float upscaler; // optech2: 1 = AMD FSR 1 (EASU) when the world was drawn smaller
+	layout(offset = 116) float celOutline; // optech2: cel shading outline width in screen pixels, 0: off
+	layout(offset = 120) float zNear;
+	layout(offset = 124) float zFar;
 } pc;
 
 layout(set = 0, binding = 0) uniform sampler2D sTexture;
+layout(set = 1, binding = 0) uniform sampler2D sDepth; // optech2: the world depth (cel outlines)
+
+// optech2: 1 / distance at a world pixel: it changes linearly across any flat
+// surface on screen, so its second difference is zero there and jumps at
+// creases, corners and silhouettes
+float InverseDistance(ivec2 p)
+{
+	ivec2 size = textureSize(sDepth, 0);
+	float d = texelFetch(sDepth, clamp(p, ivec2(0), size - ivec2(1)), 0).r;
+	float ndc = d * 2.0 - 1.0;
+	return (pc.zFar + pc.zNear - ndc * (pc.zFar - pc.zNear)) / (2.0 * pc.zNear * pc.zFar);
+}
+
+// optech2: how much of an outline covers this world pixel (0 to 1)
+float CelEdge(vec2 worldPixel)
+{
+	ivec2 p = ivec2(worldPixel);
+	int r = max(1, int(round(pc.celOutline / max(pc.pixelSize, 1.0))));
+	float c = InverseDistance(p);
+	float around = InverseDistance(p + ivec2(r, 0)) + InverseDistance(p - ivec2(r, 0)) +
+		InverseDistance(p + ivec2(0, r)) + InverseDistance(p - ivec2(0, r));
+	float bend = abs(around - 4.0 * c) / max(c, 1e-6);
+	return smoothstep(0.04, 0.12, bend);
+}
 
 // optech2: AMD FidelityFX Super Resolution 1 (MIT licence, LICENSE-FidelityFX-FSR.txt), its edge adaptive
 // upscale. The world buffer has an unnormalized sampler (no gathers), so the 2x2 gathers read texels.
@@ -82,6 +109,10 @@ void main()
 		FsrEasuCon(con0, con1, con2, con3, pc.scrWidth / pc.pixelSize, pc.scrHeight / pc.pixelSize,
 			inputSize.x, inputSize.y, pc.scrWidth, pc.scrHeight);
 		FsrEasuF(color, AU2(fragCoord), con0, con1, con2, con3);
+		if (pc.celOutline > 0.0)
+		{
+			color *= 1.0 - CelEdge(fragCoord / pc.pixelSize);
+		}
 		fragmentColor = vec4(color, 1.0);
 		return;
 	}
@@ -91,4 +122,10 @@ void main()
 	uv = clamp(uv * scrSize, vec2(0.0, 0.0), scrSize - vec2(0.5, 0.5));
 
 	fragmentColor = textureLod(sTexture, uv, 0.0);
+
+	// optech2: cel shading outlines
+	if (pc.celOutline > 0.0)
+	{
+		fragmentColor.rgb *= 1.0 - CelEdge(uv);
+	}
 }

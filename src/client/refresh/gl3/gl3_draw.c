@@ -1025,6 +1025,12 @@ GL3_ShutdownFsr(void)
 		glDeleteVertexArrays(1, &gl3state.fsrVAO);
 	}
 
+	if (gl3state.fsrOutlineProgram)
+	{
+		glDeleteProgram(gl3state.fsrOutlineProgram);
+		gl3state.fsrOutlineProgram = 0;
+	}
+
 	if (gl3state.fsrFBO)
 	{
 		glDeleteFramebuffers(1, &gl3state.fsrFBO);
@@ -1111,6 +1117,119 @@ GL3_FsrRcas(GLuint tex, int x, int y, int w, int h, const float v_blend[4])
 	glViewport(0, 0, vid.width, vid.height);
 }
 
+/* optech2: cel shading outlines on OpenGL 3: dark lines where the view's
+   depth bends or jumps (creases, corners, silhouettes), blended over the world
+   once it is on screen. 1/distance changes linearly across a flat surface, so
+   its second difference is zero there. */
+static const char *celOutlineSrc =
+	"uniform sampler2D depthTex;\n"
+	"uniform vec2 origin;\n"
+	"uniform vec2 toScene;\n"
+	"uniform float radius;\n"
+	"uniform float zNear;\n"
+	"uniform float zFar;\n"
+	"out vec4 outColor;\n"
+	"float InverseDistance(ivec2 p)\n"
+	"{\n"
+	"	ivec2 size = textureSize(depthTex, 0);\n"
+	"	float d = texelFetch(depthTex, clamp(p, ivec2(0), size - ivec2(1)), 0).r;\n"
+	"	float ndc = d * 2.0 - 1.0;\n"
+	"	return (zFar + zNear - ndc * (zFar - zNear)) / (2.0 * zNear * zFar);\n"
+	"}\n"
+	"void main()\n"
+	"{\n"
+	"	ivec2 p = ivec2((gl_FragCoord.xy - origin) * toScene);\n"
+	"	int r = max(1, int(round(radius)));\n"
+	"	float c = InverseDistance(p);\n"
+	"	float around = InverseDistance(p + ivec2(r, 0)) + InverseDistance(p - ivec2(r, 0)) +\n"
+	"		InverseDistance(p + ivec2(0, r)) + InverseDistance(p - ivec2(0, r));\n"
+	"	float bend = abs(around - 4.0 * c) / max(c, 1e-6);\n"
+	"	outColor = vec4(0.0, 0.0, 0.0, smoothstep(0.04, 0.12, bend));\n"
+	"}\n";
+
+float
+GL3_CelOutlineWidth(void)
+{
+	return (r_celshading->value && (r_cel_outline->value > 0.0f)) ? r_cel_outline->value : 0.0f;
+}
+
+static GLuint
+GL3_CelProgram(void)
+{
+	const char *version = glshader_version(gl3config.major_version, gl3config.minor_version);
+	const char *vertexSources[2] = {version, fsrVertexSrc};
+	const char *fragmentSources[2] = {version, celOutlineSrc};
+	GLuint vertex = glCreateShader(GL_VERTEX_SHADER), fragment = glCreateShader(GL_FRAGMENT_SHADER);
+	GLuint program;
+	GLint linked = 0;
+
+	glShaderSource(vertex, 2, vertexSources, NULL);
+	glCompileShader(vertex);
+	glShaderSource(fragment, 2, fragmentSources, NULL);
+	glCompileShader(fragment);
+	program = glCreateProgram();
+	glAttachShader(program, vertex);
+	glAttachShader(program, fragment);
+	glLinkProgram(program);
+	glDeleteShader(vertex);
+	glDeleteShader(fragment);
+	glGetProgramiv(program, GL_LINK_STATUS, &linked);
+
+	if (!linked)
+	{
+		Com_Printf("GL3: the cel shading outline shader failed\n");
+		glDeleteProgram(program);
+		return 0;
+	}
+
+	return program;
+}
+
+/* the outlines over the view at x, y (2D coordinates), read from the FBO's
+   depth (sceneW x sceneH, the render scale) */
+static void
+GL3_DrawCelOutline(int x, int y, int w, int h, int sceneW, int sceneH)
+{
+	const float width = GL3_CelOutlineWidth();
+	const int screenY = vid.height - (y + h);
+	GLuint program;
+
+	if ((width <= 0.0f) || !gl3state.ppFBdepthTex || (r_newrefdef.rdflags & RDF_NOWORLDMODEL))
+	{
+		return;
+	}
+
+	if (!gl3state.fsrOutlineProgram)
+	{
+		gl3state.fsrOutlineProgram = GL3_CelProgram();
+
+		if (!gl3state.fsrOutlineProgram)
+		{
+			return;
+		}
+	}
+
+	if (!gl3state.fsrVAO)
+	{
+		glGenVertexArrays(1, &gl3state.fsrVAO);
+	}
+
+	program = gl3state.fsrOutlineProgram;
+	glViewport(x, screenY, w, h);
+	GL3_Bind(gl3state.ppFBdepthTex);
+	GL3_UseProgram(program);
+	glUniform2f(glGetUniformLocation(program, "origin"), (float)x, (float)screenY);
+	glUniform2f(glGetUniformLocation(program, "toScene"), (float)sceneW / w, (float)sceneH / h);
+	glUniform1f(glGetUniformLocation(program, "radius"), width * sceneW / w);
+	glUniform1f(glGetUniformLocation(program, "zNear"), R_GetNearValue());
+	glUniform1f(glGetUniformLocation(program, "zFar"), R_GetFarValue(r_worldmodel));
+	GL3_BindVAO(gl3state.fsrVAO);
+	glEnable(GL_BLEND);
+	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+	glDrawArrays(GL_TRIANGLES, 0, 3);
+	glViewport(0, 0, vid.width, vid.height);
+}
+
 void
 GL3_DrawFrameBufferObject(int x, int y, int w, int h, GLuint fboTexture, const float v_blend[4])
 {
@@ -1145,6 +1264,7 @@ GL3_DrawFrameBufferObject(int x, int y, int w, int h, GLuint fboTexture, const f
 		if (!scaled && (GL3_SharpenStops() >= 0.0f))
 		{
 			GL3_FsrRcas(sceneTex, x, y, w, h, v_blend);
+			GL3_DrawCelOutline(x, y, w, h, sceneW, sceneH); /* optech2 */
 
 			if (finalTex != fboTexture)
 			{
@@ -1183,6 +1303,7 @@ GL3_DrawFrameBufferObject(int x, int y, int w, int h, GLuint fboTexture, const f
 	}
 
 	drawTexturedRectangleNow(x, y, w, h, 0, 1, 1, 0);
+	GL3_DrawCelOutline(x, y, w, h, sceneW, sceneH); /* optech2 */
 
 	if (finalTex != fboTexture)
 	{

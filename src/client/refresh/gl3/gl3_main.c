@@ -570,6 +570,9 @@ GL3_Shutdown(void)
 		// free the postprocessing FBO and its renderbuffer and texture
 		if (gl3state.ppFBrbo != 0)
 			glDeleteRenderbuffers(1, &gl3state.ppFBrbo);
+		if (gl3state.ppFBdepthTex != 0) /* optech2 */
+			glDeleteTextures(1, &gl3state.ppFBdepthTex);
+		gl3state.ppFBdepthTex = 0;
 		if (gl3state.ppFBtex != 0)
 			glDeleteTextures(1, &gl3state.ppFBtex);
 		if (gl3state.ppFBO != 0)
@@ -1556,7 +1559,7 @@ SetupGL(void)
 	// also, only do this when under water, because this has a noticeable overhead on some systems
 	if (gl3_usefbo->value && gl3state.ppFBO != 0 && ((r_newrefdef.rdflags & (RDF_NOWORLDMODEL | RDF_UNDERWATER)) == RDF_UNDERWATER || r_bloom->value
 														/* optech2: a smaller view to upscale, or sharpening */
-														|| (!(r_newrefdef.rdflags & RDF_NOWORLDMODEL) && GL3_WantsScaledView())))
+														|| (!(r_newrefdef.rdflags & RDF_NOWORLDMODEL) && (GL3_WantsScaledView() || (GL3_CelOutlineWidth() > 0.0f)))))
 	{
 		glBindFramebuffer(GL_FRAMEBUFFER, gl3state.ppFBO);
 		gl3state.ppFBObound = true;
@@ -1598,13 +1601,20 @@ SetupGL(void)
 			// attach it to currently bound FBO
 			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, gl3state.ppFBtex, 0);
 
-			// also create a renderbuffer object so the FBO has a stencil- and depth-buffer
-			glBindRenderbuffer(GL_RENDERBUFFER, gl3state.ppFBrbo);
-			glRenderbufferStorage(GL_RENDERBUFFER, GL_DEPTH24_STENCIL8, w, h);
-			glBindRenderbuffer(GL_RENDERBUFFER, 0);
-			// attach it to the FBO
-			glFramebufferRenderbuffer(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT,
-			                          GL_RENDERBUFFER, gl3state.ppFBrbo);
+			/* optech2: depth and stencil in a texture (was a renderbuffer), so the
+			   cel shading outline pass can read the depth */
+			if (gl3state.ppFBdepthTex == 0)
+			{
+				glGenTextures(1, &gl3state.ppFBdepthTex);
+			}
+
+			GL3_Bind(gl3state.ppFBdepthTex);
+			glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH24_STENCIL8, w, h, 0, GL_DEPTH_STENCIL, GL_UNSIGNED_INT_24_8, NULL);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+			glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_NONE);
+			GL3_Bind(0);
+			glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, gl3state.ppFBdepthTex, 0);
 
 			GLenum fbState = glCheckFramebufferStatus(GL_FRAMEBUFFER);
 			if (fbState != GL_FRAMEBUFFER_COMPLETE)
@@ -2105,6 +2115,17 @@ GL3_BeginFrame(float camera_separation)
 
 		gl3state.uni3DData.overbrightbits = (gl3_overbrightbits->value <= 0.0f) ? 1.0f : gl3_overbrightbits->value;
 		GL3_UpdateUBO3D();
+	}
+
+	/* optech2: cel shading's light steps for models */
+	{
+		const float bands = (r_celshading->value && (r_cel_bands->value >= 1)) ? r_cel_bands->value : 0.0f;
+
+		if (gl3state.uni3DData.celBands != bands)
+		{
+			gl3state.uni3DData.celBands = bands;
+			GL3_UpdateUBO3D();
+		}
 	}
 
 	if (gl3_particle_fade_factor->modified)

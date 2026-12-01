@@ -148,6 +148,14 @@ something unfinished; remove an entry in the commit that fixes it.
 
 ## Renderer performance
 
+- **Cel shading with MSAA on Vulkan**: the depth is multisampled then, so the outline pass (a sampler2D)
+  stays off; read sample 0 through a sampler2DMS view, or resolve depth.
+- **Video menu entries** for render scale, upscaler, sharpening and cel shading come with the menu redesign
+  (cvars only for now: r_renderscale, r_upscaler, r_sharpen, r_celshading, r_cel_outline, r_cel_bands).
+- **Vulkan validation warnings older than M3** (also in main): VK_EXT_surface_maintenance1 needs its instance
+  extension (VUID-vkCreateDevice-ppEnabledExtensionNames-01387, under gamescope) and the swapchain asks for
+  fewer images than minImageCount (VUID-VkSwapchainCreateInfoKHR-presentMode-02839).
+
 - **GL3 particles at a reduced render scale** keep their full pixel size (Vulkan scales them down with
   the view); scale `gl3_particle_size` by `r_renderscale` when the FBO is smaller.
 

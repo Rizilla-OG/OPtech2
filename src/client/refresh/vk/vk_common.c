@@ -607,20 +607,19 @@ CreateRenderpasses(void)
 			.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE,
 			.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE,
 			.initialLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
-			.finalLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL
-		},
+			.finalLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL},
 		// depth attachment
 		{
 			.flags = 0,
 			.format = QVk_FindDepthFormat(),
 			.samples = vk_renderpasses[RP_WORLD].sampleCount,
 			.loadOp = VK_ATTACHMENT_LOAD_OP_CLEAR,
-			.storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE,
+			/* optech2: kept and left readable for the cel shading outline pass */
+			.storeOp = VK_ATTACHMENT_STORE_OP_STORE,
 			.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE,
 			.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE,
 			.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED,
-			.finalLayout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_ATTACHMENT_OPTIMAL
-		},
+			.finalLayout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL},
 		// MSAA attachment
 		{
 			.flags = 0,
@@ -631,9 +630,7 @@ CreateRenderpasses(void)
 			.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE,
 			.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE,
 			.initialLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL,
-			.finalLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL
-		}
-	};
+			.finalLayout = VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL}};
 
 	VkAttachmentReference worldAttachmentRefs[] = {
 		// color
@@ -893,6 +890,67 @@ CreateRenderpasses(void)
 	return VK_SUCCESS;
 }
 
+/* optech2: the world depth for the cel shading outline pass: a depth-only
+   view of the depth buffer in a descriptor set. A multisampled depth buffer
+   can't be read this way, so the set then holds the color buffer and the
+   outline pass stays off (QVk_DepthReadable). */
+static VkImageView vk_depthSampleView = VK_NULL_HANDLE;
+VkDescriptorSet vk_depthDescriptorSet = VK_NULL_HANDLE;
+
+qboolean
+QVk_DepthReadable(void)
+{
+	return vk_depthSampleView != VK_NULL_HANDLE;
+}
+
+static void
+QVk_UpdateDepthDescriptor(void)
+{
+	VkImageView view = vk_colorbuffer.imageView;
+	VkImageLayout layout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL;
+
+	if (vk_depthDescriptorSet == VK_NULL_HANDLE)
+	{
+		return;
+	}
+
+	if ((vk_depthSampleView == VK_NULL_HANDLE) && (vk_depthbuffer.sampleCount == VK_SAMPLE_COUNT_1_BIT) &&
+		(vk_depthbuffer.resource.image != VK_NULL_HANDLE))
+	{
+		VkImageViewCreateInfo viewInfo = {
+			.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
+			.image = vk_depthbuffer.resource.image,
+			.viewType = VK_IMAGE_VIEW_TYPE_2D,
+			.format = vk_depthbuffer.format,
+			.subresourceRange = {VK_IMAGE_ASPECT_DEPTH_BIT, 0, 1, 0, 1}};
+
+		if (vkCreateImageView(vk_device.logical, &viewInfo, NULL, &vk_depthSampleView) != VK_SUCCESS)
+		{
+			vk_depthSampleView = VK_NULL_HANDLE;
+		}
+	}
+
+	if (vk_depthSampleView != VK_NULL_HANDLE)
+	{
+		view = vk_depthSampleView;
+		layout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL;
+	}
+
+	VkDescriptorImageInfo imageInfo = {
+		.sampler = vk_samplers[S_NEAREST_UNNORMALIZED],
+		.imageView = view,
+		.imageLayout = layout};
+	VkWriteDescriptorSet write = {
+		.sType = VK_STRUCTURE_TYPE_WRITE_DESCRIPTOR_SET,
+		.dstSet = vk_depthDescriptorSet,
+		.dstBinding = 0,
+		.descriptorCount = 1,
+		.descriptorType = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
+		.pImageInfo = &imageInfo};
+
+	vkUpdateDescriptorSets(vk_device.logical, 1, &write, 0, NULL);
+}
+
 /* internal helper */
 static void
 CreateDrawBuffers(void)
@@ -973,6 +1031,12 @@ DestroyDrawBuffer(qvktexture_t *drawBuffer)
 static void
 DestroyDrawBuffers(void)
 {
+	if (vk_depthSampleView != VK_NULL_HANDLE)
+	{
+		vkDestroyImageView(vk_device.logical, vk_depthSampleView, NULL);
+		vk_depthSampleView = VK_NULL_HANDLE;
+	}
+
 	DestroyDrawBuffer(&vk_depthbuffer);
 	DestroyDrawBuffer(&vk_ui_depthbuffer);
 	DestroyDrawBuffer(&vk_colorbuffer);
@@ -1119,7 +1183,7 @@ CreateDescriptorPool(void)
 		{
 			.type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
 			/* + 3 == vk_colorbuffer, vk_colorbufferWarp, vk_rawTexture; optech2: + the tool UI's */
-			.descriptorCount = MAX_TEXTURES + MAX_LIGHTMAPS * 2 + MAX_SCRAPS + 3 + MAX_UI_TEXTURES}};
+			.descriptorCount = MAX_TEXTURES + MAX_LIGHTMAPS * 2 + MAX_SCRAPS + 3 + MAX_UI_TEXTURES + 1}}; /* optech2: + the depth */
 
 	VkDescriptorPoolCreateInfo poolInfo = {
 		.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO,
@@ -1678,7 +1742,12 @@ CreatePipelines(void)
 	vk_worldWarpPipeline.depthTestEnable = VK_FALSE;
 	vk_worldWarpPipeline.depthWriteEnable = VK_FALSE;
 	vk_worldWarpPipeline.cullMode = VK_CULL_MODE_NONE;
-	QVk_CreatePipeline(&vk_samplerDescSetLayout, 1, &vertInfoNull, &vk_worldWarpPipeline, &vk_renderpasses[RP_WORLD_WARP], shaders, 2);
+	/* optech2: set 1 is the world depth, for the cel shading outlines */
+	{
+		const VkDescriptorSetLayout warpLayouts[] = {vk_samplerDescSetLayout, vk_samplerDescSetLayout};
+
+		QVk_CreatePipeline(warpLayouts, 2, &vertInfoNull, &vk_worldWarpPipeline, &vk_renderpasses[RP_WORLD_WARP], shaders, 2);
+	}
 	QVk_DebugSetObjectName((uint64_t)vk_worldWarpPipeline.layout, VK_OBJECT_TYPE_PIPELINE_LAYOUT, "Pipeline Layout: underwater view warp");
 	QVk_DebugSetObjectName((uint64_t)vk_worldWarpPipeline.pl, VK_OBJECT_TYPE_PIPELINE, "Pipeline: underwater view warp");
 
@@ -2445,6 +2514,8 @@ QVk_Init(void)
 	QVk_UpdateTextureSampler(&vk_colorbuffer, S_NEAREST_UNNORMALIZED, false);
 	VK_VERIFY(vkAllocateDescriptorSets(vk_device.logical, &dsAllocInfo, &vk_colorbufferWarp.descriptorSet));
 	QVk_UpdateTextureSampler(&vk_colorbufferWarp, S_NEAREST_UNNORMALIZED, false);
+	VK_VERIFY(vkAllocateDescriptorSets(vk_device.logical, &dsAllocInfo, &vk_depthDescriptorSet));
+	QVk_UpdateDepthDescriptor(); /* optech2 */
 
 	QVk_DebugSetObjectName((uint64_t)vk_colorbuffer.descriptorSet,
 		VK_OBJECT_TYPE_DESCRIPTOR_SET, "Descriptor Set: World Color Buffer");
@@ -2730,6 +2801,7 @@ QVk_RecreateSwapchain()
 
 	QVk_UpdateTextureSampler(&vk_colorbuffer, S_NEAREST_UNNORMALIZED, false);
 	QVk_UpdateTextureSampler(&vk_colorbufferWarp, S_NEAREST_UNNORMALIZED, false);
+	QVk_UpdateDepthDescriptor(); /* optech2: the depth buffer was made again */
 
 	vk_recreateSwapchainNeeded = false;
 	return true;
@@ -3337,6 +3409,8 @@ QVk_BindPipeline(qvkpipeline_t *pipeline)
 				vk_postprocess->value &&
 				vk_state.current_renderpass == RP_WORLD) ? 1.0f : 0.0f;
 			postConstants[PUSH_CONSTANT_POSTPROCESS_INDEX + 1] = 2.1f - vid_gamma->value;
+			/* optech2: cel shading's flat light steps (the model shader reads it) */
+			postConstants[PUSH_CONSTANT_CEL_BANDS_INDEX] = (r_celshading->value && (r_cel_bands->value >= 1)) ? r_cel_bands->value : 0.0f;
 
 			vkCmdPushConstants(vk_activeCmdbuffer, pipeline->layout,
 				VK_SHADER_STAGE_FRAGMENT_BIT, PUSH_CONSTANT_VERTEX_SIZE * sizeof(float),

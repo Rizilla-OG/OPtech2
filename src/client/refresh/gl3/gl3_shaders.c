@@ -422,7 +422,7 @@ static const char* vertexCommon3D = MULTILINE_STRING(
 			float heightfog_density;
 			float heightfog_falloff;
 			// AMDs legacy windows driver needs this, otherwise uni3D has wrong non std140 size, round up to 16 bytes?
-			float _std140_pad1;
+			float celBands; // optech2: cel shading light steps (0: off), was padding
 			float _std140_pad2;
 			float _std140_pad3;
 		};
@@ -465,7 +465,7 @@ static const char* fragmentCommon3D = MULTILINE_STRING(
 			float heightfog_density;
 			float heightfog_falloff;
 			// AMDs legacy windows driver needs this, otherwise uni3D has wrong non std140 size, round up to 16 bytes?
-			float _std140_pad1;
+			float celBands; // optech2: cel shading light steps (0: off), was padding
 			float _std140_pad2;
 			float _std140_pad3;
 		};
@@ -945,7 +945,17 @@ static const char* fragmentSrcAlias = MULTILINE_STRING(
 			// apply gamma correction and intensity
 			texel.rgb *= intensity;
 			texel.a *= alpha; // is alpha even used here?
-			texel *= min(vec4(1.5), passColor);
+			vec4 light = min(vec4(1.5), passColor);
+
+			// optech2: cel shading: the light in a few flat steps, its colour kept
+			if (celBands >= 1.0)
+			{
+				float brightest = max(max(light.r, light.g), light.b);
+				float stepped = 1.5 * ceil(brightest / 1.5 * celBands) / celBands;
+				light.rgb *= (brightest > 0.0) ? stepped / brightest : 0.0;
+			}
+
+			texel *= light;
 
 			outColor.rgb = pow(texel.rgb, vec3(gamma));
 
