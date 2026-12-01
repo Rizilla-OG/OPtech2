@@ -2432,6 +2432,22 @@ QVk_Init(void)
 	VkSampleCountFlagBits msaaMode = GetSampleCount((int)r_msaa_samples->value,
 		vk_device.properties.limits.framebufferColorSampleCounts);
 
+	/* optech2: tell the video menu the most samples this GPU gives (as GL3 does), so its
+	   MSAA list and the presets match the hardware */
+	{
+		const VkSampleCountFlags supportedSamples =
+			vk_device.properties.limits.framebufferColorSampleCounts &
+			vk_device.properties.limits.framebufferDepthSampleCounts;
+		int maxSamples = 1;
+
+		while (maxSamples < 16 && (supportedSamples & (maxSamples << 1)))
+		{
+			maxSamples <<= 1;
+		}
+
+		ri.Cvar_SetValue("vid_msaa_max", (float)maxSamples);
+	}
+
 	// MSAA setting will be only relevant for the primary world render pass
 	vk_renderpasses[RP_WORLD].sampleCount = msaaMode;
 
