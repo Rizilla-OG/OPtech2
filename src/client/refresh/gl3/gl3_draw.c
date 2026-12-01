@@ -28,6 +28,7 @@
 #include "header/local.h"
 #include "../files/stb_truetype.h"
 #include "../files/DG_dynarr.h"
+#include "header/fsr1_glsl.h" /* optech2: AMD FidelityFX FSR 1, MIT licence */
 
 unsigned d_8to24table[256];
 
@@ -819,14 +820,310 @@ fail:
 	return 0;
 }
 
+/*
+ * optech2: render scale and AMD FidelityFX Super Resolution 1 (M3).
+ * The 3D view is drawn into the postprocess FBO at r_renderscale of its size;
+ * EASU upscales it into a full size buffer, RCAS sharpens it (r_sharpen) on
+ * the way to the screen, adding the screen blend as the postprocess shader did.
+ * FSR's GLSL needs GLSL 3.30; without it the old linear stretch is used.
+ */
+float
+GL3_RenderScale(void)
+{
+	const float scale = r_renderscale->value;
+
+	return (scale < 0.25f) ? 0.25f : (scale > 1.0f) ? 1.0f
+													: scale;
+}
+
+static float
+GL3_SharpenStops(void)
+{
+	const float sharpen = r_sharpen->value;
+
+	if (sharpen <= 0.0f)
+	{
+		return -1.0f;
+	}
+
+	return (sharpen >= 1.0f) ? 0.0f : (1.0f - sharpen) * 2.0f;
+}
+
+static qboolean
+GL3_FsrSupported(void)
+{
+	return (gl3config.major_version > 3) || ((gl3config.major_version == 3) && (gl3config.minor_version >= 3));
+}
+
+qboolean
+GL3_WantsScaledView(void)
+{
+	return (GL3_RenderScale() < 1.0f) || ((GL3_SharpenStops() >= 0.0f) && GL3_FsrSupported());
+}
+
+static const char *fsrVertexSrc =
+	"out vec2 passTexCoord;\n"
+	"void main()\n"
+	"{\n"
+	"	vec2 p = vec2(float((gl_VertexID << 1) & 2), float(gl_VertexID & 2));\n"
+	"	passTexCoord = p;\n"
+	"	gl_Position = vec4(p * 2.0 - 1.0, 0.0, 1.0);\n"
+	"}\n";
+
+static const char *fsrEasuHead =
+	"#define A_GPU 1\n#define A_GLSL 1\n";
+static const char *fsrEasuGlue =
+	"#define FSR_EASU_F 1\n"
+	"uniform sampler2D tex;\n"
+	"uniform vec2 inputSize;\n"
+	"uniform vec2 outputSize;\n"
+	"out vec4 outColor;\n"
+	"vec4 GatherChannel(vec2 p, int channel)\n"
+	"{\n"
+	"	ivec2 size = textureSize(tex, 0);\n"
+	"	ivec2 base = clamp(ivec2(floor(p * vec2(size) - 0.5)), ivec2(0), size - ivec2(2));\n"
+	"	return vec4(texelFetch(tex, base + ivec2(0, 1), 0)[channel], texelFetch(tex, base + ivec2(1, 1), 0)[channel],\n"
+	"		texelFetch(tex, base + ivec2(1, 0), 0)[channel], texelFetch(tex, base, 0)[channel]);\n"
+	"}\n"
+	"AF4 FsrEasuRF(AF2 p) { return GatherChannel(p, 0); }\n"
+	"AF4 FsrEasuGF(AF2 p) { return GatherChannel(p, 1); }\n"
+	"AF4 FsrEasuBF(AF2 p) { return GatherChannel(p, 2); }\n";
+static const char *fsrEasuMain =
+	"void main()\n"
+	"{\n"
+	"	AU4 con0, con1, con2, con3;\n"
+	"	AF3 color;\n"
+	"	FsrEasuCon(con0, con1, con2, con3, inputSize.x, inputSize.y, inputSize.x, inputSize.y, outputSize.x, outputSize.y);\n"
+	"	FsrEasuF(color, AU2(gl_FragCoord.xy), con0, con1, con2, con3);\n"
+	"	outColor = vec4(color, 1.0);\n"
+	"}\n";
+static const char *fsrRcasGlue =
+	"#define FSR_RCAS_F 1\n"
+	"uniform sampler2D tex;\n"
+	"uniform float sharpenStops;\n"
+	"uniform vec2 origin;\n"
+	"uniform vec4 v_blend;\n"
+	"out vec4 outColor;\n"
+	"AF4 FsrRcasLoadF(ASU2 p) { return texelFetch(tex, clamp(ivec2(p), ivec2(0), textureSize(tex, 0) - ivec2(1)), 0); }\n"
+	"void FsrRcasInputF(inout AF1 r, inout AF1 g, inout AF1 b) {}\n";
+static const char *fsrRcasMain =
+	"void main()\n"
+	"{\n"
+	"	AU4 con;\n"
+	"	AF3 color;\n"
+	"	FsrRcasCon(con, sharpenStops);\n"
+	"	FsrRcasF(color.r, color.g, color.b, AU2(gl_FragCoord.xy - origin), con);\n"
+	"	color = v_blend.a * v_blend.rgb + (1.0 - v_blend.a) * color;\n"
+	"	outColor = vec4(color, 1.0);\n"
+	"}\n";
+
+/* a program from the shared vertex shader and FSR around the given glue and main */
+static GLuint
+GL3_FsrProgram(const char *glue, const char *mainSrc)
+{
+	size_t size = strlen(fsrEasuHead) + strlen(gl3_fsr1_ffx_a) + strlen(glue) + strlen(gl3_fsr1_ffx_fsr1) +
+				  strlen(mainSrc) + 1;
+	char *fragment = malloc(size);
+	GLuint shaders[2], program;
+	GLint linked = 0;
+
+	if (!fragment)
+	{
+		return 0;
+	}
+
+	snprintf(fragment, size, "%s%s%s%s%s", fsrEasuHead, gl3_fsr1_ffx_a, glue, gl3_fsr1_ffx_fsr1, mainSrc);
+	shaders[0] = glCreateShader(GL_VERTEX_SHADER);
+	shaders[1] = glCreateShader(GL_FRAGMENT_SHADER);
+
+	{
+		/* the driver's own GLSL version (as the other shaders); FSR packs halves
+		   (packHalf2x16, GLSL 4.20), which older 3.3+ drivers have as an extension */
+		const qboolean packing = (gl3config.major_version > 4) ||
+								 ((gl3config.major_version == 4) && (gl3config.minor_version >= 2));
+		char version[96];
+		const char *vertexSources[2] = {version, fsrVertexSrc};
+		const char *fragmentSources[2] = {version, fragment};
+
+		snprintf(version, sizeof(version), "%s%s",
+			glshader_version(gl3config.major_version, gl3config.minor_version),
+			packing ? "" : "#extension GL_ARB_shading_language_packing : enable\n");
+		GLint ok;
+
+		glShaderSource(shaders[0], 2, vertexSources, NULL);
+		glCompileShader(shaders[0]);
+		glShaderSource(shaders[1], 2, fragmentSources, NULL);
+		glCompileShader(shaders[1]);
+		glGetShaderiv(shaders[1], GL_COMPILE_STATUS, &ok);
+
+		if (!ok)
+		{
+			char log[1024];
+
+			glGetShaderInfoLog(shaders[1], sizeof(log), NULL, log);
+			Com_Printf("GL3: FSR 1 shader failed: %s\n", log);
+		}
+	}
+
+	free(fragment);
+	program = glCreateProgram();
+	glAttachShader(program, shaders[0]);
+	glAttachShader(program, shaders[1]);
+	glLinkProgram(program);
+	glDeleteShader(shaders[0]);
+	glDeleteShader(shaders[1]);
+	glGetProgramiv(program, GL_LINK_STATUS, &linked);
+
+	if (!linked)
+	{
+		glDeleteProgram(program);
+		return 0;
+	}
+
+	return program;
+}
+
+/* builds FSR's programs once; false when this GL can't run them */
+static qboolean
+GL3_FsrReady(void)
+{
+	if (!gl3state.fsrTried)
+	{
+		gl3state.fsrTried = true;
+
+		if (GL3_FsrSupported())
+		{
+			gl3state.fsrEasuProgram = GL3_FsrProgram(fsrEasuGlue, fsrEasuMain);
+			gl3state.fsrRcasProgram = GL3_FsrProgram(fsrRcasGlue, fsrRcasMain);
+			glGenVertexArrays(1, &gl3state.fsrVAO);
+		}
+
+		if (!gl3state.fsrEasuProgram || !gl3state.fsrRcasProgram)
+		{
+			Com_Printf("GL3: AMD FSR 1 unavailable (needs OpenGL 3.3), using a plain stretch\n");
+		}
+	}
+
+	return gl3state.fsrEasuProgram && gl3state.fsrRcasProgram;
+}
+
+void
+GL3_ShutdownFsr(void)
+{
+	if (gl3state.fsrEasuProgram)
+	{
+		glDeleteProgram(gl3state.fsrEasuProgram);
+	}
+
+	if (gl3state.fsrRcasProgram)
+	{
+		glDeleteProgram(gl3state.fsrRcasProgram);
+	}
+
+	if (gl3state.fsrVAO)
+	{
+		glDeleteVertexArrays(1, &gl3state.fsrVAO);
+	}
+
+	if (gl3state.fsrFBO)
+	{
+		glDeleteFramebuffers(1, &gl3state.fsrFBO);
+	}
+
+	if (gl3state.fsrTex)
+	{
+		glDeleteTextures(1, &gl3state.fsrTex);
+	}
+
+	gl3state.fsrEasuProgram = gl3state.fsrRcasProgram = gl3state.fsrVAO = 0;
+	gl3state.fsrFBO = gl3state.fsrTex = 0;
+	gl3state.fsrTexWidth = gl3state.fsrTexHeight = 0;
+	gl3state.fsrTried = false;
+}
+
+/* draws a full viewport triangle with the bound FSR program, leaving the
+   tracked GL state as the 2D code expects it */
+static void
+GL3_FsrDraw(GLuint program)
+{
+	GL3_UseProgram(program);
+	GL3_BindVAO(gl3state.fsrVAO);
+	glDisable(GL_BLEND);
+	glDrawArrays(GL_TRIANGLES, 0, 3);
+	glEnable(GL_BLEND);
+}
+
+/* EASU: sceneTex (inW x inH) upscaled into the full size buffer (w x h) */
+static qboolean
+GL3_FsrEasu(GLuint sceneTex, int inW, int inH, int w, int h)
+{
+	if (!gl3state.fsrFBO)
+	{
+		glGenFramebuffers(1, &gl3state.fsrFBO);
+		glGenTextures(1, &gl3state.fsrTex);
+	}
+
+	glBindFramebuffer(GL_FRAMEBUFFER, gl3state.fsrFBO);
+
+	if ((gl3state.fsrTexWidth != w) || (gl3state.fsrTexHeight != h))
+	{
+		GL3_Bind(gl3state.fsrTex);
+		glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, w, h, 0, GL_RGB, GL_UNSIGNED_BYTE, NULL);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, gl3state.fsrTex, 0);
+
+		if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE)
+		{
+			glBindFramebuffer(GL_FRAMEBUFFER, 0);
+			gl3state.fsrTexWidth = gl3state.fsrTexHeight = 0;
+			return false;
+		}
+
+		gl3state.fsrTexWidth = w;
+		gl3state.fsrTexHeight = h;
+	}
+
+	glViewport(0, 0, w, h);
+	GL3_Bind(sceneTex);
+	GL3_UseProgram(gl3state.fsrEasuProgram);
+	glUniform2f(glGetUniformLocation(gl3state.fsrEasuProgram, "inputSize"), (float)inW, (float)inH);
+	glUniform2f(glGetUniformLocation(gl3state.fsrEasuProgram, "outputSize"), (float)w, (float)h);
+	GL3_FsrDraw(gl3state.fsrEasuProgram);
+	glBindFramebuffer(GL_FRAMEBUFFER, 0);
+	glViewport(0, 0, vid.width, vid.height);
+	return true;
+}
+
+/* RCAS: tex (w x h) sharpened onto the screen at x, y (2D coordinates) */
+static void
+GL3_FsrRcas(GLuint tex, int x, int y, int w, int h, const float v_blend[4])
+{
+	const int screenY = vid.height - (y + h); /* GL counts from the bottom */
+
+	glViewport(x, screenY, w, h);
+	GL3_Bind(tex);
+	GL3_UseProgram(gl3state.fsrRcasProgram);
+	glUniform1f(glGetUniformLocation(gl3state.fsrRcasProgram, "sharpenStops"), GL3_SharpenStops());
+	glUniform2f(glGetUniformLocation(gl3state.fsrRcasProgram, "origin"), (float)x, (float)screenY);
+	glUniform4fv(glGetUniformLocation(gl3state.fsrRcasProgram, "v_blend"), 1, v_blend);
+	GL3_FsrDraw(gl3state.fsrRcasProgram);
+	glViewport(0, 0, vid.width, vid.height);
+}
+
 void
 GL3_DrawFrameBufferObject(int x, int y, int w, int h, GLuint fboTexture, const float v_blend[4])
 {
 	GLuint finalTex = fboTexture;
+	GLuint sceneTex;
+	/* optech2: the FBO may hold a smaller view (r_renderscale) */
+	const int sceneW = (gl3state.ppFBtexWidth > 0) ? gl3state.ppFBtexWidth : w;
+	const int sceneH = (gl3state.ppFBtexHeight > 0) ? gl3state.ppFBtexHeight : h;
+	qboolean scaled = (sceneW != w) || (sceneH != h);
 
 	if (r_bloom && r_bloom->value)
 	{
-		GLuint bloom = GL3_ApplyBloomPass(fboTexture, w, h);
+		GLuint bloom = GL3_ApplyBloomPass(fboTexture, sceneW, sceneH);
 		if (bloom != 0)
 		{
 			finalTex = bloom;
@@ -834,12 +1131,45 @@ GL3_DrawFrameBufferObject(int x, int y, int w, int h, GLuint fboTexture, const f
 	}
 
 	qboolean underwater = (r_newrefdef.rdflags & RDF_UNDERWATER) != 0;
+	sceneTex = finalTex;
+
+	/* optech2: AMD FSR 1 upscale and sharpening (not underwater: the warp moves every pixel) */
+	if (!underwater && GL3_FsrReady())
+	{
+		if (scaled && r_upscaler->value && GL3_FsrEasu(sceneTex, sceneW, sceneH, w, h))
+		{
+			sceneTex = gl3state.fsrTex;
+			scaled = false;
+		}
+
+		if (!scaled && (GL3_SharpenStops() >= 0.0f))
+		{
+			GL3_FsrRcas(sceneTex, x, y, w, h, v_blend);
+
+			if (finalTex != fboTexture)
+			{
+				glDeleteTextures(1, &finalTex);
+			}
+
+			return;
+		}
+	}
+
 	gl3ShaderInfo_t* shader = underwater ? &gl3state.si2DpostProcessWater
 	                                     : &gl3state.si2DpostProcess;
 
 	/* select shader and bind scene texture */
 	GL3_UseProgram(shader->shaderProgram);
-	GL3_Bind(finalTex);
+	GL3_Bind(sceneTex);
+
+	/* optech2: r_upscaler 0 stretches a smaller view with nearest pixels (the retro look) */
+	if (sceneTex == fboTexture)
+	{
+		const GLint filter = (scaled && !r_upscaler->value) ? GL_NEAREST : GL_LINEAR;
+
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
+		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
+	}
 
 	/* set shader uniforms if present */
 	if (underwater && shader->uniLmScalesOrTime != -1)

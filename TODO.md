@@ -148,6 +148,9 @@ something unfinished; remove an entry in the commit that fixes it.
 
 ## Renderer performance
 
+- **GL3 particles at a reduced render scale** keep their full pixel size (Vulkan scales them down with
+  the view); scale `gl3_particle_size` by `r_renderscale` when the FBO is smaller.
+
 - **Vulkan's textures look a little sharper than OpenGL 3's** (same views of mgu2m1, after matching their
   brightness on 2026-11-30): compare default texture filtering and anisotropy (`vk_texturemode`,
   `r_anisotropic`) with GL3's; the new video menu's quality settings should mean the same on both.

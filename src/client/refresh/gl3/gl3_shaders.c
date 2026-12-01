@@ -1624,6 +1624,7 @@ void
 GL3_ShutdownShaders(void)
 {
 	deleteShaders();
+	GL3_ShutdownFsr(); /* optech2 */
 
 	// let's (ab)use the fact that all 4 UBO handles are consecutive fields
 	// of the gl3state struct

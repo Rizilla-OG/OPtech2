@@ -9,6 +9,13 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-11-30
 
+- **Render scale with AMD FSR 1 on OpenGL 3 too.** `r_renderscale`, `r_upscaler` and `r_sharpen` work as on
+  Vulkan: the view is drawn into the postprocess framebuffer at the render scale, FSR 1's edge adaptive upscale
+  fills a full size buffer, and its sharpening runs on the way to the screen with the screen blend. It needs
+  OpenGL 3.3 (packing functions from an extension below 4.2); older drivers get the plain stretch. AMD's
+  shader code is embedded by `stuff/shaders/gen_gl3_fsr.py` (`gl3/header/fsr1_glsl.h`). Underwater views keep
+  their warp at full size.
+
 - **Display options (M3), part one.**
   - **A frame pacer:** the main loop sleeps until shortly before the next frame is due instead of spinning, so a
     frame cap no longer keeps a CPU core at 100% (60 fps cap: 100% to about 20% of a core, same pacing).

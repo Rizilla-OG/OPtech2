@@ -211,6 +211,13 @@ typedef struct
 	GLuint ppFBrbo; // ppFBO's renderbuffer object for depth and stencil buffer
 	qboolean ppFBObound; // is it currently bound (rendered to)?
 
+	/* optech2: AMD FSR 1 (render scale upscaling, sharpening): a full size
+	   buffer for the upscaled view and the two passes' programs */
+	GLuint fsrFBO, fsrTex;
+	int fsrTexWidth, fsrTexHeight;
+	GLuint fsrVAO, fsrEasuProgram, fsrRcasProgram;
+	qboolean fsrTried; // tried to build them (0: not yet)
+
 	//float camera_separation;
 	//enum stereo_modes stereo_mode;
 
@@ -503,6 +510,10 @@ extern void GL3_Draw_CharScaled(int x, int y, int num, float scale);
 extern void GL3_Draw_StringScaled(int start_x, int y, float scale, qboolean alt, const char *message);
 extern void GL3_Draw_TileClear(int x, int y, int w, int h, const char *pic);
 extern void GL3_DrawFrameBufferObject(int x, int y, int w, int h, GLuint fboTexture, const float v_blend[4]);
+/* optech2: render scale and FSR 1 */
+extern float GL3_RenderScale(void);
+extern qboolean GL3_WantsScaledView(void);
+extern void GL3_ShutdownFsr(void);
 extern void GL3_Draw_Fill(int x, int y, int w, int h, int c);
 extern void GL3_Draw_FadeScreen(void);
 extern void GL3_Draw_FillColor(int x, int y, int w, int h, const float *rgba); /* optech2 */

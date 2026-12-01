@@ -1554,8 +1554,9 @@ SetupGL(void)
 	// set up the FBO accordingly, but only if actually rendering the world
 	// (=> don't use FBO when rendering the playermodel in the player menu)
 	// also, only do this when under water, because this has a noticeable overhead on some systems
-	if (gl3_usefbo->value && gl3state.ppFBO != 0
-		&& ((r_newrefdef.rdflags & (RDF_NOWORLDMODEL|RDF_UNDERWATER)) == RDF_UNDERWATER || r_bloom->value))
+	if (gl3_usefbo->value && gl3state.ppFBO != 0 && ((r_newrefdef.rdflags & (RDF_NOWORLDMODEL | RDF_UNDERWATER)) == RDF_UNDERWATER || r_bloom->value
+														/* optech2: a smaller view to upscale, or sharpening */
+														|| (!(r_newrefdef.rdflags & RDF_NOWORLDMODEL) && GL3_WantsScaledView())))
 	{
 		glBindFramebuffer(GL_FRAMEBUFFER, gl3state.ppFBO);
 		gl3state.ppFBObound = true;
@@ -1569,6 +1570,17 @@ SetupGL(void)
 		{
 			gl3state.ppFBtexWidth = -1; // make sure we generate the RBO storage below
 			glGenRenderbuffers(1, &gl3state.ppFBrbo);
+		}
+
+		/* optech2: drawn at r_renderscale of the view, upscaled after */
+		if (!(r_newrefdef.rdflags & RDF_UNDERWATER))
+		{
+			const float scale = GL3_RenderScale();
+
+			w = (int)(w * scale + 0.5f);
+			h = (int)(h * scale + 0.5f);
+			w = (w < 1) ? 1 : w;
+			h = (h < 1) ? 1 : h;
 		}
 
 		// even if the FBO already has a texture and RBO, the viewport size
