@@ -9,6 +9,10 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **M3 threading design settled: the Doom 3 BFG split plus jobs.** Game, client and frontend on the main
+  thread with the frontend's heavy work as jobs on every core, the backend on its own render thread. The site's
+  "How it works" page and the roadmap say so.
+
 - **Site: "How it works" page,** a flow chart from a game tick to the display (game thread, client, M3's
   frontend and backend threads) beside how Quake II did it; M3 progress with effect shaders, explosions, damage
   numbers and monster bars, and their screenshots; roadmap at 14 of 19.

@@ -71,8 +71,8 @@ a:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
   <p class="eyebrow">OpenTech2 · engine design</p>
   <h1>How OpenTech2 works</h1>
   <p class="lead">OpenTech2 is a modern Quake II engine. The game runs at 60 ticks a second; every frame the client turns
-    what the game sent into a scene, a frontend thread decides what to draw, and a backend thread draws it on Vulkan or
-    OpenGL 3. This page shows the finished design and how far along each part is.</p>
+    what the game sent into a scene, the frontend decides what to draw (spread across every CPU core), and a render
+    thread draws it on Vulkan or OpenGL 3. This page shows the finished design and how far along each part is.</p>
 
   <section aria-labelledby="before">
     <h2 id="before">How Quake II did it</h2>
@@ -123,7 +123,7 @@ a:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
         <thead><tr><th scope="col">Part</th><th scope="col">Quake II (1997)</th><th scope="col">OpenTech2</th></tr></thead>
         <tbody>
           <tr><td>Game tick</td><td>10 Hz</td><td>60 Hz</td></tr>
-          <tr><td>Threads</td><td>one does everything</td><td>game, frontend and backend on their own (M3)</td></tr>
+          <tr><td>Threads</td><td>one does everything</td><td>a main thread and a render thread, heavy work spread over every core (M3)</td></tr>
           <tr><td>The world on the GPU</td><td>re-sent every frame</td><td>uploaded once per map; a frame sends only what changed</td></tr>
           <tr><td>Renderers</td><td>OpenGL 1, software</td><td>Vulkan, OpenGL 3</td></tr>
           <tr><td>Mods</td><td>a C library</td><td>data files, Lua, re-release libraries with extensions</td></tr>
@@ -143,7 +143,7 @@ a:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
     </div>
     <figure>
       <div class="scroll">
-        <svg viewBox="0 0 1120 610" role="img" aria-label="Four bands, top to bottom: the game thread at 60 Hz sends snapshots to the client, the client builds the frame's scene, the frontend thread culls, animates, sorts and fills a command list, and the backend thread draws it on Vulkan or OpenGL 3, post-processes it, paces it and shows it.">
+        <svg viewBox="0 0 1120 610" role="img" aria-label="Four bands, top to bottom: on the main thread the game at 60 Hz sends snapshots to the client, the client builds the frame's scene, and the frontend culls, animates, sorts and fills a command list with jobs on every core; the render thread draws it on Vulkan or OpenGL 3, post-processes it, paces it and shows it.">
           <defs>
             <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
               <path d="M0 0 L10 5 L0 10 z" fill="currentColor"/>
@@ -158,10 +158,10 @@ a:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
             <rect x="10" y="482" width="1100" height="110" rx="4"/>
           </g>
           <g font-family="Share Tech Mono, monospace" font-size="13" fill="#8297aa">
-            <text x="26" y="70">GAME THREAD</text><text x="26" y="88" fill="#33b5c9">60 Hz tick</text>
-            <text x="26" y="224">CLIENT</text><text x="26" y="242" fill="#33b5c9">every frame</text>
-            <text x="26" y="378">FRONTEND</text><text x="26" y="396" fill="#f2b705">own thread · M3</text>
-            <text x="26" y="532">BACKEND</text><text x="26" y="550" fill="#f2b705">own thread · M3</text>
+            <text x="26" y="70">GAME</text><text x="26" y="88" fill="#33b5c9">main · 60 Hz tick</text>
+            <text x="26" y="224">CLIENT</text><text x="26" y="242" fill="#33b5c9">main · every frame</text>
+            <text x="26" y="378">FRONTEND</text><text x="26" y="396" fill="#f2b705">main + jobs · M3</text>
+            <text x="26" y="532">BACKEND</text><text x="26" y="550" fill="#f2b705">render thread · M3</text>
           </g>
 
           <!-- boxes: done = cyan, M3 = amber, later = dashed grey -->
@@ -197,10 +197,10 @@ a:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
             <!-- band 3 -->
             <rect x="170" y="355" width="190" height="56" rx="3" fill="#101b27" stroke="#f2b705" stroke-width="2"/>
             <text x="265" y="378" font-size="13" font-weight="600" fill="#d8e6f0">Cull</text>
-            <text x="265" y="396" font-size="11" fill="#8297aa">keep only what's in view</text>
+            <text x="265" y="396" font-size="11" fill="#8297aa">what's in view, on every core</text>
             <rect x="394" y="355" width="190" height="56" rx="3" fill="#101b27" stroke="#f2b705" stroke-width="2"/>
             <text x="489" y="378" font-size="13" font-weight="600" fill="#d8e6f0">Animate and simulate</text>
-            <text x="489" y="396" font-size="11" fill="#8297aa">split across CPU cores (jobs)</text>
+            <text x="489" y="396" font-size="11" fill="#8297aa">models, particles, on every core</text>
             <rect x="618" y="355" width="190" height="56" rx="3" fill="#101b27" stroke="#f2b705" stroke-width="2"/>
             <text x="713" y="378" font-size="13" font-weight="600" fill="#d8e6f0">Sort and batch</text>
             <text x="713" y="396" font-size="11" fill="#8297aa">by texture and lightmap</text>
@@ -241,45 +241,45 @@ a:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
           </g>
         </svg>
       </div>
-      <figcaption>A game tick and a frame, top to bottom. Each band runs on its own: the game ticks at 60 Hz whatever your
-        frame rate, and once M3 is done the frontend and backend each get a CPU thread, so preparing a frame and drawing
-        the last one happen at the same time.</figcaption>
+      <figcaption>A game tick and a frame, top to bottom. The game ticks at 60 Hz whatever your frame rate. The top three
+        bands run on the main thread, with the frontend's heavy work (culling, animation, particles) split into jobs that
+        run on every CPU core; once M3 is done the render thread draws the last frame while the main thread prepares
+        the next. This is the split id Software used in Doom 3 BFG.</figcaption>
     </figure>
   </section>
 
   <section aria-labelledby="overlap">
-    <h2 id="overlap">Three frames in flight</h2>
+    <h2 id="overlap">Two frames in flight</h2>
     <figure>
       <div class="scroll">
-        <svg viewBox="0 0 1120 220" role="img" aria-label="A timeline with three rows: while the client builds frame 3, the frontend prepares frame 2 and the backend draws frame 1.">
+        <svg viewBox="0 0 1120 200" role="img" aria-label="A timeline with two rows: while the main thread prepares frame 3, with jobs on the other cores, the render thread draws frame 2.">
           <g font-family="Share Tech Mono, monospace" font-size="13" fill="#8297aa">
-            <text x="20" y="62">CLIENT</text>
-            <text x="20" y="112">FRONTEND</text>
-            <text x="20" y="162">BACKEND</text>
-            <text x="170" y="208">time →</text>
+            <text x="20" y="62">MAIN THREAD</text><text x="20" y="80" font-size="11">game, client, frontend</text>
+            <text x="20" y="132">RENDER THREAD</text><text x="20" y="150" font-size="11">backend</text>
+            <text x="170" y="190">time →</text>
           </g>
-          <rect x="606" y="24" width="208" height="166" rx="3" fill="#33b5c9" fill-opacity="0.08" stroke="#33b5c9" stroke-dasharray="4 4"/>
+          <rect x="606" y="24" width="208" height="146" rx="3" fill="#33b5c9" fill-opacity="0.08" stroke="#33b5c9" stroke-dasharray="4 4"/>
           <text x="710" y="18" font-family="Share Tech Mono, monospace" font-size="12" fill="#33b5c9" text-anchor="middle">at this moment</text>
           <g font-family="IBM Plex Sans, sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#d8e6f0">
             <g fill="#101b27" stroke="#33b5c9" stroke-width="2">
-              <rect x="170" y="38" width="200" height="38" rx="3"/><rect x="390" y="38" width="200" height="38" rx="3"/>
-              <rect x="610" y="38" width="200" height="38" rx="3"/><rect x="830" y="38" width="200" height="38" rx="3"/>
+              <rect x="170" y="44" width="200" height="44" rx="3"/><rect x="390" y="44" width="200" height="44" rx="3"/>
+              <rect x="610" y="44" width="200" height="44" rx="3"/><rect x="830" y="44" width="200" height="44" rx="3"/>
             </g>
-            <text x="270" y="62">frame 1</text><text x="490" y="62">frame 2</text><text x="710" y="62">frame 3</text><text x="930" y="62">frame 4</text>
+            <text x="270" y="64">prepare frame 1</text><text x="490" y="64">prepare frame 2</text><text x="710" y="64">prepare frame 3</text><text x="930" y="64">prepare frame 4</text>
+            <g font-family="Share Tech Mono, monospace" font-size="11" font-weight="400" fill="#8297aa">
+              <text x="270" y="80">+ jobs on other cores</text><text x="490" y="80">+ jobs on other cores</text><text x="710" y="80">+ jobs on other cores</text><text x="930" y="80">+ jobs on other cores</text>
+            </g>
             <g fill="#101b27" stroke="#f2b705" stroke-width="2">
-              <rect x="390" y="88" width="200" height="38" rx="3"/><rect x="610" y="88" width="200" height="38" rx="3"/>
-              <rect x="830" y="88" width="200" height="38" rx="3"/>
+              <rect x="390" y="114" width="200" height="44" rx="3"/><rect x="610" y="114" width="200" height="44" rx="3"/>
+              <rect x="830" y="114" width="200" height="44" rx="3"/>
             </g>
-            <text x="490" y="112">frame 1</text><text x="710" y="112">frame 2</text><text x="930" y="112">frame 3</text>
-            <g fill="#101b27" stroke="#f2b705" stroke-width="2">
-              <rect x="610" y="138" width="200" height="38" rx="3"/><rect x="830" y="138" width="200" height="38" rx="3"/>
-            </g>
-            <text x="710" y="162">frame 1</text><text x="930" y="162">frame 2</text>
+            <text x="490" y="141">draw frame 1</text><text x="710" y="141">draw frame 2</text><text x="930" y="141">draw frame 3</text>
           </g>
         </svg>
       </div>
-      <figcaption>Today one thread does all three jobs one after another. With M3's threads they overlap: the GPU is fed
-        while the next frame is being prepared, which matters most on huge maps and busy fights.</figcaption>
+      <figcaption>Today one thread prepares a frame and then draws it. With M3 the render thread draws one frame while the
+        main thread prepares the next, so the GPU stays fed; the cost is about one frame of extra input delay, which the
+        low-latency mode can trade back.</figcaption>
     </figure>
   </section>
 

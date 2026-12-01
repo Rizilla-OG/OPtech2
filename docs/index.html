@@ -70,8 +70,8 @@
       </li>
       <li class="milestone next">
         <span class="id">M3</span><h3>Multi-threaded renderer</h3><span class="status">IN PROGRESS · 14 / 19</span>
-        <p>Vulkan as the flagship and OpenGL 3 for compatibility, both drawn from a frontend on its own thread
-          (after the Doom 3 BFG design). Done so far: Vulkan's speed on big maps, frame pacing, FreeSync-aware caps,
+        <p>Vulkan as the flagship and OpenGL 3 for compatibility, both fed by one shared frontend whose work runs
+          on every CPU core, with drawing on its own render thread (the Doom 3 BFG design). Done so far: Vulkan's speed on big maps, frame pacing, FreeSync-aware caps,
           AMD Anti-Lag 2, FSR 1, SMAA, cel shading with hand-drawn line work, a new video menu and a new menu look,
           effect shaders, damage numbers, Borderlands-style monster bars and toon explosions for q2arpg.
           Still to come: the threaded renderer itself.</p>
