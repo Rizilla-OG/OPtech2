@@ -525,7 +525,7 @@ VID_MenuInit(void)
 
 	if (!r_mode)
 	{
-		r_mode = Cvar_Get("r_mode", "4", 0);
+		r_mode = Cvar_Get("r_mode", "-2", 0);
 	}
 
 	if (!vid_displayindex)
@@ -565,7 +565,7 @@ VID_MenuInit(void)
 
 	if (!gl_anisotropic)
 	{
-		gl_anisotropic = Cvar_Get("r_anisotropic", "4", CVAR_ARCHIVE); /* optech2: 4, as the renderers */
+		gl_anisotropic = Cvar_Get("r_anisotropic", "16", CVAR_ARCHIVE); /* optech2: 16, as the renderers */
 	}
 
 	if (!gl_msaa_samples)

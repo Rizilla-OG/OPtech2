@@ -260,7 +260,7 @@ R_InitCvar(void)
 	r_lerpmodels = ri.Cvar_Get("r_lerpmodels", "1", 0);
 	r_speeds = ri.Cvar_Get("r_speeds", "0", 0);
 	r_lightlevel = ri.Cvar_Get("r_lightlevel", "0", 0);
-	r_mode = ri.Cvar_Get("r_mode", "11", CVAR_ARCHIVE);
+	r_mode = ri.Cvar_Get("r_mode", "-2", CVAR_ARCHIVE);
 	/* optech2: 0 off (tearing, lowest latency), 1 on, 2 adaptive (tears only when
 	   late), 3 mailbox (Vulkan: no tearing, not capped). On by default. */
 	r_vsync = ri.Cvar_Get("r_vsync", "1", CVAR_ARCHIVE);
@@ -305,7 +305,7 @@ R_InitCvar(void)
 	r_scale32bittextures = ri.Cvar_Get("r_scale32bittextures", "0", CVAR_ARCHIVE);
 	r_skeletalanimation = ri.Cvar_Get("r_skeletalanimation", "1", CVAR_ARCHIVE);
 	/* optech2: 4x by default (the medium preset): sharper floors at an angle, almost free */
-	r_anisotropic = ri.Cvar_Get("r_anisotropic", "4", CVAR_ARCHIVE);
+	r_anisotropic = ri.Cvar_Get("r_anisotropic", "16", CVAR_ARCHIVE);
 	/* don't bilerp characters and crosshairs */
 	r_nolerp_list = ri.Cvar_Get("r_nolerp_list", DEFAULT_NOLERP_LIST, CVAR_ARCHIVE);
 	/* textures that should always be filtered, even if r_2D_unfiltered or an unfiltered gl mode is used */

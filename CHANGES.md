@@ -9,6 +9,10 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **New installs start sharper and at the desktop's size.** `r_anisotropic` now defaults to 16 (was 4): floors and
+  walls seen at an angle stay sharp further out, for almost no cost. `r_mode` defaults to -2, a window the size of the
+  desktop, instead of a fixed small mode (the defaults also disagreed: 11 in the renderers, 4 in the client).
+  Existing configs keep their saved values.
 - **M3: the renderer draws on its own thread.** The game and the client build the next frame while a render
   thread draws and shows the one before (the Doom 3 BFG split; one frame of extra latency). Two command lists take
   turns: the client writes one, the thread plays the other. At each sync point the client waits for the thread to
