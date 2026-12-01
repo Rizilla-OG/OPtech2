@@ -9,6 +9,10 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **Dynamic lights keep the world on the GPU (OpenGL 3 too).** As on Vulkan: the lightmap shader works out which
+  lights reach a surface (in front of it, within the light's reach of its plane, as the CPU marked them), so a
+  surface lit by a rocket or a muzzle flash stays in the static world buffer instead of going back to the per-frame
+  path. Brush models (doors, lifts) no longer catch light from behind.
 - **Dynamic lights keep the world on the GPU (Vulkan).** The shader already lit surfaces per pixel, but a surface a
   light reached (a rocket, a muzzle flash, a glowing powerup) left the static world buffer and had its vertices
   copied every frame to carry the light's flag. The shader now works out itself which lights reach a surface (in

@@ -310,8 +310,8 @@ GL3_StaticSurface(const msurface_t *surf)
 		return false;
 	}
 
-	/* a world surface a dynamic light reaches needs its exact light bits */
-	return (index >= gl3_worldSurfaces) || (surf->dlightframe != r_framecount);
+	/* optech2: dynamic lights too: the shader works out which reach it */
+	return true;
 }
 
 static void

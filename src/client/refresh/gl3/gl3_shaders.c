@@ -652,7 +652,7 @@ static const char* fragmentSrc3Dlm = MULTILINE_STRING(
 			lmTex     += texture(lightmap2, passLMcoord) * lmScales[2];
 			lmTex     += texture(lightmap3, passLMcoord) * lmScales[3];
 
-			if (any(notEqual(passLightFlags, uvec4(0u))))
+			// optech2: every light is tested below (no per-surface light bits)
 			{
 				// TODO: or is hardcoding 32 better?
 				for (uint i=0u; i<numDynLights; ++i)
@@ -661,12 +661,17 @@ static const char* fragmentSrc3Dlm = MULTILINE_STRING(
 					// it basically checks if the light is on the right side of the surface
 					// and, if it is, sets intensity according to distance between light and pixel on surface
 
-					// dyn light number i does not affect this plane, just skip it
-					if ((passLightFlags[i >> 5u] & (1u << (i & 31u))) == 0u)  continue;
-
+					// optech2: which lights reach this surface is decided here, as the
+					// CPU's R_MarkLights did: in front of the surface and within the
+					// light's intensity less DLIGHT_CUTOFF (64) of its plane. A lit
+					// surface needs no per-frame light bits and stays in the static buffer.
 					float intens = dynLights[i].lightColor.a;
 
 					vec3 lightToPos = dynLights[i].lightOrigin - passWorldCoord;
+					float planeDist = dot(lightToPos, passNormal);
+
+					if (planeDist < 0.0 || planeDist > intens - 64.0)  continue;
+
 					float distLightToPos = length(lightToPos);
 					float fact = max(0.0, intens - distLightToPos - 52.0);
 
@@ -748,7 +753,7 @@ static const char* fragmentSrc3DlmNoColor = MULTILINE_STRING(
 			lmTex     += texture(lightmap2, passLMcoord) * lmScales[2];
 			lmTex     += texture(lightmap3, passLMcoord) * lmScales[3];
 
-			if (any(notEqual(passLightFlags, uvec4(0u))))
+			// optech2: every light is tested below (no per-surface light bits)
 			{
 				// TODO: or is hardcoding 32 better?
 				for (uint i=0u; i<numDynLights; ++i)
@@ -757,12 +762,17 @@ static const char* fragmentSrc3DlmNoColor = MULTILINE_STRING(
 					// it basically checks if the light is on the right side of the surface
 					// and, if it is, sets intensity according to distance between light and pixel on surface
 
-					// dyn light number i does not affect this plane, just skip it
-					if ((passLightFlags[i >> 5u] & (1u << (i & 31u))) == 0u)  continue;
-
+					// optech2: which lights reach this surface is decided here, as the
+					// CPU's R_MarkLights did: in front of the surface and within the
+					// light's intensity less DLIGHT_CUTOFF (64) of its plane. A lit
+					// surface needs no per-frame light bits and stays in the static buffer.
 					float intens = dynLights[i].lightColor.a;
 
 					vec3 lightToPos = dynLights[i].lightOrigin - passWorldCoord;
+					float planeDist = dot(lightToPos, passNormal);
+
+					if (planeDist < 0.0 || planeDist > intens - 64.0)  continue;
+
 					float distLightToPos = length(lightToPos);
 					float fact = max(0.0, intens - distLightToPos - 52.0);
 
