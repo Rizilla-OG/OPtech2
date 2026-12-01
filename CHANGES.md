@@ -7,6 +7,8 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ## Not released yet
 
+## M3 (`m3`, 2026-11-30 to 2026-12-01)
+
 ### 2026-12-01
 
 - **Mods define their own effect shaders in `effects.txt`.** Effect numbers 32 to 255 are a mod's: a line each

@@ -27,8 +27,8 @@
     <a class="back" href="./">&larr; OpenTech2</a>
     <h1>Roadmap</h1>
     <p class="lead">Seven milestones, in order. Each builds on the data formats the one before it settles.
-      M0, M1 and M2 are done (M2 released as <code>m2</code>); M3, the multi-threaded renderer, has every task and
-      check done and is next to be released.</p>
+      M0 to M3 are done (the latest release is M3, <code>m3</code>, the multi-threaded renderer); M3.5, temporal
+      image quality, is next.</p>
     <p class="updated">Updated 2026-12-01</p>
     <div class="legend">
       <span><i class="mark done"></i>Done</span>
@@ -157,8 +157,8 @@
     </details>
 
     <ol class="roadmap">
-      <li class="milestone next">
-        <span class="id">M3</span><h3>Multi-threaded renderer and presentation</h3><span class="status">IN PROGRESS · 20 / 20</span>
+      <li class="milestone done">
+        <span class="id">M3</span><h3>Multi-threaded renderer and presentation</h3><span class="status">DONE · 20 / 20</span>
         <p>Two renderers from here on: <strong>Vulkan</strong>, the flagship that gets every modern feature, and
           <strong>OpenGL 3</strong> for wide compatibility. One shared frontend feeds both, its heavy work split into jobs on
           every CPU core, and the drawing runs on its own render thread (the Doom 3 BFG design); Vulkan is rebuilt first. Then modern display options and a new video menu.</p>
@@ -232,7 +232,7 @@
     </div>
 
     <ol class="roadmap after">
-      <li class="milestone later">
+      <li class="milestone next">
         <span class="id">M3.5</span><h3>Temporal image quality</h3><span class="status">PLANNED · 0 / 5</span>
         <p>Motion vectors and camera jitter, then TAA, AMD FSR 2/3 upscaling and FSR 3 frame generation on Vulkan.
           All optional: the default look stays crisp.</p>

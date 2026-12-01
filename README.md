@@ -50,15 +50,15 @@ It doesn't try to out-feature Unreal or Unity; it stands out where they are weak
 ## Where it stands
 
 Early days. Each milestone builds on the formats the one before it settles. The latest release is
-**M2** (`m2`), the finished modding milestone; M3 work comes out as pre-release previews.
+**M3** (`m3`), the multi-threaded renderer; work between milestones comes out as pre-release previews.
 
 | Milestone | State |
 |---|---|
 | **M0 Foundation**: one-command build, screenshot regression check, benchmark | Done |
 | **M1 Remove limits**: 60 Hz server tick, 8192 entities, maps past +-4096 units (extended QBSP, BSPX lightmaps), packet splitting, IQM models, true-color textures, more sound formats, saves that load across builds | Done |
 | **M2 Modding and gameplay systems** | Done: released as `m2` |
-| **M3 Multi-threaded renderer and presentation**: Vulkan (flagship) and OpenGL 3 drawn from a threaded frontend (after Doom 3 BFG), Vulkan's speed on big maps, frame pacing, FreeSync-aware caps, FSR 1, a new video menu, effect shaders and toon explosions | In progress: all 20 tasks and every check done, release next (on `main`) |
-| **M3.5 Temporal image quality**: TAA, AMD FSR 2/3 upscaling, FSR 3 frame generation on Vulkan | Planned |
+| **M3 Multi-threaded renderer and presentation**: Vulkan (flagship) and OpenGL 3 drawn from a threaded frontend (after Doom 3 BFG), Vulkan's speed on big maps, frame pacing, FreeSync-aware caps, FSR 1, a new video menu, effect shaders and toon explosions | Done (released as `m3`) |
+| **M3.5 Temporal image quality**: TAA, AMD FSR 2/3 upscaling, FSR 3 frame generation on Vulkan | Next |
 | **M4 Lighting and shadows**: materials, per-pixel lights, shadow maps, optional ray tracing, HDR, a light editor; lightmaps stay as the low-end option | Planned |
 | **M5 Supporting systems**: hot reload of everything, Steam Workshop from the editor, replays, one-click game packaging, sound occlusion and reverb, large outdoor spaces, a Blender pipeline, bots for the re-release | Planned |
 
@@ -85,7 +85,7 @@ What M2 brought:
 - **Achievements:** defined per game and mod in text files, earned from maps, Lua or game libraries, with
   a popup and a page; the re-release's own count, and OpenTech2 adds Ragdoll Physics.
 
-What M3 has so far (on `main`, coming in the M3 release):
+What M3 brought (released as `m3`):
 
 - **A threaded renderer** (after Doom 3 BFG): the main thread works out what each view draws, its culling on
   every core, while the render thread draws the frame before. Faster than M0 everywhere (the classic demos on

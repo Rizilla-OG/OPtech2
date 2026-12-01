@@ -72,7 +72,7 @@ a:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
   <h1>How OpenTech2 works</h1>
   <p class="lead">OpenTech2 is a modern Quake II engine. The game runs at 60 ticks a second; every frame the client turns
     what the game sent into a scene, the frontend decides what to draw (spread across every CPU core), and a render
-    thread draws it on Vulkan or OpenGL 3. This page shows the finished design and how far along each part is.</p>
+    thread draws it on Vulkan or OpenGL 3. This page shows the design as M3 built it, and what later milestones add.</p>
 
   <section aria-labelledby="before">
     <h2 id="before">How Quake II did it</h2>
@@ -138,7 +138,7 @@ a:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
     <h2 id="flow">How OpenTech2 does it: from a game tick to your screen</h2>
     <div class="legend" aria-label="Legend">
       <span><i class="sw done"></i>working today</span>
-      <span><i class="sw m3"></i>being built in M3</span>
+      <span><i class="sw m3"></i>new in M3 (done)</span>
       <span><i class="sw later"></i>later milestone</span>
     </div>
     <figure>
@@ -237,14 +237,15 @@ a:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
           <g font-family="Share Tech Mono, monospace" font-size="12" fill="#33b5c9">
             <text x="500" y="148">snapshots: entities, net fields, damage numbers, explosions</text>
             <text x="600" y="300" text-anchor="middle">the scene, handed to the frontend</text>
-            <text x="600" y="454" text-anchor="middle" fill="#f2b705">command list, two buffers swapped each frame (no copy)</text>
+            <text x="600" y="454" text-anchor="middle" fill="#f2b705">two command lists, swapped each frame</text>
           </g>
         </svg>
       </div>
       <figcaption>A game tick and a frame, top to bottom. The game ticks at 60 Hz whatever your frame rate. The top three
         bands run on the main thread, with the frontend's heavy work (culling, animation, particles) split into jobs that
-        run on every CPU core; once M3 is done the render thread draws the last frame while the main thread prepares
-        the next. This is the split id Software used in Doom 3 BFG.</figcaption>
+        run on every CPU core (from M3, entity culling; models animate on the GPU); the render thread draws the last frame
+        while the main thread prepares the next. This is the split id Software used in Doom 3 BFG. In M3 the frontend
+        is small (about 36 microseconds a view in a crowd); M4's lights and shadows are what it was built for.</figcaption>
     </figure>
   </section>
 
@@ -277,9 +278,10 @@ a:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
           </g>
         </svg>
       </div>
-      <figcaption>Today one thread prepares a frame and then draws it. With M3 the render thread draws one frame while the
-        main thread prepares the next, so the GPU stays fed; the cost is about one frame of extra input delay, which the
-        low-latency mode can trade back.</figcaption>
+      <figcaption>Since M3 the render thread draws one frame while the main thread prepares the next, so the GPU stays
+        fed; the cost is about one frame of extra input delay, which the low-latency mode (AMD Anti-Lag 2, or
+        <code>r_threaded 0</code>) trades back. Frame times beat M0's everywhere: the classic demos on OpenGL 3 went from
+        0.30 to 0.19 ms a frame, the re-release's on Vulkan from 1.3 to 0.26 ms.</figcaption>
     </figure>
   </section>
 
