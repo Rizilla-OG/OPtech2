@@ -246,3 +246,19 @@ two frames in flight, dynamic uniform offsets, present-mode choice.
   or teleporters; the monster AI clip is parked (see NOTES.md).
 - Quake II PSX on Linux runs on our game.so (it ships only a Windows
   `game_x64.dll`); its own game code runs only in the Windows build.
+
+## For M3 preview 2 (code review of m2..m3-preview-1, 2026-12-01)
+
+- **Important:** GL3 particles grow at lower `r_renderscale` (divide point size by GL3_RenderScale, like Vulkan's R_PixelSize).
+- **Important:** `r_vsync 3` without MAILBOX picks IMMEDIATE (tears); `r_vsync 0` without IMMEDIATE/MAILBOX lands on FIFO
+  while RE_IsVsyncActive says off (auto cap aims too high). Map mailbox-missing to FIFO; report the present mode picked.
+- **Important:** effect shader fields leak onto linked models (modelindex2-4) in cl_entities.c: decide inherit or clear.
+- DataMenu_Key: QMF_DISABLED bind/field items still take keys.
+- g_fx_test "" / dead monsters keep net.fx (incl. the through-walls bit).
+- GL3 incomplete post FBO fallback: glViewport uses scaled w/h with no offset.
+- frame.c: vid_maxfps between 0 and 1 no longer clamped (0 = auto); comment still says 1..999.
+- update.c: cl_update_previews is archived with a build-based default (a full release inherits a preview's 1);
+  Update_TagOrder uses strtof (m3.10 < m3.9, comma locales): parse major/minor as integers.
+- SV_WorldText PVS from feet (add viewheight); SV_WorldText/SV_Explosion bypass server demo recording; SV_Explosion's
+  fallback should reject non-explosion types.
+- The moving-beam bug above (suspects: server beam culling by clusternums[0], old_origin overwrite, client lerp).
