@@ -9,6 +9,9 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **Paint effect shader (fx 10).** Recolours a model to the game's colour by brightness, keeping the texture's
+  detail, with a pulsing rim (q2arpg's red and white loot chests; team colours). `g_fx_test 10` to try it.
+
 - **q2arpg check runs with `developer 1`.** q2arpg's cheat commands now need it as well as cheats.
 
 - **Shield effect shaders (fx 8 shield, 9 shield break).** A hex-cell energy skin with a light sweeping up

@@ -2,7 +2,7 @@
 // includes it) and OpenGL 3 (gen_gl3_modelfx.py embeds it). A game picks one
 // per entity with the "fx" net field; the engine passes:
 //   fx       id (1 frozen, 2 burning, 3 shock, 4 dissolve, 5 hologram, 6 ghost, 7 glow,
-//            8 shield, 9 shield break),
+//            8 shield, 9 shield break, 10 paint),
 //            amount 0 to 1, time in seconds
 //   fxColor  the effect's colour (the game's, or the effect's own)
 // worldPos is the fragment's position in the world, viewOrigin the camera's.
@@ -149,6 +149,16 @@ vec3 ModelFx(vec3 color, vec3 worldPos, vec3 viewOrigin, vec4 fx, vec3 fxColor)
 		}
 
 		return color + fxColor * (edge * 1.3 + rim * 0.9 + sweep * 0.6 + 0.08) * amount;
+	}
+
+	if (id == 10)
+	{
+		// paint: recoloured to the colour by brightness, keeping the texture's detail, with a pulsing rim
+		// (q2arpg: red and white loot chests; team colours)
+		float pulse = 0.75 + 0.25 * sin(time * 4.0);
+		vec3 painted = fxColor * (luma * 1.6 + 0.06);
+
+		return mix(color, painted, 0.85 * amount) + fxColor * (rim * 1.4 + 0.1) * amount * pulse;
 	}
 
 	if (id == 6)
