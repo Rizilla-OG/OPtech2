@@ -63,6 +63,17 @@ static VkSurfaceFormatKHR getSwapSurfaceFormat(const VkSurfaceFormatKHR *surface
 	return swapSurfaceFormat;
 }
 
+/* optech2: the present mode picked waits for the display (FIFO kinds): what
+   RE_IsVsyncActive reports, rather than what r_vsync asked for */
+qboolean vk_present_waits = true;
+
+static VkPresentModeKHR
+PickedPresentMode(VkPresentModeKHR mode)
+{
+	vk_present_waits = (mode == VK_PRESENT_MODE_FIFO_KHR) || (mode == VK_PRESENT_MODE_FIFO_RELAXED_KHR);
+	return mode;
+}
+
 /* internal helper */
 // look to https://www.khronos.org/registry/vulkan/specs/1.2-extensions/man/html/VkPresentModeKHR.html for more information
 static VkPresentModeKHR getSwapPresentMode(const VkPresentModeKHR *presentModes, uint32_t presentModesCount, VkPresentModeKHR desiredMode)
@@ -72,7 +83,7 @@ static VkPresentModeKHR getSwapPresentMode(const VkPresentModeKHR *presentModes,
 
 	if (!presentModes)
 	{
-		return usedPresentMode;
+		return PickedPresentMode(usedPresentMode);
 	}
 
 	// check if the desired present mode is supported
@@ -83,16 +94,18 @@ static VkPresentModeKHR getSwapPresentMode(const VkPresentModeKHR *presentModes,
 		{
 			vk_config.present_mode = presentModeString(desiredMode);
 			Com_Printf("...using present mode: %s\n", vk_config.present_mode);
-			return desiredMode;
+			return PickedPresentMode(desiredMode);
 		}
 	}
 
-	/* optech2: a waiting mode falls back to FIFO (always there), so vsync stays on */
-	if ((desiredMode == VK_PRESENT_MODE_FIFO_RELAXED_KHR) || (desiredMode == VK_PRESENT_MODE_FIFO_KHR))
+	/* optech2: a waiting mode, and mailbox (promised no tearing), fall back to
+	   FIFO (always there), so they never tear */
+	if ((desiredMode == VK_PRESENT_MODE_FIFO_RELAXED_KHR) || (desiredMode == VK_PRESENT_MODE_FIFO_KHR) ||
+		(desiredMode == VK_PRESENT_MODE_MAILBOX_KHR))
 	{
 		vk_config.present_mode = presentModeString(VK_PRESENT_MODE_FIFO_KHR);
 		Com_Printf("...present mode %s not supported, using present mode: %s\n", presentModeString(desiredMode), vk_config.present_mode);
-		return VK_PRESENT_MODE_FIFO_KHR;
+		return PickedPresentMode(VK_PRESENT_MODE_FIFO_KHR);
 	}
 
 	// preferred present mode not found - choose the next best thing
@@ -113,7 +126,7 @@ static VkPresentModeKHR getSwapPresentMode(const VkPresentModeKHR *presentModes,
 
 	vk_config.present_mode = presentModeString(usedPresentMode);
 	Com_Printf("...present mode %s not supported, using present mode: %s\n", presentModeString(desiredMode), vk_config.present_mode);
-	return usedPresentMode;
+	return PickedPresentMode(usedPresentMode);
 }
 
 static const VkCompositeAlphaFlagBitsKHR compositeAlphaFlags[] = {

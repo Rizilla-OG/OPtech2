@@ -9,6 +9,19 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **Cel shading works with multisampling on Vulkan.** Its outlines read the world depth, which MSAA makes
+  multisampled; they switched themselves off then, so with MSAA on (the High and Ultra presets) turning cel shading
+  on seemed to do nothing. The outline pass now reads the first sample of a multisampled depth.
+- **Fixes from a code review of M3 preview 1:** OpenGL 3 particles keep their size at any render scale; Vulkan's
+  mailbox vsync falls back to plain vsync (never tearing) where the driver lacks it, and the automatic frame cap
+  follows the vsync mode actually picked; a model's effect shader carries over to its linked models (a player's
+  weapon) with its see-through and through-walls looks; disabled menu rows only let you move past them;
+  `g_fx_test ""` clears the test effects, corpses included; OpenGL 3 draws the view full size and in place if
+  its post-process buffer can't be made; `vid_maxfps` between 0 and 1 rounds up to 1 (below 0: automatic);
+  `cl_update_previews` follows the build unless you choose (-1, "as this build"), and release tags compare as whole
+  numbers (m3.10 after m3.9); damage numbers and coloured explosions are judged from the player's eye, are kept in
+  server-recorded demos, and the explosion call accepts only explosion types.
+
 - **Site: the download section names M3 preview 1.**
 
 - **Update check (Linux and Windows).** A few seconds after start, one request asks GitHub for OpenTech2's

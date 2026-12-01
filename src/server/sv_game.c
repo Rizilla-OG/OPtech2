@@ -570,12 +570,28 @@ SV_ModelBounds(const char *name, float *mins, float *maxs)
 	return Mod_GetFrameBounds(name, 0, mins, maxs); /* its first frame: a spinning item's all-frames box is a cube */
 }
 
+/* optech2: a client's eye (origin + view offset), as SV_BuildClientFrame
+   finds it for what they see */
+static void
+SV_ClientEye(const client_t *client, vec3_t eye)
+{
+	const edict_t *clent = CL_EDICT(client);
+
+	VectorCopy(clent->s.origin, eye);
+
+	if (clent->client)
+	{
+		VectorAdd(eye, clent->client->ps.viewoffset, eye);
+	}
+}
+
 /* optech2: server extension 6, floating text for clients on our protocol
    (svc_worldtext): one player (0-based client number), or every one whose
-   view can see the spot (-1) */
+   view can see the spot (-1). A server demo records it too. */
 static void
 SV_WorldText(int player, const float *origin, const char *text, const char *style)
 {
+	vec3_t spot;
 	int i;
 
 	if (!origin || !text || !text[0])
@@ -583,24 +599,30 @@ SV_WorldText(int player, const float *origin, const char *text, const char *styl
 		return;
 	}
 
+	VectorCopy(origin, spot);
+
+	if (svs.demofile)
+	{
+		MSG_WriteByte(&svs.demo_multicast, svc_worldtext);
+		MSG_WritePos(&svs.demo_multicast, spot, PROTOCOL_VERSION);
+		MSG_WriteString(&svs.demo_multicast, style ? style : "");
+		MSG_WriteString(&svs.demo_multicast, text);
+	}
+
 	for (i = 0; i < maxclients->value; i++)
 	{
 		client_t *client = &svs.clients[i];
-		vec3_t spot;
 
 		if ((client->state < cs_spawned) || (client->protocol != PROTOCOL_VERSION) || ((player >= 0) && (i != player)))
 		{
 			continue;
 		}
 
-		VectorCopy(origin, spot);
-
 		if (player < 0)
 		{
-			const edict_t *viewer = EDICT_NUM(i + 1);
 			vec3_t eye;
 
-			VectorCopy(viewer->s.origin, eye);
+			SV_ClientEye(client, eye);
 
 			if (!PF_inPVS(eye, spot))
 			{
@@ -615,26 +637,60 @@ SV_WorldText(int player, const float *origin, const char *text, const char *styl
 	}
 }
 
+/* optech2: the temp entity types that are a position-only explosion (what
+   SV_Explosion can send, and send plainly to other protocols) */
+static qboolean
+SV_ExplosionType(int type)
+{
+	switch (type)
+	{
+		case TE_EXPLOSION1:
+		case TE_EXPLOSION1_BIG:
+		case TE_EXPLOSION1_NP:
+		case TE_EXPLOSION1_NL:
+		case TE_EXPLOSION2:
+		case TE_EXPLOSION2_NL:
+		case TE_ROCKET_EXPLOSION:
+		case TE_ROCKET_EXPLOSION_WATER:
+		case TE_GRENADE_EXPLOSION:
+		case TE_GRENADE_EXPLOSION_WATER:
+		case TE_PLASMA_EXPLOSION:
+			return true;
+
+		default:
+			return false;
+	}
+}
+
 /* optech2: server extension 7, a coloured explosion: svc_explosion to
    clients on our protocol that can hear it, the plain temp entity to the
-   rest */
+   rest. A server demo records it too. */
 static void
 SV_Explosion(const float *origin, int type, int color, float scale)
 {
 	vec3_t spot;
+	const int scale_byte = (int)Q_clamp(scale * 32.0f, 1.0f, 255.0f);
 	int i;
 
-	if (!origin)
+	if (!origin || !SV_ExplosionType(type))
 	{
 		return;
 	}
 
 	VectorCopy(origin, spot);
 
+	if (svs.demofile)
+	{
+		MSG_WriteByte(&svs.demo_multicast, svc_explosion);
+		MSG_WriteByte(&svs.demo_multicast, type);
+		MSG_WritePos(&svs.demo_multicast, spot, PROTOCOL_VERSION);
+		MSG_WriteLong(&svs.demo_multicast, color);
+		MSG_WriteByte(&svs.demo_multicast, scale_byte);
+	}
+
 	for (i = 0; i < maxclients->value; i++)
 	{
 		client_t *client = &svs.clients[i];
-		const edict_t *listener = EDICT_NUM(i + 1);
 		vec3_t ear;
 
 		if (client->state < cs_spawned)
@@ -642,7 +698,7 @@ SV_Explosion(const float *origin, int type, int color, float scale)
 			continue;
 		}
 
-		VectorCopy(listener->s.origin, ear);
+		SV_ClientEye(client, ear);
 
 		if (!PF_inPHS(ear, spot))
 		{
@@ -652,15 +708,15 @@ SV_Explosion(const float *origin, int type, int color, float scale)
 		if (client->protocol == PROTOCOL_VERSION)
 		{
 			MSG_WriteByte(&client->datagram, svc_explosion);
-			MSG_WriteByte(&client->datagram, type & 255);
+			MSG_WriteByte(&client->datagram, type);
 			MSG_WritePos(&client->datagram, spot, client->protocol);
 			MSG_WriteLong(&client->datagram, color);
-			MSG_WriteByte(&client->datagram, (int)Q_clamp(scale * 32.0f, 1.0f, 255.0f));
+			MSG_WriteByte(&client->datagram, scale_byte);
 		}
 		else
 		{
 			MSG_WriteByte(&client->datagram, svc_temp_entity);
-			MSG_WriteByte(&client->datagram, type & 255);
+			MSG_WriteByte(&client->datagram, type);
 			MSG_WritePos(&client->datagram, spot, client->protocol);
 		}
 	}

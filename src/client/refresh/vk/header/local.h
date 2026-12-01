@@ -236,6 +236,8 @@ typedef struct
 	uint32_t uniform_buffer_size;
 } vkconfig_t;
 
+extern qboolean vk_present_waits; /* optech2: the present mode picked waits for the display */
+
 #define DYNLIGHTMAP_OFFSET MAX_LIGHTMAPS
 
 typedef struct

@@ -895,9 +895,9 @@ CreateRenderpasses(void)
 }
 
 /* optech2: the world depth for the cel shading outline pass: a depth-only
-   view of the depth buffer in a descriptor set. A multisampled depth buffer
-   can't be read this way, so the set then holds the color buffer and the
-   outline pass stays off (QVk_DepthReadable). */
+   view of the depth buffer in a descriptor set. A multisampled one is read at
+   its first sample (world_warp_ms). Until the view exists the set holds the
+   color buffer and the outline pass stays off (QVk_DepthReadable). */
 static VkImageView vk_depthSampleView = VK_NULL_HANDLE;
 VkDescriptorSet vk_depthDescriptorSet = VK_NULL_HANDLE;
 
@@ -918,8 +918,8 @@ QVk_UpdateDepthDescriptor(void)
 		return;
 	}
 
-	if ((vk_depthSampleView == VK_NULL_HANDLE) && (vk_depthbuffer.sampleCount == VK_SAMPLE_COUNT_1_BIT) &&
-		(vk_depthbuffer.resource.image != VK_NULL_HANDLE))
+	/* optech2: multisampled too: the outline shader then reads its first sample */
+	if ((vk_depthSampleView == VK_NULL_HANDLE) && (vk_depthbuffer.resource.image != VK_NULL_HANDLE))
 	{
 		VkImageViewCreateInfo viewInfo = {
 			.sType = VK_STRUCTURE_TYPE_IMAGE_VIEW_CREATE_INFO,
@@ -940,8 +940,10 @@ QVk_UpdateDepthDescriptor(void)
 		layout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL;
 	}
 
+	/* optech2: a multisampled image can't take an unnormalized sampler (the
+	   shader only fetches texels from it, so any sampler serves) */
 	VkDescriptorImageInfo imageInfo = {
-		.sampler = vk_samplers[S_NEAREST_UNNORMALIZED],
+		.sampler = vk_samplers[((view == vk_depthSampleView) && (vk_depthbuffer.sampleCount > VK_SAMPLE_COUNT_1_BIT)) ? S_NEAREST : S_NEAREST_UNNORMALIZED],
 		.imageView = view,
 		.imageLayout = layout};
 	VkWriteDescriptorSet write = {
@@ -1741,8 +1743,16 @@ CreatePipelines(void)
 	QVk_DebugSetObjectName((uint64_t)vk_shadowsPipelineFan.layout, VK_OBJECT_TYPE_PIPELINE_LAYOUT, "Pipeline Layout: draw shadows: fan");
 	QVk_DebugSetObjectName((uint64_t)vk_shadowsPipelineFan.pl, VK_OBJECT_TYPE_PIPELINE, "Pipeline: draw shadows: fan");
 
-	/* underwater world warp pipeline (postprocess) */
-	VK_LOAD_VERTFRAG_SHADERS(shaders, world_warp, world_warp);
+	/* underwater world warp pipeline (postprocess); optech2: with MSAA, the build
+	   that reads the multisampled depth for the cel outlines */
+	if (vk_renderpasses[RP_WORLD].sampleCount > VK_SAMPLE_COUNT_1_BIT)
+	{
+		VK_LOAD_VERTFRAG_SHADERS(shaders, world_warp, world_warp_ms);
+	}
+	else
+	{
+		VK_LOAD_VERTFRAG_SHADERS(shaders, world_warp, world_warp);
+	}
 	vk_worldWarpPipeline.depthTestEnable = VK_FALSE;
 	vk_worldWarpPipeline.depthWriteEnable = VK_FALSE;
 	vk_worldWarpPipeline.cullMode = VK_CULL_MODE_NONE;

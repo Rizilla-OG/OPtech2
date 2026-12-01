@@ -120,6 +120,8 @@ extern const size_t world_warp_vert_size;
 
 extern const uint32_t world_warp_frag_spv[];
 extern const size_t world_warp_frag_size;
+extern const uint32_t world_warp_ms_frag_spv[];
+extern const size_t world_warp_ms_frag_size;
 
 // optech2: SMAA
 extern const uint32_t smaa_edge_vert_spv[];

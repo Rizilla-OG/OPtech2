@@ -1771,15 +1771,9 @@ RE_LatencyMarker(void)
 static qboolean
 RE_IsVsyncActive(void)
 {
-	/* optech2: on and adaptive wait for the display; off and mailbox don't */
-	if ((r_vsync->value == 1) || (r_vsync->value == 2))
-	{
-		return true;
-	}
-	else
-	{
-		return false;
-	}
+	/* optech2: whether the present mode actually picked waits for the display
+	   (r_vsync 0 or 3 can land on FIFO where the driver lacks their modes) */
+	return vk_present_waits;
 }
 
 static int RE_PrepareForWindow(void)

@@ -946,6 +946,8 @@ CL_AddPacketEntities(const frame_t *frame)
 		ent.skinnum = 0;
 		ent.flags = 0;
 		ent.alpha = 0;
+		ent.fx = 0; /* optech2: linked models get the effect again below */
+		ent.fx_amount = 0.0f;
 
 		/* duplicate for linked models */
 		if (s1->modelindex2)
@@ -990,6 +992,10 @@ CL_AddPacketEntities(const frame_t *frame)
 				ent.alpha = 0.32f;
 				ent.flags = RF_TRANSLUCENT;
 			}
+			else
+			{
+				CL_EntityFx(s1, &ent); /* optech2: the weapon wears the body's effect */
+			}
 
 			V_AddEntity(&ent);
 
@@ -1000,14 +1006,24 @@ CL_AddPacketEntities(const frame_t *frame)
 		if (s1->modelindex3)
 		{
 			ent.model = cl.model_draw[s1->modelindex3];
+			CL_EntityFx(s1, &ent); /* optech2: linked models wear the body's effect */
 			V_AddEntity(&ent);
+			ent.flags = 0;
+			ent.alpha = 0;
 		}
 
 		if (s1->modelindex4)
 		{
 			ent.model = cl.model_draw[s1->modelindex4];
+			CL_EntityFx(s1, &ent); /* optech2: linked models wear the body's effect */
 			V_AddEntity(&ent);
+			ent.flags = 0;
+			ent.alpha = 0;
 		}
+
+		/* optech2: what's drawn next isn't the body (its effect stays off it) */
+		ent.fx = 0;
+		ent.fx_amount = 0.0f;
 
 		if (effects & EF_POWERSCREEN)
 		{

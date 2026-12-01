@@ -1329,6 +1329,16 @@ DataMenu_Key(menuframework_s *frame, int key)
 		}
 	}
 
+	/* optech2: a disabled item is only passed over: moving and leaving work,
+	   nothing else reaches it (a bind row would rebind, a field would type) */
+	if (selected && (selected->widget.generic.flags & QMF_DISABLED) &&
+		(menu_key != K_UPARROW) && (menu_key != K_DOWNARROW) && (menu_key != K_ESCAPE) &&
+		(menu_key != K_HOME) && (menu_key != K_END) && (menu_key != K_PGUP) && (menu_key != K_PGDN) &&
+		(menu_key != K_MWHEELUP) && (menu_key != K_MWHEELDOWN) && (menu_key != K_TAB))
+	{
+		return NULL;
+	}
+
 	/* optech2: a bind item takes enter, del, backspace and the key it waits for */
 	if (selected && (selected->kind == DATAMENU_BIND) &&
 		M_BindingKey(frame, selected->command, selected->scope, key, &bind_sound))

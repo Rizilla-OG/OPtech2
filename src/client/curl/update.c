@@ -21,8 +21,9 @@
  * never asks.
  *
  * cl_update_check 0 turns it off. cl_update_previews: 1 tells about
- * previews too (the default in a preview build), 0 only full releases
- * (the default in a full release). cl_update_found / cl_update_version
+ * previews too, 0 only full releases, -1 (the default) follows the build:
+ * previews for a preview, not for a full release (so a preview's setting
+ * doesn't stick to the full release that follows). cl_update_found / cl_update_version
  * hold the answer (for the menu); update_open opens the release page.
  *
  * =======================================================================
@@ -30,6 +31,7 @@
 
 #ifdef USE_CURL
 
+#include <ctype.h>
 #include "../header/client.h"
 #include "header/qcurl.h"
 
@@ -140,21 +142,23 @@ Update_FindTrue(const char *from, const char *end, const char *key)
    m3.5-preview-1... (milestone, then previews before the full release);
    false for a tag that isn't one of ours */
 static qboolean
-Update_TagOrder(const char *tag, float *milestone, int *preview)
+Update_TagOrder(const char *tag, int *major, int *minor, int *preview)
 {
 	char *end;
 	const char *rest;
 
-	if (tag[0] != 'm')
+	if ((tag[0] != 'm') || !isdigit((unsigned char)tag[1]))
 	{
 		return false;
 	}
 
-	*milestone = strtof(tag + 1, &end);
+	/* whole numbers each side of the dot: m3.10 comes after m3.9, in any locale */
+	*major = (int)strtol(tag + 1, &end, 10);
+	*minor = 0;
 
-	if (end == tag + 1)
+	if ((end[0] == '.') && isdigit((unsigned char)end[1]))
 	{
-		return false;
+		*minor = (int)strtol(end + 1, &end, 10);
 	}
 
 	rest = end;
@@ -178,18 +182,22 @@ Update_TagOrder(const char *tag, float *milestone, int *preview)
 static qboolean
 Update_IsNewer(const char *tag)
 {
-	float ours_milestone, their_milestone;
-	int ours_preview, their_preview;
+	int ours_major, ours_minor, ours_preview, their_major, their_minor, their_preview;
 
-	if (!Update_TagOrder(OPTECH2_RELEASE, &ours_milestone, &ours_preview) ||
-		!Update_TagOrder(tag, &their_milestone, &their_preview))
+	if (!Update_TagOrder(OPTECH2_RELEASE, &ours_major, &ours_minor, &ours_preview) ||
+		!Update_TagOrder(tag, &their_major, &their_minor, &their_preview))
 	{
 		return false;
 	}
 
-	if (their_milestone != ours_milestone)
+	if (their_major != ours_major)
 	{
-		return their_milestone > ours_milestone;
+		return their_major > ours_major;
+	}
+
+	if (their_minor != ours_minor)
+	{
+		return their_minor > ours_minor;
 	}
 
 	return their_preview > ours_preview;
@@ -202,7 +210,8 @@ static void
 Update_Parse(void)
 {
 	const char *at = update_reply;
-	const qboolean previews = cl_update_previews->value != 0;
+	/* -1 follows the build: previews for a preview build */
+	const qboolean previews = (cl_update_previews->value >= 0) ? (cl_update_previews->value != 0) : (strstr(OPTECH2_RELEASE, "preview") != NULL);
 
 	while (at && (at = strstr(at, "\"tag_name\"")) != NULL)
 	{
@@ -369,8 +378,7 @@ void
 CL_Update_Init(void)
 {
 	cl_update_check = Cvar_Get("cl_update_check", "1", CVAR_ARCHIVE);
-	cl_update_previews = Cvar_Get("cl_update_previews", strstr(OPTECH2_RELEASE, "preview") ? "1" : "0",
-		CVAR_ARCHIVE);
+	cl_update_previews = Cvar_Get("cl_update_previews", "-1", CVAR_ARCHIVE);
 	Cvar_Get("cl_update_found", "0", CVAR_NOSET);
 	Cvar_Get("cl_update_version", "", CVAR_NOSET);
 	Cmd_AddCommand("update_open", Update_Open_f);

@@ -1204,6 +1204,13 @@ GL3_DrawParticles(void)
 		int numParticles = r_newrefdef.num_particles;
 		// assume the size looks good with window height 480px and scale according to real resolution
 		float pointSize = gl3_particle_size->value * (float)r_newrefdef.height/480.0f;
+
+		/* optech2: the view may be drawn into a smaller target (r_renderscale)
+		   and scaled up after: keep particles the same size on screen */
+		if (gl3state.ppFBObound && (gl3state.ppFBtexHeight > 0) && (r_newrefdef.height > 0))
+		{
+			pointSize *= (float)gl3state.ppFBtexHeight / (float)r_newrefdef.height;
+		}
 		gl3_particle_job_t job;
 
 		YQ2_STATIC_ASSERT(sizeof(part_vtx)==9*sizeof(float), "invalid part_vtx size"); // remember to update GL3_SurfInit() if this changes!
@@ -1575,6 +1582,8 @@ SetupGL(void)
 			glGenRenderbuffers(1, &gl3state.ppFBrbo);
 		}
 
+		const int full_w = w, full_h = h; /* optech2: for the fallback below */
+
 		/* optech2: drawn at r_renderscale of the view, upscaled after */
 		if (!(r_newrefdef.rdflags & RDF_UNDERWATER))
 		{
@@ -1623,12 +1632,22 @@ SetupGL(void)
 				gl3state.ppFBtexWidth = -1; // to try again next frame; TODO: maybe give up?
 				gl3state.ppFBObound = false;
 				glBindFramebuffer(GL_FRAMEBUFFER, 0);
+				/* optech2: drawing straight to the screen this frame: full size, in place */
+				w = full_w;
+				h = full_h;
 			}
 		}
 
 		GL3_Clear(); // clear the FBO that's bound now
 
-		glViewport(0, 0, w, h); // this will be moved to the center later, so no x/y offset
+		if (gl3state.ppFBObound)
+		{
+			glViewport(0, 0, w, h); // this will be moved to the center later, so no x/y offset
+		}
+		else
+		{
+			glViewport(x, y2, w, h); /* optech2: the FBO failed: as when drawing directly */
+		}
 	}
 	else // rendering directly (not to FBO for postprocessing)
 	{

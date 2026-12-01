@@ -25,14 +25,24 @@ layout(push_constant) uniform PushConstant
 } pc;
 
 layout(set = 0, binding = 0) uniform sampler2D sTexture;
-layout(set = 1, binding = 0) uniform sampler2D sDepth; // optech2: the world depth (cel outlines)
+// optech2: the world depth (cel outlines); with MSAA it's multisampled, read
+// at its first sample (world_warp_ms: built with MSAA_DEPTH)
+#ifdef MSAA_DEPTH
+layout(set = 1, binding = 0) uniform sampler2DMS sDepth;
+#else
+layout(set = 1, binding = 0) uniform sampler2D sDepth;
+#endif
 
 // optech2: 1 / distance at a world pixel: it changes linearly across any flat
 // surface on screen, so its second difference is zero there and jumps at
 // creases, corners and silhouettes
 float InverseDistance(ivec2 p)
 {
+#ifdef MSAA_DEPTH
+	ivec2 size = textureSize(sDepth);
+#else
 	ivec2 size = textureSize(sDepth, 0);
+#endif
 	float d = texelFetch(sDepth, clamp(p, ivec2(0), size - ivec2(1)), 0).r;
 	float ndc = d * 2.0 - 1.0;
 	return (pc.zFar + pc.zNear - ndc * (pc.zFar - pc.zNear)) / (2.0 * pc.zNear * pc.zFar);

@@ -111,7 +111,10 @@ G_UpdateNetFields(edict_t *ent)
 		ent->net.health = NetFieldShort(ent->health);
 		ent->net.max_health = NetFieldShort(ent->max_health);
 
-		/* optech2: g_fx_test "<effect> <amount>" puts an effect shader on every live monster */
+		/* optech2: g_fx_test "<effect> <amount>" puts an effect shader on every live
+		   monster; nothing else here sets fx, so it's off whenever the cvar is */
+		ent->net.fx = 0;
+
 		if (g_fx_test && g_fx_test->string[0])
 		{
 			int effect = 0, walls = 0;
@@ -128,6 +131,7 @@ G_UpdateNetFields(edict_t *ent)
 	{
 		ent->net.health = 0;
 		ent->net.max_health = 0;
+		ent->net.fx = 0; /* optech2: corpses and others don't keep a test effect */
 	}
 }
 

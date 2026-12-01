@@ -616,14 +616,22 @@ Qcommon_Frame(int usec)
 		c_pointcontents = 0;
 	}
 
-
 	/* We can render 1000 frames at maximum, because the minimum
 	   frametime of the client is 1 millisecond. And of course we
 	   need to render something, the framerate can never be less
-	   then 1. Cap vid_maxfps between 1 and 999. */
-	if (vid_maxfps->value > 999 || vid_maxfps->value < 0)
+	   then 1. optech2: vid_maxfps is 0 (automatic: the display's
+	   rate) or between 1 and 999; below 0 means automatic. */
+	if (vid_maxfps->value > 999)
 	{
 		Cvar_SetValue("vid_maxfps", 999);
+	}
+	else if (vid_maxfps->value < 0)
+	{
+		Cvar_SetValue("vid_maxfps", 0);
+	}
+	else if ((vid_maxfps->value > 0) && (vid_maxfps->value < 1))
+	{
+		Cvar_SetValue("vid_maxfps", 1);
 	}
 
 	if (cl_maxfps->value > 250)

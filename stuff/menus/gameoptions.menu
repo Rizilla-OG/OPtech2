@@ -109,9 +109,10 @@
 "gap" "8"
 }
 {
-"type" "toggle"
+"type" "choice"
 "label" "tell me about previews"
 "cvar" "cl_update_previews"
-"status" "also tell me about preview releases, not only finished milestones"
+"options" "as this build=-1;yes=1;no=0"
+"status" "preview releases too, or only finished milestones (as this build: previews if it is one)"
 "if" "curl"
 }
