@@ -111,6 +111,8 @@ GL3_SurfInit(void)
 
 void GL3_SurfShutdown(void)
 {
+	GL3_FreeStaticWorld(); /* optech2 (M3) */
+
 	glDeleteBuffers(1, &gl3state.ebo3D);
 	gl3state.ebo3D = 0;
 	glDeleteBuffers(1, &gl3state.vbo3D);
@@ -156,10 +158,172 @@ SetAllLightFlags(msurface_t *surf)
 	}
 }
 
+/* optech2 (M3): the world's surfaces (water's every piece too) in one
+   static vertex buffer, built once per map, like Vulkan's: a frame sends only
+   indices. The world's own surfaces are in it without dynamic light; one a
+   dynamic light reaches this frame takes the per-frame path with its exact
+   light bits. Brush model surfaces have every light bit, as before. */
+static qboolean gl3_worldStaticBuilt;
+static int gl3_worldSurfaces; /* the world's own; brush models' come after */
+
+void
+GL3_FreeStaticWorld(void)
+{
+	if (!gl3_worldStaticBuilt)
+	{
+		return;
+	}
+
+	glDeleteBuffers(1, &gl3state.eboStatic);
+	glDeleteBuffers(1, &gl3state.vboStatic);
+	glDeleteVertexArrays(1, &gl3state.vaoStatic);
+
+	if (gl3state.currentVAO == gl3state.vaoStatic)
+	{
+		gl3state.currentVAO = 0;
+	}
+
+	gl3state.eboStatic = gl3state.vboStatic = gl3state.vaoStatic = 0;
+	gl3_worldStaticBuilt = false;
+}
+
+/* water is cut into many polygons (linked by next); the others have one */
+static const mpoly_t *
+StaticNextPoly(const msurface_t *surf, const mpoly_t *p)
+{
+	return (surf->flags & SURF_DRAWTURB) ? p->next : NULL;
+}
+
+void
+GL3_BuildStaticWorld(void)
+{
+	int i, total = 0, at = 0;
+	mvtx_t *vertices;
+
+	if (gl3_worldStaticBuilt || !r_worldmodel)
+	{
+		return;
+	}
+
+	gl3_worldSurfaces = (r_worldmodel->numsubmodels > 0) ? r_worldmodel->submodels[0].firstmodelsurface + r_worldmodel->submodels[0].nummodelsurfaces : r_worldmodel->numsurfaces;
+
+	for (i = 0; i < r_worldmodel->numsurfaces; i++)
+	{
+		msurface_t *surf = &r_worldmodel->surfaces[i];
+		const mpoly_t *p;
+
+		surf->static_first_vertex = -1;
+
+		for (p = surf->polys; p; p = StaticNextPoly(surf, p))
+		{
+			total += p->numverts;
+		}
+	}
+
+	if (!total)
+	{
+		return;
+	}
+
+	vertices = malloc(sizeof(mvtx_t) * total);
+	YQ2_COM_CHECK_OOM(vertices, "malloc()", sizeof(mvtx_t) * total)
+	if (!vertices)
+	{
+		return;
+	}
+
+	for (i = 0; i < r_worldmodel->numsurfaces; i++)
+	{
+		msurface_t *surf = &r_worldmodel->surfaces[i];
+		const mpoly_t *p;
+
+		if (!surf->polys)
+		{
+			continue;
+		}
+
+		surf->static_first_vertex = at;
+
+		for (p = surf->polys; p; p = StaticNextPoly(surf, p))
+		{
+			int j;
+
+			memcpy(vertices + at, p->verts, sizeof(mvtx_t) * p->numverts);
+
+			for (j = 0; j < p->numverts; j++)
+			{
+				memset(vertices[at + j].lightFlags, (i >= gl3_worldSurfaces) ? 0xff : 0,
+					sizeof(vertices[at + j].lightFlags));
+			}
+
+			at += p->numverts;
+		}
+	}
+
+	glGenVertexArrays(1, &gl3state.vaoStatic);
+	GL3_BindVAO(gl3state.vaoStatic);
+
+	glGenBuffers(1, &gl3state.vboStatic);
+	GL3_BindVBO(gl3state.vboStatic);
+	glBufferData(GL_ARRAY_BUFFER, sizeof(mvtx_t) * total, vertices, GL_STATIC_DRAW);
+
+	glEnableVertexAttribArray(GL3_ATTRIB_POSITION);
+	qglVertexAttribPointer(GL3_ATTRIB_POSITION, 3, GL_FLOAT, GL_FALSE, sizeof(mvtx_t), 0);
+	glEnableVertexAttribArray(GL3_ATTRIB_TEXCOORD);
+	qglVertexAttribPointer(GL3_ATTRIB_TEXCOORD, 2, GL_FLOAT, GL_FALSE, sizeof(mvtx_t), offsetof(mvtx_t, texCoord));
+	glEnableVertexAttribArray(GL3_ATTRIB_LMTEXCOORD);
+	qglVertexAttribPointer(GL3_ATTRIB_LMTEXCOORD, 2, GL_FLOAT, GL_FALSE, sizeof(mvtx_t), offsetof(mvtx_t, lmTexCoord));
+	glEnableVertexAttribArray(GL3_ATTRIB_NORMAL);
+	qglVertexAttribPointer(GL3_ATTRIB_NORMAL, 3, GL_FLOAT, GL_FALSE, sizeof(mvtx_t), offsetof(mvtx_t, normal));
+	glEnableVertexAttribArray(GL3_ATTRIB_LIGHTFLAGS);
+	qglVertexAttribIPointer(GL3_ATTRIB_LIGHTFLAGS, DLIGHT_MASK_WORDS, GL_UNSIGNED_INT, sizeof(mvtx_t),
+		offsetof(mvtx_t, lightFlags));
+
+	glGenBuffers(1, &gl3state.eboStatic);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gl3state.eboStatic);
+	gl3state.currentEBO = gl3state.eboStatic;
+
+	GL3_BindVAO(gl3state.vao3D);
+	gl3state.currentEBO = gl3state.ebo3D;
+
+	free(vertices);
+	gl3_worldStaticBuilt = true;
+	R_Printf(PRINT_DEVELOPER, "Static world buffer: %d vertices, %d kB\n", total,
+		(int)(sizeof(mvtx_t) * total / 1024));
+}
+
+/* optech2 (M3): true when this surface draws from the static buffer this frame */
+qboolean
+GL3_StaticSurface(const msurface_t *surf)
+{
+	int index;
+
+	if (!gl3_worldStaticBuilt || !r_worldmodel || (surf->static_first_vertex < 0))
+	{
+		return false;
+	}
+
+	index = (int)(surf - r_worldmodel->surfaces);
+
+	if ((index < 0) || (index >= r_worldmodel->numsurfaces))
+	{
+		return false;
+	}
+
+	/* a world surface a dynamic light reaches needs its exact light bits */
+	return (index >= gl3_worldSurfaces) || (surf->dlightframe != r_framecount);
+}
+
 static void
 GL3_DrawGLPoly(const msurface_t *fa, gl3drawCmd_t drawCmd)
 {
 	const mpoly_t *p = fa->polys;
+
+	if (GL3_StaticSurface(fa)) /* optech2 (M3) */
+	{
+		GL3_AddStatic3DdrawCmdToBatch(fa->static_first_vertex, p->numverts, drawCmd);
+		return;
+	}
 
 	GL3_Add3DdrawCmdToBatch(p->verts, p->numverts, GL_TRIANGLE_FAN, drawCmd);
 }
@@ -177,6 +341,12 @@ GL3_DrawGLFlowingPoly(const msurface_t *fa, gl3drawCmd_t drawCmd)
 	drawCmd.sscroll = sscroll;
 	drawCmd.tscroll = tscroll;
 	drawCmd.flags |= DCFlag_UseScroll;
+
+	if (GL3_StaticSurface(fa)) /* optech2 (M3) */
+	{
+		GL3_AddStatic3DdrawCmdToBatch(fa->static_first_vertex, p->numverts, drawCmd);
+		return;
+	}
 
 	GL3_Add3DdrawCmdToBatch(p->verts, p->numverts, GL_TRIANGLE_FAN, drawCmd);
 }
@@ -376,7 +546,11 @@ DrawTextureChains(const entity_t *currententity)
 
 		for ( ; s; s = s->texturechain)
 		{
-			SetLightFlags(s);
+			if (!GL3_StaticSurface(s)) /* optech2 (M3): the static buffer has its own */
+			{
+				SetLightFlags(s);
+			}
+
 			RenderBrushPoly(currententity, s, drawCmd);
 		}
 
@@ -459,7 +633,11 @@ DrawInlineBModel(const entity_t *currententity, model_t *currentmodel, gl3drawCm
 			}
 			else if (!(psurf->flags & SURF_DRAWTURB))
 			{
-				SetAllLightFlags(psurf);
+				if (!GL3_StaticSurface(psurf)) /* optech2 (M3): the static buffer has its own */
+				{
+					SetAllLightFlags(psurf);
+				}
+
 				RenderLightmappedPoly(currententity, psurf, drawCmd);
 			}
 			else
@@ -481,6 +659,8 @@ GL3_DrawBrushModel(entity_t *e, model_t *currentmodel)
 	{
 		return;
 	}
+
+	GL3_BuildStaticWorld(); /* optech2 (M3): if a brush model draws before the world */
 
 	gl3drawCmd_t drawCmd = GL3_CreateDrawCmd();
 	if (e->flags & RF_TRANSLUCENT)
@@ -591,6 +771,7 @@ GL3_DrawWorld(void)
 	}
 
 	VectorCopy(r_newrefdef.vieworg, modelorg);
+	GL3_BuildStaticWorld(); /* optech2 (M3): once per map */
 
 	/* auto cycle the world frame for texture animation */
 	memset(&ent, 0, sizeof(ent));

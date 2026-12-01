@@ -97,6 +97,8 @@ DA_TYPEDEF(hmm_mat4, Mat4Array_t);
 // dynamic arrays to batch all consecutive 3D draws (with mvtx_t) with same texture to reduce drawcalls
 static Vtx3DArray_t vtxBuf = {0};
 static UShortArray_t idxBuf = {0};
+DA_TYPEDEF(GLuint, UIntArray_t);
+static UIntArray_t staticIdxBuf = {0}; // optech2 (M3): indices into the static world buffer
 static DrawCommandArray_t drawCmds = {0};
 static Mat4Array_t transModelMats = {0};
 
@@ -585,6 +587,7 @@ GL3_Shutdown(void)
 
 	da_free(vtxBuf);
 	da_free(idxBuf);
+	da_free(staticIdxBuf);
 	da_free(drawCmds);
 	da_free(transModelMats);
 
@@ -647,14 +650,29 @@ void GL3_Draw3DBatchesNow()
 	if (da_count(drawCmds) == 0)
 		return;
 
+	/* optech2 (M3): the static world's indices first, into its own element
+	   buffer (part of its VAO) */
+	if (da_count(staticIdxBuf) > 0)
+	{
+		GL3_BindVAO(gl3state.vaoStatic);
+		glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gl3state.eboStatic);
+		gl3state.currentEBO = gl3state.eboStatic;
+		glBufferData(GL_ELEMENT_ARRAY_BUFFER, da_count(staticIdxBuf) * sizeof(GLuint), staticIdxBuf.p, GL_STREAM_DRAW);
+	}
+
 	GL3_BindVAO(gl3state.vao3D);
 	GL3_BindVBO(gl3state.vbo3D);
-	GL3_BindEBO(gl3state.ebo3D);
+	glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, gl3state.ebo3D); /* optech2: the VAO's own, whatever the cache says */
+	gl3state.currentEBO = gl3state.ebo3D;
 
-	glBufferData(GL_ARRAY_BUFFER, da_count(vtxBuf)*sizeof(mvtx_t), vtxBuf.p, GL_STREAM_DRAW);
-	glBufferData(GL_ELEMENT_ARRAY_BUFFER, da_count(idxBuf)*sizeof(GLushort), idxBuf.p, GL_STREAM_DRAW);
+	if (da_count(vtxBuf) > 0)
+	{
+		glBufferData(GL_ARRAY_BUFFER, da_count(vtxBuf) * sizeof(mvtx_t), vtxBuf.p, GL_STREAM_DRAW);
+		glBufferData(GL_ELEMENT_ARRAY_BUFFER, da_count(idxBuf) * sizeof(GLushort), idxBuf.p, GL_STREAM_DRAW);
+		++gl3_numBufferVtxData;
+	}
 
-	++gl3_numBufferVtxData;
+	qboolean onStatic = false;
 
 	// set curState to something that reflects the actual state, as far as possible,
 	// and otherwise makes sure it'll be set in the loop
@@ -776,15 +794,39 @@ void GL3_Draw3DBatchesNow()
 		if (updateUni3D)
 			GL3_UpdateUBO3D();
 
-		uintptr_t elemOffset = cmd->idxBufOffset * sizeof(GLushort);
-		glDrawElements(GL_TRIANGLES, cmd->numElements, GL_UNSIGNED_SHORT, (void*)elemOffset);
+		/* optech2 (M3): from the static world buffer or this frame's vertices */
+		if (cmd->fromStatic != onStatic)
+		{
+			onStatic = cmd->fromStatic;
+			GL3_BindVAO(onStatic ? gl3state.vaoStatic : gl3state.vao3D);
+			gl3state.currentEBO = onStatic ? gl3state.eboStatic : gl3state.ebo3D;
+		}
+
+		if (onStatic)
+		{
+			uintptr_t elemOffset = cmd->idxBufOffset * sizeof(GLuint);
+			glDrawElements(GL_TRIANGLES, cmd->numElements, GL_UNSIGNED_INT, (void *)elemOffset);
+		}
+		else
+		{
+			uintptr_t elemOffset = cmd->idxBufOffset * sizeof(GLushort);
+			glDrawElements(GL_TRIANGLES, cmd->numElements, GL_UNSIGNED_SHORT, (void *)elemOffset);
+		}
 		curState = *cmd;
 
 		++gl3_num3Ddraws;
 	}
 
+	/* optech2 (M3): back on the per-frame VAO for what draws next */
+	if (onStatic)
+	{
+		GL3_BindVAO(gl3state.vao3D);
+		gl3state.currentEBO = gl3state.ebo3D;
+	}
+
 	da_clear(vtxBuf);
 	da_clear(idxBuf);
+	da_clear(staticIdxBuf);
 	da_clear(drawCmds);
 
 	da_setcount(transModelMats, 1); // keep index 0 (identity matrix)
@@ -814,6 +856,9 @@ void GL3_Draw3DBatchesNow()
 static qboolean
 drawStateEqual(const gl3drawCmd_t* a, const gl3drawCmd_t* b)
 {
+	if (a->fromStatic != b->fromStatic) // optech2 (M3): separate index buffers
+		return false;
+
 	if ( a->flags != b->flags || a->shaderIdx != b->shaderIdx
 	   || a->texnum != b->texnum || a->lmtexnum != b->lmtexnum
 	   || a->transModelMatIdx != b->transModelMatIdx )
@@ -932,6 +977,43 @@ GL3_Add3DdrawCmdToBatch(const mvtx_t* verts, int numVerts, GLenum drawMode, gl3d
 	int numAddedIndices = da_count(idxBuf) - drawCmd.idxBufOffset;
 
 	gl3drawCmd_t* lastDrawCmd = da_lastptr(drawCmds);
+	if (lastDrawCmd != NULL && drawStateEqual(lastDrawCmd, &drawCmd))
+	{
+		lastDrawCmd->numElements += numAddedIndices;
+	}
+	else
+	{
+		drawCmd.numElements = numAddedIndices;
+		da_add(drawCmds, drawCmd);
+	}
+}
+
+/* optech2 (M3): a triangle fan already in the static world buffer: only its
+   indices go in this frame (32 bit: a world has more than 65535 vertices) */
+void
+GL3_AddStatic3DdrawCmdToBatch(int firstVertex, int numVerts, gl3drawCmd_t drawCmd)
+{
+	if (numVerts < 3)
+	{
+		return;
+	}
+
+	drawCmd.fromStatic = 1;
+	drawCmd.idxBufOffset = da_count(staticIdxBuf);
+	assert(drawCmd.shaderIdx != -1);
+
+	for (int i = 1; i < numVerts - 1; ++i)
+	{
+		GLuint *add = da_addn_uninit(staticIdxBuf, 3);
+
+		add[0] = (GLuint)firstVertex;
+		add[1] = (GLuint)(firstVertex + i);
+		add[2] = (GLuint)(firstVertex + i + 1);
+	}
+
+	int numAddedIndices = da_count(staticIdxBuf) - drawCmd.idxBufOffset;
+
+	gl3drawCmd_t *lastDrawCmd = da_lastptr(drawCmds);
 	if (lastDrawCmd != NULL && drawStateEqual(lastDrawCmd, &drawCmd))
 	{
 		lastDrawCmd->numElements += numAddedIndices;

@@ -402,6 +402,11 @@ Mod_ForName(const char *name, model_t *parent_model, qboolean crash)
 static void
 Mod_Free(model_t *mod)
 {
+	if (mod == &mod_known[0])
+	{
+		GL3_FreeStaticWorld(); /* optech2 (M3): the world's static vertex buffer goes with it */
+	}
+
 	if (!mod->extradata)
 	{
 		/* looks as empty model */

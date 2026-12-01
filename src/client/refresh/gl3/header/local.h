@@ -262,6 +262,7 @@ typedef struct
 	// NOTE: make sure siParticle is always the last shaderInfo (or adapt GL3_ShutdownShaders())
 	gl3ShaderInfo_t siParticle; // for particles. surprising, right?
 
+	GLuint vaoStatic, vboStatic, eboStatic; // optech2 (M3): the world's surfaces, built once per map
 	GLuint vao3D, vbo3D, ebo3D; // for brushes etc, using 10 floats and one uint as vertex input (x,y,z, s,t, lms,lmt, normX,normY,normZ ; lightFlags)
 	GLuint vaoAlias, vboAlias, eboAlias; // for models, using 9 floats as (x,y,z, s,t, r,g,b,a)
 	GLuint vaoParticle, vboParticle; // for particles, using 9 floats (x,y,z, size,distance, r,g,b,a)
@@ -301,6 +302,10 @@ typedef struct gl3drawCmd_s {
 	// the following are set in GL3_Add3DdrawCmdToBatch()
 	int			idxBufOffset;
 	int			numElements; // in index buffer
+
+	// optech2 (M3): drawn from the static world buffer (32 bit indices into it)
+	// instead of vertices copied this frame
+	byte fromStatic;
 } gl3drawCmd_t;
 
 // for gl3drawCmd_t::flags
@@ -470,6 +475,11 @@ GL3_BindEBO(GLuint ebo)
 }
 
 extern void GL3_Add3DdrawCmdToBatch(const mvtx_t* verts, int numVerts, GLenum drawMode, gl3drawCmd_t drawCmd);
+// optech2 (M3): a triangle fan already in the static world buffer, from its first vertex
+extern void GL3_AddStatic3DdrawCmdToBatch(int firstVertex, int numVerts, gl3drawCmd_t drawCmd);
+extern void GL3_BuildStaticWorld(void);
+extern void GL3_FreeStaticWorld(void);
+extern qboolean GL3_StaticSurface(const msurface_t *surf);
 extern void GL3_Draw3DBatchesNow(void);
 extern void GL3_SetDrawCmdTransMatrix(gl3drawCmd_t* drawCmd, hmm_mat4 mat);
 extern void GL3_RotateUni3DforEntity(entity_t *e);

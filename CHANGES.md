@@ -101,6 +101,11 @@ changes were made, with new things first and fixes after. The upstream history i
 - **Site: "How it works" page,** a flow chart from a game tick to the display (game thread, client, M3's
   frontend and backend threads) beside how Quake II did it; M3 progress with effect shaders, explosions, damage
   numbers and monster bars, and their screenshots; roadmap at 14 of 19.
+- **M3: OpenGL 3 keeps the world on the GPU, like Vulkan.** The world and its brush models go into one static
+  buffer at map load (mgu2m1: 320,230 vertices, 17 MB); a frame sends only 32-bit indices into it, and surfaces a
+  dynamic light reaches this frame keep the per-frame path with their exact light bits. OpenGL 3 already batched
+  well, so the gain is smaller than Vulkan's (mgu2m1 outdoors: about 2,190 to 2,370 fps in `timerefresh`), but both
+  renderers now share the design the threaded frontend builds on.
 
 - **Coloured explosions: server extension 7 `Explosion(origin, type, color, scale)`.** A game sets off an
   explosion of a temp entity type (its sound and model) in a colour and size: the fireball's bands, streaks and

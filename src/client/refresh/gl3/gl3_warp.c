@@ -54,6 +54,20 @@ GL3_EmitWaterPolys(msurface_t *fa, gl3drawCmd_t drawCmd)
 
 	GL3_SetDrawCmdShader(&drawCmd, &gl3state.si3Dturb);
 
+	/* optech2 (M3): its pieces lie one after another in the static buffer */
+	if (GL3_StaticSurface(fa))
+	{
+		int first = fa->static_first_vertex;
+
+		for (bp = fa->polys; bp != NULL; bp = bp->next)
+		{
+			GL3_AddStatic3DdrawCmdToBatch(first, bp->numverts, drawCmd);
+			first += bp->numverts;
+		}
+
+		return;
+	}
+
 	for (bp = fa->polys; bp != NULL; bp = bp->next)
 	{
 		GL3_Add3DdrawCmdToBatch(bp->verts, bp->numverts, GL_TRIANGLE_FAN, drawCmd);
