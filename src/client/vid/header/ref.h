@@ -89,7 +89,8 @@ typedef struct entity_s {
 
 	/* optech2: an effect shader on the model (API 17), from the entity's "fx"
 	   and "fx_color" net fields: fx 0 none, 1 frozen, 2 burning, 3 shock,
-	   4 dissolve, 5 hologram, 6 ghost; fx_amount 0 to 1; fx_color 0 to 1 */
+	   4 dissolve, 5 hologram, 6 ghost, 7 glow, 8 shield, 9 shield break,
+	   10 paint, 11 fireball; fx_amount 0 to 1; fx_color 0 to 1 */
 	int fx;
 	float fx_amount;
 	float fx_color[3];

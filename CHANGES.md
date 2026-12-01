@@ -9,6 +9,12 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **New explosions (`cl_explosion_fx`, on by default).** Rockets, grenades and barrels go off as a toon
+  fireball (effect shader 11 on the explosion model: white-hot where it faces you, through yellow and orange to
+  smoke, cooling and breaking apart), with bright streaks shooting out, dark debris and hot sparks, and a hard
+  flash. `cl_explosion_fx 0` keeps Quake's (the classic look). Our game's effects library hands explosions to the
+  engine while it's on.
+
 - **Paint effect shader (fx 10).** Recolours a model to the game's colour by brightness, keeping the texture's
   detail, with a pulsing rim (q2arpg's red and white loot chests; team colours). `g_fx_test 10` to try it.
 

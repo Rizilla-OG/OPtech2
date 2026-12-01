@@ -42,6 +42,9 @@ typedef struct
 	vec3_t lightcolor;
 	float start;
 	int baseframe;
+	/* optech2: cl_explosion_fx: drawn as a toon fireball with streaks */
+	qboolean fx;
+	unsigned fx_seed;
 } explosion_t;
 
 #define MAX_EXPLOSIONS 256 // optech2: was 64
@@ -79,12 +82,115 @@ void CL_BFGExplosionParticles(vec3_t org);
 void CL_BlueBlasterParticles(vec3_t org, vec3_t dir);
 
 void CL_ExplosionParticles(vec3_t org);
+void CL_ExplosionDebris(const vec3_t org); /* optech2: cl_effects.c, cl_explosion_fx */
 void CL_Explosion_Particle(vec3_t org, float size,
 		qboolean large, qboolean rocket);
 
 extern cvar_t *hand;
 
 #define EXPLOSION_PARTICLES(x) CL_ExplosionParticles((x));
+
+/* optech2: cl_explosion_fx 1 (default): explosions as a toon fireball (the
+   explosion model with effect shader 11), bright streaks shooting out, dark
+   debris and a hard flash; 0 keeps Quake's sprites (the classic preset) */
+static cvar_t *cl_explosion_fx;
+
+static qboolean
+CL_ExplosionFxOn(void)
+{
+	if (!cl_explosion_fx)
+	{
+		cl_explosion_fx = Cvar_Get("cl_explosion_fx", "1", CVAR_ARCHIVE);
+	}
+
+	return cl_explosion_fx->value != 0;
+}
+
+/* optech2: an explosion just made: the fireball look, or Quake's particles */
+static void
+CL_ExplosionStart(explosion_t *ex, const vec3_t pos, qboolean particles)
+{
+	ex->fx = CL_ExplosionFxOn();
+
+	if (!ex->fx)
+	{
+		if (particles)
+		{
+			CL_ExplosionParticles((float *)pos);
+		}
+
+		return;
+	}
+
+	ex->fx_seed = randk();
+	ex->light = 300;
+	ex->lightcolor[0] = 1.0f;
+	ex->lightcolor[1] = 0.75f;
+	ex->lightcolor[2] = 0.35f;
+	CL_ExplosionDebris(pos);
+}
+
+/* optech2: a hash, 0 to 1 */
+static float
+CL_ExplosionRand(unsigned seed)
+{
+	seed ^= seed >> 16;
+	seed *= 0x7feb352dU;
+	seed ^= seed >> 15;
+	seed *= 0x846ca68bU;
+	seed ^= seed >> 16;
+	return (seed & 0xffffff) / (float)0xffffff;
+}
+
+/* optech2: the fireball and its streaks this frame; age 0 new to 1 gone */
+static void
+CL_AddExplosionFx(explosion_t *ex, float age)
+{
+	entity_t *ent = &ex->ent;
+	const float since = (float)(cl.time - ex->start - 100.0f); /* ms since it went off */
+
+	ent->flags &= ~RF_TRANSLUCENT; /* solid (alpha left to dim the light) */
+	ent->fx = 11;
+	ent->fx_amount = age;
+	ent->fx_color[0] = 1.0f;
+	ent->fx_color[1] = 0.6f;
+	ent->fx_color[2] = 0.2f;
+	ent->scale[0] = ent->scale[1] = ent->scale[2] = 1.0f + age * 0.5f;
+
+	/* streaks: thin bright lines shooting out fast, gone in 300 ms */
+	if ((since >= 0) && (since < 300.0f))
+	{
+		const float t = since / 300.0f;
+		const int count = 14;
+		int i;
+
+		for (i = 0; i < count; i++)
+		{
+			entity_t streak = {0};
+			const unsigned seed = ex->fx_seed + (unsigned)i * 7919U;
+			const float yaw = CL_ExplosionRand(seed) * 2.0f * (float)M_PI;
+			const float z = CL_ExplosionRand(seed + 1) * 1.6f - 0.6f; /* more up than down */
+			const float flat = sqrtf(Q_max(0.0f, 1.0f - z * z));
+			const float speed = 0.7f + CL_ExplosionRand(seed + 2) * 0.6f;
+			const float inner = (16.0f + t * 150.0f) * speed;
+			const float length = (70.0f - t * 55.0f) * speed;
+			vec3_t dir;
+
+			dir[0] = cosf(yaw) * flat;
+			dir[1] = sinf(yaw) * flat;
+			dir[2] = z;
+
+			VectorMA(ent->origin, inner, dir, streak.origin);
+			VectorMA(ent->origin, inner + length, dir, streak.oldorigin);
+			streak.flags = RF_BEAM | RF_TRANSLUCENT | RF_FULLBRIGHT | RF_NOSHADOW;
+			streak.frame = (t < 0.5f) ? 2 : 1;
+			streak.skinnum = (i & 1) ? 0xdf : 0xe0; /* yellow, orange */
+			streak.alpha = 1.0f - t * 0.6f;
+			V_AddEntity(&streak);
+		}
+	}
+}
+
 #define NUM_FOOTSTEP_SFX 4
 
 /* sounds */
@@ -911,7 +1017,7 @@ CL_ParseTEnt(void)
 			ex->frames = 19;
 			ex->baseframe = 30;
 			ex->ent.angles[1] = (float)(randk() % 360);
-			EXPLOSION_PARTICLES(pos);
+			CL_ExplosionStart(ex, pos, true); /* optech2: or Quake's particles */
 
 			if (type == TE_GRENADE_EXPLOSION_WATER)
 			{
@@ -959,10 +1065,8 @@ CL_ParseTEnt(void)
 
 			ex->frames = 15;
 
-			if ((type != TE_EXPLOSION1_BIG) && (type != TE_EXPLOSION1_NP))
-			{
-				EXPLOSION_PARTICLES(pos);
-			}
+			/* optech2: the fireball look, or Quake's particles */
+			CL_ExplosionStart(ex, pos, (type != TE_EXPLOSION1_BIG) && (type != TE_EXPLOSION1_NP));
 
 			if (type == TE_ROCKET_EXPLOSION_WATER)
 			{
@@ -1708,6 +1812,13 @@ CL_AddExplosions(void)
 				}
 
 				ent->alpha = (16.0f - (float)f) / 16.0f;
+
+				/* optech2: the toon fireball */
+				if (ex->fx)
+				{
+					CL_AddExplosionFx(ex, Q_clamp(frac / (float)(ex->frames - 1), 0.0f, 1.0f));
+					break;
+				}
 
 				if (f < 10)
 				{
