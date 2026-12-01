@@ -9,6 +9,8 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **Debug lines cost nothing when there are none:** drawing scanned all 8,192 slots twice a frame.
+
 - **Maps load faster: 91% fewer file lookups.** Loading mgu2m1 tried and failed to open 358,135 files: the
   client checked every surface's texture for a download (about 40,000 surfaces naming 167 textures), even with the
   server in the same process, and the map loader read each surface's `.mat` file the same way, each lookup

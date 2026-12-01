@@ -53,6 +53,9 @@ typedef struct
 static debug_line_t debug_lines[DEBUGDRAW_LINES];
 static debug_text_t debug_texts[DEBUGDRAW_TEXTS];
 static int next_line, next_text;
+/* optech2: when the last line and text added expire: past that, drawing has
+   nothing to look through (it scanned all 8192 slots twice a frame) */
+static int lines_until, texts_until;
 
 static int
 DebugDraw_Expires(float seconds)
@@ -72,6 +75,11 @@ DebugDraw_Line(const float *start, const float *end, unsigned int color, float s
 	line->color = color;
 	line->depth_test = depth_test;
 	line->expires = DebugDraw_Expires(seconds);
+
+	if (line->expires > lines_until)
+	{
+		lines_until = line->expires;
+	}
 }
 
 void
@@ -86,6 +94,11 @@ DebugDraw_Text(const float *origin, const char *text, unsigned int color, float 
 	entry->color = color;
 	entry->depth_test = depth_test;
 	entry->expires = DebugDraw_Expires(seconds);
+
+	if (entry->expires > texts_until)
+	{
+		texts_until = entry->expires;
+	}
 }
 
 /* a new map: nothing from the last one stays */
@@ -95,6 +108,7 @@ DebugDraw_Clear(void)
 	memset(debug_lines, 0, sizeof(debug_lines));
 	memset(debug_texts, 0, sizeof(debug_texts));
 	next_line = next_text = 0;
+	lines_until = texts_until = 0;
 }
 
 void
@@ -104,6 +118,11 @@ DebugDraw_ForEachLine(void (*line)(const float *start, const float *end, unsigne
 {
 	const int now = Sys_Milliseconds();
 	int i;
+
+	if (now >= lines_until)
+	{
+		return;
+	}
 
 	for (i = 0; i < DEBUGDRAW_LINES; i++)
 	{
@@ -122,6 +141,11 @@ DebugDraw_ForEachText(void (*text)(const float *origin, const char *message, uns
 {
 	const int now = Sys_Milliseconds();
 	int i;
+
+	if (now >= texts_until)
+	{
+		return;
+	}
 
 	for (i = 0; i < DEBUGDRAW_TEXTS; i++)
 	{
