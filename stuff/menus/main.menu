@@ -42,6 +42,13 @@
 }
 {
 "type" "action"
+"label" "Update available"
+"command" "update_open"
+"status" "$cl_update_version is out: Enter opens its download page"
+"if" "cl_update_found"
+}
+{
+"type" "action"
 "label" "Quit"
 "alttext" "$m_main_quit"
 "command" "menu_quit"

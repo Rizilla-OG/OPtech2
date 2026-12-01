@@ -632,6 +632,11 @@ void V_DrawDebugOverlay(void); /* optech2 */
 qboolean V_ProjectToScreen(const float *origin, float *x, float *y); /* optech2 */
 void CL_ParseWorldText(void); /* optech2: floating text, cl_worldtext.c */
 void CL_ParseExplosion(void); /* optech2: a coloured explosion, cl_tempentities.c */
+#ifdef USE_CURL
+void CL_Update_Init(void); /* optech2: the update check, curl/update.c */
+void CL_Update_Frame(void);
+void CL_Update_Shutdown(void);
+#endif
 void CL_WorldText_Draw(void);
 void CL_WorldText_Clear(void);
 

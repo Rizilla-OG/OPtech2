@@ -68,6 +68,7 @@ void GLimp_ShutdownGraphics(void);
 void GLimp_GrabInput(qboolean grab);
 float GLimp_GetRefreshRate(void);
 qboolean GLimp_GetDesktopMode(int *pwidth, int *pheight);
+qboolean GLimp_OpenURL(const char *url); /* optech2: in the browser; false if it couldn't */
 int GLimp_GetFrameworkVersion(void);
 
 #endif
