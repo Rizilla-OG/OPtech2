@@ -9,6 +9,9 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **Screenshots moved to the wiki.** The 125 test and A/B shots no page linked moved from `docs/screenshots/` to
+  the wiki's `images/`, each on the page it belongs to; 16 that the wiki already had were removed. `docs/screenshots/`
+  keeps the shots the README, site and wiki link.
 - **Old files out of the repo:** the Quake II icon and its header (the OpenTech2 icon replaced them), Yamagi's
   `quake2.exe` wrapper, the entity.dat generator, the Dockerfile and uncrustify config, `quake2-start.sh`, the stale
   `shaders.bat` (`shaders.sh` builds every shader) and three site pictures no page shows.
