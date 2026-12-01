@@ -692,6 +692,31 @@ CL_ParseTEnt(int type)
 	int ent;
 	int magnitude;
 
+	/* optech2: with cl_explosion_fx on, the engine draws explosions (its toon
+	   fireball); a mod's library can still take them over here */
+	switch (type)
+	{
+		case TE_EXPLOSION1_BIG:
+		case TE_EXPLOSION1_NP:
+		case TE_EXPLOSION1_NL:
+		case TE_EXPLOSION1:
+		case TE_ROCKET_EXPLOSION:
+		case TE_ROCKET_EXPLOSION_WATER:
+		case TE_PLASMA_EXPLOSION:
+		case TE_EXPLOSION2:
+		case TE_EXPLOSION2_NL:
+		case TE_GRENADE_EXPLOSION:
+		case TE_GRENADE_EXPLOSION_WATER:
+			if (fxi->CvarValue("cl_explosion_fx"))
+			{
+				return false;
+			}
+			break;
+
+		default:
+			break;
+	}
+
 	switch (type)
 	{
 		case TE_BLOOD: /* bullet hitting flesh */

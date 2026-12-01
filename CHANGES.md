@@ -9,6 +9,22 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **New explosions (`cl_explosion_fx`, on by default).** Rockets, grenades and barrels go off as a toon
+  fireball (effect shader 11 on the explosion model: white-hot where it faces you, through yellow and orange to
+  smoke, cooling and breaking apart), with bright streaks shooting out, dark debris and hot sparks, and a hard
+  flash. `cl_explosion_fx 0` keeps Quake's (the classic look). Our game's effects library hands explosions to the
+  engine while it's on.
+
+- **Paint effect shader (fx 10).** Recolours a model to the game's colour by brightness, keeping the texture's
+  detail, with a pulsing rim (q2arpg's red and white loot chests; team colours). `g_fx_test 10` to try it.
+
+- **q2arpg check runs with `developer 1`.** q2arpg's cheat commands now need it as well as cheats.
+
+- **Shield effect shaders (fx 8 shield, 9 shield break).** A bubble floating just off the body: a cage of
+  glowing hex edges, solid toward its outline, with a light sweeping up (the amount sets its strength: a hit's
+  flash, a faint recharge shimmer); the break pops it apart cell by cell. The body itself stays plain (the bubble
+  is drawn as a shell, pushed out along the model's normals). Vulkan and GL3; `g_fx_test 8` or `g_fx_test 9,0.6` to try them.
+
 - **Glow effect shader (fx 7).** A soft pulsing rim glow and tint in the game's colour (q2arpg: floor loot by
   rarity, screenshot `m3_q2arpg_loot_pile_glow.png`). Bit 16 of `fx` also draws a faint glowing copy over walls, for modders. `g_fx_test 7,1,1` to try it.
 

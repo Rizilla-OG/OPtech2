@@ -1,8 +1,9 @@
 // optech2: effect shaders on models (M3), shared by Vulkan (model.frag
 // includes it) and OpenGL 3 (gen_gl3_modelfx.py embeds it). A game picks one
 // per entity with the "fx" net field; the engine passes:
-//   fx       id (1 frozen, 2 burning, 3 shock, 4 dissolve, 5 hologram, 6 ghost, 7 glow),
-//            amount 0 to 1, time in seconds
+//   fx       id (1 frozen, 2 burning, 3 shock, 4 dissolve, 5 hologram, 6 ghost, 7 glow,
+//            8 shield, 9 shield break, 10 paint, 11 fireball),
+//            amount 0 to 1, time in seconds, w 1 when drawn as a shell (the shield's floating bubble)
 //   fxColor  the effect's colour (the game's, or the effect's own)
 // worldPos is the fragment's position in the world, viewOrigin the camera's.
 // Quake's models carry no normals for this, so the surface's direction comes
@@ -28,6 +29,24 @@ float FxNoise(vec3 p)
 		mix(mix(FxHash(cell + vec3(0.0, 0.0, 1.0)), FxHash(cell + vec3(1.0, 0.0, 1.0)), f.x),
 			mix(FxHash(cell + vec3(0.0, 1.0, 1.0)), FxHash(cell + vec3(1.0, 1.0, 1.0)), f.x), f.y),
 		f.z);
+}
+
+// a hex grid on a 2D plane: xy the point from its cell's middle, zw the cell's id
+vec4 FxHexCell(vec2 p)
+{
+	const vec2 step2 = vec2(1.0, 1.7320508);
+	vec2 a = mod(p, step2) - step2 * 0.5;
+	vec2 b = mod(p - step2 * 0.5, step2) - step2 * 0.5;
+	vec2 local = (dot(a, a) < dot(b, b)) ? a : b;
+
+	return vec4(local, p - local);
+}
+
+// 0 in a hex cell's middle to 0.5 at its edge
+float FxHexEdge(vec2 local)
+{
+	local = abs(local);
+	return max(dot(local, vec2(0.5, 0.8660254)), local.x);
 }
 
 vec3 ModelFx(vec3 color, vec3 worldPos, vec3 viewOrigin, vec4 fx, vec3 fxColor)
@@ -109,6 +128,84 @@ vec3 ModelFx(vec3 color, vec3 worldPos, vec3 viewOrigin, vec4 fx, vec3 fxColor)
 		vec3 tinted = mix(color, color * 0.7 + fxColor * luma * 1.2, 0.35 * amount);
 
 		return tinted + fxColor * (rim * 1.6 + 0.12) * amount * pulse;
+	}
+
+	if (id == 8 || id == 9)
+	{
+		// shield: an energy skin of hex cells (picked by the facet's facing), a light sweeping up;
+		// break: the cells crackle bright and blink out as the amount drops
+		vec3 facing = abs(normal);
+		vec2 plane = (facing.z > max(facing.x, facing.y)) ? worldPos.xy : ((facing.x > facing.y) ? worldPos.yz : worldPos.xz);
+		vec4 cell = FxHexCell(plane * 0.16);
+		float edge = smoothstep(0.38, 0.48, FxHexEdge(cell.xy));
+		float sweep = smoothstep(0.85, 1.0, fract(time * 0.8 - worldPos.z * 0.015));
+
+		bool onShell = fx.w > 0.5;
+
+		if (id == 9)
+		{
+			float alive = step(1.0 - amount, FxHash(vec3(cell.zw * 7.0, 3.0)));
+			float flicker = step(0.4, FxHash(vec3(cell.zw * 13.0, floor(time * 24.0))));
+
+			if (onShell)
+			{
+				// the bubble comes apart: dead cells gone, the rest crackling
+				if (alive * flicker < 0.5)
+				{
+					discard;
+				}
+
+				return fxColor * (edge * 1.4 + 0.45);
+			}
+
+			return color + fxColor * (edge * 1.4 + 0.2) * alive * flicker + fxColor * rim * amount * 0.6;
+		}
+
+		if (onShell)
+		{
+			// a cage of hex edges floating off the body, solid toward its outline and in the sweep
+			if (edge < 0.5 && rim < 0.3 && sweep < 0.4)
+			{
+				discard;
+			}
+
+			return fxColor * (edge * 1.1 + rim * 0.8 + sweep * 0.5 + 0.25) * (0.4 + 0.6 * amount);
+		}
+
+		return color + fxColor * (edge * 1.3 + rim * 0.9 + sweep * 0.6 + 0.08) * amount;
+	}
+
+	if (id == 10)
+	{
+		// paint: recoloured to the colour by brightness, keeping the texture's detail, with a pulsing rim
+		// (q2arpg: red and white loot chests; team colours)
+		float pulse = 0.75 + 0.25 * sin(time * 4.0);
+		vec3 painted = fxColor * (luma * 1.6 + 0.06);
+
+		return mix(color, painted, 0.85 * amount) + fxColor * (rim * 1.4 + 0.1) * amount * pulse;
+	}
+
+	if (id == 11)
+	{
+		// fireball (explosions): toon bands from white-hot where it faces you, through yellow and orange,
+		// to smoke at the edges; the amount is its age (0 new, 1 gone): it cools, darkens and breaks apart
+		float facing = 1.0 - rim;
+		float churn = FxNoise(worldPos * 0.09 + vec3(0.0, 0.0, -time * 2.0));
+		float heat = clamp(facing * 0.75 + (churn - 0.5) * 0.9 - amount * 1.2, 0.0, 1.0);
+
+		if (churn + facing * 0.25 < amount * 1.3 - 0.15)
+		{
+			discard;
+		}
+
+		heat = floor(heat * 4.0 + 0.5) / 4.0;
+
+		vec3 smoke = mix(vec3(0.28, 0.12, 0.06), vec3(0.12, 0.11, 0.1), amount);
+		vec3 fire = (heat > 0.7) ? vec3(1.15, 1.1, 0.85) :
+			(heat > 0.45) ? vec3(1.1, 0.78, 0.15) :
+			(heat > 0.2) ? vec3(0.95, 0.38, 0.05) : smoke;
+
+		return fire * mix(vec3(1.0), fxColor * 1.4, 0.25) * (0.85 + 0.15 * luma);
 	}
 
 	if (id == 6)

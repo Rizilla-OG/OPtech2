@@ -1203,6 +1203,40 @@ CL_ExplosionParticles(const vec3_t org)
 	}
 }
 
+/* optech2: dark chunks and a few hot sparks, flung out and falling */
+void
+CL_ExplosionDebris(const vec3_t org)
+{
+	const float time = (float)cl.time;
+	int i, j;
+
+	for (i = 0; i < 160; i++)
+	{
+		cparticle_t *p = CL_AllocParticle();
+		const qboolean spark = (i % 4) == 0;
+
+		if (!p)
+		{
+			return;
+		}
+
+		p->time = time;
+		p->color = spark ? CL_CombineColors(0xff40e0ff, 0xff1080ff, frandk()) : CL_CombineColors(0xff101418, 0xff2c3034, frandk());
+
+		for (j = 0; j < 3; j++)
+		{
+			p->org[j] = org[j] + crandk() * 12.0f;
+			p->vel[j] = crandk() * (spark ? 420.0f : 300.0f);
+		}
+
+		p->vel[2] += spark ? 60.0f : 140.0f;
+		p->accel[0] = p->accel[1] = 0;
+		p->accel[2] = -PARTICLE_GRAVITY * (spark ? 1.0f : 3.0f);
+		p->alpha = 1.0f;
+		p->alphavel = spark ? -2.5f : -0.9f / (0.6f + frandk() * 0.5f);
+	}
+}
+
 static int default_colortable[] = {
 	0xff234b63, /* 0x10 */
 	0xff4f5bb3, /* 0x68 */

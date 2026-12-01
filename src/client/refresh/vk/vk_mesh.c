@@ -619,12 +619,16 @@ R_DrawAliasModel(entity_t *currententity, const model_t *currentmodel)
 		meshUbo.textured = r_lightmap->value ? 0 : 1;
 	}
 
-	/* optech2: the entity's effect shader (not on a powerup shell) */
+	/* optech2: the entity's effect shader (on a shell only the shield's bubble) */
 	memset(meshUbo.pad, 0, sizeof(meshUbo.pad));
-	meshUbo.fx[0] = (meshUbo.textured && currententity->fx > 0) ? (float)currententity->fx : 0.0f;
+	{
+		const qboolean shield = (currententity->fx == 8) || (currententity->fx == 9);
+
+		meshUbo.fx[0] = ((meshUbo.textured || shield) && currententity->fx > 0) ? (float)currententity->fx : 0.0f;
+		meshUbo.fx[3] = meshUbo.textured ? 0.0f : 1.0f;
+	}
 	meshUbo.fx[1] = currententity->fx_amount;
 	meshUbo.fx[2] = r_newrefdef.time;
-	meshUbo.fx[3] = 0.0f;
 	VectorCopy(currententity->fx_color, meshUbo.fxColor);
 	meshUbo.fxColor[3] = 1.0f;
 	VectorCopy(r_origin, meshUbo.viewOrigin);

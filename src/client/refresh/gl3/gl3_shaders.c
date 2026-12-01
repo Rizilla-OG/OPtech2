@@ -991,6 +991,7 @@ static const char* fragmentSrcAliasColor = MULTILINE_STRING(
 		// it gets attributes and uniforms from fragmentCommon3D
 
 		in vec4 passColor;
+		in vec3 passWorldPos; // optech2
 
 		void main()
 		{
@@ -999,6 +1000,9 @@ static const char* fragmentSrcAliasColor = MULTILINE_STRING(
 			// apply gamma correction and intensity
 			// texel.rgb *= intensity; // TODO: color-only rendering probably shouldn't use intensity?
 			texel.a *= alpha; // is alpha even used here?
+
+			// optech2: the shield's bubble on a shell (model_fx.glsl)
+			texel.rgb = ModelFx(texel.rgb, passWorldPos, fxViewOrigin.xyz, fx, fxColor.rgb);
 			outColor.rgb = pow(texel.rgb, vec3(gamma));
 
 			// Apply fog if enabled
@@ -1614,7 +1618,28 @@ createShaders(void)
 		return false;
 	}
 
-	if (!initShader3D(&gl3state.si3DaliasColor, vertexSrcAlias, fragmentSrcAliasColor))
+	/* optech2: the flat-colour one (shells) gets them too, for the shield's bubble */
+	static char *aliasColorFragment = NULL;
+
+	if (!aliasColorFragment)
+	{
+		const size_t size = strlen(gl3_modelfx_source) + strlen(fragmentSrcAliasColor) + 1;
+
+		aliasColorFragment = malloc(size);
+
+		if (aliasColorFragment)
+		{
+			snprintf(aliasColorFragment, size, "%s%s", gl3_modelfx_source, fragmentSrcAliasColor);
+		}
+	}
+
+	if (!aliasColorFragment)
+	{
+		Com_Printf("WARNING: Failed to create shader program for rendering flat-colored models!\n");
+		return false;
+	}
+
+	if (!initShader3D(&gl3state.si3DaliasColor, vertexSrcAlias, aliasColorFragment))
 	{
 		Com_Printf("WARNING: Failed to create shader program for rendering flat-colored models!\n");
 		return false;
