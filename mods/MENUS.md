@@ -94,6 +94,22 @@ it), `x` (pixels right of the item column, classic look), `if` (left out
 when it doesn't hold) and, for actions, `align` (`right` lines the label up
 with the others in the classic look).
 
+**Disabled items:** `disabled` takes a condition (as `if`); while it holds the
+item is shown dimmed, can still be selected, and does nothing, and
+`disabled_status` replaces its status line, to say why:
+
+```
+{
+"type" "toggle"
+"label" "AMD Anti-Lag 2"
+"cvar" "vk_antilag"
+"disabled" "lua:no_antilag"
+"disabled_status" "Vulkan on an AMD driver that has Anti-Lag 2 only"
+}
+```
+
+A script's list entries take `disabled` and `disabled_status` too.
+
 **Choices with several cvars:** a space separated `cvar` takes space
 separated values, one each. While the page is open the choice shows the
 option nearest to the cvars' values:
@@ -246,6 +262,7 @@ and `game.lua` (in the source: `stuff/menus/`).
 | `menu_back` | closes the top menu, as escape |
 | `menu_close` | closes every menu (after a load or a save) |
 | `menu_reload` | builds the top data page again |
+| `menu_cursor <n>` | puts the top page's cursor on its item `n` (from 0) |
 | `menu_deletesave <slot>` | deletes a save (`quick`, `save3`) |
 | `menu_console` | closes the menus and opens the console |
 | `menu_oggenable` | starts or stops OGG music after `ogg_enable` changed |

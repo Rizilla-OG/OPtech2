@@ -407,14 +407,31 @@ def main():
     log += binds_log
 
     # optech2: the shipped video page: fov changes at once, vertical sync waits for apply, apply restarts
-    video_log, _ = run("video", ["set r_vsync 0", "set fov 90", "menu_video"] + ["presskey downarrow"] * 4 + [
-        "presskey rightarrow", "fov"] + ["presskey downarrow"] * 3 + ["presskey rightarrow", "r_vsync"] +
-        ["presskey downarrow"] * 6 + ["presskey enter", "#", "#", "#", "#", "#", "r_vsync"], mods=False)  # optech2: + variable refresh
+    # display page: preset, page, renderer, mode, fullscreen, ui scale, vsync (6), variable refresh, max fps,
+    # background fps, brightness, fov (11), reset, apply (13)
+    video_log, _ = run("video", ["set r_vsync 0", "set fov 90", "menu_video"] + ["presskey downarrow"] * 11 + [
+        "presskey rightarrow", "fov"] + ["presskey uparrow"] * 5 + ["presskey rightarrow", "r_vsync"] +
+        ["presskey downarrow"] * 7 + ["presskey enter", "#", "#", "#", "#", "#", "r_vsync"], mods=False)
     vsync = re.findall(r'"r_vsync" is "([^"]*)"', video_log)
     report(cvar(video_log, "fov") == "91" and vsync == ["0", "1"] and video_log.count("as rendering backend") >= 2,
            f"video page: a slider changes at once, vsync waits for apply, apply restarts (fov "
            f"{cvar(video_log, 'fov')}, r_vsync {vsync})")
     log += video_log
+
+    # optech2: the video tabs: a pending vsync survives switching pages (page row, right: quality; the cursor
+    # stays on the page row, right again: upscaling), the upscaler is disabled at render scale 1 (right does nothing), the classic preset (left from
+    # custom) sets its values, and apply on another page applies the pending vsync
+    tabs_log, _ = run("videotabs", ["set r_vsync 0", "set r_renderscale 1", "set r_upscaler 1", "menu_video"] +
+        ["presskey downarrow"] * 6 + ["presskey rightarrow"] + ["presskey uparrow"] * 5 + ["presskey rightarrow", "#",
+        "presskey rightarrow", "#"] + ["presskey downarrow"] * 2 + ["presskey rightarrow",
+        "r_upscaler"] + ["presskey uparrow"] * 3 + ["presskey leftarrow", "#", "r_upscaler", "r_vsync"] +
+        ["presskey downarrow"] * 6 + ["presskey enter", "#", "#", "#", "#", "#", "r_vsync"], mods=False)
+    upscaler = re.findall(r'"r_upscaler" is "([^"]*)"', tabs_log)
+    tab_vsync = re.findall(r'"r_vsync" is "([^"]*)"', tabs_log)
+    report(upscaler == ["1", "0"] and tab_vsync == ["0", "1"],
+           f"video tabs: a disabled item ignores keys, the classic preset sets its values, a pending vsync "
+           f"survives the page switches and applies (r_upscaler {upscaler}, r_vsync {tab_vsync})")
+    log += tabs_log
 
     # optech2: the credits page scrolls as the stock credits; quit: classic look shows the stock picture,
     # n goes back, y quits (the game ends before the script's own quit)

@@ -150,8 +150,9 @@ something unfinished; remove an entry in the commit that fixes it.
 
 - **Cel shading with MSAA on Vulkan**: the depth is multisampled then, so the outline pass (a sampler2D)
   stays off; read sample 0 through a sampler2DMS view, or resolve depth.
-- **Video menu entries** for render scale, upscaler, sharpening and cel shading come with the menu redesign
-  (cvars only for now: r_renderscale, r_upscaler, r_sharpen, r_celshading, r_cel_outline, r_cel_bands).
+- **Video menu, classic look:** the quality page (the longest, 16 rows on OpenGL 3) touches the VIDEO banner
+  by a few pixels; its `y` key doesn't move it (find what places it). Disabled sliders' values aren't dimmed in
+  the classic look (only choices').
 - **Vulkan validation warnings older than M3** (also in main): VK_EXT_surface_maintenance1 needs its instance
   extension (VUID-vkCreateDevice-ppEnabledExtensionNames-01387, under gamescope) and the swapchain asks for
   fewer images than minImageCount (VUID-VkSwapchainCreateInfoKHR-presentMode-02839).

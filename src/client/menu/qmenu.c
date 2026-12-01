@@ -843,6 +843,16 @@ Menu_SelectItem(const menuframework_s *s)
 {
 	menucommon_s *item = (menucommon_s *)Menu_ItemAtCursor(s);
 
+	if (!item)
+	{
+		return false;
+	}
+
+	if (item->flags & QMF_DISABLED)
+	{
+		return true; /* optech2: shown, but does nothing */
+	}
+
 	if (item->callback)
 	{
 		item->callback(item);
@@ -867,6 +877,11 @@ Menu_SlideItem(const menuframework_s *s, int dir)
 	if (!item)
 	{
 		return false;
+	}
+
+	if (item->flags & QMF_DISABLED)
+	{
+		return true; /* optech2: shown, but does nothing */
 	}
 
 	switch (item->type)
@@ -1103,7 +1118,11 @@ SpinControl_Draw(menulist_s *s)
 	item = GetSelectedItem(s);
 	nl = strchr(item, '\n');
 
-	if (!nl)
+	if (!nl && (s->generic.flags & QMF_DISABLED))
+	{
+		Menu_DrawStringDark(x + (RCOLUMN_OFFSET * scale), y, item); /* optech2: disabled */
+	}
+	else if (!nl)
 	{
 		Menu_DrawString(x + (RCOLUMN_OFFSET * scale),
 			y, item);

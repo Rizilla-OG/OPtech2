@@ -51,6 +51,7 @@ extern const char *menu_out_sound;
 #define QMF_INACTIVE            0x00000010
 #define QMF_HIDDEN              0x00000020
 #define QMF_SUBMENU 0x00000040 /* optech2: opens another menu: the re-release look shows ">" */
+#define QMF_DISABLED 0x00000080 /* optech2: shown dimmed and selectable (its status line says why), keys do nothing */
 
 enum {
 	KEYS_ALL	= 0,

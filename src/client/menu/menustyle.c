@@ -300,7 +300,7 @@ Menu_DrawStyled(menuframework_s *menu)
 			continue; /* optech2: hidden, a bitmap, a blank line, or a heading drawn on its value's row */
 		}
 
-		if (item->flags & (QMF_GRAYED | QMF_INACTIVE))
+		if (item->flags & (QMF_GRAYED | QMF_INACTIVE | QMF_DISABLED)) /* optech2: + disabled */
 		{
 			text_color = style_dim;
 		}

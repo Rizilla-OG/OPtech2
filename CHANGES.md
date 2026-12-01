@@ -9,6 +9,20 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-11-30
 
+- **A new video menu (M3).** Options → video has five pages, switched with left and right on a "page" row
+  (the cursor stays there, so right again goes on): **display** (renderer, mode, fullscreen, ui scale, vertical
+  sync, variable refresh, max fps, background fps, brightness, field of view), **quality** (texture filter,
+  anisotropic filtering, multisampling, the renderer's colour settings, bloom, dynamic light, cel shading with
+  its outline width and light steps), **upscaling** (render scale, AMD FSR 1 or nearest, sharpening),
+  **performance** (AMD Anti-Lag 2, fps counter, performance overlay) and **advanced** (Vulkan's pixel size and
+  colour boost). A **preset** row on every page sets low, medium, high, ultra or classic (the original look:
+  square texture pixels, no smoothing, at today's speed) and shows custom otherwise. Changes that restart the
+  video stay pending across the pages until apply. Every option has a help line; options that can't work now
+  (the upscaler at full scale, the outline settings with cel shading off, Anti-Lag on OpenGL 3) are shown dimmed
+  with the reason.
+- **Menu pages: disabled items and `menu_cursor`.** Any item takes `disabled` (a condition) and
+  `disabled_status` (why); `menu_cursor <n>` moves the top page's cursor (see `MENUS.md`).
+
 - **Cel shading (Vulkan and OpenGL 3)**, for a comic book look (KMQuake2 has one; q2arpg's standalone game will
   use it). `r_celshading 1` draws dark outlines wherever the view's depth bends or jumps: model silhouettes,
   world corners and creases (a screen-space pass over the depth, so models and the world share one style, and it

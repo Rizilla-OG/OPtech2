@@ -1,0 +1,91 @@
+// optech2: a page of the video settings (video.menu is the display page; quality,
+// upscaling, performance and advanced are its other tabs, all with video.lua).
+// Settings that restart the video stay pending until apply; the rest change at once.
+{
+"banner" "m_banner_video"
+"open" "open_quality"
+"script" "video"
+"x" "-8"
+"y" "-64"
+}
+{
+"type" "choice"
+"label" "preset"
+"cvar" "ui_v_preset"
+"options" "low=low;medium=medium;high=high;ultra=ultra;classic=classic;custom=custom"
+"lua" "apply_preset"
+"status" "sets the quality settings at once; classic: the original look at today's speed"
+}
+{
+"type" "choice"
+"label" "page"
+"cvar" "ui_v_tab"
+"options" "display=video;quality=video_quality;upscaling=video_upscaling;performance=video_performance;advanced=video_advanced"
+"lua" "switch_tab"
+"status" "left and right: the other pages of video settings"
+}
+{
+"type" "space"
+}
+{
+"type" "list"
+"source" "filter"
+}
+{
+"type" "choice"
+"label" "aniso filtering"
+"cvar" "ui_v_anisotropic"
+"options" "off=0;2x=2;4x=4;8x=8;16x=16"
+"status" "sharper textures at a slant (on apply)"
+}
+{
+"type" "list"
+"source" "msaa"
+}
+{
+"type" "list"
+"source" "renderer_settings"
+}
+{
+"type" "toggle"
+"label" "cel shading"
+"cvar" "r_celshading"
+"status" "a comic look: dark outlines on models and edges, models lit in flat steps"
+}
+{
+"type" "slider"
+"label" "outline width"
+"cvar" "r_cel_outline"
+"min" "0.5"
+"max" "4"
+"step" "0.5"
+"disabled" "!r_celshading"
+"disabled_status" "turn cel shading on first"
+}
+{
+"type" "slider"
+"label" "light steps"
+"cvar" "r_cel_bands"
+"min" "2"
+"max" "6"
+"step" "1"
+"format" "%.0f"
+"disabled" "!r_celshading"
+"disabled_status" "turn cel shading on first"
+}
+{
+"type" "space"
+}
+{
+"type" "action"
+"label" "reset to default"
+"lua" "reset"
+"status" "back to the current settings"
+}
+{
+"type" "action"
+"label" "apply"
+"alttext" "$m_apply_settings"
+"lua" "apply"
+"status" "settings marked 'on apply' restart the video"
+}

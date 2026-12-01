@@ -54,16 +54,133 @@ local function power_of_two(value)
 	return shown
 end
 
-function on_open()
-	for _, setting in ipairs(PENDING) do
-		menu.set(setting[1], menu.cvar(setting[2]))
+-- optech2: the quality presets. Values for ui_v_* cvars are pending (applied by
+-- apply); the rest change at once. filter: the texture filter (see filter_mode).
+PRESETS = {
+	{ "low", { r_renderscale = 0.75, r_upscaler = 1, r_sharpen = 0.25, ui_v_msaa = 0, ui_v_anisotropic = 0,
+		r_bloom = 0, r_celshading = 0 }, filter = "trilinear" },
+	{ "medium", { r_renderscale = 1, r_upscaler = 1, r_sharpen = 0, ui_v_msaa = 0, ui_v_anisotropic = 4,
+		r_bloom = 0, r_celshading = 0 }, filter = "trilinear" },
+	{ "high", { r_renderscale = 1, r_upscaler = 1, r_sharpen = 0, ui_v_msaa = 4, ui_v_anisotropic = 8,
+		r_bloom = 0, r_celshading = 0 }, filter = "trilinear" },
+	{ "ultra", { r_renderscale = 1, r_upscaler = 1, r_sharpen = 0.2, ui_v_msaa = 8, ui_v_anisotropic = 16,
+		r_bloom = 1, r_celshading = 0 }, filter = "trilinear" },
+	-- the original look (big square texture pixels, no smoothing) at today's speed
+	{ "classic", { r_renderscale = 1, r_upscaler = 0, r_sharpen = 0, ui_v_msaa = 0, ui_v_anisotropic = 0,
+		r_bloom = 0, r_celshading = 0 }, filter = "nearest" },
+}
+
+-- optech2: the texture filter cvar and its value for "nearest" / "trilinear" on this renderer
+local function filter_mode(kind)
+	if renderer_family() == "vk" then
+		return "vk_texturemode", (kind == "nearest") and "VK_NEAREST" or "VK_MIPMAP_LINEAR"
 	end
 
-	menu.set("ui_v_uiscale", current_uiscale())
-	menu.set("ui_v_anisotropic", power_of_two(menu.value("r_anisotropic")))
-	menu.set("ui_v_msaa", power_of_two(menu.value("r_msaa_samples")))
-	menu.set("ui_v_vsync", menu.value("r_vsync")) -- optech2: off, on, adaptive, mailbox
+	return "gl_texturemode", (kind == "nearest") and "GL_NEAREST" or "GL_LINEAR_MIPMAP_LINEAR"
+end
+
+-- optech2: the preset the current settings match, else "custom"
+local function current_preset()
+	for _, preset in ipairs(PRESETS) do
+		local same = true
+
+		for name, value in pairs(preset[2]) do
+			-- MSAA is held to what the GPU allows, so a smaller count still matches
+			local max = menu.value("vid_msaa_max")
+			local wanted = (name == "ui_v_msaa" and max >= 0 and value > max) and power_of_two(max) or value
+
+			if math.abs(menu.value(name) - wanted) > 0.001 then
+				same = false
+			end
+		end
+
+		local filter_cvar, filter_value = filter_mode(preset.filter)
+
+		if same and menu.cvar(filter_cvar) == filter_value then
+			return preset[1]
+		end
+	end
+
+	return "custom"
+end
+
+local function open_page(page)
+	-- optech2: a switch between the video pages (or a preset) keeps the pending values
+	if menu.value("ui_v_tabbing") == 1 then
+		menu.set("ui_v_tabbing", 0)
+	else
+		for _, setting in ipairs(PENDING) do
+			menu.set(setting[1], menu.cvar(setting[2]))
+		end
+
+		menu.set("ui_v_uiscale", current_uiscale())
+		menu.set("ui_v_anisotropic", power_of_two(menu.value("r_anisotropic")))
+		menu.set("ui_v_msaa", power_of_two(menu.value("r_msaa_samples")))
+		menu.set("ui_v_vsync", menu.value("r_vsync")) -- optech2: off, on, adaptive, mailbox
+	end
+
+	menu.set("ui_v_tab", page)
+
+	menu.set("ui_v_preset", current_preset())
 	gl1_before = { menu.cvar("gl1_intensity"), menu.cvar("gl1_minlight") }
+end
+
+-- optech2: each page's "open" names its own, so "page" shows the right tab
+function on_open() open_page("video") end
+function open_quality() open_page("video_quality") end
+function open_upscaling() open_page("video_upscaling") end
+function open_performance() open_page("video_performance") end
+function open_advanced() open_page("video_advanced") end
+
+-- optech2: left and right on "page": the other tab replaces this one
+function switch_tab()
+	menu.set("ui_v_tabbing", 1)
+	menu.command("menu_back")
+	menu.command("menu " .. menu.cvar("ui_v_tab"))
+	menu.command("menu_cursor 1") -- stay on the page row: right again goes on
+end
+
+-- optech2: a preset sets its values (the pending ones wait for apply)
+function apply_preset()
+	local chosen = menu.cvar("ui_v_preset")
+
+	for _, preset in ipairs(PRESETS) do
+		if preset[1] == chosen then
+			for name, value in pairs(preset[2]) do
+				local max = menu.value("vid_msaa_max")
+
+				if name == "ui_v_msaa" and max >= 0 and value > max then
+					value = power_of_two(max)
+				end
+
+				menu.set(name, value)
+			end
+
+			local filter_cvar, filter_value = filter_mode(preset.filter)
+			menu.set(filter_cvar, filter_value)
+			menu.set("ui_v_tabbing", 1)
+			menu.command("menu_reload")
+		end
+	end
+end
+
+-- optech2: "reset to default": the pending values back to the current settings
+function reset()
+	menu.set("ui_v_tabbing", 0)
+	menu.command("menu_reload")
+end
+
+-- optech2: conditions for the disabled items
+function native_scale()
+	return menu.value("r_renderscale") >= 1
+end
+
+function not_vulkan()
+	return renderer_family() ~= "vk"
+end
+
+function no_antilag()
+	return renderer_family() ~= "vk"
 end
 
 function renderer()
@@ -134,7 +251,10 @@ end
 function filter()
 	local family = renderer_family()
 
-	if family == "gl1" or family == "gl3" then
+	if family == "vk" then
+		return { { type = "choice", label = "texture filter", cvar = "vk_texturemode",
+			options = "pixelated=VK_NEAREST;linear=VK_LINEAR;standard=VK_MIPMAP_NEAREST;trilinear=VK_MIPMAP_LINEAR" } }
+	elseif family == "gl1" or family == "gl3" then
 		return { { type = "choice", label = "texture filter", cvar = "gl_texturemode",
 			options = "pixelated=GL_NEAREST;linear=GL_LINEAR;standard=GL_LINEAR_MIPMAP_NEAREST;"
 				.. "trilinear=GL_LINEAR_MIPMAP_LINEAR" } }

@@ -1,10 +1,31 @@
-// optech2: the video menu as a data page (stock: menu_builtin video). video.lua
-// keeps the settings that restart the video (renderer, mode, fullscreen, sync,
-// filtering, ui scale) as pending values until "apply"; the rest change at once.
+// optech2: a page of the video settings (video.menu is the display page; quality,
+// upscaling, performance and advanced are its other tabs, all with video.lua).
+// Settings that restart the video stay pending until apply; the rest change at once.
 {
 "banner" "m_banner_video"
 "open" "on_open"
+"script" "video"
 "x" "-8"
+"y" "-64"
+}
+{
+"type" "choice"
+"label" "preset"
+"cvar" "ui_v_preset"
+"options" "low=low;medium=medium;high=high;ultra=ultra;classic=classic;custom=custom"
+"lua" "apply_preset"
+"status" "sets the quality settings at once; classic: the original look at today's speed"
+}
+{
+"type" "choice"
+"label" "page"
+"cvar" "ui_v_tab"
+"options" "display=video;quality=video_quality;upscaling=video_upscaling;performance=video_performance;advanced=video_advanced"
+"lua" "switch_tab"
+"status" "left and right: the other pages of video settings"
+}
+{
+"type" "space"
 }
 {
 "type" "list"
@@ -16,37 +37,7 @@
 "alttext" "$m_video_settings"
 "cvar" "ui_v_mode"
 "options" "[320 240   ]=0;[400 300   ]=1;[512 384   ]=2;[640 400   ]=3;[640 480   ]=4;[800 500   ]=5;[800 600   ]=6;[960 720   ]=7;[1024 480  ]=8;[1024 640  ]=9;[1024 768  ]=10;[1152 768  ]=11;[1152 864  ]=12;[1280 800  ]=13;[1280 720  ]=14;[1280 960  ]=15;[1280 1024 ]=16;[1366 768  ]=17;[1440 900  ]=18;[1600 900  ]=32;[1600 1200 ]=19;[1680 1050 ]=20;[1920 1080 ]=21;[1920 1200 ]=22;[2048 1536 ]=23;[2560 1080 ]=24;[2560 1440 ]=25;[2560 1600 ]=26;[3440 1440 ]=27;[3840 1600 ]=28;[3840 2160 ]=29;[4096 2160 ]=30;[5120 2880 ]=31;[Auto      ]=-2;[Custom    ]=-1"
-}
-{
-"type" "choice"
-"label" "max fps"
-"cvar" "vid_maxfps"
-"options" "auto=0;30=30;60=60;75=75;120=120;144=144;165=165;240=240;300=300;500=500;1000=1000"
-"status" "frames per second at most; auto: the display's refresh rate (a few under it with variable refresh)"
-}
-{
-"type" "slider"
-"label" "brightness"
-"alttext" "$m_brightness"
-"cvar" "vid_gamma"
-"min" "0.1" "max" "2.0" "step" "0.1"
-}
-{
-"type" "slider"
-"label" "field of view"
-"alttext" "$m_fov"
-"cvar" "fov"
-"min" "60" "max" "120" "step" "1" "format" "%.0f"
-}
-{
-"type" "list"
-"source" "renderer_settings"
-}
-{
-"type" "choice"
-"label" "ui scale"
-"cvar" "ui_v_uiscale"
-"options" "auto=-1;1x=1;2x=2;3x=3;4x=4;5x=5;6x=6;custom=custom"
+"status" "the window's size (on apply)"
 }
 {
 "type" "choice"
@@ -54,6 +45,14 @@
 "alttext" "$m_fullscreen"
 "cvar" "ui_v_fullscreen"
 "options" "no=0;native fullscreen=1;fullscreen window=2"
+"status" "on apply"
+}
+{
+"type" "choice"
+"label" "ui scale"
+"cvar" "ui_v_uiscale"
+"options" "auto=-1;1x=1;2x=2;3x=3;4x=4;5x=5;6x=6;custom=custom"
+"status" "the size of the HUD, console and menus (on apply)"
 }
 {
 "type" "choice"
@@ -61,27 +60,46 @@
 "alttext" "$m_vsync"
 "cvar" "ui_v_vsync"
 "options" "off=0;on=1;adaptive=2;mailbox=3"
-"status" "off: no waiting, may tear; adaptive: tears only when late; mailbox (Vulkan): no tearing, no cap"
+"status" "off: no waiting, may tear; adaptive: tears only when late; mailbox (Vulkan): no tearing, no cap (on apply)"
 }
 {
 "type" "toggle"
 "label" "variable refresh"
 "cvar" "vid_vrr"
-"status" "your display has FreeSync or G-Sync: with max fps auto, stay a few frames under its refresh"
+"status" "your display has FreeSync or G-Sync: max fps auto stays a few frames under its refresh"
 }
 {
 "type" "choice"
-"label" "aniso filtering"
-"cvar" "ui_v_anisotropic"
-"options" "off=0;2x=2;4x=4;8x=8;16x=16"
+"label" "max fps"
+"cvar" "vid_maxfps"
+"options" "auto=0;30=30;60=60;75=75;120=120;144=144;165=165;240=240;300=300;500=500;1000=1000"
+"status" "frames per second at most; auto: the display's refresh rate"
 }
 {
-"type" "list"
-"source" "msaa"
+"type" "choice"
+"label" "background fps"
+"cvar" "vid_maxfps_background"
+"options" "no limit=0;15=15;30=30;60=60"
+"status" "frames per second while the game window isn't in front"
 }
 {
-"type" "list"
-"source" "filter"
+"type" "slider"
+"label" "brightness"
+"alttext" "$m_brightness"
+"cvar" "vid_gamma"
+"min" "0.1"
+"max" "2.0"
+"step" "0.1"
+}
+{
+"type" "slider"
+"label" "field of view"
+"alttext" "$m_fov"
+"cvar" "fov"
+"min" "60"
+"max" "120"
+"step" "1"
+"format" "%.0f"
 }
 {
 "type" "space"
@@ -89,7 +107,7 @@
 {
 "type" "action"
 "label" "reset to default"
-"command" "menu_reload"
+"lua" "reset"
 "status" "back to the current settings"
 }
 {
@@ -97,4 +115,5 @@
 "label" "apply"
 "alttext" "$m_apply_settings"
 "lua" "apply"
+"status" "settings marked 'on apply' restart the video"
 }

@@ -757,6 +757,29 @@ DataMenu_BindDraw(void *self)
 	M_BindingDraw(self, item->command, item->scope);
 }
 
+/* optech2: "disabled": a condition (as "if") under which the item is shown
+   dimmed and does nothing; "disabled_status" is its status line then (why) */
+static void
+DataMenu_ApplyDisabled(datamenu_item_t *item, const datamenu_page_t *page, const datamenu_pair_t *pairs,
+	int pair_count)
+{
+	const char *expression = DataMenu_Value(pairs, pair_count, "disabled", "");
+	const char *reason = DataMenu_Value(pairs, pair_count, "disabled_status", "");
+
+	if (!expression[0] || !DataMenu_Condition(page, expression))
+	{
+		return;
+	}
+
+	item->widget.generic.flags |= QMF_DISABLED;
+
+	if (reason[0])
+	{
+		Q_strlcpy(item->status, reason, sizeof(item->status));
+		item->widget.generic.statusbar = item->status;
+	}
+}
+
 /* optech2: fills an item from its block; false for an unknown type */
 static qboolean
 DataMenu_BuildItem(datamenu_item_t *item, const datamenu_pair_t *pairs, int pair_count, int y, const char *file_name)
@@ -901,6 +924,7 @@ DataMenu_AddListEntry(const menulua_entry_t *entry, void *context)
 
 			if (DataMenu_BuildItem(item, entry->pairs, entry->pair_count, list->y, "a list entry"))
 			{
+				DataMenu_ApplyDisabled(item, list->page, entry->pairs, entry->pair_count);
 				list->page->item_count++;
 				list->y += list->page->line_height;
 			}
@@ -1111,6 +1135,7 @@ DataMenu_LoadPage(const char *name)
 
 		if (DataMenu_BuildItem(item, pairs, pair_count, y, file_name))
 		{
+			DataMenu_ApplyDisabled(item, page, pairs, pair_count);
 			page->item_count++;
 			y += page->line_height;
 		}
@@ -1352,6 +1377,26 @@ DataMenu_Menu_f(void)
 	}
 }
 
+/* optech2: menu_cursor <n>: puts the top menu's cursor on its item n (the
+   video tabs keep it on their "page" row when one replaces another) */
+static void
+DataMenu_Cursor_f(void)
+{
+	menuframework_s *frame = M_GetTopMenu();
+
+	if (Cmd_Argc() != 2)
+	{
+		Com_Printf("menu_cursor <item number>\n");
+		return;
+	}
+
+	if (frame && frame->nitems)
+	{
+		frame->cursor = Q_clamp(atoi(Cmd_Argv(1)), 0, frame->nitems - 1);
+		Menu_AdjustCursor(frame, 1);
+	}
+}
+
 /* optech2: menu_reload: builds the top data page again (its script's lists
    change: saves deleted, another page of slots), keeping the selected line */
 static void
@@ -1443,4 +1488,5 @@ DataMenu_Init(void)
 	Cmd_AddCommand("menu", DataMenu_Menu_f);
 	Cmd_AddCommand("menu_builtin", DataMenu_Builtin_f);
 	Cmd_AddCommand("menu_reload", DataMenu_Reload_f);
+	Cmd_AddCommand("menu_cursor", DataMenu_Cursor_f); /* optech2 */
 }

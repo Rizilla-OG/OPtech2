@@ -1,0 +1,65 @@
+// optech2: a page of the video settings (video.menu is the display page; quality,
+// upscaling, performance and advanced are its other tabs, all with video.lua).
+// Settings that restart the video stay pending until apply; the rest change at once.
+{
+"banner" "m_banner_video"
+"open" "open_advanced"
+"script" "video"
+"x" "-8"
+"y" "-64"
+}
+{
+"type" "choice"
+"label" "preset"
+"cvar" "ui_v_preset"
+"options" "low=low;medium=medium;high=high;ultra=ultra;classic=classic;custom=custom"
+"lua" "apply_preset"
+"status" "sets the quality settings at once; classic: the original look at today's speed"
+}
+{
+"type" "choice"
+"label" "page"
+"cvar" "ui_v_tab"
+"options" "display=video;quality=video_quality;upscaling=video_upscaling;performance=video_performance;advanced=video_advanced"
+"lua" "switch_tab"
+"status" "left and right: the other pages of video settings"
+}
+{
+"type" "space"
+}
+{
+"type" "slider"
+"label" "pixel size"
+"cvar" "vk_pixel_size"
+"min" "1"
+"max" "4"
+"step" "1"
+"format" "%.0f"
+"status" "the Vulkan renderer's chunky pixel look (1: off)"
+"disabled" "lua:not_vulkan"
+"disabled_status" "Vulkan only"
+}
+{
+"type" "toggle"
+"label" "color boost"
+"cvar" "vk_postprocess"
+"status" "the Vulkan renderer's extra gamma and colour step"
+"disabled" "lua:not_vulkan"
+"disabled_status" "Vulkan only"
+}
+{
+"type" "space"
+}
+{
+"type" "action"
+"label" "reset to default"
+"lua" "reset"
+"status" "back to the current settings"
+}
+{
+"type" "action"
+"label" "apply"
+"alttext" "$m_apply_settings"
+"lua" "apply"
+"status" "settings marked 'on apply' restart the video"
+}
