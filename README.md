@@ -109,7 +109,7 @@ What M3 has so far (on `main`, coming in the M3 release):
 - **A new video menu:** five pages, presets from low to ultra plus classic, a help line on every option,
   and options that can't work right now shown dimmed with the reason.
 - **The in-game editor runs on Vulkan** as well as OpenGL 3.
-- **Effect shaders on any model**, picked by the game with net fields: frozen, burning, shock, dissolve,
+- **Effect shaders on any model**, picked by the game with net fields (and mods add their own in `effects.txt`): frozen, burning, shock, dissolve,
   hologram, ghost, glow, paint, and a shield bubble that shatters (see the wiki's Net Fields page).
 - **Damage numbers and world text** drawn by the engine, styled in `worldtext.txt`.
 - **Toon explosions** (`cl_explosion_fx`): a banded fireball, streaks, debris and a flash; games can colour
