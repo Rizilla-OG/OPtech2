@@ -86,6 +86,13 @@ typedef struct entity_s {
 	float layer_backlerp;
 	float layer_weight;
 	const char *layer_joint;
+
+	/* optech2: an effect shader on the model (API 17), from the entity's "fx"
+	   and "fx_color" net fields: fx 0 none, 1 frozen, 2 burning, 3 shock,
+	   4 dissolve, 5 hologram, 6 ghost; fx_amount 0 to 1; fx_color 0 to 1 */
+	int fx;
+	float fx_amount;
+	float fx_color[3];
 } entity_t;
 
 typedef struct {
@@ -147,7 +154,7 @@ typedef enum {
 	RESTART_PARTIAL
 } ref_restart_t;
 
-#define API_VERSION 16 /* optech2: 9 added DrawFillColor, 10 DrawCharAdvance, 11 DrawStringScaledCol, 12 entity_t animation layer, 13 UITexture + DrawUITriangles, 14 DrawStringWidth, 15 LatencyMarker, 16 DrawSetFont */
+#define API_VERSION 17 /* optech2: 9 added DrawFillColor, 10 DrawCharAdvance, 11 DrawStringScaledCol, 12 entity_t animation layer, 13 UITexture + DrawUITriangles, 14 DrawStringWidth, 15 LatencyMarker, 16 DrawSetFont, 17 entity_t fx */
 #define EXPORT
 #define IMPORT
 

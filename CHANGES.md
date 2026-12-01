@@ -7,6 +7,18 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ## Not released yet
 
+### 2026-12-01
+
+- **Effect shaders on models (M3).** A game puts an effect on any entity's model with two net fields: `fx`
+  (bits 0-7 the effect: 1 frozen, 2 burning, 3 shock, 4 dissolve, 5 hologram, 6 ghost; bits 8-15 the amount,
+  0-255) and `fx_color` (`0xRRGGBB`; 0 is the effect's own colour). Frozen turns it to ice with frosted edges and
+  glints, burning chars it with flame bands crawling up, shock runs flickering arcs over it, dissolve eats it away
+  as the amount rises with a glowing edge, hologram and ghost draw it see-through, in one colour with scanlines or
+  pale with a glowing rim. On Vulkan and OpenGL 3, from one shader file (`stuff/shaders/model_fx.glsl`; OpenGL 3
+  embeds it with `gen_gl3_modelfx.py`). Our game sends both fields; `g_fx_test 1` (or `g_fx_test 4,0.5`: effect,
+  amount) puts an effect on every live monster to try them. Renderer API 17 (entity_t's `fx`, `fx_amount`,
+  `fx_color`); the effects extension goes to version 12 (the same fields in `optech2_entity_t`).
+
 ### 2026-11-30
 
 - **Menu readout:** the bottom bar's frame rate shows "--" until it has a number, instead of 0 when a menu

@@ -886,6 +886,7 @@ extern cvar_t *sv_gravity;
 extern cvar_t *sv_tickrate; /* optech2: server frames per second, set by the server */
 extern cvar_t *g_damagelog; /* optech2: print every hit, for tests */
 extern cvar_t *g_monster_freeze; /* optech2: 1 = monsters stand still (they still take damage); for tests */
+extern cvar_t *g_fx_test; /* optech2: "<effect> <amount 0-1>" on every live monster; for tests and trying the effects */
 extern cvar_t *g_coop_squad_respawn; /* optech2: dead coop players come back near a teammate */
 extern cvar_t *g_coop_enable_lives; /* optech2: coop players have lives */
 extern cvar_t *g_coop_num_lives;
@@ -1948,6 +1949,9 @@ typedef struct
 	int light; /* a light clients add on it: NetLight() color and radius, 0 none */
 	short layer_frame; /* skeletal models: a second animation's frame (with layer_weight) */
 	byte layer_weight; /* how much of it shows, in percent; 0 = none */
+	int fx; /* an effect shader on its model: bits 0-7 the effect (1 frozen, 2 burning, 3 shock,
+			   4 dissolve, 5 hologram, 6 ghost), 8-15 the amount (0-255); 0 = none */
+	int fx_color; /* the effect's colour, 0xRRGGBB; 0 = the effect's own */
 } edict_net_t;
 
 struct edict_s

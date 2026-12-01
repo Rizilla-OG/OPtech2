@@ -72,6 +72,8 @@ static const optech2_netfield_t netfields[] = {
 	{"light", OPTECH2_NETFIELD_INT32, offsetof(edict_t, net.light)},
 	{"layer_frame", OPTECH2_NETFIELD_INT16, offsetof(edict_t, net.layer_frame)},
 	{"layer_weight", OPTECH2_NETFIELD_UINT8, offsetof(edict_t, net.layer_weight)},
+	{"fx", OPTECH2_NETFIELD_INT32, offsetof(edict_t, net.fx)},
+	{"fx_color", OPTECH2_NETFIELD_INT32, offsetof(edict_t, net.fx_color)},
 };
 
 static const optech2_netfields_ext_t netfields_extension = {
@@ -108,6 +110,19 @@ G_UpdateNetFields(edict_t *ent)
 	{
 		ent->net.health = NetFieldShort(ent->health);
 		ent->net.max_health = NetFieldShort(ent->max_health);
+
+		/* optech2: g_fx_test "<effect> <amount>" puts an effect shader on every live monster */
+		if (g_fx_test && g_fx_test->string[0])
+		{
+			int effect = 0;
+			float amount = 1.0f;
+
+			/* "<effect> <amount>" or "<effect>,<amount>" (the console keeps one word: g_fx_test 4,0.5) */
+			if (sscanf(g_fx_test->string, "%d%*[ ,]%f", &effect, &amount) >= 1)
+			{
+				ent->net.fx = (effect & 255) | ((int)(Q_clamp(amount, 0.0f, 1.0f) * 255.0f) << 8);
+			}
+		}
 	}
 	else
 	{

@@ -510,6 +510,10 @@ R_DrawAliasModel(entity_t *currententity, const model_t *currentmodel)
 	struct {
 		float model[16];
 		int textured;
+		int pad[3]; /* optech2: std140: the vec4s below start on 16 bytes */
+		float fx[4]; /* optech2: effect id, amount, time (model_fx.glsl) */
+		float fxColor[4];
+		float viewOrigin[4];
 	} meshUbo;
 
 	if (!(currententity->flags & RF_WEAPONMODEL))
@@ -614,6 +618,17 @@ R_DrawAliasModel(entity_t *currententity, const model_t *currentmodel)
 		/* Do not apply texture for lighmap debug case */
 		meshUbo.textured = r_lightmap->value ? 0 : 1;
 	}
+
+	/* optech2: the entity's effect shader (not on a powerup shell) */
+	memset(meshUbo.pad, 0, sizeof(meshUbo.pad));
+	meshUbo.fx[0] = (meshUbo.textured && currententity->fx > 0) ? (float)currententity->fx : 0.0f;
+	meshUbo.fx[1] = currententity->fx_amount;
+	meshUbo.fx[2] = r_newrefdef.time;
+	meshUbo.fx[3] = 0.0f;
+	VectorCopy(currententity->fx_color, meshUbo.fxColor);
+	meshUbo.fxColor[3] = 1.0f;
+	VectorCopy(r_origin, meshUbo.viewOrigin);
+	meshUbo.viewOrigin[3] = 1.0f;
 
 	uint32_t uboOffset;
 	VkDescriptorSet uboDescriptorSet;

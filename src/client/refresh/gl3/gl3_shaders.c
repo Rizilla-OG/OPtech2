@@ -26,6 +26,7 @@
  */
 
 #include "header/local.h"
+#include "header/modelfx_glsl.h" /* optech2: the effect shaders on models */
 
 // TODO: remove eprintf() usage
 #define eprintf(...)  R_Printf(PRINT_ALL, __VA_ARGS__)
@@ -425,6 +426,9 @@ static const char* vertexCommon3D = MULTILINE_STRING(
 			float celBands; // optech2: cel shading light steps (0: off), was padding
 			float _std140_pad2;
 			float _std140_pad3;
+			vec4 fx; // optech2: the model's effect shader (model_fx.glsl)
+			vec4 fxColor;
+			vec4 fxViewOrigin;
 		};
 );
 
@@ -468,6 +472,9 @@ static const char* fragmentCommon3D = MULTILINE_STRING(
 			float celBands; // optech2: cel shading light steps (0: off), was padding
 			float _std140_pad2;
 			float _std140_pad3;
+			vec4 fx; // optech2: the model's effect shader (model_fx.glsl)
+			vec4 fxColor;
+			vec4 fxViewOrigin;
 		};
 );
 
@@ -921,12 +928,15 @@ static const char* vertexSrcAlias = MULTILINE_STRING(
 		// it gets attributes and uniforms from vertexCommon3D
 
 		out vec4 passColor;
+		out vec3 passWorldPos; // optech2: for the effect shaders
 
 		void main()
 		{
 			passColor = vertColor*overbrightbits;
 			passTexCoord = texCoord;
-			gl_Position = transProjView* transModel * vec4(position, 1.0);
+			vec4 world = transModel * vec4(position, 1.0);
+			passWorldPos = world.xyz;
+			gl_Position = transProjView * world;
 		}
 );
 
@@ -937,6 +947,7 @@ static const char* fragmentSrcAlias = MULTILINE_STRING(
 		uniform sampler2D tex;
 
 		in vec4 passColor;
+		in vec3 passWorldPos; // optech2
 
 		void main()
 		{
@@ -956,6 +967,9 @@ static const char* fragmentSrcAlias = MULTILINE_STRING(
 			}
 
 			texel *= light;
+
+			// optech2: an effect the game put on this entity (frozen, burning...)
+			texel.rgb = ModelFx(texel.rgb, passWorldPos, fxViewOrigin.xyz, fx, fxColor.rgb);
 
 			outColor.rgb = pow(texel.rgb, vec3(gamma));
 
@@ -1579,7 +1593,22 @@ createShaders(void)
 		return false;
 	}
 
-	if (!initShader3D(&gl3state.si3Dalias, vertexSrcAlias, fragmentSrcAlias))
+	/* optech2: the alias fragment shader with the effect shaders in front (model_fx.glsl) */
+	static char *aliasFragment = NULL;
+
+	if (!aliasFragment)
+	{
+		const size_t size = strlen(gl3_modelfx_source) + strlen(fragmentSrcAlias) + 1;
+
+		aliasFragment = malloc(size);
+
+		if (aliasFragment)
+		{
+			snprintf(aliasFragment, size, "%s%s", gl3_modelfx_source, fragmentSrcAlias);
+		}
+	}
+
+	if (!initShader3D(&gl3state.si3Dalias, vertexSrcAlias, aliasFragment ? aliasFragment : fragmentSrcAlias))
 	{
 		Com_Printf("WARNING: Failed to create shader program for rendering textured models!\n");
 		return false;

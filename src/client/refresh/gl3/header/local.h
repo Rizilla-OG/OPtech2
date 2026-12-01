@@ -162,6 +162,10 @@ typedef struct
 	GLfloat celBands; /* optech2: cel shading light steps for models (0: off), was padding */
 	GLfloat _padding2;
 	GLfloat _padding3;
+	/* optech2: the model's effect shader (model_fx.glsl): id, amount, time; its colour; the camera */
+	hmm_vec4 fx;
+	hmm_vec4 fxColor;
+	hmm_vec4 fxViewOrigin;
 } gl3Uni3D_t;
 
 extern const hmm_mat4 gl3_identityMat4;

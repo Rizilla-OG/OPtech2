@@ -96,7 +96,7 @@ typedef union
  * ones; types it doesn't handle get the engine's built-in effects.
  */
 #define OPTECH2_EXT_FX "optech2_fx"
-#define OPTECH2_FX_EXT_VERSION 11 /* optech2: 6 adds ClearModels, 7 AddEntityModels, 8 AddViewWeapon + AddShadowLight, 9 net fields, 10 EntityCount + EntityBox + ProjectToScreen, 11 animation layer in optech2_entity_t */
+#define OPTECH2_FX_EXT_VERSION 12 /* optech2: 6 adds ClearModels, 7 AddEntityModels, 8 AddViewWeapon + AddShadowLight, 9 net fields, 10 EntityCount + EntityBox + ProjectToScreen, 11 animation layer in optech2_entity_t, 12 effect shader in optech2_entity_t */
 
 struct sfx_s;
 struct model_s;
@@ -153,6 +153,11 @@ typedef struct
 	float layer_backlerp;
 	float layer_weight;
 	const char *layer_joint;
+	/* version 12: an effect shader on the model (entity_t's fx: 0 none, 1 frozen,
+	   2 burning, 3 shock, 4 dissolve, 5 hologram, 6 ghost; amount and colour 0 to 1) */
+	int fx;
+	float fx_amount;
+	float fx_color[3];
 } optech2_entity_t;
 
 /* an entity with effect flags, for its trail and flying light */
