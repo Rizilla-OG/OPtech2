@@ -676,6 +676,10 @@ GL3_GpuModel_Draw(entity_t *entity, const dmdx_t *hdr, const float *shadelight, 
 		glBindBuffer(GL_UNIFORM_BUFFER, gpumodel_ubo);
 	}
 
+	/* optech2: a new store for each model (orphaning): the draw before still reads
+	   the old one, and writing into it made the driver wait for the GPU every
+	   model (a re-release crowd on OpenGL 3 spent most of its frame there) */
+	glBufferData(GL_UNIFORM_BUFFER, sizeof(gpumodel_anim_t), NULL, GL_STREAM_DRAW);
 	glBufferSubData(GL_UNIFORM_BUFFER, 0, size, &anim);
 
 	GL3_UseProgram(colorOnly ? gpumodel_color.shaderProgram : gpumodel_textured.shaderProgram);

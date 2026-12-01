@@ -86,17 +86,26 @@ R_NumHWThreads(void)
 typedef SDL_Semaphore pool_sem_t;
 #define POOL_SEM_WAIT(s) SDL_WaitSemaphore(s)
 #define POOL_SEM_POST(s) SDL_SignalSemaphore(s)
-typedef SDL_AtomicInt pool_atomic_t;
-#define POOL_CAS(a, old, new) SDL_CompareAndSwapAtomicInt(a, old, new)
-#define POOL_SET(a, v) SDL_SetAtomicInt(a, v)
 #else
 typedef SDL_sem pool_sem_t;
 #define POOL_SEM_WAIT(s) SDL_SemWait(s)
 #define POOL_SEM_POST(s) SDL_SemPost(s)
-typedef SDL_atomic_t pool_atomic_t;
-#define POOL_CAS(a, old, new) SDL_AtomicCAS(a, old, new)
-#define POOL_SET(a, v) SDL_AtomicSet(a, v)
 #endif
+
+/* optech2: the busy flag with the compiler's atomics, not SDL's: the same
+   ordering, but a thread sanitizer sees it (SDL's are in an uninstrumented
+   library, so every share handed over looked like a race). A renderer's
+   main-thread frontend and its render thread can both ask for the pool; the
+   one that finds it busy runs its work inline */
+typedef int pool_atomic_t;
+#define POOL_CAS(a, old, new) Pool_CompareAndSwap(a, old, new)
+#define POOL_SET(a, v) __atomic_store_n(a, v, __ATOMIC_RELEASE)
+
+static int
+Pool_CompareAndSwap(pool_atomic_t *value, int old_value, int new_value)
+{
+	return __atomic_compare_exchange_n(value, &old_value, new_value, false, __ATOMIC_ACQUIRE, __ATOMIC_RELAXED);
+}
 
 static SDL_Thread *pool_threads[R_MAX_THREADS];
 static pool_sem_t *pool_start[R_MAX_THREADS];

@@ -1198,22 +1198,22 @@ R_SetLightLevel(const entity_t *currententity)
 	{
 		if (shadelight[0] > shadelight[2])
 		{
-			r_lightlevel->value = 150 * shadelight[0];
+			R_StoreLightLevel(150 * shadelight[0]);
 		}
 		else
 		{
-			r_lightlevel->value = 150 * shadelight[2];
+			R_StoreLightLevel(150 * shadelight[2]);
 		}
 	}
 	else
 	{
 		if (shadelight[1] > shadelight[2])
 		{
-			r_lightlevel->value = 150 * shadelight[1];
+			R_StoreLightLevel(150 * shadelight[1]);
 		}
 		else
 		{
-			r_lightlevel->value = 150 * shadelight[2];
+			R_StoreLightLevel(150 * shadelight[2]);
 		}
 	}
 }
