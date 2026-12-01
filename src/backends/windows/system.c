@@ -318,18 +318,38 @@ Sys_Milliseconds(void)
 void
 Sys_Nanosleep(int nanosec)
 {
-	HANDLE timer;
+	/* optech2: one timer for the whole run (it was made and closed on every
+	   nap, and the frame pacer naps often), high resolution where Windows has
+	   it (10 1803 and newer: naps land within about half a millisecond, not
+	   the system tick's 1 to 16 ms) */
+	static HANDLE timer = NULL;
 	LARGE_INTEGER li = {0};
 
-	timer = CreateWaitableTimer(NULL, TRUE, NULL);
+#ifndef CREATE_WAITABLE_TIMER_HIGH_RESOLUTION
+#define CREATE_WAITABLE_TIMER_HIGH_RESOLUTION 0x00000002
+#endif
+
+	if (!timer)
+	{
+		timer = CreateWaitableTimerExW(NULL, NULL, CREATE_WAITABLE_TIMER_HIGH_RESOLUTION, TIMER_ALL_ACCESS);
+
+		if (!timer)
+		{
+			timer = CreateWaitableTimerW(NULL, TRUE, NULL); /* older Windows */
+		}
+
+		if (!timer)
+		{
+			Sleep((DWORD)(nanosec / 1000000));
+			return;
+		}
+	}
 
 	// Windows has a max. resolution of 100ns.
 	li.QuadPart = -nanosec / 100;
 
 	SetWaitableTimer(timer, &li, 0, NULL, NULL, FALSE);
 	WaitForSingleObject(timer, INFINITE);
-
-	CloseHandle(timer);
 }
 
 /* ================================================================ */

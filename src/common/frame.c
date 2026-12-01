@@ -179,6 +179,45 @@ Qcommon_Buildstring(void)
 	printf("Architecture: %s\n", YQ2ARCH);
 }
 
+#ifndef DEDICATED_ONLY
+/* optech2: how much a nap overshoots here (microseconds), learned as it runs:
+   the pacer sleeps until about this far before the frame, then spins. A
+   fixed 2 ms spun up to 2 ms of every frame (about a third of a core at
+   144 Hz); Linux naps overshoot far less. Starts careful, follows the worst
+   recent overshoot and lets it fade slowly. */
+static long long pacer_overshoot_us = 1500;
+
+static long long
+Qcommon_PacerMargin(void)
+{
+	const long long margin = pacer_overshoot_us + 100;
+
+	return (margin < 150) ? 150 : (margin > 2000) ? 2000
+												  : margin;
+}
+
+static void
+Qcommon_PacerNap(long long nap_us)
+{
+	const long long before = Sys_Microseconds();
+	long long over;
+
+	Sys_Nanosleep((int)(nap_us * 1000));
+	over = Sys_Microseconds() - before - nap_us;
+	over = (over < 0) ? 0 : over;
+
+	/* the worst one counts at once; a good run lowers it a little each time */
+	if (over > pacer_overshoot_us)
+	{
+		pacer_overshoot_us = over;
+	}
+	else
+	{
+		pacer_overshoot_us -= (pacer_overshoot_us - over) / 64;
+	}
+}
+#endif
+
 static void
 Qcommon_Mainloop(void)
 {
@@ -198,15 +237,18 @@ Qcommon_Mainloop(void)
 		if (!cl_timedemo->value)
 		{
 			/* optech2: the frame pacer. While the next render frame is
-			   more than 2 ms away, sleep (at most 1 ms at a time: the
-			   local server steps on its own 1 ms clock); closer than
-			   that (a sleep can overshoot), spin for precision as before. The old loop spun all
-			   the time, burning a CPU core even with a frame cap. */
-			if (frame_render_wait_us > 2000)
-			{
-				long long nap = frame_render_wait_us - 1500;
+			   further away than a nap can overshoot (Qcommon_PacerMargin),
+			   sleep (at most 1 ms at a time: the local server steps on its
+			   own 1 ms clock); closer than that, spin for precision as before.
+			   The old loop spun all the time, burning a CPU core even with a
+			   frame cap. */
+			const long long margin = Qcommon_PacerMargin();
 
-				Sys_Nanosleep((int)((nap > 1000 ? 1000 : nap) * 1000));
+			if (frame_render_wait_us > margin)
+			{
+				const long long nap = frame_render_wait_us - margin;
+
+				Qcommon_PacerNap((nap > 1000) ? 1000 : nap);
 			}
 			// Throttle the game a little bit.
 			else if (busywait->value)

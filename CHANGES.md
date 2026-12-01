@@ -9,6 +9,14 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **The frame pacer spins far less.** With a frame cap it slept until 2 ms before each frame and spun the rest;
+  it now learns how much its naps overshoot and spins only that much (a few hundred microseconds on Linux).
+  Same frame timing, about half the CPU: a 144 fps cap went from 10.8 to 5.7 CPU seconds over a 19 s run, 60 fps
+  from 4.8 to 3.2. On Windows it naps on one high-resolution timer (Windows 10 1803 and newer) instead of making
+  a new timer for every nap.
+- **Cvar lookups by name use a hash table** (they walked all ~400 cvars; the effects library and physics look
+  some up every frame).
+
 - **The test suite no longer asks GitHub for updates** (`OPTECH2_NO_UPDATE_CHECK`, set by `run_all.py` and the
   q2arpg check): its dozens of game starts ran into GitHub's request limit.
 

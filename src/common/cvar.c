@@ -176,10 +176,68 @@ Cvar_InfoValidate(const char *s)
 	return true;
 }
 
+/* optech2: cvars by name in a hash table beside the list (the list stays, in
+   name order, for cvarlist, completion and saving). Lookups by name run every
+   frame (the effects library, physics); walking ~400 names each time showed
+   up in profiles. Cvars are only ever added (all freed together), so open
+   addressing with no deletes; a full table falls back to the list. */
+#define CVAR_HASH_SIZE 4096 /* a power of two */
+
+static cvar_t *cvar_hash[CVAR_HASH_SIZE];
+static int cvar_hash_count;
+
+static unsigned
+Cvar_HashName(const char *name)
+{
+	unsigned hash = 2166136261u; /* FNV-1a */
+
+	while (*name)
+	{
+		hash ^= (unsigned char)*name++;
+		hash *= 16777619u;
+	}
+
+	return hash;
+}
+
+static void
+Cvar_HashAdd(cvar_t *var)
+{
+	unsigned slot;
+
+	if (cvar_hash_count >= CVAR_HASH_SIZE * 3 / 4)
+	{
+		return; /* full enough: lookups past this fall back to the list */
+	}
+
+	for (slot = Cvar_HashName(var->name) & (CVAR_HASH_SIZE - 1); cvar_hash[slot];
+		slot = (slot + 1) & (CVAR_HASH_SIZE - 1))
+	{
+	}
+
+	cvar_hash[slot] = var;
+	cvar_hash_count++;
+}
+
 static cvar_t *
 Cvar_FindVar(const char *var_name)
 {
 	cvar_t *var;
+	unsigned slot;
+
+	for (slot = Cvar_HashName(var_name) & (CVAR_HASH_SIZE - 1); cvar_hash[slot];
+		slot = (slot + 1) & (CVAR_HASH_SIZE - 1))
+	{
+		if (!strcmp(var_name, cvar_hash[slot]->name))
+		{
+			return cvar_hash[slot];
+		}
+	}
+
+	if (cvar_hash_count < CVAR_HASH_SIZE * 3 / 4)
+	{
+		return NULL; /* every cvar is in the table */
+	}
 
 	for (var = cvar_vars; var; var = var->next)
 	{
@@ -279,6 +337,7 @@ Cvar_AddToList(const char *var_name, const char *var_value, int flags)
 
 	var->next = *pos;
 	*pos = var;
+	Cvar_HashAdd(var); /* optech2 */
 
 	return var;
 }
@@ -979,6 +1038,8 @@ Cvar_FreeList(void)
 	}
 
 	cvar_vars = NULL;
+	memset(cvar_hash, 0, sizeof(cvar_hash)); /* optech2 */
+	cvar_hash_count = 0;
 }
 
 void
