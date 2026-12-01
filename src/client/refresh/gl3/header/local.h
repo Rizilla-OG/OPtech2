@@ -166,6 +166,7 @@ typedef struct
 	hmm_vec4 fx;
 	hmm_vec4 fxColor;
 	hmm_vec4 fxViewOrigin;
+	hmm_vec4 fxShape; /* optech2: a mod's effect tuning (effects.txt): speed, pattern size, rim; 0 = 1 */
 } gl3Uni3D_t;
 
 extern const hmm_mat4 gl3_identityMat4;

@@ -5,6 +5,7 @@
 //            8 shield, 9 shield break, 10 paint, 11 fireball),
 //            amount 0 to 1, time in seconds, w 1 when drawn as a shell (the shield's floating bubble)
 //   fxColor  the effect's colour (the game's, or the effect's own)
+//   fxShape  a mod's tuning (effects.txt): x speed, y pattern size, z rim glow; 0 = 1 (as built)
 // worldPos is the fragment's position in the world, viewOrigin the camera's.
 // Quake's models carry no normals for this, so the surface's direction comes
 // from how worldPos changes across the screen (flat facets, which suits the
@@ -49,11 +50,15 @@ float FxHexEdge(vec2 local)
 	return max(dot(local, vec2(0.5, 0.8660254)), local.x);
 }
 
-vec3 ModelFx(vec3 color, vec3 worldPos, vec3 viewOrigin, vec4 fx, vec3 fxColor)
+vec3 ModelFx(vec3 color, vec3 worldPos, vec3 viewOrigin, vec4 fx, vec3 fxColor, vec4 fxShape)
 {
 	int id = int(fx.x + 0.5);
 	float amount = clamp(fx.y, 0.0, 1.0);
-	float time = fx.z;
+	// optech2: a mod's tuning (0 = as built): faster or slower, bigger or smaller patterns, more or less rim
+	float speed = (fxShape.x > 0.0) ? fxShape.x : 1.0;
+	float patternSize = (fxShape.y > 0.0) ? fxShape.y : 1.0;
+	float rimScale = (fxShape.z > 0.0) ? fxShape.z : 1.0;
+	float time = fx.z * speed;
 
 	if (id <= 0 || amount <= 0.0)
 	{
@@ -63,15 +68,17 @@ vec3 ModelFx(vec3 color, vec3 worldPos, vec3 viewOrigin, vec4 fx, vec3 fxColor)
 	vec3 normal = normalize(cross(dFdx(worldPos), dFdy(worldPos)));
 	vec3 toView = normalize(viewOrigin - worldPos);
 	// 1 at the edges as seen, 0 facing the view
-	float rim = pow(1.0 - abs(dot(normal, toView)), 2.0);
+	float rim = pow(1.0 - abs(dot(normal, toView)), 2.0) * rimScale;
+	// the patterns (noise, bands, hex cells) are laid out on this: the world position, pattern size apart
+	vec3 patternPos = worldPos / patternSize;
 	float luma = dot(color, vec3(0.299, 0.587, 0.114));
 
 	if (id == 1)
 	{
 		// frozen: ice blue, frosted edges, a few glints
 		vec3 ice = mix(color, vec3(luma) * vec3(0.6, 0.85, 1.15) + vec3(0.06, 0.1, 0.16), 0.85);
-		float frost = smoothstep(0.45, 0.8, FxNoise(worldPos * 0.35));
-		float glint = step(0.965, FxNoise(worldPos * 1.7 + vec3(0.0, 0.0, floor(time * 6.0))));
+		float frost = smoothstep(0.45, 0.8, FxNoise(patternPos * 0.35));
+		float glint = step(0.965, FxNoise(patternPos * 1.7 + vec3(0.0, 0.0, floor(time * 6.0))));
 
 		ice += fxColor * (rim * 0.9 + frost * 0.25) + vec3(glint * 0.6);
 		return mix(color, ice, amount);
@@ -80,9 +87,9 @@ vec3 ModelFx(vec3 color, vec3 worldPos, vec3 viewOrigin, vec4 fx, vec3 fxColor)
 	if (id == 2)
 	{
 		// burning: charred, with flame bands crawling up and a bright rim
-		float flame = FxNoise(worldPos * 0.12 + vec3(0.0, 0.0, -time * 2.5));
+		float flame = FxNoise(patternPos * 0.12 + vec3(0.0, 0.0, -time * 2.5));
 		float bands = smoothstep(0.55, 0.85, flame);
-		float flicker = 0.8 + 0.2 * sin(time * 23.0 + worldPos.z * 0.3);
+		float flicker = 0.8 + 0.2 * sin(time * 23.0 + patternPos.z * 0.3);
 		vec3 burnt = color * (1.0 - 0.55 * amount);
 
 		return burnt + fxColor * (bands * 1.2 + rim * 0.6) * amount * flicker;
@@ -91,7 +98,7 @@ vec3 ModelFx(vec3 color, vec3 worldPos, vec3 viewOrigin, vec4 fx, vec3 fxColor)
 	if (id == 3)
 	{
 		// shock: thin arcs crawling over the body, flickering on and off
-		float field = FxNoise(worldPos * 0.18 + vec3(time * 5.0, -time * 4.0, time * 3.0));
+		float field = FxNoise(patternPos * 0.18 + vec3(time * 5.0, -time * 4.0, time * 3.0));
 		float arcs = 1.0 - smoothstep(0.0, 0.025, abs(field - 0.5));
 		float flicker = step(0.35, fract(sin(floor(time * 18.0) * 12.9898) * 43758.5453));
 
@@ -101,7 +108,7 @@ vec3 ModelFx(vec3 color, vec3 worldPos, vec3 viewOrigin, vec4 fx, vec3 fxColor)
 	if (id == 4)
 	{
 		// dissolve: burns away by noise as the amount goes up, with a glowing edge
-		float n = FxNoise(worldPos * 0.12);
+		float n = FxNoise(patternPos * 0.12);
 
 		if (n < amount)
 		{
@@ -115,7 +122,7 @@ vec3 ModelFx(vec3 color, vec3 worldPos, vec3 viewOrigin, vec4 fx, vec3 fxColor)
 	if (id == 5)
 	{
 		// hologram: one colour, scanlines running up, bright edges (drawn see-through)
-		float lines = 0.55 + 0.45 * step(0.5, fract(worldPos.z * 0.25 - time * 1.5));
+		float lines = 0.55 + 0.45 * step(0.5, fract(patternPos.z * 0.25 - time * 1.5));
 		vec3 holo = fxColor * (luma * 1.4 + rim * 1.2) * lines;
 
 		return mix(color, holo, amount);
@@ -135,10 +142,10 @@ vec3 ModelFx(vec3 color, vec3 worldPos, vec3 viewOrigin, vec4 fx, vec3 fxColor)
 		// shield: an energy skin of hex cells (picked by the facet's facing), a light sweeping up;
 		// break: the cells crackle bright and blink out as the amount drops
 		vec3 facing = abs(normal);
-		vec2 plane = (facing.z > max(facing.x, facing.y)) ? worldPos.xy : ((facing.x > facing.y) ? worldPos.yz : worldPos.xz);
+		vec2 plane = (facing.z > max(facing.x, facing.y)) ? patternPos.xy : ((facing.x > facing.y) ? patternPos.yz : patternPos.xz);
 		vec4 cell = FxHexCell(plane * 0.16);
 		float edge = smoothstep(0.38, 0.48, FxHexEdge(cell.xy));
-		float sweep = smoothstep(0.85, 1.0, fract(time * 0.8 - worldPos.z * 0.015));
+		float sweep = smoothstep(0.85, 1.0, fract(time * 0.8 - patternPos.z * 0.015));
 
 		bool onShell = fx.w > 0.5;
 
@@ -190,7 +197,7 @@ vec3 ModelFx(vec3 color, vec3 worldPos, vec3 viewOrigin, vec4 fx, vec3 fxColor)
 		// fireball (explosions): toon bands from white-hot where it faces you, through yellow and orange,
 		// to smoke at the edges; the amount is its age (0 new, 1 gone): it cools, darkens and breaks apart
 		float facing = 1.0 - rim;
-		float churn = FxNoise(worldPos * 0.09 + vec3(0.0, 0.0, -time * 2.0));
+		float churn = FxNoise(patternPos * 0.09 + vec3(0.0, 0.0, -time * 2.0));
 		float heat = clamp(facing * 0.75 + (churn - 0.5) * 0.9 - amount * 1.2, 0.0, 1.0);
 
 		if (churn + facing * 0.25 < amount * 1.3 - 0.15)

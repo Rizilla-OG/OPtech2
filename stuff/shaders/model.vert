@@ -17,6 +17,7 @@ layout(set = 1, binding = 0) uniform UniformBufferObject
     vec4 fx; // optech2: effect id, amount, time (model_fx.glsl)
     vec4 fxColor;
     vec4 viewOrigin;
+    vec4 fxShape; // optech2: a mod's effect tuning (effects.txt)
 } ubo;
 
 layout(location = 0) out vec4 color;

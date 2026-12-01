@@ -305,7 +305,7 @@ void Vk_GpuModel_Init(void);
 void Vk_GpuModel_Shutdown(void);
 void Vk_GpuModel_Free(model_t *mod);
 qboolean Vk_GpuModel_Draw(entity_t *entity, model_t *mod, const dmdx_t *hdr, image_t *skin,
-	const float *modelMatrix, int textured, const float *fx, const float *fxColor,
+	const float *modelMatrix, int textured, const float *fx, const float *fxColor, const float *fxShape,
 	const float *shadelight, const float *shadevector, int leftHandOffset, int translucentIdx);
 void Mod_FreeModelsKnown(void);
 

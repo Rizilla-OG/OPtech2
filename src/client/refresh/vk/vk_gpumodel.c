@@ -63,6 +63,7 @@ typedef struct
 	float fx[4];
 	float fxColor[4];
 	float viewOrigin[4];
+	float fxShape[4]; /* optech2: a mod's effect tuning (effects.txt) */
 	float move[4];
 	float frontv[4];
 	float backv[4];
@@ -458,7 +459,7 @@ GpuModel_Get(model_t *mod, const dmdx_t *hdr)
 /* draws the entity's model with GPU animation; false: use the CPU path */
 qboolean
 Vk_GpuModel_Draw(entity_t *entity, model_t *mod, const dmdx_t *hdr, image_t *skin,
-	const float *modelMatrix, int textured, const float *fx, const float *fxColor,
+	const float *modelMatrix, int textured, const float *fx, const float *fxColor, const float *fxShape,
 	const float *shadelight, const float *shadevector, int leftHandOffset, int translucentIdx)
 {
 	const qboolean colorOnly = 0 != (entity->flags &
@@ -504,6 +505,7 @@ Vk_GpuModel_Draw(entity_t *entity, model_t *mod, const dmdx_t *hdr, image_t *ski
 	ubo.textured = textured;
 	memcpy(ubo.fx, fx, sizeof(ubo.fx));
 	memcpy(ubo.fxColor, fxColor, sizeof(ubo.fxColor));
+	memcpy(ubo.fxShape, fxShape, sizeof(ubo.fxShape));
 	VectorCopy(r_origin, ubo.viewOrigin);
 	ubo.viewOrigin[3] = 1.0f;
 

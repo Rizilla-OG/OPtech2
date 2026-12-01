@@ -97,6 +97,9 @@ typedef struct entity_s
 	int fx;
 	float fx_amount;
 	float fx_color[3];
+	/* optech2: a mod's tuning of the effect (API 21, effects.txt): speed,
+	   pattern size, rim glow; 0 = 1, the effect as built */
+	float fx_shape[3];
 } entity_t;
 
 typedef struct
@@ -167,7 +170,7 @@ typedef enum
 	RESTART_PARTIAL
 } ref_restart_t;
 
-#define API_VERSION 20 /* optech2: 20 FrontendFrame + refdef_t.frontend_view, 9 added DrawFillColor, 10 DrawCharAdvance, 11 DrawStringScaledCol, 12 entity_t animation layer, 13 UITexture + DrawUITriangles, 14 DrawStringWidth, 15 LatencyMarker, 16 DrawSetFont, 17 entity_t fx, 18 text metrics take a face, 19 SetThreadCurrent + LowLatencyActive */
+#define API_VERSION 21 /* optech2: 21 entity_t.fx_shape, 20 FrontendFrame + refdef_t.frontend_view, 9 added DrawFillColor, 10 DrawCharAdvance, 11 DrawStringScaledCol, 12 entity_t animation layer, 13 UITexture + DrawUITriangles, 14 DrawStringWidth, 15 LatencyMarker, 16 DrawSetFont, 17 entity_t fx, 18 text metrics take a face, 19 SetThreadCurrent + LowLatencyActive */
 #define EXPORT
 #define IMPORT
 

@@ -429,6 +429,7 @@ static const char* vertexCommon3D = MULTILINE_STRING(
 			vec4 fx; // optech2: the model's effect shader (model_fx.glsl)
 			vec4 fxColor;
 			vec4 fxViewOrigin;
+			vec4 fxShape; // optech2: a mod's effect tuning (effects.txt)
 		};
 );
 
@@ -475,6 +476,7 @@ static const char* fragmentCommon3D = MULTILINE_STRING(
 			vec4 fx; // optech2: the model's effect shader (model_fx.glsl)
 			vec4 fxColor;
 			vec4 fxViewOrigin;
+			vec4 fxShape; // optech2: a mod's effect tuning (effects.txt)
 		};
 );
 
@@ -979,7 +981,7 @@ static const char* fragmentSrcAlias = MULTILINE_STRING(
 			texel *= light;
 
 			// optech2: an effect the game put on this entity (frozen, burning...)
-			texel.rgb = ModelFx(texel.rgb, passWorldPos, fxViewOrigin.xyz, fx, fxColor.rgb);
+			texel.rgb = ModelFx(texel.rgb, passWorldPos, fxViewOrigin.xyz, fx, fxColor.rgb, fxShape);
 
 			outColor.rgb = pow(texel.rgb, vec3(gamma));
 
@@ -1012,7 +1014,7 @@ static const char* fragmentSrcAliasColor = MULTILINE_STRING(
 			texel.a *= alpha; // is alpha even used here?
 
 			// optech2: the shield's bubble on a shell (model_fx.glsl)
-			texel.rgb = ModelFx(texel.rgb, passWorldPos, fxViewOrigin.xyz, fx, fxColor.rgb);
+			texel.rgb = ModelFx(texel.rgb, passWorldPos, fxViewOrigin.xyz, fx, fxColor.rgb, fxShape);
 			outColor.rgb = pow(texel.rgb, vec3(gamma));
 
 			// Apply fog if enabled

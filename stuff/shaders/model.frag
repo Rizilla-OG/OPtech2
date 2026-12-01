@@ -22,6 +22,7 @@ layout(set = 1, binding = 0) uniform UniformBufferObject
 	vec4 fx;
 	vec4 fxColor;
 	vec4 viewOrigin;
+	vec4 fxShape; // optech2: a mod's effect tuning (effects.txt)
 } ubo;
 
 #include "model_fx.glsl"
@@ -53,7 +54,7 @@ void main()
 		fragmentColor = color;
 
 	// optech2: an effect the game put on this entity (frozen, burning...)
-	fragmentColor.rgb = ModelFx(fragmentColor.rgb, worldPos, ubo.viewOrigin.xyz, ubo.fx, ubo.fxColor.rgb);
+	fragmentColor.rgb = ModelFx(fragmentColor.rgb, worldPos, ubo.viewOrigin.xyz, ubo.fx, ubo.fxColor.rgb, ubo.fxShape);
 
 	if (pcPost.fogColor.a > 0.0)
 	{
