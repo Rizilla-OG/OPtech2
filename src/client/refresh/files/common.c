@@ -317,7 +317,7 @@ R_InitCvar(void)
 	r_fixsurfsky = ri.Cvar_Get("r_fixsurfsky", "0", CVAR_ARCHIVE);
 	/* font should looks good with 8 pixels size */
 	r_ttffont = ri.Cvar_Get("r_ttffont", "Hack-Regular", CVAR_ARCHIVE); /* optech2: shipped in baseq2/fonts; "" = the bitmap font */
-	vid_fullscreen = ri.Cvar_Get("vid_fullscreen", "0", CVAR_ARCHIVE);
+	vid_fullscreen = ri.Cvar_Get("vid_fullscreen", "2", CVAR_ARCHIVE); /* optech2: borderless by default */
 	vid_gamma = ri.Cvar_Get("vid_gamma", "1.0", CVAR_ARCHIVE);
 	viewsize = ri.Cvar_Get("viewsize", "100", CVAR_ARCHIVE);
 	r_znear = ri.Cvar_Get("r_znear", "4", CVAR_ARCHIVE);

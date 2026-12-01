@@ -617,7 +617,7 @@ VID_Init(void)
 {
 	// Console variables
 	vid_gamma = Cvar_Get("vid_gamma", "1.0", CVAR_ARCHIVE);
-	vid_fullscreen = Cvar_Get("vid_fullscreen", "0", CVAR_ARCHIVE);
+	vid_fullscreen = Cvar_Get("vid_fullscreen", "2", CVAR_ARCHIVE); /* optech2: borderless by default */
 	vid_renderer = Cvar_Get("vid_renderer", "vk", CVAR_ARCHIVE);
 	r_syncdebug = Cvar_Get("r_syncdebug", "0", 0);
 	RThread_Init();

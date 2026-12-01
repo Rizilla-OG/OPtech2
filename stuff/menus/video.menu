@@ -48,8 +48,8 @@
 "label" "fullscreen"
 "alttext" "$m_fullscreen"
 "cvar" "ui_v_fullscreen"
-"options" "no=0;native fullscreen=1;fullscreen window=2"
-"status" "on apply"
+"options" "windowed=0;exclusive=1;borderless=2"
+"status" "borderless: a window the size of the screen (fast alt-tab); exclusive: the display's own mode (on apply)"
 }
 {
 "type" "choice"
