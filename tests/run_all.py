@@ -2,7 +2,7 @@
 """Runs every OpenTech2 check and prints one summary.
 
 Each check is its own script under tests/ (see its docstring for what it
-tests); this runs them, several at once (--jobs, 4 by default), keeps each
+tests); this runs them, several at once (--jobs, 6 by default: a full --data both run went from 45 to 14 minutes), keeps each
 one's output in build/run-all/<name>.log and exits 1 if any failed.
 
 Running at once: every check plays in its own temporary home and writes its
@@ -182,8 +182,8 @@ def main():
                         help="refresh docs/screenshots/ from the checks' shots (off: they stay in build/)")
     parser.add_argument("--data", choices=("classic", "rerelease", "both"), default="classic",
                         help="game data the checks run on (default classic)")
-    parser.add_argument("--jobs", type=int, default=4, metavar="N",
-                        help="checks running at once (default 4; 1: one after another)")
+    parser.add_argument("--jobs", type=int, default=6, metavar="N",
+                        help="checks running at once (default 6; 1: one after another)")
     arguments = parser.parse_args()
 
     if arguments.list:
