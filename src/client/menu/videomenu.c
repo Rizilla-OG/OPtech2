@@ -555,7 +555,7 @@ VID_MenuInit(void)
 
 	if (!vid_renderer)
 	{
-		vid_renderer = Cvar_Get("vid_renderer", "gl3", CVAR_ARCHIVE);
+		vid_renderer = Cvar_Get("vid_renderer", "vk", CVAR_ARCHIVE);
 	}
 
 	if (!r_vsync)

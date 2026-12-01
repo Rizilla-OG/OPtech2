@@ -9,6 +9,8 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **Vulkan is the default renderer.** New installs start on Vulkan (`vid_renderer vk`, was `gl3`); if it can't
+  start, OpenGL 3 and then the software renderer are tried, as before.
 - **New installs start sharper and at the desktop's size.** `r_anisotropic` now defaults to 16 (was 4): floors and
   walls seen at an angle stay sharp further out, for almost no cost. `r_mode` defaults to -2, a window the size of the
   desktop, instead of a fixed small mode (the defaults also disagreed: 11 in the renderers, 4 in the client).
