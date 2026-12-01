@@ -647,7 +647,13 @@ G_RunFrame(void)
 
 		level.current_entity = ent;
 
-		VectorCopy(ent->s.origin, ent->s.old_origin);
+		/* optech2: a beam's old_origin is its far end, set by hand (as the
+		   re-release does): copying origin over it squashed a moving beam to
+		   nothing */
+		if (!(ent->s.renderfx & RF_BEAM))
+		{
+			VectorCopy(ent->s.origin, ent->s.old_origin);
+		}
 
 		/* if the ground entity moved, make sure we are still on it */
 		if ((ent->groundentity) &&

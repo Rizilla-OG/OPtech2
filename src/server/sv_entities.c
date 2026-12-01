@@ -760,14 +760,34 @@ SV_BuildClientFrame(client_t *client)
 				}
 			}
 
-			/* beams just check one point for PHS */
+			/* beams check the PHS (they can be seen from far off);
+			   optech2: anywhere along them (a beam is linked over its whole
+			   line, sv_world.c), not only at its first cluster */
 			if (ent->s.renderfx & RF_BEAM || (ent->s.renderfx & RF_CASTSHADOW))
 			{
-				l = ent->clusternums[0];
-
-				if (((l >> 3) >= phs_size) || !(clientphs[l >> 3] & (1 << (l & 7))))
+				if (ent->num_clusters == -1)
 				{
-					continue;
+					if (!CM_HeadnodeVisible(ent->headnode, clientphs))
+					{
+						continue;
+					}
+				}
+				else
+				{
+					for (i = 0; i < ent->num_clusters; i++)
+					{
+						l = ent->clusternums[i];
+
+						if (((l >> 3) < phs_size) && (clientphs[l >> 3] & (1 << (l & 7))))
+						{
+							break;
+						}
+					}
+
+					if (i == ent->num_clusters)
+					{
+						continue;
+					}
 				}
 			}
 			else

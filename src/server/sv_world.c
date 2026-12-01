@@ -277,6 +277,19 @@ SV_LinkEdict(edict_t *ent)
 		VectorAdd(ent->s.origin, ent->maxs, ent->absmax);
 	}
 
+	/* optech2: a beam runs from origin to old_origin: its leaves, areas and
+	   clusters are the whole line's. Sized at origin only, a beam whose start
+	   moved into a wall (a tracer sliding toward what it hit) landed in no
+	   area, and the server stopped sending it. */
+	if ((ent->s.renderfx & RF_BEAM) && ent->linkcount)
+	{
+		for (i = 0; i < 3; i++)
+		{
+			ent->absmin[i] = Q_min(ent->absmin[i], ent->s.old_origin[i] + ent->mins[i]);
+			ent->absmax[i] = Q_max(ent->absmax[i], ent->s.old_origin[i] + ent->maxs[i]);
+		}
+	}
+
 	/* because movement is clipped an epsilon away from an actual edge,
 	   we must fully check even when bounding boxes don't quite touch */
 	ent->absmin[0] -= 1;

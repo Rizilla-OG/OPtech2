@@ -9,6 +9,11 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **Moving beams are drawn.** A beam whose start moves (q2arpg's sliding tracer, moving lasers) vanished: the
+  server sized it at its start only, so once the start slid into a wall it was in no area and stopped being sent.
+  Beams are now linked over their whole line and sent when any part of it can be heard. Our own game also stopped
+  copying a beam's start over its far end every frame (the re-release game already left beams alone).
+
 - **rr-hud check: explosion effects off.** base1's opening explosions, now bright toon fireballs, could land in
   the kill feed's corner and count as text.
 
