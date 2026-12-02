@@ -26,6 +26,7 @@ layout(set = 0, binding = 0) uniform MotionModel
     ivec4 prevAnim;
     ivec4 skin;        // x: the vertices' first word, y: the weights'
     vec4 params;       // x: 1 = show as colours, y: their scale
+    vec4 jitter;       // TAA\'s camera shift in NDC: xy this frame\'s, zw the frame before\'s
 } ubo;
 
 layout(std430, set = 1, binding = 0) readonly buffer ModelData

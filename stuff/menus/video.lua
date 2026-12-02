@@ -58,16 +58,16 @@ end
 -- apply); the rest change at once. filter: the texture filter (see filter_mode).
 PRESETS = {
 	{ "low", { r_renderscale = 0.75, r_upscaler = 1, r_sharpen = 0.25, ui_v_msaa = 0, ui_v_anisotropic = 0,
-		r_bloom = 0, r_celshading = 0, r_smaa = 1 }, filter = "trilinear" },
+		r_bloom = 0, r_celshading = 0, r_smaa = 1, r_taa = 0 }, filter = "trilinear" },
 	{ "medium", { r_renderscale = 1, r_upscaler = 1, r_sharpen = 0, ui_v_msaa = 0, ui_v_anisotropic = 4,
-		r_bloom = 0, r_celshading = 0, r_smaa = 1 }, filter = "trilinear" },
+		r_bloom = 0, r_celshading = 0, r_smaa = 1, r_taa = 0 }, filter = "trilinear" },
 	{ "high", { r_renderscale = 1, r_upscaler = 1, r_sharpen = 0, ui_v_msaa = 4, ui_v_anisotropic = 16,
-		r_bloom = 0, r_celshading = 0, r_smaa = 1 }, filter = "trilinear" },
+		r_bloom = 0, r_celshading = 0, r_smaa = 1, r_taa = 0 }, filter = "trilinear" },
 	{ "ultra", { r_renderscale = 1, r_upscaler = 1, r_sharpen = 0.2, ui_v_msaa = 8, ui_v_anisotropic = 16,
-		r_bloom = 1, r_celshading = 0, r_smaa = 1 }, filter = "trilinear" },
+		r_bloom = 1, r_celshading = 0, r_smaa = 1, r_taa = 0 }, filter = "trilinear" },
 	-- the original look (big square texture pixels, no smoothing) at today's speed
 	{ "classic", { r_renderscale = 1, r_upscaler = 0, r_sharpen = 0, ui_v_msaa = 0, ui_v_anisotropic = 0,
-		r_bloom = 0, r_celshading = 0, r_smaa = 0 }, filter = "nearest" },
+		r_bloom = 0, r_celshading = 0, r_smaa = 0, r_taa = 0 }, filter = "nearest" },
 }
 
 -- optech2: the texture filter cvar and its value for "nearest" / "trilinear" on this renderer
@@ -179,6 +179,15 @@ end
 
 function not_vulkan()
 	return renderer_family() ~= "vk"
+end
+
+-- optech2: TAA runs on Vulkan without MSAA (it needs the motion vectors)
+function taa_unavailable()
+	return renderer_family() ~= "vk" or menu.value("ui_v_msaa") > 1
+end
+
+function taa_on()
+	return menu.value("r_taa") > 0 and not taa_unavailable()
 end
 
 function no_antilag()

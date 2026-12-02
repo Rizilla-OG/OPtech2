@@ -64,7 +64,8 @@ static qboolean smaa_ready = false;
 qboolean
 QVk_SmaaActive(void)
 {
-	return smaa_ready && r_smaa && r_smaa->value;
+	/* optech2: TAA anti-aliases instead while it's on */
+	return smaa_ready && r_smaa && r_smaa->value && !QVk_TaaActive();
 }
 
 static void

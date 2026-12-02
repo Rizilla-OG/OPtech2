@@ -9,6 +9,13 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **TAA, temporal anti-aliasing** (M3.5, Vulkan; Video, Quality page, or `r_taa 1`). The camera shifts by a
+  different sub-pixel amount every frame and each new frame is blended into the ones before, found again through the
+  motion vectors: edges and the shimmer of fine textures smooth out, a little softer than without. Moving things
+  bring their own motion (the nearest one around each pixel), the old frames are read with a sharp filter and kept
+  inside this frame's colours (no ghosts), and bright pixels don't flicker. Off by default (the default look stays
+  crisp), needs MSAA off, and SMAA rests while it's on; no measurable cost on the stress map. The motion vectors
+  leave the shift out, and now run right after the world, before the warp pass.
 - **Motion vectors, step 2: models, doors and lifts** (M3.5, Vulkan). Every solid model is drawn into the motion
   vectors placed both where it is and where it was the frame before, pose included (MD2, MD5 and IQM, from the
   model data already on the GPU), so a running soldier or a swinging arm shows its own motion. The view weapon

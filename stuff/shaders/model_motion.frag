@@ -21,6 +21,7 @@ layout(set = 0, binding = 0) uniform MotionModel
     ivec4 prevAnim;
     ivec4 skin;
     vec4 params;
+    vec4 jitter;       // TAA\'s camera shift in NDC: xy this frame\'s, zw the frame before\'s
 } ubo;
 
 layout(location = 0) in vec4 currentClip;
@@ -30,7 +31,8 @@ layout(location = 0) out vec4 outMotion;
 
 void main()
 {
-    vec2 motion = (previousClip.xy / previousClip.w - currentClip.xy / currentClip.w) * 0.5;
+    // both positions without TAA's camera shift (each frame's own)
+    vec2 motion = ((previousClip.xy / previousClip.w - ubo.jitter.zw) - (currentClip.xy / currentClip.w - ubo.jitter.xy)) * 0.5;
 
     if (ubo.params.x > 0.5)
     {

@@ -276,6 +276,16 @@ void QVk_MotionDestroy(void);
 void QVk_MotionSetView(const float *viewproj, const VkViewport *viewport);
 void QVk_MotionSetEntities(entity_t *const *entities, int count);
 const VkDescriptorSet *QVk_MotionRun(void);
+const VkDescriptorSet *QVk_MotionSet(void);
+qboolean QVk_MotionView(VkViewport *viewport);
+qboolean QVk_MotionContinues(void);
+/* optech2: TAA (vk_taa.c, M3.5) */
+qboolean QVk_TaaActive(void);
+void ChangeColorBufferLayout(VkImage image, VkImageLayout fromLayout, VkImageLayout toLayout);
+void QVk_TaaInit(void);
+void QVk_TaaResize(void);
+void QVk_TaaDestroy(void);
+void QVk_TaaRun(void);
 extern qvkpipeline_t vk_drawNoDepthModelPipelineFan;
 extern qvkpipeline_t vk_drawLefthandModelPipelineFan;
 /* optech2: GPU model animation (vk_gpumodel.c) */

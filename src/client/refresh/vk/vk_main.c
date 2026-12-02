@@ -68,6 +68,11 @@ vec3_t vright;
 vec3_t r_origin;
 
 float r_projection_matrix[16];
+/* optech2: TAA's camera jitter: this frame's shift in normalized device
+   coordinates, last frame's, and whether projections take it now */
+float r_jitterNdc[2];
+float r_previousJitterNdc[2];
+qboolean r_jitterOn;
 float r_view_matrix[16];
 float r_viewproj_matrix[16];
 // correction matrix for perspective in Vulkan
@@ -814,6 +819,18 @@ Mat_Perspective(float *matrix, const float *correction_matrix, float fovy, float
 
 	// Convert projection matrix to Vulkan coordinate system (https://matthewwellings.com/blog/the-new-vulkan-coordinate-system/)
 	Mat_Mul(proj, correction_matrix, matrix);
+
+	/* optech2: TAA's sub-pixel shift of the world view (every projection
+	   drawn in it, the view weapon's too): clip x and y move by w times it */
+	if (r_jitterOn)
+	{
+		const float shift[16] = {1.f, 0.f, 0.f, 0.f,
+			0.f, 1.f, 0.f, 0.f,
+			0.f, 0.f, 1.f, 0.f,
+			r_jitterNdc[0], r_jitterNdc[1], 0.f, 1.f};
+
+		Mat_Mul(matrix, shift, matrix);
+	}
 }
 
 void
@@ -881,6 +898,31 @@ R_SetupVulkan(void)
 	}
 
 	vkCmdSetViewport(vk_activeCmdbuffer, 0, 1, &viewport);
+
+	/* optech2: TAA shifts the world view by a different sub-pixel amount each
+	   frame (Halton 2, 3: 8 spots spread over the pixel) */
+	r_jitterOn = false;
+
+	if (!(r_newrefdef.rdflags & RDF_NOWORLDMODEL) && (vk_state.current_renderpass == RP_WORLD))
+	{
+		r_previousJitterNdc[0] = r_jitterNdc[0];
+		r_previousJitterNdc[1] = r_jitterNdc[1];
+		r_jitterNdc[0] = r_jitterNdc[1] = 0.0f;
+
+		if (QVk_TaaActive() && (viewport.width > 0) && (viewport.height > 0))
+		{
+			static const float halton[8][2] = {{0.5f, 0.333333f}, {0.25f, 0.666667f}, {0.75f, 0.111111f},
+				{0.125f, 0.444444f}, {0.625f, 0.777778f}, {0.375f, 0.222222f}, {0.875f, 0.555556f},
+				{0.0625f, 0.888889f}};
+			static unsigned jitterIndex;
+			const float *spot = halton[jitterIndex++ & 7];
+
+			/* a shift of -0.5..0.5 pixels; 2 / size of them in NDC */
+			r_jitterNdc[0] = (spot[0] - 0.5f) * 2.0f / viewport.width;
+			r_jitterNdc[1] = (spot[1] - 0.5f) * 2.0f / viewport.height;
+			r_jitterOn = true;
+		}
+	}
 
 	// set up projection matrix
 	r_proj_fovx = r_newrefdef.fov_x;
@@ -1073,6 +1115,12 @@ RE_EndWorldRenderpass(void)
 	// finish rendering world view to offsceen buffer
 	vkCmdEndRenderPass(vk_activeCmdbuffer);
 
+	/* optech2: motion vectors from the world just drawn, then TAA on it
+	   (before the warp pass, FSR 1 and SMAA, which take TAA's result) */
+	world_motion_view = QVk_MotionRun();
+	QVk_TaaRun();
+	r_jitterOn = false;
+
 	if (vk_skipWorldWarp)
 	{
 		// nothing to warp and nothing to upscale, the pass would copy
@@ -1081,7 +1129,6 @@ RE_EndWorldRenderpass(void)
 
 		/* optech2: SMAA on the world image (not when it went straight to the screen) */
 		world_smaa_view = (QVk_SmaaActive() && !vk_worldDirectRender) ? QVk_SmaaRun(&vk_colorbuffer) : NULL;
-		world_motion_view = QVk_MotionRun(); /* optech2 */
 
 		// start drawing UI
 		QVk_BeginRenderpass(RP_UI);
@@ -1141,7 +1188,6 @@ RE_EndWorldRenderpass(void)
 
 	/* optech2: SMAA after the warp, FSR and the cel outlines */
 	world_smaa_view = QVk_SmaaActive() ? QVk_SmaaRun(&vk_colorbufferWarp) : NULL;
-	world_motion_view = QVk_MotionRun(); /* optech2: motion vectors, after everything that reads the depth */
 
 	// start drawing UI
 	QVk_BeginRenderpass(RP_UI);
@@ -1525,6 +1571,7 @@ RE_BeginFrame(float camera_separation)
 							   (R_SharpenStops() < 0.0f) && /* optech2: sharpening runs in the postprocess pass */
 							   !QVk_SmaaActive() && /* optech2: so does SMAA, before it */
 							   !QVk_MotionShowing() && /* optech2: shown in the world's place */
+							   !QVk_TaaActive() && /* optech2: TAA works on the world image */
 							   viewsize->value >= 100.0f &&
 							   !QVk_WorldIsMultisampled();
 

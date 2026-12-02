@@ -25,6 +25,7 @@ layout(set = 0, binding = 0) uniform MotionModel
     ivec4 prevAnim;
     ivec4 skin;
     vec4 params;
+    vec4 jitter;       // TAA\'s camera shift in NDC: xy this frame\'s, zw the frame before\'s
 } ubo;
 
 layout(location = 0) out vec4 currentClip;

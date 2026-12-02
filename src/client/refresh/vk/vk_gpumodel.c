@@ -669,10 +669,12 @@ typedef struct
 	int prevAnim[4];
 	int skin[4];
 	float params[4];
+	float jitter[4]; /* TAA's camera shift: this frame's, the frame before's */
 } gpumodel_motion_ubo_t;
 
 /* a model's motion vectors into the motion pass: placed with this frame's
    pose, model and camera matrices, and with the frame before's (previous).
+   params: 8 floats, the block's params then its jitter.
    False when its data can't go on the GPU (then only the camera's show) */
 qboolean
 Vk_GpuModel_DrawMotion(const entity_t *entity, const entity_t *previous, model_t *mod,
@@ -712,6 +714,7 @@ Vk_GpuModel_DrawMotion(const entity_t *entity, const entity_t *previous, model_t
 	ubo.skin[0] = (int)gpu->vertsBase;
 	ubo.skin[1] = (int)gpu->weightsBase;
 	memcpy(ubo.params, params, sizeof(ubo.params));
+	memcpy(ubo.jitter, params + 4, sizeof(ubo.jitter)); /* the jitter follows the params */
 
 	memcpy(QVk_GetUniformBuffer(sizeof(ubo), &offsets[0], &sets[0]), &ubo, sizeof(ubo));
 	sets[1] = gpu->descriptorSet;

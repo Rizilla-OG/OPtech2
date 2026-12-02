@@ -33,6 +33,8 @@ glslangValidator --variable-name motion_camera_frag_spv -V motion_camera.frag -o
 glslangValidator --variable-name model_motion_vert_spv -V model_motion.vert -o ../../src/client/refresh/vk/spirv/model_motion_vert.c
 glslangValidator --variable-name brush_motion_vert_spv -V brush_motion.vert -o ../../src/client/refresh/vk/spirv/brush_motion_vert.c
 glslangValidator --variable-name model_motion_frag_spv -V model_motion.frag -o ../../src/client/refresh/vk/spirv/model_motion_frag.c
+# optech2: TAA (vk_taa.c)
+glslangValidator --variable-name taa_frag_spv -V taa.frag -o ../../src/client/refresh/vk/spirv/taa_frag.c
 glslangValidator --variable-name smaa_edge_vert_spv -V -I. smaa_edge.vert -o ../../src/client/refresh/vk/spirv/smaa_edge_vert.c
 glslangValidator --variable-name smaa_edge_frag_spv -V -I. smaa_edge.frag -o ../../src/client/refresh/vk/spirv/smaa_edge_frag.c
 glslangValidator --variable-name smaa_weight_vert_spv -V -I. smaa_weight.vert -o ../../src/client/refresh/vk/spirv/smaa_weight_vert.c

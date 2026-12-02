@@ -16,6 +16,7 @@ layout(set = 1, binding = 0) uniform MotionView
 	mat4 reproject;  // current clip space -> previous clip space
 	vec4 viewport;   // the world view's x, y, width, height in pixels
 	vec4 params;     // x: 1 = show them as colours (r_motionvectors 2), y: how much to scale them for that
+	vec4 jitter;     // TAA's camera shift in NDC: xy this frame's, zw the frame before's (taken out)
 } motionView;
 
 layout(location = 0) out vec4 outMotion;
@@ -26,7 +27,7 @@ void main()
 	float depth = texelFetch(sDepth, clamp(pixel, ivec2(0), textureSize(sDepth, 0) - ivec2(1)), 0).r;
 	vec2 ndc = (gl_FragCoord.xy - motionView.viewport.xy) / motionView.viewport.zw * 2.0 - 1.0;
 	vec4 previous = motionView.reproject * vec4(ndc, depth, 1.0);
-	vec2 motion = (previous.xy / previous.w - ndc) * 0.5;
+	vec2 motion = ((previous.xy / previous.w - motionView.jitter.zw) - (ndc - motionView.jitter.xy)) * 0.5;
 
 	if (motionView.params.x > 0.5)
 	{

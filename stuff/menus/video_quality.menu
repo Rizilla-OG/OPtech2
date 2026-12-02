@@ -51,6 +51,16 @@
 "label" "SMAA"
 "cvar" "r_smaa"
 "status" "smooths jagged edges on the finished image, cel outlines too; cheap"
+"disabled" "lua:taa_on"
+"disabled_status" "TAA smooths the edges while it's on"
+}
+{
+"type" "toggle"
+"label" "TAA"
+"cvar" "r_taa"
+"status" "smooths edges and shimmer by blending frames; a little softer"
+"disabled" "lua:taa_unavailable"
+"disabled_status" "TAA needs Vulkan and MSAA off"
 }
 {
 "type" "list"

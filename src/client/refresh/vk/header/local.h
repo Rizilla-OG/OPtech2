@@ -316,4 +316,9 @@ qboolean Vk_GpuModel_Draw(entity_t *entity, model_t *mod, const dmdx_t *hdr, ima
 	const float *shadelight, const float *shadevector, int leftHandOffset, int translucentIdx);
 void Mod_FreeModelsKnown(void);
 
+/* optech2: TAA's camera jitter (vk_main.c) */
+extern float r_jitterNdc[2];
+extern float r_previousJitterNdc[2];
+extern qboolean r_jitterOn;
+
 #endif

@@ -30,9 +30,9 @@
  *
  * One RGBA16F image (rg: the motion; r_motionvectors 2 writes colours there
  * instead and the postprocess pass shows it), in a render pass with the world
- * depth as a read-only attachment. It runs after the warp pass and SMAA, so
- * nothing reads the depth after it. Off with MSAA: TAA and FSR 2 take its
- * place, and a multisampled depth can't be read pixel for pixel.
+ * depth as a read-only attachment. It runs right after the world pass, before
+ * TAA and the warp pass. Off with MSAA: TAA and FSR 2 take its place, and a
+ * multisampled depth can't be read pixel for pixel.
  *
  * =======================================================================
  */
@@ -60,6 +60,9 @@ static VkViewport motion_viewport;
 static qboolean motion_haveView = false;
 static qboolean motion_havePrevious = false;
 static const model_t *motion_previousWorld = NULL;
+/* the last run: whether it made the motion vectors, and from a frame before */
+static qboolean motion_ran = false;
+static qboolean motion_continued = false;
 
 /* the world view's drawn solid entities (the frontend's list) */
 static entity_t *motion_entities[MAX_ENTITIES];
@@ -82,7 +85,8 @@ static int motion_frame = 1; /* 0 marks history never drawn */
 qboolean
 QVk_MotionActive(void)
 {
-	return motion_ready && r_motionvectors && (r_motionvectors->value > 0.0f) &&
+	/* on for TAA too */
+	return motion_ready && ((r_motionvectors && (r_motionvectors->value > 0.0f)) || (r_taa && (r_taa->value > 0.0f))) &&
 		   !QVk_WorldIsMultisampled() && QVk_DepthReadable();
 }
 
@@ -182,12 +186,12 @@ MotionCreateRenderPass(void)
 			.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE,
 			.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED,
 			.finalLayout = VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL},
-		/* the world depth, read only (and read by the camera pass's shader too);
-		   nothing needs it after this pass, the next frame clears it */
+		/* the world depth, read only (and read by the camera pass's shader
+		   too); kept for what reads it after (TAA, the cel outlines) */
 		{.format = QVk_FindDepthFormat(),
 			.samples = VK_SAMPLE_COUNT_1_BIT,
 			.loadOp = VK_ATTACHMENT_LOAD_OP_LOAD,
-			.storeOp = VK_ATTACHMENT_STORE_OP_DONT_CARE,
+			.storeOp = VK_ATTACHMENT_STORE_OP_STORE,
 			.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE,
 			.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE,
 			.initialLayout = VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL,
@@ -481,14 +485,14 @@ MotionDrawBrushModel(const entity_t *entity, const float *params)
 	if (moved)
 	{
 		/* model_motion.vert's block: the four matrices, then (unused here)
-		   the pose, then the params at float 108 */
-		float uniforms[112] = {0};
+		   the pose, then the params at float 108 and the jitter at 112 */
+		float uniforms[116] = {0};
 
 		memcpy(uniforms, modelMatrix, sizeof(modelMatrix));
 		memcpy(uniforms + 16, history->modelMatrix, sizeof(modelMatrix));
 		memcpy(uniforms + 32, motion_viewproj, sizeof(motion_viewproj));
 		memcpy(uniforms + 48, motion_previousViewproj, sizeof(motion_previousViewproj));
-		memcpy(uniforms + 108, params, 4 * sizeof(float));
+		memcpy(uniforms + 108, params, 8 * sizeof(float)); /* params, then jitter */
 		memcpy(QVk_GetUniformBuffer(sizeof(uniforms), &uboOffset, &uboSet), uniforms, sizeof(uniforms));
 		QVk_BindPipeline(&motion_brushPipeline);
 		vkCmdBindDescriptorSets(vk_activeCmdbuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, motion_brushPipeline.layout,
@@ -589,8 +593,11 @@ QVk_MotionRun(void)
 	float inverse[16], reproject[16];
 	uint32_t uboOffset;
 	VkDescriptorSet uboSet;
-	float uniforms[24];
+	float uniforms[28];
 	uint8_t *ubo;
+
+	motion_ran = false;
+	motion_continued = false;
 
 	if (!motion_haveView || !QVk_MotionActive())
 	{
@@ -602,7 +609,9 @@ QVk_MotionRun(void)
 	motion_haveView = false;
 
 	/* no previous frame (the first one, a new map): nothing moved */
-	if (!motion_havePrevious || (motion_previousWorld != r_worldmodel))
+	motion_continued = motion_havePrevious && (motion_previousWorld == r_worldmodel);
+
+	if (!motion_continued)
 	{
 		memcpy(motion_previousViewproj, motion_viewproj, sizeof(motion_previousViewproj));
 	}
@@ -644,6 +653,11 @@ QVk_MotionRun(void)
 	uniforms[21] = 40.0f; /* a 1/80 of the view's width in a frame reads as full red */
 	uniforms[22] = 0.0f;
 	uniforms[23] = 0.0f;
+	/* TAA's camera shift, taken out of the motion: this frame's, the one before's */
+	uniforms[24] = r_jitterNdc[0];
+	uniforms[25] = r_jitterNdc[1];
+	uniforms[26] = r_previousJitterNdc[0];
+	uniforms[27] = r_previousJitterNdc[1];
 	ubo = QVk_GetUniformBuffer(sizeof(uniforms), &uboOffset, &uboSet);
 	memcpy(ubo, uniforms, sizeof(uniforms));
 
@@ -666,6 +680,30 @@ QVk_MotionRun(void)
 	memcpy(motion_previousViewproj, motion_viewproj, sizeof(motion_previousViewproj));
 	motion_previousWorld = r_worldmodel;
 	motion_havePrevious = true;
+	motion_ran = true;
 
 	return showing ? &motion_viewSet : NULL;
+}
+
+/* for TAA, after QVk_MotionRun: the motion image (texel by texel), NULL when
+   it wasn't made this frame */
+const VkDescriptorSet *
+QVk_MotionSet(void)
+{
+	return motion_ran ? &motion_viewSet : NULL;
+}
+
+/* the world view it covered */
+qboolean
+QVk_MotionView(VkViewport *viewport)
+{
+	*viewport = motion_viewport;
+	return motion_ran;
+}
+
+/* whether it followed on from a frame before (not a new map, not the first) */
+qboolean
+QVk_MotionContinues(void)
+{
+	return motion_ran && motion_continued;
 }

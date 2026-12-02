@@ -931,8 +931,9 @@ CreateDrawBuffers(void)
 	Com_Printf("...created world depth buffer\n");
 	QVk_CreateDepthBuffer(VK_SAMPLE_COUNT_1_BIT, &vk_ui_depthbuffer);
 	Com_Printf("...created UI depth buffer\n");
+	/* optech2: TAA copies its result back in (transfer) */
 	QVk_CreateColorBuffer(VK_SAMPLE_COUNT_1_BIT, &vk_colorbuffer,
-		VK_IMAGE_USAGE_SAMPLED_BIT);
+		VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT);
 	Com_Printf("...created world color buffer\n");
 	QVk_CreateColorBuffer(VK_SAMPLE_COUNT_1_BIT, &vk_colorbufferWarp,
 		VK_IMAGE_USAGE_SAMPLED_BIT);
@@ -1870,6 +1871,7 @@ QVk_Shutdown(void)
 		QVk_DestroyPipeline(&vk_smaaBlendPipeline);
 		QVk_SmaaDestroy();
 		QVk_MotionDestroy(); /* optech2 */
+		QVk_TaaDestroy();
 		QVk_FreeBuffer(&vk_rectIbo);
 
 		for (i = 0; i < NUM_DYNBUFFERS; ++i)
@@ -2574,6 +2576,7 @@ QVk_Init(void)
 	QVk_UpdateDepthDescriptor(); /* optech2 */
 	QVk_SmaaInit(); /* optech2: SMAA's images, look-up textures and descriptors */
 	QVk_MotionInit(); /* optech2: the motion vector pass */
+	QVk_TaaInit(); /* optech2: TAA */
 
 	QVk_DebugSetObjectName((uint64_t)vk_colorbuffer.descriptorSet,
 		VK_OBJECT_TYPE_DESCRIPTOR_SET, "Descriptor Set: World Color Buffer");
@@ -2858,6 +2861,7 @@ QVk_RecreateSwapchain()
 	QVk_UpdateDepthDescriptor(); /* optech2: the depth buffer was made again */
 	QVk_SmaaResize(); /* optech2: SMAA's images at the new size */
 	QVk_MotionResize(); /* optech2: and the motion vectors' */
+	QVk_TaaResize(); /* optech2: and TAA's */
 
 	vk_recreateSwapchainNeeded = false;
 	return true;

@@ -130,6 +130,8 @@ extern const uint32_t motion_camera_frag_spv[]; /* optech2 */
 extern const size_t motion_camera_frag_size;
 extern const uint32_t model_motion_vert_spv[];
 extern const size_t model_motion_vert_size;
+extern const uint32_t taa_frag_spv[];
+extern const size_t taa_frag_size;
 extern const uint32_t brush_motion_vert_spv[];
 extern const size_t brush_motion_vert_size;
 extern const uint32_t model_motion_frag_spv[];
