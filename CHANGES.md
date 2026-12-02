@@ -9,6 +9,11 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **Vulkan: the depth buffers are synchronized between frames.** The render passes' dependencies only covered
+  colour, so a frame's depth clear could race the depth reads and writes of the frame before (cel outlines, motion
+  vectors and TAA read it), and its last layout change could race its own writes. The validation layer's
+  synchronization check went from 37 reports in a short run to 1 (the screenshot code reading a swapchain image
+  after it was shown, left for later).
 - **TAA, temporal anti-aliasing** (M3.5, Vulkan; Video, Quality page, or `r_taa 1`). The camera shifts by a
   different sub-pixel amount every frame and each new frame is blended into the ones before, found again through the
   motion vectors: edges and the shimmer of fine textures smooth out, a little softer than without. Moving things
