@@ -51,6 +51,9 @@
 #include "spirv/world_warp_ms_frag.c" /* optech2: cel outlines over a multisampled depth */
 /* optech2: SMAA */
 #include "spirv/motion_camera_frag.c" /* optech2 */
+#include "spirv/model_motion_vert.c"
+#include "spirv/model_motion_frag.c"
+#include "spirv/brush_motion_vert.c"
 #include "spirv/smaa_edge_vert.c"
 #include "spirv/smaa_edge_frag.c"
 #include "spirv/smaa_weight_vert.c"
@@ -101,6 +104,9 @@ const size_t world_warp_vert_size = sizeof(world_warp_vert_spv);
 const size_t world_warp_frag_size = sizeof(world_warp_frag_spv);
 const size_t world_warp_ms_frag_size = sizeof(world_warp_ms_frag_spv);
 const size_t motion_camera_frag_size = sizeof(motion_camera_frag_spv); /* optech2 */
+const size_t model_motion_vert_size = sizeof(model_motion_vert_spv);
+const size_t model_motion_frag_size = sizeof(model_motion_frag_spv);
+const size_t brush_motion_vert_size = sizeof(brush_motion_vert_spv);
 const size_t smaa_edge_vert_size = sizeof(smaa_edge_vert_spv);
 const size_t smaa_edge_frag_size = sizeof(smaa_edge_frag_spv);
 const size_t smaa_weight_vert_size = sizeof(smaa_weight_vert_spv);

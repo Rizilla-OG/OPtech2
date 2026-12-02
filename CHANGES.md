@@ -9,6 +9,12 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **Motion vectors, step 2: models, doors and lifts** (M3.5, Vulkan). Every solid model is drawn into the motion
+  vectors placed both where it is and where it was the frame before, pose included (MD2, MD5 and IQM, from the
+  model data already on the GPU), so a running soldier or a swinging arm shows its own motion. The view weapon
+  moves with the camera and shows only its sway. Doors, lifts and rotating brush models that moved are drawn the
+  same way. The client gives each drawn model an id that stays the same from frame to frame (`entity_t.motion_id`,
+  renderer API 22). About 1% on the stress map (721 against 728 fps, 300 soldiers fighting and 500 rotators).
 - **Motion vectors, step 1: the camera** (M3.5, Vulkan). A new pass after the world works out, for every pixel,
   how far it moved on screen since the last frame, from its depth and the previous frame's camera: what TAA and
   FSR 2 will read. Moving models and doors come next. Off until those use it; `r_motionvectors 1` makes them,

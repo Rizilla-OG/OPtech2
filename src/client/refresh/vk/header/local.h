@@ -304,6 +304,13 @@ void Mod_FreeAll(void);
 void Vk_GpuModel_Init(void);
 void Vk_GpuModel_Shutdown(void);
 void Vk_GpuModel_Free(model_t *mod);
+/* optech2: motion vectors (vk_motion.c) */
+qboolean R_AliasMotionTransform(const entity_t *entity, float *model, float *viewproj);
+void R_BrushMotionTransform(const entity_t *entity, float *model);
+qboolean R_DrawBrushModelMotion(const model_t *currentmodel);
+qboolean Vk_GpuModel_DrawMotion(const entity_t *entity, const entity_t *previous, model_t *mod,
+	const float *model, const float *prevModel, const float *viewproj, const float *prevViewproj,
+	const float *params, qvkpipeline_t *pipeline);
 qboolean Vk_GpuModel_Draw(entity_t *entity, model_t *mod, const dmdx_t *hdr, image_t *skin,
 	const float *modelMatrix, int textured, const float *fx, const float *fxColor, const float *fxShape,
 	const float *shadelight, const float *shadevector, int leftHandOffset, int translucentIdx);

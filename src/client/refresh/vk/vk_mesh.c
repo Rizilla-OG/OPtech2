@@ -761,3 +761,42 @@ R_DrawAliasModel(entity_t *currententity, const model_t *currentmodel)
 		vk_num3Ddraws++;
 	}
 }
+
+/* optech2: an alias model's matrices as R_DrawAliasModel draws it in the world
+   view, for its motion vectors (vk_motion.c): the model matrix, and the view
+   and projection (the view weapon's squeezed depth and its own field of view,
+   left-handed mirroring). False when it isn't drawn (r_lefthand 2). */
+qboolean
+R_AliasMotionTransform(const entity_t *entity, float *model, float *viewproj)
+{
+	entity_t rotated = *entity;
+
+	if ((entity->flags & RF_WEAPONMODEL) && (r_lefthand->value == 2))
+	{
+		return false;
+	}
+
+	memcpy(viewproj, r_viewproj_matrix, sizeof(r_viewproj_matrix));
+
+	if (entity->flags & RF_DEPTHHACK)
+	{
+		const float aspect = (float)r_newrefdef.width / r_newrefdef.height;
+		const float fovy = ((entity->flags & RF_WEAPONMODEL) && (r_gunfov->value < 0)) ? r_newrefdef.fov_y : r_gunfov->value;
+		float correction[16], projection[16];
+
+		memcpy(correction, r_vulkan_correction_dh, sizeof(correction));
+		correction[10] = correction[14] = 0.3f;
+		Mat_Perspective(projection, correction, fovy, aspect, R_GetNearValue(), R_GetFarValue(r_worldmodel));
+		Mat_Mul(r_view_matrix, projection, viewproj);
+	}
+
+	if ((entity->flags & RF_WEAPONMODEL) && (r_lefthand->value == 1.0F))
+	{
+		Mat_Scale(viewproj, -1.f, 1.f, 1.f);
+	}
+
+	Mat_Identity(model);
+	rotated.angles[PITCH] = -rotated.angles[PITCH]; /* as R_DrawAliasModel */
+	R_RotateForEntity(&rotated, model);
+	return true;
+}

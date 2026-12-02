@@ -1339,3 +1339,45 @@ R_DrawWorld(void)
 	R_DrawSkyBox();
 	R_DrawTriangleOutlines();
 }
+
+/* optech2: motion vectors (vk_motion.c): a brush model's model matrix as
+   R_DrawBrushModel makes it */
+void
+R_BrushMotionTransform(const entity_t *entity, float *model)
+{
+	entity_t rotated = *entity;
+
+	rotated.angles[0] = -rotated.angles[0]; /* as R_DrawBrushModel */
+	rotated.angles[2] = -rotated.angles[2];
+	Mat_Identity(model);
+	R_RotateForEntity(&rotated, model);
+}
+
+/* its solid surfaces from the static world buffer, with whatever pipeline and
+   descriptors are bound; false when that buffer isn't there */
+qboolean
+R_DrawBrushModelMotion(const model_t *currentmodel)
+{
+	const msurface_t *psurf;
+	int i, count = 0;
+
+	if (!vk_worldStaticBuilt)
+	{
+		return false;
+	}
+
+	psurf = &currentmodel->surfaces[currentmodel->firstmodelsurface];
+
+	for (i = 0; i < currentmodel->nummodelsurfaces; i++, psurf++)
+	{
+		if (psurf->texinfo->flags & (SURF_SKY | SURF_NODRAW | SURF_TRANSPARENT))
+		{
+			continue;
+		}
+
+		AddStaticSurface(psurf, &count);
+	}
+
+	FlushStaticBatch(&count);
+	return true;
+}

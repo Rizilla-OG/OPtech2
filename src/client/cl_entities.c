@@ -565,6 +565,8 @@ CL_AddPacketEntities(const frame_t *frame)
 			continue;
 		}
 
+		V_MotionEntity(s1->number + 1); /* optech2: motion vector ids for its models */
+
 		/* handled elsewhere */
 		if (s1->renderfx & RF_CASTSHADOW)
 		{
@@ -1456,7 +1458,9 @@ CL_CalcViewValues(void)
 	}
 
 	/* add the weapon */
+	V_MotionEntity(MOTION_ID_VIEW_WEAPON); /* optech2: motion vector ids */
 	CL_AddViewWeapon(ps, ops);
+	V_MotionEntity(0);
 }
 
 /*
@@ -1504,6 +1508,7 @@ CL_AddEntities(void)
 	CL_CalcViewValues();
 	CL_UpdateUnderwaterSound(cl.refdef.vieworg); /* optech2 */
 	CL_AddPacketEntities(&cl.frame);
+	V_MotionEntity(0); /* optech2 */
 	CL_AddTEnts();
 	CL_CGame_AddEffects(); /* optech2: the game library's effects */
 	CL_AddParticles();

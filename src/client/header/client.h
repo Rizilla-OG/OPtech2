@@ -655,6 +655,7 @@ void CL_Markers_AddEntities(void);
 void CL_Markers_Draw(void);
 void CL_Markers_Clear(void);
 void V_AddEntity(const entity_t *ent);
+void V_MotionEntity(int number); /* optech2 */
 void V_AddParticle(vec3_t org, unsigned int color, float alpha);
 void V_AddLight(vec3_t org, float intensity, float r, float g, float b);
 void V_AddLightStyle(int style, float r, float g, float b);

@@ -78,6 +78,10 @@ V_ClearScene(void)
 	r_numparticles = 0;
 }
 
+/* optech2: V_MotionEntity */
+static int motion_entity;
+static int motion_part;
+
 void
 V_AddEntity(const entity_t *ent)
 {
@@ -88,7 +92,30 @@ V_AddEntity(const entity_t *ent)
 		return;
 	}
 
-	r_entities[r_numentities++] = *ent;
+	r_entities[r_numentities] = *ent;
+
+	/* optech2: an id that stays the same from frame to frame, for motion
+	   vectors: the entity being added, and which of its solid models this is
+	   (shells and see-through models get none, so one turning up or going
+	   doesn't shift the ids of the models after it) */
+	if (!ent->motion_id && motion_entity && (motion_part < 4) &&
+		!(ent->flags & (RF_TRANSLUCENT | RF_SHELL_RED | RF_SHELL_GREEN | RF_SHELL_BLUE | RF_SHELL_DOUBLE |
+						   RF_SHELL_HALF_DAM | RF_BEAM)))
+	{
+		r_entities[r_numentities].motion_id = motion_entity * 4 + motion_part;
+		motion_part++;
+	}
+
+	r_numentities++;
+}
+
+/* optech2: entities added from now on belong to entity number - 1
+   (MOTION_ID_VIEW_WEAPON: the view weapon; 0: none) */
+void
+V_MotionEntity(int number)
+{
+	motion_entity = number;
+	motion_part = 0;
 }
 
 /* optech2: the navigation mesh's edges near the view as dots, every 12

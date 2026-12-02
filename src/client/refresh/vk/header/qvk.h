@@ -274,6 +274,7 @@ void QVk_MotionInit(void);
 void QVk_MotionResize(void);
 void QVk_MotionDestroy(void);
 void QVk_MotionSetView(const float *viewproj, const VkViewport *viewport);
+void QVk_MotionSetEntities(entity_t *const *entities, int count);
 const VkDescriptorSet *QVk_MotionRun(void);
 extern qvkpipeline_t vk_drawNoDepthModelPipelineFan;
 extern qvkpipeline_t vk_drawLefthandModelPipelineFan;

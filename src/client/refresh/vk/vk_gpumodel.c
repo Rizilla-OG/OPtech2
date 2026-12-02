@@ -456,6 +456,82 @@ GpuModel_Get(model_t *mod, const dmdx_t *hdr)
 	return gpu;
 }
 
+/* the animation part of the uniform block (model_gpu.vert, model_motion.vert):
+   the lerp move, both frames' shares, the entity's scale, where its frames start */
+static void
+GpuModel_FillPose(const entity_t *entity, const dmdx_t *hdr, qboolean skinned,
+	float *move, float *frontv, float *backv, float *entScale, int *anim)
+{
+	const float backlerp = entity->backlerp;
+	const float frontlerp = 1.0f - backlerp;
+	const int frameNumber = ((entity->frame >= 0) && (entity->frame < hdr->num_frames)) ? entity->frame : 0;
+	const int oldframeNumber = ((entity->oldframe >= 0) && (entity->oldframe < hdr->num_frames)) ? entity->oldframe : 0;
+	const daliasxframe_t *frame = (const daliasxframe_t *)((const byte *)hdr + hdr->ofs_frames + frameNumber * hdr->framesize);
+	const daliasxframe_t *oldframe = (const daliasxframe_t *)((const byte *)hdr + hdr->ofs_frames + oldframeNumber * hdr->framesize);
+	vec3_t delta, vectors[3];
+
+	/* the delta back to the previous origin, times backlerp (as Vk_DrawAliasFrameLerp) */
+	VectorSubtract(entity->oldorigin, entity->origin, delta);
+	AngleVectors(entity->angles, vectors[0], vectors[1], vectors[2]);
+	move[0] = DotProduct(delta, vectors[0]) * backlerp;
+	move[1] = -DotProduct(delta, vectors[1]) * backlerp;
+	move[2] = DotProduct(delta, vectors[2]) * backlerp;
+
+	if (!skinned)
+	{
+		int i;
+
+		for (i = 0; i < 3; i++)
+		{
+			move[i] += backlerp * oldframe->translate[i] + frontlerp * frame->translate[i];
+			frontv[i] = frontlerp * frame->scale[i];
+			backv[i] = backlerp * oldframe->scale[i];
+		}
+	}
+
+	VectorCopy(entity->scale, entScale);
+	anim[0] = (int)((size_t)frameNumber * hdr->num_xyz * 3);
+	anim[1] = (int)((size_t)oldframeNumber * hdr->num_xyz * 3);
+	anim[2] = skinned ? 1 : 0;
+	anim[3] = hdr->num_joints;
+}
+
+/* a skinned model's joints for the shader: per joint rot 3x3 rows then pos,
+   to three rows of (rot row, pos); false when there are none */
+static qboolean
+GpuModel_BoneRows(const dmdx_t *hdr, const entity_t *entity, float *rows)
+{
+	const float *bones = R_SkeletalBones(hdr, entity->frame, entity->oldframe, 1.0f - entity->backlerp,
+		entity->backlerp, entity);
+	int i;
+
+	if (!bones)
+	{
+		return false;
+	}
+
+	for (i = 0; i < hdr->num_joints; i++)
+	{
+		const float *bone = bones + i * 12;
+		float *row = rows + i * 12;
+
+		row[0] = bone[0];
+		row[1] = bone[1];
+		row[2] = bone[2];
+		row[3] = bone[9];
+		row[4] = bone[3];
+		row[5] = bone[4];
+		row[6] = bone[5];
+		row[7] = bone[10];
+		row[8] = bone[6];
+		row[9] = bone[7];
+		row[10] = bone[8];
+		row[11] = bone[11];
+	}
+
+	return true;
+}
+
 /* draws the entity's model with GPU animation; false: use the CPU path */
 qboolean
 Vk_GpuModel_Draw(entity_t *entity, model_t *mod, const dmdx_t *hdr, image_t *skin,
@@ -465,9 +541,7 @@ Vk_GpuModel_Draw(entity_t *entity, model_t *mod, const dmdx_t *hdr, image_t *ski
 	const qboolean colorOnly = 0 != (entity->flags &
 										(RF_SHELL_RED | RF_SHELL_GREEN | RF_SHELL_BLUE | RF_SHELL_DOUBLE | RF_SHELL_HALF_DAM));
 	const qboolean skinned = R_ModelSkinned(hdr, colorOnly);
-	const daliasxframe_t *frame, *oldframe;
-	float backlerp, frontlerp;
-	vec3_t delta, vectors[3];
+	const daliasxframe_t *frame;
 	gpumodel_ubo_t ubo;
 	gpumodel_t *gpu;
 	uint32_t uboOffset, bonesOffset;
@@ -494,10 +568,7 @@ Vk_GpuModel_Draw(entity_t *entity, model_t *mod, const dmdx_t *hdr, image_t *ski
 	}
 
 	gpumodel_idle = false;
-	backlerp = entity->backlerp;
-	frontlerp = 1.0f - backlerp;
 	frame = (const daliasxframe_t *)((const byte *)hdr + hdr->ofs_frames + entity->frame * hdr->framesize);
-	oldframe = (const daliasxframe_t *)((const byte *)hdr + hdr->ofs_frames + entity->oldframe * hdr->framesize);
 
 	memset(&ubo, 0, sizeof(ubo));
 	ubo.pad[0] = ubo.pad[1] = ubo.pad[2] = 0; /* std140: the vec4s start on 16 bytes */
@@ -509,24 +580,7 @@ Vk_GpuModel_Draw(entity_t *entity, model_t *mod, const dmdx_t *hdr, image_t *ski
 	VectorCopy(r_origin, ubo.viewOrigin);
 	ubo.viewOrigin[3] = 1.0f;
 
-	/* the delta back to the previous origin, times backlerp (as Vk_DrawAliasFrameLerp) */
-	VectorSubtract(entity->oldorigin, entity->origin, delta);
-	AngleVectors(entity->angles, vectors[0], vectors[1], vectors[2]);
-	ubo.move[0] = DotProduct(delta, vectors[0]) * backlerp;
-	ubo.move[1] = -DotProduct(delta, vectors[1]) * backlerp;
-	ubo.move[2] = DotProduct(delta, vectors[2]) * backlerp;
-
-	if (!skinned)
-	{
-		for (i = 0; i < 3; i++)
-		{
-			ubo.move[i] += backlerp * oldframe->translate[i] + frontlerp * frame->translate[i];
-			ubo.frontv[i] = frontlerp * frame->scale[i];
-			ubo.backv[i] = backlerp * oldframe->scale[i];
-		}
-	}
-
-	VectorCopy(entity->scale, ubo.entScale);
+	GpuModel_FillPose(entity, hdr, skinned, ubo.move, ubo.frontv, ubo.backv, ubo.entScale, ubo.anim);
 	VectorCopy(shadelight, ubo.shadelight);
 	ubo.shadelight[3] = (entity->flags & RF_TRANSLUCENT) ? entity->alpha : 1.0f;
 	VectorCopy(shadevector, ubo.shadevector);
@@ -540,10 +594,6 @@ Vk_GpuModel_Draw(entity_t *entity, model_t *mod, const dmdx_t *hdr, image_t *ski
 		ubo.shell[2] = 1.0f;
 	}
 
-	ubo.anim[0] = (int)((size_t)entity->frame * hdr->num_xyz * 3);
-	ubo.anim[1] = (int)((size_t)entity->oldframe * hdr->num_xyz * 3);
-	ubo.anim[2] = skinned ? 1 : 0;
-	ubo.anim[3] = hdr->num_joints;
 	ubo.skin[0] = (int)gpu->vertsBase;
 	ubo.skin[1] = (int)gpu->weightsBase;
 
@@ -551,32 +601,11 @@ Vk_GpuModel_Draw(entity_t *entity, model_t *mod, const dmdx_t *hdr, image_t *ski
 
 	if (skinned)
 	{
-		const float *bones = R_SkeletalBones(hdr, entity->frame, entity->oldframe, frontlerp, backlerp, entity);
 		float rows[GPUMODEL_MAX_JOINTS * 12] = {0};
 
-		if (!bones)
+		if (!GpuModel_BoneRows(hdr, entity, rows))
 		{
 			return false;
-		}
-
-		/* per joint: rot 3x3 rows then pos, to three rows of (rot row, pos) */
-		for (i = 0; i < hdr->num_joints; i++)
-		{
-			const float *bone = bones + i * 12;
-			float *row = rows + i * 12;
-
-			row[0] = bone[0];
-			row[1] = bone[1];
-			row[2] = bone[2];
-			row[3] = bone[9];
-			row[4] = bone[3];
-			row[5] = bone[4];
-			row[6] = bone[5];
-			row[7] = bone[10];
-			row[8] = bone[6];
-			row[9] = bone[7];
-			row[10] = bone[8];
-			row[11] = bone[11];
 		}
 
 		memcpy(QVk_GetUniformBuffer(hdr->num_joints * 48, &bonesOffset, &bonesSet), rows, hdr->num_joints * 48);
@@ -616,6 +645,116 @@ Vk_GpuModel_Draw(entity_t *entity, model_t *mod, const dmdx_t *hdr, image_t *ski
 
 		vkCmdDrawIndexed(vk_activeCmdbuffer, gpu->indexCount[i], 1, gpu->firstIndex[i], 0, 0);
 		vk_num3Ddraws++;
+	}
+
+	return true;
+}
+
+/* optech2: motion vectors (vk_motion.c): model_motion.vert's block */
+typedef struct
+{
+	float model[16];
+	float prevModel[16];
+	float viewProj[16];
+	float prevViewProj[16];
+	float move[4];
+	float frontv[4];
+	float backv[4];
+	float entScale[4];
+	float prevMove[4];
+	float prevFrontv[4];
+	float prevBackv[4];
+	float prevEntScale[4];
+	int anim[4];
+	int prevAnim[4];
+	int skin[4];
+	float params[4];
+} gpumodel_motion_ubo_t;
+
+/* a model's motion vectors into the motion pass: placed with this frame's
+   pose, model and camera matrices, and with the frame before's (previous).
+   False when its data can't go on the GPU (then only the camera's show) */
+qboolean
+Vk_GpuModel_DrawMotion(const entity_t *entity, const entity_t *previous, model_t *mod,
+	const float *model, const float *prevModel, const float *viewproj, const float *prevViewproj,
+	const float *params, qvkpipeline_t *pipeline)
+{
+	const dmdx_t *hdr = (const dmdx_t *)mod->extradata;
+	const qboolean skinned = R_ModelSkinned(hdr, false);
+	gpumodel_motion_ubo_t ubo;
+	gpumodel_t *gpu;
+	uint32_t offsets[3];
+	VkDescriptorSet sets[4];
+	VkDeviceSize zero = 0;
+	int i;
+
+	if (skinned && (hdr->num_joints > GPUMODEL_MAX_JOINTS))
+	{
+		return false;
+	}
+
+	gpu = GpuModel_Get(mod, hdr);
+
+	if (!gpu)
+	{
+		return false;
+	}
+
+	gpumodel_idle = false;
+	memset(&ubo, 0, sizeof(ubo));
+	memcpy(ubo.model, model, sizeof(ubo.model));
+	memcpy(ubo.prevModel, prevModel, sizeof(ubo.prevModel));
+	memcpy(ubo.viewProj, viewproj, sizeof(ubo.viewProj));
+	memcpy(ubo.prevViewProj, prevViewproj, sizeof(ubo.prevViewProj));
+	GpuModel_FillPose(entity, hdr, skinned, ubo.move, ubo.frontv, ubo.backv, ubo.entScale, ubo.anim);
+	GpuModel_FillPose(previous, hdr, skinned, ubo.prevMove, ubo.prevFrontv, ubo.prevBackv, ubo.prevEntScale,
+		ubo.prevAnim);
+	ubo.skin[0] = (int)gpu->vertsBase;
+	ubo.skin[1] = (int)gpu->weightsBase;
+	memcpy(ubo.params, params, sizeof(ubo.params));
+
+	memcpy(QVk_GetUniformBuffer(sizeof(ubo), &offsets[0], &sets[0]), &ubo, sizeof(ubo));
+	sets[1] = gpu->descriptorSet;
+
+	if (skinned)
+	{
+		float rows[GPUMODEL_MAX_JOINTS * 12] = {0};
+
+		if (!GpuModel_BoneRows(hdr, entity, rows))
+		{
+			return false;
+		}
+
+		memcpy(QVk_GetUniformBuffer(hdr->num_joints * 48, &offsets[1], &sets[2]), rows, hdr->num_joints * 48);
+
+		if (!GpuModel_BoneRows(hdr, previous, rows))
+		{
+			return false;
+		}
+
+		memcpy(QVk_GetUniformBuffer(hdr->num_joints * 48, &offsets[2], &sets[3]), rows, hdr->num_joints * 48);
+	}
+	else
+	{
+		/* the shader doesn't read the joints: any block will do */
+		offsets[1] = offsets[2] = offsets[0];
+		sets[2] = sets[3] = sets[0];
+	}
+
+	QVk_BindPipeline(pipeline);
+	vkCmdBindDescriptorSets(vk_activeCmdbuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, pipeline->layout, 0, 4, sets, 3,
+		offsets);
+	vkCmdBindVertexBuffers(vk_activeCmdbuffer, 0, 1, &gpu->vertices.resource.buffer, &zero);
+	vkCmdBindIndexBuffer(vk_activeCmdbuffer, gpu->indices.resource.buffer, 0, VK_INDEX_TYPE_UINT32);
+
+	for (i = 0; i < gpu->num_meshes; i++)
+	{
+		if ((entity->rr_mesh & (1 << i)) || !gpu->indexCount[i])
+		{
+			continue;
+		}
+
+		vkCmdDrawIndexed(vk_activeCmdbuffer, gpu->indexCount[i], 1, gpu->firstIndex[i], 0, 0);
 	}
 
 	return true;

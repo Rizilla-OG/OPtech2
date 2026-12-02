@@ -1016,6 +1016,10 @@ RE_RenderView(const refdef_t *fd)
 	R_SetupVulkan();
 
 	R_FrontendUseView(r_worldmodel, &r_newrefdef); /* optech2: what the frame draws (the frontend's) */
+	if (!(r_newrefdef.rdflags & RDF_NOWORLDMODEL))
+	{
+		QVk_MotionSetEntities(r_view.solid, r_view.num_solid); /* optech2: and its motion vectors */
+	}
 	stats_built = R_FrameStatsNow();
 
 	R_DrawWorld();

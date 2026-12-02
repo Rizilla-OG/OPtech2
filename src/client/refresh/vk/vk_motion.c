@@ -19,8 +19,14 @@
  *   1. camera: a full screen pass turns each pixel's depth back into a point
  *      and projects it with the previous frame's camera (motion_camera.frag).
  *      That's right for everything that holds still in the world.
- *   2. moving things (models, doors, lifts) are drawn over it with their own
- *      previous position and pose, depth tested against the world.
+ *   2. models are drawn over it, depth tested against the world, placed with
+ *      this frame's pose and place and with the frame before's: the client
+ *      gives each drawn model an id that stays the same from frame to frame
+ *      (entity_t.motion_id), and this file remembers what each id looked like
+ *      the frame before. The view weapon goes with its own squeezed depth.
+ *   3. brush models (doors, lifts, rotating fans) whose matrix changed since
+ *      the frame before, from the static world buffer; still ones are right
+ *      from the camera pass already.
  *
  * One RGBA16F image (rg: the motion; r_motionvectors 2 writes colours there
  * instead and the postprocess pass shows it), in a render pass with the world
@@ -42,6 +48,8 @@ static qvkrenderpass_t motion_pass = {VK_NULL_HANDLE, VK_ATTACHMENT_LOAD_OP_CLEA
 static qvktexture_t motion_target = QVVKTEXTURE_INIT;
 static VkFramebuffer motion_framebuffer = VK_NULL_HANDLE;
 static qvkpipeline_t motion_cameraPipeline = QVKPIPELINE_INIT;
+static qvkpipeline_t motion_modelPipeline = QVKPIPELINE_INIT;
+static qvkpipeline_t motion_brushPipeline = QVKPIPELINE_INIT;
 static VkDescriptorSet motion_viewSet = VK_NULL_HANDLE; /* the target, for the postprocess pass */
 static qboolean motion_ready = false;
 
@@ -52,6 +60,24 @@ static VkViewport motion_viewport;
 static qboolean motion_haveView = false;
 static qboolean motion_havePrevious = false;
 static const model_t *motion_previousWorld = NULL;
+
+/* the world view's drawn solid entities (the frontend's list) */
+static entity_t *motion_entities[MAX_ENTITIES];
+static int motion_numEntities;
+
+/* what each motion_id looked like when last drawn; made the first time
+   motion vectors are on (about 10 MB) */
+typedef struct
+{
+	int frame; /* motion_frame it was drawn in */
+	const model_t *model;
+	float modelMatrix[16];
+	float viewproj[16];
+	entity_t entity; /* its pose and place */
+} motion_history_t;
+
+static motion_history_t *motion_history;
+static int motion_frame = 1; /* 0 marks history never drawn */
 
 qboolean
 QVk_MotionActive(void)
@@ -229,6 +255,59 @@ MotionCreatePipelines(void)
 	QVk_DebugSetObjectName((uint64_t)motion_cameraPipeline.pl, VK_OBJECT_TYPE_PIPELINE, "Pipeline: motion vectors: camera");
 	vkDestroyShaderModule(vk_device.logical, shaders[0].module, NULL);
 	vkDestroyShaderModule(vk_device.logical, shaders[1].module, NULL);
+
+	/* models: the GPU model data's vertices (texcoord, index; vk_gpumodel.c),
+	   depth tested (not written) against the world, pulled a touch towards the
+	   camera so the model's own depth doesn't hide it */
+	{
+		const VkDescriptorSetLayout modelLayouts[] = {vk_uboDescSetLayout, vk_gpuModelDescSetLayout,
+			vk_uboDescSetLayout, vk_uboDescSetLayout};
+		const VkVertexInputBindingDescription binding = {0, sizeof(float) * 3, VK_VERTEX_INPUT_RATE_VERTEX};
+		const VkVertexInputAttributeDescription attributes[] = {
+			{.location = 0, .binding = 0, .format = VK_FORMAT_R32G32_SFLOAT, .offset = 0},
+			{.location = 1, .binding = 0, .format = VK_FORMAT_R32_UINT, .offset = sizeof(float) * 2}};
+		const VkPipelineVertexInputStateCreateInfo modelVertices = {
+			.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO,
+			.vertexBindingDescriptionCount = 1,
+			.pVertexBindingDescriptions = &binding,
+			.vertexAttributeDescriptionCount = 2,
+			.pVertexAttributeDescriptions = attributes};
+
+		shaders[0] = QVk_CreateShader(model_motion_vert_spv, model_motion_vert_size, VK_SHADER_STAGE_VERTEX_BIT);
+		shaders[1] = QVk_CreateShader(model_motion_frag_spv, model_motion_frag_size, VK_SHADER_STAGE_FRAGMENT_BIT);
+		motion_modelPipeline.depthTestEnable = VK_TRUE;
+		motion_modelPipeline.depthWriteEnable = VK_FALSE;
+		motion_modelPipeline.depthBiasEnable = VK_TRUE;
+		motion_modelPipeline.cullMode = VK_CULL_MODE_NONE;
+		QVk_CreatePipeline(modelLayouts, 4, &modelVertices, &motion_modelPipeline, &motion_pass, shaders, 2);
+		QVk_DebugSetObjectName((uint64_t)motion_modelPipeline.pl, VK_OBJECT_TYPE_PIPELINE, "Pipeline: motion vectors: models");
+		vkDestroyShaderModule(vk_device.logical, shaders[0].module, NULL);
+		vkDestroyShaderModule(vk_device.logical, shaders[1].module, NULL);
+	}
+
+	/* brush models: the static world buffer's vertices (their position) */
+	{
+		const VkVertexInputBindingDescription binding = {0, sizeof(mvtx_t), VK_VERTEX_INPUT_RATE_VERTEX};
+		const VkVertexInputAttributeDescription attribute = {
+			.location = 0, .binding = 0, .format = VK_FORMAT_R32G32B32_SFLOAT, .offset = offsetof(mvtx_t, pos)};
+		const VkPipelineVertexInputStateCreateInfo brushVertices = {
+			.sType = VK_STRUCTURE_TYPE_PIPELINE_VERTEX_INPUT_STATE_CREATE_INFO,
+			.vertexBindingDescriptionCount = 1,
+			.pVertexBindingDescriptions = &binding,
+			.vertexAttributeDescriptionCount = 1,
+			.pVertexAttributeDescriptions = &attribute};
+
+		shaders[0] = QVk_CreateShader(brush_motion_vert_spv, brush_motion_vert_size, VK_SHADER_STAGE_VERTEX_BIT);
+		shaders[1] = QVk_CreateShader(model_motion_frag_spv, model_motion_frag_size, VK_SHADER_STAGE_FRAGMENT_BIT);
+		motion_brushPipeline.depthTestEnable = VK_TRUE;
+		motion_brushPipeline.depthWriteEnable = VK_FALSE;
+		motion_brushPipeline.depthBiasEnable = VK_TRUE;
+		motion_brushPipeline.cullMode = VK_CULL_MODE_NONE;
+		QVk_CreatePipeline(&vk_uboDescSetLayout, 1, &brushVertices, &motion_brushPipeline, &motion_pass, shaders, 2);
+		QVk_DebugSetObjectName((uint64_t)motion_brushPipeline.pl, VK_OBJECT_TYPE_PIPELINE, "Pipeline: motion vectors: brush models");
+		vkDestroyShaderModule(vk_device.logical, shaders[0].module, NULL);
+		vkDestroyShaderModule(vk_device.logical, shaders[1].module, NULL);
+	}
 }
 
 static void
@@ -340,6 +419,10 @@ QVk_MotionDestroy(void)
 {
 	MotionDestroyTarget();
 	QVk_DestroyPipeline(&motion_cameraPipeline);
+	QVk_DestroyPipeline(&motion_modelPipeline);
+	QVk_DestroyPipeline(&motion_brushPipeline);
+	free(motion_history);
+	motion_history = NULL;
 
 	if (motion_pass.rp != VK_NULL_HANDLE)
 	{
@@ -360,6 +443,139 @@ QVk_MotionSetView(const float *viewproj, const VkViewport *viewport)
 	memcpy(motion_viewproj, viewproj, sizeof(motion_viewproj));
 	motion_viewport = *viewport;
 	motion_haveView = true;
+	motion_numEntities = 0;
+}
+
+/* the world view's solid entities, once the frontend picked them */
+void
+QVk_MotionSetEntities(entity_t *const *entities, int count)
+{
+	if (!motion_haveView)
+	{
+		return;
+	}
+
+	motion_numEntities = Q_min(count, MAX_ENTITIES);
+	memcpy(motion_entities, entities, motion_numEntities * sizeof(entities[0]));
+}
+
+/* a brush model that moved since the frame before (its matrix changed) */
+static void
+MotionDrawBrushModel(const entity_t *entity, const float *params)
+{
+	motion_history_t *history = &motion_history[entity->motion_id];
+	float modelMatrix[16];
+	uint32_t uboOffset;
+	VkDescriptorSet uboSet;
+	qboolean moved;
+
+	if (!entity->model->nummodelsurfaces)
+	{
+		return;
+	}
+
+	R_BrushMotionTransform(entity, modelMatrix);
+	moved = (history->frame == motion_frame - 1) && (history->model == entity->model) &&
+			memcmp(history->modelMatrix, modelMatrix, sizeof(modelMatrix));
+
+	if (moved)
+	{
+		/* model_motion.vert's block: the four matrices, then (unused here)
+		   the pose, then the params at float 108 */
+		float uniforms[112] = {0};
+
+		memcpy(uniforms, modelMatrix, sizeof(modelMatrix));
+		memcpy(uniforms + 16, history->modelMatrix, sizeof(modelMatrix));
+		memcpy(uniforms + 32, motion_viewproj, sizeof(motion_viewproj));
+		memcpy(uniforms + 48, motion_previousViewproj, sizeof(motion_previousViewproj));
+		memcpy(uniforms + 108, params, 4 * sizeof(float));
+		memcpy(QVk_GetUniformBuffer(sizeof(uniforms), &uboOffset, &uboSet), uniforms, sizeof(uniforms));
+		QVk_BindPipeline(&motion_brushPipeline);
+		vkCmdBindDescriptorSets(vk_activeCmdbuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, motion_brushPipeline.layout,
+			0, 1, &uboSet, 1, &uboOffset);
+		R_DrawBrushModelMotion(entity->model);
+	}
+
+	history->frame = motion_frame;
+	history->model = entity->model;
+	memcpy(history->modelMatrix, modelMatrix, sizeof(history->modelMatrix));
+}
+
+/* every solid model with an id, over the camera's motion */
+static void
+MotionDrawModels(const float *params)
+{
+	const int shellFlags = RF_SHELL_RED | RF_SHELL_GREEN | RF_SHELL_BLUE | RF_SHELL_DOUBLE | RF_SHELL_HALF_DAM;
+	int i;
+
+	if (!motion_history)
+	{
+		motion_history = calloc(MOTION_ID_COUNT, sizeof(*motion_history));
+
+		if (!motion_history)
+		{
+			return;
+		}
+	}
+
+	/* towards the camera by a few depth steps and with the slope: the
+	   model's depth in the world pass came from the same vertices */
+	vkCmdSetDepthBias(vk_activeCmdbuffer, -4.0f, 0.0f, -1.5f);
+
+	for (i = 0; i < motion_numEntities; i++)
+	{
+		entity_t *entity = motion_entities[i];
+		float modelMatrix[16], viewproj[16];
+		const float *prevModel, *prevViewproj;
+		entity_t previous;
+		motion_history_t *history;
+
+		if ((entity->motion_id <= 0) || (entity->motion_id >= MOTION_ID_COUNT) || !entity->model ||
+			(entity->flags & (RF_TRANSLUCENT | RF_BEAM | shellFlags)))
+		{
+			continue;
+		}
+
+		if (entity->model->type == mod_brush)
+		{
+			MotionDrawBrushModel(entity, params);
+			continue;
+		}
+
+		if ((entity->model->type != mod_alias) ||
+			!R_AliasMotionTransform(entity, modelMatrix, viewproj))
+		{
+			continue;
+		}
+
+		history = &motion_history[entity->motion_id];
+
+		if ((history->frame == motion_frame - 1) && (history->model == entity->model))
+		{
+			previous = history->entity;
+			/* the joint name is the current one's (the old string may be gone) */
+			previous.layer_joint = entity->layer_joint;
+			prevModel = history->modelMatrix;
+			prevViewproj = history->viewproj;
+		}
+		else
+		{
+			/* new this frame: it moves only with the camera (the view
+			   weapon's camera is the current one) */
+			previous = *entity;
+			prevModel = modelMatrix;
+			prevViewproj = (entity->flags & RF_DEPTHHACK) ? viewproj : motion_previousViewproj;
+		}
+
+		Vk_GpuModel_DrawMotion(entity, &previous, entity->model, modelMatrix, prevModel, viewproj, prevViewproj,
+			params, &motion_modelPipeline);
+
+		history->frame = motion_frame;
+		history->model = entity->model;
+		memcpy(history->modelMatrix, modelMatrix, sizeof(history->modelMatrix));
+		memcpy(history->viewproj, viewproj, sizeof(history->viewproj));
+		history->entity = *entity;
+	}
 }
 
 /* after the world (and its warp and SMAA): fills the motion image. Returns
@@ -436,7 +652,16 @@ QVk_MotionRun(void)
 	vkCmdBindDescriptorSets(vk_activeCmdbuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, motion_cameraPipeline.layout,
 		1, 1, &uboSet, 1, &uboOffset);
 	vkCmdDraw(vk_activeCmdbuffer, 3, 1, 0, 0);
+
+	motion_frame++;
+
+	if (r_drawentities->value)
+	{
+		MotionDrawModels(uniforms + 20);
+	}
+
 	vkCmdEndRenderPass(vk_activeCmdbuffer);
+	motion_numEntities = 0;
 
 	memcpy(motion_previousViewproj, motion_viewproj, sizeof(motion_previousViewproj));
 	motion_previousWorld = r_worldmodel;

@@ -100,7 +100,14 @@ typedef struct entity_s
 	/* optech2: a mod's tuning of the effect (API 21, effects.txt): speed,
 	   pattern size, rim glow; 0 = 1, the effect as built */
 	float fx_shape[3];
+	/* optech2: the same thing drawn last frame has the same id (API 22), for
+	   motion vectors: entity number * 4 + which of its models; 0 = none */
+	int motion_id;
 } entity_t;
+
+/* optech2: motion_id's range: every entity's four models, and the view weapon's */
+#define MOTION_ID_VIEW_WEAPON (MAX_EDICTS + 1)
+#define MOTION_ID_COUNT ((MAX_EDICTS + 2) * 4)
 
 typedef struct
 {
@@ -170,7 +177,7 @@ typedef enum
 	RESTART_PARTIAL
 } ref_restart_t;
 
-#define API_VERSION 21 /* optech2: 21 entity_t.fx_shape, 20 FrontendFrame + refdef_t.frontend_view, 9 added DrawFillColor, 10 DrawCharAdvance, 11 DrawStringScaledCol, 12 entity_t animation layer, 13 UITexture + DrawUITriangles, 14 DrawStringWidth, 15 LatencyMarker, 16 DrawSetFont, 17 entity_t fx, 18 text metrics take a face, 19 SetThreadCurrent + LowLatencyActive */
+#define API_VERSION 22 /* optech2: 22 entity_t.motion_id, 21 entity_t.fx_shape, 20 FrontendFrame + refdef_t.frontend_view, 9 added DrawFillColor, 10 DrawCharAdvance, 11 DrawStringScaledCol, 12 entity_t animation layer, 13 UITexture + DrawUITriangles, 14 DrawStringWidth, 15 LatencyMarker, 16 DrawSetFont, 17 entity_t fx, 18 text metrics take a face, 19 SetThreadCurrent + LowLatencyActive */
 #define EXPORT
 #define IMPORT
 
