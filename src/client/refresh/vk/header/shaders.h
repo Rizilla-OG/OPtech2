@@ -126,6 +126,8 @@ extern const uint32_t world_warp_ms_frag_spv[];
 extern const size_t world_warp_ms_frag_size;
 
 // optech2: SMAA
+extern const uint32_t motion_camera_frag_spv[]; /* optech2 */
+extern const size_t motion_camera_frag_size;
 extern const uint32_t smaa_edge_vert_spv[];
 extern const size_t smaa_edge_vert_size;
 extern const uint32_t smaa_edge_frag_spv[];

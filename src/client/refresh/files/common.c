@@ -70,6 +70,7 @@ cvar_t *r_renderscale;
 cvar_t *r_upscaler;
 cvar_t *r_sharpen;
 cvar_t *r_smaa; /* optech2 */
+cvar_t *r_motionvectors; /* optech2 */
 cvar_t *r_cel_creases; /* optech2: cel shading's hand-drawn line work */
 cvar_t *r_cel_wobble;
 cvar_t *r_cel_ink;
@@ -272,6 +273,7 @@ R_InitCvar(void)
 	r_sharpen = ri.Cvar_Get("r_sharpen", "0", CVAR_ARCHIVE);
 	/* optech2: SMAA, edge smoothing on the finished image (cel outlines too) */
 	r_smaa = ri.Cvar_Get("r_smaa", "1", CVAR_ARCHIVE);
+	r_motionvectors = ri.Cvar_Get("r_motionvectors", "0", 0);
 	/* optech2: cel shading: dark outlines where the depth jumps or bends (models
 	   and world), models lit in r_cel_bands flat steps; r_cel_outline is the
 	   line width in pixels */

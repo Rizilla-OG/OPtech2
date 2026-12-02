@@ -28,6 +28,8 @@ glslangValidator --variable-name world_warp_frag_spv -V -I. world_warp.frag -o .
 glslangValidator --variable-name world_warp_ms_frag_spv -V -I. -DMSAA_DEPTH world_warp.frag -o ../../src/client/refresh/vk/spirv/world_warp_ms_frag.c
 glslangValidator --variable-name basic_tinted_vert_spv -V basic_tinted.vert -o ../../src/client/refresh/vk/spirv/basic_tinted_vert.c
 glslangValidator --variable-name ui_vert_spv -V ui.vert -o ../../src/client/refresh/vk/spirv/ui_vert.c
+# optech2: motion vectors from the camera (vk_motion.c)
+glslangValidator --variable-name motion_camera_frag_spv -V motion_camera.frag -o ../../src/client/refresh/vk/spirv/motion_camera_frag.c
 glslangValidator --variable-name smaa_edge_vert_spv -V -I. smaa_edge.vert -o ../../src/client/refresh/vk/spirv/smaa_edge_vert.c
 glslangValidator --variable-name smaa_edge_frag_spv -V -I. smaa_edge.frag -o ../../src/client/refresh/vk/spirv/smaa_edge_frag.c
 glslangValidator --variable-name smaa_weight_vert_spv -V -I. smaa_weight.vert -o ../../src/client/refresh/vk/spirv/smaa_weight_vert.c

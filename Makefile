@@ -1497,6 +1497,7 @@ REFVK_OBJS_ := \
 	src/client/refresh/vk/vk_model.o \
 	src/client/refresh/vk/vk_pipeline.o \
 	src/client/refresh/vk/vk_smaa.o \
+	src/client/refresh/vk/vk_motion.o \
 	src/client/refresh/vk/vk_main.o \
 	src/client/refresh/vk/vk_misc.o \
 	src/client/refresh/vk/vk_surf.o \

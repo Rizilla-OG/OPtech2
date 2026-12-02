@@ -283,7 +283,7 @@ static VkDescriptorSet *vk_swapDescriptorSets[NUM_SWAPBUFFER_SLOTS];
 #define STAGING_BUFFER_MAXSIZE (8192 * 1024)
 
 // Vulkan common descriptor sets for UBO, primary texture sampler and optional lightmap texture
-static VkDescriptorSetLayout vk_uboDescSetLayout;
+VkDescriptorSetLayout vk_uboDescSetLayout; /* optech2: shared with the motion pass */
 VkDescriptorSetLayout vk_samplerDescSetLayout;
 static VkDescriptorSetLayout vk_samplerLightmapDescSetLayout;
 
@@ -1869,6 +1869,7 @@ QVk_Shutdown(void)
 		QVk_DestroyPipeline(&vk_smaaWeightPipeline);
 		QVk_DestroyPipeline(&vk_smaaBlendPipeline);
 		QVk_SmaaDestroy();
+		QVk_MotionDestroy(); /* optech2 */
 		QVk_FreeBuffer(&vk_rectIbo);
 
 		for (i = 0; i < NUM_DYNBUFFERS; ++i)
@@ -2572,6 +2573,7 @@ QVk_Init(void)
 	VK_VERIFY(vkAllocateDescriptorSets(vk_device.logical, &dsAllocInfo, &vk_depthDescriptorSet));
 	QVk_UpdateDepthDescriptor(); /* optech2 */
 	QVk_SmaaInit(); /* optech2: SMAA's images, look-up textures and descriptors */
+	QVk_MotionInit(); /* optech2: the motion vector pass */
 
 	QVk_DebugSetObjectName((uint64_t)vk_colorbuffer.descriptorSet,
 		VK_OBJECT_TYPE_DESCRIPTOR_SET, "Descriptor Set: World Color Buffer");
@@ -2855,6 +2857,7 @@ QVk_RecreateSwapchain()
 	QVk_UpdateTextureSampler(&vk_colorbufferWarp, S_NEAREST_UNNORMALIZED, false);
 	QVk_UpdateDepthDescriptor(); /* optech2: the depth buffer was made again */
 	QVk_SmaaResize(); /* optech2: SMAA's images at the new size */
+	QVk_MotionResize(); /* optech2: and the motion vectors' */
 
 	vk_recreateSwapchainNeeded = false;
 	return true;

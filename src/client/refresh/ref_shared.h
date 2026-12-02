@@ -704,6 +704,7 @@ extern cvar_t *r_renderscale;
 extern cvar_t *r_upscaler;
 extern cvar_t *r_sharpen;
 extern cvar_t *r_smaa; /* optech2: SMAA (M3) */
+extern cvar_t *r_motionvectors; /* optech2: motion vectors (M3.5), 2 shows them */
 extern cvar_t *r_cel_creases; /* optech2: cel shading's line work */
 extern cvar_t *r_cel_wobble;
 extern cvar_t *r_cel_ink;

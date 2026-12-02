@@ -248,6 +248,7 @@ extern VkRect2D vk_scissor;
 
 // Vulkan descriptor sets
 extern VkDescriptorSetLayout vk_samplerDescSetLayout;
+extern VkDescriptorSetLayout vk_uboDescSetLayout; /* optech2 */
 
 // *** pipelines ***
 extern qvkpipeline_t vk_drawTexQuadPipeline[RP_COUNT];
@@ -266,6 +267,14 @@ void QVk_SmaaInit(void);
 void QVk_SmaaResize(void);
 void QVk_SmaaDestroy(void);
 const VkDescriptorSet *QVk_SmaaRun(const qvktexture_t *source);
+/* optech2: motion vectors (vk_motion.c, M3.5) */
+qboolean QVk_MotionActive(void);
+qboolean QVk_MotionShowing(void);
+void QVk_MotionInit(void);
+void QVk_MotionResize(void);
+void QVk_MotionDestroy(void);
+void QVk_MotionSetView(const float *viewproj, const VkViewport *viewport);
+const VkDescriptorSet *QVk_MotionRun(void);
 extern qvkpipeline_t vk_drawNoDepthModelPipelineFan;
 extern qvkpipeline_t vk_drawLefthandModelPipelineFan;
 /* optech2: GPU model animation (vk_gpumodel.c) */

@@ -992,6 +992,7 @@ set(VK-Source
 	${REF_SRC_DIR}/vk/vk_model.c
 	${REF_SRC_DIR}/vk/vk_pipeline.c
 	${REF_SRC_DIR}/vk/vk_smaa.c
+	${REF_SRC_DIR}/vk/vk_motion.c
 	${REF_SRC_DIR}/vk/vk_shaders.c
 	${REF_SRC_DIR}/vk/vk_surf.c
 	${REF_SRC_DIR}/vk/vk_swapchain.c
