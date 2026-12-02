@@ -45,81 +45,32 @@ It doesn't try to out-feature Unreal or Unity; it stands out where they are weak
 <td><img src="docs/screenshots/readme/languages.jpg" alt="The Options menu in Russian, with the language choice set to Русский"><br><b>Text in any language.</b> Sharp TrueType text at any size: accents, Cyrillic, Greek, Japanese and Korean, and the re-release's translations.</td>
 <td><img src="docs/screenshots/readme/achievements.jpg" alt="An 'Achievement unlocked: Outer Base' popup at the top of the screen in game"><br><b>Achievements.</b> The re-release's own count; mods add theirs in a text file.</td>
 </tr>
+<tr>
+<td><img src="docs/assets/img/m3-hero-q2arpg-sky.jpg" alt="q2arpg on OpenTech2: a soldier with its level plate and health bar under an orange sky, the loot HUD and minimap"><br><b>Vulkan by default (M3).</b> q2arpg, which comes with it, on the threaded renderer: monster bars, loot and its HUD.</td>
+<td><img src="docs/assets/img/m3-stress-fight.jpg" alt="The stress map: soldiers attacking among spinning pillars and thousands of items"><br><b>The threaded renderer.</b> 3823 entities and a 300-soldier fight at over 700 fps; faster than M0 everywhere.</td>
+</tr>
+<tr>
+<td><img src="docs/assets/img/m3-model-fx.jpg" alt="The same soldier nine times with a different effect shader each: frozen, burning, shock, dissolve, hologram, ghost, glow and more"><br><b>Effect shaders.</b> Frozen, burning, shock, dissolve, hologram, ghost and more, picked by the game; mods define their own in <code>effects.txt</code>.</td>
+<td><img src="docs/assets/img/m3-key-bindings.jpg" alt="The key bindings menu with its player, weapon, inventory and multiplayer tabs"><br><b>Key bindings in tabs.</b> Every re-release bind, and a tab a mod fills with its own keys.</td>
+</tr>
 </table>
 
 ## Where it stands
 
-Early days. Each milestone builds on the formats the one before it settles. The latest release is
-**M3** (`m3`), the multi-threaded renderer; work between milestones comes out as pre-release previews.
+Each milestone builds on the formats the one before it settles. The latest release is **M3** (`m3`), the
+multi-threaded renderer; work between milestones comes out as pre-release previews. Details: the
+[roadmap](https://rizilla-og.github.io/OPtech2/roadmap.html), the [project page](https://rizilla-og.github.io/OPtech2/)
+and [CHANGES.md](CHANGES.md).
 
 | Milestone | State |
 |---|---|
 | **M0 Foundation**: one-command build, screenshot regression check, benchmark | Done |
-| **M1 Remove limits**: 60 Hz server tick, 8192 entities, maps past +-4096 units (extended QBSP, BSPX lightmaps), packet splitting, IQM models, true-color textures, more sound formats, saves that load across builds | Done |
-| **M2 Modding and gameplay systems** | Done: released as `m2` |
-| **M3 Multi-threaded renderer and presentation**: Vulkan (flagship) and OpenGL 3 drawn from a threaded frontend (after Doom 3 BFG), Vulkan's speed on big maps, frame pacing, FreeSync-aware caps, FSR 1, a new video menu, effect shaders and toon explosions | Done (released as `m3`) |
+| **M1 Remove limits**: 60 Hz server tick, 8192 entities, maps past +-4096 units, packet splitting, IQM models, true-color textures, saves that load across builds | Done |
+| **M2 Modding and gameplay systems**: mod folders, Lua, data definitions, menus as data, the re-release's episodes and game libraries, monster navigation, animation layers, Jolt physics, the in-game editor and TrenchBroom loop, text in any language, achievements | Done (`m2`) |
+| **M3 Multi-threaded renderer and presentation**: Vulkan and OpenGL 3 from a threaded frontend (after Doom 3 BFG), faster than M0 everywhere, frame pacing, FreeSync-aware caps, FSR 1, SMAA, cel shading, a new video menu, effect shaders (mods add their own), toon explosions, key bindings in tabs | Done (`m3`) |
 | **M3.5 Temporal image quality**: TAA, AMD FSR 2/3 upscaling, FSR 3 frame generation on Vulkan | Next |
 | **M4 Lighting and shadows**: materials, per-pixel lights, shadow maps, optional ray tracing, HDR, a light editor; lightmaps stay as the low-end option | Planned |
 | **M5 Supporting systems**: hot reload of everything, Steam Workshop from the editor, replays, one-click game packaging, sound occlusion and reverb, large outdoor spaces, a Blender pipeline, bots for the re-release | Planned |
-
-What M2 brought:
-
-- **Mods without engine changes:** stacked mod folders, sandboxed Lua 5.4 scripts, items, weapons,
-  monsters and surface materials in text files, every menu a data page, a client game module and
-  game-defined network fields.
-- **The re-release:** its episodes (Quake II, The Reckoning, Ground Zero, Call of the Machine, Quake II
-  64), its game libraries with their saves, HUD, prediction and weapon wheels (id's own game and mods
-  built on it, such as [q2arpg](https://github.com/Rizilla-OG/q2arpg), which ships in the download), and
-  its monster AI and map entities in the classic game, which keeps running on the classic data too.
-- **Game systems:** monster navigation (ledges, lifts, jumps, ladders, teleporters), an animation system
-  (layers, frame events), and Jolt physics for gibs, debris, props, barrels and movers.
-- **In-game editor (F8, experimental):** fly around the map you're playing and move, turn, add, delete
-  and change its entities live, with undo, FGD entity definitions, multi-select, a grid, linking, click
-  to place, and box volumes (triggers, monster spawn zones and Lua zones placed with no compile).
-  Changes stay beside the map in an edits file until you bake or export them.
-- **TrenchBroom loop:** save the level's `.map` in TrenchBroom and the game compiles it in the
-  background with ericw-tools and loads it again, with you back where you stood.
-- **Text in any language:** text drawn from TrueType fonts at its on-screen size, sharp at any scale;
-  UTF-8 everywhere, so accents, Greek, Cyrillic and (with the re-release's fonts) Japanese and Korean show
-  and can be typed; a language choice in Options for the re-release's translations.
-- **Achievements:** defined per game and mod in text files, earned from maps, Lua or game libraries, with
-  a popup and a page; the re-release's own count, and OpenTech2 adds Ragdoll Physics.
-
-What M3 brought (released as `m3`):
-
-- **A threaded renderer** (after Doom 3 BFG): the main thread works out what each view draws, its culling on
-  every core, while the render thread draws the frame before. Faster than M0 everywhere (the classic demos on
-  OpenGL 3: 0.30 to 0.19 ms a frame; the re-release's on Vulkan: 1.3 to 0.26 ms); the 3823-entity stress map
-  runs at 905 fps idle and 716 in a 300-soldier fight. Checked with a thread sanitizer. Numbers in the wiki's
-  Graphics and Display and Maps, Models and Limits pages.
-- **Two renderers, Vulkan and OpenGL 3.** OpenGL 1.4, 4.6 and the ES builds are retired (old settings start
-  OpenGL 3); the software renderer stays for the automated tests.
-- **The world and models on the GPU:** Vulkan keeps the whole world there (Call of the Machine's mgu2m1 went
-  from 36 to about 1000 frames a second in `timerefresh`, its worst dips in play from 45 to 400), OpenGL 3 now
-  too, and on both renderers models animate on the GPU, skinned MD5 and IQM models included.
-- **Display options:** a frame pacer (a capped game no longer burns a CPU core), vertical sync off, on,
-  adaptive or mailbox, an automatic frame cap that knows FreeSync and G-Sync displays, a background cap, and
-  AMD Anti-Lag 2 on Vulkan.
-- **Render scale with AMD FSR 1** (upscaling and sharpening) on both renderers.
-- **SMAA anti-aliasing**: a crisp look for little cost. New installs start on the High preset (borderless,
-  4x multisampling, SMAA, 16x anisotropic).
-- **Key bindings in tabs** with every re-release bind (wheels, weapon slots, chat, gestures), and a tab a mod
-  fills in with `menus/keys_game.menu` (see mods/MENUS.md).
-- **Cel shading:** outlines and toon lighting for a comic book look, on both renderers.
-- **A new video menu:** five pages, presets from low to ultra plus classic, a help line on every option,
-  and options that can't work right now shown dimmed with the reason.
-- **The in-game editor runs on Vulkan** as well as OpenGL 3.
-- **Effect shaders on any model**, picked by the game with net fields (and mods add their own in `effects.txt`): frozen, burning, shock, dissolve,
-  hologram, ghost, glow, paint, and a shield bubble that shatters (see the wiki's Net Fields page).
-- **Damage numbers and world text** drawn by the engine, styled in `worldtext.txt`.
-- **Toon explosions** (`cl_explosion_fx`): a banded fireball, streaks, debris and a flash; games can colour
-  them (server extension 7).
-- **Faster:** models animated on the GPU (a third less CPU per frame in a q2arpg crowd), flickering lights no
-  longer rebuilt every frame (another third), dynamic lights that keep lit walls on the GPU, renderer worker
-  threads kept between frames (a crowded fight about 1.8x the frame rate), a frame cap that uses about half the
-  CPU, faster map loads, first-visit navigation built on every core.
-- **For q2arpg:** its elements on monsters, dissolving corpses, Borderlands-style monster bars, loot glowing
-  by rarity, painted chests, shield bubbles and element-coloured blasts.
 
 ## Build
 
@@ -203,7 +154,10 @@ Each mod folder can run a gameplay script in sandboxed Lua 5.4, `scripts/<folder
 `defs/<folder>.monsters`: see [mods/DEFINITIONS.md](mods/DEFINITIONS.md). Menu pages are text files too,
 `menus/<name>.menu`, with an optional Lua script for lists: a mod can change the stock menus or add its
 own, see [mods/MENUS.md](mods/MENUS.md). Surface materials (what each texture is made of, and its
-footstep sounds) are in `defs/<folder>.materials`: see [mods/MATERIALS.md](mods/MATERIALS.md). [mods/survival](mods/survival/README.md)
+footstep sounds) are in `defs/<folder>.materials`: see [mods/MATERIALS.md](mods/MATERIALS.md). A mod defines its own
+effect shaders in `effects.txt` (a built-in look with its own colour, speed, pattern size and see-through): see
+[mods/EFFECTS.md](mods/EFFECTS.md); and its own key bindings tab with `menus/keys_game.menu` (see
+[mods/MENUS.md](mods/MENUS.md)). [mods/survival](mods/survival/README.md)
 is a small example script mod. For a mod with its own game library (new weapons, effects,
 HUD, movement), see [mods/testmod](mods/testmod/README.md).
 
@@ -251,10 +205,13 @@ same world (q2arpg's loot drops do). Players and monsters themselves still move 
 
 Two renderers: **Vulkan** (`vid_renderer vk`, the default), the flagship that gets every new feature, and **OpenGL 3**
 (`gl3`, OpenGL 3.2 or newer). Options → video has five pages (display, quality, upscaling, performance,
-advanced) and presets; the same settings are cvars:
+advanced) and presets (a new install starts on High); the same settings are cvars:
 
 | cvar | what it does |
 |---|---|
+| `vid_fullscreen` | 0 windowed, 1 exclusive, 2 borderless (default) |
+| `r_threaded` | 1 (default): the renderer draws on its own thread while the game prepares the next frame; 0 single threaded |
+| `r_framestats` | 1: prints where a frame's time goes every 2 seconds (frontend, drawing, the render thread's wait) |
 | `r_vsync` | 0 off, 1 on (default), 2 adaptive, 3 mailbox (Vulkan) |
 | `vid_maxfps` | frame cap; 0 (default) automatic: the refresh rate, a few under it with `vid_vrr 1` |
 | `vid_vrr` | 1: the display is FreeSync or G-Sync |

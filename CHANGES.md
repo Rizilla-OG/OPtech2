@@ -9,6 +9,10 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **README refreshed for M3.** "Where it stands" is a short table with links (the long M2 and M3 lists live on the
+  site and in CHANGES); "A look around" has M3 pictures (Vulkan with q2arpg, the stress map, effect shaders, key
+  binding tabs); the graphics table has `vid_fullscreen`, `r_threaded` and `r_framestats`; the mods section points
+  to `effects.txt` and the mod key bindings tab.
 - **`yq2.cfg` is now `op2.cfg`, `yq2_levelsel.lst` is `op2_levelsel.lst`.** The defaults file the builds ship (run
   right after `default.cfg`, and by "reset to defaults") and the level select list take OpenTech2's name. A game
   folder with only the old names still gets them read.
