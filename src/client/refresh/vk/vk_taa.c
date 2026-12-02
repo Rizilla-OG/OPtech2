@@ -41,6 +41,7 @@ static qvkpipeline_t taa_pipeline = QVKPIPELINE_INIT;
 static int taa_current; /* the history image written this frame */
 static qboolean taa_ready = false;
 static qboolean taa_haveHistory = false;
+static VkViewport taa_lastViewport; /* the world view the history holds */
 
 qboolean
 QVk_TaaActive(void)
@@ -204,6 +205,14 @@ TaaCreateTargets(void)
 	return true;
 }
 
+/* for the video menu: whether this GPU can run it (r_taa_available; MSAA
+   aside, which the menu knows) */
+static void
+TaaReportAvailable(void)
+{
+	ri.Cvar_Set("r_taa_available", (taa_ready && QVk_DepthReadable()) ? "1" : "0");
+}
+
 void
 QVk_TaaInit(void)
 {
@@ -226,6 +235,7 @@ QVk_TaaInit(void)
 	VK_VERIFY(vkAllocateDescriptorSets(vk_device.logical, &allocateInfo, &taa_historySets[0]));
 	VK_VERIFY(vkAllocateDescriptorSets(vk_device.logical, &allocateInfo, &taa_historySets[1]));
 	taa_ready = TaaCreateTargets();
+	TaaReportAvailable();
 }
 
 void
@@ -239,6 +249,7 @@ QVk_TaaResize(void)
 	TaaDestroyTargets();
 	taa_haveHistory = false;
 	taa_ready = TaaCreateTargets();
+	TaaReportAvailable();
 }
 
 void
@@ -256,6 +267,7 @@ QVk_TaaDestroy(void)
 	/* the descriptor pool goes with the rest */
 	taa_historySets[0] = taa_historySets[1] = VK_NULL_HANDLE;
 	taa_ready = false;
+	ri.Cvar_Set("r_taa_available", "0");
 	taa_haveHistory = false;
 }
 
@@ -309,7 +321,13 @@ QVk_TaaRun(void)
 	uniforms[7] = 1.0f / vk_swapchain.extent.height;
 	/* start over without a frame before (the first one, a new size, motion
 	   vectors that lost theirs: a new map) */
-	uniforms[8] = (taa_haveHistory && QVk_MotionContinues()) ? 0.0f : 1.0f;
+	/* or a world view that changed size or place (view size, render scale):
+	   the history holds the old one */
+	uniforms[8] = (taa_haveHistory && QVk_MotionContinues() && (viewport.x == taa_lastViewport.x) &&
+					  (viewport.y == taa_lastViewport.y) && (viewport.width == taa_lastViewport.width) &&
+					  (viewport.height == taa_lastViewport.height))
+					  ? 0.0f
+					  : 1.0f;
 	uniforms[9] = 0.1f; /* a tenth of the new frame: about the last 10 blended */
 	uniforms[10] = uniforms[11] = 0.0f;
 
@@ -369,4 +387,5 @@ QVk_TaaRun(void)
 	}
 
 	taa_haveHistory = true;
+	taa_lastViewport = viewport;
 }

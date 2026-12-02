@@ -9,6 +9,12 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **Motion vectors and TAA: review fixes.** A model's remembered pose only counts when the motion pass ran the frame
+  right before (after a map change or a pause in it, the old one could be used: wrong motion, or, for a skinned model
+  in a reused slot, frames past its end). A left-handed gun takes its mirrored camera shift out, and a new gun model
+  or a restart shows no motion. TAA reads its history only inside the world view and starts over when the view's
+  size changes (view size, render scale). Entity numbers past 8191 get no motion id. The video menu greys TAA on a
+  GPU that can't run it (`r_taa_available`, set by the Vulkan renderer).
 - **Vulkan: the depth buffers are synchronized between frames.** The render passes' dependencies only covered
   colour, so a frame's depth clear could race the depth reads and writes of the frame before (cel outlines, motion
   vectors and TAA read it), and its last layout change could race its own writes. The validation layer's

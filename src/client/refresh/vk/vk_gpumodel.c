@@ -501,8 +501,11 @@ GpuModel_FillPose(const entity_t *entity, const dmdx_t *hdr, qboolean skinned,
 static qboolean
 GpuModel_BoneRows(const dmdx_t *hdr, const entity_t *entity, float *rows)
 {
-	const float *bones = R_SkeletalBones(hdr, entity->frame, entity->oldframe, 1.0f - entity->backlerp,
-		entity->backlerp, entity);
+	/* frames in range (a remembered pose can be from another model that
+	   lived at the same address) */
+	const int frame = ((entity->frame >= 0) && (entity->frame < hdr->num_frames)) ? entity->frame : 0;
+	const int oldframe = ((entity->oldframe >= 0) && (entity->oldframe < hdr->num_frames)) ? entity->oldframe : 0;
+	const float *bones = R_SkeletalBones(hdr, frame, oldframe, 1.0f - entity->backlerp, entity->backlerp, entity);
 	int i;
 
 	if (!bones)

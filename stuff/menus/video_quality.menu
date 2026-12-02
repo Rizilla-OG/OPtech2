@@ -60,7 +60,7 @@
 "cvar" "r_taa"
 "status" "smooths edges and shimmer by blending frames; a little softer"
 "disabled" "lua:taa_unavailable"
-"disabled_status" "TAA needs Vulkan and MSAA off"
+"disabled_status" "TAA needs Vulkan, MSAA off, and a GPU that can run it"
 }
 {
 "type" "list"

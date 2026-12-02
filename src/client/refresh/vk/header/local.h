@@ -305,7 +305,7 @@ void Vk_GpuModel_Init(void);
 void Vk_GpuModel_Shutdown(void);
 void Vk_GpuModel_Free(model_t *mod);
 /* optech2: motion vectors (vk_motion.c) */
-qboolean R_AliasMotionTransform(const entity_t *entity, float *model, float *viewproj);
+qboolean R_AliasMotionTransform(const entity_t *entity, float *model, float *viewproj, qboolean *mirrored);
 void R_BrushMotionTransform(const entity_t *entity, float *model);
 qboolean R_DrawBrushModelMotion(const model_t *currentmodel);
 qboolean Vk_GpuModel_DrawMotion(const entity_t *entity, const entity_t *previous, model_t *mod,

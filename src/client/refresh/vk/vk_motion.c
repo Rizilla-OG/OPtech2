@@ -530,7 +530,10 @@ MotionDrawModels(const float *params)
 	{
 		entity_t *entity = motion_entities[i];
 		float modelMatrix[16], viewproj[16];
+		/* the block's params, then the jitter (this frame's xy, the frame before's zw) */
+		float entityParams[8];
 		const float *prevModel, *prevViewproj;
+		qboolean mirrored;
 		entity_t previous;
 		motion_history_t *history;
 
@@ -547,12 +550,20 @@ MotionDrawModels(const float *params)
 		}
 
 		if ((entity->model->type != mod_alias) ||
-			!R_AliasMotionTransform(entity, modelMatrix, viewproj))
+			!R_AliasMotionTransform(entity, modelMatrix, viewproj, &mirrored))
 		{
 			continue;
 		}
 
 		history = &motion_history[entity->motion_id];
+		memcpy(entityParams, params, sizeof(entityParams));
+
+		/* a left-handed gun is mirrored after the camera shift: so is its shift */
+		if (mirrored)
+		{
+			entityParams[4] = -entityParams[4];
+			entityParams[6] = -entityParams[6];
+		}
 
 		if ((history->frame == motion_frame - 1) && (history->model == entity->model))
 		{
@@ -568,11 +579,22 @@ MotionDrawModels(const float *params)
 			   weapon's camera is the current one) */
 			previous = *entity;
 			prevModel = modelMatrix;
-			prevViewproj = (entity->flags & RF_DEPTHHACK) ? viewproj : motion_previousViewproj;
+			prevViewproj = motion_previousViewproj;
+
+			if (entity->flags & RF_DEPTHHACK)
+			{
+				/* this frame's camera, shift included: no motion at all */
+				prevViewproj = viewproj;
+				entityParams[6] = entityParams[4];
+				entityParams[7] = entityParams[5];
+			}
 		}
 
+		/* a model the GPU path can't take (more joints than it holds) keeps
+		   the camera's motion; for a view weapon that is off (its squeezed
+		   depth), a known limit */
 		Vk_GpuModel_DrawMotion(entity, &previous, entity->model, modelMatrix, prevModel, viewproj, prevViewproj,
-			params, &motion_modelPipeline);
+			entityParams, &motion_modelPipeline);
 
 		history->frame = motion_frame;
 		history->model = entity->model;
@@ -614,6 +636,9 @@ QVk_MotionRun(void)
 	if (!motion_continued)
 	{
 		memcpy(motion_previousViewproj, motion_viewproj, sizeof(motion_previousViewproj));
+		/* and every model's history is from before the gap: skip a frame
+		   number, so none of it counts as the frame before */
+		motion_frame += 2;
 	}
 
 	/* a row vector goes clip -> world (inverse) -> previous clip */
@@ -656,8 +681,9 @@ QVk_MotionRun(void)
 	/* TAA's camera shift, taken out of the motion: this frame's, the one before's */
 	uniforms[24] = r_jitterNdc[0];
 	uniforms[25] = r_jitterNdc[1];
-	uniforms[26] = r_previousJitterNdc[0];
-	uniforms[27] = r_previousJitterNdc[1];
+	/* starting over: the "frame before" is this frame, shift included */
+	uniforms[26] = motion_continued ? r_previousJitterNdc[0] : r_jitterNdc[0];
+	uniforms[27] = motion_continued ? r_previousJitterNdc[1] : r_jitterNdc[1];
 	ubo = QVk_GetUniformBuffer(sizeof(uniforms), &uboOffset, &uboSet);
 	memcpy(ubo, uniforms, sizeof(uniforms));
 

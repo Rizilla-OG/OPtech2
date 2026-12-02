@@ -565,7 +565,8 @@ CL_AddPacketEntities(const frame_t *frame)
 			continue;
 		}
 
-		V_MotionEntity(s1->number + 1); /* optech2: motion vector ids for its models */
+		/* optech2: motion vector ids for its models (numbers past MAX_EDICTS get none) */
+		V_MotionEntity((s1->number < MAX_EDICTS) ? s1->number + 1 : 0);
 
 		/* handled elsewhere */
 		if (s1->renderfx & RF_CASTSHADOW)

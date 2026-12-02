@@ -46,6 +46,13 @@ vec3 Fetch(ivec2 pixel)
 	return texelFetch(sCurrent, clamp(pixel, low, high), 0).rgb;
 }
 
+// a history position in pixels, kept inside the world view (the history
+// image holds nothing outside it), to texture coordinates
+vec2 HistoryAt(vec2 pixel)
+{
+	return clamp(pixel, taa.viewport.xy + 0.5, taa.viewport.xy + taa.viewport.zw - 0.5) * taa.historySize.zw;
+}
+
 // the history at a pixel position, Catmull-Rom from 5 filtered reads
 // (the corners left out; Jimenez, "Filmic SMAA")
 vec3 History(vec2 position)
@@ -57,9 +64,9 @@ vec3 History(vec2 position)
 	vec2 w2 = f * (0.5 + f * (2.0 - 1.5 * f));
 	vec2 w3 = f * f * (-0.5 + 0.5 * f);
 	vec2 w12 = w1 + w2;
-	vec2 at0 = (center - 1.0) * taa.historySize.zw;
-	vec2 at3 = (center + 2.0) * taa.historySize.zw;
-	vec2 at12 = (center + w2 / w12) * taa.historySize.zw;
+	vec2 at0 = HistoryAt(center - 1.0);
+	vec2 at3 = HistoryAt(center + 2.0);
+	vec2 at12 = HistoryAt(center + w2 / w12);
 	vec3 sum = textureLod(sHistory, vec2(at12.x, at0.y), 0.0).rgb * (w12.x * w0.y) +
 			   textureLod(sHistory, vec2(at0.x, at12.y), 0.0).rgb * (w0.x * w12.y) +
 			   textureLod(sHistory, at12, 0.0).rgb * (w12.x * w12.y) +

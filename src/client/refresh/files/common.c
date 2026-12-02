@@ -276,6 +276,7 @@ R_InitCvar(void)
 	r_smaa = ri.Cvar_Get("r_smaa", "1", CVAR_ARCHIVE);
 	r_motionvectors = ri.Cvar_Get("r_motionvectors", "0", 0);
 	r_taa = ri.Cvar_Get("r_taa", "0", CVAR_ARCHIVE);
+	ri.Cvar_Get("r_taa_available", "0", 0); /* optech2: the Vulkan renderer says when it can */
 	/* optech2: cel shading: dark outlines where the depth jumps or bends (models
 	   and world), models lit in r_cel_bands flat steps; r_cel_outline is the
 	   line width in pixels */

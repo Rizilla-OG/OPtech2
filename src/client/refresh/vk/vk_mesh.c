@@ -765,9 +765,10 @@ R_DrawAliasModel(entity_t *currententity, const model_t *currentmodel)
 /* optech2: an alias model's matrices as R_DrawAliasModel draws it in the world
    view, for its motion vectors (vk_motion.c): the model matrix, and the view
    and projection (the view weapon's squeezed depth and its own field of view,
-   left-handed mirroring). False when it isn't drawn (r_lefthand 2). */
+   left-handed mirroring, which mirrors TAA's camera shift too: *mirrored).
+   False when it isn't drawn (r_lefthand 2). */
 qboolean
-R_AliasMotionTransform(const entity_t *entity, float *model, float *viewproj)
+R_AliasMotionTransform(const entity_t *entity, float *model, float *viewproj, qboolean *mirrored)
 {
 	entity_t rotated = *entity;
 
@@ -790,7 +791,9 @@ R_AliasMotionTransform(const entity_t *entity, float *model, float *viewproj)
 		Mat_Mul(r_view_matrix, projection, viewproj);
 	}
 
-	if ((entity->flags & RF_WEAPONMODEL) && (r_lefthand->value == 1.0F))
+	*mirrored = (entity->flags & RF_WEAPONMODEL) && (r_lefthand->value == 1.0F);
+
+	if (*mirrored)
 	{
 		Mat_Scale(viewproj, -1.f, 1.f, 1.f);
 	}
