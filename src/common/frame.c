@@ -294,7 +294,9 @@ void
 Qcommon_ExecConfigs(qboolean gameStartUp)
 {
 	Cbuf_AddText("exec default.cfg\n");
-	Cbuf_AddText("exec yq2.cfg\n");
+	/* optech2: our defaults after default.cfg: op2.cfg (was yq2.cfg, which a game
+	   folder without op2.cfg still gets) */
+	Cbuf_AddText((FS_LoadFile("op2.cfg", NULL) > 0) ? "exec op2.cfg\n" : "exec yq2.cfg\n");
 	Cbuf_AddText("exec config.cfg\n");
 	Cbuf_AddText("exec autoexec.cfg\n");
 
@@ -354,7 +356,7 @@ checkForHelp(int argc, char **argv)
 				printf("    'gl3'  (the OpenGL 3.2 renderer),\n");
 				printf("    'vk'   (the Vulkan renderer)\n");
 #endif // DEDICATED_ONLY
-				printf("\nSee https://github.com/yquake2/yquake2/blob/master/doc/04_cvarlist.md\nfor some more cvars\n");
+				printf("\nSee https://github.com/Rizilla-OG/OPtech2/wiki/Console-Variables\nfor every cvar\n"); /* optech2: our wiki */
 
 				return true;
 			}

@@ -984,7 +984,7 @@ Key_Unbindall_f(void)
 	}
 }
 
-/* ugly hack, set in Cmd_ExecuteString() when yq2.cfg is executed
+/* ugly hack, set in Cmd_ExecuteString() when op2.cfg (optech2: was yq2.cfg) is executed
  * (=> default.cfg is done) */
 extern qboolean doneWithDefaultCfg;
 

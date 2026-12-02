@@ -9,6 +9,24 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-01
 
+- **README refreshed for M3.** "Where it stands" is a short table with links (the long M2 and M3 lists live on the
+  site and in CHANGES); "A look around" has M3 pictures (Vulkan with q2arpg, the stress map, effect shaders, key
+  binding tabs); the graphics table has `vid_fullscreen`, `r_threaded` and `r_framestats`; the mods section points
+  to `effects.txt` and the mod key bindings tab.
+- **`yq2.cfg` is now `op2.cfg`, `yq2_levelsel.lst` is `op2_levelsel.lst`.** The defaults file the builds ship (run
+  right after `default.cfg`, and by "reset to defaults") and the level select list take OpenTech2's name. A game
+  folder with only the old names still gets them read.
+- **Screenshots moved to the wiki.** The 125 test and A/B shots no page linked moved from `docs/screenshots/` to
+  the wiki's `images/`, each on the page it belongs to; 16 that the wiki already had were removed. `docs/screenshots/`
+  keeps the shots the README, site and wiki link.
+- **Old files out of the repo:** the Quake II icon and its header (the OpenTech2 icon replaced them), Yamagi's
+  `quake2.exe` wrapper, the entity.dat generator, the Dockerfile and uncrustify config, `quake2-start.sh`, the stale
+  `shaders.bat` (`shaders.sh` builds every shader) and three site pictures no page shows. Also upstream's `.agents/`
+  folder (Yamagi's instructions for AI tools; OpenTech2 takes no upstream merges, so there's nothing to keep it clean
+  for); `README.yamagi.md` links to it on Yamagi's repository instead. And upstream's manual in `doc/` (the wiki
+  replaced it; the CI packages now carry our CHANGES and mod docs in `misc/docs` instead, as the releases do), the
+  CD ripper script, the savegame table generators `fngen` and `mmgen`, and the Coverity workflow (no scan token).
+  `OpenTech2 -h` points to the wiki's Console Variables page.
 - **32-bit Windows builds again.** The frame pacer's high-resolution timer (`CreateWaitableTimerExW`) is looked up at
   run time: 32-bit MinGW's headers don't declare it. Windows without it falls back to the plain timer, as before.
 - **CI builds again (Linux, Windows MSVC, MinGW, macOS).** The Makefile (what CI and the Windows downloads build

@@ -1208,7 +1208,7 @@ add_custom_command(TARGET game POST_BUILD
 # optech2: the default key bindings (WASD, weapon and powerup wheels), run after default.cfg
 add_custom_command(TARGET game POST_BUILD
 	COMMAND ${CMAKE_COMMAND} -E copy_if_different
-		${CMAKE_SOURCE_DIR}/stuff/yq2.cfg
+		${CMAKE_SOURCE_DIR}/stuff/op2.cfg
 		${OPTECH2_FONT_DIR}/..)
 # optech2: the menu pages (data menus), stock menus as data files mods can
 # replace; copied on every build, so an edited page always lands

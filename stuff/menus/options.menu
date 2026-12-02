@@ -117,7 +117,7 @@
 "type" "action"
 "label" "reset defaults"
 "alttext" "$m_reset_settings"
-"command" "exec default.cfg; exec yq2.cfg"
+"command" "exec default.cfg; exec op2.cfg"
 "align" "right"
 }
 {

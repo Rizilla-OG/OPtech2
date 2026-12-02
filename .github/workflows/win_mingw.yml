@@ -54,7 +54,7 @@ jobs:
           export PKG_CONFIG_PATH="${GITHUB_WORKSPACE}/buildenv/dep/SDL3/${{matrix.family}}-w64-mingw32/lib/pkgconfig"
           # Public runners come with 4 CPUs.
           sed -i 's|WITH_AVCODEC:=yes|WITH_AVCODEC:=no|g' Makefile
-          set -e  # optech2: a failed renderer used to skip the assets (fonts, yq2.cfg) silently
+          set -e  # optech2: a failed renderer used to skip the assets (fonts, op2.cfg) silently
           # optech2: what the package ships (pakextract needs zlib, which the build env lacks)
           make -j4 config client server game ref_gl3 ref_soft ref_vk assets
       - name: Create testbuild package
@@ -65,21 +65,14 @@ jobs:
           # Copy release assets
           cp -r release/* publish/OpenTech2-${{matrix.winapi}}-${{github.sha}}/
           # Copy misc assets
-          cp -r stuff/yq2.cfg publish/OpenTech2-${{matrix.winapi}}-${{github.sha}}/misc/yq2.cfg
+          cp -r stuff/op2.cfg publish/OpenTech2-${{matrix.winapi}}-${{github.sha}}/misc/op2.cfg
           cp -r stuff/models publish/OpenTech2-${{matrix.winapi}}-${{github.sha}}/misc
           cp -r stuff/mapfixes publish/OpenTech2-${{matrix.winapi}}-${{github.sha}}/misc
           cp LICENSE publish/OpenTech2-${{matrix.winapi}}-${{github.sha}}/misc/docs/LICENSE.txt
           cp src/common/physics/jolt/LICENSE publish/OpenTech2-${{matrix.winapi}}-${{github.sha}}/misc/docs/LICENSE-Jolt.txt
           cp README.md publish/OpenTech2-${{matrix.winapi}}-${{github.sha}}/misc/docs/README.txt
-          cp doc/010_index.md publish/OpenTech2-${{matrix.winapi}}-${{github.sha}}/misc/docs/010_index.txt
-          cp doc/020_installation.md publish/OpenTech2-${{matrix.winapi}}-${{github.sha}}/misc/docs/020_installation.txt
-          cp doc/030_configuration.md publish/OpenTech2-${{matrix.winapi}}-${{github.sha}}/misc/docs/030_configuration.txt
-          cp doc/040_cvarlist.md publish/OpenTech2-${{matrix.winapi}}-${{github.sha}}/misc/docs/040_cvarlist.txt
-          cp doc/050_commands.md publish/OpenTech2-${{matrix.winapi}}-${{github.sha}}/misc/docs/050_commands.txt
-          cp doc/060_multiplayer.md publish/OpenTech2-${{matrix.winapi}}-${{github.sha}}/misc/docs/060_multiplayer.txt
-          cp doc/070_packaging.md publish/OpenTech2-${{matrix.winapi}}-${{github.sha}}/misc/docs/070_packaging.txt
-          cp doc/080_contributing.md publish/OpenTech2-${{matrix.winapi}}-${{github.sha}}/misc/docs/080_contributing.txt
-          cp doc/090_filelists.md publish/OpenTech2-${{matrix.winapi}}-${{github.sha}}/misc/docs/090_filelists.md
+          cp CHANGES.md publish/OpenTech2-${{matrix.winapi}}-${{github.sha}}/misc/docs/CHANGES.txt
+          for doc in SCRIPTING DEFINITIONS MENUS MATERIALS ANIMATION EDITOR ACHIEVEMENTS EFFECTS; do cp mods/$doc.md publish/OpenTech2-${{matrix.winapi}}-${{github.sha}}/misc/docs/$doc.txt; done
           # SDL3
           cp buildenv/dep/SDL3/${{matrix.family}}-w64-mingw32/bin/SDL3.dll publish/OpenTech2-${{matrix.winapi}}-${{github.sha}}/
           # openal-soft
