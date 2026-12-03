@@ -268,6 +268,9 @@ fire_lead(edict_t *self, vec3_t start, vec3_t aimdir, int damage, int kick,
 		}
 	}
 
+	/* optech2: the shot shoves loose items it passed through */
+	G_PhysicsShotPush(start, tr.endpos, Q_min(Q_max(damage, kick) * 20.0f, 400.0f) * g_physics_push->value);
+
 	/* if went through water, determine
 	   where the end and make a bubble trail */
 	if (water)
@@ -1085,6 +1088,9 @@ fire_rail(edict_t *self, vec3_t start, vec3_t aimdir, int damage, int kick)
 
 		VectorCopy(tr.endpos, from);
 	}
+
+	/* optech2: the rail shoves loose items all along its path */
+	G_PhysicsShotPush(start, tr.endpos, 400.0f * g_physics_push->value);
 
 	/* send gun puff / flash */
 	gi.WriteByte(svc_temp_entity);

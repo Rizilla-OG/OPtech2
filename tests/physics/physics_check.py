@@ -45,8 +45,11 @@ local function bodies()
     local list = {{}}
     for number = 1, 2048 do
         local entity = game.entity(number)
-        -- only the soldier's: the map has debris of its own elsewhere
-        if entity and entity.physics and math.abs(entity.x - ({PILE[0]})) < 300 and
+        -- only the soldier's: the map has debris of its own elsewhere, and its
+        -- items are bodies too (g_physics_items; an adrenaline lies on the floor below)
+        local item = entity and (entity.classname:match("^item_") or entity.classname:match("^weapon_") or
+            entity.classname:match("^ammo_") or entity.classname:match("^key_"))
+        if entity and entity.physics and not item and math.abs(entity.x - ({PILE[0]})) < 300 and
             math.abs(entity.y - ({PILE[1]})) < 300 then list[number] = entity end
     end
     return list

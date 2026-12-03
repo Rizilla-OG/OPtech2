@@ -2189,9 +2189,42 @@ Drop_Item(edict_t *ent, const gitem_t *item)
 	dropped->think = drop_make_touchable;
 	dropped->nextthink = level.time + 1;
 
+	G_PhysicsItem(dropped, false); /* optech2: it tumbles out (g_physics_items) */
 	gi.linkentity(dropped);
 
 	return dropped;
+}
+
+/*
+ * optech2: a map item as a loose rigid body at rest where it was placed
+ * (g_physics_items), so shots and blasts knock it about. Left stock: in
+ * deathmatch (items respawn at their spot), team items (they take turns at one
+ * spot), shows (no_touch), hidden ones until they appear (Use_Item), and items
+ * resting on a door, lift or train (a body wouldn't ride it).
+ */
+static void
+Item_MakeLoose(edict_t *ent)
+{
+	vec3_t below;
+	trace_t tr;
+
+	if (!ent || !ent->inuse || !ent->item || deathmatch->value || ent->team ||
+		(ent->spawnflags & SPAWNFLAG_ITEM_NO_TOUCH) || (ent->svflags & SVF_NOCLIENT) ||
+		(ent->solid != SOLID_TRIGGER) || (ent->movetype != MOVETYPE_TOSS))
+	{
+		return;
+	}
+
+	VectorCopy(ent->s.origin, below);
+	below[2] -= 4;
+	tr = gi.trace(ent->s.origin, ent->mins, ent->maxs, below, ent, MASK_SOLID);
+
+	if ((tr.fraction < 1) && tr.ent && (tr.ent != g_edicts))
+	{
+		return;
+	}
+
+	G_PhysicsItem(ent, true);
 }
 
 void
@@ -2217,6 +2250,7 @@ Use_Item(edict_t *ent, edict_t *other /* unused */, edict_t *activator /* unused
 	}
 
 	gi.linkentity(ent);
+	Item_MakeLoose(ent); /* optech2: a trigger-spawned item is loose once it appears */
 }
 
 /* ====================================================================== */
@@ -2437,6 +2471,7 @@ droptofloor(edict_t *ent)
 	}
 
 	gi.linkentity(ent);
+	Item_MakeLoose(ent); /* optech2: g_physics_items */
 }
 
 /*

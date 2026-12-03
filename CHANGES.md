@@ -7,6 +7,16 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ## Not released yet
 
+### 2026-12-02
+
+- **Items are rigid bodies too.** With `g_physics`, weapons, ammo, health, armour, powerups and keys tumble out
+  when dropped and lie on their widest face, and map-placed ones (single player and co-op) settle where they were
+  put; blasts throw them like gibs and barrels. Bullets, pellets and rails now shove the loose items they pass
+  through (items are triggers, so shots used to go straight through them). Their touch box follows the model as
+  it lies, so walking onto any part of an item still picks it up. Left stock: deathmatch's map items (they respawn
+  at their spot), team items, `no_touch` items, items resting on a mover, and CTF flags and techs. New
+  `g_physics_items` (default 1) turns it off.
+
 ### 2026-12-01
 
 - **README refreshed for M3.** "Where it stands" is a short table with links (the long M2 and M3 lists live on the

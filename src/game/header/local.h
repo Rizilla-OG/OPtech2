@@ -777,6 +777,8 @@ qboolean G_PhysicsProp(edict_t *ent, float bounce); /* optech2: g_phys.c, a soli
 void G_PhysicsPush(edict_t *ent, const vec3_t point, const vec3_t direction, float speed); /* optech2: g_phys.c */
 void G_PhysicsRemove(edict_t *ent); /* optech2: g_phys.c */
 void G_PhysicsRadialPush(const vec3_t center, float radius, float strength); /* optech2: g_phys.c */
+qboolean G_PhysicsItem(edict_t *ent, qboolean still); /* optech2: g_phys.c, an item as a loose body the size of its model */
+void G_PhysicsShotPush(const vec3_t start, const vec3_t end, float speed); /* optech2: g_phys.c, a bullet shoves loose items on its path */
 void M_WorldEffects(edict_t *ent);
 
 /* means of death */
@@ -894,6 +896,7 @@ extern cvar_t *g_classic_balance; /* optech2: 1 = the 1997 numbers instead of th
 extern cvar_t *g_skip_cameras; /* optech2: 1 = every camera scene can be skipped (a key after 2 s) */
 extern cvar_t *g_physics; /* optech2: 1 = gibs and debris are rigid bodies (when the engine has physics) */
 extern cvar_t *g_physics_push; /* optech2: how hard shots and blasts throw rigid bodies (1 = normal) */
+extern cvar_t *g_physics_items; /* optech2: 1 = items (weapons, ammo, health, armour...) are rigid bodies too */
 extern cvar_t *g_monster_nav; /* optech2: 0 = monsters chase the stock way, without paths; 2 = and log ledge drops; 3 = and draw paths */
 extern cvar_t *sv_maxvelocity;
 
