@@ -568,7 +568,7 @@ QVk_ReleaseTexture(qvktexture_t *texture, qboolean tosync)
 		QVk_SubmitStagingBuffers();
 		if (vk_device.logical != VK_NULL_HANDLE)
 		{
-			vkDeviceWaitIdle(vk_device.logical);
+			QVk_DeviceWaitIdle();
 		}
 	}
 
@@ -769,7 +769,7 @@ Vk_TextureMode(const char *string)
 
 	vk_current_sampler = modes[i].samplerType; // optech2: from the table, not its index
 
-	vkDeviceWaitIdle(vk_device.logical);
+	QVk_DeviceWaitIdle();
 
 	/* change all the existing mipmap texture objects */
 	for (j = 0, image = vktextures; j < numvktextures; j++, image++)
@@ -845,7 +845,7 @@ Vk_LmapTextureMode(const char *string)
 
 	vk_current_lmap_sampler = modes[i].samplerType; // optech2: from the table, not its index
 
-	vkDeviceWaitIdle(vk_device.logical);
+	QVk_DeviceWaitIdle();
 	for (j = 0; j < MAX_LIGHTMAPS * 2; j++)
 	{
 		if (vk_state.lightmap_textures[j].resource.image != VK_NULL_HANDLE)
@@ -1424,7 +1424,7 @@ Vk_FreeUnusedImages(void)
 	r_particletexture->registration_sequence = registration_sequence;
 	r_squaretexture->registration_sequence = registration_sequence;
 
-	vkDeviceWaitIdle(vk_device.logical);
+	QVk_DeviceWaitIdle();
 
 	for (i = 0, image = vktextures; i < numvktextures; i++, image++)
 	{

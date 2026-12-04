@@ -18,8 +18,9 @@ changes were made, with new things first and fixes after. The upstream history i
 
 - **Groundwork for FSR 3 frame generation (Vulkan).** AMD's FidelityFX SDK 1.1.4 frame generation code (frame
   interpolation, optical flow, AMD's frame generation swapchain; MIT) is in the source and builds on Linux, with its
-  shaders made once with AMD's shader tool under Wine (`tools/gen_fsr3_shaders.sh`). Not hooked up yet: nothing
-  changes in game.
+  shaders made once with AMD's shader tool under Wine (`tools/gen_fsr3_shaders.sh`). The Vulkan renderer now also
+  takes two spare queues for it where the GPU has them (the console says which at start) and guards its graphics
+  queue with a lock, as AMD's swapchain uses it from its own threads. Not switched on yet.
 
 ### 2026-12-03
 

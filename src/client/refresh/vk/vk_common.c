@@ -34,6 +34,71 @@
 #include <float.h>
 #include "header/local.h"
 
+/* optech2: AMD's FSR 3 frame generation swapchain also submits to the graphics
+   queue, from its own threads, and Vulkan wants one user of a queue at a time:
+   every submit, present and wait for idle takes this lock (SDL's is recursive) */
+#ifdef USE_SDL3
+static SDL_Mutex *vk_queueLock = NULL;
+#else
+static SDL_mutex *vk_queueLock = NULL;
+#endif
+
+void
+QVk_CreateQueueLock(void)
+{
+	if (!vk_queueLock)
+	{
+		vk_queueLock = SDL_CreateMutex();
+	}
+}
+
+void
+QVk_DestroyQueueLock(void)
+{
+	if (vk_queueLock)
+	{
+		SDL_DestroyMutex(vk_queueLock);
+		vk_queueLock = NULL;
+	}
+}
+
+void
+QVk_LockQueue(void)
+{
+	if (vk_queueLock)
+	{
+		SDL_LockMutex(vk_queueLock);
+	}
+}
+
+void
+QVk_UnlockQueue(void)
+{
+	if (vk_queueLock)
+	{
+		SDL_UnlockMutex(vk_queueLock);
+	}
+}
+
+VkResult
+QVk_QueueSubmit(VkQueue queue, uint32_t submitCount, const VkSubmitInfo *submits, VkFence fence)
+{
+	VkResult result;
+
+	QVk_LockQueue();
+	result = vkQueueSubmit(queue, submitCount, submits, fence);
+	QVk_UnlockQueue();
+	return result;
+}
+
+void
+QVk_DeviceWaitIdle(void)
+{
+	QVk_LockQueue();
+	vkDeviceWaitIdle(vk_device.logical);
+	QVk_UnlockQueue();
+}
+
 static SDL_Window *vk_window;
 
 // Vulkan instance, surface and memory allocator
@@ -1411,7 +1476,7 @@ SubmitStagingBuffer(int index)
 		.commandBufferCount = 1,
 		.pCommandBuffers = &vk_stagingBuffers[index].cmdBuffer};
 
-	VK_VERIFY(vkQueueSubmit(vk_device.gfxQueue, 1, &submitInfo, vk_stagingBuffers[index].fence));
+	VK_VERIFY(QVk_QueueSubmit(vk_device.gfxQueue, 1, &submitInfo, vk_stagingBuffers[index].fence));
 
 	vk_stagingBuffers[index].submitted = true;
 	vk_activeStagingBuffer = (vk_activeStagingBuffer + 1) % NUM_DYNBUFFERS;
@@ -2045,6 +2110,8 @@ QVk_Shutdown(void)
 			vkDestroyDevice(vk_device.logical, NULL);
 		}
 
+		QVk_DestroyQueueLock(); /* optech2 */
+
 		if (vk_surface != VK_NULL_HANDLE)
 		{
 			vkDestroySurfaceKHR(vk_instance, vk_surface, NULL);
@@ -2094,7 +2161,7 @@ QVk_WaitAndShutdownAll(void)
 
 	if (vk_device.logical != VK_NULL_HANDLE)
 	{
-		vkDeviceWaitIdle(vk_device.logical);
+		QVk_DeviceWaitIdle();
 	}
 
 	Mod_FreeAll();
@@ -2731,7 +2798,7 @@ QVk_EndFrame(qboolean force)
 		.commandBufferCount = 1,
 		.pCommandBuffers = &vk_commandbuffers[vk_activeBufferIdx]};
 
-	VK_VERIFY(vkQueueSubmit(vk_device.gfxQueue, 1, &submitInfo, vk_fences[vk_activeBufferIdx]));
+	VK_VERIFY(QVk_QueueSubmit(vk_device.gfxQueue, 1, &submitInfo, vk_fences[vk_activeBufferIdx]));
 
 	// present
 	VkPresentInfoKHR presentInfo = {
@@ -2744,7 +2811,9 @@ QVk_EndFrame(qboolean force)
 		.pResults = NULL};
 
 	QVk_AntiLag(true); /* optech2: Anti-Lag 2 present marker */
+	QVk_LockQueue(); /* optech2 */
 	VkResult renderResult = vkQueuePresentKHR(vk_device.presentQueue, &presentInfo);
+	QVk_UnlockQueue();
 
 	// for VK_OUT_OF_DATE_KHR and VK_SUBOPTIMAL_KHR it'd be fine to just rebuild the swapchain but let's take the easy way out and restart video system
 	if (renderResult == VK_ERROR_OUT_OF_DATE_KHR || renderResult == VK_SUBOPTIMAL_KHR || renderResult == VK_ERROR_SURFACE_LOST_KHR)
@@ -2854,7 +2923,7 @@ qboolean
 QVk_RecreateSwapchain()
 {
 	VkResult result = VK_SUCCESS;
-	vkDeviceWaitIdle(vk_device.logical);
+	QVk_DeviceWaitIdle();
 
 	DestroyFramebuffers();
 	DestroyImageViews();

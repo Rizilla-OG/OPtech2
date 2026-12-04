@@ -58,6 +58,12 @@ typedef struct
 	int gfxFamilyIndex;
 	int presentFamilyIndex;
 	int transferFamilyIndex;
+	/* optech2: two more queues for AMD's FSR 3 frame generation swapchain (its
+	   presenting and image acquiring threads), -1 when the GPU has no room */
+	int framegenFamilyIndex;
+	uint32_t framegenFirstQueue; /* their indices in that family: this one and the next */
+	VkQueue framegenPresentQueue;
+	VkQueue framegenAcquireQueue;
 	qboolean screenshotSupported;
 	qboolean antiLag; /* optech2: VK_AMD_anti_lag is on (AMD Anti-Lag 2) */
 } qvkdevice_t;
@@ -279,6 +285,15 @@ const VkDescriptorSet *QVk_MotionRun(void);
 const VkDescriptorSet *QVk_MotionSet(void);
 qboolean QVk_MotionView(VkViewport *viewport);
 qboolean QVk_MotionContinues(void);
+/* optech2: one lock for the graphics queue: AMD's frame generation swapchain
+   submits to it from its own threads too (vk_common.c) */
+void QVk_CreateQueueLock(void);
+void QVk_DestroyQueueLock(void);
+void QVk_LockQueue(void);
+void QVk_UnlockQueue(void);
+VkResult QVk_QueueSubmit(VkQueue queue, uint32_t submitCount, const VkSubmitInfo *submits, VkFence fence);
+void QVk_DeviceWaitIdle(void);
+
 /* optech2: FSR 3 upscaling (vk_fsr3.c, M3.5) */
 qboolean QVk_Fsr3Wanted(void);
 qboolean QVk_Fsr3Active(void);

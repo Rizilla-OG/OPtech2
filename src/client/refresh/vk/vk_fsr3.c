@@ -94,7 +94,7 @@ Fsr3Destroy(void)
 {
 	if (fsr3_created || (fsr3_output.resource.image != VK_NULL_HANDLE))
 	{
-		vkDeviceWaitIdle(vk_device.logical); /* frames in flight use them */
+		QVk_DeviceWaitIdle(); /* frames in flight use them */
 	}
 
 	Fsr3Glue_Destroy();
@@ -173,7 +173,7 @@ Fsr3DepthView(const qvktexture_t *depth)
 
 	if (fsr3_depthView != VK_NULL_HANDLE)
 	{
-		vkDeviceWaitIdle(vk_device.logical);
+		QVk_DeviceWaitIdle();
 		vkDestroyImageView(vk_device.logical, fsr3_depthView, NULL);
 		fsr3_depthView = VK_NULL_HANDLE;
 	}

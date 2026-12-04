@@ -1061,7 +1061,7 @@ RE_RenderView(const refdef_t *fd)
 	/* added for compatibility sake with OpenGL implementation - don't use it! */
 	if (vk_finish->value)
 	{
-		vkDeviceWaitIdle(vk_device.logical);
+		QVk_DeviceWaitIdle();
 	}
 
 	R_SetupFrame();
