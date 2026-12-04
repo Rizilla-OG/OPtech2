@@ -7,6 +7,13 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ## Not released yet
 
+### 2026-12-03
+
+- **Player models on re-release game libraries draw again.** A re-release game's "this client's model" number
+  (255) went out as an ordinary model slot, so the stand-in the camera leaves where you stood at a unit's end
+  (Quake 64's end scenes), other players in co-op and their bodies drew as the missing-model diamond. The server
+  now turns it into the engine's own player-model number.
+
 ### 2026-12-02
 
 - **Items are rigid bodies too.** With `g_physics`, weapons, ammo, health, armour, powerups and keys tumble out
