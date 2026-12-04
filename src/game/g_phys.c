@@ -1283,10 +1283,14 @@ G_PhysicsItem(edict_t *ent, qboolean still)
 void
 G_PhysicsShotPush(const vec3_t start, const vec3_t end, float speed)
 {
-	enum { MAX_LIST = 64, MAX_PUSHED = 16 };
+	enum
+	{
+		MAX_LIST = 64,
+		MAX_SHOVED = 16
+	};
 	const float chunk = 512, pad = 32;
-	edict_t *list[MAX_LIST], *pushed[MAX_PUSHED];
-	int num_pushed = 0;
+	edict_t *list[MAX_LIST], *shoved[MAX_SHOVED];
+	int num_shoved = 0;
 	vec3_t dir;
 	float length, from;
 
@@ -1304,7 +1308,7 @@ G_PhysicsShotPush(const vec3_t start, const vec3_t end, float speed)
 		return;
 	}
 
-	for (from = 0; (from < length) && (num_pushed < MAX_PUSHED); from += chunk)
+	for (from = 0; (from < length) && (num_shoved < MAX_SHOVED); from += chunk)
 	{
 		vec3_t a, b, mins, maxs;
 		int count, i, n;
@@ -1320,7 +1324,7 @@ G_PhysicsShotPush(const vec3_t start, const vec3_t end, float speed)
 
 		count = gi.BoxEdicts(mins, maxs, list, MAX_LIST, AREA_TRIGGERS);
 
-		for (n = 0; (n < count) && (num_pushed < MAX_PUSHED); n++)
+		for (n = 0; (n < count) && (num_shoved < MAX_SHOVED); n++)
 		{
 			edict_t *e = list[n];
 			vec3_t middle, nearest, offset, miss;
@@ -1332,17 +1336,17 @@ G_PhysicsShotPush(const vec3_t start, const vec3_t end, float speed)
 				continue;
 			}
 
-			for (k = 0; k < num_pushed; k++)
+			for (k = 0; k < num_shoved; k++)
 			{
-				if (pushed[k] == e)
+				if (shoved[k] == e)
 				{
 					break;
 				}
 			}
 
-			if (k < num_pushed)
+			if (k < num_shoved)
 			{
-				continue; /* already pushed from the last chunk */
+				continue; /* already shoved from the last chunk */
 			}
 
 			G_PhysicsRotate(e->s.angles, e->phys_offset, offset);
@@ -1358,7 +1362,7 @@ G_PhysicsShotPush(const vec3_t start, const vec3_t end, float speed)
 			}
 
 			G_PhysicsPush(e, nearest, dir, speed);
-			pushed[num_pushed++] = e;
+			shoved[num_shoved++] = e;
 		}
 	}
 }
@@ -1503,12 +1507,13 @@ SV_Physics_Rigid(edict_t *ent)
 	}
 
 	/* optech2: a loose item's touch box covers the model as it lies (a long
-	   gun flat on the floor sticks out of the stock box) plus a step's margin,
+	   gun flat on the floor sticks out of the stock box), never smaller than
+	   the stock box (so small items aren't grabbed from farther than before),
 	   and reaches as high as a hovering item's did, so walking onto any part of
 	   it picks it up */
 	if (ent->item && !ent->phys_solid && (ent->solid == SOLID_TRIGGER) && !asleep)
 	{
-		const float margin = 12;
+		const float margin = 12; /* height only: a bobbing item rose this much */
 		vec3_t reach = {0, 0, 0};
 		int i, j;
 
@@ -1527,8 +1532,8 @@ SV_Physics_Rigid(edict_t *ent)
 
 		for (i = 0; i < 2; i++)
 		{
-			ent->mins[i] = offset[i] - Q_max(reach[i] + margin, 15);
-			ent->maxs[i] = offset[i] + Q_max(reach[i] + margin, 15);
+			ent->mins[i] = offset[i] - Q_max(reach[i], 15);
+			ent->maxs[i] = offset[i] + Q_max(reach[i], 15);
 		}
 
 		ent->mins[2] = offset[2] - reach[2] - 4;
