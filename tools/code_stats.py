@@ -15,7 +15,8 @@ from pathlib import Path
 
 REPO_DIR = Path(__file__).resolve().parent.parent
 UPSTREAM = "511b7b0e2"  # Yamagi Quake II Remaster, the commit we forked from
-BUNDLED = ["src/common/physics/jolt", "src/common/nav/recast", "src/game/lua", "src/client/editor/imgui"]
+BUNDLED = ["src/common/physics/jolt", "src/common/nav/recast", "src/game/lua", "src/client/editor/imgui",
+           "src/client/refresh/vk/fsr3"]
 
 
 def added_removed(revision, paths):
@@ -38,8 +39,8 @@ def main():
         ("Our C/C++ engine and game code", ["src/*.c", "src/*.h", "src/*.cpp", *excluded]),
         ("Re-release client game code, brought in and adapted", ["src/game/rerelease"]),
         ("Tests and tools", ["tests", "tools"]),
-        ("Docs in the repo (CHANGES, mods/*.md, README)", ["*.md"]),
-        ("Bundled libraries (Jolt, Recast/Detour, Lua, Dear ImGui)", BUNDLED),
+        ("Docs in the repo (CHANGES, mods/*.md, README)", ["*.md", *excluded]),
+        ("Bundled libraries (Jolt, Recast/Detour, Lua, Dear ImGui, AMD FidelityFX SDK)", BUNDLED),
         ("Everything", ["."]),
     ]
     date = subprocess.run(["git", "log", "-1", "--format=%ad", "--date=short", revision], cwd=REPO_DIR,
