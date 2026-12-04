@@ -9,6 +9,9 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-04
 
+- **Escape opens the menu again in re-release games.** The re-release game sets layout flags that are not
+  windows (hide HUD, hide crosshair, intermission); any of them made Escape send `putaway` instead of opening
+  the menu. Only the layout, inventory and help flags count as an open window now.
 - **The FSR upscaler is now FSR 3.1 (Vulkan, `r_upscaler 2`).** AMD's FidelityFX SDK 1.1.4 FSR 3 replaces the
   older FSR 2.2: same setting, AMD's newer upscaler, and it shares one AMD library with the frame generation to
   come. The video menu's upscaler choice now reads "AMD FSR 3". Its shaders are made by `tools/gen_fsr3_shaders.sh`
