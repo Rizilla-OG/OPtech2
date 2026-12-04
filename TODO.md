@@ -244,6 +244,9 @@ two frames in flight, dynamic uniform offsets, present-mode choice.
     `VkPresentInfoKHR-pImageIndices-01430`; none without it. Looks like the layer's own acquire, not ours.
   - riz's `lsfg-vk` layer fails to load (no `vkGetInstanceProcAddr`, the loader skips it): harmless.
   - riz to feel it in real play (input latency, pacing at his refresh rate).
+- **Render scale up to 2x (M3.5, riz 2026-12-04).** `r_renderscale` 0.25 to 2 on Vulkan and GL3: above 1 the world
+  images (colour, depth, MSAA, motion vectors, TAA/FSR 2 history) are bigger than the screen, then a good downscale
+  filter; menu slider to 2.
 - In-engine FSR 3 frame generation stays in M3.5 (needs motion vectors, TAA/FSR 2 first).
 
 ## Builds and releases
