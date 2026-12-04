@@ -250,7 +250,8 @@ two frames in flight, dynamic uniform offsets, present-mode choice.
 - **In-engine FSR 3 frame generation done (2026-12-04, `r_framegen`).** Open:
   - HUD-less copy done (2026-12-04). Maybe later: UI in its own image, composited by AMD (saves the copy).
   - Interpolation without the FSR 3 upscaler (an `INTERPOLATION_ONLY` context fed by TAA/native frames).
-  - Anti-Lag 2 together with frame generation: untested; AMD's swapchain does its own pacing.
+  - Anti-Lag 2 together with frame generation runs clean (2026-12-04); latency not measured. AMD's Anti-Lag 2 SDK
+    has frame generation markers (made-up frames flagged) that we don't send yet.
   - riz to feel it in real play (latency, pacing at his refresh rate, VRR).
 
 ## Builds and releases
