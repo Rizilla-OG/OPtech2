@@ -27,6 +27,11 @@ changes were made, with new things first and fixes after. The upstream history i
   stack. The sound restart, gyro calibration and server search popups show again (they drew outside a frame).
   `exec op2.cfg` falls back to `yq2.cfg` as startup does, so "reset defaults" matches. Vulkan frees the frontend's
   lists on `vid_restart`.
+- **Re-release games keep model slot 255 free for brush models too.** A map with 254 or more brush models (doors,
+  lifts, walls) put one in slot 255, which a re-release game reads as "the player's model", so that brush was
+  drawn as a player. Brush models now skip the slot and go on past it, and the client loads models past a gap
+  (it stopped at the first empty slot). New check `rr-models` (the limits map with id's stock re-release game);
+  `cl_configcounts` also prints slot 255.
 - **Version 0.3.5-dev** on the way to the M3.5 release; the how-it-works page shows M3.5's TAA, FSR 3 and frame generation.
 - **Release packages carry every bundled library's license** in `misc/docs/` (AMD FidelityFX SDK and FSR 1, SMAA,
   Dear ImGui, Recast/Detour, Lua; only Jolt's before). The roadmap no longer lists Steam Workshop from the editor

@@ -753,11 +753,18 @@ CL_PrepRefresh(void)
 	CL_PrintInSameLine("Models");
 	SCR_UpdateScreen();
 
-	for (i = 1; i < MAX_MODELS && cl.configstrings[CS_MODELS + i][0]; i++)
+	for (i = 1; i < MAX_MODELS; i++)
 	{
 		const char *name;
 
 		name = cl.configstrings[CS_MODELS + i];
+
+		/* optech2: a gap doesn't end the list (a re-release game keeps slot
+		   255 free, its "player's model"; the brush models go on past it) */
+		if (!name[0])
+		{
+			continue;
+		}
 
 		if (developer->value && name[0] != '*')
 		{

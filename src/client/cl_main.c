@@ -618,6 +618,8 @@ CL_Configcounts_f(void)
 			   "loaded %d highest %d\n",
 		models, models_loaded, highest_model,
 		sounds, sounds_loaded, highest_sound);
+	/* optech2: a re-release game's 255 means the player's model (tests) */
+	Com_Printf("configcounts model255 \"%s\"\n", cl.configstrings[CS_MODELS + 255]);
 }
 
 static void
