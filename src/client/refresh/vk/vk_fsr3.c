@@ -54,6 +54,7 @@ static int fsr3_lastWidth, fsr3_lastHeight; /* the render size of the frame befo
 static Uint64 fsr3_lastTicks;
 static qboolean fsr3_ranLastFrame;
 static qboolean fsr3_ranThisFrame; /* frame generation has this frame to work from */
+static qvktexture_t fsr3_hudless = QVVKTEXTURE_INIT; /* frame generation: the finished view without the HUD */
 
 /* asked for: r_upscaler 2 on a world drawn without vk_pixel_size's big pixels */
 qboolean
@@ -89,6 +90,11 @@ Fsr3DestroyImages(void)
 	if (fsr3_output.resource.image != VK_NULL_HANDLE)
 	{
 		image_destroy(&fsr3_output.resource);
+	}
+
+	if (fsr3_hudless.resource.image != VK_NULL_HANDLE)
+	{
+		image_destroy(&fsr3_hudless.resource);
 	}
 }
 
@@ -137,6 +143,26 @@ Fsr3Create(void)
 
 	/* FSR 3 keeps its output in GENERAL (it writes it as a storage image) */
 	ChangeColorBufferLayout(fsr3_output.resource.image, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
+
+	/* frame generation: a copy of each finished view before the HUD goes on,
+	   so AMD's optical flow and interpolation leave the HUD alone (it needs
+	   swapchain images that can be copied from) */
+	QVVKTEXTURE_CLEAR(fsr3_hudless);
+
+	if (vk_swapchain.framegen && vk_device.screenshotSupported)
+	{
+		if (QVk_CreateImage(width, height, vk_swapchain.format, VK_IMAGE_TILING_OPTIMAL,
+				VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
+				&fsr3_hudless) == VK_SUCCESS)
+		{
+			ChangeColorBufferLayout(fsr3_hudless.resource.image, VK_IMAGE_LAYOUT_UNDEFINED,
+				VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
+		}
+		else
+		{
+			QVVKTEXTURE_CLEAR(fsr3_hudless);
+		}
+	}
 
 	/* optech2: with AMD's swapchain in use, frame generation comes with it */
 	if (!Fsr3Glue_Create(vk_device.physical, vk_device.logical, width, height,
@@ -306,6 +332,14 @@ QVk_Fsr3Run(float cameraNear, float cameraFar, float fovYDegrees)
 	dispatch.fovYRadians = fovYDegrees * (float)M_PI / 180.0f;
 	dispatch.onlyGenerated = r_framegen && (r_framegen->value >= 2.0f); /* r_framegen 2: a test view */
 
+	if (fsr3_hudless.resource.image != VK_NULL_HANDLE)
+	{
+		dispatch.hudless.image = fsr3_hudless.resource.image;
+		dispatch.hudless.width = vk_swapchain.extent.width;
+		dispatch.hudless.height = vk_swapchain.extent.height;
+		dispatch.hudless.format = vk_swapchain.format;
+	}
+
 	/* FSR 3 samples the depth as a shader read-only image */
 	Fsr3Barrier(depth->resource.image, Fsr3DepthAspects(depth->format),
 		VK_IMAGE_LAYOUT_DEPTH_STENCIL_READ_ONLY_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
@@ -378,4 +412,39 @@ QVk_Fsr3EndFrame(void)
 	}
 
 	fsr3_ranThisFrame = false;
+}
+
+/* this frame's view goes to frame generation: copy it before the HUD */
+qboolean
+QVk_Fsr3HudlessWanted(void)
+{
+	return fsr3_ranThisFrame && vk_swapchain.framegen && (fsr3_hudless.resource.image != VK_NULL_HANDLE);
+}
+
+/* between the world drawn onto the swapchain image and the HUD: the image,
+   left in COLOR_ATTACHMENT_OPTIMAL for the UI pass to go on with */
+void
+QVk_Fsr3HudlessCopy(VkImage swapchainImage)
+{
+	const VkImageCopy region = {
+		.srcSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1},
+		.dstSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1},
+		.extent = {vk_swapchain.extent.width, vk_swapchain.extent.height, 1}};
+
+	Fsr3Barrier(swapchainImage, VK_IMAGE_ASPECT_COLOR_BIT, QVk_PresentLayout(), VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+		VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT, VK_ACCESS_TRANSFER_READ_BIT, VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT,
+		VK_PIPELINE_STAGE_TRANSFER_BIT);
+	/* last read by the frame before's frame generation */
+	Fsr3Barrier(fsr3_hudless.resource.image, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL,
+		VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_ACCESS_SHADER_READ_BIT, VK_ACCESS_TRANSFER_WRITE_BIT,
+		VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT);
+	vkCmdCopyImage(vk_activeCmdbuffer, swapchainImage, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+		fsr3_hudless.resource.image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &region);
+	Fsr3Barrier(fsr3_hudless.resource.image, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL,
+		VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL, VK_ACCESS_TRANSFER_WRITE_BIT, VK_ACCESS_SHADER_READ_BIT,
+		VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT);
+	Fsr3Barrier(swapchainImage, VK_IMAGE_ASPECT_COLOR_BIT, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
+		VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_ACCESS_TRANSFER_READ_BIT,
+		VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT, VK_PIPELINE_STAGE_TRANSFER_BIT,
+		VK_PIPELINE_STAGE_COLOR_ATTACHMENT_OUTPUT_BIT);
 }

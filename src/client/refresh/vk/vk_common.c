@@ -549,7 +549,7 @@ DestroyFramebuffers(void)
 					vk_framebuffersWorldDirect[i], NULL);
 			}
 
-			if (vk_framebuffersUiLoad)
+			if (vk_framebuffersUiLoad && (vk_framebuffersUiLoad[i] != VK_NULL_HANDLE))
 			{
 				vkDestroyFramebuffer(vk_device.logical,
 					vk_framebuffersUiLoad[i], NULL);
@@ -587,16 +587,22 @@ CreateFramebuffers(void)
 			vk_swapchain.imageCount * sizeof(VkFramebuffer));
 		YQ2_COM_CHECK_OOM(vk_framebuffersWorldDirect, "malloc()",
 			vk_swapchain.imageCount * sizeof(VkFramebuffer))
-		vk_framebuffersUiLoad = (VkFramebuffer *)malloc(
-			vk_swapchain.imageCount * sizeof(VkFramebuffer));
-		YQ2_COM_CHECK_OOM(vk_framebuffersUiLoad, "malloc()",
-			vk_swapchain.imageCount * sizeof(VkFramebuffer))
 
-		if (!vk_framebuffersWorldDirect || !vk_framebuffersUiLoad)
+		if (!vk_framebuffersWorldDirect)
 		{
 			/* unaware about YQ2_ATTR_NORETURN_FUNCPTR? */
 			return VK_ERROR_OUT_OF_HOST_MEMORY;
 		}
+	}
+
+	/* optech2: the UI load pass is always made (frame generation uses it too) */
+	vk_framebuffersUiLoad = (VkFramebuffer *)calloc(vk_swapchain.imageCount, sizeof(VkFramebuffer));
+	YQ2_COM_CHECK_OOM(vk_framebuffersUiLoad, "calloc()",
+		vk_swapchain.imageCount * sizeof(VkFramebuffer))
+
+	if (!vk_framebuffersUiLoad)
+	{
+		return VK_ERROR_OUT_OF_HOST_MEMORY;
 	}
 
 	VkFramebufferCreateInfo fbCreateInfos[] = {
@@ -645,28 +651,38 @@ CreateFramebuffers(void)
 		if (vk_framebuffersWorldDirect)
 		{
 			VkImageView directAttachments[] = {vk_imageviews[i], vk_depthbuffer.imageView};
-			VkImageView uiLoadAttachments[] = {vk_ui_depthbuffer.imageView, vk_imageviews[i]};
 			VkFramebufferCreateInfo directInfo = fbCreateInfos[RP_WORLD];
-			VkFramebufferCreateInfo uiLoadInfo = fbCreateInfos[RP_UI];
 			VkResult res;
 
 			directInfo.renderPass = vk_renderpassWorldDirect.rp;
 			directInfo.attachmentCount = ARRLEN(directAttachments);
 			directInfo.pAttachments = directAttachments;
-			uiLoadInfo.renderPass = vk_renderpassUiLoad.rp;
-			uiLoadInfo.pAttachments = uiLoadAttachments;
 
 			res = vkCreateFramebuffer(vk_device.logical, &directInfo, NULL,
 				&vk_framebuffersWorldDirect[i]);
-			if (res == VK_SUCCESS)
-			{
-				res = vkCreateFramebuffer(vk_device.logical, &uiLoadInfo, NULL,
-					&vk_framebuffersUiLoad[i]);
-			}
 
 			if (res != VK_SUCCESS)
 			{
 				Com_Printf("%s(): direct framebuffer create error: %s\n",
+					__func__, QVk_GetError(res));
+				DestroyFramebuffers();
+				return res;
+			}
+		}
+
+		{
+			VkFramebufferCreateInfo uiLoadInfo = fbCreateInfos[RP_UI];
+			VkResult res;
+
+			uiLoadInfo.renderPass = vk_renderpassUiLoad.rp;
+			uiLoadInfo.pAttachments = uiAttachments;
+
+			res = vkCreateFramebuffer(vk_device.logical, &uiLoadInfo, NULL,
+				&vk_framebuffersUiLoad[i]);
+
+			if (res != VK_SUCCESS)
+			{
+				Com_Printf("%s(): UI load framebuffer create error: %s\n",
 					__func__, QVk_GetError(res));
 				DestroyFramebuffers();
 				return res;
@@ -938,9 +954,7 @@ CreateRenderpasses(void)
 	if (!msaaEnabled && !QVk_WorldIsHdr())
 	{
 		VkAttachmentDescription directAttachments[2];
-		VkAttachmentDescription uiLoadAttachments[2];
 		VkRenderPassCreateInfo directCreateInfo = rpCreateInfos[RP_WORLD];
-		VkRenderPassCreateInfo uiLoadCreateInfo = rpCreateInfos[RP_UI];
 		VkResult res;
 
 		directAttachments[0] = worldAttachments[0];
@@ -961,6 +975,18 @@ CreateRenderpasses(void)
 			return res;
 		}
 
+		QVk_DebugSetObjectName((uint64_t)vk_renderpassWorldDirect.rp,
+			VK_OBJECT_TYPE_RENDER_PASS, "Render Pass: RP_WORLD (direct)");
+	}
+
+	/* the UI pass again on top of what's in the swapchain image: after a
+	   world drawn straight into it, and (optech2) after FSR 3 frame
+	   generation took a copy of the image without the HUD */
+	{
+		VkAttachmentDescription uiLoadAttachments[2];
+		VkRenderPassCreateInfo uiLoadCreateInfo = rpCreateInfos[RP_UI];
+		VkResult res;
+
 		uiLoadAttachments[0] = uiAttachments[0];
 		uiLoadAttachments[1] = uiAttachments[1];
 		uiLoadAttachments[1].loadOp = VK_ATTACHMENT_LOAD_OP_LOAD;
@@ -977,10 +1003,8 @@ CreateRenderpasses(void)
 			return res;
 		}
 
-		QVk_DebugSetObjectName((uint64_t)vk_renderpassWorldDirect.rp,
-			VK_OBJECT_TYPE_RENDER_PASS, "Render Pass: RP_WORLD (direct)");
 		QVk_DebugSetObjectName((uint64_t)vk_renderpassUiLoad.rp,
-			VK_OBJECT_TYPE_RENDER_PASS, "Render Pass: RP_UI (direct)");
+			VK_OBJECT_TYPE_RENDER_PASS, "Render Pass: RP_UI (load)");
 	}
 
 	return VK_SUCCESS;
@@ -2835,12 +2859,10 @@ QVk_EndFrame(qboolean force)
 
 	QVk_Fsr3EndFrame(); /* optech2: frame generation on or off for this present */
 
-	/* optech2: AMD's frame generation swapchain keeps working on the image
-	   after present: read a screenshot out before it */
-	if (vk_swapchain.framegen)
-	{
-		Vk_CapturePendingScreenShot();
-	}
+	/* optech2: a screenshot is read out before present: after it the image
+	   is the presentation engine's (a validation error), and AMD's frame
+	   generation swapchain keeps working on it */
+	Vk_CapturePendingScreenShot();
 
 	QVk_AntiLag(true); /* optech2: Anti-Lag 2 present marker */
 	VkResult renderResult = QVk_QueuePresent(&presentInfo); /* optech2: locked, or AMD's */
@@ -2947,6 +2969,28 @@ QVk_BeginRenderpass(qvkrenderpasstype_t rpType)
 
 	vkCmdBeginRenderPass(vk_commandbuffers[vk_activeBufferIdx], &renderBeginInfo[rpType], VK_SUBPASS_CONTENTS_INLINE);
 	vk_state.current_renderpass = rpType;
+}
+
+/* optech2: the UI pass begun again on what the swapchain image already
+   holds (its layout COLOR_ATTACHMENT_OPTIMAL), after it was ended mid-way */
+void
+QVk_ResumeUiRenderpass(void)
+{
+	const VkClearValue clearValues[2] = {
+		{.depthStencil = {1.f, 0}},
+		{.color = {.float32 = {0.f, .0f, .0f, 1.f}}},
+	};
+	const VkRenderPassBeginInfo beginInfo = {
+		.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,
+		.renderPass = vk_renderpassUiLoad.rp,
+		.framebuffer = vk_framebuffersUiLoad[vk_imageIndex],
+		.renderArea.offset = {0, 0},
+		.renderArea.extent = vk_swapchain.extent,
+		.clearValueCount = ARRLEN(clearValues),
+		.pClearValues = clearValues};
+
+	vkCmdBeginRenderPass(vk_commandbuffers[vk_activeBufferIdx], &beginInfo, VK_SUBPASS_CONTENTS_INLINE);
+	vk_state.current_renderpass = RP_UI;
 }
 
 qboolean

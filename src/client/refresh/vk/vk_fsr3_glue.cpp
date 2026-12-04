@@ -57,8 +57,11 @@ Fsr3FramegenCallback(const FfxFrameGenerationDispatchDescription *description, v
 }
 
 /* tell AMD's swapchain whether to put a generated frame before this one */
+static FfxResource Fsr3Texture(const fsr3_glue_image_t *image, VkImageUsageFlags usage, const wchar_t *name,
+	FfxResourceStates state);
+
 static void
-Fsr3ConfigureFramegen(bool enabled, uint64_t frameId, bool onlyGenerated)
+Fsr3ConfigureFramegen(bool enabled, uint64_t frameId, bool onlyGenerated, const fsr3_glue_image_t *hudless = nullptr)
 {
 	FfxFrameGenerationConfig config = {};
 
@@ -72,6 +75,14 @@ Fsr3ConfigureFramegen(bool enabled, uint64_t frameId, bool onlyGenerated)
 	config.frameGenerationCallback = Fsr3FramegenCallback;
 	config.frameID = frameId;
 	config.onlyPresentInterpolated = onlyGenerated;
+
+	if (hudless && hudless->image)
+	{
+		config.HUDLessColor = Fsr3Texture(hudless,
+			VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
+			L"FSR3_HUDLessColor", FFX_RESOURCE_STATE_PIXEL_COMPUTE_READ);
+	}
+
 	ffxFsr3ConfigureFrameGeneration(&fsr3_context, &config);
 	fsr3_framegenEnabled = enabled;
 }
@@ -254,7 +265,7 @@ Fsr3Glue_Dispatch(VkCommandBuffer commandBuffer, const fsr3_glue_dispatch_t *dis
 		prepare.cameraFovAngleVertical = description.cameraFovAngleVertical;
 		prepare.frameID = description.frameID;
 		ffxFsr3ContextDispatchFrameGenerationPrepare(&fsr3_context, &prepare);
-		Fsr3ConfigureFramegen(true, description.frameID, dispatch->onlyGenerated != 0);
+		Fsr3ConfigureFramegen(true, description.frameID, dispatch->onlyGenerated != 0, &dispatch->hudless);
 	}
 
 	fsr3_frameId++;

@@ -1260,6 +1260,15 @@ R_SetVulkan2D(const VkViewport *viewport, const VkRect2D *scissor)
 		QVk_BindPipeline(&vk_postprocessPipeline);
 		vkCmdDraw(vk_activeCmdbuffer, 3, 1, 0, 0);
 		vk_num2Ddraws++;
+
+		/* optech2: FSR 3 frame generation gets the finished view without the
+		   HUD: the UI pass stops here for a copy, then goes on over it */
+		if (QVk_Fsr3HudlessWanted())
+		{
+			vkCmdEndRenderPass(vk_activeCmdbuffer);
+			QVk_Fsr3HudlessCopy(vk_swapchain.images[vk_imageIndex]);
+			QVk_ResumeUiRenderpass();
+		}
 	}
 }
 
@@ -1678,8 +1687,7 @@ RE_EndFrame(void)
 		QVk_Draw2DCallsRender();
 	}
 
-	QVk_EndFrame(false);
-	Vk_CapturePendingScreenShot();
+	QVk_EndFrame(false); /* optech2: takes a pending screenshot before its present */
 
 	// world has not rendered yet
 	world_rendered = false;

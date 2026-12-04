@@ -43,6 +43,7 @@ extern "C"
 	typedef struct fsr3_glue_dispatch_s
 	{
 		fsr3_glue_image_t color, depth, motion, output;
+		fsr3_glue_image_t hudless; /* frame generation: the view without the HUD (image NULL: none) */
 		uint32_t renderWidth FSR3_GLUE_ZERO;
 		uint32_t renderHeight FSR3_GLUE_ZERO;
 		float jitterX FSR3_GLUE_ZERO; /* in render pixels */

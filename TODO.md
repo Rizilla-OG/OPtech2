@@ -248,11 +248,9 @@ two frames in flight, dynamic uniform offsets, present-mode choice.
   images (colour, depth, MSAA, motion vectors, TAA/FSR 3 history) are bigger than the screen, then a good downscale
   filter; menu slider to 2.
 - **In-engine FSR 3 frame generation done (2026-12-04, `r_framegen`).** Open:
-  - HUD-less colour for AMD (copy the image before RP_UI, pass as `HUDLessColor`) so the optical flow ignores the
-    HUD; generated frames look fine without it so far. Maybe later: UI in its own image, composited by AMD.
+  - HUD-less copy done (2026-12-04). Maybe later: UI in its own image, composited by AMD (saves the copy).
   - Interpolation without the FSR 3 upscaler (an `INTERPOLATION_ONLY` context fed by TAA/native frames).
   - Anti-Lag 2 together with frame generation: untested; AMD's swapchain does its own pacing.
-  - A faint ghost at the gun's edges in generated frames (gun motion vectors); riz to judge in play.
   - riz to feel it in real play (latency, pacing at his refresh rate, VRR).
 
 ## Builds and releases

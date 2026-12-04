@@ -298,6 +298,9 @@ void QVk_DeviceWaitIdle(void);
 /* optech2: the swapchain calls, through AMD's frame generation swapchain while
    it's in use (vk_swapchain.c) */
 void QVk_DestroySwapchain(VkSwapchainKHR swapchain, qboolean framegen);
+void QVk_ResumeUiRenderpass(void); /* optech2 */
+qboolean QVk_Fsr3HudlessWanted(void); /* optech2: vk_fsr3.c */
+void QVk_Fsr3HudlessCopy(VkImage swapchainImage);
 VkResult QVk_AcquireNextImage(VkSemaphore semaphore, uint32_t *imageIndex);
 VkResult QVk_QueuePresent(const VkPresentInfoKHR *presentInfo);
 VkImageLayout QVk_PresentLayout(void);

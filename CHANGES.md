@@ -31,6 +31,14 @@ changes were made, with new things first and fixes after. The upstream history i
   width of 0, its wait for presents racing its own present thread. Checked under validation on base1 and the stress
   map, and the Windows build under Wine.
 
+- **FSR 3 frame generation leaves the HUD alone.** AMD now gets a copy of each finished view before the HUD goes
+  on, so its motion estimate and made-up frames see the world only and the HUD is laid over them as drawn (no
+  ghosting at the gun or HUD edges). The UI pass stops for the copy and goes on over the image, using the "load"
+  UI pass that's now always made.
+
+- **Fix: Vulkan screenshots read the image before it's presented.** They were read after present, when the image
+  belongs to the display (a validation error on every screenshot); frame generation already did it this way.
+
 - **Fix: Vulkan validation error from the damage and pickup flash.** It was queued for the world pass but drawn
   after the pass ended, inside the HUD pass with a pipeline made for the world pass. It's now drawn before the world
   pass ends, and a batch of coloured quads never spans two passes.
