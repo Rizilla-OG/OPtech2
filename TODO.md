@@ -236,11 +236,14 @@ two frames in flight, dynamic uniform offsets, present-mode choice.
 
 ## Frame generation (noted 2026-12-01)
 
-- **Check driver-side frame generation on Vulkan.** riz has `afmf-linux` 1.3.1 (community AFMF-style Vulkan layer, from
-  Goverlay; turned on with `AFMF_ENABLE=1`) and `lsfg-vk` in ~/.local/share/vulkan/implicit_layer.d. Check that the
-  layer loads on his RX 6700-series (RDNA2; afmf-linux reportedly targets RDNA3/4), the game runs cleanly, and frame
-  pacing doesn't judder (present modes, `vid_maxfps` caps, Anti-Lag 2 together with it). The roadmap's "nothing that
-  breaks AMD Fluid Motion Frames" was by design, never tested; Windows AFMF (Adrenalin) needs a Windows AMD machine.
+- **Driver-side frame generation checked (2026-12-04): works.** afmf-linux 1.3.1 on riz's RX 6750 XT (RADV): loads
+  (`AFMF_ENABLE=1`; `AFMF_LOG=3` for its log), one generated frame per real frame, about 0.9 ms GPU at 1600x900, and
+  the generated frames are clean (gun, crosshair and HUD steady). Stress map (300 soldiers): uncapped ~157 real fps
+  without it, 120 real + 120 generated with it; capped at 40: 40 real + 40 generated, nothing held back. Open:
+  - With `r_validation 2` the layer causes `VUID-vkAcquireNextImageKHR-semaphore-01779` (10 a run) and one
+    `VkPresentInfoKHR-pImageIndices-01430`; none without it. Looks like the layer's own acquire, not ours.
+  - riz's `lsfg-vk` layer fails to load (no `vkGetInstanceProcAddr`, the loader skips it): harmless.
+  - riz to feel it in real play (input latency, pacing at his refresh rate).
 - In-engine FSR 3 frame generation stays in M3.5 (needs motion vectors, TAA/FSR 2 first).
 
 ## Builds and releases
