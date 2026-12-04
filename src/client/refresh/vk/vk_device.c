@@ -447,6 +447,36 @@ createLogicalDevice()
 		}
 	}
 
+	/* optech2: AMD's frame generation swapchain uses timeline semaphores (core in
+	   Vulkan 1.2); without them it isn't offered */
+	static VkPhysicalDeviceTimelineSemaphoreFeatures timelineFeatures = {
+		.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TIMELINE_SEMAPHORE_FEATURES};
+
+	if (vk_device.framegenFamilyIndex >= 0)
+	{
+		VkPhysicalDeviceTimelineSemaphoreFeatures supported = {
+			.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TIMELINE_SEMAPHORE_FEATURES};
+		VkPhysicalDeviceFeatures2 features2 = {
+			.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2,
+			.pNext = &supported};
+
+		if (vkGetPhysicalDeviceFeatures2 && (vk_device.properties.apiVersion >= VK_API_VERSION_1_2))
+		{
+			vkGetPhysicalDeviceFeatures2(vk_device.physical, &features2);
+		}
+
+		if (supported.timelineSemaphore)
+		{
+			timelineFeatures.timelineSemaphore = VK_TRUE;
+			timelineFeatures.pNext = (void *)featureChain;
+			featureChain = &timelineFeatures;
+		}
+		else
+		{
+			vk_device.framegenFamilyIndex = -1;
+		}
+	}
+
 	VkDeviceCreateInfo deviceCreateInfo = {
 		.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO,
 		.pNext = featureChain,

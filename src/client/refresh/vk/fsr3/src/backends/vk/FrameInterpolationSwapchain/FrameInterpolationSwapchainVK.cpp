@@ -531,6 +531,11 @@ VkResult vkCreateSwapchainFFX(VkDevice                           device,
     return result;
 }
 
+// optech2: the UI composition objects are kept per device and were only freed
+// when another device came along; free them with the swapchain instead
+extern VkDevice s_uiCompositionDevice;
+void releaseUiBlitGpuResources(const VkAllocationCallbacks* pAllocator);
+
 void vkDestroySwapchainFFX(VkDevice device, VkSwapchainKHR swapchain, const VkAllocationCallbacks* pAllocator)
 {
     if (swapchain != VK_NULL_HANDLE)
@@ -538,6 +543,12 @@ void vkDestroySwapchainFFX(VkDevice device, VkSwapchainKHR swapchain, const VkAl
         FrameInterpolationSwapChainVK* pSwapChainVK = reinterpret_cast<FrameInterpolationSwapChainVK*>(swapchain);
         pSwapChainVK->destroySwapchain(device, pAllocator);
         delete pSwapChainVK;
+    }
+
+    if (s_uiCompositionDevice == device)
+    {
+        releaseUiBlitGpuResources(pAllocator);
+        s_uiCompositionDevice = VK_NULL_HANDLE;
     }
 }
 
@@ -1652,6 +1663,9 @@ VkResult FrameInterpolationSwapChainVK::init(const VkSwapchainCreateInfoKHR* pCr
     // create the semaphore for each image to wait on
     for (uint32_t i = 0; i < presentInfo.realSwapchainImageCount; ++i)
     {
+        // optech2: init() made these already; free those first (they leaked)
+        vkDestroySemaphore(presentInfo.device, presentInfo.frameRenderedSemaphores[i], pAllocator);
+        presentInfo.frameRenderedSemaphores[i] = VK_NULL_HANDLE;
         res = createSemaphoreFormat(presentInfo.frameRenderedSemaphores[i], "AMD swapchain image semaphore %d", i);
         EXIT_ON_VKRESULT_NOT_SUCCESS(res);
     }

@@ -60,6 +60,30 @@ extern "C"
 	int Fsr3Glue_JitterPhaseCount(int renderWidth, int displayWidth);
 	void Fsr3Glue_JitterOffset(float *x, float *y, int index, int phaseCount);
 
+	/* the queues AMD's frame generation swapchain uses: our graphics queue (its
+	   submits there go through submit, which takes our queue lock) and two
+	   spare ones of its own */
+	typedef VkResult (*fsr3_glue_submit_t)(uint32_t submitCount, const VkSubmitInfo *submits, VkFence fence);
+
+	typedef struct fsr3_glue_queues_s
+	{
+		VkQueue gameQueue FSR3_GLUE_ZERO;
+		uint32_t gameFamily FSR3_GLUE_ZERO;
+		fsr3_glue_submit_t submit FSR3_GLUE_ZERO;
+		VkQueue presentQueue FSR3_GLUE_ZERO;
+		VkQueue acquireQueue FSR3_GLUE_ZERO;
+		uint32_t spareFamily FSR3_GLUE_ZERO;
+	} fsr3_glue_queues_t;
+
+	/* AMD's frame generation swapchain, in place of the five Vulkan calls */
+	VkResult Fsr3Glue_CreateSwapchain(VkPhysicalDevice physicalDevice, VkDevice device,
+		const VkSwapchainCreateInfoKHR *createInfo, const fsr3_glue_queues_t *queues, VkSwapchainKHR *swapchain);
+	void Fsr3Glue_DestroySwapchain(VkDevice device, VkSwapchainKHR swapchain);
+	VkResult Fsr3Glue_GetSwapchainImages(VkDevice device, VkSwapchainKHR swapchain, uint32_t *count, VkImage *images);
+	VkResult Fsr3Glue_AcquireNextImage(VkDevice device, VkSwapchainKHR swapchain, uint64_t timeout,
+		VkSemaphore semaphore, uint32_t *imageIndex);
+	VkResult Fsr3Glue_QueuePresent(VkQueue queue, const VkPresentInfoKHR *presentInfo);
+
 #ifdef __cplusplus
 }
 #endif

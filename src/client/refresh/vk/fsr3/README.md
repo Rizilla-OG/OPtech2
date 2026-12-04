@@ -21,3 +21,7 @@ frame interpolation, optical flow, SPD).
   - `src/backends/vk/ffx_vk.cpp`: its scratch arrays laid out on 32-byte steps (`EffectContext` is `alignas(32)` and
     GCC uses aligned SSE stores on it; MSVC does not); falls back to the core `vkGetBufferMemoryRequirements2` (Vulkan 1.1) when the
     KHR name isn't loaded; barriers on a depth+stencil image name the stencil aspect too.
+  - `FrameInterpolationSwapchainVK.cpp`: frees the first set of frame semaphores before making them again (they
+    leaked); frees the UI composition objects with the swapchain (they were kept until another device came).
+  - `FrameInterpolationSwapchainVK_UiComposition.cpp`, `_DebugPacing.cpp`: line width 1 (0 is invalid without the
+    wide lines feature); no `vkFreeDescriptorSets` on a pool made without the flag for it.

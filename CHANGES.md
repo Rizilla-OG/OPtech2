@@ -20,7 +20,9 @@ changes were made, with new things first and fixes after. The upstream history i
   interpolation, optical flow, AMD's frame generation swapchain; MIT) is in the source and builds on Linux, with its
   shaders made once with AMD's shader tool under Wine (`tools/gen_fsr3_shaders.sh`). The Vulkan renderer now also
   takes two spare queues for it where the GPU has them (the console says which at start) and guards its graphics
-  queue with a lock, as AMD's swapchain uses it from its own threads. Not switched on yet.
+  queue with a lock, as AMD's swapchain uses it from its own threads. `r_framegen 1` (after `vid_restart`) already
+  puts AMD's swapchain in place of Vulkan's; it passes our frames through unchanged until the generation itself is
+  hooked up. It needs timeline semaphores (Vulkan 1.2) and the spare queues, and falls back to Vulkan's swapchain.
 
 ### 2026-12-03
 

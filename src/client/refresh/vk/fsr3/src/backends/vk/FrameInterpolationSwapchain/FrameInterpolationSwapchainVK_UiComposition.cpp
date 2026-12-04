@@ -53,9 +53,14 @@ VkFramebuffer         s_uiCompositionFramebuffers[c_uiCompositionRingBufferSize]
 
 void releaseUiBlitGpuResources(const VkAllocationCallbacks* pAllocator)
 {
+    // optech2: nothing made yet (or already released)
+    if (s_uiCompositionDevice == VK_NULL_HANDLE)
+        return;
+
     for (uint32_t i = 0; i < _countof(s_uiCompositionDescriptorSets); ++i)
     {
-        vkFreeDescriptorSets(s_uiCompositionDevice, s_uiCompositionDescriptorPool, 1, &s_uiCompositionDescriptorSets[i]);
+        // optech2: no vkFreeDescriptorSets: the pool lacks FREE_DESCRIPTOR_SET_BIT;
+        // destroying it below frees them
         s_uiCompositionDescriptorSets[i] = VK_NULL_HANDLE;
     }
 
@@ -242,7 +247,7 @@ VkResult CreateUiCompositionPipeline(VkDevice device, VkFormat fmt, const VkAllo
         rasterizationStateCreateInfo.depthBiasConstantFactor                = 0.0f;
         rasterizationStateCreateInfo.depthBiasClamp                         = 0.0f;
         rasterizationStateCreateInfo.depthBiasSlopeFactor                   = 0.0f;
-        rasterizationStateCreateInfo.lineWidth                              = 0.0f;
+        rasterizationStateCreateInfo.lineWidth                              = 1.0f; // optech2: must be 1 without the wideLines feature
 
         VkPipelineDepthStencilStateCreateInfo depthStencilStateCreateInfo = {};
         depthStencilStateCreateInfo.sType                                 = VK_STRUCTURE_TYPE_PIPELINE_DEPTH_STENCIL_STATE_CREATE_INFO;

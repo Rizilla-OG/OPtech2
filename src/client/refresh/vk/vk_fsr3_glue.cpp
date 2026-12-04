@@ -200,3 +200,69 @@ Fsr3Glue_JitterOffset(float *x, float *y, int index, int phaseCount)
 		*x = *y = 0.0f;
 	}
 }
+
+/* AMD's frame generation swapchain: it presents on its own queue and thread,
+   and puts the generated frames between ours */
+static FfxSwapchainReplacementFunctions fsr3_swapchainFunctions;
+static bool fsr3_haveSwapchainFunctions = false;
+
+extern "C" VkResult
+Fsr3Glue_CreateSwapchain(VkPhysicalDevice physicalDevice, VkDevice device, const VkSwapchainCreateInfoKHR *createInfo,
+	const fsr3_glue_queues_t *queues, VkSwapchainKHR *swapchain)
+{
+	VkFrameInterpolationInfoFFX info = {};
+
+	if (!fsr3_haveSwapchainFunctions)
+	{
+		if (ffxGetSwapchainReplacementFunctionsVK(reinterpret_cast<FfxDevice>(device), &fsr3_swapchainFunctions) !=
+			FFX_OK)
+		{
+			return VK_ERROR_INITIALIZATION_FAILED;
+		}
+
+		fsr3_haveSwapchainFunctions = true;
+	}
+
+	info.physicalDevice = physicalDevice;
+	info.device = device;
+	info.gameQueue.queue = queues->gameQueue;
+	info.gameQueue.familyIndex = queues->gameFamily;
+	info.gameQueue.submitFunc = queues->submit;
+	/* no async compute: interpolation runs on the game queue */
+	info.presentQueue.queue = queues->presentQueue;
+	info.presentQueue.familyIndex = queues->spareFamily;
+	info.imageAcquireQueue.queue = queues->acquireQueue;
+	info.imageAcquireQueue.familyIndex = queues->spareFamily;
+	info.compositionMode = VK_COMPOSITION_MODE_NOT_FORCED_FFX;
+
+	return fsr3_swapchainFunctions.createSwapchainFFX(device, createInfo, nullptr, swapchain, &info);
+}
+
+extern "C" void
+Fsr3Glue_DestroySwapchain(VkDevice device, VkSwapchainKHR swapchain)
+{
+	if (fsr3_haveSwapchainFunctions)
+	{
+		fsr3_swapchainFunctions.destroySwapchainKHR(device, swapchain, nullptr);
+	}
+}
+
+extern "C" VkResult
+Fsr3Glue_GetSwapchainImages(VkDevice device, VkSwapchainKHR swapchain, uint32_t *count, VkImage *images)
+{
+	return fsr3_swapchainFunctions.getSwapchainImagesKHR(device, swapchain, count, images);
+}
+
+extern "C" VkResult
+Fsr3Glue_AcquireNextImage(VkDevice device, VkSwapchainKHR swapchain, uint64_t timeout, VkSemaphore semaphore,
+	uint32_t *imageIndex)
+{
+	return fsr3_swapchainFunctions.acquireNextImageKHR(device, swapchain, timeout, semaphore, VK_NULL_HANDLE,
+		imageIndex);
+}
+
+extern "C" VkResult
+Fsr3Glue_QueuePresent(VkQueue queue, const VkPresentInfoKHR *presentInfo)
+{
+	return fsr3_swapchainFunctions.queuePresentKHR(queue, presentInfo);
+}

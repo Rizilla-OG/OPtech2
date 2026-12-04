@@ -806,7 +806,7 @@ CreateRenderpasses(void)
 			.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE,
 			.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE,
 			.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED,
-			.finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR}};
+			.finalLayout = QVk_PresentLayout()}}; /* optech2: AMD's frame generation swapchain wants another */
 
 	// UI renderpass writes to depth (for player model in setup screen) and outputs to swapchain
 	VkAttachmentReference uiAttachmentRefs[] = {
@@ -2081,7 +2081,7 @@ QVk_Shutdown(void)
 
 		if (vk_swapchain.sc != VK_NULL_HANDLE)
 		{
-			vkDestroySwapchainKHR(vk_device.logical, vk_swapchain.sc, NULL);
+			QVk_DestroySwapchain(vk_swapchain.sc, vk_swapchain.framegen); /* optech2 */
 			free(vk_swapchain.images);
 			vk_swapchain.sc = VK_NULL_HANDLE;
 			vk_swapchain.images = NULL;
@@ -2709,8 +2709,7 @@ QVk_BeginFrame(const VkViewport *viewport, const VkRect2D *scissor)
 
 	ReleaseSwapBuffers();
 
-	VkResult result = vkAcquireNextImageKHR(vk_device.logical, vk_swapchain.sc, 500000000 /* 0.5 sec */,
-		vk_imageAvailableSemaphores[vk_imageSemaphoreIdx], VK_NULL_HANDLE, &vk_imageIndex);
+	VkResult result = QVk_AcquireNextImage(vk_imageAvailableSemaphores[vk_imageSemaphoreIdx], &vk_imageIndex); /* optech2 */
 	if (result == VK_ERROR_OUT_OF_DATE_KHR || result == VK_SUBOPTIMAL_KHR || result == VK_ERROR_SURFACE_LOST_KHR || result == VK_TIMEOUT)
 	{
 		vk_recreateSwapchainNeeded = true;
@@ -2811,9 +2810,7 @@ QVk_EndFrame(qboolean force)
 		.pResults = NULL};
 
 	QVk_AntiLag(true); /* optech2: Anti-Lag 2 present marker */
-	QVk_LockQueue(); /* optech2 */
-	VkResult renderResult = vkQueuePresentKHR(vk_device.presentQueue, &presentInfo);
-	QVk_UnlockQueue();
+	VkResult renderResult = QVk_QueuePresent(&presentInfo); /* optech2: locked, or AMD's */
 
 	// for VK_OUT_OF_DATE_KHR and VK_SUBOPTIMAL_KHR it'd be fine to just rebuild the swapchain but let's take the easy way out and restart video system
 	if (renderResult == VK_ERROR_OUT_OF_DATE_KHR || renderResult == VK_SUBOPTIMAL_KHR || renderResult == VK_ERROR_SURFACE_LOST_KHR)

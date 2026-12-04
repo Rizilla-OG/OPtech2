@@ -77,6 +77,7 @@ typedef struct
 	VkExtent2D extent;
 	VkImage *images;
 	int imageCount;
+	qboolean framegen; /* optech2: AMD's FSR 3 frame generation swapchain (r_framegen) */
 } qvkswapchain_t;
 
 // available sampler types
@@ -293,6 +294,13 @@ void QVk_LockQueue(void);
 void QVk_UnlockQueue(void);
 VkResult QVk_QueueSubmit(VkQueue queue, uint32_t submitCount, const VkSubmitInfo *submits, VkFence fence);
 void QVk_DeviceWaitIdle(void);
+
+/* optech2: the swapchain calls, through AMD's frame generation swapchain while
+   it's in use (vk_swapchain.c) */
+void QVk_DestroySwapchain(VkSwapchainKHR swapchain, qboolean framegen);
+VkResult QVk_AcquireNextImage(VkSemaphore semaphore, uint32_t *imageIndex);
+VkResult QVk_QueuePresent(const VkPresentInfoKHR *presentInfo);
+VkImageLayout QVk_PresentLayout(void);
 
 /* optech2: FSR 3 upscaling (vk_fsr3.c, M3.5) */
 qboolean QVk_Fsr3Wanted(void);

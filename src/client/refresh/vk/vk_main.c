@@ -97,6 +97,7 @@ cvar_t *vk_molten_metalbuffers;
 cvar_t *vk_pixel_size;
 cvar_t *vk_directrender;
 cvar_t *r_hdr; /* optech2: the world drawn in 16-bit float colour (vid_restart) */
+cvar_t *r_framegen; /* optech2: AMD FSR 3 frame generation (Vulkan, vid_restart) */
 static cvar_t *vk_particle_size;
 static cvar_t *vk_particle_att_a;
 static cvar_t *vk_particle_att_b;
@@ -1379,6 +1380,7 @@ R_Register(void)
 	vk_postprocess = ri.Cvar_Get("vk_postprocess", "1", CVAR_ARCHIVE);
 	vk_directrender = ri.Cvar_Get("vk_directrender", "1", CVAR_ARCHIVE);
 	r_hdr = ri.Cvar_Get("r_hdr", "1", CVAR_ARCHIVE); /* optech2 */
+	r_framegen = ri.Cvar_Get("r_framegen", "0", CVAR_ARCHIVE); /* optech2 */
 	vk_texturemode = ri.Cvar_Get("vk_texturemode", "VK_MIPMAP_LINEAR", CVAR_ARCHIVE);
 	vk_lmaptexturemode = ri.Cvar_Get("vk_lmaptexturemode", "VK_MIPMAP_LINEAR", CVAR_ARCHIVE);
 	vk_mip_nearfilter = ri.Cvar_Get("vk_mip_nearfilter", "0", CVAR_ARCHIVE);
@@ -1448,6 +1450,7 @@ R_SetMode(void)
 
 	r_msaa_samples->modified = false;
 	r_hdr->modified = false; /* optech2 */
+	r_framegen->modified = false; /* optech2 */
 	r_clear->modified = false;
 	r_validation->modified = false;
 	vk_mip_nearfilter->modified = false;
