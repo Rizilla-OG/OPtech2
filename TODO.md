@@ -169,7 +169,6 @@ something unfinished; remove an entry in the commit that fixes it.
 - **Cel shading extras (riz, 2026-11-30, later):** paper grain (`r_cel_paper`) and shadow hatching
   (`r_cel_hatching`), each its own on/off setting, on top of the hand-drawn line work.
 
-- **GL3: SMAA doesn't smooth the cel outlines** (they're drawn on top after it; Vulkan draws them first).
 
 
 - **Vulkan's textures look a little sharper than OpenGL 3's** (same views of mgu2m1, after matching their
