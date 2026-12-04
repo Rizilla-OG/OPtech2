@@ -151,10 +151,9 @@ something unfinished; remove an entry in the commit that fixes it.
 - **Video menu, classic look:** the quality page (the longest, 16 rows on OpenGL 3) touches the VIDEO banner
   by a few pixels; its `y` key doesn't move it (find what places it). Disabled sliders' values aren't dimmed in
   the classic look (only choices').
-- **Vulkan validation warnings older than M3** (also in main): VK_EXT_surface_maintenance1 needs its instance
-  extension (VUID-vkCreateDevice-ppEnabledExtensionNames-01387, under gamescope) and the swapchain asks for
-  fewer images than minImageCount (VUID-VkSwapchainCreateInfoKHR-presentMode-02839).
-  Also, under gamescope with screenshots: "layout transition on presentable image ... not acquired" (vkQueueSubmit).
+- **Gamescope validation warning (not ours):** VUID-VkSwapchainCreateInfoKHR-presentMode-02839 under gamescope:
+  its layer reports minImageCount 3 to us while the driver under it (seen by the validation layer) says 4. The
+  other old gamescope warning (01387) and "not acquired" are fixed.
 
 - **Next after the menu look: run the test suite in parallel** (riz, 2026-11-30). The checks are independent;
   3-4 at once (each with its own temporary HOME, build dir and gamescope) should bring a full `--data both` run
@@ -169,10 +168,7 @@ something unfinished; remove an entry in the commit that fixes it.
 - **Cel shading extras (riz, 2026-11-30, later):** paper grain (`r_cel_paper`) and shadow hatching
   (`r_cel_hatching`), each its own on/off setting, on top of the hand-drawn line work.
 
-- **GL3: SMAA doesn't smooth the cel outlines** (they're drawn on top after it; Vulkan draws them first).
 
-- **GL3 particles at a reduced render scale** keep their full pixel size (Vulkan scales them down with
-  the view); scale `gl3_particle_size` by `r_renderscale` when the FBO is smaller.
 
 - **Vulkan's textures look a little sharper than OpenGL 3's** (same views of mgu2m1, after matching their
   brightness on 2026-11-30): compare default texture filtering and anisotropy (`vk_texturemode`,
@@ -263,22 +259,6 @@ two frames in flight, dynamic uniform offsets, present-mode choice.
 - Quake II PSX on Linux runs on our game.so (it ships only a Windows
   `game_x64.dll`); its own game code runs only in the Windows build.
 
-## For M3 preview 2 (code review of m2..m3-preview-1, 2026-12-01)
-
-- **Important:** GL3 particles grow at lower `r_renderscale` (divide point size by GL3_RenderScale, like Vulkan's R_PixelSize).
-- **Important:** `r_vsync 3` without MAILBOX picks IMMEDIATE (tears); `r_vsync 0` without IMMEDIATE/MAILBOX lands on FIFO
-  while RE_IsVsyncActive says off (auto cap aims too high). Map mailbox-missing to FIFO; report the present mode picked.
-- **Important:** effect shader fields leak onto linked models (modelindex2-4) in cl_entities.c: decide inherit or clear.
-- DataMenu_Key: QMF_DISABLED bind/field items still take keys.
-- g_fx_test "" / dead monsters keep net.fx (incl. the through-walls bit).
-- GL3 incomplete post FBO fallback: glViewport uses scaled w/h with no offset.
-- frame.c: vid_maxfps between 0 and 1 no longer clamped (0 = auto); comment still says 1..999.
-- update.c: cl_update_previews is archived with a build-based default (a full release inherits a preview's 1);
-  Update_TagOrder uses strtof (m3.10 < m3.9, comma locales): parse major/minor as integers.
-- SV_WorldText PVS from feet (add viewheight); SV_WorldText/SV_Explosion bypass server demo recording; SV_Explosion's
-  fallback should reject non-explosion types.
-- The moving-beam bug above (suspects: server beam culling by clusternums[0], old_origin overwrite, client lerp).
-
 ## Performance: what the 2026-12-01 bottleneck pass found and left (perf profiles, Vulkan + GL3, 1080p)
 
 Done that day: frame pacer spin margin (about half the CPU at a cap), cvar hash, renderer worker pool (crowded
@@ -295,12 +275,11 @@ debug draw scan. Left, biggest first:
   rebuilds on the CPU at 10 Hz (lightmap layers per style in the shader, as GL3, would end that).
 - **MD5 model conversion on every map load** (Mod_LoadModel_MD5, quaternions, Mod_LoadCmdCompress: about 30% of a
   warm mgu2m1 load). Cache the converted models (as nav caches are).
-- **Image format probing:** each image still tries png/tga/jpg/its own in every loose folder (32k failed opens on
-  mgu2m1). An index of each folder's loose files at start would answer most without a syscall.
+- **Image format probing (most done 2026-12-04):** a map load keeps each loose folder's listing (failed file
+  calls on mgu2m1 33.8k -> 10.6k). The rest happen outside the client's load: menu pictures at start, player models
+  from configstrings, the server's loads. Widening it needs every loose write to clear the cache (game saves too).
 - **pk3/kpf archives:** every file opened from one re-opens the archive and scans its directory (minizip). Keep
   each archive's file list in memory, as PAKs are. Cheap on stock data, costly for big mod archives.
-- Validation layer warnings at start (unrelated, older): VUID-vkCreateDevice-ppEnabledExtensionNames-01387,
-  VUID-VkSwapchainCreateInfoKHR-presentMode-02839.
 
 - **Offscreen views (M4 prep, Vulkan)**: views drawn into `*viewN` images. Still to do: GL3 (FBOs); world
   surfaces that show a view (mirror/camera textures); the player's own model in mirror views (RF_VIEWERMODEL);

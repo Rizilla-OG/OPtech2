@@ -1124,6 +1124,7 @@ static const char *celOutlineSrc =
 	"uniform sampler2D depthTex;\n"
 	"uniform vec2 origin;\n"
 	"uniform vec2 toScene;\n"
+	"uniform vec2 targetToScreen;\n" /* optech2: target pixels to screen pixels (drawn into the scene image: below 1 at 2x) */
 	"uniform float zNear;\n"
 	"uniform float zFar;\n"
 	"uniform vec4 ink;\n"
@@ -1157,7 +1158,7 @@ static const char *celOutlineSrc =
 	"}\n"
 	"void main()\n"
 	"{\n"
-	"	vec2 screen = gl_FragCoord.xy - origin;\n"
+	"	vec2 screen = (gl_FragCoord.xy - origin) * targetToScreen;\n"
 	"	float lines = 0.0, bend;\n"
 	"	if (widths.z > 0.0)\n"
 	"	{\n"
@@ -1218,12 +1219,16 @@ GL3_CelProgram(void)
 }
 
 /* the outlines over the view at x, y (2D coordinates), read from the FBO's
-   depth (sceneW x sceneH, the render scale) */
+   depth (sceneW x sceneH, the render scale). intoScene: drawn into the FBO's
+   colour instead (before SMAA smooths it), at scene size */
 static void
-GL3_DrawCelOutline(int x, int y, int w, int h, int sceneW, int sceneH)
+GL3_DrawCelOutline(int x, int y, int w, int h, int sceneW, int sceneH, qboolean intoScene)
 {
 	const float width = GL3_CelOutlineWidth();
-	const int screenY = vid.height - (y + h);
+	const int screenY = intoScene ? 0 : vid.height - (y + h);
+	const int targetX = intoScene ? 0 : x;
+	const int targetW = intoScene ? sceneW : w;
+	const int targetH = intoScene ? sceneH : h;
 	GLuint program;
 
 	if ((width <= 0.0f) || !gl3state.ppFBdepthTex || (r_newrefdef.rdflags & RDF_NOWORLDMODEL))
@@ -1247,11 +1252,19 @@ GL3_DrawCelOutline(int x, int y, int w, int h, int sceneW, int sceneH)
 	}
 
 	program = gl3state.fsrOutlineProgram;
-	glViewport(x, screenY, w, h);
+	if (intoScene)
+	{
+		/* the depth can't stay attached while it is read */
+		glBindFramebuffer(GL_FRAMEBUFFER, gl3state.ppFBO);
+		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, 0, 0);
+	}
+
+	glViewport(targetX, screenY, targetW, targetH);
 	GL3_Bind(gl3state.ppFBdepthTex);
 	GL3_UseProgram(program);
-	glUniform2f(glGetUniformLocation(program, "origin"), (float)x, (float)screenY);
+	glUniform2f(glGetUniformLocation(program, "origin"), (float)targetX, (float)screenY);
 	glUniform2f(glGetUniformLocation(program, "toScene"), (float)sceneW / w, (float)sceneH / h);
+	glUniform2f(glGetUniformLocation(program, "targetToScreen"), (float)w / targetW, (float)h / targetH);
 	glUniform1f(glGetUniformLocation(program, "zNear"), R_GetNearValue());
 	glUniform1f(glGetUniformLocation(program, "zFar"), R_GetFarValue(r_worldmodel));
 	{
@@ -1267,6 +1280,13 @@ GL3_DrawCelOutline(int x, int y, int w, int h, int sceneW, int sceneH)
 	glEnable(GL_BLEND);
 	glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
 	glDrawArrays(GL_TRIANGLES, 0, 3);
+
+	if (intoScene)
+	{
+		glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_STENCIL_ATTACHMENT, GL_TEXTURE_2D, gl3state.ppFBdepthTex, 0);
+		glBindFramebuffer(GL_FRAMEBUFFER, 0);
+	}
+
 	glViewport(0, 0, vid.width, vid.height);
 }
 
@@ -1280,6 +1300,13 @@ GL3_DrawFrameBufferObject(int x, int y, int w, int h, GLuint fboTexture, const f
 	const int sceneH = (gl3state.ppFBtexHeight > 0) ? gl3state.ppFBtexHeight : h;
 	qboolean scaled = (sceneW != w) || (sceneH != h);
 	const qboolean bigger = (sceneW > w) || (sceneH > h); /* optech2: r_renderscale above 1 */
+	/* optech2: with SMAA the outlines go into the scene first, so SMAA smooths them too */
+	const qboolean outlineFirst = GL3_SmaaWanted();
+
+	if (outlineFirst)
+	{
+		GL3_DrawCelOutline(x, y, w, h, sceneW, sceneH, true);
+	}
 
 	if (r_bloom && r_bloom->value)
 	{
@@ -1317,7 +1344,11 @@ GL3_DrawFrameBufferObject(int x, int y, int w, int h, GLuint fboTexture, const f
 		if (!scaled && (GL3_SharpenStops() >= 0.0f))
 		{
 			GL3_FsrRcas(sceneTex, x, y, w, h, v_blend);
-			GL3_DrawCelOutline(x, y, w, h, sceneW, sceneH); /* optech2 */
+
+			if (!outlineFirst)
+			{
+				GL3_DrawCelOutline(x, y, w, h, sceneW, sceneH, false); /* optech2 */
+			}
 
 			if (finalTex != fboTexture)
 			{
@@ -1357,7 +1388,11 @@ GL3_DrawFrameBufferObject(int x, int y, int w, int h, GLuint fboTexture, const f
 	}
 
 	drawTexturedRectangleNow(x, y, w, h, 0, 1, 1, 0);
-	GL3_DrawCelOutline(x, y, w, h, sceneW, sceneH); /* optech2 */
+
+	if (!outlineFirst)
+	{
+		GL3_DrawCelOutline(x, y, w, h, sceneW, sceneH, false); /* optech2 */
+	}
 
 	if (finalTex != fboTexture)
 	{

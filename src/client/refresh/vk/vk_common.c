@@ -2282,6 +2282,58 @@ QVk_PostInit(void)
 	Draw_InitLocal();
 }
 
+/* optech2: whether the Vulkan loader offers an instance extension */
+static qboolean
+InstanceHasExtension(const char *name)
+{
+	VkExtensionProperties *properties;
+	uint32_t count = 0;
+	qboolean found = false;
+
+	if ((vkEnumerateInstanceExtensionProperties(NULL, &count, NULL) != VK_SUCCESS) || !count)
+	{
+		return false;
+	}
+
+	properties = malloc(count * sizeof(*properties));
+
+	if (!properties)
+	{
+		return false;
+	}
+
+	if (vkEnumerateInstanceExtensionProperties(NULL, &count, properties) == VK_SUCCESS)
+	{
+		for (uint32_t i = 0; i < count; i++)
+		{
+			if (!strcmp(properties[i].extensionName, name))
+			{
+				found = true;
+				break;
+			}
+		}
+	}
+
+	free(properties);
+	return found;
+}
+
+/* optech2: adds an instance extension to the list unless it's there already
+   (SDL may have asked for it) */
+static void
+AddInstanceExtension(char **extensions, uint32_t *count, const char *name)
+{
+	for (uint32_t i = 0; i < *count; i++)
+	{
+		if (!strcmp(extensions[i], name))
+		{
+			return;
+		}
+	}
+
+	extensions[(*count)++] = (char *)name;
+}
+
 /*
 ** QVk_Init
 **
@@ -2339,6 +2391,8 @@ QVk_Init(void)
 	extCount++;
 #endif
 
+	extCount += 2; /* optech2: surface maintenance, below */
+
 	wantedExtensions = malloc(extCount * sizeof(char *));
 	YQ2_COM_CHECK_OOM(wantedExtensions, "malloc()", extCount * sizeof(char *))
 	if (!wantedExtensions)
@@ -2386,6 +2440,16 @@ QVk_Init(void)
 	extCount++;
 	wantedExtensions[extCount - 1] = VK_KHR_PORTABILITY_ENUMERATION_EXTENSION_NAME;
 #endif
+
+	/* optech2: VK_EXT_surface_maintenance1 (and the extension it needs) when the
+	   system has it: gamescope's layer turns on VK_EXT_swapchain_maintenance1 in
+	   our device, which needs it on the instance (else a validation error) */
+	if (InstanceHasExtension(VK_EXT_SURFACE_MAINTENANCE_1_EXTENSION_NAME) &&
+		InstanceHasExtension(VK_KHR_GET_SURFACE_CAPABILITIES_2_EXTENSION_NAME))
+	{
+		AddInstanceExtension(wantedExtensions, &extCount, VK_KHR_GET_SURFACE_CAPABILITIES_2_EXTENSION_NAME);
+		AddInstanceExtension(wantedExtensions, &extCount, VK_EXT_SURFACE_MAINTENANCE_1_EXTENSION_NAME);
+	}
 
 	Com_Printf("Enabled extensions: ");
 	for (i = 0; i < extCount; i++)

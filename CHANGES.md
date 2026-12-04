@@ -9,6 +9,15 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-04
 
+- **Faster map loads from loose folders.** While a map loads, each loose folder's file list is read once, so
+  the many files that aren't there (every image is tried as png, tga, jpg and its own type in every folder) are
+  answered without asking the system: failed file calls loading mgu2m1 went from 33.8k to 10.6k. The lists are
+  dropped when the load ends (or fails), so files written later are always found.
+- **No Vulkan validation error at start under gamescope.** Gamescope's layer turns on
+  `VK_EXT_swapchain_maintenance1`, which needs `VK_EXT_surface_maintenance1` on the instance; that one (and
+  `VK_KHR_get_surface_capabilities2`) is now enabled when the system has it.
+- **SMAA smooths the cel shading outlines on OpenGL 3 too.** They're drawn into the view before SMAA (as on
+  Vulkan) instead of on top after it, where they stayed jagged; same width at any render scale.
 - **The motion vector view works at render scale 2 (Vulkan, `r_motionvectors 2`).** The motion image is world
   size, and above scale 1 the screen showed only its top-left part; the postprocess pass now reads it scaled.
 - **Escape opens the menu again in re-release games.** The re-release game sets layout flags that are not

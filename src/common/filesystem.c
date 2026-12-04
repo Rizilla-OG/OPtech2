@@ -430,6 +430,180 @@ FS_PackQuickSearch(const fsPack_t *pak, const char *name)
 	return -1;
 }
 
+/* optech2: while a map loads, each loose folder's listing is read once and
+   kept, so a file that isn't there (every image tries png, tga, jpg and its
+   own type in every folder: tens of thousands of failed opens on a big map)
+   is answered without asking the system. Cleared when loading ends, so files
+   written later (saves, configs, downloads) are always found. */
+typedef struct fsDirListing_s
+{
+	char *dir;
+	char **names; /* lowercase, sorted; none when the folder doesn't exist */
+	int count;
+	struct fsDirListing_s *next;
+} fsDirListing_t;
+
+#define FS_DIR_LISTING_BUCKETS 256
+static fsDirListing_t *fs_dirListings[FS_DIR_LISTING_BUCKETS];
+static qboolean fs_dirListingsOn;
+
+static int
+FS_CompareNames(const void *a, const void *b)
+{
+	return strcmp(*(char *const *)a, *(char *const *)b);
+}
+
+static unsigned
+FS_HashDir(const char *dir)
+{
+	unsigned hash = 2166136261u;
+
+	while (*dir)
+	{
+		hash = (hash ^ (unsigned char)*dir++) * 16777619u;
+	}
+
+	return hash % FS_DIR_LISTING_BUCKETS;
+}
+
+static const fsDirListing_t *
+FS_DirListing(const char *dir)
+{
+	const unsigned bucket = FS_HashDir(dir);
+	fsDirListing_t *listing;
+	char pattern[MAX_OSPATH];
+	strlist_t files;
+	int i;
+
+	for (listing = fs_dirListings[bucket]; listing; listing = listing->next)
+	{
+		if (!strcmp(listing->dir, dir))
+		{
+			return listing;
+		}
+	}
+
+	listing = calloc(1, sizeof(*listing));
+
+	if (!listing)
+	{
+		return NULL;
+	}
+
+	listing->dir = strdup(dir);
+	Com_sprintf(pattern, sizeof(pattern), "%s/*", dir);
+	files = FS_ListFiles(pattern, 0, 0);
+
+	if (files.num > 0)
+	{
+		listing->names = malloc(files.num * sizeof(char *));
+	}
+
+	for (i = 0; listing->names && (i < files.num); i++)
+	{
+		const char *base = files.data[i];
+		const char *slash = strrchr(base, '/');
+		const char *backslash = strrchr(base, '\\');
+
+		if (backslash > slash)
+		{
+			slash = backslash;
+		}
+
+		listing->names[listing->count] = strdup(slash ? slash + 1 : base);
+
+		if (listing->names[listing->count])
+		{
+			Q_strlwr(listing->names[listing->count]);
+			listing->count++;
+		}
+	}
+
+	StrList_Free(&files);
+	qsort(listing->names, listing->count, sizeof(char *), FS_CompareNames);
+	listing->next = fs_dirListings[bucket];
+	fs_dirListings[bucket] = listing;
+
+	return listing;
+}
+
+/* false only when the folder listing says the file can't be there */
+static qboolean
+FS_LooseMayExist(const char *searchPath, const char *name)
+{
+	char dir[MAX_OSPATH], file[MAX_OSPATH];
+	const char *key = file;
+	const char *slash = strrchr(name, '/');
+	const fsDirListing_t *listing;
+
+	if (!fs_dirListingsOn)
+	{
+		return true;
+	}
+
+	if (slash)
+	{
+		Com_sprintf(dir, sizeof(dir), "%s/%.*s", searchPath, (int)(slash - name), name);
+		Q_strlcpy(file, slash + 1, sizeof(file));
+	}
+	else
+	{
+		Q_strlcpy(dir, searchPath, sizeof(dir));
+		Q_strlcpy(file, name, sizeof(file));
+	}
+
+	Q_strlwr(file);
+
+	/* the folder as asked for, then all lowercase (as the open tries) */
+	listing = FS_DirListing(dir);
+
+	if (!listing || (listing->count && bsearch(&key, listing->names, listing->count, sizeof(char *), FS_CompareNames)))
+	{
+		return true;
+	}
+
+	Q_strlwr(dir + strlen(searchPath));
+	listing = FS_DirListing(dir);
+
+	return !listing || (listing->count && bsearch(&key, listing->names, listing->count, sizeof(char *), FS_CompareNames));
+}
+
+/* optech2: start keeping folder listings (a map load) */
+void
+FS_BeginLoadCache(void)
+{
+	FS_EndLoadCache();
+	fs_dirListingsOn = true;
+}
+
+/* optech2: forget them (loading ended) */
+void
+FS_EndLoadCache(void)
+{
+	int bucket, i;
+
+	for (bucket = 0; bucket < FS_DIR_LISTING_BUCKETS; bucket++)
+	{
+		while (fs_dirListings[bucket])
+		{
+			fsDirListing_t *listing = fs_dirListings[bucket];
+
+			fs_dirListings[bucket] = listing->next;
+
+			for (i = 0; i < listing->count; i++)
+			{
+				free(listing->names[i]);
+			}
+
+			free(listing->names);
+			free(listing->dir);
+			free(listing);
+		}
+	}
+
+	fs_dirListingsOn = false;
+}
+
 /*
  * Finds the file in the search path. Returns filesize and an open FILE *. Used
  * for streaming data out of either a pak file or a seperate file.
@@ -614,6 +788,11 @@ FS_FOpenFile(const char *rawname, fileHandle_t *f, qboolean gamedir_only)
 		else
 		{
 			/* Search in a directory tree. */
+			if (!FS_LooseMayExist(search->path, handle->name)) /* optech2 */
+			{
+				continue;
+			}
+
 			Com_sprintf(path, sizeof(path), "%s/%s", search->path, handle->name);
 
 			handle->file = Q_fopen(path, "rb");
