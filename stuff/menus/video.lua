@@ -66,6 +66,10 @@ PRESETS = {
 		r_bloom = 0, r_celshading = 0, r_smaa = 1, r_taa = 0 }, filter = "trilinear" },
 	{ "ultra", { r_renderscale = 1, r_upscaler = 1, r_sharpen = 0.2, ui_v_msaa = 8, ui_v_anisotropic = 16,
 		r_bloom = 1, r_celshading = 0, r_smaa = 1, r_taa = 0 }, filter = "trilinear" },
+	-- AMD FSR 3 (Vulkan): the view drawn at 2/3 size and rebuilt to full by FSR 3, which anti-aliases
+	-- too (SMAA rests under it); OpenGL 3 has no FSR 3 and takes FSR 1 with SMAA instead
+	{ "fsr3", { r_renderscale = 0.67, r_upscaler = 2, r_sharpen = 0.2, ui_v_msaa = 0, ui_v_anisotropic = 16,
+		r_bloom = 1, r_celshading = 0, r_smaa = 1, r_taa = 0 }, filter = "trilinear" },
 	-- the original look (big square texture pixels, no smoothing) at today's speed
 	{ "classic", { r_renderscale = 1, r_upscaler = 0, r_sharpen = 0, ui_v_msaa = 0, ui_v_anisotropic = 0,
 		r_bloom = 0, r_celshading = 0, r_smaa = 0, r_taa = 0 }, filter = "nearest" },

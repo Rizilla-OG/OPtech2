@@ -15,9 +15,9 @@
 "type" "choice"
 "label" "preset"
 "cvar" "ui_v_preset"
-"options" "low=low;medium=medium;high=high;ultra=ultra;classic=classic;custom=custom"
+"options" "low=low;medium=medium;high=high;ultra=ultra;fsr 3=fsr3;classic=classic;custom=custom"
 "lua" "apply_preset"
-"status" "sets the quality settings at once; classic: the original look at today's speed"
+"status" "sets the quality settings at once; fsr 3: AMD's upscaler, faster (Vulkan); classic: the original look at today's speed"
 }
 {
 "type" "choice"
