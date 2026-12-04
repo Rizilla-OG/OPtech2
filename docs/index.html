@@ -78,7 +78,7 @@
       </li>
       <li class="milestone next">
         <span class="id">M3.5</span><h3>Temporal image quality</h3><span class="status">IN PROGRESS</span>
-        <p>Motion vectors, TAA, AMD FSR 3 upscaling and FSR 3 frame generation on Vulkan, render scale up to 2x (all done).</p>
+        <p>Motion vectors, TAA, AMD FSR 3 upscaling and FSR 3 frame generation on Vulkan, render scale up to 2x, an FSR 3 video preset (all done).</p>
       </li>
       <li class="milestone later">
         <span class="id">M4</span><h3>Lighting and shadows</h3><span class="status">PLANNED</span>
@@ -94,7 +94,7 @@
       </li>
       <li class="milestone later">
         <span class="id">M5</span><h3>Supporting systems</h3><span class="status">PLANNED</span>
-        <p>Hot reload of everything (change anything, blink, it's there), Steam Workshop from the editor, replays,
+        <p>Hot reload of everything (change anything, blink, it's there), replays,
           one-click game packaging, sound occlusion and reverb, large outdoor spaces, a Blender asset pipeline, IQM
           ragdolls.</p>
       </li>
@@ -282,12 +282,29 @@
           alt="The same view of mgu2m1 on Vulkan and OpenGL 3, matched in brightness"></a>
         <figcaption>mgu2m1 on Vulkan with the world kept on the GPU, beside OpenGL 3.</figcaption>
       </figure>
+      <figure class="wide">
+        <a href="assets/img/m35-taa-off-on.jpg"><img src="assets/img/m35-taa-off-on.jpg" width="1280" height="480" loading="lazy"
+          alt="The same base1 corner without TAA and with it: edges and fine texture detail smoothed"></a>
+        <figcaption>M3.5: TAA off (left) and on (right), Vulkan.</figcaption>
+      </figure>
+      <figure class="wide">
+        <a href="assets/img/m35-renderscale-2x.jpg"><img src="assets/img/m35-renderscale-2x.jpg" width="1600" height="450" loading="lazy"
+          alt="A slanted beam at native resolution and at render scale 2: the 2x edge is smooth"></a>
+        <figcaption>M3.5: native (left) and render scale 2x supersampling (right), zoomed.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/m35-framegen.jpg"><img src="assets/img/m35-framegen.jpg" width="1280" height="720" loading="lazy"
+          alt="A frame made by AMD FSR 3 frame generation between two drawn frames, with a steady gun and HUD"></a>
+        <figcaption>M3.5: a frame made by AMD FSR 3 frame generation (gun and HUD stay clean).</figcaption>
+      </figure>
     </div>
-    <h3 style="margin-top:28px">Next in M3</h3>
+    <h3 style="margin-top:28px">Next</h3>
     <ul class="next-list">
-      <li><strong>The threaded renderer:</strong> one shared frontend for both renderers, everything through a command
-        list, uploads queued for the backend, the backend on its own thread with double buffers (huge maps cost
-        nothing extra), a job system for culling, animation and particles, and a single-thread switch for debugging.</li>
+      <li><strong>The M3.5 release:</strong> TAA, AMD FSR 3 upscaling and frame generation, render scale up to 2x
+        and an FSR 3 preset, all done and released together.</li>
+      <li><strong>M4, lighting and shadows:</strong> materials with normal, specular and glow maps, real-time
+        per-pixel lights, soft shadow maps, baked plus dynamic global illumination and HDR output. Raster only, so it
+        runs on any Vulkan 1.2 card.</li>
     </ul>
   </div>
 </section>
