@@ -9,6 +9,10 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-04
 
+- **Faster map loads from loose folders.** While a map loads, each loose folder's file list is read once, so
+  the many files that aren't there (every image is tried as png, tga, jpg and its own type in every folder) are
+  answered without asking the system: failed file calls loading mgu2m1 went from 33.8k to 10.6k. The lists are
+  dropped when the load ends (or fails), so files written later are always found.
 - **No Vulkan validation error at start under gamescope.** Gamescope's layer turns on
   `VK_EXT_swapchain_maintenance1`, which needs `VK_EXT_surface_maintenance1` on the instance; that one (and
   `VK_KHR_get_surface_capabilities2`) is now enabled when the system has it.

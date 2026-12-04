@@ -893,6 +893,8 @@ const char *FS_GetFilenameForHandle(fileHandle_t f);
 
 strlist_t FS_ListFiles(const char *findname,
 	unsigned musthave, unsigned canthave);
+void FS_BeginLoadCache(void); /* optech2: folder listings kept while a map loads */
+void FS_EndLoadCache(void);
 strlist_t FS_ListFiles2(const char *findname,
 	unsigned musthave, unsigned canthave);
 

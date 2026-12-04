@@ -290,6 +290,7 @@ Com_Error(int code, const char *fmt, ...)
 	}
 
 	recursive = true;
+	FS_EndLoadCache(); /* optech2: an error during a map load ends it */
 
 	if (Com_ErrorHook)
 	{

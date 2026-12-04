@@ -716,6 +716,7 @@ CL_PrepRefresh(void)
 	}
 
 	sec_start = Sys_Milliseconds();
+	FS_BeginLoadCache(); /* optech2: missing files answered from folder listings while loading */
 	SCR_AddDirtyPoint(0, 0);
 	SCR_AddDirtyPoint(viddef.width - 1, viddef.height - 1);
 
@@ -728,6 +729,7 @@ CL_PrepRefresh(void)
 	if (mapnamelen < 4)
 	{
 		Com_Printf(" is invalid\n");
+		FS_EndLoadCache(); /* optech2 */
 		return;
 	}
 
@@ -833,6 +835,7 @@ CL_PrepRefresh(void)
 
 	/* the renderer can now free unneeded stuff */
 	R_EndRegistration();
+	FS_EndLoadCache(); /* optech2 */
 	CL_PrintInSameLine("Map loaded.");
 
 	/* clear any lines of console text */

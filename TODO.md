@@ -275,8 +275,9 @@ debug draw scan. Left, biggest first:
   rebuilds on the CPU at 10 Hz (lightmap layers per style in the shader, as GL3, would end that).
 - **MD5 model conversion on every map load** (Mod_LoadModel_MD5, quaternions, Mod_LoadCmdCompress: about 30% of a
   warm mgu2m1 load). Cache the converted models (as nav caches are).
-- **Image format probing:** each image still tries png/tga/jpg/its own in every loose folder (32k failed opens on
-  mgu2m1). An index of each folder's loose files at start would answer most without a syscall.
+- **Image format probing (most done 2026-12-04):** a map load keeps each loose folder's listing (failed file
+  calls on mgu2m1 33.8k -> 10.6k). The rest happen outside the client's load: menu pictures at start, player models
+  from configstrings, the server's loads. Widening it needs every loose write to clear the cache (game saves too).
 - **pk3/kpf archives:** every file opened from one re-opens the archive and scans its directory (minizip). Keep
   each archive's file list in memory, as PAKs are. Cheap on stock data, costly for big mod archives.
 
