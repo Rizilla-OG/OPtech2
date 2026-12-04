@@ -1522,24 +1522,6 @@ REFVK_OBJS_ := \
 	src/client/refresh/vk/vk_depthresolve.o \
 	src/client/refresh/vk/vk_viewtarget.o \
 	src/client/refresh/vk/vk_fsr3.o \
-	src/client/refresh/vk/vk_fsr3_glue.o \
-	src/client/refresh/vk/fsr3/src/components/fsr3/ffx_fsr3.o \
-	src/client/refresh/vk/fsr3/src/components/fsr3upscaler/ffx_fsr3upscaler.o \
-	src/client/refresh/vk/fsr3/src/components/frameinterpolation/ffx_frameinterpolation.o \
-	src/client/refresh/vk/fsr3/src/components/opticalflow/ffx_opticalflow.o \
-	src/client/refresh/vk/fsr3/src/backends/vk/ffx_vk.o \
-	src/client/refresh/vk/fsr3/src/backends/vk/FrameInterpolationSwapchain/FrameInterpolationSwapchainVK.o \
-	src/client/refresh/vk/fsr3/src/backends/vk/FrameInterpolationSwapchain/FrameInterpolationSwapchainVK_DebugPacing.o \
-	src/client/refresh/vk/fsr3/src/backends/vk/FrameInterpolationSwapchain/FrameInterpolationSwapchainVK_Helpers.o \
-	src/client/refresh/vk/fsr3/src/backends/vk/FrameInterpolationSwapchain/FrameInterpolationSwapchainVK_UiComposition.o \
-	src/client/refresh/vk/fsr3/src/backends/shared/ffx_shader_blobs.o \
-	src/client/refresh/vk/fsr3/src/backends/shared/blob_accessors/ffx_fsr3upscaler_shaderblobs.o \
-	src/client/refresh/vk/fsr3/src/backends/shared/blob_accessors/ffx_frameinterpolation_shaderblobs.o \
-	src/client/refresh/vk/fsr3/src/backends/shared/blob_accessors/ffx_opticalflow_shaderblobs.o \
-	src/client/refresh/vk/fsr3/src/shared/ffx_assert.o \
-	src/client/refresh/vk/fsr3/src/shared/ffx_breadcrumbs_list.o \
-	src/client/refresh/vk/fsr3/src/shared/ffx_message.o \
-	src/client/refresh/vk/fsr3/src/shared/ffx_object_management.o \
 	src/client/refresh/vk/vk_main.o \
 	src/client/refresh/vk/vk_misc.o \
 	src/client/refresh/vk/vk_surf.o \
@@ -1569,6 +1551,32 @@ REFVK_OBJS_ := \
 	src/common/cmodels.o \
 	src/common/models/mesh.o \
 	src/common/md4.o
+
+# optech2: AMD's FSR 3 SDK only builds 64-bit (it keeps Vulkan handles in
+# pointers); 32-bit builds get a glue that says FSR 3 isn't there
+ifeq ($(YQ2_ARCH), i386)
+REFVK_OBJS_ += src/client/refresh/vk/vk_fsr3_none.o
+else
+REFVK_OBJS_ += \
+	src/client/refresh/vk/vk_fsr3_glue.o \
+	src/client/refresh/vk/fsr3/src/components/fsr3/ffx_fsr3.o \
+	src/client/refresh/vk/fsr3/src/components/fsr3upscaler/ffx_fsr3upscaler.o \
+	src/client/refresh/vk/fsr3/src/components/frameinterpolation/ffx_frameinterpolation.o \
+	src/client/refresh/vk/fsr3/src/components/opticalflow/ffx_opticalflow.o \
+	src/client/refresh/vk/fsr3/src/backends/vk/ffx_vk.o \
+	src/client/refresh/vk/fsr3/src/backends/vk/FrameInterpolationSwapchain/FrameInterpolationSwapchainVK.o \
+	src/client/refresh/vk/fsr3/src/backends/vk/FrameInterpolationSwapchain/FrameInterpolationSwapchainVK_DebugPacing.o \
+	src/client/refresh/vk/fsr3/src/backends/vk/FrameInterpolationSwapchain/FrameInterpolationSwapchainVK_Helpers.o \
+	src/client/refresh/vk/fsr3/src/backends/vk/FrameInterpolationSwapchain/FrameInterpolationSwapchainVK_UiComposition.o \
+	src/client/refresh/vk/fsr3/src/backends/shared/ffx_shader_blobs.o \
+	src/client/refresh/vk/fsr3/src/backends/shared/blob_accessors/ffx_fsr3upscaler_shaderblobs.o \
+	src/client/refresh/vk/fsr3/src/backends/shared/blob_accessors/ffx_frameinterpolation_shaderblobs.o \
+	src/client/refresh/vk/fsr3/src/backends/shared/blob_accessors/ffx_opticalflow_shaderblobs.o \
+	src/client/refresh/vk/fsr3/src/shared/ffx_assert.o \
+	src/client/refresh/vk/fsr3/src/shared/ffx_breadcrumbs_list.o \
+	src/client/refresh/vk/fsr3/src/shared/ffx_message.o \
+	src/client/refresh/vk/fsr3/src/shared/ffx_object_management.o
+endif
 
 ifeq ($(YQ2_OSTYPE), Windows)
 REFVK_OBJS_ += \

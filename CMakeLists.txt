@@ -997,24 +997,6 @@ set(VK-Source
 	${REF_SRC_DIR}/vk/vk_depthresolve.c
 	${REF_SRC_DIR}/vk/vk_viewtarget.c
 	${REF_SRC_DIR}/vk/vk_fsr3.c
-	${REF_SRC_DIR}/vk/vk_fsr3_glue.cpp
-	${REF_SRC_DIR}/vk/fsr3/src/components/fsr3/ffx_fsr3.cpp
-	${REF_SRC_DIR}/vk/fsr3/src/components/fsr3upscaler/ffx_fsr3upscaler.cpp
-	${REF_SRC_DIR}/vk/fsr3/src/components/frameinterpolation/ffx_frameinterpolation.cpp
-	${REF_SRC_DIR}/vk/fsr3/src/components/opticalflow/ffx_opticalflow.cpp
-	${REF_SRC_DIR}/vk/fsr3/src/backends/vk/ffx_vk.cpp
-	${REF_SRC_DIR}/vk/fsr3/src/backends/vk/FrameInterpolationSwapchain/FrameInterpolationSwapchainVK.cpp
-	${REF_SRC_DIR}/vk/fsr3/src/backends/vk/FrameInterpolationSwapchain/FrameInterpolationSwapchainVK_DebugPacing.cpp
-	${REF_SRC_DIR}/vk/fsr3/src/backends/vk/FrameInterpolationSwapchain/FrameInterpolationSwapchainVK_Helpers.cpp
-	${REF_SRC_DIR}/vk/fsr3/src/backends/vk/FrameInterpolationSwapchain/FrameInterpolationSwapchainVK_UiComposition.cpp
-	${REF_SRC_DIR}/vk/fsr3/src/backends/shared/ffx_shader_blobs.cpp
-	${REF_SRC_DIR}/vk/fsr3/src/backends/shared/blob_accessors/ffx_fsr3upscaler_shaderblobs.cpp
-	${REF_SRC_DIR}/vk/fsr3/src/backends/shared/blob_accessors/ffx_frameinterpolation_shaderblobs.cpp
-	${REF_SRC_DIR}/vk/fsr3/src/backends/shared/blob_accessors/ffx_opticalflow_shaderblobs.cpp
-	${REF_SRC_DIR}/vk/fsr3/src/shared/ffx_assert.cpp
-	${REF_SRC_DIR}/vk/fsr3/src/shared/ffx_breadcrumbs_list.cpp
-	${REF_SRC_DIR}/vk/fsr3/src/shared/ffx_message.cpp
-	${REF_SRC_DIR}/vk/fsr3/src/shared/ffx_object_management.cpp
 	${REF_SRC_DIR}/vk/vk_shaders.c
 	${REF_SRC_DIR}/vk/vk_surf.c
 	${REF_SRC_DIR}/vk/vk_swapchain.c
@@ -1043,6 +1025,33 @@ set(VK-Source
 	${COMMON_SRC_DIR}/models/mesh.c
 	${COMMON_SRC_DIR}/md4.c
 	)
+
+# optech2: AMD's FSR 3 SDK only builds 64-bit (it keeps Vulkan handles in
+# pointers); 32-bit builds get a glue that says FSR 3 isn't there
+if(CMAKE_SIZEOF_VOID_P EQUAL 4)
+	list(APPEND VK-Source ${REF_SRC_DIR}/vk/vk_fsr3_none.c)
+else()
+	list(APPEND VK-Source
+		${REF_SRC_DIR}/vk/vk_fsr3_glue.cpp
+		${REF_SRC_DIR}/vk/fsr3/src/components/fsr3/ffx_fsr3.cpp
+		${REF_SRC_DIR}/vk/fsr3/src/components/fsr3upscaler/ffx_fsr3upscaler.cpp
+		${REF_SRC_DIR}/vk/fsr3/src/components/frameinterpolation/ffx_frameinterpolation.cpp
+		${REF_SRC_DIR}/vk/fsr3/src/components/opticalflow/ffx_opticalflow.cpp
+		${REF_SRC_DIR}/vk/fsr3/src/backends/vk/ffx_vk.cpp
+		${REF_SRC_DIR}/vk/fsr3/src/backends/vk/FrameInterpolationSwapchain/FrameInterpolationSwapchainVK.cpp
+		${REF_SRC_DIR}/vk/fsr3/src/backends/vk/FrameInterpolationSwapchain/FrameInterpolationSwapchainVK_DebugPacing.cpp
+		${REF_SRC_DIR}/vk/fsr3/src/backends/vk/FrameInterpolationSwapchain/FrameInterpolationSwapchainVK_Helpers.cpp
+		${REF_SRC_DIR}/vk/fsr3/src/backends/vk/FrameInterpolationSwapchain/FrameInterpolationSwapchainVK_UiComposition.cpp
+		${REF_SRC_DIR}/vk/fsr3/src/backends/shared/ffx_shader_blobs.cpp
+		${REF_SRC_DIR}/vk/fsr3/src/backends/shared/blob_accessors/ffx_fsr3upscaler_shaderblobs.cpp
+		${REF_SRC_DIR}/vk/fsr3/src/backends/shared/blob_accessors/ffx_frameinterpolation_shaderblobs.cpp
+		${REF_SRC_DIR}/vk/fsr3/src/backends/shared/blob_accessors/ffx_opticalflow_shaderblobs.cpp
+		${REF_SRC_DIR}/vk/fsr3/src/shared/ffx_assert.cpp
+		${REF_SRC_DIR}/vk/fsr3/src/shared/ffx_breadcrumbs_list.cpp
+		${REF_SRC_DIR}/vk/fsr3/src/shared/ffx_message.cpp
+		${REF_SRC_DIR}/vk/fsr3/src/shared/ffx_object_management.cpp
+		)
+endif()
 
 set(VK-Header
 	${REF_SRC_DIR}/ref_shared.h
