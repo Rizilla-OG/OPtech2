@@ -57,8 +57,8 @@ It doesn't try to out-feature Unreal or Unity; it stands out where they are weak
 
 ## Where it stands
 
-Each milestone builds on the formats the one before it settles. The latest release is **M3.5** (`m3.5`),
-temporal image quality; work between milestones comes out as pre-release previews. Details: the
+Each milestone builds on the formats the one before it settles. The latest release is **M3.5.1** (`m3.5.1`, a hotfix for M3.5,
+temporal image quality); work between milestones comes out as pre-release previews. Details: the
 [roadmap](https://rizilla-og.github.io/OPtech2/roadmap.html), the [project page](https://rizilla-og.github.io/OPtech2/)
 and [CHANGES.md](CHANGES.md).
 

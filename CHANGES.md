@@ -7,12 +7,10 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ## Not released yet
 
-## M3.5 (`m3.5`, 2026-12-01 to 2026-12-04)
+## M3.5.1 "Duct Tape" (`m3.5.1`, 2026-12-04, hotfix)
 
-### 2026-12-04
+Fixes from playtesting the M3.5 builds.
 
-- **32-bit builds again:** AMD's FSR 3 SDK only builds 64-bit, so 32-bit builds leave it out; there `r_upscaler 2`
-  and frame generation fall back as on a card without them.
 - **Quake 64's intro flyby is smooth and shows its monsters.** Cutscene cameras moved 10 times a second on a 60 Hz
   server (OpenTech2's game), and with re-release games (q2arpg, id's game) the server sent no monsters during the
   flyby: the game's view offset was not a number there, so the camera saw nothing.
@@ -24,6 +22,12 @@ changes were made, with new things first and fixes after. The upstream history i
 - **32-bit Windows no longer crashes on maps with moving platforms** (Quake 64's, for one): the physics kept its
   movers in a table whose entries 32-bit MinGW lined up on 8 bytes, where Jolt's vectors need 16.
 
+## M3.5 (`m3.5`, 2026-12-01 to 2026-12-04)
+
+### 2026-12-04
+
+- **32-bit builds again:** AMD's FSR 3 SDK only builds 64-bit, so 32-bit builds leave it out; there `r_upscaler 2`
+  and frame generation fall back as on a card without them.
 - **Code review fixes (M3 and M3.5).** Vulkan no longer rebuilds its swapchain every frame or two when FSR 3
   can't start with a render scale above 1 (the world size followed whether FSR 3 had failed, and the rebuild
   cleared the failure). Re-release games keep model slot 255 free, as it means the player's model there (a map
