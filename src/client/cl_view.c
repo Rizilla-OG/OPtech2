@@ -35,6 +35,7 @@ int gun_frame;
 struct model_s *gun_model;
 
 cvar_t *crosshair;
+static cvar_t *r_viewtarget_test; /* optech2 */
 cvar_t *crosshair_3d;
 cvar_t *crosshair_3d_glow;
 
@@ -1134,7 +1135,36 @@ V_RenderView(float stereo_separation)
 	cl.refdef.fov_y = CalcFov(cl.refdef.fov_x, (float)cl.refdef.width,
 		(float)cl.refdef.height);
 
+	/* optech2: a check of the offscreen views (r_viewtarget_test 1): the
+	   scene from behind and above the player, drawn into "*view1" first and
+	   shown in the top right corner */
+	if (r_viewtarget_test->value && !(cl.refdef.rdflags & RDF_NOWORLDMODEL))
+	{
+		refdef_t chase = cl.refdef;
+		int axis;
+
+		chase.view_target = 1;
+		chase.width = 480;
+		chase.height = 270;
+		chase.fov_x = 90.0f;
+		chase.fov_y = CalcFov(chase.fov_x, (float)chase.width, (float)chase.height);
+		chase.viewangles[PITCH] = 20.0f;
+
+		for (axis = 0; axis < 3; axis++)
+		{
+			chase.vieworg[axis] -= cl.v_forward[axis] * 80.0f;
+		}
+
+		chase.vieworg[2] += 48.0f;
+		R_RenderFrame(&chase);
+	}
+
 	R_RenderFrame(&cl.refdef);
+
+	if (r_viewtarget_test->value && !(cl.refdef.rdflags & RDF_NOWORLDMODEL))
+	{
+		Draw_StretchPic(viddef.width - 488, 8, 480, 270, "*view1");
+	}
 
 	if (cl_stats->value)
 	{
@@ -1206,6 +1236,7 @@ V_Init(void)
 	Cmd_AddCommand("viewpos", V_Viewpos_f);
 	Cmd_AddCommand("listlights", V_Listlights_f);
 
+	r_viewtarget_test = Cvar_Get("r_viewtarget_test", "0", 0); /* optech2 */
 	crosshair = Cvar_Get("crosshair", "0", CVAR_ARCHIVE);
 	crosshair_scale = Cvar_Get("crosshair_scale", "-1", CVAR_ARCHIVE);
 	crosshair_color_r = Cvar_Get("crosshair_color_r", "1", CVAR_ARCHIVE);

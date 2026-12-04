@@ -1273,6 +1273,11 @@ VectorCompareRound(const vec3_t v1, const vec3_t v2)
 static void
 RE_RenderFrame(const refdef_t *fd)
 {
+	if (fd->view_target > 0)
+	{
+		return; /* optech2: offscreen views are Vulkan's */
+	}
+
 	r_newrefdef = *fd;
 	entity_t ent;
 	qboolean anytranslucent = false;

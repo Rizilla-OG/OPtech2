@@ -376,6 +376,15 @@ VkResult QVk_CreateImageView(const VkImage *image, VkImageAspectFlags aspectFlag
 VkResult QVk_CreateImage(uint32_t width, uint32_t height, VkFormat format, VkImageTiling tiling, VkImageUsageFlags usage, qvktexture_t *texture);
 void QVk_CreateDepthBuffer(VkSampleCountFlagBits sampleCount, qvktexture_t *depthBuffer);
 void QVk_CreateColorBuffer(VkSampleCountFlagBits sampleCount, qvktexture_t *colorBuffer, int extraFlags, VkFormat format);
+/* optech2: offscreen views (vk_viewtarget.c): refdef_t.view_target 1..VK_VIEW_TARGETS */
+#define VK_VIEW_TARGETS 8
+qboolean QVk_ViewTargetBegin(int number, int width, int height);
+struct image_s *QVk_ViewTargetPicture(const char *name);
+void QVk_ViewTargetsDestroy(void);
+/* optech2: at any size (the offscreen views) */
+void QVk_CreateColorBufferSized(uint32_t width, uint32_t height, VkSampleCountFlagBits sampleCount, qvktexture_t *colorBuffer,
+	int extraFlags, VkFormat format);
+void QVk_CreateDepthBufferSized(uint32_t width, uint32_t height, VkSampleCountFlagBits sampleCount, qvktexture_t *depthBuffer);
 void QVk_CreateTexture(qvktexture_t *texture, const byte *data, uint32_t width, uint32_t height, qvksampler_t samplerType, qboolean clampToEdge);
 void QVk_ReleaseTexture(qvktexture_t *texture, qboolean tosync);
 void QVk_UpdateTextureData(qvktexture_t *texture, const byte *data, uint32_t offset_x, uint32_t offset_y, uint32_t width, uint32_t height);

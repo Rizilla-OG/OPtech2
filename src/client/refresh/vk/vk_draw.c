@@ -211,7 +211,9 @@ RE_Draw_StringScaledCol(int x, int y, float scale, const vec3_t color, const cha
 image_t *
 RE_Draw_FindPic(const char *name)
 {
-	return R_FindPic(name, (findimage_t)Vk_FindImage);
+	image_t *view = QVk_ViewTargetPicture(name); /* optech2: "*viewN", an offscreen view */
+
+	return view ? view : R_FindPic(name, (findimage_t)Vk_FindImage);
 }
 
 void
@@ -219,7 +221,7 @@ RE_Draw_GetPicSize(int *w, int *h, const char *name)
 {
 	const image_t *image;
 
-	image = R_FindPic(name, (findimage_t)Vk_FindImage);
+	image = RE_Draw_FindPic(name);
 	if (!image)
 	{
 		*w = *h = -1;
@@ -240,10 +242,10 @@ RE_Draw_StretchPic(int x, int y, int w, int h, const char *name)
 		return;
 	}
 
-	vk = R_FindPic(name, (findimage_t)Vk_FindImage);
+	vk = RE_Draw_FindPic(name);
 	if (!vk)
 	{
-		if (!R_PicIgnored(name))
+		if (!R_PicIgnored(name) && (name[0] != '*')) /* optech2: a view not drawn yet is quietly blank */
 		{
 			Com_Printf("%s(): Can't find pic: %s\n", __func__, name);
 		}

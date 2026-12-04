@@ -166,6 +166,11 @@ typedef struct
 	/* optech2: the frontend's view for this refdef (FrontendFrame); 0 = none,
 	   the backend builds it itself */
 	int frontend_view;
+
+	/* optech2: 0 = the screen; 1..8 = drawn into offscreen image N at width x
+	   height pixels, shown as the picture "*viewN" (Vulkan; others skip it).
+	   Has to come before the frame's main view. */
+	int view_target;
 } refdef_t;
 
 // Renderer restart type.
@@ -177,7 +182,7 @@ typedef enum
 	RESTART_PARTIAL
 } ref_restart_t;
 
-#define API_VERSION 22 /* optech2: 22 entity_t.motion_id, 21 entity_t.fx_shape, 20 FrontendFrame + refdef_t.frontend_view, 9 added DrawFillColor, 10 DrawCharAdvance, 11 DrawStringScaledCol, 12 entity_t animation layer, 13 UITexture + DrawUITriangles, 14 DrawStringWidth, 15 LatencyMarker, 16 DrawSetFont, 17 entity_t fx, 18 text metrics take a face, 19 SetThreadCurrent + LowLatencyActive */
+#define API_VERSION 23 /* optech2: 23 refdef_t.view_target, 22 entity_t.motion_id, 21 entity_t.fx_shape, 20 FrontendFrame + refdef_t.frontend_view, 9 added DrawFillColor, 10 DrawCharAdvance, 11 DrawStringScaledCol, 12 entity_t animation layer, 13 UITexture + DrawUITriangles, 14 DrawStringWidth, 15 LatencyMarker, 16 DrawSetFont, 17 entity_t fx, 18 text metrics take a face, 19 SetThreadCurrent + LowLatencyActive */
 #define EXPORT
 #define IMPORT
 

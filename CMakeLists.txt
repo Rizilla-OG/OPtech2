@@ -995,6 +995,7 @@ set(VK-Source
 	${REF_SRC_DIR}/vk/vk_motion.c
 	${REF_SRC_DIR}/vk/vk_taa.c
 	${REF_SRC_DIR}/vk/vk_depthresolve.c
+	${REF_SRC_DIR}/vk/vk_viewtarget.c
 	${REF_SRC_DIR}/vk/vk_shaders.c
 	${REF_SRC_DIR}/vk/vk_surf.c
 	${REF_SRC_DIR}/vk/vk_swapchain.c

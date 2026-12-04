@@ -291,3 +291,7 @@ debug draw scan. Left, biggest first:
 - Validation layer warnings at start (unrelated, older): VUID-vkCreateDevice-ppEnabledExtensionNames-01387,
   VUID-VkSwapchainCreateInfoKHR-presentMode-02839.
 
+- **Offscreen views (M4 prep, Vulkan)**: views drawn into `*viewN` images. Still to do: GL3 (FBOs); world
+  surfaces that show a view (mirror/camera textures); the player's own model in mirror views (RF_VIEWERMODEL);
+  a view drawn after the main view (now they must come first); motion vectors/TAA for them; a game API to ask
+  for a view (security cameras from map entities).

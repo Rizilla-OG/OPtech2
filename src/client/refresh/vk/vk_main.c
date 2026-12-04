@@ -37,6 +37,7 @@
 
 // world rendered and ready to render 2d elements
 static qboolean world_rendered;
+static qboolean drawing_view_target; /* optech2: an offscreen view (vk_viewtarget.c) is being drawn */
 /* optech2: SMAA's result for the postprocess pass this frame, NULL: none */
 static const VkDescriptorSet *world_smaa_view = NULL;
 static const VkDescriptorSet *world_motion_view = NULL; /* optech2: r_motionvectors 2 shows them */
@@ -889,7 +890,7 @@ R_SetupVulkan(void)
 	};
 
 	// When rendering the world, reduce viewport size proportionally to vk_pixel_size.
-	if (vk_state.current_renderpass == RP_WORLD)
+	if ((vk_state.current_renderpass == RP_WORLD) && !drawing_view_target) /* optech2: an offscreen view is at its own size */
 	{
 		const float divisor = R_PixelSize();
 		viewport.x /= divisor;
@@ -904,7 +905,7 @@ R_SetupVulkan(void)
 	   frame (Halton 2, 3: 8 spots spread over the pixel) */
 	r_jitterOn = false;
 
-	if (!(r_newrefdef.rdflags & RDF_NOWORLDMODEL) && (vk_state.current_renderpass == RP_WORLD))
+	if (!(r_newrefdef.rdflags & RDF_NOWORLDMODEL) && (vk_state.current_renderpass == RP_WORLD) && !drawing_view_target)
 	{
 		r_previousJitterNdc[0] = r_jitterNdc[0];
 		r_previousJitterNdc[1] = r_jitterNdc[1];
@@ -951,7 +952,7 @@ R_SetupVulkan(void)
 	Mat_Mul(r_view_matrix, r_projection_matrix, r_viewproj_matrix);
 
 	/* optech2: the world view's camera, for its motion vectors */
-	if (!(r_newrefdef.rdflags & RDF_NOWORLDMODEL) && (vk_state.current_renderpass == RP_WORLD))
+	if (!(r_newrefdef.rdflags & RDF_NOWORLDMODEL) && (vk_state.current_renderpass == RP_WORLD) && !drawing_view_target)
 	{
 		QVk_MotionSetView(r_viewproj_matrix, &viewport);
 	}
@@ -1033,7 +1034,7 @@ RE_RenderView(const refdef_t *fd)
 		.extent = {r_newrefdef.width, r_newrefdef.height}};
 
 	// When rendering the world, scale down scissor proportionally to vk_pixel_size.
-	if (vk_state.current_renderpass == RP_WORLD)
+	if ((vk_state.current_renderpass == RP_WORLD) && !drawing_view_target)
 	{
 		const float divisor = R_PixelSize();
 		scissor.offset.x = (int32_t)floorf(scissor.offset.x / divisor);
@@ -1059,7 +1060,7 @@ RE_RenderView(const refdef_t *fd)
 	R_SetupVulkan();
 
 	R_FrontendUseView(r_worldmodel, &r_newrefdef); /* optech2: what the frame draws (the frontend's) */
-	if (!(r_newrefdef.rdflags & RDF_NOWORLDMODEL))
+	if (!(r_newrefdef.rdflags & RDF_NOWORLDMODEL) && !drawing_view_target)
 	{
 		QVk_MotionSetEntities(r_view.solid, r_view.num_solid); /* optech2: and its motion vectors */
 	}
@@ -1288,11 +1289,51 @@ RE_FrontendFrame(const refdef_t *fd)
 	return R_FrontendFrame(r_worldmodel, fd);
 }
 
+/* optech2: a view drawn into offscreen target fd->view_target instead of the
+   screen. It has to come before the frame's main view: the world pass (still
+   empty then) is ended, the view drawn with the world's pass on the target's
+   images, and the world pass begun again. */
+static void
+R_RenderViewTarget(const refdef_t *fd)
+{
+	refdef_t view = *fd;
+
+	if ((vk_state.current_renderpass != RP_WORLD) || world_rendered || (fd->rdflags & RDF_NOWORLDMODEL))
+	{
+		return;
+	}
+
+	view.x = view.y = 0; /* the target's own pixels, from its corner */
+	view.blend[3] = 0.0f; /* the screen blend (damage, underwater) is the main view's */
+
+	QVk_Draw2DCallsRender();
+	vkCmdEndRenderPass(vk_activeCmdbuffer);
+
+	if (QVk_ViewTargetBegin(fd->view_target, fd->width, fd->height))
+	{
+		vkCmdSetDepthBias(vk_activeCmdbuffer, 0.0f, 0.0f, 0.0f);
+		drawing_view_target = true;
+		RE_RenderView(&view);
+		QVk_Draw2DCallsRender();
+		drawing_view_target = false;
+		vkCmdEndRenderPass(vk_activeCmdbuffer);
+	}
+
+	QVk_BeginRenderpass(RP_WORLD);
+	vkCmdSetDepthBias(vk_activeCmdbuffer, 0.0f, 0.0f, 0.0f);
+}
+
 static void
 RE_RenderFrame(const refdef_t *fd)
 {
 	if (!vk_frameStarted)
 	{
+		return;
+	}
+
+	if (fd->view_target > 0) /* optech2: an offscreen view */
+	{
+		R_RenderViewTarget(fd);
 		return;
 	}
 

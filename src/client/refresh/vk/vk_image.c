@@ -385,12 +385,19 @@ QVk_CreateImage(uint32_t width, uint32_t height, VkFormat format, VkImageTiling 
 void
 QVk_CreateDepthBuffer(VkSampleCountFlagBits sampleCount, qvktexture_t *depthBuffer)
 {
+	QVk_CreateDepthBufferSized(vk_swapchain.extent.width, vk_swapchain.extent.height, sampleCount, depthBuffer);
+}
+
+/* optech2: at any size (the offscreen views, vk_viewtarget.c) */
+void
+QVk_CreateDepthBufferSized(uint32_t width, uint32_t height, VkSampleCountFlagBits sampleCount, qvktexture_t *depthBuffer)
+{
 	VkResult res;
 	depthBuffer->format = QVk_FindDepthFormat();
 	depthBuffer->sampleCount = sampleCount;
 
 	/* optech2: also sampled, by the cel shading outline pass */
-	res = QVk_CreateImage(vk_swapchain.extent.width, vk_swapchain.extent.height, depthBuffer->format, VK_IMAGE_TILING_OPTIMAL, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT, depthBuffer);
+	res = QVk_CreateImage(width, height, depthBuffer->format, VK_IMAGE_TILING_OPTIMAL, VK_IMAGE_USAGE_DEPTH_STENCIL_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT, depthBuffer);
 	if (res != VK_SUCCESS)
 	{
 		Com_Printf("%s:%d: VkResult verification: %s\n",
@@ -444,11 +451,20 @@ ChangeColorBufferLayout(VkImage image, VkImageLayout fromLayout, VkImageLayout t
 void
 QVk_CreateColorBuffer(VkSampleCountFlagBits sampleCount, qvktexture_t *colorBuffer, int extraFlags, VkFormat format)
 {
+	QVk_CreateColorBufferSized(vk_swapchain.extent.width, vk_swapchain.extent.height, sampleCount, colorBuffer,
+		extraFlags, format);
+}
+
+/* optech2: at any size (the offscreen views, vk_viewtarget.c) */
+void
+QVk_CreateColorBufferSized(uint32_t width, uint32_t height, VkSampleCountFlagBits sampleCount, qvktexture_t *colorBuffer,
+	int extraFlags, VkFormat format)
+{
 	VkResult res;
 	colorBuffer->format = format; /* optech2: the swapchain's, or the world's (QVk_WorldColorFormat) */
 	colorBuffer->sampleCount = sampleCount;
 
-	res = QVk_CreateImage(vk_swapchain.extent.width, vk_swapchain.extent.height, colorBuffer->format, VK_IMAGE_TILING_OPTIMAL, extraFlags | VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT, colorBuffer);
+	res = QVk_CreateImage(width, height, colorBuffer->format, VK_IMAGE_TILING_OPTIMAL, extraFlags | VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT, colorBuffer);
 	if (res != VK_SUCCESS)
 	{
 		Com_Printf("%s:%d: VkResult verification: %s\n",

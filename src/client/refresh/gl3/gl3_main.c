@@ -2082,6 +2082,11 @@ GL3_FrontendFrame(const refdef_t *fd)
 static void
 GL3_RenderFrame(const refdef_t *fd)
 {
+	if (fd->view_target > 0)
+	{
+		return; /* optech2: offscreen views are Vulkan's for now */
+	}
+
 	// in case some batched 2D draws are outstanding, draw them now
 	// to preserve draw order (I think here this is only relevant
 	// for the player model in the multiplayer player setup menu)

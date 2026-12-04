@@ -1190,7 +1190,7 @@ CreateDescriptorPool(void)
 		{
 			.type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
 			/* + 3 == vk_colorbuffer, vk_colorbufferWarp, vk_rawTexture; optech2: + the tool UI's */
-			.descriptorCount = MAX_TEXTURES + MAX_LIGHTMAPS * 2 + MAX_SCRAPS + 3 + MAX_UI_TEXTURES + 2 + QVK_SMAA_DESCRIPTORS}}; /* optech2: + the depth and its single-sample copy, + SMAA's */
+			.descriptorCount = MAX_TEXTURES + MAX_LIGHTMAPS * 2 + MAX_SCRAPS + 3 + MAX_UI_TEXTURES + 2 + QVK_SMAA_DESCRIPTORS + VK_VIEW_TARGETS}}; /* optech2: + the depth and its single-sample copy, + SMAA's, + the offscreen views' */
 
 	VkDescriptorPoolCreateInfo poolInfo = {
 		.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO,
@@ -1910,6 +1910,7 @@ QVk_Shutdown(void)
 		QVk_SmaaDestroy();
 		QVk_MotionDestroy(); /* optech2 */
 		QVk_DepthResolveDestroy();
+		QVk_ViewTargetsDestroy();
 		QVk_TaaDestroy();
 		QVk_FreeBuffer(&vk_rectIbo);
 

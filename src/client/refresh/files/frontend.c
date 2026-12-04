@@ -494,6 +494,12 @@ R_FrontendEntities(r_frontend_slot_t *slot, const r_frontend_cull_t *cull, const
 			continue;
 		}
 
+		/* optech2: the gun in your hands belongs to the screen's view only */
+		if ((refdef->view_target > 0) && (refdef->entities[i].flags & RF_WEAPONMODEL))
+		{
+			continue;
+		}
+
 		if (refdef->entities[i].flags & (RF_TRANSLUCENT | RF_FLARE))
 		{
 			R_ViewPushIndex(&slot->translucent, &slot->num_translucent, &slot->max_translucent, i);

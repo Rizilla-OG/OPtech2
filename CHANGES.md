@@ -9,6 +9,12 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-03
 
+- **Vulkan can draw more than one view a frame.** A view can now go into an image of its own instead of the
+  screen, at any size, and the image can then be drawn as a picture (`*view1` to `*view8`). It's the base for
+  mirrors, security cameras, planar water reflections and, in M4, each light's shadow view. `r_viewtarget_test 1`
+  shows it: a second camera behind and above you, in the top right corner. The gun in your hands isn't drawn in
+  these views. GL3 and the software renderer skip them for now.
+
 - **The Vulkan world is drawn in 16-bit float colour.** The world's image now holds light past full white
   (`r_hdr 1`, the default; `0` and a `vid_restart` go back to 8-bit). Nothing looks different yet: it's the
   base bloom, tonemapping and the M4 lighting build on, done now so TAA and the effects after it don't have to

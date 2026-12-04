@@ -1500,6 +1500,7 @@ REFVK_OBJS_ := \
 	src/client/refresh/vk/vk_motion.o \
 	src/client/refresh/vk/vk_taa.o \
 	src/client/refresh/vk/vk_depthresolve.o \
+	src/client/refresh/vk/vk_viewtarget.o \
 	src/client/refresh/vk/vk_main.o \
 	src/client/refresh/vk/vk_misc.o \
 	src/client/refresh/vk/vk_surf.o \
