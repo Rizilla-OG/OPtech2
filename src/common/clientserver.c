@@ -57,6 +57,13 @@ Com_BeginRedirect(int target, char *buffer, int buffersize, void (*flush)(int, c
 	*rd_buffer = 0;
 }
 
+/* optech2: true while console output goes somewhere else (rcon's reply to a remote client) */
+qboolean
+Com_IsRedirected(void)
+{
+	return rd_target != 0;
+}
+
 void
 Com_EndRedirect(void)
 {

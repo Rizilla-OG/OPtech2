@@ -135,6 +135,10 @@ changes were made, with new things first and fixes after. The upstream history i
   how far it moved on screen since the last frame, from its depth and the previous frame's camera: what TAA and
   FSR 2 will read. Moving models and doors come next. Off until those use it; `r_motionvectors 1` makes them,
   `2` shows them as colours (grey still, red and green moving). Not with MSAA (TAA and FSR 2 replace it).
+- **`setenv` no longer reads the environment back, and not over rcon** (a CodeQL finding). `setenv NAME` used to
+  print the variable, and console output can go to a remote rcon client, so a server's environment could be read
+  over the network; now it only sets one (`setenv NAME VALUE`), and refuses while output goes to rcon. It also kept
+  a pointer to a stack buffer in the environment (`putenv`); `setenv`/`_putenv_s` copy the value.
 - **README refreshed for M3.** "Where it stands" is a short table with links (the long M2 and M3 lists live on the
   site and in CHANGES); "A look around" has M3 pictures (Vulkan with q2arpg, the stress map, effect shaders, key
   binding tabs); the graphics table has `vid_fullscreen`, `r_threaded` and `r_framestats`; the mods section points

@@ -342,45 +342,47 @@ CL_Record_f(void)
 	fwrite(buf.data, buf.cursize, 1, cls.demofile);
 }
 
+/* optech2: setenv <name> <value...> sets an environment variable for this
+   process. It no longer prints one back ("setenv <name>"), which let a remote
+   rcon user read the machine's environment, and it refuses to run over rcon */
 static void
 CL_Setenv_f(void)
 {
 	int argc = Cmd_Argc();
+	char value[1000] = "";
+	int i;
 
-	if (argc > 2)
+	if (Com_IsRedirected())
 	{
-		char buffer[1000];
-		int i;
-
-		Q_strlcpy(buffer, Cmd_Argv(1), sizeof(buffer));
-		Q_strlcat(buffer, "=", sizeof(buffer));
-
-		for (i = 2; i < argc; i++)
-		{
-			Q_strlcat(buffer, Cmd_Argv(i), sizeof(buffer));
-			Q_strlcat(buffer, " ", sizeof(buffer));
-		}
-
-		if (putenv(buffer))
-		{
-			Com_Printf("%s: putenv is failed: %s\n",
-				__func__, strerror(errno));
-		}
+		Com_Printf("setenv: not over rcon\n");
+		return;
 	}
 
-	else if (argc == 2)
+	if (argc < 3)
 	{
-		char *env = getenv(Cmd_Argv(1));
+		Com_Printf("Usage: setenv <name> <value>\n");
+		return;
+	}
 
-		if (env)
+	for (i = 2; i < argc; i++)
+	{
+		if (i > 2)
 		{
-			Com_Printf("%s=%s\n", Cmd_Argv(1), env);
+			Q_strlcat(value, " ", sizeof(value));
 		}
 
-		else
-		{
-			Com_Printf("%s undefined\n", Cmd_Argv(1));
-		}
+		Q_strlcat(value, Cmd_Argv(i), sizeof(value));
+	}
+
+	/* setenv and _putenv_s copy the strings (putenv kept a pointer to this
+	   function's stack buffer, gone once it returned) */
+#ifdef _WIN32
+	if (_putenv_s(Cmd_Argv(1), value))
+#else
+	if (setenv(Cmd_Argv(1), value, 1))
+#endif
+	{
+		Com_Printf("setenv: failed: %s\n", strerror(errno));
 	}
 }
 
