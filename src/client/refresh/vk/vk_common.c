@@ -1085,7 +1085,7 @@ QVk_WorldScale(void)
 {
 	float scale = r_renderscale ? r_renderscale->value : 1.0f;
 
-	if ((scale <= 1.0f) || QVk_Fsr3Wanted() || (vk_pixel_size && (vk_pixel_size->value > 1.0f)))
+	if ((scale <= 1.0f) || QVk_Fsr3Chosen() || (vk_pixel_size && (vk_pixel_size->value > 1.0f)))
 	{
 		return 1.0f;
 	}

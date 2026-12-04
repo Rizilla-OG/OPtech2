@@ -69,8 +69,21 @@ SV_FindIndex(const char *name, int start, int max, qboolean create)
 		return 0;
 	}
 
-	for (i = 1; i < max && sv.configstrings[start + i][0]; i++)
+	for (i = 1; i < max; i++)
 	{
+		/* optech2: a re-release game's model 255 means "the client's player model"
+		   (sv_game_rr.c turns it into CUSTOM_PLAYER_MODEL), so no real model may
+		   take that slot, or it would draw as the player */
+		if (sv_rerelease_game && (start == CS_MODELS) && (i == QII97_PLAYER_MODEL))
+		{
+			continue;
+		}
+
+		if (!sv.configstrings[start + i][0])
+		{
+			break;
+		}
+
 		if (!strcmp(sv.configstrings[start + i], name))
 		{
 			return i;

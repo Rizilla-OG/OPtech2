@@ -9,6 +9,14 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-04
 
+- **Code review fixes (M3 and M3.5).** Vulkan no longer rebuilds its swapchain every frame or two when FSR 3
+  can't start with a render scale above 1 (the world size followed whether FSR 3 had failed, and the rebuild
+  cleared the failure). Re-release games keep model slot 255 free, as it means the player's model there (a map
+  with 255+ models drew one model as the player). Loose items (`g_physics`) are only removed when they're really
+  out of the world (inside the solid outside a sealed map, or past 65536 units), not past 4096, so big maps keep
+  their items; keys and power cubes are never loose, so a blast can't knock one out of reach. The load-time folder
+  lists don't judge names with backslashes (Windows opens those). `setenv` refuses while connected to a remote
+  server, which could otherwise send it (programs the game starts later inherit the environment).
 - **Version 0.3.5-dev** on the way to the M3.5 release; the how-it-works page shows M3.5's TAA, FSR 3 and frame generation.
 - **Release packages carry every bundled library's license** in `misc/docs/` (AMD FidelityFX SDK and FSR 1, SMAA,
   Dear ImGui, Recast/Detour, Lua; only Jolt's before). The roadmap no longer lists Steam Workshop from the editor
@@ -75,6 +83,8 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-03
 
+- **Loose items' touch box is no bigger than the model** (or the stock item box): the extra 12 units each way are
+  gone, so you pick an item up when you reach it, not from beside it.
 - **AMD FSR 2 upscaling on Vulkan.** Options → video → upscaling → upscaler → AMD FSR 2 (`r_upscaler 2`). The world
   is drawn at the render scale with a tiny camera shift each frame, and FSR 2 rebuilds the full picture from this
   frame and the ones before: at half scale it keeps far more detail than FSR 1, close to full resolution. At render

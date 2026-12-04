@@ -1207,7 +1207,9 @@ G_PhysicsItem(edict_t *ent, qboolean still)
 		return false;
 	}
 
-	if (ent->item->flags & (IT_FLAG | IT_TECH))
+	/* optech2: keys and power cubes stay put too: knocked into lava or a pit,
+	   the level couldn't be finished */
+	if (ent->item->flags & (IT_FLAG | IT_TECH | IT_KEY))
 	{
 		return false;
 	}
@@ -1561,8 +1563,12 @@ SV_Physics_Rigid(edict_t *ent)
 		}
 	}
 
-	/* out of the map (it slipped through a gap in the world): gone */
-	if ((fabsf(ent->s.origin[0]) > 4096) || (fabsf(ent->s.origin[1]) > 4096) || (fabsf(ent->s.origin[2]) > 4096))
+	/* out of the map (it slipped through a gap in the world): gone. Outside a
+	   sealed map is solid (tested at the body's middle: its origin may sit on the
+	   floor); past the far limit is out whatever the map (no fixed
+	   +-4096 box: big maps reach further, and their items must stay) */
+	if ((gi.pointcontents(middle) & CONTENTS_SOLID) || (fabsf(ent->s.origin[0]) > 65536) ||
+		(fabsf(ent->s.origin[1]) > 65536) || (fabsf(ent->s.origin[2]) > 65536))
 	{
 		G_FreeEdict(ent);
 		return;
