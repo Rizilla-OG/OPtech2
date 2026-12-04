@@ -1256,6 +1256,19 @@ R_SetVulkan2D(const VkViewport *viewport, const VkRect2D *scissor)
 			vk_viewport.y,
 			R_SharpenStops(), /* optech2: AMD contrast adaptive sharpening, negative: off */
 		};
+		/* optech2: the motion image (r_motionvectors 2) is world size, bigger than
+		   the screen at r_renderscale > 1; the others were brought to screen size */
+		if (world_motion_view)
+		{
+			const float scaleX = (float)vk_worldExtent.width / vk_swapchain.extent.width;
+			const float scaleY = (float)vk_worldExtent.height / vk_swapchain.extent.height;
+
+			pushConsts[2] *= scaleX;
+			pushConsts[3] *= scaleY;
+			pushConsts[4] *= scaleX;
+			pushConsts[5] *= scaleY;
+		}
+
 		vkCmdPushConstants(vk_activeCmdbuffer, vk_postprocessPipeline.layout,
 			VK_SHADER_STAGE_FRAGMENT_BIT, PUSH_CONSTANT_VERTEX_SIZE * sizeof(float), sizeof(pushConsts), pushConsts);
 		const VkDescriptorSet *worldView = world_motion_view ? world_motion_view : /* optech2 */
