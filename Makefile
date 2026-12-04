@@ -915,24 +915,25 @@ $(BUILDDIR)/ref_vk/%.o: %.c
 	${Q}mkdir -p $(@D)
 	${Q}$(CC) -c $(CFLAGS) $(SDLCFLAGS) $(INCLUDE) -o $@ $<
 
-# optech2: AMD FidelityFX FSR 2 (C++, src/client/refresh/vk/fsr2/): written for
-# Windows, built with a compat header; its Vulkan calls go through volk
-FSR2_DIR := src/client/refresh/vk/fsr2
-FSR2_CXXFLAGS := -std=c++17 -fvisibility=hidden -I$(FSR2_DIR) -I$(FSR2_DIR)/vk -I$(FSR2_DIR)/generated
+# optech2: AMD FidelityFX SDK 1.1 FSR 3 (C++, src/client/refresh/vk/fsr3/): written for
+# Windows, built with two compat headers; its Vulkan calls go through volk
+FSR3_DIR := src/client/refresh/vk/fsr3
+FSR3_CXXFLAGS := -std=c++17 -fvisibility=hidden -I$(FSR3_DIR) -I$(FSR3_DIR)/include -I$(FSR3_DIR)/src/backends/shared \
+	-I$(FSR3_DIR)/src/backends/vk -I$(FSR3_DIR)/src/shared -I$(FSR3_DIR)/src/components -I$(FSR3_DIR)/generated
 
-$(BUILDDIR)/ref_vk/$(FSR2_DIR)/%.o: $(FSR2_DIR)/%.cpp
+$(BUILDDIR)/ref_vk/$(FSR3_DIR)/%.o: $(FSR3_DIR)/%.cpp
 	@if [ -z $(QUIET) ]; then\
 		echo "===> CXX $<";\
 	fi
 	${Q}mkdir -p $(@D)
-	${Q}$(CXX) -c $(FSR2_CXXFLAGS) -w -include $(FSR2_DIR)/ffx_linux_compat.h -include src/client/refresh/vk/volk/volk.h $(filter -O% -g% -fPIC -m%,$(CFLAGS)) $(INCLUDE) -o $@ $<
+	${Q}$(CXX) -c $(FSR3_CXXFLAGS) -w -DFFX_FSR3UPSCALER -DFFX_FI -DFFX_OF -include $(FSR3_DIR)/ffx_linux_compat.h -include src/client/refresh/vk/volk/volk.h $(filter -O% -g% -fPIC -m%,$(CFLAGS)) $(INCLUDE) -o $@ $<
 
 $(BUILDDIR)/ref_vk/%.o: %.cpp
 	@if [ -z $(QUIET) ]; then\
 		echo "===> CXX $<";\
 	fi
 	${Q}mkdir -p $(@D)
-	${Q}$(CXX) -c $(FSR2_CXXFLAGS) $(filter-out -std=% -Wstrict-prototypes -Wmissing-prototypes -Wimplicit-fallthrough%,$(CFLAGS)) $(SDLCFLAGS) $(INCLUDE) -o $@ $<
+	${Q}$(CXX) -c $(FSR3_CXXFLAGS) $(filter-out -std=% -Wstrict-prototypes -Wmissing-prototypes -Wimplicit-fallthrough%,$(CFLAGS)) $(SDLCFLAGS) $(INCLUDE) -o $@ $<
 
 # ----------
 
@@ -1520,11 +1521,25 @@ REFVK_OBJS_ := \
 	src/client/refresh/vk/vk_taa.o \
 	src/client/refresh/vk/vk_depthresolve.o \
 	src/client/refresh/vk/vk_viewtarget.o \
-	src/client/refresh/vk/vk_fsr2.o \
-	src/client/refresh/vk/vk_fsr2_glue.o \
-	src/client/refresh/vk/fsr2/ffx_fsr2.o \
-	src/client/refresh/vk/fsr2/vk/ffx_fsr2_vk.o \
-	src/client/refresh/vk/fsr2/vk/shaders/ffx_fsr2_shaders_vk.o \
+	src/client/refresh/vk/vk_fsr3.o \
+	src/client/refresh/vk/vk_fsr3_glue.o \
+	src/client/refresh/vk/fsr3/src/components/fsr3/ffx_fsr3.o \
+	src/client/refresh/vk/fsr3/src/components/fsr3upscaler/ffx_fsr3upscaler.o \
+	src/client/refresh/vk/fsr3/src/components/frameinterpolation/ffx_frameinterpolation.o \
+	src/client/refresh/vk/fsr3/src/components/opticalflow/ffx_opticalflow.o \
+	src/client/refresh/vk/fsr3/src/backends/vk/ffx_vk.o \
+	src/client/refresh/vk/fsr3/src/backends/vk/FrameInterpolationSwapchain/FrameInterpolationSwapchainVK.o \
+	src/client/refresh/vk/fsr3/src/backends/vk/FrameInterpolationSwapchain/FrameInterpolationSwapchainVK_DebugPacing.o \
+	src/client/refresh/vk/fsr3/src/backends/vk/FrameInterpolationSwapchain/FrameInterpolationSwapchainVK_Helpers.o \
+	src/client/refresh/vk/fsr3/src/backends/vk/FrameInterpolationSwapchain/FrameInterpolationSwapchainVK_UiComposition.o \
+	src/client/refresh/vk/fsr3/src/backends/shared/ffx_shader_blobs.o \
+	src/client/refresh/vk/fsr3/src/backends/shared/blob_accessors/ffx_fsr3upscaler_shaderblobs.o \
+	src/client/refresh/vk/fsr3/src/backends/shared/blob_accessors/ffx_frameinterpolation_shaderblobs.o \
+	src/client/refresh/vk/fsr3/src/backends/shared/blob_accessors/ffx_opticalflow_shaderblobs.o \
+	src/client/refresh/vk/fsr3/src/shared/ffx_assert.o \
+	src/client/refresh/vk/fsr3/src/shared/ffx_breadcrumbs_list.o \
+	src/client/refresh/vk/fsr3/src/shared/ffx_message.o \
+	src/client/refresh/vk/fsr3/src/shared/ffx_object_management.o \
 	src/client/refresh/vk/vk_main.o \
 	src/client/refresh/vk/vk_misc.o \
 	src/client/refresh/vk/vk_surf.o \
@@ -1803,7 +1818,7 @@ endif
 ifeq ($(YQ2_OSTYPE), Windows)
 $(BINDIR)/ref_vk.dll : $(REFVK_OBJS)
 	@echo "===> LD $@"
-	${Q}$(CXX) $(LDFLAGS) $(REFVK_OBJS) $(LDLIBS) $(DLL_SDLLDFLAGS) -static-libstdc++ -static-libgcc -o $@ # optech2: C++ for FSR 2
+	${Q}$(CXX) $(LDFLAGS) $(REFVK_OBJS) $(LDLIBS) $(DLL_SDLLDFLAGS) -static-libstdc++ -static-libgcc -o $@ # optech2: C++ for FSR 3
 else ifeq ($(YQ2_OSTYPE), Darwin)
 $(BINDIR)/ref_vk.dylib : $(REFVK_OBJS)
 	@echo "===> LD $@"

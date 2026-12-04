@@ -5,7 +5,7 @@
 // of the world view, its depth is turned back into a point in the world and
 // projected with the previous frame's camera: the difference is how far that
 // point moved on screen. Stored as (previous - current) in texture coordinates
-// (0..1 across the view), what TAA and FSR 2 read. Moving things (models, doors)
+// (0..1 across the view), what TAA and FSR 3 read. Moving things (models, doors)
 // are drawn over this by their own pass.
 
 // the world depth, fetched texel by texel

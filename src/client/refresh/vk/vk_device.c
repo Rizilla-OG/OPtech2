@@ -277,7 +277,7 @@ createLogicalDevice()
 		.samplerAnisotropy = vk_device.features.samplerAnisotropy,
 		.fillModeNonSolid = vk_device.features.fillModeNonSolid, // for wireframe rendering
 		.sampleRateShading = vk_device.features.sampleRateShading, // for sample shading
-		.shaderInt16 = vk_device.features.shaderInt16, /* optech2: FSR 2's 16-bit shaders */
+		.shaderInt16 = vk_device.features.shaderInt16, /* optech2: FSR 3's 16-bit shaders */
 	};
 
 	// a graphics and present queue are different - two queues have to be created
@@ -333,7 +333,7 @@ createLogicalDevice()
 	}
 #endif
 
-	/* optech2: 16-bit floats in shaders where the GPU has them (FSR 2 picks its
+	/* optech2: 16-bit floats in shaders where the GPU has them (FSR 3 picks its
 	   faster half precision shaders then) */
 	static VkPhysicalDeviceShaderFloat16Int8Features float16Features = {
 		.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_FLOAT16_INT8_FEATURES};

@@ -55,7 +55,12 @@
 /// The size of the context specified in 32bit values.
 ///
 /// @ingroup ffxFsr3Upscaler
+// optech2: wchar_t is 4 bytes outside Windows, so the context's resource names take twice the room
+#ifdef _WIN32
 #define FFX_FSR3UPSCALER_CONTEXT_SIZE (FFX_SDK_DEFAULT_CONTEXT_SIZE)
+#else
+#define FFX_FSR3UPSCALER_CONTEXT_SIZE (FFX_SDK_DEFAULT_CONTEXT_SIZE * 2)
+#endif
 
 #if defined(__cplusplus)
 extern "C" {

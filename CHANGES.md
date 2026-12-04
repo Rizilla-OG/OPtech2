@@ -9,6 +9,13 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-04
 
+- **The FSR upscaler is now FSR 3.1 (Vulkan, `r_upscaler 2`).** AMD's FidelityFX SDK 1.1.4 FSR 3 replaces the
+  older FSR 2.2: same setting, AMD's newer upscaler, and it shares one AMD library with the frame generation to
+  come. The video menu's upscaler choice now reads "AMD FSR 3". Its shaders are made by `tools/gen_fsr3_shaders.sh`
+  (FSR 2's copy and script are gone). Fixes to AMD's code so it runs here: its working memory laid out on 32-byte
+  steps (GCC builds crashed), the Vulkan 1.1 core name of one call, and both aspects in barriers on our
+  depth+stencil image. Checked on base1 under validation (with and without MSAA) and the Windows build under Wine.
+
 - **Groundwork for FSR 3 frame generation (Vulkan).** AMD's FidelityFX SDK 1.1.4 frame generation code (frame
   interpolation, optical flow, AMD's frame generation swapchain; MIT) is in the source and builds on Linux, with its
   shaders made once with AMD's shader tool under Wine (`tools/gen_fsr3_shaders.sh`). Not hooked up yet: nothing

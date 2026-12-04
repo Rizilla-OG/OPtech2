@@ -191,13 +191,13 @@ function taa_on()
 	return menu.value("r_taa") > 0 and not taa_unavailable()
 end
 
--- optech2: FSR 2 (r_upscaler 2) runs on Vulkan only; it anti-aliases too
-function fsr2_on()
+-- optech2: FSR 3 (r_upscaler 2) runs on Vulkan only; it anti-aliases too
+function fsr3_on()
 	return renderer_family() == "vk" and menu.value("r_upscaler") >= 2
 end
 
 function temporal_aa_on()
-	return taa_on() or fsr2_on()
+	return taa_on() or fsr3_on()
 end
 
 function no_antilag()

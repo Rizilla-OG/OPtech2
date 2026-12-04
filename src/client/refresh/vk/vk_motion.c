@@ -12,7 +12,7 @@
  *
  * =======================================================================
  *
- * optech2: motion vectors (M3.5), what TAA and FSR 2 need: for every pixel
+ * optech2: motion vectors (M3.5), what TAA and FSR 3 need: for every pixel
  * of the world view, how far the thing drawn there moved on screen since the
  * previous frame, as (previous - current) in texture coordinates.
  *
@@ -31,7 +31,7 @@
  * One RGBA16F image (rg: the motion; r_motionvectors 2 writes colours there
  * instead and the postprocess pass shows it), in a render pass with the world
  * depth as a read-only attachment. It runs right after the world pass, before
- * TAA and the warp pass. Off with MSAA: TAA and FSR 2 take its place, and a
+ * TAA and the warp pass. Off with MSAA: TAA and FSR 3 take its place, and a
  * multisampled depth can't be read pixel for pixel.
  *
  * =======================================================================
@@ -85,13 +85,13 @@ static int motion_frame = 1; /* 0 marks history never drawn */
 qboolean
 QVk_MotionActive(void)
 {
-	/* on for TAA and FSR 2 too */
+	/* on for TAA and FSR 3 too */
 	return motion_ready &&
-		   ((r_motionvectors && (r_motionvectors->value > 0.0f)) || (r_taa && (r_taa->value > 0.0f)) || QVk_Fsr2Wanted()) &&
+		   ((r_motionvectors && (r_motionvectors->value > 0.0f)) || (r_taa && (r_taa->value > 0.0f)) || QVk_Fsr3Wanted()) &&
 		   QVk_SingleDepthReadable(); /* with MSAA, the single-sample copy (vk_depthresolve.c) */
 }
 
-/* the motion vectors image (FSR 2 reads it) */
+/* the motion vectors image (FSR 3 reads it) */
 const qvktexture_t *
 QVk_MotionTarget(void)
 {

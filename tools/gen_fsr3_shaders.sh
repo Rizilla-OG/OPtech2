@@ -1,9 +1,10 @@
 #!/bin/sh
-# optech2: rebuilds the Vulkan shader headers of FSR 3 frame generation (frame interpolation and optical flow,
+# optech2: rebuilds the Vulkan shader headers of FSR 3 (the 3.1 upscaler, frame interpolation and optical flow,
 # src/client/refresh/vk/fsr3/generated/) with AMD's FidelityFX_SC.exe under Wine, with the arguments of AMD's
 # own CMake (FidelityFX SDK v1.1.4). Only needed when those shaders change; the headers are committed.
 #
 #   tools/gen_fsr3_shaders.sh <FidelityFX-SDK checkout (v1.1.4)>
+#   ONLY=rcas tools/gen_fsr3_shaders.sh ...   (just the shaders whose name has "rcas")
 #
 # Runs Wine headless in a throwaway prefix (your ~/.wine is untouched).
 set -e
@@ -26,6 +27,11 @@ compile() {
 	shader=$2
 	shift 2
 	name=$(basename "$shader" .glsl)
+	# ONLY=<part of a shader name>: rebuild just the matching shaders
+	case $name in
+	*"${ONLY:-}"*) ;;
+	*) return 0 ;;
+	esac
 	for variant in "" _wave64 _16bit _wave64_16bit; do
 		case $variant in
 		*16bit) half=1 ;;
@@ -55,9 +61,24 @@ for shader in src/backends/vk/shaders/frameinterpolation/*.glsl; do
 		'-DFFX_FRAMEINTERPOLATION_OPTION_INVERTED_DEPTH={0,1}'
 done
 
+for shader in src/backends/vk/shaders/fsr3upscaler/*.glsl; do
+	compile fsr3upscaler "$shader" \
+		-DFFX_FSR3UPSCALER_OPTION_UPSAMPLE_SAMPLERS_USE_DATA_HALF=0 \
+		-DFFX_FSR3UPSCALER_OPTION_ACCUMULATE_SAMPLERS_USE_DATA_HALF=0 \
+		-DFFX_FSR3UPSCALER_OPTION_REPROJECT_SAMPLERS_USE_DATA_HALF=1 \
+		-DFFX_FSR3UPSCALER_OPTION_POSTPROCESSLOCKSTATUS_SAMPLERS_USE_DATA_HALF=0 \
+		-DFFX_FSR3UPSCALER_OPTION_UPSAMPLE_USE_LANCZOS_TYPE=2 \
+		'-DFFX_FSR3UPSCALER_OPTION_REPROJECT_USE_LANCZOS_TYPE={0,1}' \
+		'-DFFX_FSR3UPSCALER_OPTION_HDR_COLOR_INPUT={0,1}' \
+		'-DFFX_FSR3UPSCALER_OPTION_LOW_RESOLUTION_MOTION_VECTORS={0,1}' \
+		'-DFFX_FSR3UPSCALER_OPTION_JITTERED_MOTION_VECTORS={0,1}' \
+		'-DFFX_FSR3UPSCALER_OPTION_INVERTED_DEPTH={0,1}' \
+		'-DFFX_FSR3UPSCALER_OPTION_APPLY_SHARPENING={0,1}'
+done
+
 for shader in src/backends/vk/shaders/opticalflow/*.glsl; do
 	compile opticalflow "$shader" '-DFFX_OPTICALFLOW_OPTION_HDR_COLOR_INPUT={0,1}'
 done
 
 rm -f -- "$OUTPUT"/*.h.d
-echo "FSR 3 frame generation shader headers written to $OUTPUT"
+echo "FSR 3 shader headers written to $OUTPUT"

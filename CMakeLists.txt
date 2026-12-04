@@ -996,11 +996,25 @@ set(VK-Source
 	${REF_SRC_DIR}/vk/vk_taa.c
 	${REF_SRC_DIR}/vk/vk_depthresolve.c
 	${REF_SRC_DIR}/vk/vk_viewtarget.c
-	${REF_SRC_DIR}/vk/vk_fsr2.c
-	${REF_SRC_DIR}/vk/vk_fsr2_glue.cpp
-	${REF_SRC_DIR}/vk/fsr2/ffx_fsr2.cpp
-	${REF_SRC_DIR}/vk/fsr2/vk/ffx_fsr2_vk.cpp
-	${REF_SRC_DIR}/vk/fsr2/vk/shaders/ffx_fsr2_shaders_vk.cpp
+	${REF_SRC_DIR}/vk/vk_fsr3.c
+	${REF_SRC_DIR}/vk/vk_fsr3_glue.cpp
+	${REF_SRC_DIR}/vk/fsr3/src/components/fsr3/ffx_fsr3.cpp
+	${REF_SRC_DIR}/vk/fsr3/src/components/fsr3upscaler/ffx_fsr3upscaler.cpp
+	${REF_SRC_DIR}/vk/fsr3/src/components/frameinterpolation/ffx_frameinterpolation.cpp
+	${REF_SRC_DIR}/vk/fsr3/src/components/opticalflow/ffx_opticalflow.cpp
+	${REF_SRC_DIR}/vk/fsr3/src/backends/vk/ffx_vk.cpp
+	${REF_SRC_DIR}/vk/fsr3/src/backends/vk/FrameInterpolationSwapchain/FrameInterpolationSwapchainVK.cpp
+	${REF_SRC_DIR}/vk/fsr3/src/backends/vk/FrameInterpolationSwapchain/FrameInterpolationSwapchainVK_DebugPacing.cpp
+	${REF_SRC_DIR}/vk/fsr3/src/backends/vk/FrameInterpolationSwapchain/FrameInterpolationSwapchainVK_Helpers.cpp
+	${REF_SRC_DIR}/vk/fsr3/src/backends/vk/FrameInterpolationSwapchain/FrameInterpolationSwapchainVK_UiComposition.cpp
+	${REF_SRC_DIR}/vk/fsr3/src/backends/shared/ffx_shader_blobs.cpp
+	${REF_SRC_DIR}/vk/fsr3/src/backends/shared/blob_accessors/ffx_fsr3upscaler_shaderblobs.cpp
+	${REF_SRC_DIR}/vk/fsr3/src/backends/shared/blob_accessors/ffx_frameinterpolation_shaderblobs.cpp
+	${REF_SRC_DIR}/vk/fsr3/src/backends/shared/blob_accessors/ffx_opticalflow_shaderblobs.cpp
+	${REF_SRC_DIR}/vk/fsr3/src/shared/ffx_assert.cpp
+	${REF_SRC_DIR}/vk/fsr3/src/shared/ffx_breadcrumbs_list.cpp
+	${REF_SRC_DIR}/vk/fsr3/src/shared/ffx_message.cpp
+	${REF_SRC_DIR}/vk/fsr3/src/shared/ffx_object_management.cpp
 	${REF_SRC_DIR}/vk/vk_shaders.c
 	${REF_SRC_DIR}/vk/vk_surf.c
 	${REF_SRC_DIR}/vk/vk_swapchain.c
@@ -1292,16 +1306,32 @@ if(SDL3_SUPPORT)
 	target_link_libraries(ref_vk SDL3::SDL3)
 endif()
 
-# optech2: AMD FidelityFX FSR 2 (MIT, vk/fsr2/): written for Windows, built
-# here with a small compat header; its Vulkan calls go through volk
-set(FSR2_DIR ${REF_SRC_DIR}/vk/fsr2)
+# optech2: AMD FidelityFX SDK 1.1 FSR 3 (MIT, vk/fsr3/): the 3.1 upscaler and frame
+# generation, written for Windows, built here with two small compat headers; its
+# Vulkan calls go through volk
+set(FSR3_DIR ${REF_SRC_DIR}/vk/fsr3)
 set_source_files_properties(
-	${FSR2_DIR}/ffx_fsr2.cpp
-	${FSR2_DIR}/vk/ffx_fsr2_vk.cpp
-	${FSR2_DIR}/vk/shaders/ffx_fsr2_shaders_vk.cpp
-	PROPERTIES COMPILE_OPTIONS "-include;${FSR2_DIR}/ffx_linux_compat.h;-include;${REF_SRC_DIR}/vk/volk/volk.h;-w;-std=c++17;-fvisibility=hidden")
-set_source_files_properties(${REF_SRC_DIR}/vk/vk_fsr2_glue.cpp PROPERTIES COMPILE_OPTIONS "-std=c++17;-fvisibility=hidden")
-target_include_directories(ref_vk PRIVATE ${FSR2_DIR} ${FSR2_DIR}/vk ${FSR2_DIR}/generated)
+	${FSR3_DIR}/src/components/fsr3/ffx_fsr3.cpp
+	${FSR3_DIR}/src/components/fsr3upscaler/ffx_fsr3upscaler.cpp
+	${FSR3_DIR}/src/components/frameinterpolation/ffx_frameinterpolation.cpp
+	${FSR3_DIR}/src/components/opticalflow/ffx_opticalflow.cpp
+	${FSR3_DIR}/src/backends/vk/ffx_vk.cpp
+	${FSR3_DIR}/src/backends/vk/FrameInterpolationSwapchain/FrameInterpolationSwapchainVK.cpp
+	${FSR3_DIR}/src/backends/vk/FrameInterpolationSwapchain/FrameInterpolationSwapchainVK_DebugPacing.cpp
+	${FSR3_DIR}/src/backends/vk/FrameInterpolationSwapchain/FrameInterpolationSwapchainVK_Helpers.cpp
+	${FSR3_DIR}/src/backends/vk/FrameInterpolationSwapchain/FrameInterpolationSwapchainVK_UiComposition.cpp
+	${FSR3_DIR}/src/backends/shared/ffx_shader_blobs.cpp
+	${FSR3_DIR}/src/backends/shared/blob_accessors/ffx_fsr3upscaler_shaderblobs.cpp
+	${FSR3_DIR}/src/backends/shared/blob_accessors/ffx_frameinterpolation_shaderblobs.cpp
+	${FSR3_DIR}/src/backends/shared/blob_accessors/ffx_opticalflow_shaderblobs.cpp
+	${FSR3_DIR}/src/shared/ffx_assert.cpp
+	${FSR3_DIR}/src/shared/ffx_breadcrumbs_list.cpp
+	${FSR3_DIR}/src/shared/ffx_message.cpp
+	${FSR3_DIR}/src/shared/ffx_object_management.cpp
+	PROPERTIES COMPILE_OPTIONS "-include;${FSR3_DIR}/ffx_linux_compat.h;-include;${REF_SRC_DIR}/vk/volk/volk.h;-w;-std=c++17;-fvisibility=hidden;-DFFX_FSR3UPSCALER;-DFFX_FI;-DFFX_OF")
+set_source_files_properties(${REF_SRC_DIR}/vk/vk_fsr3_glue.cpp PROPERTIES COMPILE_OPTIONS "-std=c++17;-fvisibility=hidden")
+target_include_directories(ref_vk PRIVATE ${FSR3_DIR} ${FSR3_DIR}/include ${FSR3_DIR}/src/backends/shared
+	${FSR3_DIR}/src/backends/vk ${FSR3_DIR}/src/shared ${FSR3_DIR}/src/components ${FSR3_DIR}/generated)
 
 endif()
 
