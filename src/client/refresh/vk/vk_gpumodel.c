@@ -144,7 +144,7 @@ Vk_GpuModel_Free(model_t *mod)
 		/* frames in flight may still draw it */
 		if (!gpumodel_idle)
 		{
-			vkDeviceWaitIdle(vk_device.logical);
+			QVk_DeviceWaitIdle();
 			gpumodel_idle = true;
 		}
 

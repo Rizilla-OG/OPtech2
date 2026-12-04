@@ -445,7 +445,7 @@ R_FreeStaticWorld(void)
 	/* frames in flight may still read it */
 	if (vk_device.logical != VK_NULL_HANDLE)
 	{
-		vkDeviceWaitIdle(vk_device.logical);
+		QVk_DeviceWaitIdle();
 	}
 
 	QVk_FreeBuffer(&vk_worldStaticVbo);

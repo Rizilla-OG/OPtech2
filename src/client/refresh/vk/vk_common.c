@@ -33,6 +33,95 @@
 
 #include <float.h>
 #include "header/local.h"
+#include "header/fsr3_glue.h" /* optech2 */
+
+/* optech2: AMD's FSR 3 frame generation swapchain also submits to the graphics
+   queue, from its own threads, and Vulkan wants one user of a queue at a time:
+   every submit, present and wait for idle takes this lock (SDL's is recursive) */
+#ifdef USE_SDL3
+static SDL_Mutex *vk_queueLock = NULL;
+#else
+static SDL_mutex *vk_queueLock = NULL;
+#endif
+
+void
+QVk_CreateQueueLock(void)
+{
+	if (!vk_queueLock)
+	{
+		vk_queueLock = SDL_CreateMutex();
+	}
+}
+
+void
+QVk_DestroyQueueLock(void)
+{
+	if (vk_queueLock)
+	{
+		SDL_DestroyMutex(vk_queueLock);
+		vk_queueLock = NULL;
+	}
+}
+
+void
+QVk_LockQueue(void)
+{
+	if (vk_queueLock)
+	{
+		SDL_LockMutex(vk_queueLock);
+	}
+}
+
+void
+QVk_UnlockQueue(void)
+{
+	if (vk_queueLock)
+	{
+		SDL_UnlockMutex(vk_queueLock);
+	}
+}
+
+VkResult
+QVk_QueueSubmit(VkQueue queue, uint32_t submitCount, const VkSubmitInfo *submits, VkFence fence)
+{
+	VkResult result;
+
+	QVk_LockQueue();
+	result = vkQueueSubmit(queue, submitCount, submits, fence);
+	QVk_UnlockQueue();
+	return result;
+}
+
+void
+QVk_DeviceWaitIdle(void)
+{
+	/* AMD's frame generation swapchain presents from its own thread on its
+	   own queues, so the whole device can't be waited on: wait for its
+	   presents, then for our queues */
+	if (vk_swapchain.framegen && (vk_swapchain.sc != VK_NULL_HANDLE))
+	{
+		Fsr3Glue_WaitForPresents(vk_swapchain.sc);
+		QVk_LockQueue();
+		vkQueueWaitIdle(vk_device.gfxQueue);
+
+		if (vk_device.transferQueue != vk_device.gfxQueue)
+		{
+			vkQueueWaitIdle(vk_device.transferQueue);
+		}
+
+		if ((vk_device.presentQueue != vk_device.gfxQueue) && (vk_device.presentQueue != vk_device.transferQueue))
+		{
+			vkQueueWaitIdle(vk_device.presentQueue);
+		}
+
+		QVk_UnlockQueue();
+		return;
+	}
+
+	QVk_LockQueue();
+	vkDeviceWaitIdle(vk_device.logical);
+	QVk_UnlockQueue();
+}
 
 static SDL_Window *vk_window;
 
@@ -460,7 +549,7 @@ DestroyFramebuffers(void)
 					vk_framebuffersWorldDirect[i], NULL);
 			}
 
-			if (vk_framebuffersUiLoad)
+			if (vk_framebuffersUiLoad && (vk_framebuffersUiLoad[i] != VK_NULL_HANDLE))
 			{
 				vkDestroyFramebuffer(vk_device.logical,
 					vk_framebuffersUiLoad[i], NULL);
@@ -498,16 +587,22 @@ CreateFramebuffers(void)
 			vk_swapchain.imageCount * sizeof(VkFramebuffer));
 		YQ2_COM_CHECK_OOM(vk_framebuffersWorldDirect, "malloc()",
 			vk_swapchain.imageCount * sizeof(VkFramebuffer))
-		vk_framebuffersUiLoad = (VkFramebuffer *)malloc(
-			vk_swapchain.imageCount * sizeof(VkFramebuffer));
-		YQ2_COM_CHECK_OOM(vk_framebuffersUiLoad, "malloc()",
-			vk_swapchain.imageCount * sizeof(VkFramebuffer))
 
-		if (!vk_framebuffersWorldDirect || !vk_framebuffersUiLoad)
+		if (!vk_framebuffersWorldDirect)
 		{
 			/* unaware about YQ2_ATTR_NORETURN_FUNCPTR? */
 			return VK_ERROR_OUT_OF_HOST_MEMORY;
 		}
+	}
+
+	/* optech2: the UI load pass is always made (frame generation uses it too) */
+	vk_framebuffersUiLoad = (VkFramebuffer *)calloc(vk_swapchain.imageCount, sizeof(VkFramebuffer));
+	YQ2_COM_CHECK_OOM(vk_framebuffersUiLoad, "calloc()",
+		vk_swapchain.imageCount * sizeof(VkFramebuffer))
+
+	if (!vk_framebuffersUiLoad)
+	{
+		return VK_ERROR_OUT_OF_HOST_MEMORY;
 	}
 
 	VkFramebufferCreateInfo fbCreateInfos[] = {
@@ -556,28 +651,38 @@ CreateFramebuffers(void)
 		if (vk_framebuffersWorldDirect)
 		{
 			VkImageView directAttachments[] = {vk_imageviews[i], vk_depthbuffer.imageView};
-			VkImageView uiLoadAttachments[] = {vk_ui_depthbuffer.imageView, vk_imageviews[i]};
 			VkFramebufferCreateInfo directInfo = fbCreateInfos[RP_WORLD];
-			VkFramebufferCreateInfo uiLoadInfo = fbCreateInfos[RP_UI];
 			VkResult res;
 
 			directInfo.renderPass = vk_renderpassWorldDirect.rp;
 			directInfo.attachmentCount = ARRLEN(directAttachments);
 			directInfo.pAttachments = directAttachments;
-			uiLoadInfo.renderPass = vk_renderpassUiLoad.rp;
-			uiLoadInfo.pAttachments = uiLoadAttachments;
 
 			res = vkCreateFramebuffer(vk_device.logical, &directInfo, NULL,
 				&vk_framebuffersWorldDirect[i]);
-			if (res == VK_SUCCESS)
-			{
-				res = vkCreateFramebuffer(vk_device.logical, &uiLoadInfo, NULL,
-					&vk_framebuffersUiLoad[i]);
-			}
 
 			if (res != VK_SUCCESS)
 			{
 				Com_Printf("%s(): direct framebuffer create error: %s\n",
+					__func__, QVk_GetError(res));
+				DestroyFramebuffers();
+				return res;
+			}
+		}
+
+		{
+			VkFramebufferCreateInfo uiLoadInfo = fbCreateInfos[RP_UI];
+			VkResult res;
+
+			uiLoadInfo.renderPass = vk_renderpassUiLoad.rp;
+			uiLoadInfo.pAttachments = uiAttachments;
+
+			res = vkCreateFramebuffer(vk_device.logical, &uiLoadInfo, NULL,
+				&vk_framebuffersUiLoad[i]);
+
+			if (res != VK_SUCCESS)
+			{
+				Com_Printf("%s(): UI load framebuffer create error: %s\n",
 					__func__, QVk_GetError(res));
 				DestroyFramebuffers();
 				return res;
@@ -741,7 +846,7 @@ CreateRenderpasses(void)
 			.stencilLoadOp = VK_ATTACHMENT_LOAD_OP_DONT_CARE,
 			.stencilStoreOp = VK_ATTACHMENT_STORE_OP_DONT_CARE,
 			.initialLayout = VK_IMAGE_LAYOUT_UNDEFINED,
-			.finalLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR}};
+			.finalLayout = QVk_PresentLayout()}}; /* optech2: AMD's frame generation swapchain wants another */
 
 	// UI renderpass writes to depth (for player model in setup screen) and outputs to swapchain
 	VkAttachmentReference uiAttachmentRefs[] = {
@@ -849,9 +954,7 @@ CreateRenderpasses(void)
 	if (!msaaEnabled && !QVk_WorldIsHdr())
 	{
 		VkAttachmentDescription directAttachments[2];
-		VkAttachmentDescription uiLoadAttachments[2];
 		VkRenderPassCreateInfo directCreateInfo = rpCreateInfos[RP_WORLD];
-		VkRenderPassCreateInfo uiLoadCreateInfo = rpCreateInfos[RP_UI];
 		VkResult res;
 
 		directAttachments[0] = worldAttachments[0];
@@ -872,6 +975,18 @@ CreateRenderpasses(void)
 			return res;
 		}
 
+		QVk_DebugSetObjectName((uint64_t)vk_renderpassWorldDirect.rp,
+			VK_OBJECT_TYPE_RENDER_PASS, "Render Pass: RP_WORLD (direct)");
+	}
+
+	/* the UI pass again on top of what's in the swapchain image: after a
+	   world drawn straight into it, and (optech2) after FSR 3 frame
+	   generation took a copy of the image without the HUD */
+	{
+		VkAttachmentDescription uiLoadAttachments[2];
+		VkRenderPassCreateInfo uiLoadCreateInfo = rpCreateInfos[RP_UI];
+		VkResult res;
+
 		uiLoadAttachments[0] = uiAttachments[0];
 		uiLoadAttachments[1] = uiAttachments[1];
 		uiLoadAttachments[1].loadOp = VK_ATTACHMENT_LOAD_OP_LOAD;
@@ -888,10 +1003,8 @@ CreateRenderpasses(void)
 			return res;
 		}
 
-		QVk_DebugSetObjectName((uint64_t)vk_renderpassWorldDirect.rp,
-			VK_OBJECT_TYPE_RENDER_PASS, "Render Pass: RP_WORLD (direct)");
 		QVk_DebugSetObjectName((uint64_t)vk_renderpassUiLoad.rp,
-			VK_OBJECT_TYPE_RENDER_PASS, "Render Pass: RP_UI (direct)");
+			VK_OBJECT_TYPE_RENDER_PASS, "Render Pass: RP_UI (load)");
 	}
 
 	return VK_SUCCESS;
@@ -1411,7 +1524,7 @@ SubmitStagingBuffer(int index)
 		.commandBufferCount = 1,
 		.pCommandBuffers = &vk_stagingBuffers[index].cmdBuffer};
 
-	VK_VERIFY(vkQueueSubmit(vk_device.gfxQueue, 1, &submitInfo, vk_stagingBuffers[index].fence));
+	VK_VERIFY(QVk_QueueSubmit(vk_device.gfxQueue, 1, &submitInfo, vk_stagingBuffers[index].fence));
 
 	vk_stagingBuffers[index].submitted = true;
 	vk_activeStagingBuffer = (vk_activeStagingBuffer + 1) % NUM_DYNBUFFERS;
@@ -1912,7 +2025,7 @@ QVk_Shutdown(void)
 		QVk_DepthResolveDestroy();
 		QVk_ViewTargetsDestroy();
 		QVk_TaaDestroy();
-		QVk_Fsr2Destroy(); /* optech2 */
+		QVk_Fsr3Destroy(); /* optech2 */
 		QVk_FreeBuffer(&vk_rectIbo);
 
 		for (i = 0; i < NUM_DYNBUFFERS; ++i)
@@ -2016,7 +2129,7 @@ QVk_Shutdown(void)
 
 		if (vk_swapchain.sc != VK_NULL_HANDLE)
 		{
-			vkDestroySwapchainKHR(vk_device.logical, vk_swapchain.sc, NULL);
+			QVk_DestroySwapchain(vk_swapchain.sc, vk_swapchain.framegen); /* optech2 */
 			free(vk_swapchain.images);
 			vk_swapchain.sc = VK_NULL_HANDLE;
 			vk_swapchain.images = NULL;
@@ -2044,6 +2157,8 @@ QVk_Shutdown(void)
 		{
 			vkDestroyDevice(vk_device.logical, NULL);
 		}
+
+		QVk_DestroyQueueLock(); /* optech2 */
 
 		if (vk_surface != VK_NULL_HANDLE)
 		{
@@ -2094,7 +2209,7 @@ QVk_WaitAndShutdownAll(void)
 
 	if (vk_device.logical != VK_NULL_HANDLE)
 	{
-		vkDeviceWaitIdle(vk_device.logical);
+		QVk_DeviceWaitIdle();
 	}
 
 	Mod_FreeAll();
@@ -2642,8 +2757,7 @@ QVk_BeginFrame(const VkViewport *viewport, const VkRect2D *scissor)
 
 	ReleaseSwapBuffers();
 
-	VkResult result = vkAcquireNextImageKHR(vk_device.logical, vk_swapchain.sc, 500000000 /* 0.5 sec */,
-		vk_imageAvailableSemaphores[vk_imageSemaphoreIdx], VK_NULL_HANDLE, &vk_imageIndex);
+	VkResult result = QVk_AcquireNextImage(vk_imageAvailableSemaphores[vk_imageSemaphoreIdx], &vk_imageIndex); /* optech2 */
 	if (result == VK_ERROR_OUT_OF_DATE_KHR || result == VK_SUBOPTIMAL_KHR || result == VK_ERROR_SURFACE_LOST_KHR || result == VK_TIMEOUT)
 	{
 		vk_recreateSwapchainNeeded = true;
@@ -2731,7 +2845,7 @@ QVk_EndFrame(qboolean force)
 		.commandBufferCount = 1,
 		.pCommandBuffers = &vk_commandbuffers[vk_activeBufferIdx]};
 
-	VK_VERIFY(vkQueueSubmit(vk_device.gfxQueue, 1, &submitInfo, vk_fences[vk_activeBufferIdx]));
+	VK_VERIFY(QVk_QueueSubmit(vk_device.gfxQueue, 1, &submitInfo, vk_fences[vk_activeBufferIdx]));
 
 	// present
 	VkPresentInfoKHR presentInfo = {
@@ -2743,8 +2857,15 @@ QVk_EndFrame(qboolean force)
 		.pImageIndices = &vk_imageIndex,
 		.pResults = NULL};
 
+	QVk_Fsr3EndFrame(); /* optech2: frame generation on or off for this present */
+
+	/* optech2: a screenshot is read out before present: after it the image
+	   is the presentation engine's (a validation error), and AMD's frame
+	   generation swapchain keeps working on it */
+	Vk_CapturePendingScreenShot();
+
 	QVk_AntiLag(true); /* optech2: Anti-Lag 2 present marker */
-	VkResult renderResult = vkQueuePresentKHR(vk_device.presentQueue, &presentInfo);
+	VkResult renderResult = QVk_QueuePresent(&presentInfo); /* optech2: locked, or AMD's */
 
 	// for VK_OUT_OF_DATE_KHR and VK_SUBOPTIMAL_KHR it'd be fine to just rebuild the swapchain but let's take the easy way out and restart video system
 	if (renderResult == VK_ERROR_OUT_OF_DATE_KHR || renderResult == VK_SUBOPTIMAL_KHR || renderResult == VK_ERROR_SURFACE_LOST_KHR)
@@ -2850,11 +2971,33 @@ QVk_BeginRenderpass(qvkrenderpasstype_t rpType)
 	vk_state.current_renderpass = rpType;
 }
 
+/* optech2: the UI pass begun again on what the swapchain image already
+   holds (its layout COLOR_ATTACHMENT_OPTIMAL), after it was ended mid-way */
+void
+QVk_ResumeUiRenderpass(void)
+{
+	const VkClearValue clearValues[2] = {
+		{.depthStencil = {1.f, 0}},
+		{.color = {.float32 = {0.f, .0f, .0f, 1.f}}},
+	};
+	const VkRenderPassBeginInfo beginInfo = {
+		.sType = VK_STRUCTURE_TYPE_RENDER_PASS_BEGIN_INFO,
+		.renderPass = vk_renderpassUiLoad.rp,
+		.framebuffer = vk_framebuffersUiLoad[vk_imageIndex],
+		.renderArea.offset = {0, 0},
+		.renderArea.extent = vk_swapchain.extent,
+		.clearValueCount = ARRLEN(clearValues),
+		.pClearValues = clearValues};
+
+	vkCmdBeginRenderPass(vk_commandbuffers[vk_activeBufferIdx], &beginInfo, VK_SUBPASS_CONTENTS_INLINE);
+	vk_state.current_renderpass = RP_UI;
+}
+
 qboolean
 QVk_RecreateSwapchain()
 {
 	VkResult result = VK_SUCCESS;
-	vkDeviceWaitIdle(vk_device.logical);
+	QVk_DeviceWaitIdle();
 
 	DestroyFramebuffers();
 	DestroyImageViews();
@@ -2905,7 +3048,7 @@ QVk_RecreateSwapchain()
 	QVk_DepthResolveResize(); /* optech2: and the single-sample depth */
 	QVk_MotionResize(); /* optech2: and the motion vectors' */
 	QVk_TaaResize(); /* optech2: and TAA's */
-	QVk_Fsr2Resize(); /* and FSR 2's */
+	QVk_Fsr3Resize(); /* and FSR 3's */
 
 	vk_recreateSwapchainNeeded = false;
 	return true;
@@ -3346,6 +3489,7 @@ QVk_DrawColorRect(float x, float y, float w, float h, float r, float g, float b,
 	int i;
 
 	if (draw2dcolor_num && ((draw2dcolor_calltype != CALL_COLOR) ||
+							   (draw2dcolor_rpType != rpType) || /* optech2: one batch, one pass */
 							   (draw2dcolor_num >= MAXDRAWCALLS) ||
 							   (draw2dcolor_r != r) || (draw2dcolor_g != g) ||
 							   (draw2dcolor_b != b) || (draw2dcolor_a != a)))

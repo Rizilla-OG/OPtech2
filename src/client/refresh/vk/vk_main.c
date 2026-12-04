@@ -74,8 +74,8 @@ float r_projection_matrix[16];
 float r_jitterNdc[2];
 float r_previousJitterNdc[2];
 qboolean r_jitterOn;
-float r_jitterPixels[2]; /* optech2: FSR 2 */
-static qboolean world_fsr2; /* optech2: FSR 2 made the world image full size this frame */
+float r_jitterPixels[2]; /* optech2: FSR 3 */
+static qboolean world_fsr3; /* optech2: FSR 3 made the world image full size this frame */
 float r_view_matrix[16];
 float r_viewproj_matrix[16];
 // correction matrix for perspective in Vulkan
@@ -97,6 +97,7 @@ cvar_t *vk_molten_metalbuffers;
 cvar_t *vk_pixel_size;
 cvar_t *vk_directrender;
 cvar_t *r_hdr; /* optech2: the world drawn in 16-bit float colour (vid_restart) */
+cvar_t *r_framegen; /* optech2: AMD FSR 3 frame generation (Vulkan, vid_restart) */
 static cvar_t *vk_particle_size;
 static cvar_t *vk_particle_att_a;
 static cvar_t *vk_particle_att_b;
@@ -914,10 +915,10 @@ R_SetupVulkan(void)
 		r_jitterNdc[0] = r_jitterNdc[1] = 0.0f;
 		r_jitterPixels[0] = r_jitterPixels[1] = 0.0f;
 
-		if (QVk_Fsr2Active() && (viewport.width > 0) && (viewport.height > 0))
+		if (QVk_Fsr3Active() && (viewport.width > 0) && (viewport.height > 0))
 		{
-			/* optech2: FSR 2's own sequence */
-			QVk_Fsr2Jitter(viewport.width, viewport.height, r_jitterNdc, r_jitterPixels);
+			/* optech2: FSR 3's own sequence */
+			QVk_Fsr3Jitter(viewport.width, viewport.height, r_jitterNdc, r_jitterPixels);
 			r_jitterOn = true;
 		}
 		else if (QVk_TaaActive() && (viewport.width > 0) && (viewport.height > 0))
@@ -1061,7 +1062,7 @@ RE_RenderView(const refdef_t *fd)
 	/* added for compatibility sake with OpenGL implementation - don't use it! */
 	if (vk_finish->value)
 	{
-		vkDeviceWaitIdle(vk_device.logical);
+		QVk_DeviceWaitIdle();
 	}
 
 	R_SetupFrame();
@@ -1123,6 +1124,10 @@ RE_EndWorldRenderpass(void)
 	// let the next frame know whether the warp pass will have work to do
 	world_warp_wanted = (underwaterTime > 0.f);
 
+	/* optech2: draw what's queued for the world pass (the damage and item flash) before it ends;
+	   it was drawn later, in the UI pass, with a world pass pipeline (validation error) */
+	QVk_Draw2DCallsRender();
+
 	// finish rendering world view to offsceen buffer
 	vkCmdEndRenderPass(vk_activeCmdbuffer);
 
@@ -1131,9 +1136,9 @@ RE_EndWorldRenderpass(void)
 	if (QVk_MotionActive()) /* optech2: with MSAA, a depth they can read */
 		QVk_DepthResolveRun();
 	world_motion_view = QVk_MotionRun();
-	world_fsr2 = QVk_Fsr2Run(cel_znear, cel_zfar, r_newrefdef.fov_y); /* optech2: FSR 2 upscales instead */
+	world_fsr3 = QVk_Fsr3Run(cel_znear, cel_zfar, r_newrefdef.fov_y); /* optech2: FSR 3 upscales instead */
 
-	if (!world_fsr2)
+	if (!world_fsr3)
 	{
 		QVk_TaaRun();
 	}
@@ -1167,16 +1172,16 @@ RE_EndWorldRenderpass(void)
 			vid.height,
 			vk_viewport.x,
 			vk_viewport.y,
-			world_fsr2 ? 1.0f : R_PixelSize(), /* optech2: FSR 2 made it full size already */
+			world_fsr3 ? 1.0f : R_PixelSize(), /* optech2: FSR 3 made it full size already */
 			r_newrefdef.x,
 			r_newrefdef.y,
 			r_newrefdef.width,
 			r_newrefdef.height,
 			/* optech2: AMD FSR 1 for a world drawn smaller */
-			(r_upscaler->value && (R_PixelSize() > 1.0f) && !world_fsr2) ? 1.0f : 0.0f,
+			(r_upscaler->value && (R_PixelSize() > 1.0f) && !world_fsr3) ? 1.0f : 0.0f,
 			/* optech2: cel shading outline width (0: off), the projection's near and far;
-			   not on FSR 2's upscaled world (the depth is still the smaller one) */
-			(world_fsr2 && (R_PixelSize() > 1.0f)) ? 0.0f : R_CelOutline(),
+			   not on FSR 3's upscaled world (the depth is still the smaller one) */
+			(world_fsr3 && (R_PixelSize() > 1.0f)) ? 0.0f : R_CelOutline(),
 			cel_znear,
 			cel_zfar,
 	};
@@ -1255,6 +1260,15 @@ R_SetVulkan2D(const VkViewport *viewport, const VkRect2D *scissor)
 		QVk_BindPipeline(&vk_postprocessPipeline);
 		vkCmdDraw(vk_activeCmdbuffer, 3, 1, 0, 0);
 		vk_num2Ddraws++;
+
+		/* optech2: FSR 3 frame generation gets the finished view without the
+		   HUD: the UI pass stops here for a copy, then goes on over it */
+		if (QVk_Fsr3HudlessWanted())
+		{
+			vkCmdEndRenderPass(vk_activeCmdbuffer);
+			QVk_Fsr3HudlessCopy(vk_swapchain.images[vk_imageIndex]);
+			QVk_ResumeUiRenderpass();
+		}
 	}
 }
 
@@ -1379,6 +1393,7 @@ R_Register(void)
 	vk_postprocess = ri.Cvar_Get("vk_postprocess", "1", CVAR_ARCHIVE);
 	vk_directrender = ri.Cvar_Get("vk_directrender", "1", CVAR_ARCHIVE);
 	r_hdr = ri.Cvar_Get("r_hdr", "1", CVAR_ARCHIVE); /* optech2 */
+	r_framegen = ri.Cvar_Get("r_framegen", "0", CVAR_ARCHIVE); /* optech2 */
 	vk_texturemode = ri.Cvar_Get("vk_texturemode", "VK_MIPMAP_LINEAR", CVAR_ARCHIVE);
 	vk_lmaptexturemode = ri.Cvar_Get("vk_lmaptexturemode", "VK_MIPMAP_LINEAR", CVAR_ARCHIVE);
 	vk_mip_nearfilter = ri.Cvar_Get("vk_mip_nearfilter", "0", CVAR_ARCHIVE);
@@ -1448,6 +1463,7 @@ R_SetMode(void)
 
 	r_msaa_samples->modified = false;
 	r_hdr->modified = false; /* optech2 */
+	r_framegen->modified = false; /* optech2 */
 	r_clear->modified = false;
 	r_validation->modified = false;
 	vk_mip_nearfilter->modified = false;
@@ -1612,7 +1628,7 @@ RE_BeginFrame(float camera_separation)
 
 	world_smaa_view = NULL; /* optech2: set again when SMAA runs this frame */
 	world_motion_view = NULL;
-	world_fsr2 = false;
+	world_fsr3 = false;
 
 	if (QVk_BeginFrame(&vk_viewport, &vk_scissor) == VK_SUCCESS)
 	{
@@ -1635,7 +1651,7 @@ RE_BeginFrame(float camera_separation)
 							   !QVk_SmaaActive() && /* optech2: so does SMAA, before it */
 							   !QVk_MotionShowing() && /* optech2: shown in the world's place */
 							   !QVk_TaaActive() && /* optech2: TAA works on the world image */
-							   !QVk_Fsr2Active() && /* and FSR 2 */
+							   !QVk_Fsr3Active() && /* and FSR 3 */
 							   viewsize->value >= 100.0f &&
 							   !QVk_WorldIsMultisampled() &&
 							   !QVk_WorldIsHdr(); /* optech2: the swapchain image isn't float */
@@ -1671,8 +1687,7 @@ RE_EndFrame(void)
 		QVk_Draw2DCallsRender();
 	}
 
-	QVk_EndFrame(false);
-	Vk_CapturePendingScreenShot();
+	QVk_EndFrame(false); /* optech2: takes a pending screenshot before its present */
 
 	// world has not rendered yet
 	world_rendered = false;

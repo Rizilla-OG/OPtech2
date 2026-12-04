@@ -122,7 +122,7 @@ Vk_ScreenShot_f(void)
 	screenshot_pending = true;
 }
 
-/* optech2: called at the end of a frame, after it is presented */
+/* optech2: called at the end of a frame, just before it is presented */
 void
 Vk_CapturePendingScreenShot(void)
 {

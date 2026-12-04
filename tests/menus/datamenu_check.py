@@ -439,18 +439,20 @@ def main():
     log += video_log
 
     # optech2: the video tabs: a pending vsync survives switching pages (page row, right: quality; the cursor
-    # stays on the page row, right again: upscaling), the upscaler is disabled at render scale 1 (right does nothing), the classic preset (left from
-    # custom) sets its values, and apply on another page applies the pending vsync
+    # stays on the page row, right again: upscaling), frame generation is disabled without the FSR 3 upscaler (right
+    # does nothing), the classic preset (left from custom) sets its values, and apply on another page applies the
+    # pending vsync
     tabs_log, _ = run("videotabs", ["set r_vsync 0", "set r_renderscale 1", "set r_upscaler 1", "menu_video"] +
         ["presskey downarrow"] * 6 + ["presskey rightarrow"] + ["presskey uparrow"] * 5 + ["presskey rightarrow", "#",
-        "presskey rightarrow", "#"] + ["presskey downarrow"] * 2 + ["presskey rightarrow",
-        "r_upscaler"] + ["presskey uparrow"] * 3 + ["presskey leftarrow", "#", "r_upscaler", "r_vsync"] +
-        ["presskey downarrow"] * 6 + ["presskey enter", "#", "#", "#", "#", "#", "r_vsync"], mods=False)
+        "presskey rightarrow", "#"] + ["presskey downarrow"] * 3 + ["presskey rightarrow",
+        "ui_v_framegen"] + ["presskey uparrow"] * 4 + ["presskey leftarrow", "#", "r_upscaler", "r_vsync"] +
+        ["presskey downarrow"] * 7 + ["presskey enter", "#", "#", "#", "#", "#", "r_vsync"], mods=False)
+    framegen = re.findall(r'"ui_v_framegen" is "([^"]*)"', tabs_log)
     upscaler = re.findall(r'"r_upscaler" is "([^"]*)"', tabs_log)
     tab_vsync = re.findall(r'"r_vsync" is "([^"]*)"', tabs_log)
-    report(upscaler == ["1", "0"] and tab_vsync == ["0", "1"],
+    report(framegen in (["0"], [""]) and upscaler == ["0"] and tab_vsync == ["0", "1"],
            f"video tabs: a disabled item ignores keys, the classic preset sets its values, a pending vsync "
-           f"survives the page switches and applies (r_upscaler {upscaler}, r_vsync {tab_vsync})")
+           f"survives the page switches and applies (framegen {framegen}, r_upscaler {upscaler}, r_vsync {tab_vsync})")
     log += tabs_log
 
     # optech2: the credits page scrolls as the stock credits; quit: classic look shows the stock picture,

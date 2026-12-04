@@ -45,8 +45,16 @@
 "type" "choice"
 "label" "upscaler"
 "cvar" "r_upscaler"
-"options" "AMD FSR 2=2;AMD FSR 1=1;nearest=0"
-"status" "FSR 2 (Vulkan) rebuilds detail from the frames before and smooths edges, at any scale; FSR 1 is lighter; nearest gives big square pixels"
+"options" "AMD FSR 3=2;AMD FSR 1=1;nearest=0"
+"status" "FSR 3 (Vulkan) rebuilds detail from the frames before and smooths edges, at any scale; FSR 1 is lighter; nearest gives big square pixels"
+}
+{
+"type" "toggle"
+"label" "frame generation"
+"cvar" "ui_v_framegen"
+"status" "AMD FSR 3 adds a made-up frame between each two: smoother, a little more input lag; on apply"
+"disabled" "lua:framegen_unavailable"
+"disabled_status" "needs Vulkan, the FSR 3 upscaler and a GPU with two spare queues"
 }
 {
 "type" "slider"

@@ -56,7 +56,7 @@ QVk_SubmitCommand(const VkCommandBuffer *commandBuffer, const VkQueue *queue)
 
 	VkFence queueFence;
 	VK_VERIFY(vkCreateFence(vk_device.logical, &fCreateInfo, NULL, &queueFence));
-	VK_VERIFY(vkQueueSubmit(*queue, 1, &submitInfo, queueFence));
+	VK_VERIFY(QVk_QueueSubmit(*queue, 1, &submitInfo, queueFence)); /* optech2: locked */
 	VK_VERIFY(vkWaitForFences(vk_device.logical, 1, &queueFence, VK_TRUE, UINT64_MAX));
 
 	vkDestroyFence(vk_device.logical, queueFence, NULL);

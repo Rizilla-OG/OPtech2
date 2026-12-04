@@ -58,6 +58,12 @@ typedef struct
 	int gfxFamilyIndex;
 	int presentFamilyIndex;
 	int transferFamilyIndex;
+	/* optech2: two more queues for AMD's FSR 3 frame generation swapchain (its
+	   presenting and image acquiring threads), -1 when the GPU has no room */
+	int framegenFamilyIndex;
+	uint32_t framegenFirstQueue; /* their indices in that family: this one and the next */
+	VkQueue framegenPresentQueue;
+	VkQueue framegenAcquireQueue;
 	qboolean screenshotSupported;
 	qboolean antiLag; /* optech2: VK_AMD_anti_lag is on (AMD Anti-Lag 2) */
 } qvkdevice_t;
@@ -71,6 +77,7 @@ typedef struct
 	VkExtent2D extent;
 	VkImage *images;
 	int imageCount;
+	qboolean framegen; /* optech2: AMD's FSR 3 frame generation swapchain (r_framegen) */
 } qvkswapchain_t;
 
 // available sampler types
@@ -279,13 +286,33 @@ const VkDescriptorSet *QVk_MotionRun(void);
 const VkDescriptorSet *QVk_MotionSet(void);
 qboolean QVk_MotionView(VkViewport *viewport);
 qboolean QVk_MotionContinues(void);
-/* optech2: FSR 2 (vk_fsr2.c, M3.5) */
-qboolean QVk_Fsr2Wanted(void);
-qboolean QVk_Fsr2Active(void);
-void QVk_Fsr2Resize(void);
-void QVk_Fsr2Destroy(void);
-void QVk_Fsr2Jitter(float viewportWidth, float viewportHeight, float *ndc, float *pixels);
-qboolean QVk_Fsr2Run(float cameraNear, float cameraFar, float fovYDegrees);
+/* optech2: one lock for the graphics queue: AMD's frame generation swapchain
+   submits to it from its own threads too (vk_common.c) */
+void QVk_CreateQueueLock(void);
+void QVk_DestroyQueueLock(void);
+void QVk_LockQueue(void);
+void QVk_UnlockQueue(void);
+VkResult QVk_QueueSubmit(VkQueue queue, uint32_t submitCount, const VkSubmitInfo *submits, VkFence fence);
+void QVk_DeviceWaitIdle(void);
+
+/* optech2: the swapchain calls, through AMD's frame generation swapchain while
+   it's in use (vk_swapchain.c) */
+void QVk_DestroySwapchain(VkSwapchainKHR swapchain, qboolean framegen);
+void QVk_ResumeUiRenderpass(void); /* optech2 */
+qboolean QVk_Fsr3HudlessWanted(void); /* optech2: vk_fsr3.c */
+void QVk_Fsr3HudlessCopy(VkImage swapchainImage);
+VkResult QVk_AcquireNextImage(VkSemaphore semaphore, uint32_t *imageIndex);
+VkResult QVk_QueuePresent(const VkPresentInfoKHR *presentInfo);
+VkImageLayout QVk_PresentLayout(void);
+
+/* optech2: FSR 3 upscaling (vk_fsr3.c, M3.5) */
+qboolean QVk_Fsr3Wanted(void);
+qboolean QVk_Fsr3Active(void);
+void QVk_Fsr3Resize(void);
+void QVk_Fsr3Destroy(void);
+void QVk_Fsr3Jitter(float viewportWidth, float viewportHeight, float *ndc, float *pixels);
+qboolean QVk_Fsr3Run(float cameraNear, float cameraFar, float fovYDegrees);
+void QVk_Fsr3EndFrame(void);
 const qvktexture_t *QVk_MotionTarget(void);
 /* optech2: TAA (vk_taa.c, M3.5) */
 qboolean QVk_TaaActive(void);

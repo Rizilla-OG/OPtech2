@@ -20,6 +20,7 @@
  */
 
 #include "header/local.h"
+#include "header/fsr3_glue.h" /* optech2: AMD's frame generation swapchain */
 
 /* internal helper */
 static const char *
@@ -168,6 +169,101 @@ QVk_CheckExtent(void)
 	return true;
 }
 
+/* optech2: frame generation (M3.5) puts AMD's FSR 3 swapchain in place of the
+   Vulkan one: it presents on two spare queues from its own threads and shows a
+   generated frame between each two of ours. Chosen when the renderer starts
+   (r_framegen, vid_restart), as the render passes end in its image layout. */
+extern cvar_t *r_framegen;
+
+/* AMD's swapchain submits to our graphics queue through this, under our lock */
+static VkResult
+FramegenGameQueueSubmit(uint32_t submitCount, const VkSubmitInfo *submits, VkFence fence)
+{
+	return QVk_QueueSubmit(vk_device.gfxQueue, submitCount, submits, fence);
+}
+
+void
+QVk_DestroySwapchain(VkSwapchainKHR swapchain, qboolean framegen)
+{
+	if (framegen)
+	{
+		Fsr3Glue_DestroySwapchain(vk_device.logical, swapchain);
+	}
+	else
+	{
+		vkDestroySwapchainKHR(vk_device.logical, swapchain, NULL);
+	}
+}
+
+static VkResult
+GetSwapchainImages(uint32_t *count, VkImage *images)
+{
+	if (vk_swapchain.framegen)
+	{
+		return Fsr3Glue_GetSwapchainImages(vk_device.logical, vk_swapchain.sc, count, images);
+	}
+
+	return vkGetSwapchainImagesKHR(vk_device.logical, vk_swapchain.sc, count, images);
+}
+
+VkResult
+QVk_AcquireNextImage(VkSemaphore semaphore, uint32_t *imageIndex)
+{
+	if (vk_swapchain.framegen)
+	{
+		return Fsr3Glue_AcquireNextImage(vk_device.logical, vk_swapchain.sc, 500000000 /* 0.5 sec */, semaphore,
+			imageIndex);
+	}
+
+	return vkAcquireNextImageKHR(vk_device.logical, vk_swapchain.sc, 500000000 /* 0.5 sec */, semaphore,
+		VK_NULL_HANDLE, imageIndex);
+}
+
+VkResult
+QVk_QueuePresent(const VkPresentInfoKHR *presentInfo)
+{
+	VkResult result;
+
+	if (vk_swapchain.framegen)
+	{
+		/* not under our lock: AMD's present waits for its own threads,
+		   which take the lock for their submits */
+		return Fsr3Glue_QueuePresent(vk_device.gfxQueue, presentInfo);
+	}
+
+	QVk_LockQueue();
+	result = vkQueuePresentKHR(vk_device.presentQueue, presentInfo);
+	QVk_UnlockQueue();
+	return result;
+}
+
+/* AMD's swapchain takes the image to show as a shader read-only one */
+VkImageLayout
+QVk_PresentLayout(void)
+{
+	return vk_swapchain.framegen ? VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL : VK_IMAGE_LAYOUT_PRESENT_SRC_KHR;
+}
+
+static VkResult
+CreateSwapchain(VkSwapchainCreateInfoKHR *createInfo, qboolean framegen)
+{
+	if (framegen)
+	{
+		const fsr3_glue_queues_t queues = {
+			.gameQueue = vk_device.gfxQueue,
+			.gameFamily = (uint32_t)vk_device.gfxFamilyIndex,
+			.submit = FramegenGameQueueSubmit,
+			.presentQueue = vk_device.framegenPresentQueue,
+			.acquireQueue = vk_device.framegenAcquireQueue,
+			.spareFamily = (uint32_t)vk_device.framegenFamilyIndex};
+
+		return Fsr3Glue_CreateSwapchain(vk_device.physical, vk_device.logical, createInfo, &queues,
+			&vk_swapchain.sc);
+	}
+
+	return vkCreateSwapchainKHR(vk_device.logical, createInfo, NULL, &vk_swapchain.sc);
+}
+
 VkResult
 QVk_CreateSwapchain()
 {
@@ -301,13 +397,44 @@ QVk_CreateSwapchain()
 	Com_Printf("...trying swapchain extent: %dx%d\n", vk_swapchain.extent.width, vk_swapchain.extent.height);
 	Com_Printf("...trying swapchain image format: %d\n", vk_swapchain.format);
 
-	res = vkCreateSwapchainKHR(vk_device.logical, &scCreateInfo, NULL, &vk_swapchain.sc);
-	if (res != VK_SUCCESS)
+	/* optech2: AMD's swapchain or Vulkan's: picked on a fresh start (the
+	   render passes follow it), kept when the swapchain is only made again */
 	{
-		return res;
+		const qboolean freshStart = (oldSwapchain == VK_NULL_HANDLE);
+		const qboolean oldFramegen = vk_swapchain.framegen;
+		qboolean framegen = !freshStart ? oldFramegen : (r_framegen && (r_framegen->value > 0.0f) && (vk_device.framegenFamilyIndex >= 0));
+
+		if (framegen && (oldSwapchain != VK_NULL_HANDLE))
+		{
+			/* AMD's swapchain takes no old one of its own kind: hand it over first */
+			QVk_DestroySwapchain(oldSwapchain, oldFramegen);
+			oldSwapchain = VK_NULL_HANDLE;
+			scCreateInfo.oldSwapchain = VK_NULL_HANDLE;
+		}
+
+		res = CreateSwapchain(&scCreateInfo, framegen);
+
+		if ((res != VK_SUCCESS) && framegen && freshStart)
+		{
+			Com_Printf("...frame generation swapchain failed (%s); frame generation off\n", QVk_GetError(res));
+			framegen = false;
+			res = CreateSwapchain(&scCreateInfo, false);
+		}
+
+		if (res != VK_SUCCESS)
+		{
+			return res;
+		}
+
+		vk_swapchain.framegen = framegen;
+
+		if (framegen)
+		{
+			Com_Printf("...using AMD's FSR 3 frame generation swapchain\n");
+		}
 	}
 
-	VK_VERIFY(vkGetSwapchainImagesKHR(vk_device.logical, vk_swapchain.sc, &imageCount, NULL));
+	VK_VERIFY(GetSwapchainImages(&imageCount, NULL));
 	tmp = (VkImage *)realloc(vk_swapchain.images, imageCount * sizeof(VkImage));
 	YQ2_COM_CHECK_OOM(tmp, "realloc()",
 		imageCount * sizeof(VkImage))
@@ -319,10 +446,10 @@ QVk_CreateSwapchain()
 
 	vk_swapchain.images = tmp;
 	vk_swapchain.imageCount = imageCount;
-	res = vkGetSwapchainImagesKHR(vk_device.logical, vk_swapchain.sc, &imageCount, vk_swapchain.images);
+	res = GetSwapchainImages(&imageCount, vk_swapchain.images);
 
 	if (oldSwapchain != VK_NULL_HANDLE)
-		vkDestroySwapchainKHR(vk_device.logical, oldSwapchain, NULL);
+		QVk_DestroySwapchain(oldSwapchain, false); /* optech2: never AMD's (handed over above) */
 
 	return res;
 }

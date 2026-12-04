@@ -92,7 +92,7 @@ ViewTargetMake(view_target_t *target, int number, uint32_t width, uint32_t heigh
 	if (target->framebuffer != VK_NULL_HANDLE)
 	{
 		/* a new size: frames in flight may still read the old images */
-		vkDeviceWaitIdle(vk_device.logical);
+		QVk_DeviceWaitIdle();
 	}
 
 	ViewTargetDestroyImages(target);

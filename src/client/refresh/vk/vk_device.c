@@ -21,6 +21,9 @@
 
 #include "header/local.h"
 
+static void PickFramegenQueues(const VkQueueFamilyProperties *families, const VkBool32 *presents, uint32_t count,
+	int gfxFamily, int presentFamily, int transferFamily); /* optech2 */
+
 /* optech2: how many extensions the device lists (0 when it can't list them) */
 static uint32_t
 deviceExtensionCount(VkPhysicalDevice physicalDevice)
@@ -147,12 +150,22 @@ getBestPhysicalDevice(const VkPhysicalDevice *devices, int preferredIdx,
 
 			vkGetPhysicalDeviceQueueFamilyProperties(devices[i], &queueFamilyCount, queueFamilies);
 
+			/* optech2: which families can present, for the frame generation queues */
+			VkBool32 *familyPresents = (VkBool32 *)calloc(queueFamilyCount, sizeof(VkBool32));
+			YQ2_COM_CHECK_OOM(familyPresents, "calloc()", queueFamilyCount * sizeof(VkBool32))
+			if (!familyPresents)
+			{
+				free(queueFamilies);
+				return;
+			}
+
 			// secondary check - device is OK if there's at least on queue with VK_QUEUE_GRAPHICS_BIT set
 			for (uint32_t j = 0; j < queueFamilyCount; ++j)
 			{
 				// check if this queue family has support for presentation
 				VkBool32 presentSupported;
 				VK_VERIFY(vkGetPhysicalDeviceSurfaceSupportKHR(devices[i], j, vk_surface, &presentSupported));
+				familyPresents[j] = presentSupported;
 
 				// good optimization would be to find a queue where presentIdx == gfxQueueIdx for less overhead
 				if (presentFamily < 0 && queueFamilies[j].queueCount > 0 && presentSupported)
@@ -171,8 +184,6 @@ getBestPhysicalDevice(const VkPhysicalDevice *devices, int preferredIdx,
 				}
 			}
 
-			free(queueFamilies);
-
 			// accept only device that has support for presentation and drawing
 			if (presentFamily >= 0 && gfxFamily >= 0)
 			{
@@ -180,6 +191,16 @@ getBestPhysicalDevice(const VkPhysicalDevice *devices, int preferredIdx,
 				{
 					transferFamily = gfxFamily;
 				}
+
+				PickFramegenQueues(queueFamilies, familyPresents, queueFamilyCount, gfxFamily, presentFamily,
+					transferFamily);
+			}
+
+			free(familyPresents);
+			free(queueFamilies);
+
+			if (presentFamily >= 0 && gfxFamily >= 0)
+			{
 
 				vk_device.presentFamilyIndex = presentFamily;
 				vk_device.gfxFamilyIndex = gfxFamily;
@@ -247,37 +268,84 @@ selectPhysicalDevice(int preferredDeviceIdx)
 }
 
 /* internal helper */
+/* optech2: the queues our renderer itself takes from a family */
+static uint32_t
+QueuesTakenFrom(int family, int gfxFamily, int presentFamily, int transferFamily)
+{
+	uint32_t taken = 0;
+
+	if ((family == gfxFamily) || (family == presentFamily) || (family == transferFamily))
+	{
+		taken = 1; /* the three share index 0 of their family */
+	}
+
+	return taken;
+}
+
+/* optech2: AMD's frame generation swapchain wants two queues of its own that
+   can present (one presents, one acquires images): a family with two spare
+   queues, best one without graphics (they stay out of the drawing's way) */
+static void
+PickFramegenQueues(const VkQueueFamilyProperties *families, const VkBool32 *presents, uint32_t count, int gfxFamily,
+	int presentFamily, int transferFamily)
+{
+	int pass;
+
+	vk_device.framegenFamilyIndex = -1;
+	vk_device.framegenFirstQueue = 0;
+
+	for (pass = 0; pass < 2; pass++)
+	{
+		for (uint32_t j = 0; j < count; ++j)
+		{
+			const qboolean graphics = (families[j].queueFlags & VK_QUEUE_GRAPHICS_BIT) != 0;
+			const uint32_t taken = QueuesTakenFrom((int)j, gfxFamily, presentFamily, transferFamily);
+
+			if (!presents[j] || ((pass == 0) == graphics) || (families[j].queueCount < taken + 2))
+			{
+				continue;
+			}
+
+			vk_device.framegenFamilyIndex = (int)j;
+			vk_device.framegenFirstQueue = taken;
+			return;
+		}
+	}
+}
+
 static VkResult
 createLogicalDevice()
 {
 	// at least one queue (graphics and present combined) has to be present
 	uint32_t numQueues = 1;
-	float queuePriority = 1.f;
-	VkDeviceQueueCreateInfo queueCreateInfo[3];
+	/* optech2: up to 3 queues from one family (frame generation's two after ours) */
+	static const float queuePriority[3] = {1.f, 1.f, 1.f};
+	VkDeviceQueueCreateInfo queueCreateInfo[4];
 	queueCreateInfo[0].sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
 	queueCreateInfo[0].pNext = NULL;
 	queueCreateInfo[0].flags = 0;
 	queueCreateInfo[0].queueFamilyIndex = vk_device.gfxFamilyIndex;
 	queueCreateInfo[0].queueCount = 1;
-	queueCreateInfo[0].pQueuePriorities = &queuePriority;
+	queueCreateInfo[0].pQueuePriorities = queuePriority;
 	queueCreateInfo[1].sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
 	queueCreateInfo[1].pNext = NULL;
 	queueCreateInfo[1].flags = 0;
 	queueCreateInfo[1].queueFamilyIndex = 0;
 	queueCreateInfo[1].queueCount = 1;
-	queueCreateInfo[1].pQueuePriorities = &queuePriority;
+	queueCreateInfo[1].pQueuePriorities = queuePriority;
 	queueCreateInfo[2].sType = VK_STRUCTURE_TYPE_DEVICE_QUEUE_CREATE_INFO;
 	queueCreateInfo[2].pNext = NULL;
 	queueCreateInfo[2].flags = 0;
 	queueCreateInfo[2].queueFamilyIndex = 0;
 	queueCreateInfo[2].queueCount = 1;
-	queueCreateInfo[2].pQueuePriorities = &queuePriority;
+	queueCreateInfo[2].pQueuePriorities = queuePriority;
+	queueCreateInfo[3] = queueCreateInfo[2];
 
 	VkPhysicalDeviceFeatures wantedDeviceFeatures = {
 		.samplerAnisotropy = vk_device.features.samplerAnisotropy,
 		.fillModeNonSolid = vk_device.features.fillModeNonSolid, // for wireframe rendering
 		.sampleRateShading = vk_device.features.sampleRateShading, // for sample shading
-		.shaderInt16 = vk_device.features.shaderInt16, /* optech2: FSR 2's 16-bit shaders */
+		.shaderInt16 = vk_device.features.shaderInt16, /* optech2: FSR 3's 16-bit shaders */
 	};
 
 	// a graphics and present queue are different - two queues have to be created
@@ -290,6 +358,28 @@ createLogicalDevice()
 	if (vk_device.transferFamilyIndex != vk_device.gfxFamilyIndex && vk_device.transferFamilyIndex != vk_device.presentFamilyIndex)
 	{
 		queueCreateInfo[numQueues++].queueFamilyIndex = vk_device.transferFamilyIndex;
+	}
+
+	/* optech2: frame generation's two queues, after the one we take there (if any) */
+	if (vk_device.framegenFamilyIndex >= 0)
+	{
+		uint32_t q;
+
+		for (q = 0; q < numQueues; q++)
+		{
+			if (queueCreateInfo[q].queueFamilyIndex == (uint32_t)vk_device.framegenFamilyIndex)
+			{
+				break;
+			}
+		}
+
+		if (q == numQueues)
+		{
+			queueCreateInfo[numQueues].queueFamilyIndex = (uint32_t)vk_device.framegenFamilyIndex;
+			queueCreateInfo[numQueues++].queueCount = 0;
+		}
+
+		queueCreateInfo[q].queueCount = vk_device.framegenFirstQueue + 2;
 	}
 
 	const char *deviceExtensions[5] = {
@@ -333,7 +423,7 @@ createLogicalDevice()
 	}
 #endif
 
-	/* optech2: 16-bit floats in shaders where the GPU has them (FSR 2 picks its
+	/* optech2: 16-bit floats in shaders where the GPU has them (FSR 3 picks its
 	   faster half precision shaders then) */
 	static VkPhysicalDeviceShaderFloat16Int8Features float16Features = {
 		.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_FLOAT16_INT8_FEATURES};
@@ -354,6 +444,36 @@ createLogicalDevice()
 			float16Features.pNext = (void *)featureChain;
 			featureChain = &float16Features;
 			deviceExtensions[numExtensions++] = VK_KHR_SHADER_FLOAT16_INT8_EXTENSION_NAME;
+		}
+	}
+
+	/* optech2: AMD's frame generation swapchain uses timeline semaphores (core in
+	   Vulkan 1.2); without them it isn't offered */
+	static VkPhysicalDeviceTimelineSemaphoreFeatures timelineFeatures = {
+		.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TIMELINE_SEMAPHORE_FEATURES};
+
+	if (vk_device.framegenFamilyIndex >= 0)
+	{
+		VkPhysicalDeviceTimelineSemaphoreFeatures supported = {
+			.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_TIMELINE_SEMAPHORE_FEATURES};
+		VkPhysicalDeviceFeatures2 features2 = {
+			.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2,
+			.pNext = &supported};
+
+		if (vkGetPhysicalDeviceFeatures2 && (vk_device.properties.apiVersion >= VK_API_VERSION_1_2))
+		{
+			vkGetPhysicalDeviceFeatures2(vk_device.physical, &features2);
+		}
+
+		if (supported.timelineSemaphore)
+		{
+			timelineFeatures.timelineSemaphore = VK_TRUE;
+			timelineFeatures.pNext = (void *)featureChain;
+			featureChain = &timelineFeatures;
+		}
+		else
+		{
+			vk_device.framegenFamilyIndex = -1;
 		}
 	}
 
@@ -446,9 +566,30 @@ QVk_CreateDevice(int preferredDeviceIdx)
 		return false;
 	}
 
+	QVk_CreateQueueLock(); /* optech2 */
+
 	vkGetDeviceQueue(vk_device.logical, vk_device.gfxFamilyIndex, 0, &vk_device.gfxQueue);
 	vkGetDeviceQueue(vk_device.logical, vk_device.presentFamilyIndex, 0, &vk_device.presentQueue);
 	vkGetDeviceQueue(vk_device.logical, vk_device.transferFamilyIndex, 0, &vk_device.transferQueue);
+	vk_device.framegenPresentQueue = VK_NULL_HANDLE;
+	vk_device.framegenAcquireQueue = VK_NULL_HANDLE;
+
+	if (vk_device.framegenFamilyIndex >= 0)
+	{
+		vkGetDeviceQueue(vk_device.logical, (uint32_t)vk_device.framegenFamilyIndex, vk_device.framegenFirstQueue,
+			&vk_device.framegenPresentQueue);
+		vkGetDeviceQueue(vk_device.logical, (uint32_t)vk_device.framegenFamilyIndex,
+			vk_device.framegenFirstQueue + 1, &vk_device.framegenAcquireQueue);
+		R_Printf(PRINT_ALL, "...frame generation queues: family %d, %u and %u\n", vk_device.framegenFamilyIndex,
+			vk_device.framegenFirstQueue, vk_device.framegenFirstQueue + 1);
+	}
+	else
+	{
+		R_Printf(PRINT_ALL, "...no spare queues for frame generation\n");
+	}
+
+	/* for the video menu */
+	ri.Cvar_Set("r_framegen_available", (vk_device.framegenFamilyIndex >= 0) ? "1" : "0");
 	vkGetPhysicalDeviceMemoryProperties(vk_device.physical, &vk_device.mem_properties);
 	// init our memory management
 	vulkan_memory_init();

@@ -568,7 +568,7 @@ QVk_ReleaseTexture(qvktexture_t *texture, qboolean tosync)
 		QVk_SubmitStagingBuffers();
 		if (vk_device.logical != VK_NULL_HANDLE)
 		{
-			vkDeviceWaitIdle(vk_device.logical);
+			QVk_DeviceWaitIdle();
 		}
 	}
 
@@ -619,7 +619,7 @@ QVk_ReadPixels(uint8_t *dstBuffer, const VkOffset2D *offset, const VkExtent2D *e
 		.pNext = NULL,
 		.srcAccessMask = VK_ACCESS_COLOR_ATTACHMENT_READ_BIT | VK_ACCESS_COLOR_ATTACHMENT_WRITE_BIT,
 		.dstAccessMask = VK_ACCESS_TRANSFER_READ_BIT,
-		.oldLayout = VK_IMAGE_LAYOUT_PRESENT_SRC_KHR,
+		.oldLayout = QVk_PresentLayout(), /* optech2 */
 		.newLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL,
 		.srcQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
 		.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED,
@@ -645,6 +645,14 @@ QVk_ReadPixels(uint8_t *dstBuffer, const VkOffset2D *offset, const VkExtent2D *e
 
 	// copy the swapchain image
 	vkCmdCopyImageToBuffer(cmdBuffer, vk_swapchain.images[vk_imageIndex], VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, buff.buffer, 1, &region);
+
+	/* optech2: and back, as AMD's frame generation swapchain may still read it */
+	imgBarrier.srcAccessMask = VK_ACCESS_TRANSFER_READ_BIT;
+	imgBarrier.dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
+	imgBarrier.oldLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
+	imgBarrier.newLayout = QVk_PresentLayout();
+	vkCmdPipelineBarrier(cmdBuffer, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0, 0, NULL, 0,
+		NULL, 1, &imgBarrier);
 	QVk_SubmitCommand(&cmdBuffer, &vk_device.gfxQueue);
 
 	// store image in destination buffer
@@ -769,7 +777,7 @@ Vk_TextureMode(const char *string)
 
 	vk_current_sampler = modes[i].samplerType; // optech2: from the table, not its index
 
-	vkDeviceWaitIdle(vk_device.logical);
+	QVk_DeviceWaitIdle();
 
 	/* change all the existing mipmap texture objects */
 	for (j = 0, image = vktextures; j < numvktextures; j++, image++)
@@ -845,7 +853,7 @@ Vk_LmapTextureMode(const char *string)
 
 	vk_current_lmap_sampler = modes[i].samplerType; // optech2: from the table, not its index
 
-	vkDeviceWaitIdle(vk_device.logical);
+	QVk_DeviceWaitIdle();
 	for (j = 0; j < MAX_LIGHTMAPS * 2; j++)
 	{
 		if (vk_state.lightmap_textures[j].resource.image != VK_NULL_HANDLE)
@@ -1424,7 +1432,7 @@ Vk_FreeUnusedImages(void)
 	r_particletexture->registration_sequence = registration_sequence;
 	r_squaretexture->registration_sequence = registration_sequence;
 
-	vkDeviceWaitIdle(vk_device.logical);
+	QVk_DeviceWaitIdle();
 
 	for (i = 0, image = vktextures; i < numvktextures; i++, image++)
 	{
