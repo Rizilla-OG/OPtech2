@@ -9,6 +9,9 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-04
 
+- **No Vulkan validation error at start under gamescope.** Gamescope's layer turns on
+  `VK_EXT_swapchain_maintenance1`, which needs `VK_EXT_surface_maintenance1` on the instance; that one (and
+  `VK_KHR_get_surface_capabilities2`) is now enabled when the system has it.
 - **SMAA smooths the cel shading outlines on OpenGL 3 too.** They're drawn into the view before SMAA (as on
   Vulkan) instead of on top after it, where they stayed jagged; same width at any render scale.
 - **The motion vector view works at render scale 2 (Vulkan, `r_motionvectors 2`).** The motion image is world

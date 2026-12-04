@@ -151,10 +151,9 @@ something unfinished; remove an entry in the commit that fixes it.
 - **Video menu, classic look:** the quality page (the longest, 16 rows on OpenGL 3) touches the VIDEO banner
   by a few pixels; its `y` key doesn't move it (find what places it). Disabled sliders' values aren't dimmed in
   the classic look (only choices').
-- **Vulkan validation warnings older than M3** (also in main): VK_EXT_surface_maintenance1 needs its instance
-  extension (VUID-vkCreateDevice-ppEnabledExtensionNames-01387, under gamescope) and the swapchain asks for
-  fewer images than minImageCount (VUID-VkSwapchainCreateInfoKHR-presentMode-02839).
-  Also, under gamescope with screenshots: "layout transition on presentable image ... not acquired" (vkQueueSubmit).
+- **Gamescope validation warning (not ours):** VUID-VkSwapchainCreateInfoKHR-presentMode-02839 under gamescope:
+  its layer reports minImageCount 3 to us while the driver under it (seen by the validation layer) says 4. The
+  other old gamescope warning (01387) and "not acquired" are fixed.
 
 - **Next after the menu look: run the test suite in parallel** (riz, 2026-11-30). The checks are independent;
   3-4 at once (each with its own temporary HOME, build dir and gamescope) should bring a full `--data both` run
@@ -280,8 +279,6 @@ debug draw scan. Left, biggest first:
   mgu2m1). An index of each folder's loose files at start would answer most without a syscall.
 - **pk3/kpf archives:** every file opened from one re-opens the archive and scans its directory (minizip). Keep
   each archive's file list in memory, as PAKs are. Cheap on stock data, costly for big mod archives.
-- Validation layer warnings at start (unrelated, older): VUID-vkCreateDevice-ppEnabledExtensionNames-01387,
-  VUID-VkSwapchainCreateInfoKHR-presentMode-02839.
 
 - **Offscreen views (M4 prep, Vulkan)**: views drawn into `*viewN` images. Still to do: GL3 (FBOs); world
   surfaces that show a view (mirror/camera textures); the player's own model in mirror views (RF_VIEWERMODEL);
