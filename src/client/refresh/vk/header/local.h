@@ -318,6 +318,7 @@ void Mod_FreeModelsKnown(void);
 
 /* optech2: TAA's camera jitter (vk_main.c) */
 extern float r_jitterNdc[2];
+extern float r_jitterPixels[2]; /* optech2: the same in world pixels (FSR 2 takes them) */
 extern float r_previousJitterNdc[2];
 extern qboolean r_jitterOn;
 

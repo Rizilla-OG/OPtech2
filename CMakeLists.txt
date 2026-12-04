@@ -996,6 +996,11 @@ set(VK-Source
 	${REF_SRC_DIR}/vk/vk_taa.c
 	${REF_SRC_DIR}/vk/vk_depthresolve.c
 	${REF_SRC_DIR}/vk/vk_viewtarget.c
+	${REF_SRC_DIR}/vk/vk_fsr2.c
+	${REF_SRC_DIR}/vk/vk_fsr2_glue.cpp
+	${REF_SRC_DIR}/vk/fsr2/ffx_fsr2.cpp
+	${REF_SRC_DIR}/vk/fsr2/vk/ffx_fsr2_vk.cpp
+	${REF_SRC_DIR}/vk/fsr2/vk/shaders/ffx_fsr2_shaders_vk.cpp
 	${REF_SRC_DIR}/vk/vk_shaders.c
 	${REF_SRC_DIR}/vk/vk_surf.c
 	${REF_SRC_DIR}/vk/vk_swapchain.c
@@ -1286,6 +1291,17 @@ target_link_libraries(ref_vk ${yquake2LinkerFlags} ${yquake2SDLLinkerFlags})
 if(SDL3_SUPPORT)
 	target_link_libraries(ref_vk SDL3::SDL3)
 endif()
+
+# optech2: AMD FidelityFX FSR 2 (MIT, vk/fsr2/): written for Windows, built
+# here with a small compat header; its Vulkan calls go through volk
+set(FSR2_DIR ${REF_SRC_DIR}/vk/fsr2)
+set_source_files_properties(
+	${FSR2_DIR}/ffx_fsr2.cpp
+	${FSR2_DIR}/vk/ffx_fsr2_vk.cpp
+	${FSR2_DIR}/vk/shaders/ffx_fsr2_shaders_vk.cpp
+	PROPERTIES COMPILE_OPTIONS "-include;${FSR2_DIR}/ffx_linux_compat.h;-include;${REF_SRC_DIR}/vk/volk/volk.h;-w;-std=c++17;-fvisibility=hidden")
+set_source_files_properties(${REF_SRC_DIR}/vk/vk_fsr2_glue.cpp PROPERTIES COMPILE_OPTIONS "-std=c++17;-fvisibility=hidden")
+target_include_directories(ref_vk PRIVATE ${FSR2_DIR} ${FSR2_DIR}/vk ${FSR2_DIR}/generated)
 
 endif()
 

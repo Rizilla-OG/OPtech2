@@ -47,7 +47,7 @@ static VkViewport taa_lastViewport; /* the world view the history holds */
 qboolean
 QVk_TaaActive(void)
 {
-	return taa_ready && r_taa && (r_taa->value > 0.0f) && QVk_MotionActive();
+	return taa_ready && r_taa && (r_taa->value > 0.0f) && QVk_MotionActive() && !QVk_Fsr2Active(); /* optech2: FSR 2 does it instead */
 }
 
 static void

@@ -9,6 +9,15 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-03
 
+- **AMD FSR 2 upscaling on Vulkan.** Options → video → upscaling → upscaler → AMD FSR 2 (`r_upscaler 2`). The world
+  is drawn at the render scale with a tiny camera shift each frame, and FSR 2 rebuilds the full picture from this
+  frame and the ones before: at half scale it keeps far more detail than FSR 1, close to full resolution. At render
+  scale 1 it works as a strong anti-aliasing. It takes TAA's and SMAA's place while on (both greyed in the menu),
+  works with MSAA, and the sharpening slider still applies. GL3 keeps FSR 1. AMD's FidelityFX FSR 2.2.1 (MIT) is
+  built in; its shaders were made once with AMD's shader tool under Wine (`tools/gen_fsr2_shaders.sh`). The Vulkan
+  device now also turns on 16-bit shader math where the GPU has it, for FSR 2's faster shaders. Cel outlines are
+  left out while FSR 2 upscales from below full scale (for now).
+
 - **Vulkan can draw more than one view a frame.** A view can now go into an image of its own instead of the
   screen, at any size, and the image can then be drawn as a picture (`*view1` to `*view8`). It's the base for
   mirrors, security cameras, planar water reflections and, in M4, each light's shadow view. `r_viewtarget_test 1`

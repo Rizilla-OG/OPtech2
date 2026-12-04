@@ -45,10 +45,8 @@
 "type" "choice"
 "label" "upscaler"
 "cvar" "r_upscaler"
-"options" "AMD FSR 1=1;nearest=0"
-"status" "FSR 1 keeps edges smooth; nearest gives big square pixels (the retro look)"
-"disabled" "lua:native_scale"
-"disabled_status" "nothing to upscale at render scale 1"
+"options" "AMD FSR 2=2;AMD FSR 1=1;nearest=0"
+"status" "FSR 2 (Vulkan) rebuilds detail from the frames before and smooths edges, at any scale; FSR 1 is lighter; nearest gives big square pixels"
 }
 {
 "type" "slider"

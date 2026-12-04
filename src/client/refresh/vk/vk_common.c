@@ -1912,6 +1912,7 @@ QVk_Shutdown(void)
 		QVk_DepthResolveDestroy();
 		QVk_ViewTargetsDestroy();
 		QVk_TaaDestroy();
+		QVk_Fsr2Destroy(); /* optech2 */
 		QVk_FreeBuffer(&vk_rectIbo);
 
 		for (i = 0; i < NUM_DYNBUFFERS; ++i)
@@ -2904,6 +2905,7 @@ QVk_RecreateSwapchain()
 	QVk_DepthResolveResize(); /* optech2: and the single-sample depth */
 	QVk_MotionResize(); /* optech2: and the motion vectors' */
 	QVk_TaaResize(); /* optech2: and TAA's */
+	QVk_Fsr2Resize(); /* and FSR 2's */
 
 	vk_recreateSwapchainNeeded = false;
 	return true;

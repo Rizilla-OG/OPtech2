@@ -915,6 +915,25 @@ $(BUILDDIR)/ref_vk/%.o: %.c
 	${Q}mkdir -p $(@D)
 	${Q}$(CC) -c $(CFLAGS) $(SDLCFLAGS) $(INCLUDE) -o $@ $<
 
+# optech2: AMD FidelityFX FSR 2 (C++, src/client/refresh/vk/fsr2/): written for
+# Windows, built with a compat header; its Vulkan calls go through volk
+FSR2_DIR := src/client/refresh/vk/fsr2
+FSR2_CXXFLAGS := -std=c++17 -fvisibility=hidden -I$(FSR2_DIR) -I$(FSR2_DIR)/vk -I$(FSR2_DIR)/generated
+
+$(BUILDDIR)/ref_vk/$(FSR2_DIR)/%.o: $(FSR2_DIR)/%.cpp
+	@if [ -z $(QUIET) ]; then\
+		echo "===> CXX $<";\
+	fi
+	${Q}mkdir -p $(@D)
+	${Q}$(CXX) -c $(FSR2_CXXFLAGS) -w -include $(FSR2_DIR)/ffx_linux_compat.h -include src/client/refresh/vk/volk/volk.h $(filter -O% -g% -fPIC -m%,$(CFLAGS)) $(INCLUDE) -o $@ $<
+
+$(BUILDDIR)/ref_vk/%.o: %.cpp
+	@if [ -z $(QUIET) ]; then\
+		echo "===> CXX $<";\
+	fi
+	${Q}mkdir -p $(@D)
+	${Q}$(CXX) -c $(FSR2_CXXFLAGS) $(filter-out -std=% -Wstrict-prototypes -Wmissing-prototypes -Wimplicit-fallthrough%,$(CFLAGS)) $(SDLCFLAGS) $(INCLUDE) -o $@ $<
+
 # ----------
 
 # The game assets
@@ -1501,6 +1520,11 @@ REFVK_OBJS_ := \
 	src/client/refresh/vk/vk_taa.o \
 	src/client/refresh/vk/vk_depthresolve.o \
 	src/client/refresh/vk/vk_viewtarget.o \
+	src/client/refresh/vk/vk_fsr2.o \
+	src/client/refresh/vk/vk_fsr2_glue.o \
+	src/client/refresh/vk/fsr2/ffx_fsr2.o \
+	src/client/refresh/vk/fsr2/vk/ffx_fsr2_vk.o \
+	src/client/refresh/vk/fsr2/vk/shaders/ffx_fsr2_shaders_vk.o \
 	src/client/refresh/vk/vk_main.o \
 	src/client/refresh/vk/vk_misc.o \
 	src/client/refresh/vk/vk_surf.o \
@@ -1779,15 +1803,15 @@ endif
 ifeq ($(YQ2_OSTYPE), Windows)
 $(BINDIR)/ref_vk.dll : $(REFVK_OBJS)
 	@echo "===> LD $@"
-	${Q}$(CC) $(LDFLAGS) $(REFVK_OBJS) $(LDLIBS) $(DLL_SDLLDFLAGS) -o $@
+	${Q}$(CXX) $(LDFLAGS) $(REFVK_OBJS) $(LDLIBS) $(DLL_SDLLDFLAGS) -static-libstdc++ -static-libgcc -o $@ # optech2: C++ for FSR 2
 else ifeq ($(YQ2_OSTYPE), Darwin)
 $(BINDIR)/ref_vk.dylib : $(REFVK_OBJS)
 	@echo "===> LD $@"
-	${Q}$(CC) $(LDFLAGS) $(REFVK_OBJS) $(LDLIBS) $(SDLLDFLAGS) -o $@
+	${Q}$(CXX) $(LDFLAGS) $(REFVK_OBJS) $(LDLIBS) $(SDLLDFLAGS) -o $@
 else
 $(BINDIR)/ref_vk.so : $(REFVK_OBJS)
 	@echo "===> LD $@"
-	${Q}$(CC) $(LDFLAGS) $(REFVK_OBJS) $(LDLIBS) $(SDLLDFLAGS) -o $@
+	${Q}$(CXX) $(LDFLAGS) $(REFVK_OBJS) $(LDLIBS) $(SDLLDFLAGS) -o $@
 endif
 
 # baseq2/game.so

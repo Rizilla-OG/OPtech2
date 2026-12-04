@@ -279,6 +279,14 @@ const VkDescriptorSet *QVk_MotionRun(void);
 const VkDescriptorSet *QVk_MotionSet(void);
 qboolean QVk_MotionView(VkViewport *viewport);
 qboolean QVk_MotionContinues(void);
+/* optech2: FSR 2 (vk_fsr2.c, M3.5) */
+qboolean QVk_Fsr2Wanted(void);
+qboolean QVk_Fsr2Active(void);
+void QVk_Fsr2Resize(void);
+void QVk_Fsr2Destroy(void);
+void QVk_Fsr2Jitter(float viewportWidth, float viewportHeight, float *ndc, float *pixels);
+qboolean QVk_Fsr2Run(float cameraNear, float cameraFar, float fovYDegrees);
+const qvktexture_t *QVk_MotionTarget(void);
 /* optech2: TAA (vk_taa.c, M3.5) */
 qboolean QVk_TaaActive(void);
 void ChangeColorBufferLayout(VkImage image, VkImageLayout fromLayout, VkImageLayout toLayout);

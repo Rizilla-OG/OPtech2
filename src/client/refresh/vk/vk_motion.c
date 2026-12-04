@@ -85,9 +85,17 @@ static int motion_frame = 1; /* 0 marks history never drawn */
 qboolean
 QVk_MotionActive(void)
 {
-	/* on for TAA too */
-	return motion_ready && ((r_motionvectors && (r_motionvectors->value > 0.0f)) || (r_taa && (r_taa->value > 0.0f))) &&
+	/* on for TAA and FSR 2 too */
+	return motion_ready &&
+		   ((r_motionvectors && (r_motionvectors->value > 0.0f)) || (r_taa && (r_taa->value > 0.0f)) || QVk_Fsr2Wanted()) &&
 		   QVk_SingleDepthReadable(); /* with MSAA, the single-sample copy (vk_depthresolve.c) */
+}
+
+/* the motion vectors image (FSR 2 reads it) */
+const qvktexture_t *
+QVk_MotionTarget(void)
+{
+	return &motion_target;
 }
 
 qboolean

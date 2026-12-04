@@ -74,6 +74,8 @@ float r_projection_matrix[16];
 float r_jitterNdc[2];
 float r_previousJitterNdc[2];
 qboolean r_jitterOn;
+float r_jitterPixels[2]; /* optech2: FSR 2 */
+static qboolean world_fsr2; /* optech2: FSR 2 made the world image full size this frame */
 float r_view_matrix[16];
 float r_viewproj_matrix[16];
 // correction matrix for perspective in Vulkan
@@ -910,8 +912,15 @@ R_SetupVulkan(void)
 		r_previousJitterNdc[0] = r_jitterNdc[0];
 		r_previousJitterNdc[1] = r_jitterNdc[1];
 		r_jitterNdc[0] = r_jitterNdc[1] = 0.0f;
+		r_jitterPixels[0] = r_jitterPixels[1] = 0.0f;
 
-		if (QVk_TaaActive() && (viewport.width > 0) && (viewport.height > 0))
+		if (QVk_Fsr2Active() && (viewport.width > 0) && (viewport.height > 0))
+		{
+			/* optech2: FSR 2's own sequence */
+			QVk_Fsr2Jitter(viewport.width, viewport.height, r_jitterNdc, r_jitterPixels);
+			r_jitterOn = true;
+		}
+		else if (QVk_TaaActive() && (viewport.width > 0) && (viewport.height > 0))
 		{
 			static const float halton[8][2] = {{0.5f, 0.333333f}, {0.25f, 0.666667f}, {0.75f, 0.111111f},
 				{0.125f, 0.444444f}, {0.625f, 0.777778f}, {0.375f, 0.222222f}, {0.875f, 0.555556f},
@@ -1122,7 +1131,13 @@ RE_EndWorldRenderpass(void)
 	if (QVk_MotionActive()) /* optech2: with MSAA, a depth they can read */
 		QVk_DepthResolveRun();
 	world_motion_view = QVk_MotionRun();
-	QVk_TaaRun();
+	world_fsr2 = QVk_Fsr2Run(cel_znear, cel_zfar, r_newrefdef.fov_y); /* optech2: FSR 2 upscales instead */
+
+	if (!world_fsr2)
+	{
+		QVk_TaaRun();
+	}
+
 	r_jitterOn = false;
 
 	if (vk_skipWorldWarp)
@@ -1152,15 +1167,16 @@ RE_EndWorldRenderpass(void)
 			vid.height,
 			vk_viewport.x,
 			vk_viewport.y,
-			R_PixelSize(),
+			world_fsr2 ? 1.0f : R_PixelSize(), /* optech2: FSR 2 made it full size already */
 			r_newrefdef.x,
 			r_newrefdef.y,
 			r_newrefdef.width,
 			r_newrefdef.height,
 			/* optech2: AMD FSR 1 for a world drawn smaller */
-			(r_upscaler->value && (R_PixelSize() > 1.0f)) ? 1.0f : 0.0f,
-			/* optech2: cel shading outline width (0: off), the projection's near and far */
-			R_CelOutline(),
+			(r_upscaler->value && (R_PixelSize() > 1.0f) && !world_fsr2) ? 1.0f : 0.0f,
+			/* optech2: cel shading outline width (0: off), the projection's near and far;
+			   not on FSR 2's upscaled world (the depth is still the smaller one) */
+			(world_fsr2 && (R_PixelSize() > 1.0f)) ? 0.0f : R_CelOutline(),
 			cel_znear,
 			cel_zfar,
 	};
@@ -1596,6 +1612,7 @@ RE_BeginFrame(float camera_separation)
 
 	world_smaa_view = NULL; /* optech2: set again when SMAA runs this frame */
 	world_motion_view = NULL;
+	world_fsr2 = false;
 
 	if (QVk_BeginFrame(&vk_viewport, &vk_scissor) == VK_SUCCESS)
 	{
@@ -1618,6 +1635,7 @@ RE_BeginFrame(float camera_separation)
 							   !QVk_SmaaActive() && /* optech2: so does SMAA, before it */
 							   !QVk_MotionShowing() && /* optech2: shown in the world's place */
 							   !QVk_TaaActive() && /* optech2: TAA works on the world image */
+							   !QVk_Fsr2Active() && /* and FSR 2 */
 							   viewsize->value >= 100.0f &&
 							   !QVk_WorldIsMultisampled() &&
 							   !QVk_WorldIsHdr(); /* optech2: the swapchain image isn't float */

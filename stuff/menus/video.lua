@@ -184,11 +184,20 @@ end
 -- optech2: TAA runs on Vulkan (it needs the motion vectors), with or without MSAA,
 -- on a GPU the renderer found able to (r_taa_available)
 function taa_unavailable()
-	return renderer_family() ~= "vk" or menu.value("r_taa_available") < 1
+	return renderer_family() ~= "vk" or menu.value("r_taa_available") < 1 or menu.value("r_upscaler") >= 2
 end
 
 function taa_on()
 	return menu.value("r_taa") > 0 and not taa_unavailable()
+end
+
+-- optech2: FSR 2 (r_upscaler 2) runs on Vulkan only; it anti-aliases too
+function fsr2_on()
+	return renderer_family() == "vk" and menu.value("r_upscaler") >= 2
+end
+
+function temporal_aa_on()
+	return taa_on() or fsr2_on()
 end
 
 function no_antilag()

@@ -51,8 +51,8 @@
 "label" "SMAA"
 "cvar" "r_smaa"
 "status" "smooths jagged edges on the finished image, cel outlines too; cheap"
-"disabled" "lua:taa_on"
-"disabled_status" "TAA smooths the edges while it's on"
+"disabled" "lua:temporal_aa_on"
+"disabled_status" "TAA or FSR 2 smooths the edges while it's on"
 }
 {
 "type" "toggle"
@@ -60,7 +60,7 @@
 "cvar" "r_taa"
 "status" "smooths edges and shimmer by blending frames; a little softer"
 "disabled" "lua:taa_unavailable"
-"disabled_status" "TAA needs Vulkan and a GPU that can run it"
+"disabled_status" "TAA needs Vulkan and a GPU that can run it; FSR 2 (upscaling page) does it instead while picked"
 }
 {
 "type" "list"

@@ -277,6 +277,7 @@ createLogicalDevice()
 		.samplerAnisotropy = vk_device.features.samplerAnisotropy,
 		.fillModeNonSolid = vk_device.features.fillModeNonSolid, // for wireframe rendering
 		.sampleRateShading = vk_device.features.sampleRateShading, // for sample shading
+		.shaderInt16 = vk_device.features.shaderInt16, /* optech2: FSR 2's 16-bit shaders */
 	};
 
 	// a graphics and present queue are different - two queues have to be created
@@ -291,7 +292,8 @@ createLogicalDevice()
 		queueCreateInfo[numQueues++].queueFamilyIndex = vk_device.transferFamilyIndex;
 	}
 
-	const char *deviceExtensions[4] = {
+	const char *deviceExtensions[5] = {
+		/* optech2: room for anti-lag and 16-bit floats */
 		VK_KHR_SWAPCHAIN_EXTENSION_NAME,
 #if defined(VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME) && defined(__APPLE__)
 		VK_KHR_PORTABILITY_SUBSET_EXTENSION_NAME,
@@ -330,6 +332,30 @@ createLogicalDevice()
 		}
 	}
 #endif
+
+	/* optech2: 16-bit floats in shaders where the GPU has them (FSR 2 picks its
+	   faster half precision shaders then) */
+	static VkPhysicalDeviceShaderFloat16Int8Features float16Features = {
+		.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_FLOAT16_INT8_FEATURES};
+
+	if (vkGetPhysicalDeviceFeatures2 && deviceExtensionsSupported(&vk_device.physical, VK_KHR_SHADER_FLOAT16_INT8_EXTENSION_NAME))
+	{
+		VkPhysicalDeviceShaderFloat16Int8Features supported = {
+			.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_SHADER_FLOAT16_INT8_FEATURES};
+		VkPhysicalDeviceFeatures2 features2 = {
+			.sType = VK_STRUCTURE_TYPE_PHYSICAL_DEVICE_FEATURES_2,
+			.pNext = &supported};
+
+		vkGetPhysicalDeviceFeatures2(vk_device.physical, &features2);
+
+		if (supported.shaderFloat16)
+		{
+			float16Features.shaderFloat16 = VK_TRUE;
+			float16Features.pNext = (void *)featureChain;
+			featureChain = &float16Features;
+			deviceExtensions[numExtensions++] = VK_KHR_SHADER_FLOAT16_INT8_EXTENSION_NAME;
+		}
+	}
 
 	VkDeviceCreateInfo deviceCreateInfo = {
 		.sType = VK_STRUCTURE_TYPE_DEVICE_CREATE_INFO,
