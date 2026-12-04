@@ -68,7 +68,7 @@ and [CHANGES.md](CHANGES.md).
 | **M1 Remove limits**: 60 Hz server tick, 8192 entities, maps past +-4096 units, packet splitting, IQM models, true-color textures, saves that load across builds | Done |
 | **M2 Modding and gameplay systems**: mod folders, Lua, data definitions, menus as data, the re-release's episodes and game libraries, monster navigation, animation layers, Jolt physics, the in-game editor and TrenchBroom loop, text in any language, achievements | Done (`m2`) |
 | **M3 Multi-threaded renderer and presentation**: Vulkan and OpenGL 3 from a threaded frontend (after Doom 3 BFG), faster than M0 everywhere, frame pacing, FreeSync-aware caps, FSR 1, SMAA, cel shading, a new video menu, effect shaders (mods add their own), toon explosions, key bindings in tabs | Done (`m3`) |
-| **M3.5 Temporal image quality**: motion vectors, TAA, AMD FSR 3 upscaling, FSR 3 frame generation on Vulkan, render scale up to 2x | In progress (motion vectors, TAA, FSR 3 upscaling and frame generation done) |
+| **M3.5 Temporal image quality**: motion vectors, TAA, AMD FSR 3 upscaling, FSR 3 frame generation on Vulkan, render scale up to 2x | All parts done (release next) |
 | **M4 Lighting and shadows**: materials (normal, specular, parallax and glow maps), per-pixel lights, soft shadow maps, baked plus dynamic GI, HDR and post-processing, decals, a light editor; raster only (no ray tracing); lightmaps stay as the low-end option | Planned |
 | **M4.5 Modder visuals**: entity highlights, colour grading and fog per area, data-driven particles, decals, mirrors and security cameras, a mod's own post-processing shaders, a PS1 render mode | Planned |
 | **M5 Supporting systems**: hot reload of everything, Steam Workshop from the editor, replays, one-click game packaging, sound occlusion and reverb, large outdoor spaces, a Blender pipeline, bots for the re-release, IQM ragdolls | Planned |
@@ -218,7 +218,7 @@ advanced) and presets (a new install starts on High); the same settings are cvar
 | `vid_vrr` | 1: the display is FreeSync or G-Sync |
 | `vid_maxfps_background` | frame cap while the window isn't in front (30) |
 | `vk_antilag` | AMD Anti-Lag 2 on Vulkan, where the driver has it (off; on draws single threaded) |
-| `r_renderscale` | draw the 3D view at this fraction (0.25 to 1) and scale it up |
+| `r_renderscale` | draw the 3D view at this fraction and scale it up (0.25 to 1), or bigger and average it down (to 2) |
 | `r_upscaler` | 2 AMD FSR 3 (Vulkan; temporal, anti-aliases too), 1 AMD FSR 1 (default), 0 nearest (big square pixels) |
 | `r_framegen` | 1: AMD FSR 3 frame generation, a made-up frame between each two (Vulkan, with `r_upscaler 2`; `vid_restart`) |
 | `r_sharpen` | AMD contrast adaptive sharpening, 0 off to 1 |

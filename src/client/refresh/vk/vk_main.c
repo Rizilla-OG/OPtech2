@@ -558,12 +558,19 @@ R_CelOutline(void)
 }
 
 /* optech2: how many window pixels one world pixel covers: vk_pixel_size (the
-   retro look) and r_renderscale (draw smaller, upscale with FSR 1) together */
+   retro look) and r_renderscale (draw smaller, upscale with FSR 1) together.
+   Below 1 the world is drawn bigger than the screen (r_renderscale above 1,
+   as far as the world images were made for) and averaged down. */
 static float
 R_PixelSize(void)
 {
 	const float pixel = (vk_pixel_size->value < 1.0f) ? 1.0f : vk_pixel_size->value;
 	float scale = r_renderscale->value;
+
+	if ((scale > 1.0f) && (vk_worldExtent.width > vk_swapchain.extent.width))
+	{
+		return (float)vk_swapchain.extent.width / (float)vk_worldExtent.width;
+	}
 
 	scale = (scale < 0.25f) ? 0.25f : (scale > 1.0f) ? 1.0f
 													 : scale;
@@ -1583,6 +1590,17 @@ RE_BeginFrame(float camera_separation)
 		return;
 	}
 
+	/* optech2: r_renderscale went across 1 or changed above it: the world
+	   images are made again at their new size */
+	{
+		const VkExtent2D wanted = QVk_WantedWorldExtent();
+
+		if ((wanted.width != vk_worldExtent.width) || (wanted.height != vk_worldExtent.height))
+		{
+			vk_recreateSwapchainNeeded = true;
+		}
+	}
+
 	if (vk_recreateSwapchainNeeded)
 	{
 		if (QVk_RecreateSwapchain() != true)
@@ -1635,7 +1653,7 @@ RE_BeginFrame(float camera_separation)
 		// with nothing to warp and nothing to upscale the warp pass is a
 		// plain full screen copy, so leave it out of the frame entirely
 		vk_skipWorldWarp = !world_warp_wanted &&
-						   R_PixelSize() <= 1.0f &&
+						   R_PixelSize() == 1.0f && /* optech2: a bigger world is averaged down there too */
 						   (R_CelOutline() <= 0.0f) && /* optech2: outlines are drawn in the warp pass */
 						   vk_viewport.x == 0.f && vk_viewport.y == 0.f;
 

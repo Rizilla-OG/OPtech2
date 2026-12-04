@@ -168,13 +168,13 @@ TaaCreateTargets(void)
 			.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO,
 			.renderPass = taa_pass.rp,
 			.attachmentCount = 1,
-			.width = vk_swapchain.extent.width,
-			.height = vk_swapchain.extent.height,
+			.width = vk_worldExtent.width,
+			.height = vk_worldExtent.height,
 			.layers = 1};
 
 		taa_history[i].format = TAA_FORMAT;
 
-		if ((QVk_CreateImage(vk_swapchain.extent.width, vk_swapchain.extent.height, TAA_FORMAT,
+		if ((QVk_CreateImage(vk_worldExtent.width, vk_worldExtent.height, TAA_FORMAT,
 				 VK_IMAGE_TILING_OPTIMAL,
 				 VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT,
 				 &taa_history[i]) != VK_SUCCESS) ||
@@ -294,7 +294,7 @@ TaaBarrier(VkImage image, VkImageLayout from, VkImageLayout to, VkAccessFlags fr
 void
 QVk_TaaRun(void)
 {
-	const VkRect2D scissor = {{0, 0}, vk_swapchain.extent};
+	const VkRect2D scissor = {{0, 0}, vk_worldExtent};
 	const VkDescriptorSet *motionSet = QVk_MotionSet();
 	VkViewport viewport;
 	float uniforms[12];
@@ -316,10 +316,10 @@ QVk_TaaRun(void)
 	uniforms[1] = viewport.y;
 	uniforms[2] = viewport.width;
 	uniforms[3] = viewport.height;
-	uniforms[4] = (float)vk_swapchain.extent.width;
-	uniforms[5] = (float)vk_swapchain.extent.height;
-	uniforms[6] = 1.0f / vk_swapchain.extent.width;
-	uniforms[7] = 1.0f / vk_swapchain.extent.height;
+	uniforms[4] = (float)vk_worldExtent.width;
+	uniforms[5] = (float)vk_worldExtent.height;
+	uniforms[6] = 1.0f / vk_worldExtent.width;
+	uniforms[7] = 1.0f / vk_worldExtent.height;
 	/* start over without a frame before (the first one, a new size, motion
 	   vectors that lost theirs: a new map) */
 	/* or a world view that changed size or place (view size, render scale):
@@ -338,7 +338,7 @@ QVk_TaaRun(void)
 			.renderPass = taa_pass.rp,
 			.framebuffer = taa_framebuffers[taa_current],
 			.renderArea.offset = {0, 0},
-			.renderArea.extent = vk_swapchain.extent};
+			.renderArea.extent = vk_worldExtent};
 
 		vkCmdBeginRenderPass(vk_activeCmdbuffer, &beginInfo, VK_SUBPASS_CONTENTS_INLINE);
 	}
