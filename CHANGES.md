@@ -13,6 +13,9 @@ changes were made, with new things first and fixes after. The upstream history i
 
 - **32-bit builds again:** AMD's FSR 3 SDK only builds 64-bit, so 32-bit builds leave it out; there `r_upscaler 2`
   and frame generation fall back as on a card without them.
+- **Quake 64's intro flyby is smooth and shows its monsters.** Cutscene cameras moved 10 times a second on a 60 Hz
+  server (OpenTech2's game), and with re-release games (q2arpg, id's game) the server sent no monsters during the
+  flyby: the game's view offset was not a number there, so the camera saw nothing.
 - **Hidden items stay hidden until their trigger** (re-release data on OpenTech2's game). Items marked "can't be
   taken" or "thrown out when triggered" had all their flags wiped as invalid, so Quake 64's planted explosive charges
   lay out from the start (and could be picked up) and hidden secrets such as boss1's quad, a combat armor in mgu1m2

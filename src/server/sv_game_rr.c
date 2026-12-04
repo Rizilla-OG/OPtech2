@@ -306,6 +306,18 @@ RR_PullPlayerState(gclient_t *client, const rr_gclient_t *game_client)
 	VectorCopy(from->viewangles, to->viewangles);
 	/* the re-release keeps the view height apart from the view offset */
 	VectorCopy(from->viewoffset, to->viewoffset);
+
+	/* optech2: a re-release game can leave a NaN view offset when a camera
+	   takes over at once (Quake 64's intro flyby): the PVS point was then
+	   NaN, in no cluster, and no monster was sent */
+	for (i = 0; i < 3; i++)
+	{
+		if (!isfinite(to->viewoffset[i]))
+		{
+			to->viewoffset[i] = 0;
+		}
+	}
+
 	to->viewoffset[2] += from->pmove.viewheight;
 	VectorCopy(from->kick_angles, to->kick_angles);
 	VectorCopy(from->gunangles, to->gunangles);
