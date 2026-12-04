@@ -13,6 +13,8 @@ changes were made, with new things first and fixes after. The upstream history i
 
 - **32-bit builds again:** AMD's FSR 3 SDK only builds 64-bit, so 32-bit builds leave it out; there `r_upscaler 2`
   and frame generation fall back as on a card without them.
+- **32-bit Windows no longer crashes on maps with moving platforms** (Quake 64's, for one): the physics kept its
+  movers in a table whose entries 32-bit MinGW lined up on 8 bytes, where Jolt's vectors need 16.
 
 - **Code review fixes (M3 and M3.5).** Vulkan no longer rebuilds its swapchain every frame or two when FSR 3
   can't start with a render scale above 1 (the world size followed whether FSR 3 had failed, and the rebuild

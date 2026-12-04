@@ -30,6 +30,7 @@
 #include <Jolt/Jolt.h>
 
 #include <Jolt/Core/Factory.h>
+#include <Jolt/Core/STLAlignedAllocator.h>
 #include <Jolt/Core/JobSystemThreadPool.h>
 #include <Jolt/Core/TempAllocator.h>
 #include <Jolt/Physics/Body/BodyCreationSettings.h>
@@ -166,9 +167,16 @@ PhysicsSystem *physics;
 bool world_loaded;
 std::vector<BodyID> world_bodies;
 std::unordered_map<int, BodyID> bodies; /* body number -> Jolt body */
-std::unordered_map<int, Vec3> last_places; /* body number -> its middle after the last step (Quake units) */
-std::unordered_map<int, Mover> movers; /* entity number -> mover */
-std::unordered_map<int, Mover> pushers; /* entity number -> brush entity */
+/* optech2: a map of values that hold Jolt's 16-byte vectors. 32-bit MinGW's
+   malloc gives only 8-byte alignment while the C++ library counts on 16, so a
+   plain map's entries were misaligned there (a crash on the first mover) */
+template <typename T>
+using AlignedMap = std::unordered_map<int, T, std::hash<int>, std::equal_to<int>,
+	STLAlignedAllocator<std::pair<const int, T>, JPH_VECTOR_ALIGNMENT>>;
+
+AlignedMap<Vec3> last_places; /* body number -> its middle after the last step (Quake units) */
+AlignedMap<Mover> movers; /* entity number -> mover */
+AlignedMap<Mover> pushers; /* entity number -> brush entity */
 std::unordered_map<int, RefConst<Shape>> model_shapes; /* inline model -> its mesh (nullptr: none) */
 int next_body_number = 1;
 
