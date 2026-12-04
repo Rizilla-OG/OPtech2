@@ -13,6 +13,11 @@ changes were made, with new things first and fixes after. The upstream history i
 
 - **32-bit builds again:** AMD's FSR 3 SDK only builds 64-bit, so 32-bit builds leave it out; there `r_upscaler 2`
   and frame generation fall back as on a card without them.
+- **Hidden items stay hidden until their trigger** (re-release data on OpenTech2's game). Items marked "can't be
+  taken" or "thrown out when triggered" had all their flags wiped as invalid, so Quake 64's planted explosive charges
+  lay out from the start (and could be picked up) and hidden secrets such as boss1's quad, a combat armor in mgu1m2
+  and an invulnerability in mgu1m4 sat in plain sight. Triggered items now keep "can't be taken" and are thrown out
+  when the map asks, as the re-release does.
 - **32-bit Windows no longer crashes on maps with moving platforms** (Quake 64's, for one): the physics kept its
   movers in a table whose entries 32-bit MinGW lined up on 8 bytes, where Jolt's vectors need 16.
 

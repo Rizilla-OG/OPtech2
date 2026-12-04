@@ -2205,7 +2205,7 @@ Drop_Item(edict_t *ent, const gitem_t *item)
 static void
 Item_MakeLoose(edict_t *ent)
 {
-	vec3_t below;
+	vec3_t under;
 	trace_t tr;
 
 	if (!ent || !ent->inuse || !ent->item || deathmatch->value || ent->team ||
@@ -2215,9 +2215,9 @@ Item_MakeLoose(edict_t *ent)
 		return;
 	}
 
-	VectorCopy(ent->s.origin, below);
-	below[2] -= 4;
-	tr = gi.trace(ent->s.origin, ent->mins, ent->maxs, below, ent, MASK_SOLID);
+	VectorCopy(ent->s.origin, under);
+	under[2] -= 4;
+	tr = gi.trace(ent->s.origin, ent->mins, ent->maxs, under, ent, MASK_SOLID);
 
 	if ((tr.fraction < 1) && tr.ent && (tr.ent != g_edicts))
 	{
@@ -2589,9 +2589,22 @@ Item_TriggeredSpawn(edict_t *self, edict_t *other /* unused */, edict_t *activat
 	self->svflags &= ~SVF_NOCLIENT;
 	self->use = NULL;
 
-	if (strcmp(self->classname, "key_power_cube"))
+	/* optech2: thrown out, as the re-release does */
+	if (self->spawnflags & SPAWNFLAG_ITEM_TOSS_SPAWN)
 	{
-		self->spawnflags = 0;
+		vec3_t forward;
+
+		self->movetype = MOVETYPE_TOSS;
+		AngleVectors(self->s.angles, forward, NULL, NULL);
+		self->s.origin[2] += 16;
+		VectorScale(forward, 100, self->velocity);
+		self->velocity[2] = 300;
+	}
+
+	/* keep only "can't be taken" (optech2: as the re-release; was all cleared) */
+	if (strcmp(self->classname, "key_power_cube") && strcmp(self->classname, "key_explosive_charges"))
+	{
+		self->spawnflags &= SPAWNFLAG_ITEM_NO_TOUCH;
 	}
 
 	droptofloor(self);
@@ -2608,8 +2621,9 @@ SetTriggeredSpawn(edict_t *ent)
 		return;
 	}
 
-	/* don't do anything on key_power_cubes. */
-	if (!strcmp(ent->classname, "key_power_cube"))
+	/* don't do anything on key_power_cubes (optech2: nor on explosive charges,
+	   which appear through Use_Item, as in the re-release) */
+	if (!strcmp(ent->classname, "key_power_cube") || !strcmp(ent->classname, "key_explosive_charges"))
 	{
 		return;
 	}
@@ -2654,7 +2668,11 @@ SpawnItem(edict_t *ent, gitem_t *item)
 		}
 	}
 
-	if (ent->spawnflags > 1)
+	/* optech2: 1 (appears when triggered), 2 (can't be taken) and 4 (thrown out
+	   when triggered) are item flags; only flags past those are invalid. The old
+	   "> 1" test wiped them, so Quake 64's planted charges and some hidden
+	   secrets (boss1's quad) lay out from the start */
+	if (ent->spawnflags & ~(SPAWNFLAG_ITEM_TRIGGER_SPAWN | SPAWNFLAG_ITEM_NO_TOUCH | SPAWNFLAG_ITEM_TOSS_SPAWN))
 	{
 		if (strcmp(ent->classname, "key_power_cube") != 0)
 		{
