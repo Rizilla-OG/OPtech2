@@ -995,6 +995,7 @@ R_HasUIDrawing(void)
 	return ref_active && re.UITexture && re.DrawUITriangles;
 }
 
+/* optech2: rgba NULL frees the texture */
 int
 R_UITexture(int texture, int width, int height, const byte *rgba)
 {

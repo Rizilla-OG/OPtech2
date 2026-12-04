@@ -17,6 +17,16 @@ changes were made, with new things first and fixes after. The upstream history i
   their items; keys and power cubes are never loose, so a blast can't knock one out of reach. The load-time folder
   lists don't judge names with backslashes (Windows opens those). `setenv` refuses while connected to a remote
   server, which could otherwise send it (programs the game starts later inherit the environment).
+- **Render thread and editor fixes (deeper review).** The render thread copies each entity's joint name with the
+  frame, so a level change can't pull it away mid-draw. An error mid-frame no longer leaves half a frame for the
+  next one to be added to. The editor hands each draw only the vertices it uses (it copied the whole list every
+  draw, slowing threaded frames badly), and frees its old font pictures (Vulkan has 8 slots: the editor's text
+  vanished after a few UI scale changes). Rebuilding a view on the render thread takes turns with the main
+  thread's frontend (world surfaces could flicker), the worker pool can't be started twice at once, and renderer
+  jobs on worker threads queue their prints and treat errors as fatal instead of unwinding another thread's
+  stack. The sound restart, gyro calibration and server search popups show again (they drew outside a frame).
+  `exec op2.cfg` falls back to `yq2.cfg` as startup does, so "reset defaults" matches. Vulkan frees the frontend's
+  lists on `vid_restart`.
 - **Version 0.3.5-dev** on the way to the M3.5 release; the how-it-works page shows M3.5's TAA, FSR 3 and frame generation.
 - **Release packages carry every bundled library's license** in `misc/docs/` (AMD FidelityFX SDK and FSR 1, SMAA,
   Dear ImGui, Recast/Detour, Lua; only Jolt's before). The roadmap no longer lists Steam Workshop from the editor

@@ -1585,6 +1585,7 @@ RE_Shutdown(void)
 
 	LM_FreeLightmapBuffers();
 	R_FreeTemporaryLMBuffer();
+	R_FrontendShutdown(); /* optech2: its view lists (GL3 frees them too) */
 	R_ParallelTasksShutdown(); /* optech2: the worker pool, before the library goes */
 }
 

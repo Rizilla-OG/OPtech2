@@ -1622,7 +1622,20 @@ GL3_UITexture(int texture, int width, int height, const byte *rgba)
 {
 	GLuint tex = (GLuint)texture;
 
-	if ((width <= 0) || (height <= 0) || !rgba)
+	/* optech2: no picture frees the texture (the UI let go of it) */
+	if (!rgba)
+	{
+		if (tex)
+		{
+			GL3_DrawCurrent2Dbatch();
+			GL3_Bind(0);
+			glDeleteTextures(1, &tex);
+		}
+
+		return 0;
+	}
+
+	if ((width <= 0) || (height <= 0))
 	{
 		return 0;
 	}

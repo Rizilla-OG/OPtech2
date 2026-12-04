@@ -383,6 +383,7 @@ extern refexport_t re;
 /* optech2: the render command list (vid/cmdlist.c): the client's frame and
    2D calls, played to the renderer at R_EndFrame */
 void RCmd_BeginFrame(float camera_separation);
+void RCmd_DropRecording(void);
 void RCmd_RenderFrame(const refdef_t *refdef);
 void RCmd_EndWorldRenderpass(void);
 void RCmd_SetPalette(const unsigned char *palette);

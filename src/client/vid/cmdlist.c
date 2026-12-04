@@ -210,6 +210,20 @@ RCmd_RenderFrame(const refdef_t *refdef)
 	dlights = RCmd_Copy(offset, refdef->dlights, sizeof(dlight_t) * Q_max(refdef->num_dlights, 0));
 	particles = RCmd_Copy(offset, refdef->particles, sizeof(particle_t) * Q_max(refdef->num_particles, 0));
 
+	/* optech2: an entity's layer_joint points into the client game's memory,
+	   which a level change can clear before the render thread plays this: copy
+	   the names too, keeping their offsets in the pointer until played */
+	for (int i = 0; entities && (i < refdef->num_entities); i++)
+	{
+		if (refdef->entities[i].layer_joint)
+		{
+			const int joint = RCmd_CopyString(offset, refdef->entities[i].layer_joint);
+			entity_t *copied = (entity_t *)(recording->buffer + offset + entities);
+
+			copied[i].layer_joint = (const char *)(intptr_t)joint;
+		}
+	}
+
 	command = (rcmd_frame_t *)(recording->buffer + offset);
 	command->areabits = areabits;
 	command->lightstyles = lightstyles;
@@ -400,6 +414,15 @@ RCmd_PlayFrame(rcmd_frame_t *command)
 	refdef->dlights = (dlight_t *)RCMD_AT(command, command->dlights);
 	refdef->particles = (particle_t *)RCMD_AT(command, command->particles);
 
+	/* optech2: the joint names copied with the frame */
+	for (int i = 0; refdef->entities && (i < refdef->num_entities); i++)
+	{
+		if (refdef->entities[i].layer_joint)
+		{
+			refdef->entities[i].layer_joint = (const char *)RCMD_AT(command, (int)(intptr_t)refdef->entities[i].layer_joint);
+		}
+	}
+
 	re.RenderFrame(refdef);
 }
 
@@ -541,6 +564,15 @@ RCmd_Clear(void)
 {
 	cmdlists[0].used = 0;
 	cmdlists[1].used = 0;
+}
+
+/* optech2: an error (Com_Error longjmps out of the frame) left the list being
+   written half done: drop it, so the next frame doesn't go on after it. Only
+   that list: the other may be playing on the render thread. */
+void
+RCmd_DropRecording(void)
+{
+	recording->used = 0;
 }
 
 void

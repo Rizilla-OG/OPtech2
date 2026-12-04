@@ -2127,6 +2127,7 @@ CalibrateGyroFunc(void *unused)
 	Menu_StartPopup(&m_popup,
 		"Calibrating, please wait...", 4650);
 
+	R_BeginFrame(0); /* optech2: a frame of its own, drawn now (the command list needs its begin) */
 	Menu_DrawPopup(320, 240, &m_popup);
 	R_EndFrame();
 	StartCalibration();
@@ -2144,6 +2145,7 @@ CalibrationFinishedCallback(void)
 {
 	Menu_SetStatusBar(&s_gyro_menu, NULL);
 	Menu_StartPopup(&m_popup, "Calibration complete!", 1900);
+	R_BeginFrame(0); /* optech2: a frame of its own, drawn now (the command list needs its begin) */
 	Menu_DrawPopup(320, 240, &m_popup);
 	R_EndFrame();
 }
@@ -2889,6 +2891,7 @@ UpdateSoundBackendFunc(void *unused)
 		"could take up to a minute, so\n"
 		"please be patient.",
 		2000);
+	R_BeginFrame(0); /* optech2: a frame of its own, drawn now (the command list needs its begin) */
 	Menu_DrawPopup(320, 240, &m_popup);
 
 	/* the text box won't show up unless we do a buffer swap */
@@ -5803,6 +5806,7 @@ SearchLocalGames(void)
 		"could take up to a minute, so\n"
 		"please be patient.",
 		2000);
+	R_BeginFrame(0); /* optech2: a frame of its own, drawn now (the command list needs its begin) */
 	Menu_DrawPopup(320, 240, &m_popup);
 
 	/* the text box won't show up unless we do a buffer swap */

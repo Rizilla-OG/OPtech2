@@ -514,6 +514,13 @@ Cmd_Exec_f(void)
 
 	len = FS_LoadFile2(Cmd_Argv(1), (void **)&f, 2);
 
+	/* optech2: a game folder with only the old yq2.cfg gets it for op2.cfg, as
+	   at startup (Qcommon_ExecConfigs): menus' "reset defaults" match */
+	if (!f && !Q_strcasecmp(Cmd_Argv(1), "op2.cfg"))
+	{
+		len = FS_LoadFile2("yq2.cfg", (void **)&f, 2);
+	}
+
 	if (!f)
 	{
 		Com_Printf("couldn't exec %s\n", Cmd_Argv(1));

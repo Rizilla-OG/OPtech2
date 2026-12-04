@@ -537,6 +537,23 @@ R_FrontendBuild(r_frontend_slot_t *slot, model_t *worldmodel, const refdef_t *re
 
 /* the main thread's call (refexport FrontendFrame): builds the view the client
    hands over; returns its number for the command list (0: not built) */
+/* optech2: building a view writes shared state (the visframe counters and the
+   node and leaf marks, frontend_framecount): the main thread's frontend and
+   the render thread's rebuild of a view that was written over must take turns */
+static int frontend_build_lock;
+
+static void
+R_FrontendLockedBuild(r_frontend_slot_t *slot, model_t *worldmodel, const refdef_t *refdef)
+{
+	while (!Q_AtomicCompareAndSwapInt(&frontend_build_lock, 0, 1))
+	{
+		/* only when the render thread rebuilds a view, which is rare */
+	}
+
+	R_FrontendBuild(slot, worldmodel, refdef);
+	Q_AtomicStoreInt(&frontend_build_lock, 0);
+}
+
 int
 R_FrontendFrame(model_t *worldmodel, const refdef_t *refdef)
 {
@@ -554,7 +571,7 @@ R_FrontendFrame(model_t *worldmodel, const refdef_t *refdef)
 
 	slot = &frontend_slots[frontend_sequence % FRONTEND_VIEW_SLOTS];
 	slot->sequence = 0; /* not usable while it's rewritten */
-	R_FrontendBuild(slot, worldmodel, refdef);
+	R_FrontendLockedBuild(slot, worldmodel, refdef);
 	slot->sequence = frontend_sequence;
 
 	return frontend_sequence;
@@ -591,7 +608,7 @@ R_FrontendUseView(model_t *worldmodel, refdef_t *refdef)
 	{
 		r_frontend_slot_t *own = &frontend_slots[FRONTEND_VIEW_SLOTS];
 
-		R_FrontendBuild(own, worldmodel, refdef);
+		R_FrontendLockedBuild(own, worldmodel, refdef);
 		slot = own;
 	}
 
