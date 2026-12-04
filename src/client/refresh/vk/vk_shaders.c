@@ -55,6 +55,7 @@
 #include "spirv/model_motion_frag.c"
 #include "spirv/brush_motion_vert.c"
 #include "spirv/taa_frag.c"
+#include "spirv/depth_resolve_frag.c" /* optech2: the world depth, one sample per pixel */
 #include "spirv/smaa_edge_vert.c"
 #include "spirv/smaa_edge_frag.c"
 #include "spirv/smaa_weight_vert.c"
@@ -109,6 +110,7 @@ const size_t model_motion_vert_size = sizeof(model_motion_vert_spv);
 const size_t model_motion_frag_size = sizeof(model_motion_frag_spv);
 const size_t brush_motion_vert_size = sizeof(brush_motion_vert_spv);
 const size_t taa_frag_size = sizeof(taa_frag_spv);
+const size_t depth_resolve_frag_size = sizeof(depth_resolve_frag_spv);
 const size_t smaa_edge_vert_size = sizeof(smaa_edge_vert_spv);
 const size_t smaa_edge_frag_size = sizeof(smaa_edge_frag_spv);
 const size_t smaa_weight_vert_size = sizeof(smaa_weight_vert_spv);

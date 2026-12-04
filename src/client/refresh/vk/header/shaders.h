@@ -132,6 +132,9 @@ extern const uint32_t model_motion_vert_spv[];
 extern const size_t model_motion_vert_size;
 extern const uint32_t taa_frag_spv[];
 extern const size_t taa_frag_size;
+/* optech2: the world depth, one sample per pixel (vk_depthresolve.c) */
+extern const uint32_t depth_resolve_frag_spv[];
+extern const size_t depth_resolve_frag_size;
 extern const uint32_t brush_motion_vert_spv[];
 extern const size_t brush_motion_vert_size;
 extern const uint32_t model_motion_frag_spv[];

@@ -21,7 +21,8 @@
  * of two RGBA16F history images (this frame's; the other one is the frame
  * before's) and is then copied back into the world image, so the warp pass,
  * FSR 1, the cel outlines and the postprocess pass take it as they took the
- * world. Not with MSAA (no motion vectors then); SMAA is left out while it's on.
+ * world. With MSAA it reads the single-sample depth copy (vk_depthresolve.c);
+ * SMAA is left out while it's on.
  *
  * =======================================================================
  */
@@ -351,7 +352,7 @@ QVk_TaaRun(void)
 	sets[0] = vk_colorbuffer.descriptorSet;
 	sets[1] = taa_historySets[previous];
 	sets[2] = *motionSet;
-	sets[3] = vk_depthDescriptorSet;
+	sets[3] = *QVk_SingleDepthSet(); /* optech2: with MSAA, the single-sample copy */
 	vkCmdBindDescriptorSets(vk_activeCmdbuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, taa_pipeline.layout, 0, 5, sets, 1,
 		&uboOffset);
 	vkCmdDraw(vk_activeCmdbuffer, 3, 1, 0, 0);

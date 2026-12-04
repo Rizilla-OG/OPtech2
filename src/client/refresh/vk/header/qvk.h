@@ -286,6 +286,15 @@ void QVk_TaaInit(void);
 void QVk_TaaResize(void);
 void QVk_TaaDestroy(void);
 void QVk_TaaRun(void);
+/* optech2: the world depth, one sample per pixel: with MSAA a copy of each pixel's first sample (vk_depthresolve.c) */
+void QVk_DepthResolveInit(void);
+void QVk_DepthResolveResize(void);
+void QVk_DepthResolveDestroy(void);
+void QVk_DepthResolveRun(void);
+qboolean QVk_SingleDepthReadable(void);
+VkSampler QVk_Sampler(qvksampler_t sampler);
+const qvktexture_t *QVk_SingleDepth(void);
+const VkDescriptorSet *QVk_SingleDepthSet(void);
 extern qvkpipeline_t vk_drawNoDepthModelPipelineFan;
 extern qvkpipeline_t vk_drawLefthandModelPipelineFan;
 /* optech2: GPU model animation (vk_gpumodel.c) */
@@ -331,6 +340,9 @@ extern qboolean vk_worldDirectRender;
 
 /* is the world pass multisampled? direct rendering has no resolve target */
 qboolean QVk_WorldIsMultisampled(void);
+/* optech2: the world colour buffers are 16-bit float (r_hdr), not the swapchain's 8-bit format */
+qboolean QVk_WorldIsHdr(void);
+VkFormat QVk_WorldColorFormat(void);
 
 // function pointers
 extern PFN_vkCreateDebugUtilsMessengerEXT qvkCreateDebugUtilsMessengerEXT;
@@ -363,7 +375,7 @@ VkResult QVk_CreateCommandPool(VkCommandPool *commandPool, uint32_t queueFamilyI
 VkResult QVk_CreateImageView(const VkImage *image, VkImageAspectFlags aspectFlags, VkImageView *imageView, VkFormat format, uint32_t mipLevels);
 VkResult QVk_CreateImage(uint32_t width, uint32_t height, VkFormat format, VkImageTiling tiling, VkImageUsageFlags usage, qvktexture_t *texture);
 void QVk_CreateDepthBuffer(VkSampleCountFlagBits sampleCount, qvktexture_t *depthBuffer);
-void QVk_CreateColorBuffer(VkSampleCountFlagBits sampleCount, qvktexture_t *colorBuffer, int extraFlags);
+void QVk_CreateColorBuffer(VkSampleCountFlagBits sampleCount, qvktexture_t *colorBuffer, int extraFlags, VkFormat format);
 void QVk_CreateTexture(qvktexture_t *texture, const byte *data, uint32_t width, uint32_t height, qvksampler_t samplerType, qboolean clampToEdge);
 void QVk_ReleaseTexture(qvktexture_t *texture, qboolean tosync);
 void QVk_UpdateTextureData(qvktexture_t *texture, const byte *data, uint32_t offset_x, uint32_t offset_y, uint32_t width, uint32_t height);

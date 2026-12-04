@@ -442,10 +442,10 @@ ChangeColorBufferLayout(VkImage image, VkImageLayout fromLayout, VkImageLayout t
 }
 
 void
-QVk_CreateColorBuffer(VkSampleCountFlagBits sampleCount, qvktexture_t *colorBuffer, int extraFlags)
+QVk_CreateColorBuffer(VkSampleCountFlagBits sampleCount, qvktexture_t *colorBuffer, int extraFlags, VkFormat format)
 {
 	VkResult res;
-	colorBuffer->format = vk_swapchain.format;
+	colorBuffer->format = format; /* optech2: the swapchain's, or the world's (QVk_WorldColorFormat) */
 	colorBuffer->sampleCount = sampleCount;
 
 	res = QVk_CreateImage(vk_swapchain.extent.width, vk_swapchain.extent.height, colorBuffer->format, VK_IMAGE_TILING_OPTIMAL, extraFlags | VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT, colorBuffer);

@@ -150,6 +150,24 @@ qboolean vk_skipWorldWarp = false;
 // buffer in between, see vk_directrender
 qboolean vk_worldDirectRender = false;
 
+/* optech2: the world's colour format, chosen with the render passes (r_hdr):
+   16-bit float so light can go past 1.0 before tonemapping (bloom, HDR
+   output and the M4 lighting build on it), else the swapchain's. */
+extern cvar_t *r_hdr;
+static VkFormat vk_worldColorFormat = VK_FORMAT_UNDEFINED;
+
+qboolean
+QVk_WorldIsHdr(void)
+{
+	return vk_worldColorFormat == VK_FORMAT_R16G16B16A16_SFLOAT;
+}
+
+VkFormat
+QVk_WorldColorFormat(void)
+{
+	return (vk_worldColorFormat != VK_FORMAT_UNDEFINED) ? vk_worldColorFormat : vk_swapchain.format;
+}
+
 // render pipelines
 qvkpipeline_t vk_drawTexQuadPipeline[RP_COUNT] = {
 	QVKPIPELINE_INIT, QVKPIPELINE_INIT, QVKPIPELINE_INIT};
@@ -192,6 +210,13 @@ qvkpipeline_t vk_smaaBlendPipeline = QVKPIPELINE_INIT;
 
 // samplers
 static VkSampler vk_samplers[NUM_SAMPLERS];
+
+/* optech2: a sampler, for descriptors written outside this file */
+VkSampler
+QVk_Sampler(qvksampler_t sampler)
+{
+	return vk_samplers[sampler];
+}
 
 // Vulkan function pointers
 PFN_vkCreateDebugUtilsMessengerEXT qvkCreateDebugUtilsMessengerEXT;
@@ -583,6 +608,10 @@ CreateRenderpasses(void)
 {
 	qboolean msaaEnabled = vk_renderpasses[RP_WORLD].sampleCount != VK_SAMPLE_COUNT_1_BIT;
 
+	/* optech2: fixed until the next vid_restart: pipelines and buffers follow it.
+	   RGBA16F is a colour attachment with blending on every Vulkan GPU. */
+	vk_worldColorFormat = (r_hdr && (r_hdr->value > 0.0f)) ? VK_FORMAT_R16G16B16A16_SFLOAT : vk_swapchain.format;
+
 	/*
 	 * world view setup
 	 */
@@ -593,7 +622,7 @@ CreateRenderpasses(void)
 		// Single-sample color attachment.
 		{
 			.flags = 0,
-			.format = vk_swapchain.format,
+			.format = vk_worldColorFormat, /* optech2 */
 			.samples = VK_SAMPLE_COUNT_1_BIT,
 			.loadOp = (msaaEnabled ? VK_ATTACHMENT_LOAD_OP_DONT_CARE : VK_ATTACHMENT_LOAD_OP_LOAD),
 			.storeOp = VK_ATTACHMENT_STORE_OP_STORE,
@@ -616,7 +645,7 @@ CreateRenderpasses(void)
 		// MSAA attachment
 		{
 			.flags = 0,
-			.format = vk_swapchain.format,
+			.format = vk_worldColorFormat, /* optech2 */
 			.samples = vk_renderpasses[RP_WORLD].sampleCount,
 			.loadOp = (msaaEnabled ? VK_ATTACHMENT_LOAD_OP_DONT_CARE : VK_ATTACHMENT_LOAD_OP_LOAD),
 			.storeOp = (msaaEnabled ? VK_ATTACHMENT_STORE_OP_DONT_CARE : VK_ATTACHMENT_STORE_OP_STORE),
@@ -815,8 +844,9 @@ CreateRenderpasses(void)
 	/* Direct rendering needs the world drawn into the swapchain image and the
 	   UI drawn on top of it. Both passes keep the attachment formats of the
 	   pass they stand in for, so they stay pipeline compatible with it.
-	   Multisampling resolves into the offscreen buffer, so it stays away. */
-	if (!msaaEnabled)
+	   Multisampling resolves into the offscreen buffer, so it stays away;
+	   optech2: so does a float world (the swapchain image is 8-bit). */
+	if (!msaaEnabled && !QVk_WorldIsHdr())
 	{
 		VkAttachmentDescription directAttachments[2];
 		VkAttachmentDescription uiLoadAttachments[2];
@@ -941,16 +971,16 @@ CreateDrawBuffers(void)
 	Com_Printf("...created UI depth buffer\n");
 	/* optech2: TAA copies its result back in (transfer) */
 	QVk_CreateColorBuffer(VK_SAMPLE_COUNT_1_BIT, &vk_colorbuffer,
-		VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT);
-	Com_Printf("...created world color buffer\n");
+		VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT, QVk_WorldColorFormat());
+	Com_Printf("...created world color buffer%s\n", QVk_WorldIsHdr() ? " (16-bit float)" : ""); /* optech2 */
 	QVk_CreateColorBuffer(VK_SAMPLE_COUNT_1_BIT, &vk_colorbufferWarp,
-		VK_IMAGE_USAGE_SAMPLED_BIT);
+		VK_IMAGE_USAGE_SAMPLED_BIT, vk_swapchain.format);
 	Com_Printf("...created world postpocess color buffer\n");
 
 	if (vk_renderpasses[RP_WORLD].sampleCount > 1)
 	{
 		QVk_CreateColorBuffer(vk_renderpasses[RP_WORLD].sampleCount, &vk_msaaColorbuffer,
-			VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT);
+			VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT, QVk_WorldColorFormat());
 		Com_Printf("...created MSAAx%d color buffer\n",
 			vk_renderpasses[RP_WORLD].sampleCount);
 	}
@@ -1160,7 +1190,7 @@ CreateDescriptorPool(void)
 		{
 			.type = VK_DESCRIPTOR_TYPE_COMBINED_IMAGE_SAMPLER,
 			/* + 3 == vk_colorbuffer, vk_colorbufferWarp, vk_rawTexture; optech2: + the tool UI's */
-			.descriptorCount = MAX_TEXTURES + MAX_LIGHTMAPS * 2 + MAX_SCRAPS + 3 + MAX_UI_TEXTURES + 1 + QVK_SMAA_DESCRIPTORS}}; /* optech2: + the depth, + SMAA's */
+			.descriptorCount = MAX_TEXTURES + MAX_LIGHTMAPS * 2 + MAX_SCRAPS + 3 + MAX_UI_TEXTURES + 2 + QVK_SMAA_DESCRIPTORS}}; /* optech2: + the depth and its single-sample copy, + SMAA's */
 
 	VkDescriptorPoolCreateInfo poolInfo = {
 		.sType = VK_STRUCTURE_TYPE_DESCRIPTOR_POOL_CREATE_INFO,
@@ -1879,6 +1909,7 @@ QVk_Shutdown(void)
 		QVk_DestroyPipeline(&vk_smaaBlendPipeline);
 		QVk_SmaaDestroy();
 		QVk_MotionDestroy(); /* optech2 */
+		QVk_DepthResolveDestroy();
 		QVk_TaaDestroy();
 		QVk_FreeBuffer(&vk_rectIbo);
 
@@ -2583,6 +2614,7 @@ QVk_Init(void)
 	VK_VERIFY(vkAllocateDescriptorSets(vk_device.logical, &dsAllocInfo, &vk_depthDescriptorSet));
 	QVk_UpdateDepthDescriptor(); /* optech2 */
 	QVk_SmaaInit(); /* optech2: SMAA's images, look-up textures and descriptors */
+	QVk_DepthResolveInit(); /* optech2: before the motion vectors, which read it */
 	QVk_MotionInit(); /* optech2: the motion vector pass */
 	QVk_TaaInit(); /* optech2: TAA */
 
@@ -2868,6 +2900,7 @@ QVk_RecreateSwapchain()
 	QVk_UpdateTextureSampler(&vk_colorbufferWarp, S_NEAREST_UNNORMALIZED, false);
 	QVk_UpdateDepthDescriptor(); /* optech2: the depth buffer was made again */
 	QVk_SmaaResize(); /* optech2: SMAA's images at the new size */
+	QVk_DepthResolveResize(); /* optech2: and the single-sample depth */
 	QVk_MotionResize(); /* optech2: and the motion vectors' */
 	QVk_TaaResize(); /* optech2: and TAA's */
 

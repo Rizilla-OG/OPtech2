@@ -135,7 +135,7 @@ SmaaCreateTargets(void)
 			.height = vk_swapchain.extent.height,
 			.layers = 1};
 
-		QVk_CreateColorBuffer(VK_SAMPLE_COUNT_1_BIT, &smaa_targets[pass], VK_IMAGE_USAGE_SAMPLED_BIT);
+		QVk_CreateColorBuffer(VK_SAMPLE_COUNT_1_BIT, &smaa_targets[pass], VK_IMAGE_USAGE_SAMPLED_BIT, vk_swapchain.format);
 
 		if (smaa_targets[pass].imageView == VK_NULL_HANDLE)
 		{

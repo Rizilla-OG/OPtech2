@@ -9,6 +9,15 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-03
 
+- **The Vulkan world is drawn in 16-bit float colour.** The world's image now holds light past full white
+  (`r_hdr 1`, the default; `0` and a `vid_restart` go back to 8-bit). Nothing looks different yet: it's the
+  base bloom, tonemapping and the M4 lighting build on, done now so TAA and the effects after it don't have to
+  be redone. The world no longer goes straight into the screen image (`vk_directrender`) while it's on.
+
+- **TAA and motion vectors work with MSAA on Vulkan.** With multisampling, a quick pass copies each pixel's
+  first depth sample into a plain depth image, which the motion vectors and TAA read (ambient occlusion will
+  too). TAA was greyed out in the video menu whenever MSAA was on; it isn't any more.
+
 - **The plan after M3, in detail.** The roadmap, site, wiki and README now spell out M4 and M4.5: materials with
   normal, specular, parallax and glow maps (in the existing `defs/*.materials` files, `_n`/`_s`/`_h`/`_g`
   textures picked up by themselves), soft shadows (PCSS on Ultra), HDR with AgX or ACES, bloom, ambient

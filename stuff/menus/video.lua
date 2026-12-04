@@ -181,10 +181,10 @@ function not_vulkan()
 	return renderer_family() ~= "vk"
 end
 
--- optech2: TAA runs on Vulkan without MSAA (it needs the motion vectors), on a
--- GPU the renderer found able to (r_taa_available)
+-- optech2: TAA runs on Vulkan (it needs the motion vectors), with or without MSAA,
+-- on a GPU the renderer found able to (r_taa_available)
 function taa_unavailable()
-	return renderer_family() ~= "vk" or menu.value("ui_v_msaa") > 1 or menu.value("r_taa_available") < 1
+	return renderer_family() ~= "vk" or menu.value("r_taa_available") < 1
 end
 
 function taa_on()

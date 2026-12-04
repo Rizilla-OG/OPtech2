@@ -93,6 +93,7 @@ cvar_t *vk_molten_metalbuffers;
 #endif
 cvar_t *vk_pixel_size;
 cvar_t *vk_directrender;
+cvar_t *r_hdr; /* optech2: the world drawn in 16-bit float colour (vid_restart) */
 static cvar_t *vk_particle_size;
 static cvar_t *vk_particle_att_a;
 static cvar_t *vk_particle_att_b;
@@ -1117,6 +1118,8 @@ RE_EndWorldRenderpass(void)
 
 	/* optech2: motion vectors from the world just drawn, then TAA on it
 	   (before the warp pass, FSR 1 and SMAA, which take TAA's result) */
+	if (QVk_MotionActive()) /* optech2: with MSAA, a depth they can read */
+		QVk_DepthResolveRun();
 	world_motion_view = QVk_MotionRun();
 	QVk_TaaRun();
 	r_jitterOn = false;
@@ -1318,6 +1321,7 @@ R_Register(void)
 	vk_custom_particles = ri.Cvar_Get("vk_custom_particles", "1", CVAR_ARCHIVE);
 	vk_postprocess = ri.Cvar_Get("vk_postprocess", "1", CVAR_ARCHIVE);
 	vk_directrender = ri.Cvar_Get("vk_directrender", "1", CVAR_ARCHIVE);
+	r_hdr = ri.Cvar_Get("r_hdr", "1", CVAR_ARCHIVE); /* optech2 */
 	vk_texturemode = ri.Cvar_Get("vk_texturemode", "VK_MIPMAP_LINEAR", CVAR_ARCHIVE);
 	vk_lmaptexturemode = ri.Cvar_Get("vk_lmaptexturemode", "VK_MIPMAP_LINEAR", CVAR_ARCHIVE);
 	vk_mip_nearfilter = ri.Cvar_Get("vk_mip_nearfilter", "0", CVAR_ARCHIVE);
@@ -1386,6 +1390,7 @@ R_SetMode(void)
 	vid_gamma->modified = false;
 
 	r_msaa_samples->modified = false;
+	r_hdr->modified = false; /* optech2 */
 	r_clear->modified = false;
 	r_validation->modified = false;
 	vk_mip_nearfilter->modified = false;
@@ -1573,7 +1578,8 @@ RE_BeginFrame(float camera_separation)
 							   !QVk_MotionShowing() && /* optech2: shown in the world's place */
 							   !QVk_TaaActive() && /* optech2: TAA works on the world image */
 							   viewsize->value >= 100.0f &&
-							   !QVk_WorldIsMultisampled();
+							   !QVk_WorldIsMultisampled() &&
+							   !QVk_WorldIsHdr(); /* optech2: the swapchain image isn't float */
 
 		QVk_BeginRenderpass(RP_WORLD);
 		vkCmdSetDepthBias(vk_activeCmdbuffer, 0.0f, 0.0f, 0.0f);

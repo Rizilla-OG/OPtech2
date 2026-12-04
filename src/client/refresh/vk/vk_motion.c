@@ -87,7 +87,7 @@ QVk_MotionActive(void)
 {
 	/* on for TAA too */
 	return motion_ready && ((r_motionvectors && (r_motionvectors->value > 0.0f)) || (r_taa && (r_taa->value > 0.0f))) &&
-		   !QVk_WorldIsMultisampled() && QVk_DepthReadable();
+		   QVk_SingleDepthReadable(); /* with MSAA, the single-sample copy (vk_depthresolve.c) */
 }
 
 qboolean
@@ -348,8 +348,8 @@ MotionCreateTarget(void)
 		.height = vk_swapchain.extent.height,
 		.layers = 1};
 
-	/* a multisampled world depth can't be this pass's attachment */
-	if ((motion_pass.rp == VK_NULL_HANDLE) || (vk_depthbuffer.sampleCount != VK_SAMPLE_COUNT_1_BIT))
+	/* with MSAA, the single-sample copy of the world depth */
+	if ((motion_pass.rp == VK_NULL_HANDLE) || (QVk_SingleDepth()->imageView == VK_NULL_HANDLE))
 	{
 		return false;
 	}
@@ -367,7 +367,7 @@ MotionCreateTarget(void)
 	}
 
 	views[0] = motion_target.imageView;
-	views[1] = vk_depthbuffer.imageView;
+	views[1] = QVk_SingleDepth()->imageView;
 	framebufferInfo.pAttachments = views;
 
 	if (vkCreateFramebuffer(vk_device.logical, &framebufferInfo, NULL, &motion_framebuffer) != VK_SUCCESS)
@@ -688,7 +688,7 @@ QVk_MotionRun(void)
 	memcpy(ubo, uniforms, sizeof(uniforms));
 
 	vkCmdBindDescriptorSets(vk_activeCmdbuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, motion_cameraPipeline.layout,
-		0, 1, &vk_depthDescriptorSet, 0, NULL);
+		0, 1, QVk_SingleDepthSet(), 0, NULL);
 	vkCmdBindDescriptorSets(vk_activeCmdbuffer, VK_PIPELINE_BIND_POINT_GRAPHICS, motion_cameraPipeline.layout,
 		1, 1, &uboSet, 1, &uboOffset);
 	vkCmdDraw(vk_activeCmdbuffer, 3, 1, 0, 0);
