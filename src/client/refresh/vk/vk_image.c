@@ -385,7 +385,8 @@ QVk_CreateImage(uint32_t width, uint32_t height, VkFormat format, VkImageTiling 
 void
 QVk_CreateDepthBuffer(VkSampleCountFlagBits sampleCount, qvktexture_t *depthBuffer)
 {
-	QVk_CreateDepthBufferSized(vk_swapchain.extent.width, vk_swapchain.extent.height, sampleCount, depthBuffer);
+	/* optech2: the world's size (r_renderscale above 1 makes it bigger) */
+	QVk_CreateDepthBufferSized(vk_worldExtent.width, vk_worldExtent.height, sampleCount, depthBuffer);
 }
 
 /* optech2: at any size (the offscreen views, vk_viewtarget.c) */

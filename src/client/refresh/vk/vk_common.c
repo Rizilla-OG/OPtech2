@@ -226,6 +226,10 @@ static int vk_activeStagingBuffer = 0;
 qboolean vk_frameStarted = false;
 // the swap chain needs to be rebuilt.
 qboolean vk_recreateSwapchainNeeded = false;
+/* optech2: the size of the world images (colour, depth, MSAA, motion
+   vectors, TAA): the screen's, or up to twice it with r_renderscale above 1
+   (supersampling: the warp pass averages it down to the screen) */
+VkExtent2D vk_worldExtent = {0, 0};
 // is QVk initialized?
 qboolean vk_initialized = false;
 
@@ -613,8 +617,8 @@ CreateFramebuffers(void)
 			.flags = 0,
 			.renderPass = vk_renderpasses[RP_WORLD].rp,
 			.attachmentCount = (vk_renderpasses[RP_WORLD].sampleCount != VK_SAMPLE_COUNT_1_BIT) ? 3 : 2,
-			.width = vk_swapchain.extent.width,
-			.height = vk_swapchain.extent.height,
+			.width = vk_worldExtent.width, /* optech2: may be bigger than the screen */
+			.height = vk_worldExtent.height,
 			.layers = 1},
 		// RP_UI: UI framebuffer
 		{
@@ -1073,18 +1077,60 @@ QVk_UpdateDepthDescriptor(void)
 	vkUpdateDescriptorSets(vk_device.logical, 1, &write, 0, NULL);
 }
 
+/* optech2: how much bigger than the screen the world is drawn: r_renderscale
+   above 1 (up to 2), except with FSR 3 (it takes no input bigger than its
+   output) or vk_pixel_size's big pixels */
+float
+QVk_WorldScale(void)
+{
+	float scale = r_renderscale ? r_renderscale->value : 1.0f;
+
+	if ((scale <= 1.0f) || QVk_Fsr3Wanted() || (vk_pixel_size && (vk_pixel_size->value > 1.0f)))
+	{
+		return 1.0f;
+	}
+
+	return (scale > 2.0f) ? 2.0f : scale;
+}
+
+/* optech2: the world images' size for the current r_renderscale, within the
+   GPU's largest image */
+VkExtent2D
+QVk_WantedWorldExtent(void)
+{
+	const float scale = QVk_WorldScale();
+	const uint32_t largest = vk_device.properties.limits.maxImageDimension2D;
+	VkExtent2D extent = {(uint32_t)ceilf(vk_swapchain.extent.width * scale),
+		(uint32_t)ceilf(vk_swapchain.extent.height * scale)};
+
+	if (largest && ((extent.width > largest) || (extent.height > largest)))
+	{
+		extent = vk_swapchain.extent;
+	}
+
+	return extent;
+}
+
 /* internal helper */
 static void
 CreateDrawBuffers(void)
 {
+	vk_worldExtent = QVk_WantedWorldExtent(); /* optech2 */
 	QVk_CreateDepthBuffer(vk_renderpasses[RP_WORLD].sampleCount,
 		&vk_depthbuffer);
 	Com_Printf("...created world depth buffer\n");
-	QVk_CreateDepthBuffer(VK_SAMPLE_COUNT_1_BIT, &vk_ui_depthbuffer);
+	/* optech2: the UI's at the screen's size, the world's may be bigger */
+	QVk_CreateDepthBufferSized(vk_swapchain.extent.width, vk_swapchain.extent.height, VK_SAMPLE_COUNT_1_BIT,
+		&vk_ui_depthbuffer);
 	Com_Printf("...created UI depth buffer\n");
 	/* optech2: TAA copies its result back in (transfer) */
-	QVk_CreateColorBuffer(VK_SAMPLE_COUNT_1_BIT, &vk_colorbuffer,
+	QVk_CreateColorBufferSized(vk_worldExtent.width, vk_worldExtent.height, VK_SAMPLE_COUNT_1_BIT, &vk_colorbuffer,
 		VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_DST_BIT, QVk_WorldColorFormat());
+	if ((vk_worldExtent.width != vk_swapchain.extent.width) || (vk_worldExtent.height != vk_swapchain.extent.height))
+	{
+		Com_Printf("...world drawn at %ux%u (r_renderscale %.2f)\n", vk_worldExtent.width, vk_worldExtent.height,
+			QVk_WorldScale());
+	}
 	Com_Printf("...created world color buffer%s\n", QVk_WorldIsHdr() ? " (16-bit float)" : ""); /* optech2 */
 	QVk_CreateColorBuffer(VK_SAMPLE_COUNT_1_BIT, &vk_colorbufferWarp,
 		VK_IMAGE_USAGE_SAMPLED_BIT, vk_swapchain.format);
@@ -1092,8 +1138,8 @@ CreateDrawBuffers(void)
 
 	if (vk_renderpasses[RP_WORLD].sampleCount > 1)
 	{
-		QVk_CreateColorBuffer(vk_renderpasses[RP_WORLD].sampleCount, &vk_msaaColorbuffer,
-			VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT, QVk_WorldColorFormat());
+		QVk_CreateColorBufferSized(vk_worldExtent.width, vk_worldExtent.height, vk_renderpasses[RP_WORLD].sampleCount,
+			&vk_msaaColorbuffer, VK_IMAGE_USAGE_INPUT_ATTACHMENT_BIT, QVk_WorldColorFormat());
 		Com_Printf("...created MSAAx%d color buffer\n",
 			vk_renderpasses[RP_WORLD].sampleCount);
 	}
@@ -2910,7 +2956,7 @@ QVk_BeginRenderpass(qvkrenderpasstype_t rpType)
 			.renderPass = vk_renderpasses[RP_WORLD].rp,
 			.framebuffer = vk_framebuffers[RP_WORLD][vk_imageIndex],
 			.renderArea.offset = {0, 0},
-			.renderArea.extent = vk_swapchain.extent,
+			.renderArea.extent = vk_worldExtent, /* optech2 */
 			.clearValueCount = vk_renderpasses[RP_WORLD].sampleCount != VK_SAMPLE_COUNT_1_BIT ? 3 : 2,
 			.pClearValues = clearColors},
 		// RP_UI

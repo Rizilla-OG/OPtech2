@@ -1577,7 +1577,11 @@ Key_Event(int key, qboolean down, qboolean special)
 		}
 
 		/* Close the help computer */
-		if (cl.frame.playerstate.stats[STAT_LAYOUTS] &&
+		/* optech2: only the layout, inventory and help flags mean a window is open
+		   (as the re-release defines them). Its other flags (hide HUD, hide crosshair,
+		   intermission) kept escape from ever opening the menu in game. */
+		if ((cl.frame.playerstate.stats[STAT_LAYOUTS] &
+				(LAYOUTS_LAYOUT | LAYOUTS_INVENTORY | LAYOUTS_HELP)) &&
 			(cls.key_dest == key_game))
 		{
 			Cbuf_AddText("cmd putaway\n");

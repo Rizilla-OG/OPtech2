@@ -352,8 +352,8 @@ MotionCreateTarget(void)
 		.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO,
 		.renderPass = motion_pass.rp,
 		.attachmentCount = 2,
-		.width = vk_swapchain.extent.width,
-		.height = vk_swapchain.extent.height,
+		.width = vk_worldExtent.width,
+		.height = vk_worldExtent.height,
 		.layers = 1};
 
 	/* with MSAA, the single-sample copy of the world depth */
@@ -364,7 +364,7 @@ MotionCreateTarget(void)
 
 	motion_target.format = MOTION_FORMAT;
 
-	if ((QVk_CreateImage(vk_swapchain.extent.width, vk_swapchain.extent.height, MOTION_FORMAT,
+	if ((QVk_CreateImage(vk_worldExtent.width, vk_worldExtent.height, MOTION_FORMAT,
 			 VK_IMAGE_TILING_OPTIMAL, VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT,
 			 &motion_target) != VK_SUCCESS) ||
 		(QVk_CreateImageView(&motion_target.resource.image, VK_IMAGE_ASPECT_COLOR_BIT, &motion_target.imageView,
@@ -618,7 +618,7 @@ const VkDescriptorSet *
 QVk_MotionRun(void)
 {
 	static const VkClearValue clearValues[2] = {{.color = {.float32 = {0.f, 0.f, 0.f, 0.f}}}, {.depthStencil = {1.f, 0}}};
-	const VkRect2D scissor = {{0, 0}, vk_swapchain.extent};
+	const VkRect2D scissor = {{0, 0}, vk_worldExtent};
 	const qboolean showing = QVk_MotionShowing();
 	float inverse[16], reproject[16];
 	uint32_t uboOffset;
@@ -664,7 +664,7 @@ QVk_MotionRun(void)
 			.renderPass = motion_pass.rp,
 			.framebuffer = motion_framebuffer,
 			.renderArea.offset = {0, 0},
-			.renderArea.extent = vk_swapchain.extent,
+			.renderArea.extent = vk_worldExtent,
 			.clearValueCount = 2,
 			.pClearValues = clearValues};
 

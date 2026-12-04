@@ -9,12 +9,24 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-04
 
+- **Escape opens the menu again in re-release games.** The re-release game sets layout flags that are not
+  windows (hide HUD, hide crosshair, intermission); any of them made Escape send `putaway` instead of opening
+  the menu. Only the layout, inventory and help flags count as an open window now.
 - **The FSR upscaler is now FSR 3.1 (Vulkan, `r_upscaler 2`).** AMD's FidelityFX SDK 1.1.4 FSR 3 replaces the
   older FSR 2.2: same setting, AMD's newer upscaler, and it shares one AMD library with the frame generation to
   come. The video menu's upscaler choice now reads "AMD FSR 3". Its shaders are made by `tools/gen_fsr3_shaders.sh`
   (FSR 2's copy and script are gone). Fixes to AMD's code so it runs here: its working memory laid out on 32-byte
   steps (GCC builds crashed), the Vulkan 1.1 core name of one call, and both aspects in barriers on our
   depth+stencil image. Checked on base1 under validation (with and without MSAA) and the Windows build under Wine.
+
+- **Render scale up to 2x (Vulkan and OpenGL 3).** `r_renderscale` now goes up to 2 (video menu, upscaling page):
+  above 1 the 3D view is drawn bigger than the screen and averaged down, a supersampling that smooths edges and
+  shimmer for GPU time (2 draws four times the pixels). On Vulkan the world images (colour, depth, MSAA, motion
+  vectors, TAA's history) are made at the bigger size, again whenever the scale changes, and the warp pass averages
+  each screen pixel from the world pixels it covers; OpenGL 3 draws its view into a bigger buffer and filters it
+  down. Not with FSR 3, which takes no input bigger than its output (it stays at 1 there), nor Vulkan's
+  `vk_pixel_size`. On base1 at 1600x900 (RX 6750 XT, Vulkan) 2x runs at 514 fps against 995 at 1. Checked under
+  validation with MSAA, TAA, cel shading at 1.5 and FSR 3.
 
 - **AMD FSR 3 frame generation (Vulkan, `r_framegen 1`).** A frame made up by AMD's FSR 3 now sits between each two
   the game draws: about twice the images on screen for a little more input lag. Video menu, upscaling page: "frame

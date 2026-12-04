@@ -251,6 +251,9 @@ extern VkCommandPool vk_transferCommandPool;
 extern VkDescriptorPool vk_descriptorPool;
 // viewport/scissor
 extern VkViewport vk_viewport;
+extern VkExtent2D vk_worldExtent; /* optech2: the world images' size */
+float QVk_WorldScale(void);
+VkExtent2D QVk_WantedWorldExtent(void);
 extern VkRect2D vk_scissor;
 
 // Vulkan descriptor sets

@@ -142,8 +142,8 @@ ResolveCreateTarget(void)
 		.sType = VK_STRUCTURE_TYPE_FRAMEBUFFER_CREATE_INFO,
 		.renderPass = resolve_pass.rp,
 		.attachmentCount = 1,
-		.width = vk_swapchain.extent.width,
-		.height = vk_swapchain.extent.height,
+		.width = vk_worldExtent.width,
+		.height = vk_worldExtent.height,
 		.layers = 1};
 
 	if ((resolve_pass.rp == VK_NULL_HANDLE) || !QVk_WorldIsMultisampled())
@@ -287,8 +287,8 @@ void
 QVk_DepthResolveRun(void)
 {
 	static const VkClearValue clearValue = {.depthStencil = {1.f, 0}};
-	const VkRect2D scissor = {{0, 0}, vk_swapchain.extent};
-	const VkViewport viewport = {0.f, 0.f, (float)vk_swapchain.extent.width, (float)vk_swapchain.extent.height, 0.f, 1.f};
+	const VkRect2D scissor = {{0, 0}, vk_worldExtent};
+	const VkViewport viewport = {0.f, 0.f, (float)vk_worldExtent.width, (float)vk_worldExtent.height, 0.f, 1.f};
 
 	if (!resolve_ready || !QVk_DepthReadable())
 	{
@@ -301,7 +301,7 @@ QVk_DepthResolveRun(void)
 			.renderPass = resolve_pass.rp,
 			.framebuffer = resolve_framebuffer,
 			.renderArea.offset = {0, 0},
-			.renderArea.extent = vk_swapchain.extent,
+			.renderArea.extent = vk_worldExtent,
 			.clearValueCount = 1,
 			.pClearValues = &clearValue};
 

@@ -94,7 +94,7 @@ float CelCorner(ivec2 p, int r, float c, out float bend)
 // at the corner width; a wobble samples them a little off, like a pen
 float CelEdge(vec2 worldPixel)
 {
-	float pixelSize = max(pc.pixelSize, 1.0);
+	float pixelSize = max(pc.pixelSize, 0.25); // optech2: below 1 when the world is bigger than the screen
 	float lines = 0.0;
 	float bend;
 
@@ -188,6 +188,41 @@ void main()
 			color = mix(color, cel.ink.rgb, CelEdge(fragCoord / pc.pixelSize));
 		}
 		fragmentColor = vec4(color, 1.0);
+		return;
+	}
+
+	// optech2: a world drawn bigger than the screen (r_renderscale above 1):
+	// each screen pixel is the average of the world pixels it covers, part
+	// pixels by how much of them it covers (supersampling)
+	if (pc.pixelSize < 1.0)
+	{
+		ivec2 size = textureSize(sTexture, 0);
+		float footprint = 1.0 / pc.pixelSize;
+		vec2 centre = uv * scrSize * footprint;
+		vec2 lo = centre - vec2(footprint * 0.5), hi = centre + vec2(footprint * 0.5);
+		ivec2 first = ivec2(floor(lo)), last = ivec2(ceil(hi)) - ivec2(1);
+		vec3 sum = vec3(0.0);
+		float total = 0.0;
+
+		for (int y = first.y; y <= last.y; y++)
+		{
+			float wy = min(hi.y, float(y + 1)) - max(lo.y, float(y));
+
+			for (int x = first.x; x <= last.x; x++)
+			{
+				float w = (min(hi.x, float(x + 1)) - max(lo.x, float(x))) * wy;
+
+				sum += texelFetch(sTexture, clamp(ivec2(x, y), ivec2(0), size - ivec2(1)), 0).rgb * w;
+				total += w;
+			}
+		}
+
+		fragmentColor = vec4(sum / max(total, 1e-6), 1.0);
+
+		if (pc.celOutline > 0.0)
+		{
+			fragmentColor.rgb = mix(fragmentColor.rgb, cel.ink.rgb, CelEdge(centre));
+		}
 		return;
 	}
 

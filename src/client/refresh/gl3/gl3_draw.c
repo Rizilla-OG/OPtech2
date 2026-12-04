@@ -828,7 +828,8 @@ GL3_RenderScale(void)
 {
 	const float scale = r_renderscale->value;
 
-	return (scale < 0.25f) ? 0.25f : (scale > 1.0f) ? 1.0f
+	/* above 1 (up to 2) the view is drawn bigger and filtered down: supersampling */
+	return (scale < 0.25f) ? 0.25f : (scale > 2.0f) ? 2.0f
 													: scale;
 }
 
@@ -854,7 +855,7 @@ GL3_FsrSupported(void)
 qboolean
 GL3_WantsScaledView(void)
 {
-	return (GL3_RenderScale() < 1.0f) || ((GL3_SharpenStops() >= 0.0f) && GL3_FsrSupported());
+	return (GL3_RenderScale() != 1.0f) || ((GL3_SharpenStops() >= 0.0f) && GL3_FsrSupported());
 }
 
 static const char *fsrVertexSrc =
@@ -1278,6 +1279,7 @@ GL3_DrawFrameBufferObject(int x, int y, int w, int h, GLuint fboTexture, const f
 	const int sceneW = (gl3state.ppFBtexWidth > 0) ? gl3state.ppFBtexWidth : w;
 	const int sceneH = (gl3state.ppFBtexHeight > 0) ? gl3state.ppFBtexHeight : h;
 	qboolean scaled = (sceneW != w) || (sceneH != h);
+	const qboolean bigger = (sceneW > w) || (sceneH > h); /* optech2: r_renderscale above 1 */
 
 	if (r_bloom && r_bloom->value)
 	{
@@ -1295,7 +1297,7 @@ GL3_DrawFrameBufferObject(int x, int y, int w, int h, GLuint fboTexture, const f
 	const qboolean fsr = !underwater && GL3_FsrReady();
 	qboolean smoothed = false;
 
-	if (fsr && scaled && r_upscaler->value && GL3_FsrEasu(sceneTex, sceneW, sceneH, w, h))
+	if (fsr && scaled && !bigger && r_upscaler->value && GL3_FsrEasu(sceneTex, sceneW, sceneH, w, h))
 	{
 		sceneTex = gl3state.fsrTex;
 		scaled = false;
@@ -1333,10 +1335,11 @@ GL3_DrawFrameBufferObject(int x, int y, int w, int h, GLuint fboTexture, const f
 	GL3_UseProgram(shader->shaderProgram);
 	GL3_Bind(sceneTex);
 
-	/* optech2: r_upscaler 0 stretches a smaller view with nearest pixels (the retro look) */
+	/* optech2: r_upscaler 0 stretches a smaller view with nearest pixels (the retro look);
+	   a bigger one is filtered down linearly (at 2x: the average of each 2x2) */
 	if ((sceneTex == fboTexture) || smoothed)
 	{
-		const GLint filter = (scaled && !r_upscaler->value) ? GL_NEAREST : GL_LINEAR;
+		const GLint filter = (scaled && !bigger && !r_upscaler->value) ? GL_NEAREST : GL_LINEAR;
 
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, filter);
 		glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, filter);
