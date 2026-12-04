@@ -309,6 +309,7 @@ void QVk_Fsr3Resize(void);
 void QVk_Fsr3Destroy(void);
 void QVk_Fsr3Jitter(float viewportWidth, float viewportHeight, float *ndc, float *pixels);
 qboolean QVk_Fsr3Run(float cameraNear, float cameraFar, float fovYDegrees);
+void QVk_Fsr3EndFrame(void);
 const qvktexture_t *QVk_MotionTarget(void);
 /* optech2: TAA (vk_taa.c, M3.5) */
 qboolean QVk_TaaActive(void);

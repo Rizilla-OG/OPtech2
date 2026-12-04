@@ -587,6 +587,9 @@ QVk_CreateDevice(int preferredDeviceIdx)
 	{
 		R_Printf(PRINT_ALL, "...no spare queues for frame generation\n");
 	}
+
+	/* for the video menu */
+	ri.Cvar_Set("r_framegen_available", (vk_device.framegenFamilyIndex >= 0) ? "1" : "0");
 	vkGetPhysicalDeviceMemoryProperties(vk_device.physical, &vk_device.mem_properties);
 	// init our memory management
 	vulkan_memory_init();

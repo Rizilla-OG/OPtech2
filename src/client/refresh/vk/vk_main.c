@@ -1124,6 +1124,10 @@ RE_EndWorldRenderpass(void)
 	// let the next frame know whether the warp pass will have work to do
 	world_warp_wanted = (underwaterTime > 0.f);
 
+	/* optech2: draw what's queued for the world pass (the damage and item flash) before it ends;
+	   it was drawn later, in the UI pass, with a world pass pipeline (validation error) */
+	QVk_Draw2DCallsRender();
+
 	// finish rendering world view to offsceen buffer
 	vkCmdEndRenderPass(vk_activeCmdbuffer);
 

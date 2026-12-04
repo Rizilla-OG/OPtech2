@@ -1940,6 +1940,9 @@ bool FrameInterpolationSwapChainVK::waitForPresents()
     FFX_ASSERT(waitRes);
 
     // wait for queue idle too, to make sure all the semaphores are signaled
+    // optech2: under the lock the present thread holds around vkQueuePresentKHR, so the waits below
+    // never use the present queue (or the whole device) while that thread presents on it
+    EnterCriticalSection(&presentInfo.swapchainCriticalSection);
     VkResult res = VK_SUCCESS; 
     if (res == VK_SUCCESS && presentInfo.asyncComputeQueue.queue != VK_NULL_HANDLE)
         res = vkQueueWaitIdle(presentInfo.asyncComputeQueue.queue);
@@ -1955,6 +1958,7 @@ bool FrameInterpolationSwapChainVK::waitForPresents()
         if (res == VK_SUCCESS)
             res = vkDeviceWaitIdle(presentInfo.device);
     }
+    LeaveCriticalSection(&presentInfo.swapchainCriticalSection);
 
     return res == VK_SUCCESS;
 }

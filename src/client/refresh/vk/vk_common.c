@@ -33,6 +33,7 @@
 
 #include <float.h>
 #include "header/local.h"
+#include "header/fsr3_glue.h" /* optech2 */
 
 /* optech2: AMD's FSR 3 frame generation swapchain also submits to the graphics
    queue, from its own threads, and Vulkan wants one user of a queue at a time:
@@ -94,6 +95,29 @@ QVk_QueueSubmit(VkQueue queue, uint32_t submitCount, const VkSubmitInfo *submits
 void
 QVk_DeviceWaitIdle(void)
 {
+	/* AMD's frame generation swapchain presents from its own thread on its
+	   own queues, so the whole device can't be waited on: wait for its
+	   presents, then for our queues */
+	if (vk_swapchain.framegen && (vk_swapchain.sc != VK_NULL_HANDLE))
+	{
+		Fsr3Glue_WaitForPresents(vk_swapchain.sc);
+		QVk_LockQueue();
+		vkQueueWaitIdle(vk_device.gfxQueue);
+
+		if (vk_device.transferQueue != vk_device.gfxQueue)
+		{
+			vkQueueWaitIdle(vk_device.transferQueue);
+		}
+
+		if ((vk_device.presentQueue != vk_device.gfxQueue) && (vk_device.presentQueue != vk_device.transferQueue))
+		{
+			vkQueueWaitIdle(vk_device.presentQueue);
+		}
+
+		QVk_UnlockQueue();
+		return;
+	}
+
 	QVk_LockQueue();
 	vkDeviceWaitIdle(vk_device.logical);
 	QVk_UnlockQueue();
@@ -2809,6 +2833,15 @@ QVk_EndFrame(qboolean force)
 		.pImageIndices = &vk_imageIndex,
 		.pResults = NULL};
 
+	QVk_Fsr3EndFrame(); /* optech2: frame generation on or off for this present */
+
+	/* optech2: AMD's frame generation swapchain keeps working on the image
+	   after present: read a screenshot out before it */
+	if (vk_swapchain.framegen)
+	{
+		Vk_CapturePendingScreenShot();
+	}
+
 	QVk_AntiLag(true); /* optech2: Anti-Lag 2 present marker */
 	VkResult renderResult = QVk_QueuePresent(&presentInfo); /* optech2: locked, or AMD's */
 
@@ -3412,6 +3445,7 @@ QVk_DrawColorRect(float x, float y, float w, float h, float r, float g, float b,
 	int i;
 
 	if (draw2dcolor_num && ((draw2dcolor_calltype != CALL_COLOR) ||
+							   (draw2dcolor_rpType != rpType) || /* optech2: one batch, one pass */
 							   (draw2dcolor_num >= MAXDRAWCALLS) ||
 							   (draw2dcolor_r != r) || (draw2dcolor_g != g) ||
 							   (draw2dcolor_b != b) || (draw2dcolor_a != a)))

@@ -122,7 +122,8 @@ Vk_ScreenShot_f(void)
 	screenshot_pending = true;
 }
 
-/* optech2: called at the end of a frame, after it is presented */
+/* optech2: called at the end of a frame, after it is presented (before, with
+   AMD's frame generation swapchain) */
 void
 Vk_CapturePendingScreenShot(void)
 {

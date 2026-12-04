@@ -8,6 +8,7 @@ local PENDING = {
 	{ "ui_v_vsync", "r_vsync", restart = true },
 	{ "ui_v_anisotropic", "r_anisotropic", restart = true },
 	{ "ui_v_msaa", "r_msaa_samples", restart = true },
+	{ "ui_v_framegen", "r_framegen", restart = true }, -- optech2: AMD's swapchain is picked at start
 }
 
 local SCALES = { "r_hudscale", "r_consolescale", "r_menuscale", "crosshair_scale" }
@@ -194,6 +195,12 @@ end
 -- optech2: FSR 3 (r_upscaler 2) runs on Vulkan only; it anti-aliases too
 function fsr3_on()
 	return renderer_family() == "vk" and menu.value("r_upscaler") >= 2
+end
+
+-- optech2: FSR 3 frame generation needs Vulkan, two spare GPU queues
+-- (r_framegen_available) and the FSR 3 upscaler, whose work it reuses
+function framegen_unavailable()
+	return renderer_family() ~= "vk" or menu.value("r_framegen_available") < 1 or menu.value("r_upscaler") < 2
 end
 
 function temporal_aa_on()

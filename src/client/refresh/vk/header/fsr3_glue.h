@@ -52,9 +52,13 @@ extern "C"
 		float cameraNear FSR3_GLUE_ZERO;
 		float cameraFar FSR3_GLUE_ZERO;
 		float fovYRadians FSR3_GLUE_ZERO;
+		int onlyGenerated FSR3_GLUE_ZERO; /* frame generation test: show the generated frames alone */
 	} fsr3_glue_dispatch_t;
 
-	int Fsr3Glue_Create(VkPhysicalDevice physicalDevice, VkDevice device, uint32_t displayWidth, uint32_t displayHeight);
+	/* framegenSwapchain: AMD's swapchain to generate frames for, or VK_NULL_HANDLE */
+	int Fsr3Glue_Create(VkPhysicalDevice physicalDevice, VkDevice device, uint32_t displayWidth, uint32_t displayHeight,
+		VkSwapchainKHR framegenSwapchain, VkFormat backBufferFormat);
+	void Fsr3Glue_SkipFramegen(void);
 	void Fsr3Glue_Destroy(void);
 	int Fsr3Glue_Dispatch(VkCommandBuffer commandBuffer, const fsr3_glue_dispatch_t *dispatch);
 	int Fsr3Glue_JitterPhaseCount(int renderWidth, int displayWidth);
@@ -83,6 +87,9 @@ extern "C"
 	VkResult Fsr3Glue_AcquireNextImage(VkDevice device, VkSwapchainKHR swapchain, uint64_t timeout,
 		VkSemaphore semaphore, uint32_t *imageIndex);
 	VkResult Fsr3Glue_QueuePresent(VkQueue queue, const VkPresentInfoKHR *presentInfo);
+	void Fsr3Glue_WaitForPresents(VkSwapchainKHR swapchain);
+	uint64_t Fsr3Glue_PresentCount(VkSwapchainKHR swapchain);
+	uint64_t Fsr3Glue_FrameCount(void);
 
 #ifdef __cplusplus
 }

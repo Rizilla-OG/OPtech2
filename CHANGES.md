@@ -16,13 +16,24 @@ changes were made, with new things first and fixes after. The upstream history i
   steps (GCC builds crashed), the Vulkan 1.1 core name of one call, and both aspects in barriers on our
   depth+stencil image. Checked on base1 under validation (with and without MSAA) and the Windows build under Wine.
 
-- **Groundwork for FSR 3 frame generation (Vulkan).** AMD's FidelityFX SDK 1.1.4 frame generation code (frame
-  interpolation, optical flow, AMD's frame generation swapchain; MIT) is in the source and builds on Linux, with its
-  shaders made once with AMD's shader tool under Wine (`tools/gen_fsr3_shaders.sh`). The Vulkan renderer now also
-  takes two spare queues for it where the GPU has them (the console says which at start) and guards its graphics
-  queue with a lock, as AMD's swapchain uses it from its own threads. `r_framegen 1` (after `vid_restart`) already
-  puts AMD's swapchain in place of Vulkan's; it passes our frames through unchanged until the generation itself is
-  hooked up. It needs timeline semaphores (Vulkan 1.2) and the spare queues, and falls back to Vulkan's swapchain.
+- **AMD FSR 3 frame generation (Vulkan, `r_framegen 1`).** A frame made up by AMD's FSR 3 now sits between each two
+  the game draws: about twice the images on screen for a little more input lag. Video menu, upscaling page: "frame
+  generation" (on apply; restarts the video). It works with the FSR 3 upscaler (whose work it reuses) at any render
+  scale, needs Vulkan 1.2 and two spare GPU queues (`r_framegen_available` says if this GPU has them; the console
+  names them at start), and falls back to the normal swapchain when AMD's can't start. Menus, the console and other
+  frames without the 3D view get no generated frame. Best with the frame rate capped a bit under half the refresh
+  rate. `r_framegen 2` shows only the generated frames (a test view). On base1 (RX 6750 XT) the HUD and gun stay
+  steady. Stress map (300 soldiers fighting, god mode, view spinning, 1280x720, RX 6750 XT): capped at 60, 60 drawn
+  frames show as 120 (48 as 96 while 300 soldiers fire); uncapped, 469 drawn frames a second become 278 drawn + 278 made. AMD's FidelityFX SDK 1.1.4 code (MIT) does the work:
+  frame interpolation, optical flow and AMD's frame generation swapchain, which presents from its own threads on
+  the spare queues; our graphics queue is guarded by a lock and screenshots are read before it takes the image.
+  Fixes to AMD's code: leaked semaphores and UI objects, a descriptor pool without room for storage buffers, a line
+  width of 0, its wait for presents racing its own present thread. Checked under validation on base1 and the stress
+  map, and the Windows build under Wine.
+
+- **Fix: Vulkan validation error from the damage and pickup flash.** It was queued for the world pass but drawn
+  after the pass ended, inside the HUD pass with a pipeline made for the world pass. It's now drawn before the world
+  pass ends, and a batch of coloured quads never spans two passes.
 
 ### 2026-12-03
 

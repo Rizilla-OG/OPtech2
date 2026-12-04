@@ -45,9 +45,40 @@ static void *fsr3_scratchAllocation = nullptr; /* what calloc gave */
 static char *fsr3_scratch = nullptr; /* the same, aligned */
 static bool fsr3_created = false;
 static uint64_t fsr3_frameId = 0;
+static VkSwapchainKHR fsr3_framegenSwapchain = VK_NULL_HANDLE; /* AMD's, while frame generation is on */
+static bool fsr3_framegenEnabled = false; /* what the swapchain was last told */
+
+/* the swapchain calls this on the game queue's command buffer as it presents */
+static FfxErrorCode
+Fsr3FramegenCallback(const FfxFrameGenerationDispatchDescription *description, void *context)
+{
+	(void)context;
+	return ffxFsr3DispatchFrameGeneration(description);
+}
+
+/* tell AMD's swapchain whether to put a generated frame before this one */
+static void
+Fsr3ConfigureFramegen(bool enabled, uint64_t frameId, bool onlyGenerated)
+{
+	FfxFrameGenerationConfig config = {};
+
+	if (fsr3_framegenSwapchain == VK_NULL_HANDLE)
+	{
+		return;
+	}
+
+	config.swapChain = reinterpret_cast<FfxSwapchain>(fsr3_framegenSwapchain);
+	config.frameGenerationEnabled = enabled;
+	config.frameGenerationCallback = Fsr3FramegenCallback;
+	config.frameID = frameId;
+	config.onlyPresentInterpolated = onlyGenerated;
+	ffxFsr3ConfigureFrameGeneration(&fsr3_context, &config);
+	fsr3_framegenEnabled = enabled;
+}
 
 extern "C" int
-Fsr3Glue_Create(VkPhysicalDevice physicalDevice, VkDevice device, uint32_t displayWidth, uint32_t displayHeight)
+Fsr3Glue_Create(VkPhysicalDevice physicalDevice, VkDevice device, uint32_t displayWidth, uint32_t displayHeight,
+	VkSwapchainKHR framegenSwapchain, VkFormat backBufferFormat)
 {
 	FfxFsr3ContextDescription description = {};
 	FfxInterface *backends[FSR3_BACKENDS] = {&description.backendInterfaceSharedResources,
@@ -88,14 +119,21 @@ Fsr3Glue_Create(VkPhysicalDevice physicalDevice, VkDevice device, uint32_t displ
 	/* the world image is 0..1 colour (no HDR range yet), depth runs 0 near to
 	   1 far, the motion vectors are at the world's size and without jitter;
 	   the render size moves with r_renderscale */
-	description.flags = FFX_FSR3_ENABLE_DYNAMIC_RESOLUTION | FFX_FSR3_ENABLE_UPSCALING_ONLY;
+	description.flags = FFX_FSR3_ENABLE_DYNAMIC_RESOLUTION;
+
+	/* frame generation rides along when AMD's swapchain is in use */
+	if (framegenSwapchain == VK_NULL_HANDLE)
+	{
+		description.flags |= FFX_FSR3_ENABLE_UPSCALING_ONLY;
+	}
+
 	description.maxRenderSize.width = displayWidth;
 	description.maxRenderSize.height = displayHeight;
 	description.maxUpscaleSize.width = displayWidth;
 	description.maxUpscaleSize.height = displayHeight;
 	description.displaySize.width = displayWidth;
 	description.displaySize.height = displayHeight;
-	description.backBufferFormat = FFX_SURFACE_FORMAT_R8G8B8A8_UNORM;
+	description.backBufferFormat = ffxGetSurfaceFormatVK(backBufferFormat);
 
 	if (ffxFsr3ContextCreate(&fsr3_context, &description) != FFX_OK)
 	{
@@ -105,6 +143,8 @@ Fsr3Glue_Create(VkPhysicalDevice physicalDevice, VkDevice device, uint32_t displ
 
 	fsr3_created = true;
 	fsr3_frameId = 0;
+	fsr3_framegenSwapchain = framegenSwapchain;
+	fsr3_framegenEnabled = false;
 	return 1;
 }
 
@@ -113,6 +153,13 @@ Fsr3Glue_Destroy(void)
 {
 	if (fsr3_created)
 	{
+		/* the swapchain mustn't call back into a context that's gone */
+		if (fsr3_framegenEnabled)
+		{
+			Fsr3ConfigureFramegen(false, fsr3_frameId, false);
+		}
+
+		fsr3_framegenSwapchain = VK_NULL_HANDLE;
 		ffxFsr3ContextDestroy(&fsr3_context);
 		fsr3_created = false;
 	}
@@ -181,9 +228,47 @@ Fsr3Glue_Dispatch(VkCommandBuffer commandBuffer, const fsr3_glue_dispatch_t *dis
 	description.cameraFar = dispatch->cameraFar;
 	description.cameraFovAngleVertical = dispatch->fovYRadians;
 	description.viewSpaceToMetersFactor = 0.0254f; /* a Quake unit is about an inch */
-	description.frameID = fsr3_frameId++;
+	description.frameID = fsr3_frameId;
 
-	return (ffxFsr3ContextDispatchUpscale(&fsr3_context, &description) == FFX_OK) ? 1 : 0;
+	if (ffxFsr3ContextDispatchUpscale(&fsr3_context, &description) != FFX_OK)
+	{
+		return 0;
+	}
+
+	/* frame generation reuses what the upscaler worked out (dilated depth and
+	   motion); this only stores the frame's camera for its dispatch */
+	if (fsr3_framegenSwapchain != VK_NULL_HANDLE)
+	{
+		FfxFsr3DispatchFrameGenerationPrepareDescription prepare = {};
+
+		prepare.commandList = description.commandList;
+		prepare.depth = description.depth;
+		prepare.motionVectors = description.motionVectors;
+		prepare.jitterOffset = description.jitterOffset;
+		prepare.motionVectorScale = description.motionVectorScale;
+		prepare.renderSize = description.renderSize;
+		prepare.frameTimeDelta = description.frameTimeDelta;
+		prepare.cameraNear = description.cameraNear;
+		prepare.cameraFar = description.cameraFar;
+		prepare.viewSpaceToMetersFactor = description.viewSpaceToMetersFactor;
+		prepare.cameraFovAngleVertical = description.cameraFovAngleVertical;
+		prepare.frameID = description.frameID;
+		ffxFsr3ContextDispatchFrameGenerationPrepare(&fsr3_context, &prepare);
+		Fsr3ConfigureFramegen(true, description.frameID, dispatch->onlyGenerated != 0);
+	}
+
+	fsr3_frameId++;
+	return 1;
+}
+
+/* a frame without FSR 3 (menus, a smaller view): nothing to generate from */
+extern "C" void
+Fsr3Glue_SkipFramegen(void)
+{
+	if (fsr3_created && fsr3_framegenEnabled)
+	{
+		Fsr3ConfigureFramegen(false, fsr3_frameId, false);
+	}
 }
 
 extern "C" int
@@ -265,4 +350,29 @@ extern "C" VkResult
 Fsr3Glue_QueuePresent(VkQueue queue, const VkPresentInfoKHR *presentInfo)
 {
 	return fsr3_swapchainFunctions.queuePresentKHR(queue, presentInfo);
+}
+
+extern "C" void
+Fsr3Glue_WaitForPresents(VkSwapchainKHR swapchain)
+{
+	ffxWaitForPresents(reinterpret_cast<FfxSwapchain>(swapchain));
+}
+
+/* how many images AMD's swapchain has shown, generated ones too */
+extern "C" uint64_t
+Fsr3Glue_PresentCount(VkSwapchainKHR swapchain)
+{
+	if (!fsr3_haveSwapchainFunctions || !fsr3_swapchainFunctions.getLastPresentCountFFX)
+	{
+		return 0;
+	}
+
+	return fsr3_swapchainFunctions.getLastPresentCountFFX(swapchain);
+}
+
+/* how many frames FSR 3 has worked on since it was made */
+extern "C" uint64_t
+Fsr3Glue_FrameCount(void)
+{
+	return fsr3_created ? fsr3_frameId : 0;
 }

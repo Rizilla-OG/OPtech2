@@ -645,6 +645,14 @@ QVk_ReadPixels(uint8_t *dstBuffer, const VkOffset2D *offset, const VkExtent2D *e
 
 	// copy the swapchain image
 	vkCmdCopyImageToBuffer(cmdBuffer, vk_swapchain.images[vk_imageIndex], VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, buff.buffer, 1, &region);
+
+	/* optech2: and back, as AMD's frame generation swapchain may still read it */
+	imgBarrier.srcAccessMask = VK_ACCESS_TRANSFER_READ_BIT;
+	imgBarrier.dstAccessMask = VK_ACCESS_SHADER_READ_BIT;
+	imgBarrier.oldLayout = VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL;
+	imgBarrier.newLayout = QVk_PresentLayout();
+	vkCmdPipelineBarrier(cmdBuffer, VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_ALL_COMMANDS_BIT, 0, 0, NULL, 0,
+		NULL, 1, &imgBarrier);
 	QVk_SubmitCommand(&cmdBuffer, &vk_device.gfxQueue);
 
 	// store image in destination buffer

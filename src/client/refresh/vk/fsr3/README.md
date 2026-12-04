@@ -20,8 +20,10 @@ frame interpolation, optical flow, SPD).
   - `ffx_fsr3upscaler.h`: twice the context room outside Windows too.
   - `src/backends/vk/ffx_vk.cpp`: its scratch arrays laid out on 32-byte steps (`EffectContext` is `alignas(32)` and
     GCC uses aligned SSE stores on it; MSVC does not); falls back to the core `vkGetBufferMemoryRequirements2` (Vulkan 1.1) when the
-    KHR name isn't loaded; barriers on a depth+stencil image name the stencil aspect too.
+    KHR name isn't loaded; barriers on a depth+stencil image name the stencil aspect too; its descriptor pool counts
+    all six pool sizes (it said 5 and left out the storage buffers).
   - `FrameInterpolationSwapchainVK.cpp`: frees the first set of frame semaphores before making them again (they
-    leaked); frees the UI composition objects with the swapchain (they were kept until another device came).
+    leaked); frees the UI composition objects with the swapchain (they were kept until another device came); waits
+    for presents under the lock its present thread holds (its device wait raced that thread).
   - `FrameInterpolationSwapchainVK_UiComposition.cpp`, `_DebugPacing.cpp`: line width 1 (0 is invalid without the
     wide lines feature); no `vkFreeDescriptorSets` on a pool made without the flag for it.

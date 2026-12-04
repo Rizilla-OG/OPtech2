@@ -37,6 +37,8 @@
 #include "header/local.h"
 #include "header/fsr3_glue.h"
 
+extern cvar_t *r_framegen;
+
 #define FSR3_OUTPUT_FORMAT VK_FORMAT_R16G16B16A16_SFLOAT
 
 extern qvktexture_t vk_colorbuffer; /* vk_common.c */
@@ -51,6 +53,7 @@ static unsigned fsr3_jitterIndex;
 static int fsr3_lastWidth, fsr3_lastHeight; /* the render size of the frame before */
 static Uint64 fsr3_lastTicks;
 static qboolean fsr3_ranLastFrame;
+static qboolean fsr3_ranThisFrame; /* frame generation has this frame to work from */
 
 /* asked for: r_upscaler 2 on a world drawn without vk_pixel_size's big pixels */
 qboolean
@@ -97,6 +100,17 @@ Fsr3Destroy(void)
 		QVk_DeviceWaitIdle(); /* frames in flight use them */
 	}
 
+	/* how frame generation did: shown images against our own frames */
+	if (fsr3_created && vk_swapchain.framegen && (vk_swapchain.sc != VK_NULL_HANDLE))
+	{
+		R_Printf(PRINT_ALL, "...frame generation: %llu images shown for %llu FSR 3 frames\n",
+			(unsigned long long)Fsr3Glue_PresentCount(vk_swapchain.sc), (unsigned long long)Fsr3Glue_FrameCount());
+	}
+	else if (fsr3_created)
+	{
+		R_Printf(PRINT_ALL, "...FSR 3 ran %llu frames\n", (unsigned long long)Fsr3Glue_FrameCount());
+	}
+
 	Fsr3Glue_Destroy();
 	Fsr3DestroyImages();
 	fsr3_created = false;
@@ -124,7 +138,9 @@ Fsr3Create(void)
 	/* FSR 3 keeps its output in GENERAL (it writes it as a storage image) */
 	ChangeColorBufferLayout(fsr3_output.resource.image, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_GENERAL);
 
-	if (!Fsr3Glue_Create(vk_device.physical, vk_device.logical, width, height))
+	/* optech2: with AMD's swapchain in use, frame generation comes with it */
+	if (!Fsr3Glue_Create(vk_device.physical, vk_device.logical, width, height,
+			vk_swapchain.framegen ? vk_swapchain.sc : VK_NULL_HANDLE, vk_swapchain.format))
 	{
 		Fsr3DestroyImages();
 		return false;
@@ -288,6 +304,7 @@ QVk_Fsr3Run(float cameraNear, float cameraFar, float fovYDegrees)
 	dispatch.cameraNear = cameraNear;
 	dispatch.cameraFar = cameraFar;
 	dispatch.fovYRadians = fovYDegrees * (float)M_PI / 180.0f;
+	dispatch.onlyGenerated = r_framegen && (r_framegen->value >= 2.0f); /* r_framegen 2: a test view */
 
 	/* FSR 3 samples the depth as a shader read-only image */
 	Fsr3Barrier(depth->resource.image, Fsr3DepthAspects(depth->format),
@@ -343,8 +360,22 @@ QVk_Fsr3Run(float cameraNear, float cameraFar, float fovYDegrees)
 			VK_PIPELINE_STAGE_TRANSFER_BIT, VK_PIPELINE_STAGE_COMPUTE_SHADER_BIT);
 	}
 
+	fsr3_ranThisFrame = true;
 	fsr3_lastWidth = (int)dispatch.renderWidth;
 	fsr3_lastHeight = (int)dispatch.renderHeight;
 	fsr3_ranLastFrame = true;
 	return true;
+}
+
+/* before each present: a frame FSR 3 didn't run on (menus, console, a smaller
+   view) gets no generated frame in front of it */
+void
+QVk_Fsr3EndFrame(void)
+{
+	if (!fsr3_ranThisFrame)
+	{
+		Fsr3Glue_SkipFramegen();
+	}
+
+	fsr3_ranThisFrame = false;
 }
