@@ -50,4 +50,26 @@ static inline int wcstombs_s(size_t *converted, char *destination, size_t destin
 
 	return 0;
 }
+
+/* FSR 3's Vulkan backend: the pointer-and-size forms */
+static inline int wcscpy_s(wchar_t *destination, size_t size, const wchar_t *source)
+{
+	wcsncpy(destination, source, size - 1);
+	destination[size - 1] = L'\0';
+	return 0;
+}
+
+static inline int strcpy_s(char *destination, size_t size, const char *source)
+{
+	strncpy(destination, source, size - 1);
+	destination[size - 1] = '\0';
+	return 0;
+}
+
+#define sprintf_s snprintf
+#define swprintf_s swprintf
+#endif
+
+#ifdef __cplusplus
+#include <cmath> /* log2 and friends, which MSVC's headers bring in on their own */
 #endif

@@ -7,6 +7,13 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ## Not released yet
 
+### 2026-12-04
+
+- **Groundwork for FSR 3 frame generation (Vulkan).** AMD's FidelityFX SDK 1.1.4 frame generation code (frame
+  interpolation, optical flow, AMD's frame generation swapchain; MIT) is in the source and builds on Linux, with its
+  shaders made once with AMD's shader tool under Wine (`tools/gen_fsr3_shaders.sh`). Not hooked up yet: nothing
+  changes in game.
+
 ### 2026-12-03
 
 - **AMD FSR 2 upscaling on Vulkan.** Options → video → upscaling → upscaler → AMD FSR 2 (`r_upscaler 2`). The world
