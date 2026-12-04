@@ -9,6 +9,13 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-03
 
+- **The plan after M3, in detail.** The roadmap, site, wiki and README now spell out M4 and M4.5: materials with
+  normal, specular, parallax and glow maps (in the existing `defs/*.materials` files, `_n`/`_s`/`_h`/`_g`
+  textures picked up by themselves), soft shadows (PCSS on Ultra), HDR with AgX or ACES, bloom, ambient
+  occlusion, water reflection and refraction, motion blur, decals that stay, and a PS1 render mode; IQM ragdolls
+  join M5. Ray tracing is dropped, even as an option: all lighting stays raster, so it runs on any Vulkan 1.2
+  card. Depth of field and screen-space GI aren't planned; volumetric fog and GPU particles come after M5.
+
 - **Player models on re-release game libraries draw again.** A re-release game's "this client's model" number
   (255) went out as an ordinary model slot, so the stand-in the camera leaves where you stood at a unit's end
   (Quake 64's end scenes), other players in co-op and their bodies drew as the missing-model diamond. The server

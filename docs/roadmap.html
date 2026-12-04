@@ -233,29 +233,30 @@
 
     <ol class="roadmap after">
       <li class="milestone next">
-        <span class="id">M3.5</span><h3>Temporal image quality</h3><span class="status">PLANNED · 0 / 5</span>
-        <p>Motion vectors and camera jitter, then TAA, AMD FSR 2/3 upscaling and FSR 3 frame generation on Vulkan.
+        <span class="id">M3.5</span><h3>Temporal image quality</h3><span class="status">IN PROGRESS · 3 / 5</span>
+        <p>Motion vectors and camera jitter, then TAA (all three done), AMD FSR 2/3 upscaling and FSR 3 frame generation on Vulkan.
           All optional: the default look stays crisp.</p>
       </li>
       <li class="milestone later">
-        <span class="id">M4</span><h3>Lighting and shadows</h3><span class="status">PLANNED · 0 / 24</span>
-        <p>Materials with normal and specular maps, real-time per-pixel lights, the stock lighting imported and
-          fitted, shadow maps, global illumination, ray-traced shadows and GI as an option on cards that support it,
-          HDR output, a light editor, decals, lit particles, post-processing.</p>
+        <span class="id">M4</span><h3>Lighting and shadows</h3><span class="status">PLANNED · 0 / 25</span>
+        <p>Materials with normal, specular, parallax and glow maps, real-time per-pixel lights, the stock lighting
+          imported and fitted, soft shadow maps (PCSS on Ultra), baked plus dynamic global illumination, HDR output,
+          a light editor, decals, lit particles, post-processing (bloom, ambient occlusion, water reflection and
+          refraction, motion blur). Raster only: no ray tracing, so it runs on any Vulkan 1.2 card.</p>
       </li>
       <li class="milestone later">
-        <span class="id">M4.5</span><h3>Modder visuals</h3><span class="status">PLANNED · 0 / 7</span>
+        <span class="id">M4.5</span><h3>Modder visuals</h3><span class="status">PLANNED · 0 / 8</span>
         <p>Rendering a mod or map turns on from data files, triggers and Lua, with no engine code: an entity
           highlight and outline API (loot glowing in its rarity colour), colour grading and fog per area,
-          data-driven particles, decals, security cameras and mirrors, and a mod's own post-processing shaders with
-          settings that show in the video menu by themselves.</p>
+          data-driven particles, decals, security cameras and mirrors, a mod's own post-processing shaders with
+          settings that show in the video menu by themselves, and a PS1 render mode.</p>
       </li>
       <li class="milestone later">
-        <span class="id">M5</span><h3>Supporting systems</h3><span class="status">PLANNED · 2 / 16</span>
+        <span class="id">M5</span><h3>Supporting systems</h3><span class="status">PLANNED · 2 / 17</span>
         <p>Hot reload of everything a mod or game changes, under a second, no map restart: <strong>change anything.
           Blink. It's there.</strong> Steam Workshop from the editor, replays you can scrub, cut and share, the test
           checks for modders' own builds, one-click packaging of a standalone game. Also sound occlusion and reverb,
-          large outdoor spaces, a Blender pipeline, TrenchBroom documentation, more editor panels. Done early: crash
+          large outdoor spaces, a Blender pipeline, TrenchBroom documentation, more editor panels, IQM ragdolls. Done early: crash
           reports with a backtrace, and the recompile-and-reload button (the TrenchBroom loop).</p>
       </li>
     </ol>
