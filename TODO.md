@@ -148,8 +148,6 @@ something unfinished; remove an entry in the commit that fixes it.
 
 ## Renderer performance
 
-- **Cel shading with MSAA on Vulkan**: the depth is multisampled then, so the outline pass (a sampler2D)
-  stays off; read sample 0 through a sampler2DMS view, or resolve depth.
 - **Video menu, classic look:** the quality page (the longest, 16 rows on OpenGL 3) touches the VIDEO banner
   by a few pixels; its `y` key doesn't move it (find what places it). Disabled sliders' values aren't dimmed in
   the classic look (only choices').
