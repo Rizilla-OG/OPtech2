@@ -32,18 +32,19 @@ CLIENT_SETTINGS = [
     "+set", "cl_maxfps", "60", "+set", "s_initsound", "0",
 ]
 DEAD_SPOT = "128 -320 24"     # open room on base1 (as healthbars_check.py)
-SHARD_SPOT = "160 -300 40"
+SHARD_SPOT = "192 -300 40"  # 64 units from the player at DEAD_SPOT: a loose item's touch box follows its model
 
 # counts what spawned: a dead soldier at DEAD_SPOT, small healths, a shard at SHARD_SPOT
 COUNT_SCRIPT = """
 local function near(n, x, y)
   local e = game.entity(n)
-  return e and math.abs(e.x - x) < 2 and math.abs(e.y - y) < 2
+  -- 16: a placed item settles as a rigid body (g_physics_items), so it can shift a little
+  return e and math.abs(e.x - x) < 16 and math.abs(e.y - y) < 16
 end
 game.command("edits_count", function(player, label)
   local dead, shard = 0, 0
   for _, n in ipairs(game.find("misc_deadsoldier")) do if near(n, 128, -320) then dead = dead + 1 end end
-  for _, n in ipairs(game.find("item_armor_shard")) do if near(n, 160, -300) then shard = shard + 1 end end
+  for _, n in ipairs(game.find("item_armor_shard")) do if near(n, 192, -300) then shard = shard + 1 end end
   print(string.format("EDITS-COUNT %s dead=%d health=%d shard=%d", label or "?", dead,
     #game.find("item_health_small"), shard))
 end)

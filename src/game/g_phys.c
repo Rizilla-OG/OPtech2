@@ -1187,6 +1187,186 @@ physics_prop_touch(edict_t *self, edict_t *other, const cplane_t *plane, const c
 	G_PhysicsPush(self, NULL, direction, (wanted - along) * sqrtf((self->mass > 0 ? (float)self->mass : 100.0f) / 20.0f));
 }
 
+/*
+ * optech2: an item (a weapon, ammo, health, armour, a powerup, a key) as a
+ * loose rigid body the size of its model: it tumbles when dropped, lies on
+ * its widest face, and shots and blasts knock it about. It stays a trigger:
+ * players still walk over it to take it (SV_Physics_Rigid keeps the touch box
+ * over the model as it lies). still: a map item settling where it was placed.
+ * CTF flags and techs keep their own movement (their return rules expect it).
+ */
+qboolean
+G_PhysicsItem(edict_t *ent, qboolean still)
+{
+	vec3_t mins, maxs, middle;
+	int body, n;
+
+	if (!ent || !ent->item || !g_physics || !g_physics->value || !g_physics_items || !g_physics_items->value ||
+		!gi_optech2 || !gi_optech2->PhysAddBox)
+	{
+		return false;
+	}
+
+	if (ent->item->flags & (IT_FLAG | IT_TECH))
+	{
+		return false;
+	}
+
+	VectorSet(mins, -8, -8, -8);
+	VectorSet(maxs, 8, 8, 8);
+
+	if (ent->s.modelindex)
+	{
+		gi.GetModelInfo(ent->s.modelindex, NULL, mins, maxs);
+	}
+
+	for (n = 0; n < 3; n++)
+	{
+		/* thin things (a data disc) still need some thickness to rest on */
+		ent->phys_half[n] = Q_max(0.5f * (maxs[n] - mins[n]), 1.5f);
+		ent->phys_offset[n] = 0.5f * (maxs[n] + mins[n]);
+	}
+
+	if (still)
+	{
+		VectorClear(ent->velocity);
+		VectorClear(ent->avelocity);
+	}
+	else
+	{
+		VectorSet(ent->avelocity, crandk() * 300, crandk() * 400, crandk() * 300);
+	}
+
+	G_PhysicsRotate(ent->s.angles, ent->phys_offset, middle);
+	VectorAdd(ent->s.origin, middle, middle);
+
+	/* a model mostly below its origin, near the floor, would start inside it
+	   and fall through: start at the surface instead */
+	if (gi.pointcontents(middle) & MASK_SOLID)
+	{
+		trace_t tr = gi.trace(ent->s.origin, NULL, NULL, middle, ent, MASK_SOLID);
+		vec3_t back;
+
+		VectorSubtract(ent->s.origin, middle, back);
+		VectorNormalize(back);
+		VectorAdd(tr.endpos, back, middle);
+	}
+
+	if (ent->mass <= 0)
+	{
+		ent->mass = 25; /* G_PhysicsPush's scale; light enough for a bullet to flick */
+	}
+
+	body = gi_optech2->PhysAddBox(middle, ent->s.angles, ent->phys_half, (float)ent->mass,
+		ent->velocity, ent->avelocity, 0.25f, 0.8f);
+
+	if (!body)
+	{
+		return false;
+	}
+
+	G_PhysicsRemove(ent);
+	ent->phys_body = body;
+	ent->phys_solid = false;
+	ent->movetype = MOVETYPE_PHYSICS;
+	ent->s.effects &= ~(EF_ROTATE | EF_BOB); /* it lies as it lands */
+	return true;
+}
+
+/*
+ * optech2: a bullet from start to end shoves the loose items on its path,
+ * at the point it passes nearest each one's middle, so they spin as well.
+ * Items are triggers, so shots go through them: they're found with
+ * BoxEdicts along the path, a chunk at a time to keep each box small.
+ * (Solid props and gibs that take damage get their push in T_Damage.)
+ */
+void
+G_PhysicsShotPush(const vec3_t start, const vec3_t end, float speed)
+{
+	enum
+	{
+		MAX_LIST = 64,
+		MAX_SHOVED = 16
+	};
+	const float chunk = 512, pad = 32;
+	edict_t *list[MAX_LIST], *shoved[MAX_SHOVED];
+	int num_shoved = 0;
+	vec3_t dir;
+	float length, from;
+
+	if (!g_physics || !g_physics->value || !g_physics_items || !g_physics_items->value || !gi_optech2 ||
+		!gi_optech2->PhysImpulse || !gi_optech2->PhysBodyCount || !gi_optech2->PhysBodyCount())
+	{
+		return;
+	}
+
+	VectorSubtract(end, start, dir);
+	length = VectorNormalize(dir);
+
+	if (length < 1)
+	{
+		return;
+	}
+
+	for (from = 0; (from < length) && (num_shoved < MAX_SHOVED); from += chunk)
+	{
+		vec3_t a, b, mins, maxs;
+		int count, i, n;
+
+		VectorMA(start, from, dir, a);
+		VectorMA(start, Q_min(length, from + chunk), dir, b);
+
+		for (i = 0; i < 3; i++)
+		{
+			mins[i] = Q_min(a[i], b[i]) - pad;
+			maxs[i] = Q_max(a[i], b[i]) + pad;
+		}
+
+		count = gi.BoxEdicts(mins, maxs, list, MAX_LIST, AREA_TRIGGERS);
+
+		for (n = 0; (n < count) && (num_shoved < MAX_SHOVED); n++)
+		{
+			edict_t *e = list[n];
+			vec3_t middle, nearest, offset, miss;
+			float along;
+			int k;
+
+			if (!e->inuse || !e->item || (e->movetype != MOVETYPE_PHYSICS) || !e->phys_body)
+			{
+				continue;
+			}
+
+			for (k = 0; k < num_shoved; k++)
+			{
+				if (shoved[k] == e)
+				{
+					break;
+				}
+			}
+
+			if (k < num_shoved)
+			{
+				continue; /* already shoved from the last chunk */
+			}
+
+			G_PhysicsRotate(e->s.angles, e->phys_offset, offset);
+			VectorAdd(e->s.origin, offset, middle);
+			VectorSubtract(middle, start, miss);
+			along = Q_max(0, Q_min(DotProduct(miss, dir), length));
+			VectorMA(start, along, dir, nearest);
+			VectorSubtract(middle, nearest, miss);
+
+			if (VectorLength(miss) > VectorLength(e->phys_half))
+			{
+				continue; /* the box was a near miss */
+			}
+
+			G_PhysicsPush(e, nearest, dir, speed);
+			shoved[num_shoved++] = e;
+		}
+	}
+}
+
 /* its body leaves the physics world (the entity is freed, or stops being one) */
 void
 G_PhysicsRemove(edict_t *ent)
@@ -1280,6 +1460,14 @@ SV_Physics_Rigid(edict_t *ent)
 				gi.linkentity(ent);
 			}
 		}
+		else if (ent->item)
+		{
+			/* optech2: an item: its model's box again, where it lies */
+			if (!G_PhysicsItem(ent, true))
+			{
+				ent->movetype = MOVETYPE_TOSS;
+			}
+		}
 		else if (!G_PhysicsBody(ent, 4, 20, 0.2f))
 		{
 			ent->movetype = MOVETYPE_BOUNCE;
@@ -1316,6 +1504,40 @@ SV_Physics_Rigid(edict_t *ent)
 			ent->mins[i] = offset[i] - reach;
 			ent->maxs[i] = offset[i] + reach;
 		}
+	}
+
+	/* optech2: a loose item's touch box covers the model as it lies (a long
+	   gun flat on the floor sticks out of the stock box), never smaller than
+	   the stock box (so small items aren't grabbed from farther than before),
+	   and reaches as high as a hovering item's did, so walking onto any part of
+	   it picks it up */
+	if (ent->item && !ent->phys_solid && (ent->solid == SOLID_TRIGGER) && !asleep)
+	{
+		const float margin = 12; /* height only: a bobbing item rose this much */
+		vec3_t reach = {0, 0, 0};
+		int i, j;
+
+		for (j = 0; j < 3; j++)
+		{
+			vec3_t axis = {0, 0, 0}, turned;
+
+			axis[j] = ent->phys_half[j];
+			G_PhysicsRotate(ent->s.angles, axis, turned);
+
+			for (i = 0; i < 3; i++)
+			{
+				reach[i] += fabsf(turned[i]);
+			}
+		}
+
+		for (i = 0; i < 2; i++)
+		{
+			ent->mins[i] = offset[i] - Q_max(reach[i], 15);
+			ent->maxs[i] = offset[i] + Q_max(reach[i], 15);
+		}
+
+		ent->mins[2] = offset[2] - reach[2] - 4;
+		ent->maxs[2] = offset[2] + Q_max(reach[2] + margin, 24);
 	}
 
 	/* optech2: knocked 256 units (bounces and all, within 5 seconds) by a

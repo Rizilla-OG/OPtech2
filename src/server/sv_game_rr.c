@@ -223,6 +223,17 @@ RR_ConvertHighEffects(uint64_t effects)
 	return converted;
 }
 
+/* optech2: a re-release game's MODELINDEX_PLAYER (255, "the model of the client
+   in skinnum") is our CUSTOM_PLAYER_MODEL: our protocol sends model numbers as
+   16 bits, so 255 would be a real (empty) model slot and draw as the missing-
+   model diamond (the camera's stand-in for the player at a unit's end, other
+   players in co-op, their bodies) */
+static int
+RR_ModelIndex(int modelindex)
+{
+	return (modelindex == QII97_PLAYER_MODEL) ? CUSTOM_PLAYER_MODEL : modelindex;
+}
+
 /* refreshes what collision reads (also called for each world query candidate) */
 static void
 RR_PullCollision(edict_t *shadow, const rr_edict_t *ent)
@@ -241,7 +252,7 @@ RR_PullCollision(edict_t *shadow, const rr_edict_t *ent)
 	VectorCopy(ent->maxs, shadow->maxs);
 	VectorCopy(ent->s.origin, shadow->s.origin);
 	VectorCopy(ent->s.angles, shadow->s.angles);
-	shadow->s.modelindex = ent->s.modelindex;
+	shadow->s.modelindex = RR_ModelIndex(ent->s.modelindex);
 }
 
 static void
@@ -342,7 +353,7 @@ RR_PullEdict(int number)
 
 	shadow->s.number = number;
 	VectorCopy(ent->s.old_origin, shadow->s.old_origin);
-	shadow->s.modelindex2 = ent->s.modelindex2;
+	shadow->s.modelindex2 = RR_ModelIndex(ent->s.modelindex2);
 	shadow->s.modelindex3 = ent->s.modelindex3;
 	shadow->s.modelindex4 = ent->s.modelindex4;
 	shadow->s.frame = ent->s.frame;

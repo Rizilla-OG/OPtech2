@@ -423,6 +423,7 @@ InitGame(void)
 	g_monster_nav = gi.cvar("g_monster_nav", "1", 0); /* optech2: monsters follow the navigation mesh */
 	g_physics = gi.cvar("g_physics", "1", CVAR_ARCHIVE); /* optech2: gibs and debris as rigid bodies */
 	g_physics_push = gi.cvar("g_physics_push", "1", CVAR_ARCHIVE); /* optech2: how hard shots and blasts throw them */
+	g_physics_items = gi.cvar("g_physics_items", "1", CVAR_ARCHIVE); /* optech2: items are rigid bodies too (with g_physics) */
 	g_monster_freeze = gi.cvar("g_monster_freeze", "0", 0); /* optech2: monsters stand still, for tests */
 	g_fx_test = gi.cvar("g_fx_test", "", 0); /* optech2: an effect shader on every live monster, for tests */
 	sv_stopspeed = gi.cvar("sv_stopspeed", "100", 0);
