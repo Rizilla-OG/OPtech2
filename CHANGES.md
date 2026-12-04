@@ -7,6 +7,8 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ## Not released yet
 
+## M3.5 (`m3.5`, 2026-12-01 to 2026-12-04)
+
 ### 2026-12-04
 
 - **Code review fixes (M3 and M3.5).** Vulkan no longer rebuilds its swapchain every frame or two when FSR 3

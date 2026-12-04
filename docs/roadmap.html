@@ -27,8 +27,8 @@
     <a class="back" href="./">&larr; OpenTech2</a>
     <h1>Roadmap</h1>
     <p class="lead">Seven milestones, in order. Each builds on the data formats the one before it settles.
-      M0 to M3 are done (the latest release is M3, <code>m3</code>, the multi-threaded renderer); M3.5, temporal
-      image quality, has all its parts done and is released next.</p>
+      M0 to M3.5 are done (the latest release is M3.5, <code>m3.5</code>, temporal image quality); M4,
+      lighting and shadows, is next.</p>
     <p class="updated">Updated 2026-12-04</p>
     <div class="legend">
       <span><i class="mark done"></i>Done</span>
@@ -232,14 +232,14 @@
     </div>
 
     <ol class="roadmap after">
-      <li class="milestone next">
-        <span class="id">M3.5</span><h3>Temporal image quality</h3><span class="status">IN PROGRESS · 6 / 6</span>
+      <li class="milestone done">
+        <span class="id">M3.5</span><h3>Temporal image quality</h3><span class="status">DONE · 6 / 6</span>
         <p>Motion vectors and camera jitter, then TAA, then AMD FSR 3 upscaling, then FSR 3 frame generation on Vulkan,
-          then render scale up to 2x, and an FSR 3 video preset (all done; release next).
+          then render scale up to 2x, and an FSR 3 video preset. Released as <code>m3.5</code>.
           All optional: the default look stays crisp.</p>
       </li>
-      <li class="milestone later">
-        <span class="id">M4</span><h3>Lighting and shadows</h3><span class="status">PLANNED · 0 / 25</span>
+      <li class="milestone next">
+        <span class="id">M4</span><h3>Lighting and shadows</h3><span class="status">NEXT · 0 / 25</span>
         <p>Materials with normal, specular, parallax and glow maps, real-time per-pixel lights, the stock lighting
           imported and fitted, soft shadow maps (PCSS on Ultra), baked plus dynamic global illumination, HDR output,
           a light editor, decals, lit particles, post-processing (bloom, ambient occlusion, water reflection and
