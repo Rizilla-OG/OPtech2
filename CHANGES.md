@@ -9,6 +9,7 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-04
 
+- **Version 0.3.5-dev** on the way to the M3.5 release; the how-it-works page shows M3.5's TAA, FSR 3 and frame generation.
 - **Release packages carry every bundled library's license** in `misc/docs/` (AMD FidelityFX SDK and FSR 1, SMAA,
   Dear ImGui, Recast/Detour, Lua; only Jolt's before). The roadmap no longer lists Steam Workshop from the editor
   (not possible with a GPL engine). `tools/code_stats.py` counts the FidelityFX SDK as a bundled library.

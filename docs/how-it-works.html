@@ -214,10 +214,10 @@ a:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
             <text x="265" y="550" font-size="11" fill="#8297aa">world kept on the GPU</text>
             <rect x="394" y="509" width="190" height="56" rx="3" fill="#101b27" stroke="#33b5c9" stroke-width="2"/>
             <text x="489" y="532" font-size="13" font-weight="600" fill="#d8e6f0">Post-processing</text>
-            <text x="489" y="550" font-size="11" fill="#8297aa">cel lines, SMAA, AMD FSR 1</text>
+            <text x="489" y="550" font-size="11" fill="#8297aa">TAA, AMD FSR 3, SMAA, cel lines</text>
             <rect x="618" y="509" width="190" height="56" rx="3" fill="#101b27" stroke="#33b5c9" stroke-width="2"/>
             <text x="713" y="532" font-size="13" font-weight="600" fill="#d8e6f0">Frame pacer</text>
-            <text x="713" y="550" font-size="11" fill="#8297aa">FreeSync-aware cap, Anti-Lag 2</text>
+            <text x="713" y="550" font-size="11" fill="#8297aa">VRR cap, frame gen, Anti-Lag 2</text>
             <rect x="842" y="509" width="190" height="56" rx="3" fill="#101b27" stroke="#33b5c9" stroke-width="2"/>
             <text x="937" y="532" font-size="13" font-weight="600" fill="#d8e6f0">Your display</text>
             <text x="937" y="550" font-size="11" fill="#8297aa">VRR or V-Sync</text>
@@ -300,8 +300,9 @@ a:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
   </section>
 
   <section aria-labelledby="next">
-    <h2 id="next">After M3</h2>
-    <p class="muted">M3.5 adds temporal image quality (TAA, AMD FSR 3 upscaling and frame generation on Vulkan, render scale up to 2x). M4 adds materials,
+    <h2 id="next">After M3.5</h2>
+    <p class="muted">M3.5 added temporal image quality: motion vectors, TAA, AMD FSR 3 upscaling and frame generation
+      on Vulkan, and render scale up to 2x on both renderers. M4 adds materials,
       dynamic shadows and global illumination (raster only, no ray tracing), HDR output and post-processing. M4.5
       brings more visuals for modders (a PS1 render mode among them), and M5 the supporting systems, bots included. Progress lives on the
       <a href="https://rizilla-og.github.io/OPtech2/roadmap.html">roadmap</a>.</p>
