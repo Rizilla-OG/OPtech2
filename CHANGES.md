@@ -9,6 +9,9 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-04
 
+- **New video preset: fsr 3** (between ultra and classic). The view is drawn at 0.67 scale and rebuilt to full by
+  AMD FSR 3, which smooths edges itself; 16x anisotropic, light sharpening, bloom, no multisampling. Faster than
+  high with a similar look. Vulkan; OpenGL 3 gets FSR 1 with SMAA.
 - **Faster map loads from loose folders.** While a map loads, each loose folder's file list is read once, so
   the many files that aren't there (every image is tried as png, tga, jpg and its own type in every folder) are
   answered without asking the system: failed file calls loading mgu2m1 went from 33.8k to 10.6k. The lists are
