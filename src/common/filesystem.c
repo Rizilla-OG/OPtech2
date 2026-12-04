@@ -536,7 +536,9 @@ FS_LooseMayExist(const char *searchPath, const char *name)
 	const char *slash = strrchr(name, '/');
 	const fsDirListing_t *listing;
 
-	if (!fs_dirListingsOn)
+	/* a name with backslashes (Windows opens those as folders): not split here,
+	   so just open it */
+	if (!fs_dirListingsOn || strchr(name, '\\'))
 	{
 		return true;
 	}

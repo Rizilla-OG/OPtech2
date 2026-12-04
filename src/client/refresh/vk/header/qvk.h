@@ -310,6 +310,7 @@ VkImageLayout QVk_PresentLayout(void);
 
 /* optech2: FSR 3 upscaling (vk_fsr3.c, M3.5) */
 qboolean QVk_Fsr3Wanted(void);
+qboolean QVk_Fsr3Chosen(void); /* optech2: r_upscaler 2 picked, even if FSR 3 failed to start */
 qboolean QVk_Fsr3Active(void);
 void QVk_Fsr3Resize(void);
 void QVk_Fsr3Destroy(void);

@@ -215,6 +215,16 @@ R_ParallelTasks(size_t rows, size_t min_rows_per_task,
 
 	(void)func_name;
 
+	/* small, or the pool already busy (a call from inside a job, or the other
+	   of the main and render threads using it): inline */
+	if ((rows <= min_rows_per_task) || !POOL_CAS(&pool_busy, 0, 1))
+	{
+		fn(0, rows, user);
+		return;
+	}
+
+	/* optech2: made by the caller holding the pool, so the main thread's
+	   frontend and the render thread can't both make it */
 	if (pool_workers < 0)
 	{
 		R_PoolStart();
@@ -222,9 +232,9 @@ R_ParallelTasks(size_t rows, size_t min_rows_per_task,
 
 	threads = (size_t)pool_workers + 1;
 
-	/* small, no workers, or the pool already busy (a call from inside a job): inline */
-	if ((threads <= 1) || (rows <= min_rows_per_task) || !POOL_CAS(&pool_busy, 0, 1))
+	if (threads <= 1)
 	{
+		POOL_SET(&pool_busy, 0);
 		fn(0, rows, user);
 		return;
 	}

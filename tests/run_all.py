@@ -152,6 +152,8 @@ CHECKS = [
     Check("rr-hud", "rerelease/rr_hud_check.py", data="own", locks=("rr-stock",)),
     Check("rr-debugdraw", "rerelease/rr_debugdraw_check.py", data="own", locks=("rr-stock",)),
     Check("rr-paths", "rerelease/rr_path_check.py", data="own", locks=("rr-stock",)),
+    Check("rr-models", "rerelease/rr_models_check.py", data="own", locks=("rr-stock",),
+          needs_map=("optech2_limits.bsp", "maps/make_limits_map.py")),
     Check("rr-demos", "rerelease/rr_demo_check.py", data="own", locks=("rr-stock",)),
     Check("q2arpg", "rerelease/q2arpg_check.py", data="own", locks=("rr-stock",)),
     Check("rr-layout", "rerelease/layout_check.py",

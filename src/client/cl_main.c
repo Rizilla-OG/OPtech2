@@ -358,6 +358,15 @@ CL_Setenv_f(void)
 		return;
 	}
 
+	/* optech2: a server can put commands in our console (stufftext, even behind
+	   an alias), and programs we start later inherit the environment: only with
+	   no remote server connected (a local game is fine) */
+	if ((cls.state != ca_disconnected) && !Com_ServerState())
+	{
+		Com_Printf("setenv: not while connected to a remote server\n");
+		return;
+	}
+
 	if (argc < 3)
 	{
 		Com_Printf("Usage: setenv <name> <value>\n");
@@ -609,6 +618,8 @@ CL_Configcounts_f(void)
 			   "loaded %d highest %d\n",
 		models, models_loaded, highest_model,
 		sounds, sounds_loaded, highest_sound);
+	/* optech2: a re-release game's 255 means the player's model (tests) */
+	Com_Printf("configcounts model255 \"%s\"\n", cl.configstrings[CS_MODELS + 255]);
 }
 
 static void

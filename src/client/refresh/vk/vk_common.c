@@ -1085,7 +1085,7 @@ QVk_WorldScale(void)
 {
 	float scale = r_renderscale ? r_renderscale->value : 1.0f;
 
-	if ((scale <= 1.0f) || QVk_Fsr3Wanted() || (vk_pixel_size && (vk_pixel_size->value > 1.0f)))
+	if ((scale <= 1.0f) || QVk_Fsr3Chosen() || (vk_pixel_size && (vk_pixel_size->value > 1.0f)))
 	{
 		return 1.0f;
 	}
@@ -3893,18 +3893,34 @@ QVk_ClearUITextures(void)
 }
 
 /* a texture for the UI: a new one (texture 0) or a new picture for one it
-   made before; returns its handle (slot + 1), 0 when none is free */
+   made before; returns its handle (slot + 1), 0 when none is free. No
+   picture (rgba NULL) frees the texture given. */
 int
 RE_UITexture(int texture, int width, int height, const byte *rgba)
 {
 	int slot = texture - 1;
 
-	if ((width <= 0) || (height <= 0) || !rgba)
+	QVk_ClearUITextures();
+
+	/* optech2: the UI let go of it (Dear ImGui makes a new atlas as it grows):
+	   free the slot, there are only a few */
+	if (!rgba)
+	{
+		if ((slot >= 0) && (slot < MAX_UI_TEXTURES) && (vk_uiTextures[slot].resource.image != VK_NULL_HANDLE))
+		{
+			QVk_Draw2DCallsRender();
+			QVk_ReleaseTexture(&vk_uiTextures[slot], true);
+			QVVKTEXTURE_CLEAR(vk_uiTextures[slot]);
+		}
+
+		return 0;
+	}
+
+	if ((width <= 0) || (height <= 0))
 	{
 		return 0;
 	}
 
-	QVk_ClearUITextures();
 	QVk_Draw2DCallsRender();
 
 	if ((slot < 0) || (slot >= MAX_UI_TEXTURES))

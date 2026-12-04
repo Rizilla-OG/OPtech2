@@ -9,6 +9,29 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-04
 
+- **Code review fixes (M3 and M3.5).** Vulkan no longer rebuilds its swapchain every frame or two when FSR 3
+  can't start with a render scale above 1 (the world size followed whether FSR 3 had failed, and the rebuild
+  cleared the failure). Re-release games keep model slot 255 free, as it means the player's model there (a map
+  with 255+ models drew one model as the player). Loose items (`g_physics`) are only removed when they're really
+  out of the world (inside the solid outside a sealed map, or past 65536 units), not past 4096, so big maps keep
+  their items; keys and power cubes are never loose, so a blast can't knock one out of reach. The load-time folder
+  lists don't judge names with backslashes (Windows opens those). `setenv` refuses while connected to a remote
+  server, which could otherwise send it (programs the game starts later inherit the environment).
+- **Render thread and editor fixes (deeper review).** The render thread copies each entity's joint name with the
+  frame, so a level change can't pull it away mid-draw. An error mid-frame no longer leaves half a frame for the
+  next one to be added to. The editor hands each draw only the vertices it uses (it copied the whole list every
+  draw, slowing threaded frames badly), and frees its old font pictures (Vulkan has 8 slots: the editor's text
+  vanished after a few UI scale changes). Rebuilding a view on the render thread takes turns with the main
+  thread's frontend (world surfaces could flicker), the worker pool can't be started twice at once, and renderer
+  jobs on worker threads queue their prints and treat errors as fatal instead of unwinding another thread's
+  stack. The sound restart, gyro calibration and server search popups show again (they drew outside a frame).
+  `exec op2.cfg` falls back to `yq2.cfg` as startup does, so "reset defaults" matches. Vulkan frees the frontend's
+  lists on `vid_restart`.
+- **Re-release games keep model slot 255 free for brush models too.** A map with 254 or more brush models (doors,
+  lifts, walls) put one in slot 255, which a re-release game reads as "the player's model", so that brush was
+  drawn as a player. Brush models now skip the slot and go on past it, and the client loads models past a gap
+  (it stopped at the first empty slot). New check `rr-models` (the limits map with id's stock re-release game);
+  `cl_configcounts` also prints slot 255.
 - **Version 0.3.5-dev** on the way to the M3.5 release; the how-it-works page shows M3.5's TAA, FSR 3 and frame generation.
 - **Release packages carry every bundled library's license** in `misc/docs/` (AMD FidelityFX SDK and FSR 1, SMAA,
   Dear ImGui, Recast/Detour, Lua; only Jolt's before). The roadmap no longer lists Steam Workshop from the editor
@@ -75,6 +98,8 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-03
 
+- **Loose items' touch box is no bigger than the model** (or the stock item box): the extra 12 units each way are
+  gone, so you pick an item up when you reach it, not from beside it.
 - **AMD FSR 2 upscaling on Vulkan.** Options → video → upscaling → upscaler → AMD FSR 2 (`r_upscaler 2`). The world
   is drawn at the render scale with a tiny camera shift each frame, and FSR 2 rebuilds the full picture from this
   frame and the ones before: at half scale it keeps far more detail than FSR 1, close to full resolution. At render

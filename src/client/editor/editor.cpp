@@ -3858,12 +3858,17 @@ UpdateTextures(const ImDrawData *draw_data)
 			int handle = R_UITexture(static_cast<int>(tex->TexID), tex->Width, tex->Height,
 				static_cast<const unsigned char *>(tex->GetPixels()));
 
-			tex->SetTexID((ImTextureID)(intptr_t)handle);
-			tex->SetStatus(ImTextureStatus_OK);
+			/* no room in the renderer: ask again next frame */
+			if (handle)
+			{
+				tex->SetTexID((ImTextureID)(intptr_t)handle);
+				tex->SetStatus(ImTextureStatus_OK);
+			}
 		}
 		else if (tex->Status == ImTextureStatus_WantDestroy && tex->UnusedFrames > 0)
 		{
-			/* the renderer keeps it until it restarts */
+			/* the renderer frees it (it has only a few) */
+			R_UITexture(static_cast<int>(tex->TexID), 0, 0, nullptr);
 			tex->SetTexID(ImTextureID_Invalid);
 			tex->SetStatus(ImTextureStatus_Destroyed);
 		}
@@ -3888,9 +3893,28 @@ Render(const ImDrawData *draw_data)
 			int x = (int)(cmd.ClipRect.x - origin.x), y = (int)(cmd.ClipRect.y - origin.y);
 			int w = (int)(cmd.ClipRect.z - cmd.ClipRect.x), h = (int)(cmd.ClipRect.w - cmd.ClipRect.y);
 
-			R_DrawUITriangles((int)(intptr_t)cmd.GetTexID(), list->VtxBuffer.Data + cmd.VtxOffset,
-				list->VtxBuffer.Size - (int)cmd.VtxOffset, list->IdxBuffer.Data + cmd.IdxOffset,
-				(int)cmd.ElemCount, x, y, w, h);
+			/* only the vertices this command's indices use, rebased: the command
+			   list copies what it's given, and the rest of the list's vertices
+			   for every command made each frame's copy huge */
+			const ImDrawIdx *indices = list->IdxBuffer.Data + cmd.IdxOffset;
+			unsigned lowest = 0xffffffffu, highest = 0;
+
+			for (unsigned i = 0; i < cmd.ElemCount; i++)
+			{
+				lowest = (indices[i] < lowest) ? indices[i] : lowest;
+				highest = (indices[i] > highest) ? indices[i] : highest;
+			}
+
+			static ImVector<ImDrawIdx> rebased;
+			rebased.resize((int)cmd.ElemCount);
+
+			for (unsigned i = 0; i < cmd.ElemCount; i++)
+			{
+				rebased[(int)i] = (ImDrawIdx)(indices[i] - lowest);
+			}
+
+			R_DrawUITriangles((int)(intptr_t)cmd.GetTexID(), list->VtxBuffer.Data + cmd.VtxOffset + lowest,
+				(int)(highest - lowest + 1), rebased.Data, (int)cmd.ElemCount, x, y, w, h);
 		}
 	}
 }

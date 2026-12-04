@@ -60,8 +60,16 @@ static qvktexture_t fsr3_hudless = QVVKTEXTURE_INIT; /* frame generation: the fi
 qboolean
 QVk_Fsr3Wanted(void)
 {
-	return r_upscaler && (r_upscaler->value >= 2.0f) && (!vk_pixel_size || (vk_pixel_size->value <= 1.0f)) &&
-		   !fsr3_failed;
+	return QVk_Fsr3Chosen() && !fsr3_failed;
+}
+
+/* optech2: FSR 3 is the chosen upscaler, whether or not it could start (sizes
+   that depend on it must not flip when it fails: a failure is cleared by the
+   swapchain rebuild a size change causes, which looped) */
+qboolean
+QVk_Fsr3Chosen(void)
+{
+	return r_upscaler && (r_upscaler->value >= 2.0f) && (!vk_pixel_size || (vk_pixel_size->value <= 1.0f));
 }
 
 /* on this frame: wanted, with motion vectors and the full screen view */

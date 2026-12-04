@@ -76,6 +76,7 @@ static cvar_t *r_threaded;
 
 static SDL_Thread *render_thread;
 static RThread_Id render_thread_id;
+static RThread_Id main_thread_id; /* optech2: pool workers are neither */
 static RThread_Mutex *rthread_lock;
 static RThread_Cond *rthread_wake; /* to the thread: a job, or its call answered */
 static RThread_Cond *rthread_idle; /* to the main thread: idle, or a call to make */
@@ -114,6 +115,16 @@ static qboolean
 RThread_OnRenderThread(void)
 {
 	return render_thread && (RThread_CurrentId() == render_thread_id);
+}
+
+/* optech2: a pool worker running a job (for the main thread's frontend or the
+   render thread): neither may call into the engine directly */
+static qboolean
+RThread_OnWorker(void)
+{
+	const RThread_Id self = RThread_CurrentId();
+
+	return main_thread_id && (self != main_thread_id) && !(render_thread && (self == render_thread_id));
 }
 
 /* ---------------------------------------------------------------------- */
@@ -247,6 +258,11 @@ static void
 RThread_CallMain(rthread_call_t fn, void *args)
 {
 	qboolean failed;
+
+	if (RThread_OnWorker())
+	{
+		Sys_Error("A renderer job called into the engine (%s)", __func__);
+	}
 
 	if (!RThread_OnRenderThread())
 	{
@@ -418,6 +434,9 @@ RThread_Start(void)
 static void
 RThread_MainError(void)
 {
+	/* optech2: the frame being written ends here too */
+	RCmd_DropRecording();
+
 	if (!render_thread || !main_call_running)
 	{
 		return;
@@ -536,7 +555,10 @@ RThread_VPrintf(int print_level, const char *fmt, va_list argptr)
 	char text[4096];
 	size_t length;
 
-	if (!RThread_OnRenderThread())
+	/* optech2: with a render thread, prints from a pool worker are queued too
+	   (the main thread may be printing at the same time); the main thread prints
+	   them when it next waits. Without one, the main thread is waiting on the job */
+	if (!render_thread || (!RThread_OnRenderThread() && !RThread_OnWorker()))
 	{
 		Com_VPrintf(print_level, fmt, argptr);
 		return;
@@ -570,6 +592,12 @@ RThread_Error(int err_level, const char *fmt, ...)
 	va_start(argptr, fmt);
 	vsnprintf(text, sizeof(text), fmt, argptr);
 	va_end(argptr);
+
+	/* optech2: a pool worker can't unwind to either thread's frame: fatal */
+	if (RThread_OnWorker())
+	{
+		Sys_Error("%s", text);
+	}
 
 	if (!RThread_OnRenderThread())
 	{
@@ -1070,6 +1098,7 @@ void
 RThread_Init(void)
 {
 	r_threaded = Cvar_Get("r_threaded", "1", CVAR_ARCHIVE);
+	main_thread_id = RThread_CurrentId(); /* optech2 */
 }
 
 void

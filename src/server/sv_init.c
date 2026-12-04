@@ -69,8 +69,21 @@ SV_FindIndex(const char *name, int start, int max, qboolean create)
 		return 0;
 	}
 
-	for (i = 1; i < max && sv.configstrings[start + i][0]; i++)
+	for (i = 1; i < max; i++)
 	{
+		/* optech2: a re-release game's model 255 means "the client's player model"
+		   (sv_game_rr.c turns it into CUSTOM_PLAYER_MODEL), so no real model may
+		   take that slot, or it would draw as the player */
+		if (sv_rerelease_game && (start == CS_MODELS) && (i == QII97_PLAYER_MODEL))
+		{
+			continue;
+		}
+
+		if (!sv.configstrings[start + i][0])
+		{
+			break;
+		}
+
 		if (!strcmp(sv.configstrings[start + i], name))
 		{
 			return i;
@@ -378,12 +391,24 @@ SV_SpawnServer(char *server, char *spawnpoint, server_state_t serverstate,
 	/* clear physics interaction links */
 	SV_ClearWorld();
 
-	for (i = 1; i < CM_NumInlineModels(); i++)
 	{
-		Com_sprintf(sv.configstrings[CS_MODELS + 1 + i],
-			sizeof(sv.configstrings[CS_MODELS + 1 + i]),
-			"*%i", i);
-		sv.models[i + 1] = CM_InlineModel(sv.configstrings[CS_MODELS + 1 + i]);
+		/* optech2: a re-release game's model 255 means the player's model, so
+		   the brush model that would land there and those after it move up one
+		   slot (they're found by name, "*N", not by slot) */
+		int slot = 2;
+
+		for (i = 1; (i < CM_NumInlineModels()) && (slot < MAX_MODELS); i++, slot++)
+		{
+			if (sv_rerelease_game && (slot == QII97_PLAYER_MODEL))
+			{
+				slot++;
+			}
+
+			Com_sprintf(sv.configstrings[CS_MODELS + slot],
+				sizeof(sv.configstrings[CS_MODELS + slot]),
+				"*%i", i);
+			sv.models[slot] = CM_InlineModel(sv.configstrings[CS_MODELS + slot]);
+		}
 	}
 
 	/* spawn the rest of the entities on the map */
