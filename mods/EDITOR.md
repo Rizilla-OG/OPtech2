@@ -42,25 +42,41 @@ editor is open; press F8 again to go back to the game.
 | Delete them | Delete, or Delete in the Entity window |
 | Save | Ctrl+S, or Save |
 
-Each entity has a box coloured by kind: red monsters, green items, blue player
-starts, yellow lights, cyan triggers, purple brush entities (doors, lifts),
-grey everything else. The Show checkboxes hide kinds (triggers and brush
-entities start hidden), and the Distance slider hides boxes further away. The
-picked entities are drawn in white and always shown.
+Each entity has a box coloured by kind:
 
-Lines show what triggers what (`target`, `killtarget`, `pathtarget`,
-`combattarget`, `deathtarget`, `healthtarget`, `itemtarget` pointing at a
-`targetname`): yellow from the picked entities to what they trigger, cyan
-from whatever triggers them. The **Links** checkbox draws every shown
-entity's lines, in grey.
+| Colour | Kind |
+|---|---|
+| red | monsters |
+| green | items |
+| blue | player starts |
+| yellow | lights |
+| cyan | triggers |
+| purple | brush entities (doors, lifts) |
+| grey | everything else |
+
+The Show checkboxes hide kinds (triggers and brush entities start hidden), and
+the Distance slider hides boxes far away. Picked entities are white and always
+shown.
+
+Lines show what triggers what (any `target`, `killtarget`, `pathtarget`,
+`combattarget`, `deathtarget`, `healthtarget` or `itemtarget` pointing at a
+`targetname`):
+
+- yellow: from the picked entities to what they trigger;
+- cyan: from whatever triggers the picked entities to them;
+- grey: every shown entity's lines, when the **Links** checkbox is on.
 
 ### The Entities list
 
-**Find** keeps the entities whose class or any key value has every word you
-type: `monster` finds every monster, `target=t1` finds what triggers `t1`,
-`monster spawnflags=256` finds monsters with that flag. **Pick all found**
-picks them all (to move or delete them together). Entities with a
-`targetname` show it in brackets.
+**Find** filters the list. It keeps entities whose class or key values
+contain every word you type:
+
+- `monster` finds every monster;
+- `target=t1` finds what triggers `t1`;
+- `monster spawnflags=256` finds monsters with that flag.
+
+**Pick all found** selects them all, to move or delete together. Entities with
+a `targetname` show it in brackets.
 
 ### Linking
 
@@ -71,43 +87,48 @@ a free one (`t1`, `t2`, ...). One undo step takes it all back.
 
 ### Placing
 
-**P** (or **Click to place** under New entity) places the class in the
-classname box where you click: it flies along the pointer until it touches
-the world, snaps to the grid where it fits, and drops to the floor. Hold
-Shift while clicking to place several; Esc stops.
+Press **P** (or **Click to place** under New entity), then click in the
+world. An entity of the class in the classname box goes where you clicked:
+snapped to the grid where it fits, and dropped to the floor. Hold Shift while
+clicking to place several; Esc stops.
 
 ### The Entity window
 
-It lists the last picked entity's keys (and how many more are picked). Click a value to change it; the change
-shows at once, and one visit to a field is one undo step. **x** removes a key.
-**Add a key** adds one (or changes it, if it's there). **New entity** places
-an entity of any class 128 units in front of the camera.
+It lists the keys of the last picked entity (and says how many more are picked).
 
-Brush entities can't be copied or added: their brushes are in the map file.
-They can be changed, moved (an `origin` key moves the whole brush model) and
-deleted.
+- Click a value to change it. The change shows at once. Each edit of a field is one undo step.
+- **x** removes a key.
+- **Add a key** adds a key (or changes it, if it exists).
+- **New entity** places an entity of any class 128 units in front of the camera.
+
+Brush entities (doors, lifts...) can't be copied or added, because their
+shapes live in the map file. You can still change, move (an `origin` key
+moves the whole brush model) and delete them.
 
 ## Box volumes
 
-A trigger doesn't need brushes: give it a `mins` and a `maxs` key (corners of
-a box around its `origin`, like `"-32 -32 0"` and `"32 32 64"`) and the game
-uses that box instead. No compile: add `trigger_multiple`, `trigger_hurt`,
-`trigger_push` or any other trigger in the editor and it gets a 64 unit box
-at once. With one box volume picked, a square handle sits on each face: drag
-one to move that face (on the grid; Ctrl: whole units). The box is saved in
-the edits file like any other key, and bakes and exports with the map.
+Normally a trigger's shape is a brush, made in the map editor and compiled.
+A box volume replaces that with a plain box, so no compile is needed.
 
-Every trigger in the stock game takes a box (the ones that use brushes in the
-map: `trigger_multiple`, `trigger_once`, `trigger_push`, `trigger_hurt`,
-`trigger_gravity`, `trigger_monsterjump`, `trigger_teleport` and the rest). A
-trigger with neither brushes nor a box gets a small 16 unit box and a warning
-in the developer console. New entities whose class ends in `_zone` get a box
-too.
+- Give the trigger a `mins` and a `maxs` key: the corners of a box around its
+  `origin`, like `"-32 -32 0"` and `"32 32 64"`.
+- Add any trigger in the editor (`trigger_multiple`, `trigger_hurt`,
+  `trigger_push`...) and it gets a 64 unit box right away.
+- With one box picked, each face has a square handle. Drag it to move that
+  face (snaps to the grid; hold Ctrl for whole units).
+- The box is saved in the edits file like any key, and bakes and exports with
+  the map.
+
+Every stock trigger works this way: `trigger_multiple`, `trigger_once`,
+`trigger_push`, `trigger_hurt`, `trigger_gravity`, `trigger_monsterjump`,
+`trigger_teleport` and the rest. A trigger with no brush and no box gets a
+small 16 unit box and a warning in the developer console. New entities whose
+class ends in `_zone` get a box too.
 
 ### Monster spawn zones
 
-`misc_spawn_zone` is a box volume that spawns monsters: each one stands on
-the floor at a free spot somewhere in the box, with the teleport flash. Keys:
+`misc_spawn_zone` is a box that spawns monsters. Each one appears with the
+teleport flash, standing on the floor at a free spot in the box. Keys:
 
 | Key | Does |
 |---|---|
@@ -124,9 +145,10 @@ so close it (F8) to watch the zone fill.
 
 ### Lua zones
 
-`trigger_lua` tells Lua scripts when a player goes into its box
-(`zone_enter`) and comes out (`zone_leave`), with the zone's name (its `zone`
-key, else its targetname) and the player's number (see SCRIPTING.md):
+`trigger_lua` tells Lua scripts when a player walks into its box
+(`zone_enter`) and out again (`zone_leave`). Scripts get the zone's name (its
+`zone` key, or its targetname if it has none) and the player's number (see
+SCRIPTING.md):
 
 ```lua
 game.on("zone_enter", function(zone, player)
@@ -134,60 +156,85 @@ game.on("zone_enter", function(zone, player)
 end)
 ```
 
-Using it turns it on and off; spawnflag 1 (Start off) waits for that. It
-works with brushes too.
+Triggering it turns it on and off; spawnflag 1 (Start off) makes it start
+off. It works with a brush shape too, not only a box.
 
 ## The TrenchBroom loop
 
-Brushes stay in TrenchBroom (or any map editor). Keep the level's `.map`
-where the game finds it and the game does the rest: every time you save it,
-the map compiles in the background with ericw-tools and the level loads
-again, with you back where you stood (and the editor still open if it was).
+Brushes stay in TrenchBroom (or any map editor). The game watches the
+level's `.map` file. Every time you save it:
+
+1. the map compiles in the background with ericw-tools;
+2. the level reloads;
+3. you're put back where you stood (with the editor still open if it was).
 
 - **Where the .map goes:** `maps/<map>.map` or `mapsrc/<map>.map` in a game
-  folder (your user folder first), or anywhere else once you tell the game:
-  `editor_source <path to .map>`, remembered per map in your user folder's
-  `editor_sources.txt`. `editor_source` alone shows which file is watched.
-- **Compiles:** saving runs a fast compile (qbsp, a quick vis, light),
-  usually a second or two. **Full compile** in the editor window (or
-  `editor_compile full`) runs vis and light at release quality;
-  `editor_compile` runs a fast one by hand. The compiled map goes to your
-  user folder's `maps/<map>.bsp`; the tools' output is in
-  `maps/compile/<map>.log` there. Saving again during a compile starts
-  another one when it's done.
-- **The tools:** ericw-tools beside the game (an `ericw-tools` folder), in
-  the source tree's `build/tools/ericw-tools` (`python3
-  tools/get_ericw_tools.py`), or wherever `editor_tools` points.
-  `editor_watch 0` stops the watching (the commands still work).
+  folder (your user folder is checked first). For a file anywhere else, type
+  `editor_source <path to .map>`; it's remembered per map in
+  `editor_sources.txt` in your user folder. `editor_source` alone shows which
+  file is being watched.
+- **Compiles:**
+  - Saving runs a fast compile (qbsp, a quick vis, light), usually a second
+    or two.
+  - **Full compile** in the editor window (or `editor_compile full`) runs vis
+    and light at release quality.
+  - `editor_compile` runs a fast compile by hand.
+  - The result goes to `maps/<map>.bsp` in your user folder, and the tools'
+    output to `maps/compile/<map>.log` there.
+  - Saving again during a compile queues another one for when it's done.
+- **The tools:** the game looks for ericw-tools in an `ericw-tools` folder
+  next to the game, in the source tree's `build/tools/ericw-tools` (get them
+  with `python3 tools/get_ericw_tools.py`), or wherever `editor_tools` points.
+  `editor_watch 0` stops watching (the commands still work).
 - Your entity edits (`maps/<map>.edits`) keep loading on top of the
   compiled map.
 
 ## Live editing
 
-Changes happen in the running level as you make them: drag a monster's arrow and the real monster
-moves; change a key and the entity respawns with the new value; Place ahead, Copy, Delete, undo and
-redo all show at once. Untick **Live** to change only the boxes (handy with monsters awake nearby);
-the changes waiting go through when you tick it again. The world's own keys (sky, fog, music) need a
-reload. Live changes are only in the running level until you save.
+Changes happen in the running level as you make them:
 
-It works on the machine running the level (single player, or the host), with game libraries that offer
-OpenTech2's `optech2_edit` extension (our game does; q2arpg is getting it). Others still get the boxes,
-and Save and reload. A game library offers it by exporting `OPtech2_GetExtension` and answering
-`"optech2_edit"` with an `optech2_edit_ext_t` (common/header/optech2_ext.h): find the entity a map
-entity spawned as (by its place in the level's entity text), spawn or respawn one from key / value
-text, remove one.
+- drag a monster's arrow and the real monster moves;
+- change a key and the entity respawns with the new value;
+- Place, Copy, Delete, undo and redo all show at once.
+
+Untick **Live** to change only the boxes, not the real entities (handy with
+monsters awake nearby). Waiting changes go through when you tick it again. The
+world's own keys (sky, fog, music) need a reload. Live changes only exist in
+the running level until you save.
+
+Live editing works on the machine running the level (single player, or the
+host), with game libraries that support OpenTech2's `optech2_edit` extension.
+The stock game and q2arpg both do. With other game libraries you still get the
+boxes, Save and reload, just not live changes.
+
+For coders: a game library supports it by exporting `OPtech2_GetExtension` and
+answering `"optech2_edit"` with an `optech2_edit_ext_t`
+(common/header/optech2_ext.h). That struct has functions to find the entity a
+map entity spawned as (by its place in the level's entity text), spawn or
+respawn one from key/value text, and remove one.
 
 ## Entity definitions (FGD files)
 
-The editor reads every `fgd/<name>.fgd` in the game folders in play (the format TrenchBroom uses). A
-class in a higher folder replaces one in a lower folder. The engine ships `fgd/optech2.fgd` for the stock
-game, written by `tools/gen_fgd.py` from the game code's QUAKED notes and spawn field tables (run it
-again after changing either). A mod ships its own `fgd/<mod>.fgd`, with `@include` for shared files.
+FGD files describe each entity class and its keys (the same format TrenchBroom uses). The editor
+reads every `fgd/<name>.fgd` in the game folders in play. If two folders define a class, the higher
+folder wins.
 
-Keys are edited by their FGD type: `choices` as a dropdown, `flags` as named checkboxes, `color` /
-`color1` / `color255` as a colour picker, `target_destination` with a list of the map's targetnames,
-`integer` and `float` as number fields. The classname is a searchable list of the defined classes.
-Hover over a key for its help text. Keys no definition mentions are plain text.
+- The engine ships `fgd/optech2.fgd` for the stock game. `tools/gen_fgd.py` writes it from the game
+  code's QUAKED comments and spawn field tables; run it again after changing either.
+- A mod ships its own `fgd/<mod>.fgd`, and can `@include` shared files.
+
+How each FGD key type is edited:
+
+| FGD type | Editor widget |
+|---|---|
+| `choices` | dropdown |
+| `flags` | named checkboxes |
+| `color`, `color1`, `color255` | colour picker |
+| `target_destination` | list of the map's targetnames |
+| `integer`, `float` | number field |
+| anything else, or a key no FGD mentions | plain text |
+
+The classname box is a searchable list of the defined classes. Hover over a key for its help text.
 
 ## How changes are kept: edit files
 
@@ -236,12 +283,14 @@ It looks like the entities in a map file. Each block is one edit:
 ```
 
 - `"edit"`: `change`, `delete` or `add`.
-- `change` and `delete` name the entity: `"entity"` is its number in the
-  map (the first entity, the world, is 0), `"was_classname"` and
-  `"was_origin"` its class and origin in the map. An edit is applied to that
-  number if the class (and origin) still match there; if the map was rebuilt
-  and the numbers moved, to the entity of that class at that origin. One that
-  matches nothing is skipped, with a message in the console.
+- `change` and `delete` say which entity they're for:
+  - `"entity"`: its number in the map (the world is 0);
+  - `"was_classname"`, `"was_origin"`: its class and origin in the map.
+
+  The edit goes to that number if the class (and origin) still match. If the
+  map was rebuilt and numbers moved, it goes to the entity of that class at
+  that origin instead. If nothing matches, the edit is skipped with a message
+  in the console.
 - `change` sets every other key it has; a key written `"-name" ""` removes
   that key.
 - `add` makes a new entity with its keys.
@@ -252,12 +301,12 @@ It looks like the entities in a map file. Each block is one edit:
 
 When you're happy with the changes, there are three ways to keep them:
 
-**Bake into the map** (`editor_bake`) writes a copy of the map with the
-changes in its entities, `maps/<map>.bsp`, to your game folder, where the
-game loads it in place of the original. Everything else in the map (lighting,
-BSPX data) is copied unchanged. The edits file is renamed `<map>.edits.baked`,
-since its changes are in the map now. Delete the copied `.bsp` to go back to
-the original map.
+**Bake into the map** (`editor_bake`) writes a copy of the map,
+`maps/<map>.bsp`, to your game folder, with the changes in its entities. The
+game loads this copy instead of the original. Everything else in the map
+(lighting, BSPX data) is copied unchanged. The edits file is renamed
+`<map>.edits.baked`, since its changes are now in the map. To go back to the
+original map, delete the copied `.bsp`.
 
 **Export entities** (`editor_export`) writes the whole edited entity list to
 `maps/<map>.ent`. The engine loads a map's `.ent` file in place of the
@@ -266,12 +315,14 @@ edits file is renamed `<map>.edits.baked` too.
 
 **Export into the map's source** (`editor_export <path to the .map file>`)
 puts the changes into your map's source file, for your map editor and
-compiler. It writes `<name>_edited.map` next to the source and doesn't change
-the source itself. Each compiled entity is found in the source by its class,
-in order (compilers keep the order; func_group and the like are left out),
-and checked by its origin. Only the keys that changed are written in, so the
-source keeps its brushes and any keys of its own. Added entities go at the
-end. The console says if a changed entity couldn't be found in the source.
+compiler. It writes `<name>_edited.map` next to the source; the source itself
+is not changed.
+
+How it matches entities: compilers keep entities in order, so each compiled
+entity is found in the source by class, in order (func_group and similar are
+skipped), and checked by its origin. Only the changed keys are written in, so
+the source keeps its brushes and its other keys. Added entities go at the end.
+The console says if a changed entity couldn't be found in the source.
 
 ## Console commands
 

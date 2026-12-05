@@ -1,9 +1,8 @@
 # Menus
 
-Menu pages are text files: mods can change the stock menus and add their
-own, no compiler needed. A page can come with a small Lua script for the
-parts that change while you play (lists, buttons that do more than a
-command).
+Menu pages are text files, so mods can change the stock menus and add their
+own with no compiler. A page can also have a small Lua script for the parts
+that change while you play (lists, buttons that do more than run a command).
 
 ## Where the files go
 
@@ -12,22 +11,29 @@ mymod/menus/<name>.menu      the page
 mymod/menus/<name>.lua       its script (optional)
 ```
 
-`menu <name>` in the console opens a page. The game ships the options,
-multiplayer, single player, download options and deathmatch flags menus as
-pages (`baseq2/menus/`): a page with the same name in a mod folder replaces
-one, everywhere it opens from (the main menu, ESC, other menus). Files are
-looked up the usual way, so the top folder of the stack wins (`fs_mods`,
-then `game`). `menu_builtin <name>` opens the stock menu anyway; the stock
-C menus (key bindings, load and save, servers, video, player setup...)
-can be replaced by name too: `menus/keys.menu` for `menu_keys`.
+`menu <name>` in the console opens a page.
 
-A page is read again every time it opens: edit the file, close the menu and
-open it again to see the change.
+**Replacing stock menus:**
+
+- The game ships some menus as pages in `baseq2/menus/`: options,
+  multiplayer, single player, download options and deathmatch flags.
+- Put a page with the same name in your mod folder and it replaces the stock
+  one everywhere it opens (the main menu, ESC, other menus).
+- The menus still written in C (key bindings, load and save, servers, video,
+  player setup...) can be replaced the same way, by name: `menus/keys.menu`
+  replaces `menu_keys`.
+- If several folders have the page, the top of the stack wins (`fs_mods`
+  folders, then `game`).
+- `menu_builtin <name>` opens the stock menu even when a page replaces it.
+
+A page is re-read every time it opens: edit the file, close the menu, open it
+again, and the change shows.
 
 ## The format
 
 Blocks of `"key" "value"` pairs, written like map entities. `//` starts a
-comment. The first block is the page, every block after it an item:
+comment. The **first block** sets up the page; **every block after it** is one
+item (a row) on the page:
 
 ```
 // mymod/menus/mymod.menu
@@ -55,51 +61,60 @@ comment. The first block is the page, every block after it an item:
 
 ### Page keys
 
+Two menu looks exist (see [The look](#the-look) below): the **classic** Quake II
+look and the **re-release** look. Some keys only matter for one of them.
+
 | key | meaning |
 |---|---|
-| `banner` | a pic above the items (`m_banner_options`); the re-release look names the page in its top bar instead (LOAD GAME from `m_banner_load_game`) |
-| `title` | a line of text instead, when there's no banner |
-| `status` | a status line; `$name` is a cvar's value (`dmflags = $dmflags`) |
-| `if` | a condition (below): when it doesn't hold, the page isn't there and the stock menu of the same name opens instead |
-| `open` | a function of the page's script, run before the items are built |
-| `scroll` | a text file scrolled up the screen as the credits (`+` starts a bold line); the page needs no items; escape leaves |
-| `picture`, `picture_text` | the classic look draws this picture alone (quit), `picture_text` when it's missing; the items still take keys; the re-release look draws the items |
-| `preview` | `player`: draws the player setup's turning model of `ui_pmodel` / `ui_pskin` (and, classic look, the skin's icon) |
-| `panel_right` | the re-release look: the panel ends this many units right of the middle (room for a preview) |
-| `bar_title` | the re-release look: the top bar's title when the page has no `banner` or `title` (else the page's name) |
-| `tabs` | the re-release look: tabs in the top bar, `label=page;label=page;...` (this page among them). TAB, `1`-`9` or a click picks one. A tab whose page file isn't there is left out (checked as the page opens), so a page can name a tab a mod may fill in |
-| `tab_cvar`, `tab_lua` | what picking a tab does: sets `tab_cvar` to the tab's page, then runs the script's `tab_lua`; with no `tab_lua` the tab's page replaces this one |
-| `height` | the classic look: centered as if the page were this tall (pixels) |
-| `line` | pixels between rows in the classic look (10; the binding pages use 9 as the stock ones) |
-| `script` | the script file to use instead of `menus/<name>.lua` (pages sharing one: `loadgame` and `savegame` use `saves`) |
-| `keys` | a function of the page's script asked first about each key: `fn(key, id)` gets the key's name (`leftarrow`, `del`, `y`, `enter`...) and the selected item's `id` (`""` if none), and returns true when it used the key |
-| `x`, `y` | the classic look only: pixels (menu scale) from the screen's middle; centered without `y` (the re-release look always centers its panel under the banner's place) |
+| `banner` | A picture above the items (`m_banner_options`). The re-release look shows the page's name in its top bar instead (LOAD GAME for `m_banner_load_game`). |
+| `title` | A line of text, used instead of a banner. |
+| `status` | A status line. `$name` shows a cvar's value (`dmflags = $dmflags`). |
+| `if` | A [condition](#conditions). When it's false, the page doesn't exist and the stock menu of the same name opens instead. |
+| `open` | A function in the page's script, run before the items are built. |
+| `scroll` | A text file that scrolls up the screen like the credits (`+` starts a bold line). The page needs no items; escape leaves. |
+| `picture`, `picture_text` | Classic look: draw only this picture (like the quit screen), or `picture_text` if the picture is missing. The items still react to keys. The re-release look draws the items normally. |
+| `preview` | `player`: show the player setup's turning model (`ui_pmodel` / `ui_pskin`), plus the skin's icon in the classic look. |
+| `panel_right` | Re-release look: the panel ends this many units right of the middle, leaving room for a preview. |
+| `bar_title` | Re-release look: the top bar's title when the page has no `banner` or `title`. Without it, the page's name is used. |
+| `tabs` | Re-release look: tabs in the top bar, written `label=page;label=page;...` (include this page). TAB, `1`-`9` or a click picks one. A tab whose page file doesn't exist is hidden, so a page can list a tab that a mod may add later. |
+| `tab_cvar`, `tab_lua` | What picking a tab does: set `tab_cvar` to the tab's page name, then run the script function `tab_lua`. Without `tab_lua`, the tab's page simply replaces this one. |
+| `height` | Classic look: center the page as if it were this many pixels tall. |
+| `line` | Classic look: pixels between rows (default 10; the key binding pages use 9, like the stock ones). |
+| `script` | Use this script file instead of `menus/<name>.lua`, so pages can share one (`loadgame` and `savegame` both use `saves`). |
+| `keys` | A script function that sees every key press first. `fn(key, id)` gets the key's name (`leftarrow`, `del`, `y`, `enter`...) and the selected item's `id` (`""` if none). Return true if you handled the key. |
+| `x`, `y` | Classic look only: position in pixels (menu scale) from the screen's middle. Without `y` the page is centered. (The re-release look always centers its panel.) |
 
 ### Items
 
 | type | what it is | its keys |
 |---|---|---|
-| (any) | without a `label` the widget alone (a value under a heading); `cursor` moves the cursor (the stock player setup's -48) | |
-| `slider` | a number between two values | `cvar`, `min`, `max`, `step`, `format` (`%.1f`), `abs` (yes: keeps the cvar's sign), `command` and `lua` (run after a change) |
-| `choice` | one of several values | `cvar`, `options` (`name=value;name=value`; `$tabs`: the page's own tabs, as its top bar shows them, for the classic look's "page" row), `command` and `lua` (run after a change), `mask` |
+| (any) | Without a `label`, only the widget shows (for a value under a heading). `cursor` shifts the cursor sideways (the stock player setup uses -48). | |
+| `slider` | a number between two values | `cvar`, `min`, `max`, `step`, `format` (`%.1f`), `abs` (yes: keep the cvar's sign), `command` and `lua` (run after a change) |
+| `choice` | one of several values | `cvar`, `options` (`name=value;name=value`, or `$tabs` for the page's own tabs, used for the classic look's "page" row), `command` and `lua` (run after a change), `mask` |
 | `toggle` | a choice of `no=0;yes=1` | `cvar` |
-| `invert` | yes makes the cvar negative, keeping its size (invert mouse: `m_pitch`) | `cvar` |
+| `invert` | yes/no; yes makes the cvar negative, keeping its size (like invert mouse on `m_pitch`) | `cvar` |
 | `action` | runs a command on enter | `command`, `lua` |
-| `field` | text typed into a cvar, saved when the page closes (and before any action runs); without a `label` the box alone | `cvar`, `length` (characters), `visible` (the box's width, `length` by default), `numbers` (yes: digits only) |
-| `bind` | the keys bound to a command, in the value column: enter waits for a key and binds it, del or backspace unbinds | `command`, `scope`: `keyboard` (keyboard and mouse, the default), `gamepad`, `gamepad_alt` (with the alt selector held), `all` |
+| `field` | a text box for a cvar, saved when the page closes (or before any action runs) | `cvar`, `length` (max characters), `visible` (box width, default `length`), `numbers` (yes: digits only) |
+| `bind` | shows the keys bound to a command. Enter waits for a key and binds it; del or backspace unbinds | `command`, `scope`: `keyboard` (keyboard and mouse, the default), `gamepad`, `gamepad_alt` (with the alt selector held), `all` |
 | `label` | text only (a section heading) | |
 | `space` | a blank line | |
 | `list` | items made by the page's script | `source` |
 
-Every item takes `label`, `alttext` (a localization key for the label,
-`$m_sound_volume`), `status` (its status line), `gap` (extra pixels above
-it), `x` (pixels right of the item column, classic look), `if` (left out
-when it doesn't hold) and, for actions, `align` (`right` lines the label up
-with the others in the classic look).
+Keys every item takes:
 
-**Disabled items:** `disabled` takes a condition (as `if`); while it holds the
-item is shown dimmed, can still be selected, and does nothing, and
-`disabled_status` replaces its status line, to say why:
+| key | meaning |
+|---|---|
+| `label` | the text shown |
+| `alttext` | a translation key for the label (`$m_sound_volume`) |
+| `status` | its status line (help text) |
+| `gap` | extra pixels above it |
+| `x` | classic look: pixels right of the item column |
+| `if` | a [condition](#conditions); the item is hidden when it's false |
+| `align` | actions only: `right` lines the label up with the others in the classic look |
+
+**Disabled items:** `disabled` takes a condition, like `if`. While it's true,
+the item is dimmed: it can be selected but does nothing. `disabled_status`
+replaces its status line, to say why:
 
 ```
 {
@@ -113,9 +128,9 @@ item is shown dimmed, can still be selected, and does nothing, and
 
 A script's list entries take `disabled` and `disabled_status` too.
 
-**Choices with several cvars:** a space separated `cvar` takes space
-separated values, one each. While the page is open the choice shows the
-option nearest to the cvars' values:
+**Choices that set several cvars:** list the cvars in `cvar`, separated by
+spaces, and give each option one value per cvar, also separated by spaces. The
+choice shows whichever option is closest to the cvars' current values:
 
 ```
 {
@@ -126,8 +141,9 @@ option nearest to the cvars' values:
 }
 ```
 
-**Bits of a cvar:** with `mask` a choice changes only those bits, as the
-deathmatch flags do (`dmflags` 8 is "no falling damage"):
+**Bits of a cvar:** with `mask`, a choice changes only those bits of the cvar
+and leaves the rest alone. The deathmatch flags work this way (`dmflags` bit 8
+is "no falling damage"):
 
 ```
 {
@@ -141,7 +157,8 @@ deathmatch flags do (`dmflags` 8 is "no falling damage"):
 
 ### Conditions
 
-`if` takes names separated by spaces; all must hold, `!name` for not:
+`if` (and `disabled`) take one or more names separated by spaces. All of
+them must be true. Put `!` in front for "not" (`!ingame`):
 
 | name | holds when |
 |---|---|
@@ -161,9 +178,9 @@ deathmatch flags do (`dmflags` 8 is "no falling damage"):
 
 ### Your own key bindings tab
 
-The key bindings pages (`keys`, `keys_weapon`, `keys_inventory`, `keys_multiplayer`) have a fifth tab, **game**,
-that shows only when your mod ships `menus/keys_game.menu`. Put your mod's commands in it as `bind` items; copy
-the stock pages' header so the tabs and the classic look's "page" row work:
+The key bindings pages (`keys`, `keys_weapon`, `keys_inventory`, `keys_multiplayer`) have a fifth tab, **game**.
+It only shows when your mod ships `menus/keys_game.menu`. Put your mod's commands in it as `bind` items. Start
+with the header below (copied from the stock pages) so the tabs and the classic look's "page" row work:
 
 ```
 {
@@ -197,12 +214,14 @@ skills and weapon slot keys).
 
 ## Scripts
 
-`menus/<name>.lua` runs each time its page opens, in an environment of its
-own: globals it sets are its own, the standard functions and the `menu`
-table are read through. It runs in the same sandbox as the gameplay
-scripts (no files: no `dofile`, `loadfile`, `require`; `load` takes text
-only), and each call stops after 1,000,000 instructions. An error is
-printed in the console and the page goes on without that part.
+`menus/<name>.lua` runs each time its page opens.
+
+- Each page script has its own globals; scripts don't see each other's. The
+  standard Lua functions and the `menu` table are available.
+- It runs in the same sandbox as gameplay scripts: no file access (no
+  `dofile`, `loadfile`, `require`; `load` takes text only).
+- Each call stops after 1,000,000 instructions.
+- An error is shown in the console and the page carries on without that part.
 
 The page names the script's functions:
 
@@ -242,19 +261,30 @@ function click()
 end
 ```
 
-A `list` function returns entries, each one becoming an action: `label`,
-`command`, `alttext`, `status`, `action` (a function run on enter), `id`
-(handed to the page's `keys` function while the entry is selected; items in
-the file take an `"id"` too) and `disabled` (shown, but enter does nothing).
-An entry with a `type` other than `action` becomes that item instead, every
-text or number field being one of its keys: `{ type = "choice", label =
-"renderer", cvar = "ui_v_renderer", options = "a=1;b=2" }`, a `slider` with
-`min`, `max`, `step`, a `toggle`, a `bind`, a `label`. Its `if` is asked too.
+A `list` function returns a table of entries. By default each entry becomes
+an action row, with these fields:
 
-The shipped load and save pages (`menus/loadgame.menu`, `savegame.menu`,
-`saves.lua`) are a fuller example: a page of slots at a time, left and right
-turn the page, del asks and y deletes. `menus/video.menu` and `video.lua`
-keep the settings that restart the video in `ui_v_*` cvars until apply.
+| field | meaning |
+|---|---|
+| `label`, `alttext`, `status` | as for items |
+| `command` | console command run on enter |
+| `action` | Lua function run on enter |
+| `id` | passed to the page's `keys` function while this entry is selected (items in the file can have an `"id"` too) |
+| `disabled` | shown, but enter does nothing |
+
+An entry can also be any other item type: give it a `type`, and its other
+fields become that item's keys. Example: `{ type = "choice", label =
+"renderer", cvar = "ui_v_renderer", options = "a=1;b=2" }`. Same for a
+`slider` (with `min`, `max`, `step`), a `toggle`, a `bind` or a `label`. Its
+`if` is checked too.
+
+Bigger examples shipped with the game:
+
+- Load and save (`menus/loadgame.menu`, `savegame.menu`, `saves.lua`): shows
+  one page of slots at a time; left and right flip pages; del asks to delete
+  and y confirms.
+- Video (`menus/video.menu`, `video.lua`): settings that need a video restart
+  are held in `ui_v_*` cvars until you press apply.
 
 The `menu` table:
 
@@ -309,17 +339,22 @@ and `game.lua` (in the source: `stuff/menus/`).
 
 ## The look
 
-`ui_menustyle -1` (the default) picks the look by the game data: the
-re-release look on the re-release's data, the classic Quake II look on the
-classic data; `1` and `0` force one. The re-release look draws every menu,
-pages and stock C menus alike: a dark panel, a bar on the selected row,
-values on the right, sliders as bars, a heading directly above an unnamed
-value drawn on its row, and on the main menu a text list (`menus/main.menu`,
-whose `"if" "styled"` leaves the classic look its pictures; `styled` is a
-condition too).
-The mouse works it: hover selects, a click picks (a choice steps to its
-next option, a click on a slider's bar sets it), the right button goes
-back, the wheel moves. A page too tall for the screen is drawn smaller.
+There are two looks. `ui_menustyle` picks one:
+
+- `-1` (default): by the game data. Re-release look on the re-release data,
+  classic look on the classic data.
+- `1`: always the re-release look.
+- `0`: always the classic Quake II look.
+
+The re-release look draws every menu, data pages and C menus alike: a dark
+panel, a bar on the selected row, values on the right, sliders as bars. A
+heading followed by an unlabelled value is drawn on one row. The main menu is
+a text list (`menus/main.menu`; its `"if" "styled"` keeps the classic look's
+pictures for classic mode. `styled` is a condition you can use too).
+
+Mouse: hover selects, click picks (a choice steps to its next option; clicking
+a slider's bar sets it), right button goes back, the wheel scrolls. A page too
+tall for the screen is drawn smaller.
 
 ## Checking a page
 
