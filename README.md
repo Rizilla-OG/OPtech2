@@ -4,12 +4,14 @@
 [![Windows](https://github.com/Rizilla-OG/OPtech2/actions/workflows/win_mingw.yml/badge.svg)](https://github.com/Rizilla-OG/OPtech2/actions/workflows/win_mingw.yml)
 [![macOS](https://github.com/Rizilla-OG/OPtech2/actions/workflows/macos.yml/badge.svg)](https://github.com/Rizilla-OG/OPtech2/actions/workflows/macos.yml)
 
-OpenTech2 is an open Quake II engine, forked from
-[Yamagi Quake II Remaster](https://github.com/yquake2/yquake2remaster) and built for two things: an
-original game in development on it, and anyone who mods Quake II. It runs the classic game and the 2023
-re-release (its episodes, and game libraries such as mods built for it), and it is moving step by step
-towards a modern engine: no arbitrary limits, mods without engine changes, an in-game editor, physics,
-then a multi-threaded renderer and real-time lighting, while staying playable on modest hardware.
+OpenTech2 is an open source Quake II engine. It started as a fork of
+[Yamagi Quake II Remaster](https://github.com/yquake2/yquake2remaster) and is built for two kinds of people:
+the team making an original game on it, and anyone who mods Quake II.
+
+It plays both the classic game and the 2023 re-release, including the re-release's episodes and mods
+built for it. Step by step it is becoming a modern engine: no arbitrary limits, mods that need no engine
+changes, an in-game editor, physics, a multi-threaded renderer and, next, real-time lighting. It still
+runs well on modest hardware.
 
 - Project page and roadmap: https://rizilla-og.github.io/OPtech2/
 - Downloads for Windows and Linux (milestones, and previews between them): https://github.com/Rizilla-OG/OPtech2/releases
@@ -57,8 +59,9 @@ It doesn't try to out-feature Unreal or Unity; it stands out where they are weak
 
 ## Where it stands
 
-Each milestone builds on the formats the one before it settles. The latest release is **M3.5.1** (`m3.5.1`, a hotfix for M3.5,
-temporal image quality); work between milestones comes out as pre-release previews. Details: the
+Work is split into milestones, each building on the one before. The latest release is **M3.5.1**
+(tag `m3.5.1`, a bug-fix release for M3.5). Work between milestones comes out as pre-release previews.
+More detail: the
 [roadmap](https://rizilla-og.github.io/OPtech2/roadmap.html), the [project page](https://rizilla-og.github.io/OPtech2/)
 and [CHANGES.md](CHANGES.md).
 
@@ -96,12 +99,15 @@ build/release/OpenTech2 -datadir "<path to Quake 2>/rerelease"
 The Game menu then lists Quake II, The Reckoning, Ground Zero, Call of the Machine and Quake II 64,
 each starting with its own intro.
 
-Game libraries built for the re-release (its game API 2023) load too: a game or mod folder with
-`game_x64.so` (`game_x64.dll` on Windows) and no `game.so` gets it, for both server and client game.
-Such a folder shows in the Mods menu even without a pak file (q2arpg), and a mod whose map list has one
-episode (Quake II PSX) starts it from New Game.
-Saves, loads and level changes use the game's own save files. `tools/rerelease/stock_game` builds
-id's stock game for Linux.
+Mods built for the re-release work too:
+
+- A game or mod folder that has `game_x64.so` (`game_x64.dll` on Windows) and no `game.so` is run with
+  the re-release game API (version 2023), for both the server and the client side.
+- Such a folder shows in the Mods menu even if it has no pak file (q2arpg is one).
+- If a mod's map list has only one episode (Quake II PSX, for example), New Game starts it directly.
+- Saving, loading and level changes use the mod's own save files.
+
+To build id's stock re-release game code for Linux, see `tools/rerelease/stock_game`.
 
 ## Map tools
 
@@ -113,9 +119,14 @@ sha256 checked) into `build/tools/ericw-tools/`:
 python3 tools/get_ericw_tools.py
 ```
 
-Compile for Quake II's extended format with `qbsp -qbism -subdivide 240` (the software renderer needs
-faces subdivided like stock maps); `light -world_units_per_luxel N` adds decoupled lightmaps.
-`tests/maps/make_limits_map.py` shows the full command lines.
+Useful flags:
+
+- `qbsp -qbism -subdivide 240`: compile to Quake II's extended map format. `-subdivide 240` splits faces
+  the way stock maps are split, which the software renderer needs.
+- `light -world_units_per_luxel N`: lightmap detail set per map (one lightmap pixel per N units), instead
+  of tied to the texture scale.
+
+`tests/maps/make_limits_map.py` shows complete command lines.
 
 ## Models
 
@@ -137,55 +148,80 @@ game folder.
 
 ## Savegames
 
-Saves store every field by name, so they keep loading after the game code changes. After adding,
-removing or changing a field of a saved struct (`edict_t`, `gclient_t`, `level_locals_t`,
-`game_locals_t` and what they contain), run `python3 tools/gen_save_fields.py` and commit the table
-it writes.
+Saves store every field by name, so old saves keep loading after the game code changes.
+
+For coders: if you add, remove or change a field in a saved struct (`edict_t`, `gclient_t`,
+`level_locals_t`, `game_locals_t`, or any struct inside them), run `python3 tools/gen_save_fields.py`
+and commit the table it writes.
 
 ## Mods
 
-Stack mod folders on top of the game, lowest first: `+set fs_mods hires,mymod` (commas, no spaces, on
-the command line). A later folder's files replace the same files in an earlier one, `+set game` goes
-on top of them all, and saves and settings still go to the game folder. Players joining a server get
-its list.
+You can stack several mod folders on top of the game. List them lowest first, separated by commas
+with no spaces, on the command line:
 
-Each mod folder can run a gameplay script in sandboxed Lua 5.4, `scripts/<folder>.lua`: see
-[mods/SCRIPTING.md](mods/SCRIPTING.md). Items can be changed or added in a text file,
-`defs/<folder>.items` (weapons take damage, spread and speed numbers there too), and monsters in
-`defs/<folder>.monsters`: see [mods/DEFINITIONS.md](mods/DEFINITIONS.md). Menu pages are text files too,
-`menus/<name>.menu`, with an optional Lua script for lists: a mod can change the stock menus or add its
-own, see [mods/MENUS.md](mods/MENUS.md). Surface materials (what each texture is made of, and its
-footstep sounds) are in `defs/<folder>.materials`: see [mods/MATERIALS.md](mods/MATERIALS.md). A mod defines its own
-effect shaders in `effects.txt` (a built-in look with its own colour, speed, pattern size and see-through): see
-[mods/EFFECTS.md](mods/EFFECTS.md); and its own key bindings tab with `menus/keys_game.menu` (see
-[mods/MENUS.md](mods/MENUS.md)). [mods/survival](mods/survival/README.md)
-is a small example script mod. For a mod with its own game library (new weapons, effects,
-HUD, movement), see [mods/testmod](mods/testmod/README.md).
+```
++set fs_mods hires,mymod
+```
+
+- If two folders have the same file, the later folder wins.
+- A folder set with `+set game` goes on top of all of them.
+- Saves and settings still go to the game folder.
+- Players who join a server get the server's mod list.
+
+A mod can change the game with plain files, no engine or game code needed. Each file goes in the mod
+folder (`<folder>` is the mod folder's name):
+
+| File | What it does | Guide |
+|---|---|---|
+| `scripts/<folder>.lua` | Gameplay script in sandboxed Lua 5.4 | [SCRIPTING.md](mods/SCRIPTING.md) |
+| `defs/<folder>.items` | Change or add items; weapon damage, spread and speed | [DEFINITIONS.md](mods/DEFINITIONS.md) |
+| `defs/<folder>.monsters` | Change or add monsters | [DEFINITIONS.md](mods/DEFINITIONS.md) |
+| `menus/<name>.menu` | Change the stock menus or add new ones (Lua can fill lists) | [MENUS.md](mods/MENUS.md) |
+| `menus/keys_game.menu` | The mod's own tab in the key bindings menu | [MENUS.md](mods/MENUS.md) |
+| `defs/<folder>.materials` | What each texture is made of, and its footstep sounds | [MATERIALS.md](mods/MATERIALS.md) |
+| `effects.txt` | The mod's own effect shaders: a built-in look with its own colour, speed, pattern size and transparency | [EFFECTS.md](mods/EFFECTS.md) |
+
+Examples: [mods/survival](mods/survival/README.md) is a small script-only mod.
+[mods/testmod](mods/testmod/README.md) is a mod with its own game library (new weapons, effects, HUD,
+movement).
 
 ## Monster navigation
 
-Every map gets a navigation mesh when it loads (Recast/Detour; one per monster size, built in under
-a second, cached in `navigation/<map>.otnav` in the game folder). Walking monsters that can't walk
-straight at you follow it: around walls, off ledges as high as each can take (most 256 units, Tanks 128,
-the Supertank 64, bosses never; `drop_height` in a monster definition), and onto lifts
-(`func_plat`), which they call and ride. With the re-release's data, the barrier jumps in its bot
-navigation files (`bots/navigation/<map>.nav`) are added too: monsters that can jump (Berserker,
-Gunner, Infantry, Mutant, Parasite) jump up onto ledges, over barriers and across gaps where those
-files mark it; player-sized monsters climb their ladders, and any walking monster takes their
-teleporters when its path goes through one.
+Monsters find their way to you instead of getting stuck on walls.
 
-- `g_monster_nav 0` turns it off (the stock chase), `2` logs ledge drops, lift rides, jumps, climbs and teleports, `3` also
-  draws each monster's path (single player)
+When a map loads, the engine builds a navigation mesh for it with Recast/Detour: one per monster size,
+in under a second. It is cached in `navigation/<map>.otnav` in the game folder.
+
+When a walking monster can't go straight at you, it follows the mesh:
+
+- around walls;
+- down ledges, up to the height it can take: 256 units for most, 128 for Tanks, 64 for the Supertank,
+  never for bosses (set with `drop_height` in a monster definition);
+- onto lifts (`func_plat`): it calls the lift and rides it.
+
+On the re-release data the engine also reads the bot navigation files (`bots/navigation/<map>.nav`):
+
+- Monsters that can jump (Berserker, Gunner, Infantry, Mutant, Parasite) jump onto ledges, over barriers
+  and across gaps where those files mark a jump.
+- Player-sized monsters climb ladders.
+- Any walking monster uses teleporters when its path goes through one.
+
+Commands:
+
+- `g_monster_nav 0` turns it off (monsters chase the stock way); `2` logs ledge drops, lift rides,
+  jumps, climbs and teleports; `3` also draws each monster's path (single player only)
 - `cl_shownav 1`, `2`, `3` draw the small, medium and large mesh
 - `nav_info`, `nav_path x1 y1 z1 x2 y2 z2 [small|medium|large]`, `nav_rebuild` in the console
 
 ## Checks
 
-More than 50 automatic checks cover the engine: screenshots against reference images, a timedemo
-benchmark, multiplayer and packet splitting, the limits and stress maps, IQM models, savegames, mods,
-scripts and definitions, menus, monster navigation, physics, the re-release game libraries (and q2arpg),
-and the editor. They all use a temporary HOME, so your own config and saves are never touched, and most
-run on a fixed 60 Hz clock, so they play out the same way every time.
+More than 50 automatic checks test the engine. They compare screenshots with reference images, run a
+timedemo benchmark, and test multiplayer and packet splitting, the limits and stress maps, IQM models,
+savegames, mods, scripts and definitions, menus, monster navigation, physics, re-release game libraries
+(including q2arpg) and the editor.
+
+Every check uses a temporary HOME folder, so your own config and saves are never touched. Most run on a
+fixed 60 Hz clock, so they play out exactly the same every time.
 
 ```
 python3 tests/run_all.py --headless      # the checks that need no window or sound device
@@ -195,52 +231,63 @@ python3 tests/run_all.py --data both     # on the classic and the re-release dat
 
 ## Physics
 
-Gibs, debris, props (`misc_physics_prop`) and exploding barrels are rigid bodies in a Jolt Physics
-world (MIT license, bundled in `src/common/physics/jolt`): they tumble, bounce off the map's brushes,
-settle where they land, ride lifts and get pushed by doors, get thrown around by explosions and shots,
-and players and monsters shove them aside when they walk through. Re-release game libraries can use the
-same world (q2arpg's loot drops do). Players and monsters themselves still move the Quake II way.
-`g_physics 0` gives the stock behaviour back.
+Gibs, debris, props (`misc_physics_prop`) and exploding barrels are real physics objects, run by Jolt
+Physics (MIT license, bundled in `src/common/physics/jolt`). They:
+
+- tumble, bounce off walls and settle where they land;
+- ride lifts and get pushed by doors;
+- get thrown around by explosions and shots;
+- get shoved aside when players and monsters walk through them.
+
+Re-release game libraries can use the same physics (q2arpg's loot drops do). Players and monsters still
+move the classic Quake II way. `g_physics 0` turns it off and gives the stock behaviour back.
 
 ## Graphics
 
-Two renderers: **Vulkan** (`vid_renderer vk`, the default), the flagship that gets every new feature, and **OpenGL 3**
-(`gl3`, OpenGL 3.2 or newer). Options → video has five pages (display, quality, upscaling, performance,
-advanced) and presets (a new install starts on High); the same settings are cvars:
+There are two renderers:
+
+- **Vulkan** (`vid_renderer vk`, the default) gets every new feature.
+- **OpenGL 3** (`vid_renderer gl3`) needs OpenGL 3.2 or newer.
+
+Options → Video has five pages (Display, Quality, Upscaling, Performance, Advanced) and presets. A new
+install starts on High. Every setting is also a cvar:
 
 | cvar | what it does |
 |---|---|
 | `vid_fullscreen` | 0 windowed, 1 exclusive, 2 borderless (default) |
-| `r_threaded` | 1 (default): the renderer draws on its own thread while the game prepares the next frame; 0 single threaded |
-| `r_framestats` | 1: prints where a frame's time goes every 2 seconds (frontend, drawing, the render thread's wait) |
-| `r_vsync` | 0 off, 1 on (default), 2 adaptive, 3 mailbox (Vulkan) |
-| `vid_maxfps` | frame cap; 0 (default) automatic: the refresh rate, a few under it with `vid_vrr 1` |
-| `vid_vrr` | 1: the display is FreeSync or G-Sync |
-| `vid_maxfps_background` | frame cap while the window isn't in front (30) |
-| `vk_antilag` | AMD Anti-Lag 2 on Vulkan, where the driver has it (off; on draws single threaded) |
-| `r_renderscale` | draw the 3D view at this fraction and scale it up (0.25 to 1), or bigger and average it down (to 2) |
-| `r_upscaler` | 2 AMD FSR 3 (Vulkan; temporal, anti-aliases too), 1 AMD FSR 1 (default), 0 nearest (big square pixels) |
-| `r_framegen` | 1: AMD FSR 3 frame generation, a made-up frame between each two (Vulkan, with `r_upscaler 2`; `vid_restart`) |
-| `r_sharpen` | AMD contrast adaptive sharpening, 0 off to 1 |
+| `r_threaded` | 1 (default): the renderer draws on its own thread while the game works on the next frame. 0: one thread |
+| `r_framestats` | 1: every 2 seconds, print where the frame time goes (frontend, drawing, render thread waiting) |
+| `r_vsync` | 0 off, 1 on (default), 2 adaptive, 3 mailbox (Vulkan only) |
+| `vid_maxfps` | Frame cap. 0 (default) = automatic: your refresh rate, or a few fps under it with `vid_vrr 1` |
+| `vid_vrr` | 1: your display uses FreeSync or G-Sync |
+| `vid_maxfps_background` | Frame cap while the window is in the background (default 30) |
+| `vk_antilag` | AMD Anti-Lag 2 on Vulkan, if your driver has it. Off by default; when on, rendering uses one thread |
+| `r_renderscale` | Size of the 3D view. Below 1 (down to 0.25): draw smaller and scale up. Above 1 (up to 2): draw bigger and shrink down (sharper) |
+| `r_upscaler` | How the 3D view is scaled up. 0 nearest (big square pixels), 1 AMD FSR 1 (default), 2 AMD FSR 3 (Vulkan only; also smooths edges) |
+| `r_framegen` | 1: AMD FSR 3 frame generation, which adds a generated frame between every two real ones. Vulkan with `r_upscaler 2`; needs `vid_restart` |
+| `r_sharpen` | AMD contrast adaptive sharpening, from 0 (off) to 1 |
 | `r_smaa` | SMAA anti-aliasing on the finished image (on by default) |
-| `r_celshading`, `r_cel_outline`, `r_cel_bands` | cel shading: on, line width, light steps |
-| `cl_explosion_fx` | toon fireball explosions (on); 0 keeps Quake's |
+| `r_celshading`, `r_cel_outline`, `r_cel_bands` | Cel shading: on/off, outline width, number of light steps |
+| `cl_explosion_fx` | 1 (default): cartoon fireball explosions. 0: Quake's own |
 
 AMD FidelityFX FSR 1 and SMAA are MIT licensed; their shader code is in `stuff/shaders` with their licences. AMD's
 FidelityFX SDK 1.1.4 (FSR 3, MIT) is in `src/client/refresh/vk/fsr3` with its licence.
 
 ## Editor
 
-F8 (or `editor`) opens the in-game entity editor on the Vulkan and OpenGL 3 renderers: move, turn, add,
-delete and change map entities, live in the running level, with undo. Keys get dropdowns, checkboxes
-and colour pickers from FGD entity definitions. Modder tools: pick many entities at once, a grid with
-nudge keys, drop to the floor, focus, copy-drag, lines between what triggers what, linking and click to
-place. Box volumes need no compile: any trigger can be a plain box with handles on its faces,
-`misc_spawn_zone` spawns monsters in its box and `trigger_lua` tells Lua scripts who walks in and out.
-Changes go to `maps/<map>.edits` beside the map and load with it; `editor_bake` and `editor_export`
-make them part of the map. See [mods/EDITOR.md](mods/EDITOR.md). The editor is experimental: use it
-only on backed-up maps and game folders, and report problems on
-[GitHub](https://github.com/Rizilla-OG/OPtech2/issues).
+Press F8 (or type `editor`) to open the in-game entity editor (Vulkan and OpenGL 3). You can move, turn,
+add, delete and change the map's entities while the level runs, with undo.
+
+- Entity keys get dropdowns, checkboxes and colour pickers, read from FGD entity definition files.
+- Modder tools: select many entities at once, snap grid with nudge keys, drop to floor, focus, copy by
+  dragging, lines showing what triggers what, linking, and click to place.
+- Box volumes need no compile. Any trigger can be a plain box you stretch by handles on its faces.
+  `misc_spawn_zone` spawns monsters inside its box; `trigger_lua` tells Lua scripts who walks in and out.
+- Changes are saved to `maps/<map>.edits` next to the map and load with it. The map file itself is not
+  changed. `editor_bake` and `editor_export` write the changes into the map.
+
+Full guide: [mods/EDITOR.md](mods/EDITOR.md). The editor is experimental: back up your maps and game
+folders first, and report problems on [GitHub](https://github.com/Rizilla-OG/OPtech2/issues).
 
 ## Code scanning
 
@@ -251,9 +298,12 @@ the same scans locally before pushing:
 - `tools/ci/run_cppcheck.sh`: no output means clean (cppcheck 2.13 or newer)
 - `tools/ci/run_codeql.sh`: builds into `build/codeql` and lists the results (needs the CodeQL CLI)
 
-The pre-commit hook (`git config core.hooksPath .githooks`) runs cppcheck on the staged source files and
-stops the commit on a finding. `tools/nightly_check.sh` builds, runs every check and cppcheck, reads the GitHub CI and alert state and
-writes a report to `build/nightly/`; it can run from a systemd user timer and skips while a game is running.
+The pre-commit hook (turn it on with `git config core.hooksPath .githooks`) runs cppcheck on the source
+files you are committing and stops the commit if it finds anything.
+
+`tools/nightly_check.sh` builds, runs every check and cppcheck, reads GitHub's CI and alert state, and
+writes a report to `build/nightly/`. It can run from a systemd user timer, and skips its run while a
+game is open.
 
 ## License
 

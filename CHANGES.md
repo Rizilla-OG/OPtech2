@@ -7,6 +7,11 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ## Not released yet
 
+### 2026-12-05
+
+- **README in plainer words.** Shorter sentences, lists instead of dense paragraphs, a table of the files a mod can
+  use, and clearer cvar descriptions. No facts changed.
+
 ## M3.5.1 "Duct Tape" (`m3.5.1`, 2026-12-04, hotfix)
 
 Fixes from playtesting the M3.5 builds.
