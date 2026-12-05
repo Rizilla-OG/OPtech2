@@ -11,6 +11,8 @@ changes were made, with new things first and fixes after. The upstream history i
 
 - **README in plainer words.** Shorter sentences, lists instead of dense paragraphs, a table of the files a mod can
   use, and clearer cvar descriptions. No facts changed.
+- **Mod guides in plainer words.** ACHIEVEMENTS, ANIMATION, EFFECTS and MATERIALS: lists instead of long
+  paragraphs, a table of the `fx` bits with an example, and what Kex does with OpenTech2 effects.
 
 ## M3.5.1 "Duct Tape" (`m3.5.1`, 2026-12-04, hotfix)
 

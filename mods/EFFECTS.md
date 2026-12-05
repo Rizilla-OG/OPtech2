@@ -1,7 +1,7 @@
 # Effect shaders and your own effects
 
-OpenTech2 draws effect shaders on models: a game picks one per entity with the `fx` net field (and its colour
-with `fx_color`). The built-in looks are:
+Effect shaders change how a model looks: frozen, burning, a hologram and so on. The game picks one per entity
+by setting its `fx` net field, and can set the colour with `fx_color`. The built-in looks are:
 
 | Number | Look |
 |---|---|
@@ -16,13 +16,20 @@ with `fx_color`). The built-in looks are:
 | 9 | shield break: the bubble coming apart cell by cell |
 | 10 | paint: recoloured by brightness, keeping the texture's detail |
 
-The `fx` field packs the effect in bits 0-7, its strength (0-255) in bits 8-15 and "seen through walls" in bit 16.
-The wiki's Net Fields page has the details.
+The `fx` field holds three things in one number:
+
+| Bits | Holds |
+|---|---|
+| 0-7 | which effect (the number above) |
+| 8-15 | strength, 0 to 255 |
+| 16 | 1 = visible through walls |
+
+Example: `ent->net.fx = 2 | (255 << 8)` is burning at full strength. The wiki's Net Fields page has the details.
 
 ## Your own effects: `effects.txt`
 
-A mod adds effects of its own, numbers 32 to 255, in `effects.txt` in its folder. Each one is a built-in look
-with its own colour and tuning, a line each:
+A mod can add its own effects in `effects.txt` in its folder, numbered 32 to 255. Each one takes a built-in look
+and gives it its own colour and settings. One line per effect:
 
 ```
 // number  name         look      red green blue  speed  size  rim  see_through
@@ -43,13 +50,14 @@ with its own colour and tuning, a line each:
 | rim | how strong the glow at the edges is |
 | see_through | 0 to 1: how much of the model shows through at full strength; 0 keeps the look's own (hologram and ghost are see-through already) |
 
-The last four can be left out. The game sends the number with a strength as for a built-in look:
-`ent->net.fx = 32 | (255 << 8)` in our game's code is plasma_burn at full strength. In our game library,
-`g_fx_test 32` puts it on every live monster to try it.
+The last four columns are optional. The game uses the number just like a built-in one:
+`ent->net.fx = 32 | (255 << 8)` is plasma_burn at full strength. To try one, OpenTech2's own game library
+has `g_fx_test 32`, which puts effect 32 on every live monster.
 
-The file is read the first time one of its effects shows, and again when the game folder changes. A line that
-doesn't read (a missing column, an unknown look, a number outside 32-255) is printed in the console and left out.
+The file is read the first time one of its effects shows, and again when the game folder changes. A broken
+line (a missing column, an unknown look, a number outside 32-255) is reported in the console and skipped.
 
-Works on Vulkan and OpenGL 3. On the Kex engine nothing reads `effects.txt` or the `fx` field.
+Works on Vulkan and OpenGL 3. The official re-release engine (Kex) ignores `effects.txt` and the `fx` field, so
+a mod that also runs there simply shows no effect.
 
 ![Built-in looks (top) and the recipes above built on them (bottom)](../docs/screenshots/m3_model_fx_recipes.png)
