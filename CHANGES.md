@@ -23,6 +23,8 @@ changes were made, with new things first and fixes after. The upstream history i
   renderers are no longer offered), and the download note no longer calls the release a preview.
 - **"How it works" page in plainer words.** It also no longer says every data file reloads live: menus
   reload when a page opens, materials when a map loads, items and monsters when the game restarts.
+- **Roadmap page in plainer words.** The milestone summaries explain their jargon (M1's protocol, M3's
+  threading) in everyday words.
 
 ## M3.5.1 "Duct Tape" (`m3.5.1`, 2026-12-04, hotfix)
 

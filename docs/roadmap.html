@@ -26,9 +26,9 @@
   <div class="wrap">
     <a class="back" href="./">&larr; OpenTech2</a>
     <h1>Roadmap</h1>
-    <p class="lead">Seven milestones, in order. Each builds on the data formats the one before it settles.
-      M0 to M3.5 are done (the latest release is M3.5.1, <code>m3.5.1</code>, a hotfix for M3.5 temporal image quality); M4,
-      lighting and shadows, is next.</p>
+    <p class="lead">Seven milestones, done in order, each building on the one before. M0 to M3.5 are done; the
+      latest release is M3.5.1 (<code>m3.5.1</code>, a bug-fix release for M3.5). Next is M4, lighting and
+      shadows.</p>
     <p class="updated">Updated 2026-12-04</p>
     <div class="legend">
       <span><i class="mark done"></i>Done</span>
@@ -48,26 +48,27 @@
       </li>
       <li class="milestone done">
         <span class="id">M1</span><h3>Remove limits</h3><span class="status">DONE · 18 / 18</span>
-        <p>Float positions and wide indices in a new protocol, packet splitting, extended QBSP maps and BSPX
-          lightmaps, ericw-tools, thousands of entities with spatial lookups, IQM models, true-color textures,
-          modern sound formats, savegames that survive code changes, 60 Hz simulation.</p>
+        <p>A new network protocol with precise positions and room for far more models and sounds, packet splitting,
+          bigger maps (extended QBSP, BSPX lightmaps, ericw-tools), thousands of entities found quickly, IQM models,
+          true-color textures, modern sound formats, savegames that survive code changes, and 60 Hz simulation.</p>
       </li>
       <li class="milestone done">
         <span class="id">M2</span><h3>Modding and gameplay systems</h3><span class="status">DONE · 25 / 25</span>
         <p>Everything a mod might change moved out of the engine into game code and data files: a client game
-          module and the re-release's game APIs, game-defined network fields, items, weapons, monsters, materials and
+          module and the re-release's game APIs, network fields the game defines, items, weapons, monsters, materials and
           menus in text files, stacked mod folders and Lua scripts, monster navigation, animation layers, Jolt
           physics, an in-game editor with live editing, box volumes and a TrenchBroom loop, text in any language,
           achievements. Released as <a href="https://github.com/Rizilla-OG/OPtech2/releases/tag/m2">m2</a>.</p>
       </li>
       <li class="milestone done">
         <span class="id">M3</span><h3>Multi-threaded renderer and presentation</h3><span class="status">DONE · 20 / 20</span>
-        <p>Two renderers, <strong>Vulkan</strong> (the default and flagship) and <strong>OpenGL 3</strong>, fed by one
-          shared frontend in the Doom 3 BFG split: the main thread works out each view with its culling as jobs on every
-          core, while a render thread draws the frame before. The world and model animation live on the GPU, the old
-          renderers are retired, and a frame pacer, FreeSync-aware caps, AMD Anti-Lag 2, FSR 1, SMAA and cel shading
-          come with a new video menu. Faster than M0 everywhere (Vulkan on the re-release data: 1.3 to 0.26 ms a
-          frame). Released as <a href="https://github.com/Rizilla-OG/OPtech2/releases/tag/m3">m3</a>, with q2arpg 0.9.15.</p>
+        <p>Two renderers, <strong>Vulkan</strong> (the default, and the one that gets every new feature) and
+          <strong>OpenGL 3</strong>, sharing one frontend. Like Doom 3 BFG, the main thread works out what to draw
+          (culling as jobs on every core) while a render thread draws the previous frame. The world and model
+          animation live on the GPU, and the old renderers are gone. Also: a frame pacer, FreeSync-aware caps, AMD
+          Anti-Lag 2, FSR 1, SMAA, cel shading and a new video menu. Faster than M0 everywhere (Vulkan on the
+          re-release data: 1.3 to 0.26 ms a frame). Released as
+          <a href="https://github.com/Rizilla-OG/OPtech2/releases/tag/m3">m3</a>, with q2arpg 0.9.15.</p>
       </li>
     </ol>
 
@@ -252,8 +253,8 @@
     <ol class="roadmap after">
       <li class="milestone done">
         <span class="id">M3.5</span><h3>Temporal image quality</h3><span class="status">DONE · 6 / 6</span>
-        <p>Motion vectors and camera jitter, then TAA, then AMD FSR 3 upscaling, then FSR 3 frame generation on Vulkan,
-          then render scale up to 2x, and an FSR 3 video preset. Released as <a href="https://github.com/Rizilla-OG/OPtech2/releases/tag/m3.5">m3.5</a>, with q2arpg 0.9.16.
+        <p>Motion vectors and camera jitter, TAA, AMD FSR 3 upscaling, FSR 3 frame generation on Vulkan, render
+          scale up to 2x, and an FSR 3 video preset. Released as <a href="https://github.com/Rizilla-OG/OPtech2/releases/tag/m3.5">m3.5</a>, with q2arpg 0.9.16.
           All optional: the default look stays crisp.</p>
       </li>
       <li class="milestone next">
@@ -265,18 +266,18 @@
       </li>
       <li class="milestone later">
         <span class="id">M4.5</span><h3>Modder visuals</h3><span class="status">PLANNED · 0 / 8</span>
-        <p>Rendering a mod or map turns on from data files, triggers and Lua, with no engine code: an entity
+        <p>Visual features a mod or map turns on from data files, triggers and Lua, with no engine code: an entity
           highlight and outline API (loot glowing in its rarity colour), colour grading and fog per area,
           data-driven particles, decals, security cameras and mirrors, a mod's own post-processing shaders with
           settings that show in the video menu by themselves, and a PS1 render mode.</p>
       </li>
       <li class="milestone later">
         <span class="id">M5</span><h3>Supporting systems</h3><span class="status">PLANNED · 2 / 17</span>
-        <p>Hot reload of everything a mod or game changes, under a second, no map restart: <strong>change anything.
-          Blink. It's there.</strong> Replays you can scrub, cut and share, the test
-          checks for modders' own builds, one-click packaging of a standalone game. Also sound occlusion and reverb,
-          large outdoor spaces, a Blender pipeline, TrenchBroom documentation, more editor panels, IQM ragdolls. Done early: crash
-          reports with a backtrace, and the recompile-and-reload button (the TrenchBroom loop).</p>
+        <p>Hot reload of everything a mod or game changes, in under a second, without restarting the map:
+          <strong>change anything. Blink. It's there.</strong> Replays you can scrub, cut and share; the automated
+          checks for modders' own builds; one-click packaging of a standalone game. Also sound occlusion and reverb,
+          large outdoor spaces, a Blender pipeline, TrenchBroom documentation, more editor panels and IQM ragdolls.
+          Already done early: crash reports with a backtrace, and the recompile-and-reload loop with TrenchBroom.</p>
       </li>
     </ol>
   </div>
