@@ -5,8 +5,8 @@
 [![macOS](https://github.com/Rizilla-OG/OPtech2/actions/workflows/macos.yml/badge.svg)](https://github.com/Rizilla-OG/OPtech2/actions/workflows/macos.yml)
 
 OpenTech2 is an open source Quake II engine. It started as a fork of
-[Yamagi Quake II Remaster](https://github.com/yquake2/yquake2remaster) and is built for two kinds of people:
-the team making an original game on it, and anyone who mods Quake II.
+[Yamagi Quake II Remaster](https://github.com/yquake2/yquake2remaster) and is built for two things:
+an original game being made on it, and anyone who mods Quake II.
 
 It plays both the classic game and the 2023 re-release, including the re-release's episodes and mods
 built for it. Step by step it is becoming a modern engine: no arbitrary limits, mods that need no engine
