@@ -70,9 +70,10 @@ a:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
   <p><a href="index.html">&larr; OpenTech2</a></p>
   <p class="eyebrow">OpenTech2 · engine design</p>
   <h1>How OpenTech2 works</h1>
-  <p class="lead">OpenTech2 is a modern Quake II engine. The game runs at 60 ticks a second; every frame the client turns
-    what the game sent into a scene, the frontend decides what to draw (spread across every CPU core), and a render
-    thread draws it on Vulkan or OpenGL 3. This page shows the design as M3 built it, and what later milestones add.</p>
+  <p class="lead">OpenTech2 is a modern Quake II engine. In short: the game updates 60 times a second. Every frame, the
+    client turns what the game sent into a scene; the frontend decides what to draw, using every CPU core; and a
+    render thread draws it with Vulkan or OpenGL 3. This page shows the design as M3 built it, and what later
+    milestones add.</p>
 
   <section aria-labelledby="before">
     <h2 id="before">How Quake II did it</h2>
@@ -114,9 +115,9 @@ a:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
           </g>
         </svg>
       </div>
-      <figcaption>The 1997 design: a simple loop on one CPU thread. It ran on the hardware of its day, but it
-        wastes a modern machine: the game only updates 10 times a second, big maps choke the CPU on vertices, and the GPU
-        sits idle while the frame is prepared.</figcaption>
+      <figcaption>The 1997 design: a simple loop on one CPU thread. It suited the hardware of its day, but wastes a
+        modern machine. The game only updates 10 times a second, big maps overload the CPU with vertices, and the GPU
+        sits idle while each frame is prepared.</figcaption>
     </figure>
     <div class="scroll">
       <table>
@@ -241,11 +242,11 @@ a:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
           </g>
         </svg>
       </div>
-      <figcaption>A game tick and a frame, top to bottom. The game ticks at 60 Hz whatever your frame rate. The top three
-        bands run on the main thread, with the frontend's heavy work (culling, animation, particles) split into jobs that
-        run on every CPU core (from M3, entity culling; models animate on the GPU); the render thread draws the last frame
-        while the main thread prepares the next. This is the split id Software used in Doom 3 BFG. In M3 the frontend
-        is small (about 36 microseconds a view in a crowd); M4's lights and shadows are what it was built for.</figcaption>
+      <figcaption>A game tick and a frame, top to bottom. The game ticks 60 times a second, whatever your frame rate.
+        The top three bands run on the main thread. The frontend's heavy work is split into jobs that run on every CPU
+        core (in M3 that's entity culling; models animate on the GPU). Meanwhile the render thread draws the previous
+        frame. id Software used the same split in Doom 3 BFG. In M3 the frontend has little to do (about 36
+        microseconds per view in a crowd); it was built for M4's lights and shadows.</figcaption>
     </figure>
   </section>
 
@@ -278,34 +279,39 @@ a:focus-visible { outline: 2px solid var(--amber); outline-offset: 2px; }
           </g>
         </svg>
       </div>
-      <figcaption>Since M3 the render thread draws one frame while the main thread prepares the next, so the GPU stays
-        fed; the cost is about one frame of extra input delay, which the low-latency mode (AMD Anti-Lag 2, or
-        <code>r_threaded 0</code>) trades back. Frame times beat M0's everywhere: the classic demos on OpenGL 3 went from
-        0.30 to 0.19 ms a frame, the re-release's on Vulkan from 1.3 to 0.26 ms.</figcaption>
+      <figcaption>Since M3, the render thread draws one frame while the main thread prepares the next, so the GPU
+        never waits. The cost is about one frame of extra input delay. If you'd rather have the lowest delay, AMD
+        Anti-Lag 2 or <code>r_threaded 0</code> switch back to one thread. Frame times beat M0's everywhere: the classic
+        demos on OpenGL 3 went from 0.30 to 0.19 ms a frame, the re-release's on Vulkan from 1.3 to 0.26 ms.</figcaption>
     </figure>
   </section>
 
   <section aria-labelledby="mods">
     <h2 id="mods">Where modders plug in</h2>
     <div class="grid">
-      <div class="card"><h3>Data first</h3><p>Items, monsters, weapons, materials, menus and achievements are text files a
-        mod ships and the engine reloads live.</p></div>
+      <div class="card"><h3>Data first</h3><p>Items, monsters, weapons, materials, menus and achievements are plain text
+        files a mod ships. Menus reload each time a page opens and materials each time a map loads;
+        items and monsters when the game restarts.</p></div>
       <div class="card"><h3>Lua scripts</h3><p>Sandboxed Lua 5.4 for logic the data can't express: map events, menus,
         test scripts.</p></div>
       <div class="card"><h3>Game libraries</h3><p>Re-release mods load unchanged. OpenTech2 adds extensions for
         physics, net fields, effect shaders, damage numbers and coloured explosions.</p></div>
-      <div class="card"><h3>Looks from content</h3><p>Effect shaders, cel shading, explosions and menu styles are picked
-        per entity or per game, with no engine code.</p></div>
+      <div class="card"><h3>Looks from content</h3><p>Effect shaders, cel shading, explosions and menu styles are chosen
+        per entity or per game, without engine code.</p></div>
     </div>
   </section>
 
   <section aria-labelledby="next">
     <h2 id="next">After M3.5</h2>
     <p class="muted">M3.5 added temporal image quality: motion vectors, TAA, AMD FSR 3 upscaling and frame generation
-      on Vulkan, and render scale up to 2x on both renderers. M4 adds materials,
-      dynamic shadows and global illumination (raster only, no ray tracing), HDR output and post-processing. M4.5
-      brings more visuals for modders (a PS1 render mode among them), and M5 the supporting systems, bots included. Progress lives on the
-      <a href="https://rizilla-og.github.io/OPtech2/roadmap.html">roadmap</a>.</p>
+      on Vulkan, and render scale up to 2x on both renderers. Next:</p>
+    <ul class="muted">
+      <li><strong>M4:</strong> materials, dynamic shadows and global illumination (raster only, no ray tracing), HDR
+        output and post-processing.</li>
+      <li><strong>M4.5:</strong> more visuals for modders, a PS1 render mode among them.</li>
+      <li><strong>M5:</strong> supporting systems, bots included.</li>
+    </ul>
+    <p class="muted">Progress is tracked on the <a href="https://rizilla-og.github.io/OPtech2/roadmap.html">roadmap</a>.</p>
   </section>
 </div>
 

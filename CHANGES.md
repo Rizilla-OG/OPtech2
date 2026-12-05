@@ -21,6 +21,8 @@ changes were made, with new things first and fixes after. The upstream history i
 - **Site front page in plainer words.** The M2 milestone and the speed-up list are now bullet lists. The
   "What computer do I need?" answer is up to date (Vulkan 1.2 or OpenGL 3.2; the OpenGL 1.4 and software
   renderers are no longer offered), and the download note no longer calls the release a preview.
+- **"How it works" page in plainer words.** It also no longer says every data file reloads live: menus
+  reload when a page opens, materials when a map loads, items and monsters when the game restarts.
 
 ## M3.5.1 "Duct Tape" (`m3.5.1`, 2026-12-04, hotfix)
 
