@@ -21,9 +21,9 @@
   <div class="badge">M3.5 RELEASED</div>
   <h1>Open<span>Tech</span>2</h1>
   <p class="tagline">Open Tech 2: a Quake II engine for new games</p>
-  <p class="sub">OpenTech2 grows the Quake II engine into something to build an original game on: no arbitrary
-    limits for mappers and modders, a multi-threaded renderer and per-pixel lighting with real-time shadows,
-    while staying playable on modest hardware. Stock Quake II maps and assets keep working as test content.</p>
+  <p class="sub">OpenTech2 turns the Quake II engine into one you can build an original game on. Mappers and
+    modders get no arbitrary limits; players get a multi-threaded renderer now and real-time lights and shadows
+    next. It still runs well on modest hardware, and stock Quake II maps and assets keep working for testing.</p>
   <div class="buttons">
     <a class="btn primary" href="https://github.com/Rizilla-OG/OPtech2/releases/tag/m3.5.1">Download M3.5.1</a>
     <a class="btn ghost" href="roadmap.html">Roadmap</a>
@@ -45,7 +45,7 @@
 <section id="progress">
   <div class="wrap">
     <h2>Progress</h2>
-    <p class="lead">The work runs in milestones, each building on the formats the one before it settles. Earlier news is on the <a href="news.html">M0 to M2 page</a>.</p>
+    <p class="lead">The work is split into milestones, each building on the one before. Older news is on the <a href="news.html">M0 to M2 page</a>.</p>
     <ol class="roadmap">
       <li class="milestone done">
         <span class="id">M0</span><h3>Foundation</h3><span class="status">DONE</span>
@@ -58,23 +58,26 @@
       </li>
       <li class="milestone done">
         <span class="id">M2</span><h3>Modding architecture</h3><span class="status">DONE</span>
-        <p>Client game module, shared movement code, data-driven definitions, mod stacking, monster navigation,
-          animation system and an in-game editor for entities and lights. Done so far: the client game module
-          with its HUD, effects and entity drawing, player movement as game code, stacked mod folders, Lua scripts, item, weapon and
-          monster definitions, monster navigation, re-release game libraries (id's own and mods built on it) with
-          their movement, HUD, kill feed and weapon wheels, a modern console, and the re-release's game features
-          (compass, co-op lives, end-of-unit screen) in the stock game, the re-release's monster AI and the Gunner
-          Commander, every menu as a data page mods can change, play on either the classic or the re-release
-          game data, physics, an in-game editor with live editing, box volumes and a TrenchBroom loop, text in any
-          language, and achievements.</p>
+        <p>Everything a mod needs without touching engine code. It includes:</p>
+        <ul>
+          <li>a client game module (HUD, effects, entity drawing) and player movement as game code;</li>
+          <li>stacked mod folders, Lua scripts, and item, weapon and monster definitions in text files;</li>
+          <li>monster navigation, and the re-release's monster AI and Gunner Commander;</li>
+          <li>re-release game libraries (id's own and mods built on it) with their movement, HUD, kill feed and
+            weapon wheels; the re-release's compass, co-op lives and end-of-unit screen in the stock game;</li>
+          <li>every menu as a data page mods can change, and a modern console;</li>
+          <li>play on either the classic or the re-release game data;</li>
+          <li>physics; an in-game editor with live editing, box volumes and a TrenchBroom loop;</li>
+          <li>text in any language, and achievements.</li>
+        </ul>
       </li>
       <li class="milestone done">
         <span class="id">M3</span><h3>Multi-threaded renderer</h3><span class="status">DONE</span>
-        <p>Vulkan as the flagship and OpenGL 3 for compatibility, both fed by one shared frontend whose work runs
-          on every CPU core, with drawing on its own render thread (the Doom 3 BFG design). Done so far: Vulkan's speed on big maps, frame pacing, FreeSync-aware caps,
-          AMD Anti-Lag 2, FSR 1, SMAA, cel shading with hand-drawn line work, a new video menu and a new menu look,
-          effect shaders, damage numbers, Borderlands-style monster bars and toon explosions for q2arpg, and the
-          threaded renderer itself: faster than M0 everywhere, checked with a thread sanitizer. Released as <code>m3</code>.</p>
+        <p>Two renderers: Vulkan (the main one) and OpenGL 3 (for compatibility). Both share one frontend that
+          spreads its work over every CPU core, and draw on their own render thread (the Doom 3 BFG design). Faster
+          than M0 everywhere. It also brought frame pacing, FreeSync-aware frame caps, AMD Anti-Lag 2, FSR 1, SMAA,
+          cel shading with hand-drawn lines, a new video menu and menu look, effect shaders, damage numbers, and
+          Borderlands-style monster bars and toon explosions for q2arpg. Released as <code>m3</code>.</p>
       </li>
       <li class="milestone done">
         <span class="id">M3.5</span><h3>Temporal image quality</h3><span class="status">DONE</span>
@@ -88,7 +91,7 @@
       </li>
       <li class="milestone later">
         <span class="id">M4.5</span><h3>Modder visuals</h3><span class="status">PLANNED</span>
-        <p>Rendering a mod drives from data files and Lua: entity highlights, colour grading and fog per area,
+        <p>Visual effects a mod controls from data files and Lua: entity highlights, colour grading and fog per area,
           data-driven particles, decals, security cameras and mirrors, a mod's own post-processing shaders, a PS1
           render mode.</p>
       </li>
@@ -111,56 +114,58 @@
     <div class="features">
       <div class="feature">
         <h3>Vulkan and OpenGL 3</h3>
-        <p>Two renderers from here on. Vulkan, the flagship, keeps the whole world on the GPU and only sends what to
-          draw each frame: Call of the Machine's mgu2m1 went from 36 to about 1000 frames a second, its worst dips in
-          play from 45 to 400. OpenGL 3 keeps the world on the GPU too, and on both, models animate on the GPU,
-          skinned re-release monsters included. The in-game editor runs on both. The old OpenGL 1.4, 4.6 and ES renderers are retired;
-          old settings start OpenGL 3.</p>
+        <p>From now on there are two renderers. Vulkan, the main one, keeps the whole world on the GPU and only
+          sends what to draw each frame. Call of the Machine's biggest map, mgu2m1, went from 36 to about 1000 frames
+          a second (its worst dips from 45 to 400). OpenGL 3 keeps the world on the GPU too. On both, models animate
+          on the GPU, re-release monsters included, and the in-game editor works. The old OpenGL 1.4, 4.6 and ES
+          renderers are gone; old settings switch to OpenGL 3.</p>
       </div>
       <div class="feature">
         <h3>The threaded renderer</h3>
-        <p>The Doom 3 BFG split: the main thread runs the game and works out what each view draws (its culling spread
-          over every core) while the render thread draws the frame before. Faster than M0 everywhere: the classic demos
-          on OpenGL 3 from 0.30 to 0.19 ms a frame, the re-release's on Vulkan from 1.3 to 0.26 ms. The 3823-entity
-          stress map, which M0 couldn't load, runs at 905 fps idle and 716 in a 300-soldier fight. A thread sanitizer
-          run found two small races, both fixed. <code>r_framestats 1</code> shows where the time goes.</p>
+        <p>Built like Doom 3 BFG: the main thread runs the game and works out what to draw (spreading that work
+          over every core), while the render thread draws the previous frame. Faster than M0 everywhere: the classic
+          demos on OpenGL 3 went from 0.30 to 0.19 ms a frame, the re-release's on Vulkan from 1.3 to 0.26 ms. The
+          3823-entity stress map, which M0 couldn't even load, runs at 905 fps idle and 716 in a 300-soldier fight.
+          A thread sanitizer found two small race bugs, both fixed. <code>r_framestats 1</code> shows where the time
+          goes.</p>
       </div>
       <div class="feature">
         <h3>Display options</h3>
-        <p>A frame pacer that sleeps instead of spinning, vertical sync off, on, adaptive or mailbox, an automatic
-          frame cap that stays just under a FreeSync or G-Sync display's refresh, a lower cap in the background, and
-          AMD Anti-Lag 2 on Vulkan.</p>
+        <p>A frame limiter that sleeps instead of burning CPU; V-Sync off, on, adaptive or mailbox; an automatic
+          frame cap just under a FreeSync or G-Sync display's refresh rate; a lower cap while the window is in the
+          background; and AMD Anti-Lag 2 on Vulkan.</p>
       </div>
       <div class="feature">
         <h3>FSR 1, SMAA, a crisp default</h3>
-        <p>AMD FidelityFX Super Resolution 1 scales a smaller 3D view back up with clean edges, with contrast
-          adaptive sharpening at any scale. SMAA smooths jagged edges on the finished image for much less than
-          multisampling costs. New games start on the High preset: native resolution, borderless, 4x multisampling, SMAA
-          and 16x anisotropic filtering. The menus draw readable text down to 1280x720 (smaller windows use Quake's own font).</p>
+        <p>AMD FidelityFX Super Resolution 1 draws the 3D view smaller and scales it back up with clean edges;
+          contrast adaptive sharpening works at any scale. SMAA smooths jagged edges on the finished image, much
+          cheaper than multisampling. New installs start on the High preset: native resolution, borderless, 4x
+          multisampling, SMAA and 16x anisotropic filtering. Menu text stays readable down to 1280x720 (smaller
+          windows use Quake's own font).</p>
       </div>
       <div class="feature">
         <h3>Cel shading, hand-drawn</h3>
-        <p>Outlines on the outer edges of things, thinner lines where walls and faces meet (found the same from any
-          angle), toon lighting in flat steps, lines that waver like a pen stroke, and ink in any colour. Every part
-          is its own setting, and a game can turn the look on by default.</p>
+        <p>Outlines around things, thinner lines where walls and faces meet (steady from any angle), cartoon
+          lighting in flat steps, lines that waver like a pen stroke, and ink in any colour. Each part has its own
+          setting, and a game can turn the look on by default.</p>
       </div>
       <div class="feature">
         <h3>A new video menu</h3>
-        <p>Five pages (display, quality, upscaling, performance, advanced) and presets from low to ultra, plus
-          classic: the original look at today's speed. Every option says what it does; options that can't work right
-          now are dimmed with the reason.</p>
+        <p>Five pages (display, quality, upscaling, performance, advanced) and presets from Low to Ultra, plus
+          Classic: the original look at today's speed. Every option explains what it does; options that can't work
+          on your setup are dimmed, with the reason.</p>
       </div>
       <div class="feature">
         <h3>The ops terminal look</h3>
-        <p>Every menu in OpenTech2's own colours: a top bar with the page's name and tabs, the selected row lit with
-          a prompt, sliders as rows of blocks, an info box with each setting's help and console variable, and a bar
-          with the keys and the renderer, resolution and frame rate. In Share Tech Mono.</p>
+        <p>Every menu in OpenTech2's own colours and the Share Tech Mono font: a top bar with the page name and tabs,
+          the selected row lit with a prompt, sliders as rows of blocks, an info box with each setting's help and
+          cvar, and a bottom bar with the keys, renderer, resolution and frame rate.</p>
       </div>
       <div class="feature">
         <h3>Key bindings in tabs</h3>
-        <p>Every re-release bind: the weapon and inventory wheels, one key per weapon slot, chat, the scoreboard and the
-          gestures, in tabs for player, weapon, inventory and multiplayer. A mod adds its own tab with one menu file;
-          q2arpg's lists its loot, skills and gun slot keys, and its keys screen shows what you bound.</p>
+        <p>Every re-release bind (weapon and inventory wheels, a key per weapon slot, chat, scoreboard, gestures) in
+          tabs for player, weapon, inventory and multiplayer. A mod adds its own tab with one menu file; q2arpg's
+          tab has its loot, skill and gun slot keys, and its keys screen shows what you bound.</p>
       </div>
       <div class="feature">
         <h3>Effect shaders</h3>
@@ -177,18 +182,24 @@
       </div>
       <div class="feature">
         <h3>Faster where it counts</h3>
-        <p>A pass with a profiler over the inherited code: models animated on the GPU instead of the CPU (a third less
-          CPU per frame in a q2arpg crowd), flickering lights rebuilt only when they change instead of every frame
-          (another third), dynamic lights that no longer push lit walls back to the CPU, renderer worker threads kept
-          instead of made every frame (a crowded q2arpg fight went from about 320 to 580 frames a second), a frame cap
-          that uses half the CPU,
-          maps that load with 91% fewer file lookups, and first-visit monster navigation built on every core
-          (Call of the Machine's biggest map: 4.2 to 0.6 seconds).</p>
+        <p>A profiler pass over the inherited code found these wins:</p>
+        <ul>
+          <li>models animated on the GPU instead of the CPU: a third less CPU per frame in a q2arpg crowd;</li>
+          <li>flickering lights rebuilt only when they change, not every frame: another third;</li>
+          <li>dynamic lights no longer send lit walls back through the CPU;</li>
+          <li>renderer worker threads kept alive instead of made every frame: a crowded q2arpg fight went from
+            about 320 to 580 frames a second;</li>
+          <li>a frame cap that uses half the CPU;</li>
+          <li>maps load with 91% fewer file lookups;</li>
+          <li>monster navigation for a new map is built on every core: Call of the Machine's biggest map went from
+            4.2 to 0.6 seconds.</li>
+        </ul>
       </div>
       <div class="feature">
         <h3>Damage numbers and monster bars</h3>
-        <p>Exact damage floats over what you hit, coloured by kind, hidden behind walls. In q2arpg every monster in
-          sight shows its health and shield bars, Borderlands style, and the one you aim at its full plate.</p>
+        <p>The exact damage floats over what you hit, coloured by damage type, and hidden behind walls. In q2arpg
+          every monster in sight shows health and shield bars, Borderlands style, and the one you aim at shows its
+          full name plate.</p>
       </div>
     </div>
     <div class="gallery" style="margin-top:16px">
@@ -313,48 +324,48 @@
     <div class="faq">
       <details open>
         <summary>What do I need to play?</summary>
-        <p>The Quake II game data, from Steam or GOG: point OpenTech2 at the folder that holds <code>baseq2</code>
-          with <code>-datadir</code>. OpenTech2 is the engine; it doesn't include the game.</p>
+        <p>The Quake II game data, from Steam or GOG. OpenTech2 is only the engine; it doesn't include the game.
+          Point it at the folder that holds <code>baseq2</code> with <code>-datadir</code>.</p>
       </details>
       <details>
         <summary>How do I play the re-release episodes (Quake II 64, Call of the Machine...)?</summary>
         <p>If you own the 2023 re-release, start OpenTech2 with its data folder:
           <code>-datadir ".../Quake 2/rerelease"</code>. The Game menu then lists Quake II, The Reckoning, Ground
-          Zero, Call of the Machine and Quake II 64. Their intro videos play in builds with FFmpeg (built from
-          source); the prebuilt downloads skip them.</p>
+          Zero, Call of the Machine and Quake II 64. Their intro videos only play if you build OpenTech2 yourself
+          with FFmpeg; the downloads skip them.</p>
       </details>
       <details>
         <summary>What computer do I need?</summary>
-        <p>Anything from the last ten years or so. The default renderer needs OpenGL 3.2; an OpenGL 1.4 and a
-          software renderer cover older hardware. Downloads are for Windows (64 and 32 bit) and Linux x86_64
-          (a recent distribution: it was built with glibc 2.43). macOS and older Linux: build from source.</p>
+        <p>Anything from the last ten years or so: a graphics card with Vulkan 1.2 (the default renderer) or
+          OpenGL 3.2. Downloads are for Windows (64 and 32 bit) and Linux x86_64 (a recent distribution: it was
+          built with glibc 2.43). For macOS or older Linux, build from source.</p>
       </details>
       <details>
         <summary>Can I join normal Quake II servers or play old mods?</summary>
-        <p>No. OpenTech2 changed the network protocol and the game library interface to remove Quake II's
-          limits, so it plays with other OpenTech2 servers and with mods built for it. Stock Quake II maps and
-          data keep working.</p>
+        <p>No. To remove Quake II's limits, OpenTech2 changed the network protocol and the game library
+          interface. So it only plays with other OpenTech2 servers and with mods built for it (or for the
+          re-release). Stock Quake II maps and data still work.</p>
       </details>
       <details>
         <summary>Can I play with friends on the Quake II re-release from Steam?</summary>
-        <p>No. The 2023 re-release on Steam runs on Nightdive's own engine (KEX), with its own network protocol and
-          online play through Steam, so it can't connect to OpenTech2 and OpenTech2 can't join its games. Everyone
-          who plays together needs OpenTech2.</p>
-        <p>What does carry over is the re-release's <em>data</em>: if you own it, point OpenTech2 at its
-          <code>rerelease</code> folder to get its episodes, texts and videos. Re-release game libraries (a mod
-          folder's <code>game_x64.dll</code>, or <code>game_x64.so</code> built for Linux) load too, from the
-          Mods menu, but multiplayer still means everyone runs OpenTech2.</p>
+        <p>No. The 2023 re-release runs on Nightdive's own engine (KEX), with its own network protocol and online
+          play through Steam. It can't connect to OpenTech2, and OpenTech2 can't join its games. Everyone who plays
+          together needs OpenTech2.</p>
+        <p>What does carry over is the re-release's <em>data</em>. If you own it, point OpenTech2 at its
+          <code>rerelease</code> folder to get its episodes, texts and videos. Re-release mods with their own game
+          library (<code>game_x64.dll</code>, or <code>game_x64.so</code> built for Linux) load from the Mods menu
+          too. But for multiplayer, everyone still needs OpenTech2.</p>
       </details>
       <details>
         <summary>Where are my saves and settings?</summary>
         <p><code>~/.local/share/OpenTech2</code> on Linux, <code>Documents\OpenTech2</code> on Windows. If you
-          played M1 (then named OPtech2), move your files over from the old <code>OPtech2</code> folder.</p>
+          played M1 (when it was called OPtech2), move your files over from the old <code>OPtech2</code> folder.</p>
       </details>
       <details>
         <summary>Is this a finished game?</summary>
-        <p>Not yet. OpenTech2 is an engine in development, meant for building an original game on. Today it
-          plays Quake II and its expansions as test content; see the <a href="roadmap.html">roadmap</a> for
-          what comes next.</p>
+        <p>No. OpenTech2 is an engine, still in development, for building an original game on. For now it plays
+          Quake II and its expansions as test content. See the <a href="roadmap.html">roadmap</a> for what comes
+          next.</p>
       </details>
     </div>
   </div>
@@ -367,13 +378,13 @@
       <div>
         <h3>Play</h3>
         <p>Download <a href="https://github.com/Rizilla-OG/OPtech2/releases/tag/m3.5.1">M3.5.1</a> for
-          Windows (64 or 32 bit) or Linux x86_64: the threaded renderer with TAA, AMD FSR 3 and frame generation, and
-          q2arpg in the box (the engine is still growing: previews between milestones are pre-releases). You need the Quake II
-          game data (Steam or GOG, the folder holding <code>baseq2</code>).</p>
+          Windows (64 or 32 bit) or Linux x86_64: the threaded renderer with TAA, AMD FSR 3 and frame generation,
+          with q2arpg included. Previews between milestones come out as pre-releases. You need the Quake II game
+          data (from Steam or GOG: the folder holding <code>baseq2</code>).</p>
         <pre><code>Windows:  OpenTech2.exe -datadir "C:\Path\To\Quake 2"
 Linux:    ./OpenTech2 -datadir "/path/to/Quake 2"</code></pre>
-        <p class="note">The Linux build needs SDL3 and OpenAL. The network protocol changed again in this preview:
-          it does not join servers from earlier previews or stock Quake II.</p>
+        <p class="note">The Linux build needs SDL3 and OpenAL. The network protocol changes between releases: this
+          one can't join servers running older OpenTech2 builds, or stock Quake II.</p>
       </div>
       <div>
         <h3>Build</h3>
@@ -395,19 +406,19 @@ cmake --workflow --preset default</code></pre>
 <section id="commands">
   <div class="wrap">
     <h2>Things to try</h2>
-    <p class="lead">Console commands and settings that are new in OpenTech2. Open the console with the key below
-      Esc; commands marked cheat need <code>+set cheats 1</code> on the command line.</p>
+    <p class="lead">Console commands and settings that are new in OpenTech2. Open the console with the key under
+      Esc. Commands marked "cheat" need <code>+set cheats 1</code> on the command line.</p>
     <div class="table-scroll">
       <table class="commands">
         <thead><tr><th>Type this</th><th>What it does</th></tr></thead>
         <tbody>
-          <tr><td><code>+set fs_mods hires,testmod</code></td><td>Stack mod folders on top of the game, lowest
-            first: files in a later folder replace the same files in an earlier one, and <code>+set game</code> goes on
-            top of them all. Saves and settings still go to the game folder. Players joining a server get its list.</td></tr>
+          <tr><td><code>+set fs_mods hires,testmod</code></td><td>Stacks mod folders on top of the game, lowest
+            first. A later folder's files win over an earlier one's, and <code>+set game</code> goes on top of them
+            all. Saves and settings still go to the game folder. Players joining a server get its mod list.</td></tr>
           <tr><td><code>viewpos</code>, then<br><code>cmd spawnentity monster_guncmdr x y z</code></td><td>Spawns any
-monster or item at a spot (single player; in co-op and deathmatch it's a cheat). <code>viewpos</code> prints where you
-stand: add some distance to it. Try the Gunner Commander with the re-release data: it dodges your rockets mid-burst
-and kicks you if you get close.</td></tr>
+monster or item at a spot (single player; a cheat in co-op and deathmatch). <code>viewpos</code> prints where you
+stand; spawn it a little away from that. Try the Gunner Commander with the re-release data: it dodges your rockets
+mid-burst and kicks you if you get close.</td></tr>
 <tr><td><code>g_monster_freeze 1</code></td><td>Every living monster stops where it is, mid-step, until you set
 it back to <code>0</code>. Handy for a close look or a screenshot; they still take damage and die.</td></tr>
 <tr><td><code>g_damagelog 1</code></td><td>Prints every hit in the console, every shot a monster fires
@@ -416,20 +427,21 @@ and every dodge it makes: watch soldiers duck your rockets and refuse to fire in
             (<code>2</code> and <code>3</code>: the meshes for medium and large monsters), with ledge drops as lines going
             down.</td></tr>
           <tr><td><code>g_monster_nav 3</code></td><td>Draws every monster's path as it follows it (single player).
-            <code>2</code> logs each ledge drop a monster takes; <code>0</code> turns paths off for the stock chase.</td></tr>
+            <code>2</code> logs each ledge drop, lift ride, jump, climb and teleport; <code>0</code> turns navigation
+            off (monsters chase the stock way).</td></tr>
           <tr><td><code>nav_path x1 y1 z1 x2 y2 z2</code></td><td>Prints and draws a path between two points;
             add <code>medium</code> or <code>large</code> for bigger monsters. <code>nav_info</code> shows the mesh.</td></tr>
-          <tr><td><code>cl_perf 1</code></td><td>Performance overlay: frame, server and render times on every
-            system; on Linux also the load of every CPU core and the busiest threads, and with an AMD graphics card
-            its load, memory, temperatures and clocks. Bind it to a key: <code>bind F11 "toggle cl_perf"</code>.</td></tr>
+          <tr><td><code>cl_perf 1</code></td><td>Performance overlay: frame, server and render times. On Linux it
+            also shows the load on each CPU core and the busiest threads, plus, with an AMD graphics card, its load,
+            memory, temperatures and clocks. Put it on a key: <code>bind F11 "toggle cl_perf"</code>.</td></tr>
           <tr><td><code>-datadir ".../Quake 2/rerelease"</code></td><td>On the command line: plays the
             re-release data, with all five episodes in the Game menu.</td></tr>
           <tr><td>Hold <code>E</code> / <code>Q</code></td><td>Weapon wheel / powerup wheel:
             point with the mouse, let go to switch.</td></tr>
           <tr><td><code>con_style 0</code> / <code>r_ttffont ""</code></td><td>The classic console picture / the
             classic bitmap font.</td></tr>
-          <tr><td><code>cl_predict_movers 0</code> / <code>1</code></td><td>Turns smooth lift riding off and on, to
-            see the difference on any elevator.</td></tr>
+          <tr><td><code>cl_predict_movers 0</code> / <code>1</code></td><td>Turns smooth lift riding off and on.
+            Ride any elevator to see the difference.</td></tr>
           <tr><td><code>sv_tickrate 10</code> to <code>120</code></td><td>Server frames per second (default 60,
             stock Quake II 10). Takes effect on the next map.</td></tr>
           <tr><td><code>g_classic_balance 1</code></td><td>The 1997 numbers for weapons and monsters (railgun 150,
@@ -439,18 +451,18 @@ Jorg 3000 health...) instead of the re-release's. Health changes on the next map
 powerup wheel is open (default <code>0.1</code>: slow motion, single player).</td></tr>
 <tr><td><code>cl_hud_safezone 0</code></td><td>Moves the HUD right to the screen edges (default
 <code>0.02</code>: 2% margin, for TVs).</td></tr>
-<tr><td>Crash reports</td><td>If the game crashes, a report with the reason, a backtrace and the last
-console lines lands in <code>crashes/</code> in your user folder (<code>~/.local/share/OpenTech2</code>,
+<tr><td>Crash reports</td><td>If the game crashes, it writes a report (the reason, a backtrace and the last
+console lines) to <code>crashes/</code> in your user folder (<code>~/.local/share/OpenTech2</code>,
 <code>Documents/OpenTech2</code> on Windows). Attach it to a bug report. <code>crashtest segv</code>
 (with <code>developer 1</code>) makes one on purpose.</td></tr>
 <tr><td><code>+set game testmod</code></td><td>Plays the test mod (built from <code>mods/testmod</code>);
             <code>give test gun</code> (cheat) hands you its weapon.</td></tr>
-          <tr><td><code>fxtest 200</code></td><td>Cheat, for modders: sends a temp entity of that type in front of
-            you, to try a new effect from the game library.</td></tr>
+          <tr><td><code>fxtest 200</code></td><td>Cheat, for modders: plays temp entity effect number 200 in front
+            of you, to try a new effect from the game library.</td></tr>
           <tr><td><code>cl_cgame_entities 0</code></td><td>For modders: the engine draws the server's entities
-instead of the game library (shells, linked models, flares), to compare the two.</td></tr>
-<tr><td><code>cmd playerinfo</code></td><td>Cheat: prints game time, health, ammo and your position in
-            one line; the automated checks use it.</td></tr>
+(shells, linked models, flares) instead of the game library, to compare the two.</td></tr>
+<tr><td><code>cmd playerinfo</code></td><td>Cheat: prints game time, health, ammo and your position on
+            one line (the automated checks use it).</td></tr>
           <tr><td><code>ui_menustyle 0</code> / <code>1</code></td><td>The classic menu look / the
             re-release's (default: the re-release look on its data, classic on the classic data).</td></tr>
           <tr><td><code>menu_builtin options</code></td><td>For modders: opens the stock C menu even when a data
@@ -468,13 +480,13 @@ instead of the game library (shells, linked models, flares), to compare the two.
       <div class="feature">
         <h3>Maps</h3>
         <p>Compile with <a href="https://github.com/ericwa/ericw-tools">ericw-tools</a> 2.0.0-alpha11:
-          <code>qbsp -qbism</code>, <code>light -world_units_per_luxel</code> for sharp lightmaps.
-          <code>tools/get_ericw_tools.py</code> fetches the tested version.</p>
+          <code>qbsp -qbism</code>, plus <code>light -world_units_per_luxel</code> for sharper lightmaps.
+          <code>tools/get_ericw_tools.py</code> downloads the tested version.</p>
       </div>
       <div class="feature">
         <h3>Models</h3>
         <p>Export IQM from Blender with the <a href="https://github.com/lsalzman/iqm">IQM exporter</a>. Each
-          animation becomes a frame group; an .iqm next to a stock model replaces it.</p>
+          animation becomes a frame group. An .iqm file next to a stock model replaces it.</p>
       </div>
       <div class="feature">
         <h3>Test maps</h3>
@@ -483,31 +495,31 @@ instead of the game library (shells, linked models, flares), to compare the two.
       </div>
       <div class="feature">
         <h3>Game code</h3>
-        <p>The game library draws the HUD (re-release client game API), runs player movement and draws effects
-          through the effects extension; <code>fxtest [type]</code> sends a temp entity to try an effect. See
-          <code>mods/testmod</code> for a complete example. After changing a saved struct,
-          <code>tools/gen_save_fields.py</code> updates the savegame field table.</p>
+        <p>The game library draws the HUD (re-release client game API), runs player movement, and draws effects
+          through the effects extension. <code>fxtest [type]</code> plays a temp entity effect to try one. See
+          <code>mods/testmod</code> for a complete example. After changing a struct that goes in saves, run
+          <code>tools/gen_save_fields.py</code> to update the savegame field table.</p>
       </div>
       <div class="feature">
         <h3>Scripts</h3>
-        <p>Gameplay scripts in sandboxed Lua 5.4, no compiler needed: each mod folder runs
-          <code>scripts/&lt;folder&gt;.lua</code>, so several mods' scripts run together. Hook level start, player
-          spawns, pickups, damage and deaths, and spawn things. See <code>mods/SCRIPTING.md</code>; with cheats on, <code>lua &lt;code&gt;</code>
-          runs a line in the console.</p>
+        <p>Gameplay scripts in sandboxed Lua 5.4, no compiler needed. Each mod folder runs
+          <code>scripts/&lt;folder&gt;.lua</code>, so several mods' scripts can run together. Scripts react to level
+          start, player spawns, pickups, damage and deaths, and can spawn things. See <code>mods/SCRIPTING.md</code>.
+          With cheats on, <code>lua &lt;code&gt;</code> runs one line from the console.</p>
       </div>
       <div class="feature">
         <h3>Item and monster definitions</h3>
-        <p>Change items or add new ones in a text file, <code>defs/&lt;folder&gt;.items</code>: a new item copies an
-          existing one (<code>"base" "weapon_shotgun"</code>) and changes its name, ammo, models or amounts, and weapons
-          take their damage, pellets, spread and projectile speed. Monsters get their health, skin, size, damage
-          and how far they drop off ledges from <code>defs/&lt;folder&gt;.monsters</code>. See
+        <p>Change items or add new ones in a text file, <code>defs/&lt;folder&gt;.items</code>. A new item copies an
+          existing one (<code>"base" "weapon_shotgun"</code>) and changes its name, ammo, models or amounts. Weapons
+          also take damage, pellets, spread and projectile speed. In <code>defs/&lt;folder&gt;.monsters</code>,
+          monsters get their health, skin, size, damage, speed, aggression and how far they drop off ledges. See
           <code>mods/DEFINITIONS.md</code>.</p>
       </div>
       <div class="feature">
         <h3>Menus</h3>
-        <p>Every menu is a text file, <code>menus/&lt;name&gt;.menu</code>: a mod replaces a stock page by its
-          name or adds its own, with sliders, choices, fields, key bindings and lists made by a small Lua script.
-          They take the re-release look on its data. See <code>mods/MENUS.md</code>.</p>
+        <p>Every menu is a text file, <code>menus/&lt;name&gt;.menu</code>. A mod replaces a stock page by using
+          its name, or adds new ones: sliders, choices, text fields, key bindings, and lists filled by a small Lua
+          script. See <code>mods/MENUS.md</code>.</p>
       </div>
     </div>
   </div>
@@ -519,7 +531,7 @@ instead of the game library (shells, linked models, flares), to compare the two.
     <div class="features">
       <div class="feature">
         <h3>id Software</h3>
-        <p>Quake II (1997), released as open source under the GPL, and the 2023 re-release's game source, which
+        <p>Quake II (1997), released as open source under the GPL, and the 2023 re-release's game source, where
           the HUD and its client game interface come from.</p>
       </div>
       <div class="feature">

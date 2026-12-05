@@ -18,6 +18,9 @@ changes were made, with new things first and fixes after. The upstream history i
 - **MENUS and EDITOR guides in plainer words.** Tables for the page keys every item takes, script list
   entries, editor box colours and FGD key types; lists instead of long paragraphs. The editor guide now says
   q2arpg supports live editing (it said q2arpg was getting it).
+- **Site front page in plainer words.** The M2 milestone and the speed-up list are now bullet lists. The
+  "What computer do I need?" answer is up to date (Vulkan 1.2 or OpenGL 3.2; the OpenGL 1.4 and software
+  renderers are no longer offered), and the download note no longer calls the release a preview.
 
 ## M3.5.1 "Duct Tape" (`m3.5.1`, 2026-12-04, hotfix)
 
