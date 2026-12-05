@@ -13,6 +13,8 @@ changes were made, with new things first and fixes after. The upstream history i
   use, and clearer cvar descriptions. No facts changed.
 - **Mod guides in plainer words.** ACHIEVEMENTS, ANIMATION, EFFECTS and MATERIALS: lists instead of long
   paragraphs, a table of the `fx` bits with an example, and what Kex does with OpenTech2 effects.
+- **DEFINITIONS and SCRIPTING guides in plainer words.** Lists instead of long paragraphs, clearer `fire_rate`
+  and `aggression` notes, and a table of the fields `game.entity` returns.
 
 ## M3.5.1 "Duct Tape" (`m3.5.1`, 2026-12-04, hotfix)
 

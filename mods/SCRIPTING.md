@@ -1,8 +1,8 @@
 # Gameplay scripts (Lua)
 
 OpenTech2 runs gameplay scripts written in [Lua 5.4](https://www.lua.org/manual/5.4/).
-Scripts need no compiler and no game library of their own, and several mods'
-scripts run together.
+Scripts need no compiler and no game library of their own, and scripts from
+several mods can run at the same time.
 
 For a complete example, see [survival](survival/README.md): a tougher start,
 a Quad limit and a pickup bonus in one short script.
@@ -28,9 +28,9 @@ Scripts run in the same order the folders are stacked, lowest first:
 `baseq2`, then each `fs_mods` folder, then the `game` folder. A script can also
 come from a pack file (`.pak`, `.pk3`) in its folder.
 
-Scripts start again on every level and after loading a save, so their local
-variables start fresh. Anything that must last goes in a `game.state` table
-(see below).
+Scripts restart on every new level and after loading a save, so their
+variables start fresh each time. Anything that must last goes in a
+`game.state` table (see below).
 
 ## A first script
 
@@ -71,9 +71,9 @@ end)
 
 ## Keeping things: game.state
 
-`game.state(name)` returns a table that lasts for the whole game: across
-level changes, and in save games. Use your mod's name, so mods don't share by
-accident:
+`game.state(name)` returns a table that lasts for the whole game: it survives
+level changes and is kept in save games. Use your mod's name as `name`, so two
+mods don't share a table by accident:
 
 ```lua
 local state = game.state("mymod")
@@ -83,37 +83,36 @@ game.on("monster_death", function(monster, player, x, y, z)
 end)
 ```
 
-It keeps numbers, strings, booleans and tables of them, up to 1 MB in all.
-Functions and other values are left out. A new game starts with empty
-tables.
+It keeps numbers, strings, booleans and tables of them, up to 1 MB in total.
+Functions and other values are not kept. A new game starts with empty tables.
 
 ## Events
 
-Register a function with `game.on(event, function)`. Each event can have
-several functions, from any number of scripts: they run in the order they were
-added.
+Register a function with `game.on(event, function)`. An event can have many
+functions, from any number of scripts; they run in the order they were added.
 
 | Event | Arguments | Notes |
 | --- | --- | --- |
 | `level_start` | map name | After the level's entities spawned. Not after loading a save. |
 | `player_spawn` | player | A player entered the level or respawned. |
-| `item_pickup` | player, item's pickup name | Before the pickup. Return `false` to refuse it. It's asked on every touch, every frame the player stands on an item, also for items they can't take (full ammo or health): don't count pickups here. |
+| `item_pickup` | player, item's pickup name | Before the pickup. Return `false` to refuse it. Careful: this runs every frame the player touches the item, even if they can't take it (full ammo or health). Don't count pickups here; use `item_taken`. |
 | `item_taken` | player, item's pickup name | After the player took an item: count pickups here. |
 | `player_damage` | player, damage, attacker | Before a player takes damage. `attacker` is `"player"` or a classname (`"monster_tank"`, `"worldspawn"` for falls and lava). Return a number to change the damage. |
-| `monster_damage` | monster's classname, damage, player, monster | Before a living monster takes damage; `player` is the attacker's number, `0` if it wasn't a player; `monster` is the monster's entity number. Return a number to change the damage. |
+| `monster_damage` | monster's classname, damage, player, monster | Before a living monster takes damage. `player` is the attacker's number (`0` if it wasn't a player). `monster` is the monster's entity number. Return a number to change the damage. |
 | `player_death` | player, attacker | A player died. |
-| `monster_death` | monster's classname, player, x, y, z, monster | A monster died (once, not again when its body is gibbed), at x, y, z; `player` and `monster` as above. |
-| `monster_spawn` | monster's classname, monster | A monster spawned while the level runs: from a script, `spawnentity` or a map's spawner (`target_spawner`). The map's own monsters are already there when scripts start: `game.monsters()` lists them. |
+| `monster_death` | monster's classname, player, x, y, z, monster | A monster died at x, y, z. Runs once (not again when the body is gibbed). `player` and `monster` as above. |
+| `monster_spawn` | monster's classname, monster | A monster appeared while the level runs: from a script, `spawnentity` or a map's spawner (`target_spawner`). Not for the map's own monsters, which exist before scripts start: use `game.monsters()` to list those. |
 | `zone_enter` | zone's name, player | A player went into a `trigger_lua` zone (its `zone` key, else its targetname). |
 | `zone_leave` | zone's name, player | A player came out of a `trigger_lua` zone, died in it or left the game. |
 
 ## Functions
 
-Players are numbers, from 1 to `maxclients`. Every other entity (monsters,
-items, doors) has a number too, above the players'. A number belongs to an
-entity only while it's in use: after a monster is removed or its body is
-gone, the number can be given to something new, so check `game.entity` again
-rather than keeping numbers for long.
+Every entity is a number. Players are 1 to `maxclients`; everything else
+(monsters, items, doors) comes after them.
+
+Numbers get reused: once a monster is removed or its body is gone, its number
+can go to something new. So don't keep numbers for long; check with
+`game.entity` before using an old one.
 
 | Function | Does |
 | --- | --- |
@@ -138,13 +137,28 @@ rather than keeping numbers for long.
 | `game.spawn(classname, x, y, z, keys)` | Spawns an item, monster or other entity there, e.g. a drop where a monster died. `keys` (optional) is a table of map keys for it, as a mapper would set them: `{model = "models/objects/barrels/tris.md2", mass = 50, size = "24 24 40"}`. Returns `true` if it spawned. |
 | `game.after(seconds, function)` | Runs the function once, after that many seconds of level time. `0` means the next server frame. Up to 1024 can wait at once. They're forgotten when the level changes and aren't kept in save games. |
 | `game.monsters()` | A list of the entity numbers of every living monster in the level. |
-| `game.entity(number)` | A table about that entity, or `nil` if the number isn't in use: `classname`, `health`, `max_health`, `x`, `y`, `z` (its feet), `yaw`, `frame` (animation frame), `player` and `monster` (`true` / `false`), `alive`, `enemy` (the entity number of who it's after, `0` for nobody), `physics` (`true` for a rigid body: a gib or debris with `g_physics 1`), `speed` (units per second). |
+| `game.entity(number)` | A table about that entity, or `nil` if the number isn't in use. Its fields are listed below. |
 | `game.damage(number, n)` | Hurts a player or monster by `n` (1 to 100000), the way lava does: armor, god mode and the damage events count, no knockback. |
 | `game.remove(number)` | Takes a monster or item out of the level, without a death. Players can't be removed. |
 | `game.find(classname)` | A list of the entity numbers of every entity of that class (`"misc_model"`, `"monster_tank"`, `"item_health"`). |
 | `game.set_frame(number, frame)` | Sets an entity's animation frame. |
 | `game.set_layer(number, frame, weight)` | A skeletal model's second animation: that frame mixed in at `weight` (0 to 1, `0` turns it off). See [ANIMATION.md](ANIMATION.md). |
 | `game.command(name, function)` | Adds a console command (letters, digits and `_`, any case). When a player types it, the function gets the player's number and the rest of the line as one string. The game's own commands come first: a script can't replace `give` or `kill`. Up to 64. |
+
+`game.entity` fields:
+
+| Field | Holds |
+| --- | --- |
+| `classname` | its class, e.g. `"monster_tank"` |
+| `health`, `max_health` | current and full health |
+| `x`, `y`, `z` | position (its feet) |
+| `yaw` | which way it faces, in degrees |
+| `frame` | its animation frame |
+| `player`, `monster` | `true` / `false` |
+| `alive` | `true` / `false` |
+| `enemy` | entity number of who it's after, `0` for nobody |
+| `physics` | `true` for a physics object (a gib or debris with `g_physics 1`) |
+| `speed` | units per second |
 
 `print(...)` writes to the server console. With `+set cheats 1`, the console
 command `lua <code>` runs one line of Lua, handy for trying things out:
@@ -162,9 +176,9 @@ mod, scripts can't touch files or the system:
 - no `io`, `os`, `package` or `debug` libraries, no `require`, `dofile` or
   `loadfile`
 - `load` takes Lua source only, never compiled bytecode
-- one call (a script loading, or an event function) is stopped after about 10
-  million instructions, so an endless loop can't freeze the game
+- a single call (a script loading, or one event function) is stopped after
+  about 10 million instructions, so an endless loop can't freeze the game
 - all scripts together can use up to 64 MB of memory
 
-An error in a script is printed to the console (`script error in ...`) and the
-game carries on.
+An error in a script is shown in the console (`script error in ...`) and the
+game keeps running.

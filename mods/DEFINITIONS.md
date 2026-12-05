@@ -12,9 +12,10 @@ Each mod folder can have one item file, named after the folder, in lower case:
 mymod/defs/mymod.items
 ```
 
-Files are read in the order the folders are stacked (`baseq2`, then each
-`fs_mods` folder, then the `game` folder), so a later folder's definitions win.
-The file can also be in a pack (`.pak`, `.pk3`) in that folder.
+Files are read in the order the folders are stacked: `baseq2`, then each
+`fs_mods` folder, then the `game` folder. If two folders define the same thing,
+the later folder wins. The file can also be inside a pak (`.pak`, `.pk3`) in
+that folder.
 
 ## The format
 
@@ -40,11 +41,13 @@ comment.
 **Changing an item:** a block whose `classname` is an existing item changes
 only the fields it lists.
 
-**Adding an item:** a new `classname` needs `"base"`, an existing item it starts
-as a copy of, behaviour included: how it's picked up, used and, for a weapon,
-how it fires. Then the listed fields replace the copy's. Place it in a map by
-its classname, like any item. Give it its own `pickup_name`: that's the name
-the HUD shows and `give` and `use` take.
+**Adding an item:** a new `classname` needs a `"base"`: an existing item to
+copy. The new item behaves exactly like its base (how it's picked up, used and,
+for a weapon, how it fires), then the fields you list replace the copy's.
+
+- Place it in a map by its classname, like any item.
+- Give it its own `pickup_name`. That's the name the HUD shows, and the name
+  `give` and `use` take.
 
 ## Fields
 
@@ -67,9 +70,13 @@ the HUD shows and `give` and `use` take.
 
 ## Weapon numbers
 
-Weapons also take the numbers their firing code uses. A field a weapon
-doesn't use is ignored; fields left out keep the stock values. A new weapon
-made with `base` fires like its base, with these numbers.
+Weapons can also change the numbers their firing code uses: damage, spread,
+speed and so on.
+
+- Fields you leave out keep their stock values.
+- A field the weapon doesn't use is ignored (see the table below for which
+  weapon uses which).
+- A new weapon made with `base` fires like its base, with your numbers.
 
 ```
 // a shotgun with a wide spray of weak pellets
@@ -108,16 +115,17 @@ Which weapon uses which:
 Quad Damage still multiplies the numbers. The mission pack weapons don't read
 these fields yet, except `fire_rate`.
 
-`fire_rate` speeds up (or slows down) the weapon's firing animation, so
-everything that happens while it fires keeps step: a Machinegun at `200`
-fires 20 bullets a second instead of 10 and uses ammo twice as fast. Raising
-and lowering the weapon keep their stock speed. At a server tick rate of 10
-(`sv_tickrate 10`) a weapon can't fire faster than once a server frame, so
-`fire_rate` above 100 does nothing there for weapons that already fire every
-frame (Machinegun, Chaingun, HyperBlaster).
+How `fire_rate` works: it speeds up (or slows down) the weapon's firing
+animation, so everything during firing keeps in step. A Machinegun at `200`
+fires 20 bullets a second instead of 10, and uses ammo twice as fast. Raising
+and lowering the weapon stay at stock speed.
+
+Limit: at a server tick rate of 10 (`sv_tickrate 10`), a weapon can't fire more
+than once per server frame. So there, `fire_rate` above 100 does nothing for
+weapons that already fire every frame (Machinegun, Chaingun, HyperBlaster).
 
 Mistakes (an unknown field, a word where a number goes, a new item without
-`base`) are printed to the console and skipped; the rest of the file still
+`base`) are reported in the console and skipped. The rest of the file still
 loads.
 
 ## Monsters
@@ -136,10 +144,11 @@ the same format:
 }
 ```
 
-A block for a stock monster (`monster_soldier`, `monster_tank`, ...) changes
-every one of them; a new `classname` with `"base"` spawns as that stock
-monster, with the changes, and can be placed in maps or spawned by scripts
-(`game.spawn`). A base has to be a stock monster.
+- A block for a stock monster (`monster_soldier`, `monster_tank`, ...) changes
+  every monster of that kind.
+- A block with a new `classname` and a `"base"` makes a new monster: it spawns
+  as that stock monster, with your changes. Place it in maps, or spawn it from
+  scripts with `game.spawn`. The base must be a stock monster.
 
 | Field | Meaning |
 | --- | --- |
@@ -154,9 +163,9 @@ monster, with the changes, and can be placed in maps or spawned by scripts
 | `pain_delay` | Seconds it waits after flinching from a hit before it can flinch again, 0 to 60. Stock is about 3 for most monsters. `0` flinches at every hit it can, a big number makes it ignore hits while it keeps attacking. |
 | `drop_height` | How far it drops off a ledge when it follows a path, 0 to 256 (`0` = never; ledges come in steps of 64). Stock: 256 for most, 192 for Gladiators, Medics, Brains and Iron Maidens, 128 for Tanks, Shamblers and Arachnids, 64 for the Supertank, 0 for bosses. A new monster drops as its base. |
 
-Its attacks and the way it moves are its base's; the fields above change
-how fast and how often. Code that checks a monster by classname (a few stock
-special cases) sees the new name.
+A new monster keeps its base's attacks and way of moving; the fields above
+only change how fast and how often. Note: the few places in stock code that
+check a monster by classname see the new name, not the base's.
 
 Things to know about the behaviour fields:
 
@@ -164,15 +173,17 @@ Things to know about the behaviour fields:
   moves as far per frame as before, so it walks and runs faster too, and
   attacks come quicker. At a server tick rate of 10 a monster can't go faster
   than its stock pace (one animation frame per server frame).
-- `aggression` changes the dice roll a monster makes to decide whether to
-  attack you right now. Up close most monsters always attack; with
-  `aggression` below 100 they roll there too. The Mutant, Gekk, Arachnid and
-  Cyborg decide with code of their own and ignore `aggression`; the Medic
-  and the Parasite listen to it except for their special moves (healing,
-  the Parasite's drain).
-- `pain_delay` only changes how soon the next flinch can come: the monster
-  still flinches as its own code says (some, like the Tank, flinch only from
-  big hits, and nightmare skill uses 5 seconds unless `pain_delay` is set).
+- `aggression` changes the dice roll a monster makes when deciding whether
+  to attack right now. Up close, most monsters always attack; with
+  `aggression` below 100 they roll up close too.
+  - The Mutant, Gekk, Arachnid and Cyborg use their own code to decide, and
+    ignore `aggression`.
+  - The Medic and the Parasite follow it, except for their special moves
+    (healing, the Parasite's drain).
+- `pain_delay` only changes how soon the next flinch can come. Whether a hit
+  makes it flinch is still up to the monster's own code: some, like the Tank,
+  only flinch from big hits. Nightmare skill uses 5 seconds unless
+  `pain_delay` is set.
 
 ## Things to know
 
@@ -180,10 +191,11 @@ Things to know about the behaviour fields:
   game after changing one.
 - Saves match items by classname, so a save keeps working when mods add or
   remove items. An item the game no longer has is dropped from the save, with
-  a message in the console (a weapon in hand becomes the Blaster). Saves made
-  before this version still need the same items as when they were saved.
-- An ammo item made with `base` has its own count, separate from its base's,
-  unless it has `gives`: a new "ammo_shells_big" with `"gives" "Shells"` adds
-  to Shells.
+  a message in the console (if it was the weapon in hand, you get the Blaster).
+  Very old saves, made before this feature, still need the same items they
+  were saved with.
+- An ammo item made with `base` has its own separate count, unless it has
+  `gives`. Example: a new `ammo_shells_big` with `"gives" "Shells"` adds to
+  your Shells.
 - Renaming a stock item's `pickup_name` also renames it for the weapons that
   use it as ammo: change their `ammo` too.
