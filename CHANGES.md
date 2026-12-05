@@ -25,6 +25,8 @@ changes were made, with new things first and fixes after. The upstream history i
   reload when a page opens, materials when a map loads, items and monsters when the game restarts.
 - **Roadmap page in plainer words.** The milestone summaries explain their jargon (M1's protocol, M3's
   threading) in everyday words.
+- **News archive in plainer words.** M1's technical notes (float positions, packet splitting, BSPX lightmaps)
+  explained in everyday words; the page no longer says M3 is under way, and its buttons say "Latest news".
 
 ## M3.5.1 "Duct Tape" (`m3.5.1`, 2026-12-04, hotfix)
 

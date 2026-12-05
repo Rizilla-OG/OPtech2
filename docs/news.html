@@ -21,10 +21,10 @@
   <div class="badge">NEWS ARCHIVE · M0 TO M2</div>
   <h1>Open<span>Tech</span>2</h1>
   <p class="tagline">Everything from the foundation, limits and modding milestones</p>
-  <p class="sub">M2 was released as <code>m2</code>; M3 is under way. The front page follows M3; this page keeps
-    the earlier news, newest first, as it was written at the time.</p>
+  <p class="sub">The news from M0 to M2 (released as <code>m2</code>), newest first. The front page covers M3
+    and later.</p>
   <div class="buttons">
-    <a class="btn primary" href="index.html">M3 progress</a>
+    <a class="btn primary" href="index.html">Latest news</a>
     <a class="btn ghost" href="roadmap.html">Roadmap</a>
     <a class="btn ghost" href="https://github.com/Rizilla-OG/OPtech2/releases">All releases</a>
   </div>
@@ -428,8 +428,9 @@
       </div>
       <div class="feature">
         <h3>Movement as game code</h3>
-        <p>Player movement lives in the game library and the client predicts with the same code, so a mod that
-          changes movement keeps prediction smooth. Lifts no longer jitter while you ride them.</p>
+        <p>Player movement lives in the game library, and the client uses the same code to predict your moves
+          before the server answers. So a mod that changes movement still feels smooth online. Lifts no longer
+          jitter while you ride them.</p>
       </div>
       <div class="feature">
         <h3>Mods without engine changes</h3>
@@ -439,8 +440,8 @@
       </div>
       <div class="feature">
         <h3>Clean code scanning</h3>
-        <p>CodeQL and cppcheck check every push across the whole engine, with the full cppcheck rule set, and
-          report nothing. The automated checks run on a fixed clock, so each one plays out the same way every
+        <p>Two code scanners, CodeQL and cppcheck (with all its rules), check every push across the whole engine,
+          and find nothing. The automated checks run on a fixed clock, so each one plays out the same way every
           time.</p>
       </div>
       <div class="feature">
@@ -548,21 +549,21 @@
         <span class="stat">60 Hz</span>
         <h3>Smooth simulation</h3>
         <p>The server runs 60 frames a second (stock: 10). Physics, weapons and monster AI run every frame;
-          monster animation keeps its 0.1 s rhythm with client smoothing. Doors, fire rates, rockets and monster
-          speed measure the same at 10 and 60 Hz.</p>
+          monster animations still step every 0.1 s, smoothed by the client. Doors, fire rates, rockets and monster
+          speeds measure the same at 10 and 60 Hz.</p>
       </div>
       <div class="feature">
         <span class="stat">8192</span>
         <h3>Thousands of entities</h3>
         <p>A 3800 entity stress map (300 soldiers, 500 spinning pillars, 3000 items) runs with a server frame
-          under 1 ms idle and about 3 ms in a full fight. Pushers ask the area tree for nearby entities
-          instead of checking all of them.</p>
+          under 1 ms idle and about 3 ms in a full fight. Moving things like doors and lifts look up only the
+          entities near them instead of checking every one.</p>
       </div>
       <div class="feature">
         <span class="stat">past ±4096</span>
         <h3>Bigger worlds</h3>
-        <p>Positions travel as floats, so maps reach past the old ±4096 unit edge. Extended QBSP maps and
-          decoupled BSPX lightmaps, compiled with ericw-tools.</p>
+        <p>Positions are sent as floating point numbers, so maps can go past the old ±4096 unit edge. Maps use
+          the extended QBSP format, with BSPX lightmaps whose detail is set per map, compiled with ericw-tools.</p>
       </div>
       <div class="feature">
         <span class="stat">IQM</span>
@@ -589,8 +590,9 @@
       <div class="feature">
         <span class="stat">1200 B</span>
         <h3>Network packets</h3>
-        <p>Big updates are split into 1200 byte packets instead of relying on IP fragmentation; tested with
-          25% packet loss. The rate limiter works at any tick rate.</p>
+        <p>Big updates are split into 1200 byte packets by the engine itself, instead of leaving it to the network
+          (which often drops oversized packets); tested with 25% packet loss. The bandwidth limit works at any tick
+          rate.</p>
       </div>
     </div>
   </div>
@@ -628,8 +630,8 @@
         <a href="assets/img/stress-fight.jpg"><img src="assets/img/stress-fight.jpg" width="1280" height="720" loading="lazy"
           alt="Soldiers rushing the player between items and red pillars"></a>
         <figcaption>Stress map: about 3800 entities at 60 Hz. Here 300 soldiers rush the player; the screen is pale from the
-          hits. Soldiers spawned last still reach the client, because the nearest entities go first when more than
-          1024 are visible.</figcaption>
+          hits. When more than 1024 entities are visible, the nearest are sent first, so the closest soldiers always
+          show.</figcaption>
       </figure>
       <figure>
         <a href="assets/img/limits-east.jpg"><img src="assets/img/limits-east.jpg" width="800" height="600" loading="lazy"
@@ -654,7 +656,7 @@
       <figure class="wide">
         <a href="assets/img/bspx-compare.jpg"><img src="assets/img/bspx-compare.jpg" width="1280" height="478" loading="lazy"
           alt="Two views of a post's shadow: blurry on the left, sharp on the right"></a>
-        <figcaption>Lightmaps: the stock lightmap (left) against a 4 unit decoupled BSPX lightmap (right).</figcaption>
+        <figcaption>Lightmaps: the stock lightmap (left) against a BSPX lightmap with one pixel per 4 units (right).</figcaption>
       </figure>
       <figure>
         <a href="assets/img/dlights.jpg"><img src="assets/img/dlights.jpg" width="1200" height="600" loading="lazy"
@@ -688,7 +690,7 @@
 <footer>
   <div class="wrap">
     <nav>
-      <a href="index.html">M3 progress</a>
+      <a href="index.html">Latest news</a>
       <a href="roadmap.html">Roadmap</a>
       <a href="https://github.com/Rizilla-OG/OPtech2">GitHub</a>
       <a href="https://github.com/Rizilla-OG/OPtech2/blob/main/CHANGES.md">Changes</a>
