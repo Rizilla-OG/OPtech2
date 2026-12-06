@@ -2999,13 +2999,15 @@ PutClientInServer(edict_t *ent)
 	{
 		int res;
 
-		/* Anachronox: Fog value */
+		/* optech2: worldspawn "fog" "density r g b" as Quake 1 maps set it
+		   (FitzQuake, the Quake re-release). The renderer already scales the
+		   density the FitzQuake way (/ 64), so it's used as is; the old x200
+		   was Anachronox's scale, whose maps no longer load */
 		res = sscanf(world->fog.afog, "%f %f %f %f",
 			&ent->client->pers.wanted_fog[0],
 			&ent->client->pers.wanted_fog[1],
 			&ent->client->pers.wanted_fog[2],
 			&ent->client->pers.wanted_fog[3]);
-		ent->client->pers.wanted_fog[0] *= 200;
 		if (res != 4)
 		{
 			gi.dprintf("%s: Failed to load fog\n", __func__);
