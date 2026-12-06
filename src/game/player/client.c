@@ -3650,6 +3650,19 @@ ClientThink(edict_t *ent, usercmd_t *ucmd)
 
 		pm.airaccelerate = deathmatch->value ? sv_airaccelerate->value : 0;
 
+		/* optech2: Quake 64 maps in single player move as on the N64: no
+		   crouching; a few hints if the player tries (re-release rule) */
+		pm.n64_physics = level.is_n64 && !deathmatch->value && !coop->value;
+
+		if (pm.n64_physics && (ucmd->upmove < 0) &&
+			(client->n64_crouch_warn_times < 12) &&
+			(client->n64_crouch_warning < level.time) &&
+			((++client->n64_crouch_warn_times % 3) == 0))
+		{
+			client->n64_crouch_warning = level.time + 10.0f;
+			gi.centerprintf(ent, "$g_n64_crouching");
+		}
+
 		/* perform a pmove; optech2: the game's own copy of the movement code */
 		M_SetStandMinMax(ent, pm.mins, pm.maxs);
 		PmoveEx(&pm, origin);

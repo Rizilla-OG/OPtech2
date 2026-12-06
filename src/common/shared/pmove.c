@@ -1064,7 +1064,8 @@ PM_CheckDuck(void)
 	{
 		pm->s.pm_flags |= PMF_DUCKED;
 	}
-	else if ((pm->cmd.upmove < 0) && (pm->s.pm_flags & PMF_ON_GROUND))
+	/* optech2: Quake 64 has no crouching (the re-release's N64 physics) */
+	else if ((pm->cmd.upmove < 0) && (pm->s.pm_flags & PMF_ON_GROUND) && !pm->n64_physics)
 	{
 		/* duck */
 		pm->s.pm_flags |= PMF_DUCKED;

@@ -1035,6 +1035,7 @@ PF_PmoveFull(pmove_t *caller_pmove, int *origin)
 
 	memcpy(&pm, caller_pmove, PMOVE_OLD_SIZE);
 	pm.airaccelerate = (float)atof(sv.configstrings[CS_AIRACCEL]);
+	pm.n64_physics = false;
 
 	if (origin)
 	{

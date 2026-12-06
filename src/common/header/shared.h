@@ -770,6 +770,7 @@ typedef struct
 	int (*pointcontents)(const vec3_t point);
 
 	float airaccelerate; /* optech2: in; was an engine global (sv_airaccelerate / CS_AIRACCEL) */
+	qboolean n64_physics; /* optech2: in; Quake 64 movement (single player q64/ maps): no crouching */
 } pmove_t;
 
 /* player movement (src/common/shared/pmove.c), in the engine and the game */

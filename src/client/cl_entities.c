@@ -1380,7 +1380,10 @@ CL_CalcViewValues(void)
 	}
 
 	/* calculate the origin */
-	if ((cl_predict->value) && !(cl.frame.playerstate.pmove.pm_flags & PMF_NO_PREDICTION))
+	/* optech2: a frozen player (cut scene camera, intermission) is moved by the
+	   server only; prediction would snap to the newest frame, so interpolate */
+	if ((cl_predict->value) && !(cl.frame.playerstate.pmove.pm_flags & PMF_NO_PREDICTION) &&
+		(cl.frame.playerstate.pmove.pm_type != PM_FREEZE))
 	{
 		/* use predicted values */
 		unsigned delta;
