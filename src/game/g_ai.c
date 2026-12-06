@@ -1651,6 +1651,17 @@ ai_run(edict_t *self, float dist)
 		return;
 	}
 
+	/* optech2: no enemy, on a patrol path: walk it. Quake 1's monsters
+	   (soldier, dog, ogre, knights, fiend...) walk their paths in the run
+	   animation, so they reach here; the attack check below hands them
+	   back to "walk" every frame without a step, and they ran in place */
+	if (!self->enemy && self->movetarget && (self->goalentity == self->movetarget) &&
+		!(self->monsterinfo.aiflags & (AI_HINT_PATH | AI_SOUND_TARGET)))
+	{
+		ai_walk(self, dist);
+		return;
+	}
+
 	if (self->monsterinfo.aiflags & AI_DUCKED)
 	{
 		self->monsterinfo.aiflags &= ~AI_DUCKED;

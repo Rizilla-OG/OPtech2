@@ -2832,6 +2832,195 @@ Mod_Q1CountBrushes(const byte *inbuf, const lump_t *lumps)
 	return q1;
 }
 
+/*
+ * optech2: Quake 1's visibility as Quake II's. Quake 1 keeps one compressed
+ * row per leaf (bit k is leaf k + 1, leaf 0 is the solid one); Quake II keeps
+ * clusters, each with a row for what it sees (PVS) and what it hears (PHS).
+ * Here every leaf but 0 is a cluster (leaf - 1), the PVS rows are Quake 1's
+ * own (same compression) and each PHS row is everything the visible clusters
+ * see. Without it the whole map sees and hears everything: monsters hear
+ * every shot through every wall and try to walk to it.
+ */
+static size_t
+Mod_Q1VisSize(const lump_t *lumps)
+{
+	size_t numclusters, rowbytes;
+
+	if ((lumps[LUMP_BSP29_VISIBILITY].filelen == 0) ||
+		(lumps[LUMP_BSP29_LEAFS].filelen < 2 * sizeof(dq1leaf_t)))
+	{
+		return 0;
+	}
+
+	numclusters = lumps[LUMP_BSP29_LEAFS].filelen / sizeof(dq1leaf_t) - 1;
+	rowbytes = (numclusters + 7) / 8;
+
+	/* header, the Quake 1 rows, an all-visible row and the PHS rows
+	   (a compressed row is at most twice as long as a plain one) */
+	return sizeof(int) + numclusters * sizeof(int) * 2 +
+		   lumps[LUMP_BSP29_VISIBILITY].filelen + rowbytes * 2 +
+		   numclusters * rowbytes * 2;
+}
+
+static void
+Mod_Q1DecompressRow(const byte *in, const byte *in_end, byte *out, size_t rowbytes)
+{
+	size_t outpos = 0;
+
+	while ((outpos < rowbytes) && (in < in_end))
+	{
+		if (*in)
+		{
+			out[outpos++] = *in++;
+			continue;
+		}
+
+		/* a zero byte, then how many zero bytes */
+		if (in + 1 >= in_end)
+		{
+			break;
+		}
+
+		{
+			size_t zeros = in[1];
+
+			in += 2;
+
+			while (zeros-- && (outpos < rowbytes))
+			{
+				out[outpos++] = 0;
+			}
+		}
+	}
+
+	/* a short row: the rest is unseen */
+	while (outpos < rowbytes)
+	{
+		out[outpos++] = 0;
+	}
+}
+
+static size_t
+Mod_Q1CompressRow(const byte *in, size_t rowbytes, byte *out)
+{
+	size_t i = 0, outlen = 0;
+
+	while (i < rowbytes)
+	{
+		if (in[i])
+		{
+			out[outlen++] = in[i++];
+			continue;
+		}
+
+		{
+			size_t zeros = 0;
+
+			while ((i < rowbytes) && !in[i] && (zeros < 255))
+			{
+				zeros++;
+				i++;
+			}
+
+			out[outlen++] = 0;
+			out[outlen++] = (byte)zeros;
+		}
+	}
+
+	return outlen;
+}
+
+static void
+Mod_Q1Vis(const byte *inbuf, const lump_t *lumps, byte *outvis, dqleaf_t *outleafs,
+	size_t numoutleafs)
+{
+	const dq1leaf_t *inleafs = (const dq1leaf_t *)(inbuf + lumps[LUMP_BSP29_LEAFS].fileofs);
+	const byte *invis = inbuf + lumps[LUMP_BSP29_VISIBILITY].fileofs;
+	const byte *invis_end = invis + lumps[LUMP_BSP29_VISIBILITY].filelen;
+	size_t numclusters, rowbytes, header, allvisible, phsofs, c, i;
+	byte *pvs, *row;
+	int *bitofs;
+
+	numclusters = lumps[LUMP_BSP29_LEAFS].filelen / sizeof(dq1leaf_t) - 1;
+	rowbytes = (numclusters + 7) / 8;
+	header = sizeof(int) + numclusters * sizeof(int) * 2;
+
+	pvs = calloc(numclusters, rowbytes);
+	row = calloc(1, rowbytes);
+
+	if (!pvs || !row)
+	{
+		free(pvs);
+		free(row);
+		Com_Error(ERR_DROP, "%s: out of memory", __func__);
+		return;
+	}
+
+	*(int *)outvis = LittleLong((int)numclusters);
+	bitofs = (int *)(outvis + sizeof(int));
+
+	/* Quake 1's rows as they are, then one all-visible row */
+	memcpy(outvis + header, invis, lumps[LUMP_BSP29_VISIBILITY].filelen);
+	allvisible = header + lumps[LUMP_BSP29_VISIBILITY].filelen;
+	memset(row, 0xff, rowbytes);
+	phsofs = allvisible + Mod_Q1CompressRow(row, rowbytes, outvis + allvisible);
+
+	for (c = 0; c < numclusters; c++)
+	{
+		int vislist = LittleLong(inleafs[c + 1].vislist);
+		byte *thisrow = pvs + c * rowbytes;
+
+		if ((vislist < 0) || (invis + vislist >= invis_end))
+		{
+			/* no row: sees everything */
+			bitofs[c * 2] = LittleLong((int)allvisible);
+			memset(thisrow, 0xff, rowbytes);
+		}
+		else
+		{
+			bitofs[c * 2] = LittleLong((int)(header + vislist));
+			Mod_Q1DecompressRow(invis + vislist, invis_end, thisrow, rowbytes);
+		}
+
+		/* a cluster sees itself */
+		thisrow[c >> 3] |= 1 << (c & 7);
+	}
+
+	/* PHS: what everything this cluster sees can see */
+	for (c = 0; c < numclusters; c++)
+	{
+		const byte *thisrow = pvs + c * rowbytes;
+
+		memcpy(row, thisrow, rowbytes);
+
+		for (i = 0; i < numclusters; i++)
+		{
+			if ((i != c) && (thisrow[i >> 3] & (1 << (i & 7))))
+			{
+				const byte *other = pvs + i * rowbytes;
+				size_t b;
+
+				for (b = 0; b < rowbytes; b++)
+				{
+					row[b] |= other[b];
+				}
+			}
+		}
+
+		bitofs[c * 2 + 1] = LittleLong((int)phsofs);
+		phsofs += Mod_Q1CompressRow(row, rowbytes, outvis + phsofs);
+	}
+
+	/* leaf 0 and its copies are solid: no cluster */
+	for (i = 0; i < numoutleafs; i++)
+	{
+		outleafs[i].cluster = ((i > 0) && (i <= numclusters)) ? (int)(i - 1) : -1;
+	}
+
+	free(pvs);
+	free(row);
+}
+
 static size_t
 Mod_Load2QBSP_IBSP29_AdditionalSize(const byte *inbuf, const lump_t *lumps)
 {
@@ -2856,6 +3045,7 @@ Mod_Load2QBSP_IBSP29_AdditionalSize(const byte *inbuf, const lump_t *lumps)
 	/* the planes again, with their flipped copies, and the leafs with the copies of leaf 0 */
 	result_size += (((numplanes * 2 + Q1_BOX_SIDES) * sizeof(dplane_t)) + 3) & ~3;
 	result_size += (((numleafs + q1->numdupleafs) * sizeof(dqleaf_t)) + 3) & ~3;
+	result_size += (Mod_Q1VisSize(lumps) + 3) & ~3;
 
 	free(q1);
 	return result_size;
@@ -2903,6 +3093,14 @@ Mod_Load2QBSP_IBSP29_SetLumps(size_t ofs, const byte *inbuf, const lump_t *lumps
 	outlumps[LUMP_LEAFS].fileofs = ofs;
 	outlumps[LUMP_LEAFS].filelen = (numleafs + q1->numdupleafs) * sizeof(dqleaf_t);
 	ofs += (outlumps[LUMP_LEAFS].filelen + 3) & ~3;
+
+	/* optech2: visibility in Quake II's layout (Mod_Q1Vis) */
+	if (Mod_Q1VisSize(lumps))
+	{
+		outlumps[LUMP_VISIBILITY].fileofs = ofs;
+		outlumps[LUMP_VISIBILITY].filelen = Mod_Q1VisSize(lumps);
+		ofs += (outlumps[LUMP_VISIBILITY].filelen + 3) & ~3;
+	}
 
 	free(q1);
 	return ofs;
@@ -3003,6 +3201,13 @@ Mod_Load2QBSP_IBSP29_Fix(const char *name, maptype_t maptype, const lump_t *lump
 		q1->outsides = out_brushsides;
 		q1->outleafbrushes = out_leafbrushes;
 		Mod_Q1Brushes(q1, inbuf, lumps);
+
+		if (Mod_Q1VisSize(lumps))
+		{
+			Mod_Q1Vis(inbuf, lumps, outbuf + outheader->lumps[LUMP_VISIBILITY].fileofs,
+				out_leafs, num_leafs + q1->numdupleafs);
+		}
+
 		free(q1);
 	}
 }

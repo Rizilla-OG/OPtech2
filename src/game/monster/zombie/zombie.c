@@ -637,6 +637,12 @@ zombie_search(edict_t *self)
 void
 SP_monster_zombie(edict_t *self)
 {
+	/* optech2: Quake 1's health when nothing set one (was 0: spawned dead) */
+	if (!self->health)
+	{
+		self->health = 60;
+	}
+
 	self->health *= st.health_multiplier;
 
 	sound_sight = gi.soundindex("zombie/z_idle.wav");
