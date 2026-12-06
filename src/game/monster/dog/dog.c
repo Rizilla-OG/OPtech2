@@ -313,6 +313,12 @@ SP_monster_dog(edict_t *self)
 	self->s.modelindex = gi.modelindex("models/monsters/dog/tris.md2");
 	VectorSet(self->mins, -32, -32, -24);
 	VectorSet(self->maxs, 32, 32, 40);
+	/* optech2: Quake 1's health when nothing set one (was 0: spawned dead) */
+	if (!self->health)
+	{
+		self->health = 25;
+	}
+
 	self->health *= st.health_multiplier;
 
 	sound_melee = gi.soundindex("dog/dattack1.wav");

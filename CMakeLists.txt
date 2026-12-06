@@ -430,6 +430,7 @@ set(Game-Source
 	${GAME_SRC_DIR}/g_spawn.c
 	${GAME_SRC_DIR}/g_sphere.c
 	${GAME_SRC_DIR}/g_svcmds.c
+	${GAME_SRC_DIR}/g_quake1.c
 	${GAME_SRC_DIR}/g_target.c
 	${GAME_SRC_DIR}/g_trigger.c
 	${GAME_SRC_DIR}/g_turret.c

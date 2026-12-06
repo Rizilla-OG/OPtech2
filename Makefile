@@ -1128,6 +1128,7 @@ GAME_OBJS_ = \
 	src/game/g_spawn.o \
 	src/game/g_sphere.o \
 	src/game/g_svcmds.o \
+	src/game/g_quake1.o \
 	src/game/g_target.o \
 	src/game/g_trigger.o \
 	src/game/g_turret.o \

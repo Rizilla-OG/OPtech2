@@ -475,6 +475,12 @@ SP_monster_hknight(edict_t *self)
 	self->s.modelindex = gi.modelindex("models/monsters/hknight/tris.md2");
 	VectorSet(self->mins, -16, -16, -24);
 	VectorSet(self->maxs, 16, 16, 40);
+	/* optech2: Quake 1's health when nothing set one (was 0: spawned dead) */
+	if (!self->health)
+	{
+		self->health = 250;
+	}
+
 	self->health *= st.health_multiplier;
 
 	sound_attack = gi.soundindex("hknight/attack1.wav");

@@ -2411,6 +2411,831 @@ Mod_Load2QBSP_IBSP_TEXINFO_Flags(const byte *inbuf, const lump_t *lumps,
 	return inflags;
 }
 
+/* optech2: Quake 1 maps (BSP29), restored behind cm_quake1maps (off by
+   default); the converters below are upstream's, as they were before the
+   M0 strip */
+static void
+Mod_Load2QBSP_IBSP29_NODES(byte *outbuf, dheader_t *outheader,
+	const byte *inbuf, const lump_t *lumps, size_t rule_size,
+	maptype_t maptype, int outlumppos, int inlumppos)
+{
+	size_t i, count;
+	dqnode_t *out;
+	const dq1node_t *in;
+
+	count = lumps[inlumppos].filelen / rule_size;
+	in = (dq1node_t *)(inbuf + lumps[inlumppos].fileofs);
+	out = (dqnode_t *)(outbuf + outheader->lumps[outlumppos].fileofs);
+
+	for (i = 0; i < count; i++)
+	{
+		int j;
+
+		for (j = 0; j < 3; j++)
+		{
+			out->mins[j] = LittleShort(in->mins[j]);
+			out->maxs[j] = LittleShort(in->maxs[j]);
+		}
+
+		out->planenum = LittleLong(in->planenum);
+		out->firstface = LittleShort(in->firstface) & 0xFFFF;
+		out->numfaces = LittleShort(in->numfaces) & 0xFFFF;
+
+		for (j = 0; j < 2; j++)
+		{
+			out->children[j] = LittleShort(in->children[j]);
+		}
+
+		out++;
+		in++;
+	}
+}
+
+static void
+Mod_Load2QBSP_IBSP29_TEXINFO(byte *outbuf, dheader_t *outheader,
+	const byte *inbuf, const lump_t *lumps, size_t rule_size,
+	maptype_t maptype, int outlumppos, int inlumppos)
+{
+	const dq1mipheader_t *miptextures;
+	size_t i, count, tex_count, tex_offs;
+	const dq1texinfo_t *in;
+	xtexinfo_t *out;
+
+	count = lumps[inlumppos].filelen / rule_size;
+	in = (dq1texinfo_t *)(inbuf + lumps[inlumppos].fileofs);
+	out = (xtexinfo_t *)(outbuf + outheader->lumps[outlumppos].fileofs);
+	tex_count = lumps[LUMP_BSP29_MIPTEX].filelen;
+	tex_offs = lumps[LUMP_BSP29_MIPTEX].fileofs;
+	miptextures = (dq1mipheader_t *)(inbuf + tex_offs);
+
+	for (i = 0; i < count; i++)
+	{
+		int j;
+
+		for (j = 0; j < 4; j++)
+		{
+			out->vecs[0][j] = LittleFloat(in->vecs[0][j]);
+			out->vecs[1][j] = LittleFloat(in->vecs[1][j]);
+		}
+
+		out->flags = Mod_LoadSurfConvertFlags(LittleLong(in->animated), maptype);
+		out->nexttexinfo = -1;
+		snprintf(out->texture, sizeof(out->texture), "#%d", LittleLong(in->texture_id));
+		if (in->texture_id < tex_count)
+		{
+			int texture_offset;
+
+			texture_offset = LittleLong(miptextures->offset[in->texture_id]);
+			if (texture_offset > 0)
+			{
+				const dq1miptex_t *texture;
+
+				texture = (dq1miptex_t *)(inbuf + tex_offs + texture_offset);
+
+				if (!strncmp(texture->name, "sky", 3))
+				{
+					out->flags = SURF_SKY;
+				}
+				else if ((maptype == map_quake1 || maptype == map_hexen2) &&
+						 texture->name[0] == '*')
+				{
+					out->flags = SURF_WARP;
+				}
+				else if ((maptype == map_halflife1) && texture->name[0] == '!')
+				{
+					out->flags = SURF_WARP;
+				}
+				else if ((maptype == map_quake1) && !Q_strcasecmp(texture->name, "trigger"))
+				{
+					/* optech2: Quake 1 trigger brushes keep their faces (its
+					   game hides the entity); Quake II hides them by surface */
+					out->flags = SURF_NODRAW;
+				}
+			}
+		}
+
+		out++;
+		in++;
+	}
+}
+
+static void
+Mod_Load2QBSP_IBSP29_FACES(byte *outbuf, dheader_t *outheader,
+	const byte *inbuf, const lump_t *lumps, size_t rule_size,
+	maptype_t maptype, int outlumppos, int inlumppos)
+{
+	size_t i, count;
+	const q1face_t *in;
+	dqface_t *out;
+
+	count = lumps[inlumppos].filelen / rule_size;
+	in = (q1face_t *)(inbuf + lumps[inlumppos].fileofs);
+	out = (dqface_t *)(outbuf + outheader->lumps[outlumppos].fileofs);
+
+	for (i = 0; i < count; i++)
+	{
+		out->planenum = LittleShort(in->planenum);
+		out->side = LittleShort(in->side);
+		out->firstedge = LittleLong(in->firstedge);
+		out->numedges = LittleShort(in->numedges);
+		out->texinfo = LittleShort(in->texinfo);
+		/* optech2: Quake 1's own light styles (255 = none); all four set to
+		   the static one added a face's light up to four times, mostly
+		   from the faces stored after it, so maps looked fully lit */
+		out->styles[0] = in->typelight;
+		out->styles[1] = in->baselight;
+		out->styles[2] = in->light[0];
+		out->styles[3] = in->light[1];
+		out->lightofs = LittleLong(in->lightofs) * 3;
+
+		out++;
+		in++;
+	}
+}
+
+static void
+Mod_Load2QBSP_IBSP29_LIGHTING(byte *outbuf, const dheader_t *outheader,
+	const byte *inbuf, const lump_t *lumps, size_t rule_size,
+	maptype_t maptype, int outlumppos, int inlumppos)
+{
+	size_t i, count;
+	const byte *in;
+	byte *out;
+
+	count = lumps[inlumppos].filelen / rule_size;
+	in = (byte *)(inbuf + lumps[inlumppos].fileofs);
+	out = (byte *)(outbuf + outheader->lumps[outlumppos].fileofs);
+
+	for (i = 0; i < count; i++)
+	{
+		size_t j;
+
+		for (j = 0; j < 3; j++)
+		{
+			*out = *in;
+			out++;
+		}
+		in++;
+	}
+}
+
+static void
+Mod_Load2QBSP_IBSP29_LEAFS(byte *outbuf, dheader_t *outheader,
+	const byte *inbuf, const lump_t *lumps, size_t rule_size,
+	maptype_t maptype, int outlumppos, int inlumppos)
+{
+	size_t i, count;
+	const dq1leaf_t *in;
+	dqleaf_t *out;
+
+	count = lumps[inlumppos].filelen / rule_size;
+	in = (dq1leaf_t *)(inbuf + lumps[inlumppos].fileofs);
+	out = (dqleaf_t *)(outbuf + outheader->lumps[outlumppos].fileofs);
+
+	for (i = 0; i < count; i++)
+	{
+		int j;
+
+		for (j = 0; j < 3; j++)
+		{
+			out->mins[j] = LittleShort(in->mins[j]);
+			out->maxs[j] = LittleShort(in->maxs[j]);
+		}
+
+		out->contents = Mod_LoadContentConvertFlags(LittleLong(in->type), maptype);
+		out->cluster = 0;
+		out->area = 0;
+
+		/* make unsigned long from signed short */
+		out->firstleafface = LittleShort(in->firstleafface) & 0xFFFF;
+		out->numleaffaces = LittleShort(in->numleaffaces) & 0xFFFF;
+		out->firstleafbrush = i;
+		out->numleafbrushes = 1;
+
+		out++;
+		in++;
+	}
+}
+
+static void
+Mod_Load2QBSP_IBSP29_MODELS(byte *outbuf, dheader_t *outheader,
+	const byte *inbuf, const lump_t *lumps, size_t rule_size,
+	maptype_t maptype, int outlumppos, int inlumppos)
+{
+	size_t i, count;
+	const dq1model_t *in;
+	dmodel_t *out;
+
+	count = lumps[inlumppos].filelen / rule_size;
+	in = (dq1model_t *)(inbuf + lumps[inlumppos].fileofs);
+	out = (dmodel_t *)(outbuf + outheader->lumps[outlumppos].fileofs);
+
+	for (i = 0; i < count; i++)
+	{
+		int j;
+
+		for (j = 0; j < 3; j++)
+		{
+			out->mins[j] = LittleFloat(in->mins[j]);
+			out->maxs[j] = LittleFloat(in->maxs[j]);
+			out->origin[j] = LittleFloat(in->origin[j]);
+		}
+
+		out->headnode = LittleLong(in->headnode[0]);
+		out->firstface = LittleLong(in->firstface);
+		out->numfaces = LittleLong(in->numfaces);
+
+		out++;
+		in++;
+	}
+}
+
+/*
+ * optech2: Quake 1 collision. Quake 1 maps have no brushes (their clip hulls
+ * did that job), but Quake II's collision traces against brushes. Every leaf
+ * that blocks or holds liquid becomes one brush: the convex space the BSP
+ * tree cuts out for it, bounded by the planes on its path from the model's
+ * head node, each facing out of the leaf (a flipped copy of the plane when
+ * the leaf is on its front side; the copies go after the map's own planes).
+ * Quake 1 points every solid region at one shared leaf 0, so each of those
+ * gets its own copy of leaf 0, holding its own brush. Every brush also gets
+ * the six sides of the world's box (a little bigger), so none reaches far
+ * past the map (the navigation mesh and physics build from brushes), and
+ * those axial sides keep boxes from catching on corners. One walk counts (out
+ * pointers NULL) for the sizes, a second one fills the converted map.
+ */
+#define Q1_BOX_SIDES 6
+#define Q1_MAX_TREE_DEPTH 1024
+
+typedef struct
+{
+	const dq1node_t *nodes;
+	size_t numnodes;
+	const dq1leaf_t *leafs;
+	size_t numleafs;
+	size_t numplanes;
+
+	/* totals */
+	size_t numbrushes;
+	size_t numsides;
+	size_t numdupleafs;
+
+	/* the converted map; NULL while counting */
+	dqnode_t *outnodes;
+	dqleaf_t *outleafs;
+	dbrush_t *outbrushes;
+	dqbrushside_t *outsides;
+	int *outleafbrushes;
+
+	/* outward plane of each node on the current path */
+	unsigned int path[Q1_MAX_TREE_DEPTH];
+} q1brushes_t;
+
+static int
+Mod_Q1BrushContents(int q1contents)
+{
+	/* the sky is solid to everything in Quake 1 */
+	if (q1contents == CONTENTS_Q1_SKY)
+	{
+		return CONTENTS_SOLID;
+	}
+
+	return Mod_LoadContentConvertFlags(q1contents, map_quake1);
+}
+
+static void
+Mod_Q1AddLeafBrush(q1brushes_t *q1, int nodenum, int side, int leafnum, int depth)
+{
+	int q1contents, leafindex;
+	size_t brush;
+
+	q1contents = LittleLong(q1->leafs[leafnum].type);
+	/* (depth: the planes on the path; the box adds Q1_BOX_SIDES) */
+
+	if (q1contents == CONTENTS_Q1_EMPTY || depth <= 0)
+	{
+		return;
+	}
+
+	leafindex = leafnum;
+
+	if (leafnum == 0)
+	{
+		/* a copy of the shared solid leaf for this spot */
+		leafindex = (int)(q1->numleafs + q1->numdupleafs);
+		q1->numdupleafs++;
+
+		if (q1->outnodes)
+		{
+			q1->outleafs[leafindex] = q1->outleafs[0];
+			q1->outnodes[nodenum].children[side] = -(leafindex + 1);
+		}
+	}
+
+	brush = q1->numbrushes++;
+
+	if (q1->outbrushes)
+	{
+		dqleaf_t *leaf = &q1->outleafs[leafindex];
+		int i;
+
+		q1->outbrushes[brush].firstside = (unsigned int)q1->numsides;
+		q1->outbrushes[brush].numsides = depth + Q1_BOX_SIDES;
+		q1->outbrushes[brush].contents = Mod_Q1BrushContents(q1contents);
+
+		for (i = 0; i < depth; i++)
+		{
+			q1->outsides[q1->numsides + i].planenum = q1->path[i];
+			q1->outsides[q1->numsides + i].texinfo = -1;
+		}
+
+		/* the world box's planes come after the flipped copies */
+		for (i = 0; i < Q1_BOX_SIDES; i++)
+		{
+			q1->outsides[q1->numsides + depth + i].planenum =
+				(unsigned int)(q1->numplanes * 2 + i);
+			q1->outsides[q1->numsides + depth + i].texinfo = -1;
+		}
+
+		q1->outleafbrushes[brush] = (int)brush;
+		leaf->firstleafbrush = (unsigned int)brush;
+		leaf->numleafbrushes = 1;
+
+		/* traces skip leafs whose contents don't match: the sky blocks */
+		leaf->contents = q1->outbrushes[brush].contents;
+	}
+
+	q1->numsides += depth + Q1_BOX_SIDES;
+}
+
+static void
+Mod_Q1WalkBrushes(q1brushes_t *q1, int nodenum, int depth)
+{
+	const dq1node_t *node;
+	unsigned int planenum;
+	int side;
+
+	if (nodenum < 0 || (size_t)nodenum >= q1->numnodes || depth >= Q1_MAX_TREE_DEPTH)
+	{
+		return;
+	}
+
+	node = &q1->nodes[nodenum];
+	planenum = LittleLong(node->planenum);
+
+	for (side = 0; side < 2; side++)
+	{
+		int child = LittleShort(node->children[side]);
+
+		/* front side (0): the leaf is in front, its wall faces backwards */
+		q1->path[depth] = side ? planenum : (unsigned int)(planenum + q1->numplanes);
+
+		if (child >= 0)
+		{
+			Mod_Q1WalkBrushes(q1, child, depth + 1);
+		}
+		else if ((size_t)(-1 - child) < q1->numleafs)
+		{
+			Mod_Q1AddLeafBrush(q1, nodenum, side, -1 - child, depth + 1);
+		}
+	}
+}
+
+/* walks every model's tree: counts, or fills the converted map when the out pointers are set */
+static void
+Mod_Q1Brushes(q1brushes_t *q1, const byte *inbuf, const lump_t *lumps)
+{
+	const dq1model_t *models;
+	size_t nummodels, i;
+
+	q1->nodes = (const dq1node_t *)(inbuf + lumps[LUMP_BSP29_NODES].fileofs);
+	q1->numnodes = lumps[LUMP_BSP29_NODES].filelen / sizeof(dq1node_t);
+	q1->leafs = (const dq1leaf_t *)(inbuf + lumps[LUMP_BSP29_LEAFS].fileofs);
+	q1->numleafs = lumps[LUMP_BSP29_LEAFS].filelen / sizeof(dq1leaf_t);
+	q1->numplanes = lumps[LUMP_BSP29_PLANES].filelen / sizeof(dplane_t);
+	q1->numbrushes = q1->numsides = q1->numdupleafs = 0;
+
+	models = (const dq1model_t *)(inbuf + lumps[LUMP_BSP29_MODELS].fileofs);
+	nummodels = lumps[LUMP_BSP29_MODELS].filelen / sizeof(dq1model_t);
+
+	for (i = 0; i < nummodels; i++)
+	{
+		Mod_Q1WalkBrushes(q1, LittleLong(models[i].headnode[0]), 0);
+	}
+}
+
+static q1brushes_t *
+Mod_Q1CountBrushes(const byte *inbuf, const lump_t *lumps)
+{
+	q1brushes_t *q1 = calloc(1, sizeof(*q1));
+
+	if (q1)
+	{
+		Mod_Q1Brushes(q1, inbuf, lumps);
+	}
+
+	return q1;
+}
+
+/*
+ * optech2: Quake 1's visibility as Quake II's. Quake 1 keeps one compressed
+ * row per leaf (bit k is leaf k + 1, leaf 0 is the solid one); Quake II keeps
+ * clusters, each with a row for what it sees (PVS) and what it hears (PHS).
+ * Here every leaf but 0 is a cluster (leaf - 1), the PVS rows are Quake 1's
+ * own (same compression) and each PHS row is everything the visible clusters
+ * see. Without it the whole map sees and hears everything: monsters hear
+ * every shot through every wall and try to walk to it.
+ */
+static size_t
+Mod_Q1VisSize(const lump_t *lumps)
+{
+	size_t numclusters, rowbytes;
+
+	if ((lumps[LUMP_BSP29_VISIBILITY].filelen == 0) ||
+		(lumps[LUMP_BSP29_LEAFS].filelen < 2 * sizeof(dq1leaf_t)))
+	{
+		return 0;
+	}
+
+	numclusters = lumps[LUMP_BSP29_LEAFS].filelen / sizeof(dq1leaf_t) - 1;
+	rowbytes = (numclusters + 7) / 8;
+
+	/* header, the Quake 1 rows, an all-visible row and the PHS rows
+	   (a compressed row is at most twice as long as a plain one) */
+	return sizeof(int) + numclusters * sizeof(int) * 2 +
+		   lumps[LUMP_BSP29_VISIBILITY].filelen + rowbytes * 2 +
+		   numclusters * rowbytes * 2;
+}
+
+static void
+Mod_Q1DecompressRow(const byte *in, const byte *in_end, byte *out, size_t rowbytes)
+{
+	size_t outpos = 0;
+
+	while ((outpos < rowbytes) && (in < in_end))
+	{
+		if (*in)
+		{
+			out[outpos++] = *in++;
+			continue;
+		}
+
+		/* a zero byte, then how many zero bytes */
+		if (in + 1 >= in_end)
+		{
+			break;
+		}
+
+		{
+			size_t zeros = in[1];
+
+			in += 2;
+
+			while (zeros-- && (outpos < rowbytes))
+			{
+				out[outpos++] = 0;
+			}
+		}
+	}
+
+	/* a short row: the rest is unseen */
+	while (outpos < rowbytes)
+	{
+		out[outpos++] = 0;
+	}
+}
+
+static size_t
+Mod_Q1CompressRow(const byte *in, size_t rowbytes, byte *out)
+{
+	size_t i = 0, outlen = 0;
+
+	while (i < rowbytes)
+	{
+		if (in[i])
+		{
+			out[outlen++] = in[i++];
+			continue;
+		}
+
+		{
+			size_t zeros = 0;
+
+			while ((i < rowbytes) && !in[i] && (zeros < 255))
+			{
+				zeros++;
+				i++;
+			}
+
+			out[outlen++] = 0;
+			out[outlen++] = (byte)zeros;
+		}
+	}
+
+	return outlen;
+}
+
+static void
+Mod_Q1Vis(const byte *inbuf, const lump_t *lumps, byte *outvis, dqleaf_t *outleafs,
+	size_t numoutleafs)
+{
+	const dq1leaf_t *inleafs = (const dq1leaf_t *)(inbuf + lumps[LUMP_BSP29_LEAFS].fileofs);
+	const byte *invis = inbuf + lumps[LUMP_BSP29_VISIBILITY].fileofs;
+	const byte *invis_end = invis + lumps[LUMP_BSP29_VISIBILITY].filelen;
+	size_t numclusters, rowbytes, header, allvisible, phsofs, c, i;
+	byte *pvs, *row;
+	int *bitofs;
+
+	numclusters = lumps[LUMP_BSP29_LEAFS].filelen / sizeof(dq1leaf_t) - 1;
+	rowbytes = (numclusters + 7) / 8;
+	header = sizeof(int) + numclusters * sizeof(int) * 2;
+
+	pvs = calloc(numclusters, rowbytes);
+	row = calloc(1, rowbytes);
+
+	if (!pvs || !row)
+	{
+		free(pvs);
+		free(row);
+		Com_Error(ERR_DROP, "%s: out of memory", __func__);
+		return;
+	}
+
+	*(int *)outvis = LittleLong((int)numclusters);
+	bitofs = (int *)(outvis + sizeof(int));
+
+	/* Quake 1's rows as they are, then one all-visible row */
+	memcpy(outvis + header, invis, lumps[LUMP_BSP29_VISIBILITY].filelen);
+	allvisible = header + lumps[LUMP_BSP29_VISIBILITY].filelen;
+	memset(row, 0xff, rowbytes);
+	phsofs = allvisible + Mod_Q1CompressRow(row, rowbytes, outvis + allvisible);
+
+	for (c = 0; c < numclusters; c++)
+	{
+		int vislist = LittleLong(inleafs[c + 1].vislist);
+		byte *thisrow = pvs + c * rowbytes;
+
+		if ((vislist < 0) || (invis + vislist >= invis_end))
+		{
+			/* no row: sees everything */
+			bitofs[c * 2] = LittleLong((int)allvisible);
+			memset(thisrow, 0xff, rowbytes);
+		}
+		else
+		{
+			bitofs[c * 2] = LittleLong((int)(header + vislist));
+			Mod_Q1DecompressRow(invis + vislist, invis_end, thisrow, rowbytes);
+		}
+
+		/* a cluster sees itself */
+		thisrow[c >> 3] |= 1 << (c & 7);
+	}
+
+	/* PHS: what everything this cluster sees can see */
+	for (c = 0; c < numclusters; c++)
+	{
+		const byte *thisrow = pvs + c * rowbytes;
+
+		memcpy(row, thisrow, rowbytes);
+
+		for (i = 0; i < numclusters; i++)
+		{
+			if ((i != c) && (thisrow[i >> 3] & (1 << (i & 7))))
+			{
+				const byte *other = pvs + i * rowbytes;
+				size_t b;
+
+				for (b = 0; b < rowbytes; b++)
+				{
+					row[b] |= other[b];
+				}
+			}
+		}
+
+		bitofs[c * 2 + 1] = LittleLong((int)phsofs);
+		phsofs += Mod_Q1CompressRow(row, rowbytes, outvis + phsofs);
+	}
+
+	/* leaf 0 and its copies are solid: no cluster */
+	for (i = 0; i < numoutleafs; i++)
+	{
+		outleafs[i].cluster = ((i > 0) && (i <= numclusters)) ? (int)(i - 1) : -1;
+	}
+
+	free(pvs);
+	free(row);
+}
+
+static size_t
+Mod_Load2QBSP_IBSP29_AdditionalSize(const byte *inbuf, const lump_t *lumps)
+{
+	size_t result_size, numplanes, numleafs;
+	q1brushes_t *q1;
+
+	/* lights is white only in quake 1, extend to rgb */
+	result_size = (lumps[LUMP_BSP29_LIGHTING].filelen * 3 + 3) & ~3;
+
+	q1 = Mod_Q1CountBrushes(inbuf, lumps);
+	if (!q1)
+	{
+		return result_size;
+	}
+
+	numplanes = lumps[LUMP_BSP29_PLANES].filelen / sizeof(dplane_t);
+	numleafs = lumps[LUMP_BSP29_LEAFS].filelen / sizeof(dq1leaf_t);
+
+	result_size += ((q1->numbrushes * sizeof(int)) + 3) & ~3;
+	result_size += ((q1->numbrushes * sizeof(dbrush_t)) + 3) & ~3;
+	result_size += ((q1->numsides * sizeof(dqbrushside_t)) + 3) & ~3;
+	/* the planes again, with their flipped copies, and the leafs with the copies of leaf 0 */
+	result_size += (((numplanes * 2 + Q1_BOX_SIDES) * sizeof(dplane_t)) + 3) & ~3;
+	result_size += (((numleafs + q1->numdupleafs) * sizeof(dqleaf_t)) + 3) & ~3;
+	result_size += (Mod_Q1VisSize(lumps) + 3) & ~3;
+
+	free(q1);
+	return result_size;
+}
+
+static size_t
+Mod_Load2QBSP_IBSP29_SetLumps(size_t ofs, const byte *inbuf, const lump_t *lumps,
+	lump_t *outlumps)
+{
+	size_t numplanes, numleafs;
+	q1brushes_t *q1;
+
+	/* Lighting, lights is white only in quake 1, extend to rgb */
+	outlumps[LUMP_LIGHTING].fileofs = ofs;
+	outlumps[LUMP_LIGHTING].filelen =
+		(lumps[LUMP_BSP29_LIGHTING].filelen * 3 + 3) & ~3;
+	ofs += outlumps[LUMP_LIGHTING].filelen;
+
+	q1 = Mod_Q1CountBrushes(inbuf, lumps);
+	if (!q1)
+	{
+		return ofs;
+	}
+
+	numplanes = lumps[LUMP_BSP29_PLANES].filelen / sizeof(dplane_t);
+	numleafs = lumps[LUMP_BSP29_LEAFS].filelen / sizeof(dq1leaf_t);
+
+	outlumps[LUMP_LEAFBRUSHES].fileofs = ofs;
+	outlumps[LUMP_LEAFBRUSHES].filelen = q1->numbrushes * sizeof(int);
+	ofs += (outlumps[LUMP_LEAFBRUSHES].filelen + 3) & ~3;
+
+	outlumps[LUMP_BRUSHES].fileofs = ofs;
+	outlumps[LUMP_BRUSHES].filelen = q1->numbrushes * sizeof(dbrush_t);
+	ofs += (outlumps[LUMP_BRUSHES].filelen + 3) & ~3;
+
+	outlumps[LUMP_BRUSHSIDES].fileofs = ofs;
+	outlumps[LUMP_BRUSHSIDES].filelen = q1->numsides * sizeof(dqbrushside_t);
+	ofs += (outlumps[LUMP_BRUSHSIDES].filelen + 3) & ~3;
+
+	/* moved here, bigger: the lump converters fill the first part */
+	outlumps[LUMP_PLANES].fileofs = ofs;
+	outlumps[LUMP_PLANES].filelen = (numplanes * 2 + Q1_BOX_SIDES) * sizeof(dplane_t);
+	ofs += (outlumps[LUMP_PLANES].filelen + 3) & ~3;
+
+	outlumps[LUMP_LEAFS].fileofs = ofs;
+	outlumps[LUMP_LEAFS].filelen = (numleafs + q1->numdupleafs) * sizeof(dqleaf_t);
+	ofs += (outlumps[LUMP_LEAFS].filelen + 3) & ~3;
+
+	/* optech2: visibility in Quake II's layout (Mod_Q1Vis) */
+	if (Mod_Q1VisSize(lumps))
+	{
+		outlumps[LUMP_VISIBILITY].fileofs = ofs;
+		outlumps[LUMP_VISIBILITY].filelen = Mod_Q1VisSize(lumps);
+		ofs += (outlumps[LUMP_VISIBILITY].filelen + 3) & ~3;
+	}
+
+	free(q1);
+	return ofs;
+}
+
+static void
+Mod_Load2QBSP_IBSP29_Fix(const char *name, maptype_t maptype, const lump_t *lumps,
+	const dheader_t *outheader, const byte *inbuf, byte *outbuf)
+{
+	int num_texinfo, i, num_leafs;
+	dqbrushside_t *out_brushsides;
+	xtexinfo_t *out_texinfo;
+	dbrush_t *out_brushes;
+	int *out_leafbrushes;
+	dqleaf_t *out_leafs;
+
+	/* fix textures path */
+	num_texinfo = outheader->lumps[LUMP_TEXINFO].filelen / sizeof(xtexinfo_t);
+	out_texinfo = (xtexinfo_t *)(outbuf + outheader->lumps[LUMP_TEXINFO].fileofs);
+	num_leafs = lumps[LUMP_BSP29_LEAFS].filelen / sizeof(dq1leaf_t);
+	out_leafs = (dqleaf_t *)(outbuf + outheader->lumps[LUMP_LEAFS].fileofs);
+	out_brushes = (dbrush_t *)(outbuf + outheader->lumps[LUMP_BRUSHES].fileofs);
+	out_brushsides = (dqbrushside_t *)(outbuf + outheader->lumps[LUMP_BRUSHSIDES].fileofs);
+	out_leafbrushes = (int *)(outbuf + outheader->lumps[LUMP_LEAFBRUSHES].fileofs);
+
+	for (i = 0; i < num_texinfo; i++)
+	{
+		char texturename[80];
+
+		snprintf(texturename, sizeof(texturename), "%s%s", name,
+			out_texinfo[i].texture);
+		Q_strlcpy(out_texinfo[i].texture, texturename, sizeof(out_texinfo[i].texture));
+	}
+
+	/* lights is white only in quake 1, extend to rgb */
+	Mod_Load2QBSP_IBSP29_LIGHTING(outbuf, outheader, inbuf, lumps, sizeof(char), maptype,
+		LUMP_LIGHTING, LUMP_BSP29_LIGHTING);
+
+	/* optech2: real brushes from the BSP tree (see Mod_Q1Brushes) */
+	{
+		q1brushes_t *q1 = calloc(1, sizeof(*q1));
+		dplane_t *planes;
+		size_t numplanes, p;
+
+		if (!q1)
+		{
+			Com_Error(ERR_DROP, "%s: out of memory", __func__);
+			return;
+		}
+
+		/* flipped copies of the planes after the originals */
+		numplanes = lumps[LUMP_BSP29_PLANES].filelen / sizeof(dplane_t);
+		planes = (dplane_t *)(outbuf + outheader->lumps[LUMP_PLANES].fileofs);
+
+		for (p = 0; p < numplanes; p++)
+		{
+			dplane_t *flip = &planes[numplanes + p];
+
+			flip->normal[0] = -planes[p].normal[0];
+			flip->normal[1] = -planes[p].normal[1];
+			flip->normal[2] = -planes[p].normal[2];
+			flip->dist = -planes[p].dist;
+			/* a negative axial normal is not PLANE_X/Y/Z */
+			flip->type = (planes[p].type < 3) ? planes[p].type + 3 : planes[p].type;
+		}
+
+		/* the world's box, 8 units bigger: +x, +y, +z at the maxs, then
+		   -x, -y, -z at the mins (normals facing out) */
+		{
+			const dq1model_t *world = (const dq1model_t *)(inbuf + lumps[LUMP_BSP29_MODELS].fileofs);
+			dplane_t *box = &planes[numplanes * 2];
+			int axis;
+
+			for (axis = 0; axis < 3; axis++)
+			{
+				memset(&box[axis], 0, sizeof(box[axis]));
+				box[axis].normal[axis] = 1;
+				box[axis].dist = LittleFloat(world->maxs[axis]) + 8;
+				box[axis].type = axis;
+
+				memset(&box[axis + 3], 0, sizeof(box[axis + 3]));
+				box[axis + 3].normal[axis] = -1;
+				box[axis + 3].dist = -(LittleFloat(world->mins[axis]) - 8);
+				box[axis + 3].type = axis + 3;
+			}
+		}
+
+		/* no leaf has a brush until the walk gives it one */
+		for (i = 0; i < num_leafs; i++)
+		{
+			out_leafs[i].firstleafbrush = 0;
+			out_leafs[i].numleafbrushes = 0;
+		}
+
+		q1->outnodes = (dqnode_t *)(outbuf + outheader->lumps[LUMP_NODES].fileofs);
+		q1->outleafs = out_leafs;
+		q1->outbrushes = out_brushes;
+		q1->outsides = out_brushsides;
+		q1->outleafbrushes = out_leafbrushes;
+		Mod_Q1Brushes(q1, inbuf, lumps);
+
+		if (Mod_Q1VisSize(lumps))
+		{
+			Mod_Q1Vis(inbuf, lumps, outbuf + outheader->lumps[LUMP_VISIBILITY].fileofs,
+				out_leafs, num_leafs + q1->numdupleafs);
+		}
+
+		free(q1);
+	}
+}
+
+/* Quake 1 */
+static const rule_t idq1bsplumps[HEADER_LUMPS] = {
+	{LUMP_ENTITIES, sizeof(char), Mod_Load2QBSP_IBSP_Copy},
+	{LUMP_PLANES, sizeof(dplane_t), Mod_Load2QBSP_IBSP_PLANES},
+	{-1, 0, NULL}, /* Wall Textures */
+	{LUMP_VERTEXES, sizeof(dvertex_t), Mod_Load2QBSP_IBSP_VERTEXES},
+	{-1, 0, NULL}, /* Visability has different structure */
+	{LUMP_NODES, sizeof(dq1node_t), Mod_Load2QBSP_IBSP29_NODES},
+	{LUMP_TEXINFO, sizeof(dq1texinfo_t), Mod_Load2QBSP_IBSP29_TEXINFO},
+	{LUMP_FACES, sizeof(q1face_t), Mod_Load2QBSP_IBSP29_FACES},
+	{-1, 0, NULL}, /* LIGHTING has different structure */
+	{-1, 0, NULL}, /* clipnode_t */
+	{LUMP_LEAFS, sizeof(dq1leaf_t), Mod_Load2QBSP_IBSP29_LEAFS},
+	{LUMP_LEAFFACES, sizeof(short), Mod_Load2QBSP_IBSP_LEAFFACES},
+	{LUMP_EDGES, sizeof(dedge_t), Mod_Load2QBSP_IBSP_EDGES},
+	{LUMP_SURFEDGES, sizeof(int), Mod_Load2QBSP_IBSP_CopyLong},
+	{LUMP_MODELS, sizeof(dq1model_t), Mod_Load2QBSP_IBSP29_MODELS},
+};
+
 static maptype_t
 Mod_LoadGetRules(int ident, int version, const byte *inbuf, const lump_t *lumps,
 	size_t filesize, const rule_t **rules, int *numlumps, int *numrules)
@@ -2446,6 +3271,36 @@ Mod_LoadGetRules(int ident, int version, const byte *inbuf, const lump_t *lumps,
 			}
 
 			return map_quake2rr;
+		}
+		else if (version == BSPQ1VERSION)
+		{
+			/* optech2: Quake 1 maps only when asked for (cm_quake1maps 1);
+			   Hexen 2 and Half-Life stay out */
+			static const cvar_t *cm_quake1maps;
+
+			if (!cm_quake1maps)
+			{
+				cm_quake1maps = Cvar_Get("cm_quake1maps", "0", CVAR_ARCHIVE);
+			}
+
+			if (!cm_quake1maps->value)
+			{
+				Com_Printf("Quake 1 map: set cm_quake1maps 1 to load it\n");
+				*rules = NULL;
+				*numrules = *numlumps = 0;
+				return map_quake2rr;
+			}
+
+			if (lumps[LUMP_BSP29_MODELS].filelen % sizeof(dq1model_t) != 0)
+			{
+				*rules = NULL;
+				*numrules = *numlumps = 0;
+				return map_quake2rr;
+			}
+
+			*numrules = *numlumps = HEADER_Q1LUMPS;
+			*rules = idq1bsplumps;
+			return map_quake1;
 		}
 		else if (version == BSPQ3VERSION)
 		{
@@ -2589,6 +3444,14 @@ Mod_Load2QBSP(const char *name, byte *inbuf, size_t filesize, size_t *out_len,
 	version = LittleLong(((int *)inbuf)[1]);
 	inlumps = (int *)inbuf + 2; /* skip ident + version */
 
+	/* optech2: a Quake 1 map has no ident, only the version */
+	if (ident == BSPQ1VERSION)
+	{
+		version = ident;
+		ident = IDBSPHEADER;
+		inlumps = (int *)inbuf + 1;
+	}
+
 	for (s = 0; s < sizeof(lumpsmem) / sizeof(int); s++)
 	{
 		lumpsmem[s] = LittleLong(((int *)inlumps)[s]);
@@ -2632,6 +3495,12 @@ Mod_Load2QBSP(const char *name, byte *inbuf, size_t filesize, size_t *out_len,
 		}
 	}
 
+	if (detected_maptype == map_quake1)
+	{
+		result_size += Mod_Load2QBSP_IBSP29_AdditionalSize(inbuf, lumps);
+		result_size += Mod_Load2QBSP_AREAS_AdditionalSize(lumps);
+	}
+
 	if (detected_maptype == map_quake3)
 	{
 		result_size += Mod_Load2QBSP_AREAS_AdditionalSize(lumps);
@@ -2652,6 +3521,12 @@ Mod_Load2QBSP(const char *name, byte *inbuf, size_t filesize, size_t *out_len,
 	outheader->version = BSPVERSION;
 
 	ofs = Mod_Load2QBSPSizeByRules(rules, numrules, outheader, lumps);
+
+	if (detected_maptype == map_quake1)
+	{
+		ofs = Mod_Load2QBSP_IBSP29_SetLumps(ofs, inbuf, lumps, outheader->lumps);
+		ofs = Mod_Load2QBSP_AREAS_SetLumps(ofs, lumps, outheader->lumps);
+	}
 
 	if (detected_maptype == map_quake3)
 	{
@@ -2711,9 +3586,16 @@ Mod_Load2QBSP(const char *name, byte *inbuf, size_t filesize, size_t *out_len,
 			rules[s].pos, s);
 	}
 
-	if (!bspx_map)
+	/* optech2: Quake 1 maps set no-draw themselves (trigger faces) */
+	if (!bspx_map && (*maptype != map_quake1))
 	{
 		Mod_Load2QBSP_TEXINFO_NOBSPX(outbuf, outheader);
+	}
+
+	if (detected_maptype == map_quake1)
+	{
+		Mod_Load2QBSP_AREAS_Fix(name, *maptype, lumps, outheader, inbuf, outbuf);
+		Mod_Load2QBSP_IBSP29_Fix(name, *maptype, lumps, outheader, inbuf, outbuf);
 	}
 
 	if (detected_maptype == map_quake3)
