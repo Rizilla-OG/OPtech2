@@ -585,6 +585,7 @@ static const savefield_t savefields_level[] = {
 	{"instantitems", offsetof(level_locals_t, instantitems), sizeof(((level_locals_t *)0)->instantitems), SF_RAW},
 	{"hub_map", offsetof(level_locals_t, hub_map), sizeof(((level_locals_t *)0)->hub_map), SF_RAW},
 	{"no_grapple", offsetof(level_locals_t, no_grapple), sizeof(((level_locals_t *)0)->no_grapple), SF_RAW},
+	{"quake1", offsetof(level_locals_t, quake1), sizeof(((level_locals_t *)0)->quake1), SF_RAW},
 	{"health_bar_entities[0]", offsetof(level_locals_t, health_bar_entities[0]), sizeof(((level_locals_t *)0)->health_bar_entities[0]), SF_EDICT},
 	{"health_bar_entities[1]", offsetof(level_locals_t, health_bar_entities[1]), sizeof(((level_locals_t *)0)->health_bar_entities[1]), SF_EDICT},
 };

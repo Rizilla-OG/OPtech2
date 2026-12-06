@@ -3086,12 +3086,27 @@ Mod_Q1Entities(const byte *inbuf, const lump_t *lumps, char *out)
 		entlen++;
 	}
 
-	if (out)
+	/* the worldspawn says it's a Quake 1 map (the game moves players at
+	   Quake 1's speeds): the key goes right after its opening brace */
 	{
-		memcpy(out, entities, entlen);
-	}
+		static const char mark[] = "\n\"optech2_maptype\" \"quake1\"";
+		const char *brace = memchr(entities, '{', entlen);
+		size_t head = brace ? (size_t)(brace - entities) + 1 : 0;
 
-	total = entlen;
+		if (out)
+		{
+			memcpy(out, entities, head);
+
+			if (brace)
+			{
+				memcpy(out + head, mark, sizeof(mark) - 1);
+			}
+
+			memcpy(out + head + (brace ? sizeof(mark) - 1 : 0), entities + head, entlen - head);
+		}
+
+		total = entlen + (brace ? sizeof(mark) - 1 : 0);
+	}
 
 	cells = calloc(numleafs * Q1_AMBIENT_SOUNDS + 1, sizeof(*cells));
 	if (!cells)

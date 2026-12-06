@@ -1821,6 +1821,7 @@ SP_worldspawn(edict_t *ent)
 
 	/* optech2: re-release worldspawn keys */
 	level.instantitems = (st.instantitems > 0) || level.is_n64;
+	level.quake1 = st.optech2_maptype && !Q_stricmp(st.optech2_maptype, "quake1");
 	level.hub_map = st.hub_map ? true : false;
 	level.no_grapple = st.no_grapple ? true : false;
 
