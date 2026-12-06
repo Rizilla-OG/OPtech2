@@ -59,6 +59,8 @@
 static int windsound;
 
 void trigger_push_active(edict_t *self);
+void Q1_Trigger_Killed(edict_t *self, edict_t *inflictor, edict_t *attacker,
+	int damage, const vec3_t point);
 
 static void
 InitTrigger(edict_t *self)
@@ -121,6 +123,13 @@ multi_wait(edict_t *ent)
 	}
 
 	ent->nextthink = 0;
+
+	/* optech2: a shootable Quake 1 trigger can be shot again */
+	if (ent->die == Q1_Trigger_Killed)
+	{
+		ent->health = ent->max_health;
+		ent->takedamage = DAMAGE_YES;
+	}
 }
 
 /*
@@ -160,6 +169,21 @@ multi_trigger(edict_t *ent)
 		ent->nextthink = level.time + FRAMETIME;
 		ent->think = G_FreeEdict;
 	}
+}
+
+/* optech2: a Quake 1 trigger with "health" fires when shot */
+void
+Q1_Trigger_Killed(edict_t *self, edict_t *inflictor /* unused */, edict_t *attacker,
+	int damage /* unused */, const vec3_t point /* unused */)
+{
+	if (!self)
+	{
+		return;
+	}
+
+	self->takedamage = DAMAGE_NO;
+	self->activator = attacker;
+	multi_trigger(self);
 }
 
 void
@@ -318,6 +342,19 @@ SP_trigger_multiple(edict_t *ent)
 	{
 		ent->spawnflags &= ~SPAWNFLAG_TRIGGER_MONSTER;
 		ent->solid = SOLID_NOT;
+		ent->use = Use_Multi;
+	}
+
+	/* optech2: Quake 1's "health" makes it a shootable trigger: solid so
+	   shots hit it, no touch */
+	if (level.quake1 && (ent->health > 0))
+	{
+		ent->max_health = ent->health;
+		ent->takedamage = DAMAGE_YES;
+		ent->die = Q1_Trigger_Killed;
+		ent->touch = NULL;
+		ent->solid = SOLID_BSP;
+		ent->movetype = MOVETYPE_PUSH; /* damage sees a brush entity's box */
 		ent->use = Use_Multi;
 	}
 

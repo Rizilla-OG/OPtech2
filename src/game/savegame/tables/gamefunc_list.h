@@ -492,6 +492,7 @@ static const fnlist_entry_t fnentries_use[] =
 		{"Use_Boss3", (byte *)Use_Boss3},
 		{"Use_Item", (byte *)Use_Item},
 		{"Use_Multi", (byte *)Use_Multi},
+		{"Q1_Trigger_Killed", (byte *)Q1_Trigger_Killed},
 		{"Use_Plat", (byte *)Use_Plat},
 		{"Use_Plat2", (byte *)Use_Plat2},
 		{"Use_Target_Help", (byte *)Use_Target_Help},

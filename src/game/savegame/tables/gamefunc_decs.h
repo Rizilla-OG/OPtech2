@@ -443,6 +443,7 @@ extern void Use_Areaportal(edict_t *, edict_t *, edict_t *);
 extern void Use_Boss3(edict_t *, edict_t *, edict_t *);
 extern void Use_Item(edict_t *, edict_t *, edict_t *);
 extern void Use_Multi(edict_t *, edict_t *, edict_t *);
+extern void Q1_Trigger_Killed(edict_t *, edict_t *, edict_t *, int, const vec3_t);
 extern void Use_Plat(edict_t *, edict_t *, edict_t *);
 extern void Use_Plat2(edict_t *, edict_t *, edict_t *);
 extern void Use_Target_Help(edict_t *, edict_t *, edict_t *);
