@@ -3703,6 +3703,13 @@ SP_func_train(edict_t *self)
 		return;
 	}
 
+	/* optech2: Quake 1's trains have no spawnflags; the bits Quake II reads
+	   (start on, use origin) would start them early or misplace them */
+	if (level.quake1)
+	{
+		self->spawnflags &= ~255;
+	}
+
 	self->movetype = MOVETYPE_PUSH;
 
 	VectorClear(self->s.angles);
