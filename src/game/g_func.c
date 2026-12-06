@@ -4074,6 +4074,25 @@ SP_func_door_secret(edict_t *ent)
 		return;
 	}
 
+	/* optech2: Quake 1's flags: 1 open once (stays open), 2 and 4 as here,
+	   8 never shootable, 16 shootable even with a targetname (Quake II's 1) */
+	if (level.quake1)
+	{
+		int quake1_flags = ent->spawnflags;
+
+		ent->spawnflags &= ~(SECRET_ALWAYS_SHOOT | 8 | 16);
+
+		if (quake1_flags & 16)
+		{
+			ent->spawnflags |= SECRET_ALWAYS_SHOOT;
+		}
+
+		if (quake1_flags & 1)
+		{
+			ent->wait = -1;
+		}
+	}
+
 	ent->moveinfo.sound_start = gi.soundindex("doors/dr1_strt.wav");
 	ent->moveinfo.sound_middle = gi.soundindex("doors/dr1_mid.wav");
 	ent->moveinfo.sound_end = gi.soundindex("doors/dr1_end.wav");
