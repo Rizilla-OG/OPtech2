@@ -4257,6 +4257,17 @@ SP_func_door_secret(edict_t *ent)
 
 	length = fabs(DotProduct(forward, ent->size));
 
+	/* optech2: Quake 1's t_width/t_length set the two move distances */
+	if (level.quake1 && st.t_width)
+	{
+		width = st.t_width;
+	}
+
+	if (level.quake1 && st.t_length)
+	{
+		length = st.t_length;
+	}
+
 	if (ent->spawnflags & SECRET_1ST_DOWN)
 	{
 		VectorMA(ent->s.origin, -1 * width, up, ent->pos1);

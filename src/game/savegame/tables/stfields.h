@@ -79,6 +79,8 @@
 	{"loop_count", STOFS(loop_count), F_INT},
 	{"instantitems", STOFS(instantitems), F_INT},
 	{"optech2_maptype", STOFS(optech2_maptype), F_LRAWSTRING},
+	{"t_width", STOFS(t_width), F_FLOAT},
+	{"t_length", STOFS(t_length), F_FLOAT},
 	{"hub_map", STOFS(hub_map), F_INT},
 	{"no_grapple", STOFS(no_grapple), F_INT},
 	{"mapversion", 0, F_IGNORE}, /* the map compiler's version stamp */
