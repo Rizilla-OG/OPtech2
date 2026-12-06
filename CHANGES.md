@@ -9,7 +9,7 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-06
 
-- **Quake 1 maps, opt-in.** `cm_quake1maps 1` loads Quake 1 maps (BSP29, the 1996 game and the Quake re-release) with Quake II gameplay; off by default, so other maps are untouched. Their worldspawn `fog` now uses Quake 1's density scale (it was read as Anachronox's, 200 times too dense: re-release Quake maps showed nothing but fog).
+- **Quake 1 maps, opt-in.** `cm_quake1maps 1` loads Quake 1 maps (BSP29, the 1996 game and the Quake re-release) with Quake II gameplay; off by default, so other maps are untouched. Quake 1 maps have no brushes, so each solid or liquid leaf is turned into one (the space the map's BSP tree cuts out for it, boxed to the world's bounds): players, monsters, physics and the navigation mesh collide with the world (the old converter's stand-in brushes left you stuck in place). Their worldspawn `fog` now uses Quake 1's density scale (it was read as Anachronox's, 200 times too dense: re-release Quake maps showed nothing but fog).
 
 - **Quake 64 movement in our game.** On Quake 64 maps in single player you can't crouch, as on the N64 and in the re-release (a hint says so the first few times you try). Our game now sends the re-release's N64 movement flag, so the client's prediction matches.
 - **Smooth cut scene cameras.** Our game's target_camera (the Quake 64 intro flyby) now moves every server frame instead of every 0.1 s, and the client interpolates a frozen player's view between server frames instead of snapping to the newest one.
