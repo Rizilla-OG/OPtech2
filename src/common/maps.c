@@ -3026,6 +3026,182 @@ Mod_Q1Vis(const byte *inbuf, const lump_t *lumps, byte *outvis, dqleaf_t *outlea
 	free(row);
 }
 
+/*
+ * optech2: Quake 1's area sounds. Each Quake 1 leaf has a level (0-255) for
+ * water and sky sounds, and its client played them by the leaf the player
+ * stood in. Here they become looping target_speakers added to the map's
+ * entities: the leafs are grouped on a grid, each cell gets a speaker at the
+ * middle of its loud leafs with the loudest level, and the loudest cells are
+ * kept. Quake II mixes looping speakers of one sound into one channel.
+ */
+#define Q1_AMBIENT_CELL 384
+#define Q1_AMBIENT_MIN_LEVEL 32
+#define Q1_AMBIENT_MAX_SPEAKERS 128 /* of each sound */
+#define Q1_AMBIENT_SOUNDS 2
+
+static const char *const q1_ambient_noises[Q1_AMBIENT_SOUNDS] = {
+	"ambience/water1.wav", "ambience/wind2.wav"};
+
+typedef struct
+{
+	int key; /* sound and grid cell, for sorting */
+	int level;
+	float origin[3];
+	int count;
+} q1ambient_t;
+
+static int
+Mod_Q1AmbientByKey(const void *a, const void *b)
+{
+	return ((const q1ambient_t *)a)->key - ((const q1ambient_t *)b)->key;
+}
+
+static int
+Mod_Q1AmbientByLevel(const void *a, const void *b)
+{
+	const q1ambient_t *first = a, *second = b;
+
+	if ((first->key >> 24) != (second->key >> 24))
+	{
+		return (first->key >> 24) - (second->key >> 24);
+	}
+
+	return second->level - first->level;
+}
+
+/* the map's entities with the speakers added; returns the length with the
+   closing 0, and writes only when out is given */
+static size_t
+Mod_Q1Entities(const byte *inbuf, const lump_t *lumps, char *out)
+{
+	const dq1leaf_t *leafs = (const dq1leaf_t *)(inbuf + lumps[LUMP_BSP29_LEAFS].fileofs);
+	size_t numleafs = lumps[LUMP_BSP29_LEAFS].filelen / sizeof(dq1leaf_t);
+	const char *entities = (const char *)(inbuf + lumps[LUMP_BSP29_ENTITIES].fileofs);
+	size_t entlen = 0, total, i, numcells = 0, merged = 0;
+	q1ambient_t *cells;
+	int kept[Q1_AMBIENT_SOUNDS] = {0};
+
+	while ((entlen < lumps[LUMP_BSP29_ENTITIES].filelen) && entities[entlen])
+	{
+		entlen++;
+	}
+
+	if (out)
+	{
+		memcpy(out, entities, entlen);
+	}
+
+	total = entlen;
+
+	cells = calloc(numleafs * Q1_AMBIENT_SOUNDS + 1, sizeof(*cells));
+	if (!cells)
+	{
+		if (out)
+		{
+			out[total] = 0;
+		}
+
+		return total + 1;
+	}
+
+	/* leaf 0 is the outside */
+	for (i = 1; i < numleafs; i++)
+	{
+		const byte levels[Q1_AMBIENT_SOUNDS] = {leafs[i].sndwater, leafs[i].sndsky};
+		int sound, axis, cell[3];
+
+		for (sound = 0; sound < Q1_AMBIENT_SOUNDS; sound++)
+		{
+			q1ambient_t *entry;
+
+			if (levels[sound] < Q1_AMBIENT_MIN_LEVEL)
+			{
+				continue;
+			}
+
+			entry = &cells[numcells++];
+
+			for (axis = 0; axis < 3; axis++)
+			{
+				entry->origin[axis] = (LittleShort(leafs[i].mins[axis]) +
+										  LittleShort(leafs[i].maxs[axis])) *
+									  0.5f;
+				cell[axis] = (int)floorf(entry->origin[axis] / Q1_AMBIENT_CELL) + 128;
+				cell[axis] = Q_clamp(cell[axis], 0, 255);
+			}
+
+			entry->key = (sound << 24) | (cell[0] << 16) | (cell[1] << 8) | cell[2];
+			entry->level = levels[sound];
+			entry->count = 1;
+		}
+	}
+
+	/* one entry per cell: the middle of its leafs, the loudest level */
+	qsort(cells, numcells, sizeof(*cells), Mod_Q1AmbientByKey);
+
+	for (i = 0; i < numcells; i++)
+	{
+		if (merged && (cells[merged - 1].key == cells[i].key))
+		{
+			q1ambient_t *cell = &cells[merged - 1];
+
+			VectorAdd(cell->origin, cells[i].origin, cell->origin);
+			cell->level = Q_max(cell->level, cells[i].level);
+			cell->count++;
+			continue;
+		}
+
+		cells[merged++] = cells[i];
+	}
+
+	qsort(cells, merged, sizeof(*cells), Mod_Q1AmbientByLevel);
+
+	for (i = 0; i < merged; i++)
+	{
+		const q1ambient_t *cell = &cells[i];
+		int sound = cell->key >> 24;
+		char block[256];
+		int len;
+
+		if (kept[sound] >= Q1_AMBIENT_MAX_SPEAKERS)
+		{
+			continue;
+		}
+
+		kept[sound]++;
+
+		/* Quake 1 played them at up to 0.3 of full volume */
+		len = snprintf(block, sizeof(block),
+			"{\n\"classname\" \"target_speaker\"\n\"noise\" \"%s\"\n"
+			"\"origin\" \"%.0f %.0f %.0f\"\n\"spawnflags\" \"1\"\n"
+			"\"volume\" \"%.2f\"\n\"attenuation\" \"3\"\n}\n",
+			q1_ambient_noises[sound],
+			cell->origin[0] / cell->count, cell->origin[1] / cell->count,
+			cell->origin[2] / cell->count, 0.3f * cell->level / 255.0f);
+
+		if ((len <= 0) || (len >= (int)sizeof(block)))
+		{
+			continue;
+		}
+
+		if (out)
+		{
+			memcpy(out + total, block, len);
+		}
+
+		total += len;
+	}
+
+	free(cells);
+
+	if (out)
+	{
+		out[total] = 0;
+	}
+
+	return total + 1;
+}
+
 static size_t
 Mod_Load2QBSP_IBSP29_AdditionalSize(const byte *inbuf, const lump_t *lumps)
 {
@@ -3034,6 +3210,7 @@ Mod_Load2QBSP_IBSP29_AdditionalSize(const byte *inbuf, const lump_t *lumps)
 
 	/* lights is white only in quake 1, extend to rgb */
 	result_size = (lumps[LUMP_BSP29_LIGHTING].filelen * 3 + 3) & ~3;
+	result_size += (Mod_Q1Entities(inbuf, lumps, NULL) + 3) & ~3;
 
 	q1 = Mod_Q1CountBrushes(inbuf, lumps);
 	if (!q1)
@@ -3068,6 +3245,11 @@ Mod_Load2QBSP_IBSP29_SetLumps(size_t ofs, const byte *inbuf, const lump_t *lumps
 	outlumps[LUMP_LIGHTING].filelen =
 		(lumps[LUMP_BSP29_LIGHTING].filelen * 3 + 3) & ~3;
 	ofs += outlumps[LUMP_LIGHTING].filelen;
+
+	/* optech2: the entities, with the area sounds */
+	outlumps[LUMP_ENTITIES].fileofs = ofs;
+	outlumps[LUMP_ENTITIES].filelen = Mod_Q1Entities(inbuf, lumps, NULL);
+	ofs += (outlumps[LUMP_ENTITIES].filelen + 3) & ~3;
 
 	q1 = Mod_Q1CountBrushes(inbuf, lumps);
 	if (!q1)
@@ -3130,6 +3312,9 @@ Mod_Load2QBSP_IBSP29_Fix(const char *name, maptype_t maptype, const lump_t *lump
 	out_brushes = (dbrush_t *)(outbuf + outheader->lumps[LUMP_BRUSHES].fileofs);
 	out_brushsides = (dqbrushside_t *)(outbuf + outheader->lumps[LUMP_BRUSHSIDES].fileofs);
 	out_leafbrushes = (int *)(outbuf + outheader->lumps[LUMP_LEAFBRUSHES].fileofs);
+
+	/* optech2: the entities, with the area sounds */
+	Mod_Q1Entities(inbuf, lumps, (char *)(outbuf + outheader->lumps[LUMP_ENTITIES].fileofs));
 
 	for (i = 0; i < num_texinfo; i++)
 	{
@@ -3219,7 +3404,7 @@ Mod_Load2QBSP_IBSP29_Fix(const char *name, maptype_t maptype, const lump_t *lump
 
 /* Quake 1 */
 static const rule_t idq1bsplumps[HEADER_LUMPS] = {
-	{LUMP_ENTITIES, sizeof(char), Mod_Load2QBSP_IBSP_Copy},
+	{-1, 0, NULL}, /* optech2: entities, with the area sounds added (Mod_Q1Entities) */
 	{LUMP_PLANES, sizeof(dplane_t), Mod_Load2QBSP_IBSP_PLANES},
 	{-1, 0, NULL}, /* Wall Textures */
 	{LUMP_VERTEXES, sizeof(dvertex_t), Mod_Load2QBSP_IBSP_VERTEXES},
