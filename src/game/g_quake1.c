@@ -23,7 +23,7 @@
  * gameplay (the engine loads them with cm_quake1maps 1). Items and monsters
  * with other names are mapped by data (defs/<folder>.items and .monsters);
  * these are the ones that need code: level changes, secrets, fake walls,
- * spike traps, ambient sounds and the start map's gates.
+ * spike traps, ambient sounds, runes and the start map's gates.
  *
  * =======================================================================
  */
@@ -385,25 +385,188 @@ SP_item_weapon(edict_t *self)
 	SpawnItem(self, item);
 }
 
-/* the start map: the gate to the end opens once all four runes are found,
-   which doesn't happen here, so it stays a wall; episode gates appear only
-   after an episode is done, so they never do */
+/* Quake 1's runes are bits 1, 2, 4 and 8 of its server flags, one per
+   episode, kept from map to map and cleared by a new game. Quake II's
+   game.serverflags does the same with its cross-level bits (saved too). */
+#define Q1_RUNES (SFL_CROSS_TRIGGER_1 | SFL_CROSS_TRIGGER_2 | SFL_CROSS_TRIGGER_3 | SFL_CROSS_TRIGGER_4)
+
+/* the start map: the gate to the end is a wall until all four runes */
 void
 SP_func_bossgate(edict_t *self)
 {
+	if (!self)
+	{
+		return;
+	}
+
+	if ((game.serverflags & Q1_RUNES) == Q1_RUNES)
+	{
+		G_FreeEdict(self);
+		return;
+	}
+
+	SP_func_wall(self);
+}
+
+/* the start map: a wall across an episode's way in once its rune is held,
+   so a finished episode can't be played again */
+void
+SP_func_episodegate(edict_t *self)
+{
+	if (!self)
+	{
+		return;
+	}
+
+	if (!(game.serverflags & self->spawnflags & Q1_RUNES))
+	{
+		G_FreeEdict(self);
+		return;
+	}
+
+	SP_func_wall(self);
+}
+
+/* back on the start map after an episode: start at this spot instead
+   (the map's info_player_start comes first in the map, so it's renamed) */
+void
+SP_info_player_start2(edict_t *self)
+{
+	edict_t *start = NULL;
+
+	if (!self)
+	{
+		return;
+	}
+
+	if (!(game.serverflags & Q1_RUNES))
+	{
+		G_FreeEdict(self);
+		return;
+	}
+
+	while ((start = G_Find(start, FOFS(classname), "info_player_start")) != NULL)
+	{
+		if (!start->targetname)
+		{
+			start->targetname = "q1_start1";
+		}
+	}
+
+	self->classname = "info_player_start";
+	self->targetname = NULL;
+}
+
+/* a rune: its spawnflags say which episode */
+void
+q1_sigil_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
+	const csurface_t *surf /* unused */)
+{
+	if (!self || !other || !other->client || (other->health <= 0))
+	{
+		return;
+	}
+
+	game.serverflags |= self->spawnflags & Q1_RUNES;
+
+	gi.centerprintf(other, "You got the rune!");
+	gi.sound(other, CHAN_ITEM, gi.soundindex("misc/runekey.wav"), 1, ATTN_NORM, 0);
+
+	/* a flash as for any pickup */
+	other->client->bonus_alpha = 0.25;
+
+	self->touch = NULL;
+	self->solid = SOLID_NOT;
+	self->s.modelindex = 0;
+	gi.linkentity(self);
+
+	G_UseTargets(self, other);
+	G_FreeEdict(self);
+}
+
+void
+SP_item_sigil(edict_t *self)
+{
+	static const char *const models[] = {
+		"progs/end1.mdl", "progs/end2.mdl", "progs/end3.mdl", "progs/end4.mdl"};
+	int rune;
+
+	if (!self)
+	{
+		return;
+	}
+
+	self->spawnflags &= Q1_RUNES;
+
+	if (!self->spawnflags)
+	{
+		gi.dprintf("item_sigil with no episode at %s\n", vtos(self->s.origin));
+		G_FreeEdict(self);
+		return;
+	}
+
+	/* its model: the lowest episode it gives */
+	for (rune = 0; !(self->spawnflags & (1 << rune)); rune++)
+	{
+	}
+
+	self->s.modelindex = gi.modelindex(models[rune]);
+	self->s.effects |= EF_ROTATE;
+	self->solid = SOLID_TRIGGER;
+	self->movetype = MOVETYPE_NONE;
+	VectorSet(self->mins, -16, -16, -24);
+	VectorSet(self->maxs, 16, 16, 32);
+	self->touch = q1_sigil_touch;
+	gi.soundindex("misc/runekey.wav");
+	gi.linkentity(self);
+}
+
+/* Chthon (e1m7) isn't in yet: taking the rune wakes him, and his death
+   opens the way out. Until he is, his stand-in opens it a few seconds after
+   he's woken. */
+void
+q1_boss_think(edict_t *self)
+{
 	if (self)
 	{
-		SP_func_wall(self);
+		G_UseTargets(self, self->activator);
+		G_FreeEdict(self);
 	}
 }
 
 void
-SP_func_episodegate(edict_t *self)
+q1_boss_use(edict_t *self, edict_t *other /* unused */, edict_t *activator)
 {
-	if (self)
+	if (!self)
+	{
+		return;
+	}
+
+	self->activator = activator;
+	self->use = NULL;
+	self->think = q1_boss_think;
+	self->nextthink = level.time + 3;
+}
+
+void
+SP_monster_boss(edict_t *self)
+{
+	if (!self)
+	{
+		return;
+	}
+
+	if (deathmatch->value)
 	{
 		G_FreeEdict(self);
+		return;
 	}
+
+	self->solid = SOLID_NOT;
+	self->movetype = MOVETYPE_NONE;
+	self->svflags |= SVF_NOCLIENT;
+	self->use = q1_boss_use;
+	gi.linkentity(self);
 }
 
 /* a smaller barrel */

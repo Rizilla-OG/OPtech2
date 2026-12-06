@@ -542,6 +542,9 @@ extern void q1_changelevel_touch(edict_t *, edict_t *, const cplane_t *, const c
 extern void q1_secret_touch(edict_t *, edict_t *, const cplane_t *, const csurface_t *);
 extern void q1_setskill_touch(edict_t *, edict_t *, const cplane_t *, const csurface_t *);
 extern void q1_spikeshooter_use(edict_t *, edict_t *, edict_t *);
+extern void q1_sigil_touch(edict_t *, edict_t *, const cplane_t *, const csurface_t *);
+extern void q1_boss_think(edict_t *);
+extern void q1_boss_use(edict_t *, edict_t *, edict_t *);
 extern void use_target_soundfx(edict_t *, edict_t *, edict_t *);
 extern void use_target_spawner(edict_t *, edict_t *, edict_t *);
 extern void use_target_splash(edict_t *, edict_t *, edict_t *);

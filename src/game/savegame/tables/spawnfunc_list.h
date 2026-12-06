@@ -413,11 +413,11 @@
 	{"func_episodegate", SP_func_episodegate}, /* optech2: Quake 1 (g_quake1.c) */
 	{"misc_explobox2", SP_misc_explobox2}, /* optech2: Quake 1 (g_quake1.c) */
 	{"air_bubbles", SP_q1_unused}, /* optech2: Quake 1 (g_quake1.c) */
-	{"item_sigil", SP_q1_unused}, /* optech2: Quake 1 (g_quake1.c) */
-	{"info_player_start2", SP_q1_unused}, /* optech2: Quake 1 (g_quake1.c) */
+	{"item_sigil", SP_item_sigil}, /* optech2: Quake 1 (g_quake1.c) */
+	{"info_player_start2", SP_info_player_start2}, /* optech2: Quake 1 (g_quake1.c) */
 	{"event_lightning", SP_q1_unused}, /* optech2: Quake 1 (g_quake1.c) */
 	{"misc_fireball", SP_q1_unused}, /* optech2: Quake 1 (g_quake1.c) */
-	{"monster_boss", SP_q1_unused}, /* optech2: Quake 1 (g_quake1.c) */
+	{"monster_boss", SP_monster_boss}, /* optech2: Quake 1 (g_quake1.c) */
 	{"monster_oldone", SP_q1_unused}, /* optech2: Quake 1 (g_quake1.c) */
 	{"target_sky", SP_target_sky},
 	{"target_soundfx", SP_target_soundfx},
