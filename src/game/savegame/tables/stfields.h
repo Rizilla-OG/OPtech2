@@ -71,3 +71,13 @@
 	{"mins", STOFS(box_mins), F_VECTOR},
 	{"maxs", STOFS(box_maxs), F_VECTOR},
 	{"weight", STOFS(weight), F_INT},
+	/* optech2: re-release keys (Call of the Machine and others) */
+	{"power_armor_type", STOFS(power_armor_type), F_INT},
+	{"power_armor_power", STOFS(power_armor_power), F_INT},
+	{"monster_slots", STOFS(monster_slots), F_INT},
+	{"reinforcements", STOFS(reinforcements), F_LRAWSTRING},
+	{"loop_count", STOFS(loop_count), F_INT},
+	{"instantitems", STOFS(instantitems), F_INT},
+	{"hub_map", STOFS(hub_map), F_INT},
+	{"no_grapple", STOFS(no_grapple), F_INT},
+	{"mapversion", 0, F_IGNORE}, /* the map compiler's version stamp */

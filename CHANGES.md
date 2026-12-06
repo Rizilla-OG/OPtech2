@@ -9,6 +9,20 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-06
 
+- **Call of the Machine map keys.** Our game now reads the re-release keys its maps use. `power_armor_type` and
+  `power_armor_power` give any monster a power screen or shield, or take it away (17 maps). `reinforcements` and
+  `monster_slots` set what a medic commander or carrier summons and how much: mgu4m3's carrier sends stalkers, its
+  commanders laser and hyperblaster soldiers. Each summon picks from the list as the re-release does, and each
+  monster uses its strength's worth of slots. Without the keys they summon the classic way.
+- **More re-release keys and the legacy head.** `item_legacy_head` (+5 maximum health, mgu3secret) spawns. Worldspawn
+  `instantitems` uses powerups on pickup (always on the Quake II 64 maps), `loop_count` is passed to the client,
+  `no_grapple` keeps the CTF grapple away, and `hub_map` and `mapversion` are read. A `trigger_relay` with
+  `crosslevel_flags` waits for those unit flags. Lights' `mangle` key no longer prints a warning.
+- **Lua: monster power armor.** `game.entity` gives monsters' `power_armor` (`"none"`, `"screen"`, `"shield"`) and
+  `power_armor_power`.
+- **Spawn keys no longer leak.** A Lua `game.spawn` with keys, then a monster summoned later, could hand those keys
+  to the new monster; monsters spawned during play start from no keys now.
+- **Spawn check baseline.** 123 re-release warnings gone; 37 left, nearly all in the dev maps in `old/` and `test/`.
 - **Spawn check.** A new check (`spawns`, `tests/maps/spawn_check.py`) loads every stock map of the classic and
   re-release data on the dedicated server, about 330 in 15 seconds. Each must load and spawn, and its "no spawn
   function" and "is not a field" warnings must match the saved list in `tests/maps/spawn_baseline.json`. A new

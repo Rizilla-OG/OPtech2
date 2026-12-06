@@ -424,6 +424,13 @@ CarrierSpawn(edict_t *self)
 {
 	vec3_t f, r, offset, startpoint, spawnpoint;
 	int mytime;
+	/* optech2: a map's reinforcements list (re-release) instead of flyers and a kamikaze */
+	reinforcement_t entries[16];
+	const char *classname;
+	vec_t *spawn_mins = flyer_mins;
+	vec_t *spawn_maxs = flyer_maxs;
+	int strength = 1;
+	qboolean listed;
 
 	if (!self)
 	{
@@ -438,21 +445,42 @@ CarrierSpawn(edict_t *self)
 	/* the +0.1 is because level.time is sometimes a little low */
 	mytime = (int)((level.time + 0.1 - self->timestamp) / 0.5);
 
-	if (FindSpawnPoint(startpoint, flyer_mins, flyer_maxs, spawnpoint, 32))
+	listed = (self->monsterinfo.reinforcements != NULL);
+
+	if (listed)
+	{
+		int num_entries, index;
+
+		if (!M_PickReinforcements(self, 1))
+		{
+			return; /* nothing fits the slots left */
+		}
+
+		num_entries = M_ParseReinforcements(self->monsterinfo.reinforcements, entries, 16);
+		index = self->monsterinfo.chosen_reinforcements[0];
+
+		if ((index < 0) || (index >= num_entries))
+		{
+			return;
+		}
+
+		classname = entries[index].classname;
+		strength = entries[index].strength;
+		spawn_mins = self->monsterinfo.chosen_reinforcement_mins[0];
+		spawn_maxs = self->monsterinfo.chosen_reinforcement_maxs[0];
+	}
+	else
+	{
+		/* the second flier should be a kamikaze flyer */
+		classname = (mytime != 2) ? "monster_flyer" : "monster_kamikaze";
+	}
+
+	if (FindSpawnPoint(startpoint, spawn_mins, spawn_maxs, spawnpoint, 32))
 	{
 		edict_t *ent;
 
-		/* the second flier should be a kamikaze flyer */
-		if (mytime != 2)
-		{
-			ent = CreateFlyMonster(spawnpoint, self->s.angles,
-				flyer_mins, flyer_maxs, "monster_flyer");
-		}
-		else
-		{
-			ent = CreateFlyMonster(spawnpoint, self->s.angles,
-				flyer_mins, flyer_maxs, "monster_kamikaze");
-		}
+		ent = CreateFlyMonster(spawnpoint, self->s.angles,
+			spawn_mins, spawn_maxs, classname);
 
 		if (!ent)
 		{
@@ -461,7 +489,7 @@ CarrierSpawn(edict_t *self)
 
 		gi.sound(self, CHAN_BODY, sound_spawn, 1, ATTN_NONE, 0);
 
-		self->monsterinfo.monster_slots--;
+		self->monsterinfo.monster_slots -= strength;
 
 		ent->nextthink = level.time;
 		ent->think(ent);
@@ -475,7 +503,11 @@ CarrierSpawn(edict_t *self)
 			ent->enemy = self->enemy;
 			FoundTarget(ent);
 
-			if (mytime == 1)
+			if (listed)
+			{
+				/* listed monsters attack their own way */
+			}
+			else if (mytime == 1)
 			{
 				ent->monsterinfo.lefty = 0;
 				ent->monsterinfo.attack_state = AS_SLIDING;
@@ -1538,4 +1570,6 @@ SP_monster_carrier(edict_t *self)
 			self->monsterinfo.monster_slots = 6;
 			break;
 	}
+
+	M_SetupReinforcementKeys(self); /* optech2: the map's monster_slots and reinforcements */
 }

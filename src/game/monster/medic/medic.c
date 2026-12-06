@@ -1335,6 +1335,56 @@ medic_start_spawn(edict_t *self)
 	self->monsterinfo.nextframe = FRAME_attack48;
 }
 
+/* optech2: how many the summon spawns: the map's reinforcements list picked its own;
+   the classic choice gives 1, 3 or 5 by summon strength */
+static int
+medic_num_summoned(const edict_t *self, int summonStr)
+{
+	if (self->monsterinfo.reinforcements)
+	{
+		return self->monsterinfo.num_chosen_reinforcements;
+	}
+
+	if (summonStr)
+	{
+		return (summonStr - 1) + (summonStr % 2);
+	}
+
+	return 1;
+}
+
+/* optech2: what summon slot `count` spawns, its box and strength: from the map's
+   reinforcements list, or the classic table by summon strength */
+static const char *
+medic_slot(edict_t *self, int summonStr, int count, vec_t **mins, vec_t **maxs, int *strength)
+{
+	static reinforcement_t entries[16];
+	int index, num_entries;
+
+	if (!self->monsterinfo.reinforcements)
+	{
+		index = summonStr - (count + (count % 2)); /* 0, 2, 2, 4, 4 */
+		index = Q_max(0, Q_min(index, (int)ARRLEN(reinforcements) - 1));
+		*mins = reinforcement_mins[index];
+		*maxs = reinforcement_maxs[index];
+		*strength = index;
+		return reinforcements[index];
+	}
+
+	num_entries = M_ParseReinforcements(self->monsterinfo.reinforcements, entries, 16);
+	index = self->monsterinfo.chosen_reinforcements[count];
+
+	if ((index < 0) || (index >= num_entries))
+	{
+		index = 0;
+	}
+
+	*mins = self->monsterinfo.chosen_reinforcement_mins[count];
+	*maxs = self->monsterinfo.chosen_reinforcement_maxs[count];
+	*strength = entries[index].strength;
+	return entries[index].classname;
+}
+
 static void
 medic_determine_spawn(edict_t *self)
 {
@@ -1342,9 +1392,10 @@ medic_determine_spawn(edict_t *self)
 	float lucky;
 	int summonStr;
 	int count;
-	int inc;
 	int num_summoned; /* should be 1, 3, or 5 */
 	int num_success = 0;
+	vec_t *slot_mins, *slot_maxs;
+	int slot_strength;
 
 	lucky = random();
 	summonStr = skill->value;
@@ -1387,29 +1438,28 @@ medic_determine_spawn(edict_t *self)
 	self->plat2flags = summonStr;
 	AngleVectors(self->s.angles, f, r, NULL);
 
+	/* optech2: a map's reinforcements list: pick from it, as the re-release */
+	if (self->monsterinfo.reinforcements)
+	{
+		M_PickReinforcements(self, 0);
+	}
+
 	/* this yields either 1, 3, or 5 */
-	if (summonStr)
-	{
-		num_summoned = (summonStr - 1) + (summonStr % 2);
-	}
-	else
-	{
-		num_summoned = 1;
-	}
+	num_summoned = medic_num_summoned(self, summonStr);
 
 	for (count = 0; count < num_summoned; count++)
 	{
-		inc = count + (count % 2); /* 0, 2, 2, 4, 4 */
+		medic_slot(self, summonStr, count, &slot_mins, &slot_maxs, &slot_strength);
 		VectorCopy(reinforcement_position[count], offset);
 
 		M_ProjectFlashSource(self, offset, f, r, startpoint);
 		startpoint[2] += 10;
 
-		if (FindSpawnPoint(startpoint, reinforcement_mins[summonStr - inc],
-				reinforcement_maxs[summonStr - inc], spawnpoint, 32))
+		if (FindSpawnPoint(startpoint, slot_mins,
+				slot_maxs, spawnpoint, 32))
 		{
-			if (CheckGroundSpawnPoint(spawnpoint, reinforcement_mins[summonStr - inc],
-					reinforcement_maxs[summonStr - inc], 256, -1))
+			if (CheckGroundSpawnPoint(spawnpoint, slot_mins,
+					slot_maxs, 256, -1))
 			{
 				num_success++;
 				/* we found a spot, we're done here */
@@ -1422,7 +1472,7 @@ medic_determine_spawn(edict_t *self)
 	{
 		for (count = 0; count < num_summoned; count++)
 		{
-			inc = count + (count % 2); /* 0, 2, 2, 4, 4 */
+			medic_slot(self, summonStr, count, &slot_mins, &slot_maxs, &slot_strength);
 			VectorCopy(reinforcement_position[count], offset);
 
 			/* check behind */
@@ -1432,11 +1482,11 @@ medic_determine_spawn(edict_t *self)
 			/* a little off the ground */
 			startpoint[2] += 10;
 
-			if (FindSpawnPoint(startpoint, reinforcement_mins[summonStr - inc],
-					reinforcement_maxs[summonStr - inc], spawnpoint, 32))
+			if (FindSpawnPoint(startpoint, slot_mins,
+					slot_maxs, spawnpoint, 32))
 			{
-				if (CheckGroundSpawnPoint(spawnpoint, reinforcement_mins[summonStr - inc],
-						reinforcement_maxs[summonStr - inc], 256, -1))
+				if (CheckGroundSpawnPoint(spawnpoint, slot_mins,
+						slot_maxs, 256, -1))
 				{
 					num_success++;
 					/* we found a spot, we're done here */
@@ -1471,6 +1521,8 @@ medic_spawngrows(edict_t *self)
 	int count;
 	int num_summoned; /* should be 1, 3, or 5 */
 	int num_success = 0;
+	vec_t *slot_mins, *slot_maxs;
+	int slot_strength;
 
 	if (!self)
 	{
@@ -1498,35 +1550,26 @@ medic_spawngrows(edict_t *self)
 	summonStr = self->plat2flags;
 	AngleVectors(self->s.angles, f, r, NULL);
 
-	if (summonStr)
-	{
-		num_summoned = (summonStr - 1) + (summonStr % 2);
-	}
-	else
-	{
-		num_summoned = 1;
-	}
+	num_summoned = medic_num_summoned(self, summonStr);
 
 	for (count = 0; count < num_summoned; count++)
 	{
-		int inc;
-
-		inc = count + (count % 2); /* 0, 2, 2, 4, 4 */
+		medic_slot(self, summonStr, count, &slot_mins, &slot_maxs, &slot_strength);
 		VectorCopy(reinforcement_position[count], offset);
 
 		M_ProjectFlashSource(self, offset, f, r, startpoint);
 		/* a little off the ground */
 		startpoint[2] += 10;
 
-		if (FindSpawnPoint(startpoint, reinforcement_mins[summonStr - inc],
-				reinforcement_maxs[summonStr - inc], spawnpoint, 32))
+		if (FindSpawnPoint(startpoint, slot_mins,
+				slot_maxs, spawnpoint, 32))
 		{
-			if (CheckGroundSpawnPoint(spawnpoint, reinforcement_mins[summonStr - inc],
-					reinforcement_maxs[summonStr - inc], 256, -1))
+			if (CheckGroundSpawnPoint(spawnpoint, slot_mins,
+					slot_maxs, 256, -1))
 			{
 				num_success++;
 
-				if ((summonStr - inc) > 3)
+				if (slot_strength > 3)
 				{
 					SpawnGrow_Spawn(spawnpoint, 1); /* big monster */
 				}
@@ -1553,6 +1596,9 @@ medic_finish_spawn(edict_t *self)
 	int count;
 	int num_summoned; /* should be 1, 3, or 5 */
 	edict_t *designated_enemy;
+	const char *slot_name;
+	vec_t *slot_mins, *slot_maxs;
+	int slot_strength;
 
 	if (!self)
 	{
@@ -1568,20 +1614,11 @@ medic_finish_spawn(edict_t *self)
 
 	AngleVectors(self->s.angles, f, r, NULL);
 
-	if (summonStr)
-	{
-		num_summoned = (summonStr - 1) + (summonStr % 2);
-	}
-	else
-	{
-		num_summoned = 1;
-	}
+	num_summoned = medic_num_summoned(self, summonStr);
 
 	for (count = 0; count < num_summoned; count++)
 	{
-		int inc;
-
-		inc = count + (count % 2); /* 0, 2, 2, 4, 4 */
+		slot_name = medic_slot(self, summonStr, count, &slot_mins, &slot_maxs, &slot_strength);
 		VectorCopy(reinforcement_position[count], offset);
 
 		M_ProjectFlashSource(self, offset, f, r, startpoint);
@@ -1591,16 +1628,16 @@ medic_finish_spawn(edict_t *self)
 
 		ent = NULL;
 
-		if (FindSpawnPoint(startpoint, reinforcement_mins[summonStr - inc],
-				reinforcement_maxs[summonStr - inc], spawnpoint, 32))
+		if (FindSpawnPoint(startpoint, slot_mins,
+				slot_maxs, spawnpoint, 32))
 		{
-			if (CheckSpawnPoint(spawnpoint, reinforcement_mins[summonStr - inc],
-					reinforcement_maxs[summonStr - inc]))
+			if (CheckSpawnPoint(spawnpoint, slot_mins,
+					slot_maxs))
 			{
 				ent = CreateGroundMonster(spawnpoint, self->s.angles,
-					reinforcement_mins[summonStr - inc],
-					reinforcement_maxs[summonStr - inc],
-					reinforcements[summonStr - inc], 256);
+					slot_mins,
+					slot_maxs,
+					slot_name, 256);
 			}
 		}
 
@@ -1618,7 +1655,8 @@ medic_finish_spawn(edict_t *self)
 		ent->monsterinfo.aiflags |= AI_IGNORE_SHOTS | AI_DO_NOT_COUNT |
 									AI_SPAWNED_MEDIC_C;
 		ent->monsterinfo.commander = self;
-		self->monsterinfo.monster_slots--;
+		/* optech2: a listed reinforcement uses its strength's worth of slots */
+		self->monsterinfo.monster_slots -= self->monsterinfo.reinforcements ? slot_strength : 1;
 
 		if (self->monsterinfo.aiflags & AI_MEDIC)
 		{
@@ -2023,6 +2061,8 @@ SP_monster_medic(edict_t *self)
 		{
 			self->monsterinfo.monster_slots = 6;
 		}
+
+		M_SetupReinforcementKeys(self); /* optech2: the map's monster_slots and reinforcements */
 
 		/* commander sounds */
 		commander_sound_idle1 = gi.soundindex("medic_commander/medidle.wav");

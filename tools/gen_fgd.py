@@ -199,6 +199,15 @@ HEADER = """// OpenTech2 entity definitions for the stock game (baseq2).
     health_multiplier(float) : "Health multiplier" : 1
     healthtarget(target_destination) : "Health target" : : "Fired each time it's hurt; point it at a trigger_health_relay."
     itemtarget(target_destination) : "Item target" : : "Fired when the item it drops is picked up."
+    power_armor_type(choices) : "Power armor" : : "Replaces the armor it normally has." =
+    [
+        0 : "None"
+        1 : "Power screen"
+        2 : "Power shield"
+    ]
+    power_armor_power(integer) : "Power armor cells"
+    reinforcements(string) : "Reinforcements" : : "Medic commander and carrier: what they summon, classname and strength separated by ; (monster_soldier_ss 2;monster_stalker 1)."
+    monster_slots(integer) : "Summon slots" : : "Medic commander and carrier: how much strength they may summon (up to twice on hard)."
 ]
 
 @baseclass base(EditorFlags, Targetname, Angle, Rendering) = Item [
@@ -217,6 +226,9 @@ WORLD_KEYS = """    message(string) : "Level name" : : "Shown when a player ente
     nextmap(string) : "Next map" : : "Map to go to after this one (deathmatch)."
     start_items(string) : "Starting items" : : "Items given at the start: name and amount, separated by ;"
     instantitems(integer) : "Instant item use" : 0
+    loop_count(integer) : "Music loop count"
+    hub_map(integer) : "Hub map" : 0
+    no_grapple(integer) : "No CTF grapple" : 0
     fog_color(color) : "Fog colour"
     fog_density(float) : "Fog density" : : "0 to 1."
     fog_sky_factor(float) : "Fog on the sky" : : "0 to 1."

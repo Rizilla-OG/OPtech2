@@ -1325,7 +1325,7 @@ InitClientPersistant(edict_t *ent)
 		client->pers.inventory[ITEM_INDEX(item)] = 1;
 	}
 
-	if (ctf->value)
+	if (ctf->value && !level.no_grapple) /* optech2: the re-release's worldspawn "no_grapple" */
 	{
 		/* Provide Grapple for ctf only */
 		item = FindItem("Grapple");

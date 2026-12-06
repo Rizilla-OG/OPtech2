@@ -159,6 +159,7 @@ can go to something new. So don't keep numbers for long; check with
 | `enemy` | entity number of who it's after, `0` for nobody |
 | `physics` | `true` for a physics object (a gib or debris with `g_physics 1`) |
 | `speed` | units per second |
+| `power_armor`, `power_armor_power` | monsters only: `"none"`, `"screen"` or `"shield"`, and the cells it has left |
 
 `print(...)` writes to the server console. With `+set cheats 1`, the console
 command `lua <code>` runs one line of Lua, handy for trying things out:
