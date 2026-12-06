@@ -1,0 +1,296 @@
+{
+ "classic": {
+  "rogue:rsewer1": [
+   "not a field: color"
+  ],
+  "rogue:rsewer2": [
+   "not a field: tagetname"
+  ]
+ },
+ "rerelease": {
+  "baseq2:base1": [
+   "not a field: mangle"
+  ],
+  "baseq2:biggun": [
+   "not a field: mangle"
+  ],
+  "baseq2:boss2": [
+   "not a field: mangle"
+  ],
+  "baseq2:city2": [
+   "not a field: crosslevel_flags"
+  ],
+  "baseq2:ec/waste_ec": [
+   "no spawn function: ammo_shells_small"
+  ],
+  "baseq2:hangar2": [
+   "not a field: mangle"
+  ],
+  "baseq2:jail1": [
+   "not a field: mangle"
+  ],
+  "baseq2:mgu1m1": [
+   "not a field: mangle",
+   "not a field: mapversion",
+   "not a field: power_armor_power",
+   "not a field: power_armor_type"
+  ],
+  "baseq2:mgu1m2": [
+   "not a field: loop_count",
+   "not a field: mangle",
+   "not a field: mapversion",
+   "not a field: power_armor_power",
+   "not a field: power_armor_type"
+  ],
+  "baseq2:mgu1m3": [
+   "not a field: loop_count",
+   "not a field: mangle",
+   "not a field: mapversion"
+  ],
+  "baseq2:mgu1m4": [
+   "not a field: instantitems",
+   "not a field: loop_count",
+   "not a field: mangle",
+   "not a field: mapversion",
+   "not a field: power_armor_power",
+   "not a field: power_armor_type",
+   "not a field: reinforcements"
+  ],
+  "baseq2:mgu1m5": [
+   "not a field: loop_count",
+   "not a field: mangle",
+   "not a field: mapversion",
+   "not a field: power_armor_power"
+  ],
+  "baseq2:mgu1trial": [
+   "not a field: loop_count",
+   "not a field: mangle",
+   "not a field: mapversion"
+  ],
+  "baseq2:mgu2m1": [
+   "not a field: mapversion",
+   "not a field: power_armor_power",
+   "not a field: power_armor_type"
+  ],
+  "baseq2:mgu2m2": [
+   "not a field: loop_count",
+   "not a field: mapversion",
+   "not a field: power_armor_power",
+   "not a field: power_armor_type"
+  ],
+  "baseq2:mgu2m3": [
+   "not a field: mapversion",
+   "not a field: power_armor_power",
+   "not a field: power_armor_type"
+  ],
+  "baseq2:mgu3m1": [
+   "not a field: loop_count"
+  ],
+  "baseq2:mgu3m2": [
+   "not a field: loop_count",
+   "not a field: power_armor_power",
+   "not a field: power_armor_type"
+  ],
+  "baseq2:mgu3m3": [
+   "not a field: loop_count",
+   "not a field: mangle",
+   "not a field: power_armor_power",
+   "not a field: power_armor_type",
+   "not a field: reinforcements"
+  ],
+  "baseq2:mgu3m4": [
+   "not a field: loop_count",
+   "not a field: power_armor_power",
+   "not a field: power_armor_type"
+  ],
+  "baseq2:mgu3secret": [
+   "no spawn function: item_legacy_head",
+   "not a field: loop_count"
+  ],
+  "baseq2:mgu4m1": [
+   "not a field: loop_count",
+   "not a field: mangle",
+   "not a field: mapversion",
+   "not a field: power_armor_power",
+   "not a field: power_armor_type"
+  ],
+  "baseq2:mgu4m2": [
+   "not a field: loop_count",
+   "not a field: mangle",
+   "not a field: mapversion",
+   "not a field: power_armor_type"
+  ],
+  "baseq2:mgu4m3": [
+   "not a field: mangle",
+   "not a field: monster_slots",
+   "not a field: power_armor_power",
+   "not a field: power_armor_type",
+   "not a field: reinforcements"
+  ],
+  "baseq2:mgu4trial": [
+   "not a field: loop_count",
+   "not a field: mangle",
+   "not a field: mapversion",
+   "not a field: power_armor_power",
+   "not a field: power_armor_type"
+  ],
+  "baseq2:mgu5m1": [
+   "not a field: mapversion"
+  ],
+  "baseq2:mgu5m2": [
+   "not a field: ",
+   "not a field: mangle",
+   "not a field: mapversion"
+  ],
+  "baseq2:mgu5m3": [
+   "not a field: ",
+   "not a field: mapversion"
+  ],
+  "baseq2:mgu5trial": [
+   "not a field: mangle",
+   "not a field: mapversion"
+  ],
+  "baseq2:mgu6m1": [
+   "not a field: loop_count",
+   "not a field: mangle",
+   "not a field: mapversion",
+   "not a field: power_armor_type"
+  ],
+  "baseq2:mgu6m2": [
+   "not a field: ",
+   "not a field: d",
+   "not a field: loop_count",
+   "not a field: mangle",
+   "not a field: mapversion"
+  ],
+  "baseq2:mgu6m3": [
+   "not a field: ",
+   "not a field: loop_count",
+   "not a field: mangle",
+   "not a field: mapversion"
+  ],
+  "baseq2:mgu6trial": [
+   "not a field: loop_count",
+   "not a field: mangle",
+   "not a field: mapversion",
+   "not a field: power_armor_power",
+   "not a field: power_armor_type"
+  ],
+  "baseq2:mguboss": [
+   "not a field: loop_count",
+   "not a field: mapversion",
+   "not a field: power_armor_power",
+   "not a field: power_armor_type"
+  ],
+  "baseq2:mguhub": [
+   "not a field: hub_map",
+   "not a field: mangle",
+   "not a field: mapversion"
+  ],
+  "baseq2:ndctf0": [
+   "not a field: no_grapple"
+  ],
+  "baseq2:old/fact1": [
+   "no spawn function: trigger_changelevel"
+  ],
+  "baseq2:old/fact2": [
+   "no spawn function: func_conveyor_belt",
+   "no spawn function: item_mine",
+   "no spawn function: monster_turret2",
+   "no spawn function: trap_shooter",
+   "no spawn function: trigger_changelevel",
+   "not a field: axis"
+  ],
+  "baseq2:old/fact3": [
+   "no spawn function: func_conveyor_belt",
+   "no spawn function: misc_fireball",
+   "no spawn function: trigger_changelevel"
+  ],
+  "baseq2:old/facthub": [
+   "no spawn function: trigger_changelevel"
+  ],
+  "baseq2:old/hangarold": [
+   "not a field: damage"
+  ],
+  "baseq2:old/pjtrain1": [
+   "no spawn function: func_explosion",
+   "no spawn function: item_artifact_invulnerability",
+   "no spawn function: item_bullets",
+   "no spawn function: item_grenades",
+   "no spawn function: item_health_1",
+   "no spawn function: item_key1",
+   "no spawn function: item_shells",
+   "no spawn function: light_spot",
+   "no spawn function: monster_girl",
+   "no spawn function: trigger_secret"
+  ],
+  "baseq2:old/ware1": [
+   "no spawn function: func_conveyor_belt",
+   "no spawn function: item_key1"
+  ],
+  "baseq2:q2dm3": [
+   "not a field: color"
+  ],
+  "baseq2:rhangar2": [
+   "not a field: color"
+  ],
+  "baseq2:rsewer2": [
+   "not a field: color"
+  ],
+  "baseq2:sewer64": [
+   "not a field: sound"
+  ],
+  "baseq2:test/gekk": [
+   "not a field: mapversion"
+  ],
+  "baseq2:test/mals_barrier_test": [
+   "not a field: mapversion"
+  ],
+  "baseq2:test/mals_ladder_test": [
+   "not a field: mapversion"
+  ],
+  "baseq2:test/mals_locked_door_test": [
+   "no spawn function: info_world_text",
+   "not a field: mapversion"
+  ],
+  "baseq2:test/paril_health_relay": [
+   "not a field: mapversion"
+  ],
+  "baseq2:test/paril_poi": [
+   "no spawn function: info_world_text",
+   "not a field: mapversion"
+  ],
+  "baseq2:test/paril_scaled_monsters": [
+   "not a field: mapversion"
+  ],
+  "baseq2:test/paril_soundstage": [
+   "not a field: mapversion"
+  ],
+  "baseq2:test/paril_steps": [
+   "not a field: mapversion"
+  ],
+  "baseq2:test/paril_waterlight": [
+   "not a field: mapversion"
+  ],
+  "baseq2:test/skysort": [
+   "not a field: mapversion"
+  ],
+  "baseq2:test/spbox": [
+   "not a field: instantitems",
+   "not a field: mangle"
+  ],
+  "baseq2:test/test_jerry": [
+   "no spawn function: func_areaportal1"
+  ],
+  "baseq2:train": [
+   "not a field: mangle"
+  ],
+  "baseq2:tutorial": [
+   "not a field: mangle",
+   "not a field: mapversion",
+   "not a field: power_armor_power",
+   "not a field: power_armor_type",
+   "not a field: reinforcements"
+  ]
+ }
+}

@@ -109,6 +109,7 @@ CHECKS = [
     Check("health-bars", "healthbars/healthbars_check.py"),
     Check("materials", "materials/materials_check.py"),
     Check("big-maps", "maps/big_map_check.py", data="own"),
+    Check("spawns", "maps/spawn_check.py", data="own"),  # optech2: every stock map spawns with no new warnings
     Check("limits-map", "maps/limits_check.py", needs_map=("optech2_limits.bsp", "maps/make_limits_map.py")),
     Check("stress-map", "maps/stress_check.py", kind="window", slow=True, alone=True,
           needs_map=("optech2_stress.bsp", "maps/make_stress_map.py")),
