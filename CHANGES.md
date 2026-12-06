@@ -9,6 +9,8 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-06
 
+- **Smooth cut scene cameras.** Our game's target_camera (the Quake 64 intro flyby) now moves every server frame instead of every 0.1 s, and the client interpolates a frozen player's view between server frames instead of snapping to the newest one.
+
 - **Call of the Machine map keys.** Our game now reads the re-release keys its maps use. `power_armor_type` and
   `power_armor_power` give any monster a power screen or shield, or take it away (17 maps). `reinforcements` and
   `monster_slots` set what a medic commander or carrier summons and how much: mgu4m3's carrier sends stalkers, its

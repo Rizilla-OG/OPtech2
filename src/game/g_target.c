@@ -1745,7 +1745,8 @@ update_target_camera_think(edict_t *self)
 
 	if (!skip && self->movetarget)
 	{
-		self->moveinfo.remaining_distance -= (self->moveinfo.move_speed * FRAMETIME) * 0.8f;
+		/* optech2: step every server frame (not every 0.1 s) so the flyby is smooth */
+		self->moveinfo.remaining_distance -= (self->moveinfo.move_speed * level.ticktime) * 0.8f;
 
 		if (self->moveinfo.remaining_distance <= 0)
 		{
@@ -1843,7 +1844,7 @@ update_target_camera_think(edict_t *self)
 		return;
 	}
 
-	self->nextthink = level.time + FRAMETIME;
+	self->nextthink = level.time + level.ticktime;
 }
 
 void
