@@ -1045,6 +1045,141 @@ SP_monster_oldone(edict_t *self)
 	gi.linkentity(self);
 }
 
+/* misc_fireball: a lava ball leaps out of the lava every few seconds
+   ("speed" is how high, 1000 by default) and burns what it hits */
+void
+q1_fireball_touch(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
+	const csurface_t *surf /* unused */)
+{
+	if (!self || !other)
+	{
+		return;
+	}
+
+	if (other->takedamage)
+	{
+		T_Damage(other, self, self, vec3_origin, self->s.origin, vec3_origin, 20, 0, 0, MOD_LAVA);
+	}
+
+	G_FreeEdict(self);
+}
+
+void
+q1_fireball_fly(edict_t *self)
+{
+	edict_t *ball;
+
+	if (!self)
+	{
+		return;
+	}
+
+	ball = G_Spawn();
+	ball->classname = "fireball";
+	ball->solid = SOLID_TRIGGER;
+	ball->movetype = MOVETYPE_TOSS;
+	ball->s.modelindex = gi.modelindex("progs/lavaball.mdl");
+	VectorCopy(self->s.origin, ball->s.origin);
+	ball->velocity[0] = crandom() * 50;
+	ball->velocity[1] = crandom() * 50;
+	ball->velocity[2] = self->speed + random() * 200;
+	VectorSet(ball->avelocity, 300, 200, 100);
+	ball->touch = q1_fireball_touch;
+	ball->think = G_FreeEdict;
+	ball->nextthink = level.time + 5;
+	gi.linkentity(ball);
+
+	self->nextthink = level.time + 3 + random() * 5;
+}
+
+void
+SP_misc_fireball(edict_t *self)
+{
+	if (!self)
+	{
+		return;
+	}
+
+	gi.modelindex("progs/lavaball.mdl");
+
+	if (!self->speed)
+	{
+		self->speed = 1000;
+	}
+
+	self->svflags |= SVF_NOCLIENT;
+	self->think = q1_fireball_fly;
+	self->nextthink = level.time + random() * 5;
+	gi.linkentity(self);
+}
+
+/* air_bubbles: bubbles drift up from here, wobbling, until they leave the water */
+void
+q1_bubble_bob(edict_t *self)
+{
+	if (!self)
+	{
+		return;
+	}
+
+	if (!(gi.pointcontents(self->s.origin) & MASK_WATER) || (level.time >= self->timestamp))
+	{
+		G_FreeEdict(self);
+		return;
+	}
+
+	self->velocity[0] = crandom() * 10;
+	self->velocity[1] = crandom() * 10;
+	self->velocity[2] = 15 + random() * 10;
+	self->nextthink = level.time + 0.5f;
+}
+
+void
+q1_bubble_make(edict_t *self)
+{
+	edict_t *bubble;
+
+	if (!self)
+	{
+		return;
+	}
+
+	bubble = G_Spawn();
+	bubble->classname = "bubble";
+	bubble->s.modelindex = gi.modelindex("progs/s_bubble.spr");
+	VectorCopy(self->s.origin, bubble->s.origin);
+	bubble->movetype = MOVETYPE_NOCLIP;
+	bubble->solid = SOLID_NOT;
+	VectorSet(bubble->velocity, 0, 0, 15);
+	bubble->timestamp = level.time + 10;
+	bubble->think = q1_bubble_bob;
+	bubble->nextthink = level.time + 0.5f;
+	gi.linkentity(bubble);
+
+	self->nextthink = level.time + 0.5f + random();
+}
+
+void
+SP_air_bubbles(edict_t *self)
+{
+	if (!self)
+	{
+		return;
+	}
+
+	if (deathmatch->value)
+	{
+		G_FreeEdict(self);
+		return;
+	}
+
+	gi.modelindex("progs/s_bubble.spr");
+	self->svflags |= SVF_NOCLIENT;
+	self->think = q1_bubble_make;
+	self->nextthink = level.time + 1;
+	gi.linkentity(self);
+}
+
 /* a smaller barrel */
 void
 SP_misc_explobox2(edict_t *self)
