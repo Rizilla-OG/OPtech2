@@ -2465,6 +2465,107 @@ door_use(edict_t *self, edict_t *other /* unused */, edict_t *activator)
 	}
 }
 
+/*
+ * optech2: Quake 1's key doors. On a Quake 1 map, func_door spawnflag 16
+ * needs the silver key (item_key1) and 8 the gold key (item_key2). The key
+ * is used up and the door stays open; the halves of a double door that touch
+ * open with it, as Quake 1 linked them.
+ */
+static void
+Q1_KeyDoor(edict_t *door, int quake1_flags)
+{
+	const char *classname = NULL, *fallback = NULL;
+	const gitem_t *key;
+
+	if (quake1_flags & 16)
+	{
+		classname = "item_key1";
+		fallback = "key_blue_key";
+	}
+	else if (quake1_flags & 8)
+	{
+		classname = "item_key2";
+		fallback = "key_red_key";
+	}
+
+	if (!classname)
+	{
+		return;
+	}
+
+	key = FindItemByClassname(classname);
+
+	if (!key)
+	{
+		key = FindItemByClassname(fallback);
+	}
+
+	if (key)
+	{
+		door->item = key;
+		door->wait = -1;
+		gi.soundindex("misc/keytry.wav");
+		gi.soundindex("misc/keyuse.wav");
+	}
+}
+
+static qboolean
+Q1_BoxesTouch(const edict_t *first, const edict_t *second)
+{
+	int axis;
+
+	for (axis = 0; axis < 3; axis++)
+	{
+		if ((first->absmin[axis] > second->absmax[axis] + 1) ||
+			(first->absmax[axis] < second->absmin[axis] - 1))
+		{
+			return false;
+		}
+	}
+
+	return true;
+}
+
+/* true if other may open the door: it had the key (now used up) */
+static qboolean
+Q1_KeyDoorUnlock(edict_t *door, edict_t *other)
+{
+	const gitem_t *key = door->item;
+	edict_t *half = NULL;
+	int index;
+
+	if (!other->client)
+	{
+		return false;
+	}
+
+	index = ITEM_INDEX(key);
+
+	if (other->client->pers.inventory[index] <= 0)
+	{
+		gi.centerprintf(other, "You need the %s key",
+			(!strcmp(key->classname, "item_key1") || !strcmp(key->classname, "key_blue_key")) ? "silver" : "gold");
+		gi.sound(other, CHAN_AUTO, gi.soundindex("misc/keytry.wav"), 1, ATTN_NORM, 0);
+		return false;
+	}
+
+	other->client->pers.inventory[index]--;
+	gi.sound(other, CHAN_AUTO, gi.soundindex("misc/keyuse.wav"), 1, ATTN_NORM, 0);
+	door->item = NULL;
+
+	/* the other halves of the door */
+	while ((half = G_Find(half, FOFS(classname), "func_door")) != NULL)
+	{
+		if ((half != door) && (half->item == key) && Q1_BoxesTouch(half, door))
+		{
+			half->item = NULL;
+			door_use(half, other, other);
+		}
+	}
+
+	return true;
+}
+
 void
 Touch_DoorTrigger(edict_t *self, edict_t *other, const cplane_t *plane /* unused */,
 	const csurface_t *surf /* unused */)
@@ -2496,6 +2597,12 @@ Touch_DoorTrigger(edict_t *self, edict_t *other, const cplane_t *plane /* unused
 	}
 
 	self->touch_debounce_time = level.time + 1.0;
+
+	/* optech2: a Quake 1 key door (Q1_KeyDoor) */
+	if (self->owner->item && !Q1_KeyDoorUnlock(self->owner, other))
+	{
+		return;
+	}
 
 	door_use(self->owner, other, other);
 }
@@ -2726,6 +2833,16 @@ SP_func_door(edict_t *ent)
 	if (!ent)
 	{
 		return;
+	}
+
+	/* optech2: Quake 1's flags: 4 don't link, 8 gold key, 16 silver key
+	   (Quake II: crusher, no monsters, animated) */
+	if (level.quake1)
+	{
+		int quake1_flags = ent->spawnflags;
+
+		ent->spawnflags &= ~(DOOR_CRUSHER | DOOR_NOMONSTER | DOOR_ANIMATED);
+		Q1_KeyDoor(ent, quake1_flags);
 	}
 
 	if (ent->sounds != 1)
