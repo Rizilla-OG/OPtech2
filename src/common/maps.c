@@ -2505,6 +2505,12 @@ Mod_Load2QBSP_IBSP29_TEXINFO(byte *outbuf, dheader_t *outheader,
 				{
 					out->flags = SURF_WARP;
 				}
+				else if ((maptype == map_quake1) && !Q_strcasecmp(texture->name, "trigger"))
+				{
+					/* optech2: Quake 1 trigger brushes keep their faces (its
+					   game hides the entity); Quake II hides them by surface */
+					out->flags = SURF_NODRAW;
+				}
 			}
 		}
 
@@ -3370,7 +3376,8 @@ Mod_Load2QBSP(const char *name, byte *inbuf, size_t filesize, size_t *out_len,
 			rules[s].pos, s);
 	}
 
-	if (!bspx_map)
+	/* optech2: Quake 1 maps set no-draw themselves (trigger faces) */
+	if (!bspx_map && (*maptype != map_quake1))
 	{
 		Mod_Load2QBSP_TEXINFO_NOBSPX(outbuf, outheader);
 	}
