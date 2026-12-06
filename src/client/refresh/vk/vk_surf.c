@@ -1178,6 +1178,13 @@ R_DrawInlineBModel(const entity_t *currententity, const model_t *currentmodel,
 		const cplane_t *pplane;
 		float dot;
 
+		/* optech2: no-draw faces stay hidden on brush entities too (the
+		   world skips them; Quake 1 triggers are drawn otherwise) */
+		if (psurf->texinfo->flags & SURF_NODRAW)
+		{
+			continue;
+		}
+
 		/* find which side of the node we are on */
 		pplane = psurf->plane;
 

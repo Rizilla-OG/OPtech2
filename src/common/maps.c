@@ -2539,8 +2539,13 @@ Mod_Load2QBSP_IBSP29_FACES(byte *outbuf, dheader_t *outheader,
 		out->firstedge = LittleLong(in->firstedge);
 		out->numedges = LittleShort(in->numedges);
 		out->texinfo = LittleShort(in->texinfo);
-		/* use static light for all styles */
-		memset(out->styles, 0, sizeof(out->styles));
+		/* optech2: Quake 1's own light styles (255 = none); all four set to
+		   the static one added a face's light up to four times, mostly
+		   from the faces stored after it, so maps looked fully lit */
+		out->styles[0] = in->typelight;
+		out->styles[1] = in->baselight;
+		out->styles[2] = in->light[0];
+		out->styles[3] = in->light[1];
 		out->lightofs = LittleLong(in->lightofs) * 3;
 
 		out++;
