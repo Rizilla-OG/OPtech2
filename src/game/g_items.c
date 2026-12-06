@@ -2388,6 +2388,7 @@ void
 droptofloor(edict_t *ent)
 {
 	vec3_t dest;
+	vec3_t map_origin; /* optech2: where the map put it */
 	trace_t tr;
 	const float *v;
 
@@ -2432,6 +2433,30 @@ droptofloor(edict_t *ent)
 	ent->movetype = MOVETYPE_TOSS;
 	ent->touch = Touch_Item;
 
+	/* optech2: a Quake 1 item's box starts at its origin (health and ammo at
+	   the corner of a 32 unit box), Quake II's is centred: move the origin to
+	   where Quake II's box covers the same space before dropping it */
+	VectorCopy(ent->s.origin, map_origin);
+
+	if (level.quake1)
+	{
+		static const char *corner_items[] = {
+			"item_health", "item_shells", "item_spikes", "item_rockets", "item_cells"};
+		int i;
+
+		for (i = 0; i < ARRLEN(corner_items); i++)
+		{
+			if (!Q_stricmp(ent->classname, corner_items[i]))
+			{
+				ent->s.origin[0] += 16;
+				ent->s.origin[1] += 16;
+				break;
+			}
+		}
+
+		ent->s.origin[2] -= ent->mins[2];
+	}
+
 	v = tv(0, 0, -128);
 	VectorAdd(ent->s.origin, v, dest);
 
@@ -2442,6 +2467,30 @@ droptofloor(edict_t *ent)
 		FixEntityPosition(ent->mins, ent->maxs, ent, ent->s.origin, MASK_SOLID);
 
 		tr = gi.trace(ent->s.origin, ent->mins, ent->maxs, dest, ent, MASK_SOLID);
+	}
+
+	/* optech2: a Quake 1 item that doesn't fit where Quake 1's box would be
+	   tries the map's own spot, and if that fails too it stays where the map
+	   put it rather than vanishing */
+	if (tr.startsolid && level.quake1)
+	{
+		VectorCopy(map_origin, ent->s.origin);
+		VectorAdd(ent->s.origin, v, dest);
+		tr = gi.trace(ent->s.origin, ent->mins, ent->maxs, dest, ent, MASK_SOLID);
+
+		if (tr.startsolid)
+		{
+			FixEntityPosition(ent->mins, ent->maxs, ent, ent->s.origin, MASK_SOLID);
+			tr = gi.trace(ent->s.origin, ent->mins, ent->maxs, dest, ent, MASK_SOLID);
+		}
+
+		if (tr.startsolid)
+		{
+			VectorCopy(map_origin, ent->s.origin);
+			VectorCopy(map_origin, tr.endpos);
+			tr.startsolid = false;
+			ent->movetype = MOVETYPE_NONE;
+		}
 	}
 
 	if (tr.startsolid)
