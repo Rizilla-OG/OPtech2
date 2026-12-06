@@ -513,6 +513,11 @@ typedef struct
 	qboolean is_n64;
 	qboolean story_active;
 
+	/* optech2: re-release worldspawn keys */
+	qboolean instantitems; /* "instantitems": powerups are used when picked up (always on the N64 maps) */
+	qboolean hub_map; /* "hub_map": a unit's hub level */
+	qboolean no_grapple; /* "no_grapple": CTF players don't get the grapple */
+
 	/* optech2: the re-release's boss health bars on the HUD (target_healthbar) */
 	edict_t *health_bar_entities[MAX_HEALTH_BARS];
 } level_locals_t;
@@ -608,6 +613,20 @@ typedef struct
 	/* optech2: box volumes, a trigger with no brushes: its box around the origin */
 	vec3_t box_mins;
 	vec3_t box_maxs;
+
+	/* optech2: re-release keys; the *_set flags say the map gave them (0 is a real value) */
+	int power_armor_type; /* monsters: 0 none, 1 power screen, 2 power shield */
+	int power_armor_power;
+	int monster_slots; /* medic commander, carrier: how much they may summon */
+	char *reinforcements;
+	int loop_count; /* worldspawn: music loop count */
+	int instantitems;
+	int hub_map;
+	int no_grapple;
+	qboolean power_armor_type_set;
+	qboolean power_armor_power_set;
+	qboolean monster_slots_set;
+	qboolean loop_count_set;
 } spawn_temp_t;
 
 typedef struct
@@ -654,6 +673,9 @@ typedef struct
 	mframe_t *frame;
 	void (*endfunc)(edict_t *self);
 } mmove_t;
+
+/* optech2: most monsters a medic commander summons at once (the re-release's reinforcements) */
+#define MAX_REINFORCEMENTS 5
 
 typedef struct
 {
@@ -720,6 +742,14 @@ typedef struct
 	int monster_slots;
 	int monster_used;
 	edict_t *commander;
+
+	/* optech2: the re-release's "reinforcements" key ("classname strength;..."), NULL: the classic
+	   choice; and the summon picked from it (list indexes and their boxes, between frames) */
+	char *reinforcements;
+	int num_chosen_reinforcements;
+	int chosen_reinforcements[MAX_REINFORCEMENTS];
+	vec3_t chosen_reinforcement_mins[MAX_REINFORCEMENTS];
+	vec3_t chosen_reinforcement_maxs[MAX_REINFORCEMENTS];
 
 	/* powerup timers, used by widow, our friend */
 	float quad_framenum;
@@ -1562,6 +1592,18 @@ void monster_jump_start(edict_t *self);
 qboolean monster_jump_finished(const edict_t *self);
 qboolean face_wall(edict_t *self);
 
+/* optech2: the re-release's "reinforcements" key ("classname strength;...") */
+typedef struct
+{
+	char classname[MAX_QPATH];
+	int strength;
+} reinforcement_t;
+
+int M_ParseReinforcements(const char *list, reinforcement_t *out, int max_count);
+void M_PrecacheReinforcements(const char *list);
+void M_SetupReinforcementKeys(edict_t *self);
+int M_PickReinforcements(edict_t *self, int max_picks);
+
 /* g_sphere.c */
 void Defender_Launch(edict_t *self);
 void Vengeance_Launch(edict_t *self);
@@ -1586,6 +1628,7 @@ void SpawnFree(void);
 void P_ToggleFlashlight(edict_t *ent, qboolean state);
 void P_SetAnimGroup(edict_t *ent, const char *animname,
 	int firstframe, int lastframe, int select);
+void DetermineBBox(const char *classname, vec3_t mins, vec3_t maxs); /* optech2: now shared */
 edict_t *CreateFlyMonster(vec3_t origin, vec3_t angles, vec3_t mins,
 	vec3_t maxs, const char *classname);
 edict_t *CreateGroundMonster(vec3_t origin, vec3_t angles, vec3_t entMins,
@@ -2140,6 +2183,7 @@ struct edict_s
 	int orders;
 
 	int plat2flags;
+	int crosslevel_flags; /* optech2: trigger_relay only fires with these unit flags set (re-release) */
 	vec3_t offset;
 	vec3_t gravityVector;
 	edict_t *bad_area;

@@ -274,6 +274,11 @@ Pickup_Powerup(edict_t *ent, edict_t *other)
 			ent->item->use(other, ent->item);
 		}
 	}
+	else if (level.instantitems && ent->item->use)
+	{
+		/* optech2: the re-release's "instantitems" maps (and the N64 ones) use powerups at once */
+		ent->item->use(other, ent->item);
+	}
 
 	return true;
 }
@@ -354,6 +359,26 @@ Pickup_AncientHead(edict_t *ent, edict_t *other)
 	}
 
 	other->max_health += 2;
+
+	if (!(ent->spawnflags & DROPPED_ITEM) && (deathmatch->value))
+	{
+		SetRespawn(ent, ent->item->quantity);
+	}
+
+	return true;
+}
+
+/* optech2: the re-release's legacy head (mgu3secret): +5 maximum health and health */
+static qboolean
+Pickup_LegacyHead(edict_t *ent, edict_t *other)
+{
+	if (!ent || !other)
+	{
+		return false;
+	}
+
+	other->max_health += 5;
+	other->health += 5;
 
 	if (!(ent->spawnflags & DROPPED_ITEM) && (deathmatch->value))
 	{
@@ -2720,7 +2745,8 @@ SpawnItem(edict_t *ent, gitem_t *item)
 		{
 			if ((item->pickup == Pickup_Health) ||
 				(item->pickup == Pickup_Adrenaline) ||
-				(item->pickup == Pickup_AncientHead))
+				(item->pickup == Pickup_AncientHead) ||
+				(item->pickup == Pickup_LegacyHead)) /* optech2 */
 			{
 				G_FreeEdict(ent);
 				return;
@@ -4764,6 +4790,30 @@ static const gitem_t gameitemlist[] = {
 		0,
 		"items/flashlight_on.wav items/flashlight_off.wav",
 	},
+
+	/*
+	 * QUAKED item_legacy_head (.3 .3 1) (-16 -16 -16) (16 16 16)
+	 * optech2: the re-release's special item: +5 to maximum health
+	 */
+	{
+		"item_legacy_head",
+		Pickup_LegacyHead,
+		NULL,
+		NULL,
+		NULL,
+		"items/pkup.wav",
+		"models/items/legacyhead/tris.md2", EF_ROTATE | EF_BOB,
+		NULL,
+		"i_fixme",
+		"Legacy Head",
+		2,
+		60,
+		NULL,
+		0,
+		0,
+		NULL,
+		0,
+		""},
 
 	/* end of list marker */
 	{NULL}};

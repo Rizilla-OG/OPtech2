@@ -64,6 +64,8 @@
 	{"health", FOFS(health), F_INT},
 	{"sounds", FOFS(sounds), F_INT},
 	{"light", 0, F_IGNORE},
+	{"mangle", 0, F_IGNORE}, /* optech2: a light's aim, for the map compiler */
+	{"crosslevel_flags", FOFS(crosslevel_flags), F_INT}, /* optech2: re-release trigger_relay */
 	{"dmg", FOFS(dmg), F_INT},
 	{"mass", FOFS(mass), F_INT},
 	{"size", FOFS(phys_half), F_VECTOR}, /* optech2: misc_physics_prop's box */
@@ -129,6 +131,7 @@
 	{"pain", FOFS(pain), F_FUNCTION, FFL_NOSPAWN},
 	{"die", FOFS(die), F_FUNCTION, FFL_NOSPAWN},
 	{"action", FOFS(monsterinfo.action), F_LRAWSTRING, FFL_NOSPAWN},
+	{"reinforcements", FOFS(monsterinfo.reinforcements), F_LRAWSTRING, FFL_NOSPAWN}, /* optech2 */
 	{"walk_dist", FOFS(monsterinfo.walk_dist), F_FLOAT, FFL_NOSPAWN},
 	{"run_dist", FOFS(monsterinfo.run_dist), F_FLOAT, FFL_NOSPAWN},
 	{"stand", FOFS(monsterinfo.stand), F_FUNCTION, FFL_NOSPAWN},

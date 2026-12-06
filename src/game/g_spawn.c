@@ -729,6 +729,41 @@ ED_OverrideMoverSounds(edict_t *ent)
 	ent->moveinfo.sound_end = ED_MoverSound(ent->moveinfo.sound_end, st.noise_end);
 }
 
+/*
+ * optech2: the re-release's per-monster keys, over what the spawn function set:
+ * "power_armor_type" (0 none, 1 power screen, 2 power shield) and "power_armor_power"
+ * (Call of the Machine gives monsters armor, or takes it away)
+ */
+static void
+ED_OverrideMonsterKeys(edict_t *ent)
+{
+	if (!ent || !ent->inuse || !(ent->svflags & SVF_MONSTER))
+	{
+		return;
+	}
+
+	if (st.power_armor_type_set)
+	{
+		if (st.power_armor_type == 0)
+		{
+			ent->monsterinfo.power_armor_type = POWER_ARMOR_NONE;
+		}
+		else if (st.power_armor_type == 1)
+		{
+			ent->monsterinfo.power_armor_type = POWER_ARMOR_SCREEN;
+		}
+		else
+		{
+			ent->monsterinfo.power_armor_type = POWER_ARMOR_SHIELD;
+		}
+	}
+
+	if (st.power_armor_power_set)
+	{
+		ent->monsterinfo.power_armor_power = st.power_armor_power;
+	}
+}
+
 void
 ED_CallSpawn(edict_t *ent)
 {
@@ -753,6 +788,8 @@ ED_CallSpawn(edict_t *ent)
 	{
 		Defs_ApplyMonster(ent, def); /* if it's still there */
 	}
+
+	ED_OverrideMonsterKeys(ent);
 
 	if (ent && ent->inuse && (ent->svflags & SVF_MONSTER))
 	{
@@ -915,6 +952,24 @@ ED_ParseField(const char *key, const char *value, edict_t *ent)
 		}
 
 		b = (byte *)ent + f->ofs;
+	}
+
+	/* optech2: re-release keys where 0 is a real value: remember the map gave them */
+	if (b == (void *)&st.power_armor_type)
+	{
+		st.power_armor_type_set = true;
+	}
+	else if (b == (void *)&st.power_armor_power)
+	{
+		st.power_armor_power_set = true;
+	}
+	else if (b == (void *)&st.monster_slots)
+	{
+		st.monster_slots_set = true;
+	}
+	else if (b == (void *)&st.loop_count)
+	{
+		st.loop_count_set = true;
 	}
 
 	switch (f->type)
@@ -1750,6 +1805,25 @@ SP_worldspawn(edict_t *ent)
 		gi.configstring(CS_CDTRACK, va("%i", ent->sounds));
 	}
 
+	/* optech2: the re-release's music loop count (the N64 maps loop for ever) */
+	if (level.is_n64)
+	{
+		gi.configstring(CS_CD_LOOP_COUNT, "0");
+	}
+	else if (st.loop_count_set)
+	{
+		gi.configstring(CS_CD_LOOP_COUNT, va("%i", st.loop_count));
+	}
+	else
+	{
+		gi.configstring(CS_CD_LOOP_COUNT, "");
+	}
+
+	/* optech2: re-release worldspawn keys */
+	level.instantitems = (st.instantitems > 0) || level.is_n64;
+	level.hub_map = st.hub_map ? true : false;
+	level.no_grapple = st.no_grapple ? true : false;
+
 	gi.configstring(CS_MAXCLIENTS, va("%i", (int)(maxclients->value)));
 
 	/* status bar program */
@@ -2014,21 +2088,28 @@ CreateMonster(vec3_t origin, vec3_t angles, const char *classname)
 	newEnt->monsterinfo.aiflags |= AI_DO_NOT_COUNT;
 
 	VectorSet(newEnt->gravityVector, 0, 0, -1);
+	memset(&st, 0, sizeof(st)); /* optech2: no spawn keys left from an earlier spawn (a Lua game.spawn) */
 	ED_CallSpawn(newEnt);
 	newEnt->s.renderfx |= RF_IR_VISIBLE;
 
 	return newEnt;
 }
 
-static void
+void
 DetermineBBox(const char *classname, vec3_t mins, vec3_t maxs)
 {
 	edict_t *newEnt;
+	spawn_temp_t saved_st;
 
 	if (!classname)
 	{
 		return;
 	}
+
+	/* optech2: the test spawn gets no spawn keys (it can run inside another entity's
+	   spawn function, e.g. a medic commander measuring its reinforcements) */
+	saved_st = st;
+	memset(&st, 0, sizeof(st));
 
 	newEnt = G_Spawn();
 
@@ -2050,6 +2131,7 @@ DetermineBBox(const char *classname, vec3_t mins, vec3_t maxs)
 	}
 
 	G_FreeEdict(newEnt);
+	st = saved_st;
 }
 
 edict_t *

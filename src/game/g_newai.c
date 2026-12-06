@@ -1915,3 +1915,166 @@ blind_rocket_ok(edict_t *self, vec3_t start, vec3_t right, vec3_t target, float 
 
 	return !tr.allsolid && (tr.fraction >= 0.5f);
 }
+
+/*
+ * optech2: the re-release's "reinforcements" key on the medic commander and the carrier:
+ * "classname strength;classname strength;..." (Call of the Machine sends laser and hyper
+ * blaster soldiers, or stalkers). "monster_slots" is how much strength they may summon.
+ */
+
+/* the list's entries, at most max_count; a missing strength counts as 1 */
+int
+M_ParseReinforcements(const char *list, reinforcement_t *out, int max_count)
+{
+	int count = 0;
+	const char *p = list;
+
+	while (p && *p && (count < max_count))
+	{
+		size_t length = 0;
+		char *end;
+
+		while (*p == ' ' || *p == ';' || *p == '\t')
+		{
+			p++;
+		}
+
+		if (!*p)
+		{
+			break;
+		}
+
+		while (p[length] && p[length] != ' ' && p[length] != ';' && p[length] != '\t')
+		{
+			length++;
+		}
+
+		if (length >= sizeof(out[count].classname))
+		{
+			length = sizeof(out[count].classname) - 1;
+		}
+
+		memcpy(out[count].classname, p, length);
+		out[count].classname[length] = '\0';
+		p += length;
+
+		while (*p == ' ' || *p == '\t')
+		{
+			p++;
+		}
+
+		out[count].strength = (int)strtol(p, &end, 10);
+
+		if ((end == p) || (out[count].strength < 1))
+		{
+			out[count].strength = 1;
+		}
+
+		p = end;
+
+		while (*p && *p != ';')
+		{
+			p++;
+		}
+
+		count++;
+	}
+
+	return count;
+}
+
+/* spawns each listed monster once for a moment, so its models and sounds load with the level */
+void
+M_PrecacheReinforcements(const char *list)
+{
+	reinforcement_t entries[16];
+	int count = M_ParseReinforcements(list, entries, 16);
+	int i;
+
+	for (i = 0; i < count; i++)
+	{
+		DetermineBBox(entries[i].classname, NULL, NULL);
+	}
+}
+
+/* from a medic commander's or carrier's spawn function, after its classic monster_slots */
+void
+M_SetupReinforcementKeys(edict_t *self)
+{
+	if (!self)
+	{
+		return;
+	}
+
+	if (st.monster_slots_set)
+	{
+		/* as the re-release: up to twice as many on hard */
+		self->monsterinfo.monster_slots = st.monster_slots +
+										  (int)floor(st.monster_slots * (skill->value / 2.0f));
+	}
+
+	if (st.reinforcements && *st.reinforcements)
+	{
+		self->monsterinfo.reinforcements = st.reinforcements; /* level memory, like st's other strings */
+		M_PrecacheReinforcements(self->monsterinfo.reinforcements);
+	}
+}
+
+/*
+ * Picks what to summon from the list, as the re-release: how many is on a logarithmic
+ * scale (mostly one), each a random entry that fits the slots left. Fills the monster's
+ * chosen_reinforcements (list indexes) and their boxes; returns how many (0: none fit).
+ */
+int
+M_PickReinforcements(edict_t *self, int max_picks)
+{
+	reinforcement_t entries[16];
+	int count, wanted, remaining, num_chosen;
+
+	if (!self || !self->monsterinfo.reinforcements)
+	{
+		return 0;
+	}
+
+	count = M_ParseReinforcements(self->monsterinfo.reinforcements, entries, 16);
+	wanted = (int)(log(random() * (1 << MAX_REINFORCEMENTS) + 1e-6) / log(2.0));
+	wanted = Q_max(1, Q_min(wanted, MAX_REINFORCEMENTS));
+
+	if (max_picks > 0)
+	{
+		wanted = Q_min(wanted, max_picks);
+	}
+
+	remaining = self->monsterinfo.monster_slots;
+
+	for (num_chosen = 0; (num_chosen < wanted) && (remaining > 0); num_chosen++)
+	{
+		int available[16];
+		int num_available = 0;
+		int i, pick;
+
+		for (i = 0; i < count; i++)
+		{
+			if (entries[i].strength <= remaining)
+			{
+				available[num_available++] = i;
+			}
+		}
+
+		if (!num_available)
+		{
+			break;
+		}
+
+		pick = available[randk() % num_available];
+		self->monsterinfo.chosen_reinforcements[num_chosen] = pick;
+		DetermineBBox(entries[pick].classname,
+			self->monsterinfo.chosen_reinforcement_mins[num_chosen],
+			self->monsterinfo.chosen_reinforcement_maxs[num_chosen]);
+		remaining -= entries[pick].strength;
+	}
+
+	self->monsterinfo.num_chosen_reinforcements = num_chosen;
+
+	return num_chosen;
+}

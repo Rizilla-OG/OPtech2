@@ -364,12 +364,21 @@ SP_trigger_once(edict_t *ent)
  * QUAKED trigger_relay (.5 .5 .5) (-8 -8 -8) (8 8 8)
  * This fixed size trigger cannot be touched,
  * it can only be fired by other events.
+ * "crosslevel_flags" only fires once all these unit flags are set (optech2: from the re-release)
  */
 void
 trigger_relay_use(edict_t *self, edict_t *other /* unused */,
 	edict_t *activator)
 {
 	if (!self || !activator)
+	{
+		return;
+	}
+
+	/* optech2: the re-release's "crosslevel_flags": only fires once every one of
+	   these unit flags (target_crosslevel_trigger) is set */
+	if (self->crosslevel_flags &&
+		(self->crosslevel_flags != (game.serverflags & SFL_CROSS_TRIGGER_MASK & self->crosslevel_flags)))
 	{
 		return;
 	}

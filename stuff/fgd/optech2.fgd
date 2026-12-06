@@ -170,6 +170,15 @@
     health_multiplier(float) : "Health multiplier" : 1
     healthtarget(target_destination) : "Health target" : : "Fired each time it's hurt; point it at a trigger_health_relay."
     itemtarget(target_destination) : "Item target" : : "Fired when the item it drops is picked up."
+    power_armor_type(choices) : "Power armor" : : "Replaces the armor it normally has." =
+    [
+        0 : "None"
+        1 : "Power screen"
+        2 : "Power shield"
+    ]
+    power_armor_power(integer) : "Power armor cells"
+    reinforcements(string) : "Reinforcements" : : "Medic commander and carrier: what they summon, classname and strength separated by ; (monster_soldier_ss 2;monster_stalker 1)."
+    monster_slots(integer) : "Summon slots" : : "Medic commander and carrier: how much strength they may summon (up to twice on hard)."
 ]
 
 @baseclass base(EditorFlags, Targetname, Angle, Rendering) = Item [
@@ -602,7 +611,7 @@
     wait(float) : "wait" : : "- set this if you want the monster to freeze when they touch this hintpath"
 ]
 
-@PointClass base(EditorFlags, Targetname, Targets, Angle, Rendering) size(-16 -16 0, 16 16 32) color(255 255 0) = info_nav_lock : "From the re-release. When fired, switches the doors it targets between locked and unlocked for navigation (the re-release's bots treat a locked door as closed; our monster pathing doesn't read it yet)."
+@PointClass base(EditorFlags, Targetname, Targets, Angle, Rendering) size(-16 -16 0, 16 16 32) color(255 255 0) = info_nav_lock : "From the re-release. When fired, switches the doors it targets between locked and unlocked for navigation (the re-release's bots treat a locked door as closed, and so does our monster navigation: paths avoid a locked door). A func_door with a targetname starts locked."
 [
     target(target_destination) : "target" : : "the doors"
 ]
@@ -797,6 +806,10 @@
     spawnflags(flags) = [
         1 : "Trigger spawn" : 0
     ]
+]
+
+@PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = item_legacy_head : "The re-release's special item: +5 to maximum health"
+[
 ]
 
 @PointClass base(Item) size(-16 -16 -16, 16 16 16) color(76 76 255) = item_pack
@@ -3007,6 +3020,7 @@
 
 @PointClass base(EditorFlags, Targetname, Targets, Angle, Rendering) size(-8 -8 -8, 8 8 8) color(128 128 128) = trigger_relay : "This fixed size trigger cannot be touched, it can only be fired by other events."
 [
+    crosslevel_flags(integer) : "crosslevel_flags" : : "only fires once all these unit flags are set (optech2: from the re-release)"
 ]
 
 @SolidClass base(EditorFlags, Targetname, Targets, CompilerBrush) color(128 128 128) = trigger_safe_fall : "A player who touches this while already in the air takes no damage on their next landing (from the re-release's Quake II PSX)."
@@ -3184,6 +3198,9 @@
     nextmap(string) : "Next map" : : "Map to go to after this one (deathmatch)."
     start_items(string) : "Starting items" : : "Items given at the start: name and amount, separated by ;"
     instantitems(integer) : "Instant item use" : 0
+    loop_count(integer) : "Music loop count"
+    hub_map(integer) : "Hub map" : 0
+    no_grapple(integer) : "No CTF grapple" : 0
     fog_color(color) : "Fog colour"
     fog_density(float) : "Fog density" : : "0 to 1."
     fog_sky_factor(float) : "Fog on the sky" : : "0 to 1."

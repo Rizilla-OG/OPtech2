@@ -541,6 +541,7 @@ Script_Spawn(lua_State *L)
 
 	ed_spawn_failed = NULL;
 	ED_CallSpawn(ent);
+	memset(&st, 0, sizeof(st)); /* optech2: its keys don't carry over to later spawns */
 
 	/* optech2: an unknown classname leaves an edict nobody uses: free it
 	   (only this one: a helper it spawned may have failed instead) */
@@ -674,6 +675,16 @@ Script_Entity(lua_State *L)
 	lua_setfield(L, -2, "player");
 	lua_pushboolean(L, (ent->svflags & SVF_MONSTER) != 0);
 	lua_setfield(L, -2, "monster");
+
+	/* optech2: a monster's power armor ("none", "screen" or "shield") and its cells */
+	if (ent->svflags & SVF_MONSTER)
+	{
+		lua_pushstring(L, (ent->monsterinfo.power_armor_type == POWER_ARMOR_SCREEN) ? "screen" : (ent->monsterinfo.power_armor_type == POWER_ARMOR_SHIELD) ? "shield"
+																																						   : "none");
+		lua_setfield(L, -2, "power_armor");
+		lua_pushinteger(L, ent->monsterinfo.power_armor_power);
+		lua_setfield(L, -2, "power_armor_power");
+	}
 	lua_pushboolean(L, ent->client ? (ent->health > 0) : Script_IsLiveMonster(ent));
 	lua_setfield(L, -2, "alive");
 	lua_pushinteger(L, (ent->enemy && ent->enemy->inuse) ? (lua_Integer)(ent->enemy - g_edicts) : 0);
