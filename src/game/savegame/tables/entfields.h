@@ -65,6 +65,9 @@
 	{"sounds", FOFS(sounds), F_INT},
 	{"light", 0, F_IGNORE},
 	{"mangle", 0, F_IGNORE}, /* optech2: a light's aim, for the map compiler */
+	{"wad", 0, F_IGNORE}, /* optech2: Quake 1 map keys with no use here */
+	{"worldtype", 0, F_IGNORE},
+	{"mdl", 0, F_IGNORE},
 	{"crosslevel_flags", FOFS(crosslevel_flags), F_INT}, /* optech2: re-release trigger_relay */
 	{"dmg", FOFS(dmg), F_INT},
 	{"mass", FOFS(mass), F_INT},

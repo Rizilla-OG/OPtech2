@@ -392,6 +392,33 @@
 	{"target_railgun", SP_target_railgun},
 	{"target_rocket", SP_target_rocket},
 	{"target_secret", SP_target_secret},
+	{"ambient_drip", SP_ambient_drip}, /* optech2: Quake 1 (g_quake1.c) */
+	{"ambient_drone", SP_ambient_drone}, /* optech2: Quake 1 (g_quake1.c) */
+	{"ambient_comp_hum", SP_ambient_comp_hum}, /* optech2: Quake 1 (g_quake1.c) */
+	{"ambient_swamp1", SP_ambient_swamp1}, /* optech2: Quake 1 (g_quake1.c) */
+	{"ambient_swamp2", SP_ambient_swamp2}, /* optech2: Quake 1 (g_quake1.c) */
+	{"ambient_suck_wind", SP_ambient_suck_wind}, /* optech2: Quake 1 (g_quake1.c) */
+	{"light_fluoro", SP_light_fluoro}, /* optech2: Quake 1 (g_quake1.c) */
+	{"light_fluorospark", SP_light_fluorospark}, /* optech2: Quake 1 (g_quake1.c) */
+	{"light_globe", SP_light_globe}, /* optech2: Quake 1 (g_quake1.c) */
+	{"func_illusionary", SP_func_illusionary}, /* optech2: Quake 1 (g_quake1.c) */
+	{"info_intermission", SP_info_intermission}, /* optech2: Quake 1 (g_quake1.c) */
+	{"trigger_changelevel", SP_trigger_changelevel}, /* optech2: Quake 1 (g_quake1.c) */
+	{"trigger_secret", SP_trigger_secret}, /* optech2: Quake 1 (g_quake1.c) */
+	{"trigger_setskill", SP_trigger_setskill}, /* optech2: Quake 1 (g_quake1.c) */
+	{"trigger_onlyregistered", SP_trigger_onlyregistered}, /* optech2: Quake 1 (g_quake1.c) */
+	{"trap_spikeshooter", SP_trap_spikeshooter}, /* optech2: Quake 1 (g_quake1.c) */
+	{"item_weapon", SP_item_weapon}, /* optech2: Quake 1 (g_quake1.c) */
+	{"func_bossgate", SP_func_bossgate}, /* optech2: Quake 1 (g_quake1.c) */
+	{"func_episodegate", SP_func_episodegate}, /* optech2: Quake 1 (g_quake1.c) */
+	{"misc_explobox2", SP_misc_explobox2}, /* optech2: Quake 1 (g_quake1.c) */
+	{"air_bubbles", SP_q1_unused}, /* optech2: Quake 1 (g_quake1.c) */
+	{"item_sigil", SP_q1_unused}, /* optech2: Quake 1 (g_quake1.c) */
+	{"info_player_start2", SP_q1_unused}, /* optech2: Quake 1 (g_quake1.c) */
+	{"event_lightning", SP_q1_unused}, /* optech2: Quake 1 (g_quake1.c) */
+	{"misc_fireball", SP_q1_unused}, /* optech2: Quake 1 (g_quake1.c) */
+	{"monster_boss", SP_q1_unused}, /* optech2: Quake 1 (g_quake1.c) */
+	{"monster_oldone", SP_q1_unused}, /* optech2: Quake 1 (g_quake1.c) */
 	{"target_sky", SP_target_sky},
 	{"target_soundfx", SP_target_soundfx},
 	{"target_spawner", SP_target_spawner},
