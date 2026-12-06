@@ -527,6 +527,8 @@ static const savefield_t savefields_client[] = {
 	{"landmark_name", offsetof(gclient_t, landmark_name), sizeof(((gclient_t *)0)->landmark_name), SF_STRING},
 	{"landmark_free_fall", offsetof(gclient_t, landmark_free_fall), sizeof(((gclient_t *)0)->landmark_free_fall), SF_RAW},
 	{"landmark_noise_time", offsetof(gclient_t, landmark_noise_time), sizeof(((gclient_t *)0)->landmark_noise_time), SF_RAW},
+	{"n64_crouch_warn_times", offsetof(gclient_t, n64_crouch_warn_times), sizeof(((gclient_t *)0)->n64_crouch_warn_times), SF_RAW},
+	{"n64_crouch_warning", offsetof(gclient_t, n64_crouch_warning), sizeof(((gclient_t *)0)->n64_crouch_warning), SF_RAW},
 };
 
 static const savefield_t savefields_level[] = {

@@ -1928,6 +1928,11 @@ struct gclient_s
 	   (trigger_safe_fall), and quiet landings until landmark_noise_time */
 	qboolean landmark_free_fall;
 	float landmark_noise_time;
+
+	/* optech2: the "no crouching" hint on Quake 64 maps: how often it was
+	   earned (shown every third try, 4 times at most) and when it may come again */
+	int n64_crouch_warn_times;
+	float n64_crouch_warning;
 };
 
 typedef struct
@@ -2347,6 +2352,7 @@ void PMenu_Select(edict_t *ent);
 #define STAT_ACTIVE_WHEEL_WEAPON 47
 #define STAT_HIT_MARKER 50 /* damage the player landed this frame (hit markers) */
 #define STAT_HEALTH_BARS 52 /* optech2: re-release boss health bars, a byte each: 7 bits health, 1 bit shown */
+#define CONFIG_N64_PHYSICS (CS_GENERAL + 265) /* optech2: "1" = Quake 64 movement (re-release bg_local.h) */
 #define CONFIG_HEALTH_BAR_NAME (CS_GENERAL + 266) /* re-release bg_local.h: after the coop respawn strings and N64 physics */
 #define STAT_COOP_RESPAWN 48 /* why a dead coop player waits: a configstring */
 #define STAT_LIVES 49 /* coop lives + 1, 0 = not shown */

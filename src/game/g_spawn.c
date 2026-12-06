@@ -1826,6 +1826,10 @@ SP_worldspawn(edict_t *ent)
 
 	gi.configstring(CS_MAXCLIENTS, va("%i", (int)(maxclients->value)));
 
+	/* optech2: the client game's prediction moves the N64 way too */
+	gi.configstring(CONFIG_N64_PHYSICS,
+		(level.is_n64 && !deathmatch->value && !coop->value) ? "1" : "");
+
 	/* status bar program */
 	if (deathmatch->value)
 	{
