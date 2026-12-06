@@ -517,6 +517,7 @@ typedef struct
 	qboolean instantitems; /* "instantitems": powerups are used when picked up (always on the N64 maps) */
 	qboolean hub_map; /* "hub_map": a unit's hub level */
 	qboolean no_grapple; /* "no_grapple": CTF players don't get the grapple */
+	qboolean quake1; /* optech2: a Quake 1 map (worldspawn "optech2_maptype" "quake1", set by the map loader) */
 
 	/* optech2: the re-release's boss health bars on the HUD (target_healthbar) */
 	edict_t *health_bar_entities[MAX_HEALTH_BARS];
@@ -621,6 +622,7 @@ typedef struct
 	char *reinforcements;
 	int loop_count; /* worldspawn: music loop count */
 	int instantitems;
+	char *optech2_maptype; /* optech2: "quake1" on converted Quake 1 maps */
 	int hub_map;
 	int no_grapple;
 	qboolean power_armor_type_set;

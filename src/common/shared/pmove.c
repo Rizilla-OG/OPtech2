@@ -66,6 +66,11 @@ static float pm_duckspeed = 100;
 static float pm_accelerate = 10;
 static float pm_wateraccelerate = 10;
 static float pm_friction = 6;
+
+/* optech2: the run speed and friction this move uses: Quake II's above, or
+   Quake 1's with PMF_QUAKE1 (set in Pmove_) */
+static float pm_runspeed = 300;
+static float pm_groundfriction = 6;
 static float pm_waterfriction = 1;
 static float pm_waterspeed = 400;
 
@@ -317,7 +322,7 @@ PM_Friction(void)
 		float control;
 
 		control = speed < pm_stopspeed ? pm_stopspeed : speed;
-		drop += control * pm_friction * pml.frametime;
+		drop += control * pm_groundfriction * pml.frametime;
 	}
 
 	/* apply water friction */
@@ -568,10 +573,10 @@ PM_WaterMove(void)
 	VectorCopy(wishvel, wishdir);
 	wishspeed = VectorNormalize(wishdir);
 
-	if (wishspeed > pm_maxspeed)
+	if (wishspeed > pm_runspeed)
 	{
-		VectorScale(wishvel, pm_maxspeed / wishspeed, wishvel);
-		wishspeed = pm_maxspeed;
+		VectorScale(wishvel, pm_runspeed / wishspeed, wishvel);
+		wishspeed = pm_runspeed;
 	}
 
 	wishspeed *= 0.5;
@@ -607,7 +612,7 @@ PM_AirMove(void)
 	wishspeed = VectorNormalize(wishdir);
 
 	/* clamp to server defined max speed */
-	maxspeed = (pm->s.pm_flags & PMF_DUCKED) ? pm_duckspeed : pm_maxspeed;
+	maxspeed = (pm->s.pm_flags & PMF_DUCKED) ? pm_duckspeed : pm_runspeed;
 
 	if (wishspeed > maxspeed)
 	{
@@ -946,7 +951,7 @@ PM_FlyMove(qboolean doclip)
 
 		drop = 0;
 
-		friction = pm_friction * 1.5f; /* extra friction */
+		friction = pm_groundfriction * 1.5f; /* extra friction */
 		control = speed < pm_stopspeed ? pm_stopspeed : speed;
 		drop += control * friction * pml.frametime;
 
@@ -981,10 +986,10 @@ PM_FlyMove(qboolean doclip)
 	wishspeed = VectorNormalize(wishdir);
 
 	/* clamp to server defined max speed */
-	if (wishspeed > pm_maxspeed)
+	if (wishspeed > pm_runspeed)
 	{
-		VectorScale(wishvel, pm_maxspeed / wishspeed, wishvel);
-		wishspeed = pm_maxspeed;
+		VectorScale(wishvel, pm_runspeed / wishspeed, wishvel);
+		wishspeed = pm_runspeed;
 	}
 
 	currentspeed = DotProduct(pml.velocity, wishdir);
@@ -1299,6 +1304,12 @@ Pmove_(void)
 	pm->groundentity = 0;
 	pm->watertype = 0;
 	pm->waterlevel = WATER_NONE;
+
+	/* optech2: Quake 1 maps move at Quake 1's speeds: 320 and friction 4
+	   (Quake II: 300 and 6); the flag is in the player state, so the client
+	   predicts the same */
+	pm_runspeed = (pm->s.pm_flags & PMF_QUAKE1) ? 320 : pm_maxspeed;
+	pm_groundfriction = (pm->s.pm_flags & PMF_QUAKE1) ? 4 : pm_friction;
 
 	/* convert origin and velocity to float values */
 	pml.origin[0] = pml.current_origin[0] * 0.125f;

@@ -3622,6 +3622,17 @@ ClientThink(edict_t *ent, usercmd_t *ucmd)
 		}
 
 		client->ps.pmove.gravity = sv_gravity->value * ent->gravity;
+
+		/* optech2: Quake 1 maps move at Quake 1's speeds (pmove.c) */
+		if (level.quake1)
+		{
+			client->ps.pmove.pm_flags |= PMF_QUAKE1;
+		}
+		else
+		{
+			client->ps.pmove.pm_flags &= ~PMF_QUAKE1;
+		}
+
 		pm.s = client->ps.pmove;
 
 		for (i = 0; i < 3; i++)

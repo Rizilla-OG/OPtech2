@@ -701,6 +701,7 @@ typedef enum
 #define PMF_TIME_LAND 16 /* pm_time is time before rejump */
 #define PMF_TIME_TELEPORT 32 /* pm_time is non-moving time */
 #define PMF_NO_PREDICTION 64 /* temporarily disables prediction (used for grappling hook) */
+#define PMF_QUAKE1 128 /* optech2: Quake 1's run speed and friction (set by the game on Quake 1 maps) */
 
 /* this structure needs to be communicated bit-accurate/
  * from the server to the client to guarantee that
