@@ -60,7 +60,11 @@ trigger_teleport_touch(edict_t *self, edict_t *other, const cplane_t *plane /* u
 		return;
 	}
 
-	if (!other->client)
+	/* optech2: on Quake 1 maps monsters teleport too (Quake 1's
+	   teleport-in closets), unless spawnflag 1 (players only) */
+	if (!other->client &&
+		!(level.quake1 && (other->svflags & SVF_MONSTER) && (other->health > 0) &&
+			!(self->spawnflags & 1)))
 	{
 		/* optech2: a monster whose path takes this teleporter */
 		if (monster_on_nav_teleport(other))
@@ -122,6 +126,12 @@ trigger_teleport_touch(edict_t *self, edict_t *other, const cplane_t *plane /* u
 
 	VectorClear(other->s.angles);
 
+	/* optech2: a Quake 1 monster faces the way the destination does */
+	if (!other->client)
+	{
+		VectorCopy(dest->s.angles, other->s.angles);
+	}
+
 	/* kill anything at the destination */
 	KillBox(other);
 
@@ -143,6 +153,24 @@ trigger_teleport_use(edict_t *self, edict_t *other /* unused */, edict_t *activa
 	else
 	{
 		self->delay = 1;
+	}
+
+	/* optech2: Quake 1 makes everything already inside touch it again when
+	   it's fired ("force_retouch"): the monsters waiting in a closet */
+	if (level.quake1 && !self->delay)
+	{
+		edict_t *inside[64];
+		int count, i;
+
+		count = gi.BoxEdicts(self->absmin, self->absmax, inside, ARRLEN(inside), AREA_SOLID);
+
+		for (i = 0; i < count; i++)
+		{
+			if (inside[i]->inuse && (inside[i]->svflags & SVF_MONSTER))
+			{
+				trigger_teleport_touch(self, inside[i], NULL, NULL);
+			}
+		}
 	}
 }
 
