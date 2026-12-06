@@ -623,6 +623,7 @@ typedef struct
 	int loop_count; /* worldspawn: music loop count */
 	int instantitems;
 	char *optech2_maptype; /* optech2: "quake1" on converted Quake 1 maps */
+	float t_width, t_length; /* optech2: Quake 1 func_door_secret move distances */
 	int hub_map;
 	int no_grapple;
 	qboolean power_armor_type_set;
