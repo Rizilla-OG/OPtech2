@@ -312,6 +312,15 @@ SP_trigger_multiple(edict_t *ent)
 		G_SetMovedir(ent->s.angles, ent->movedir);
 	}
 
+	/* optech2: Quake 1's flag 1 is "no touch": fired only by its targetname
+	   (Quake II's 1 lets monsters touch it) */
+	if (level.quake1 && (ent->spawnflags & SPAWNFLAG_TRIGGER_MONSTER))
+	{
+		ent->spawnflags &= ~SPAWNFLAG_TRIGGER_MONSTER;
+		ent->solid = SOLID_NOT;
+		ent->use = Use_Multi;
+	}
+
 	G_SetTriggerShape(ent); /* optech2: brushes or a box volume */
 	gi.linkentity(ent);
 }
@@ -339,6 +348,14 @@ SP_trigger_once(edict_t *ent)
 {
 	if (!ent)
 	{
+		return;
+	}
+
+	/* optech2: Quake 1's flag 1 is "no touch" (SP_trigger_multiple) */
+	if (level.quake1)
+	{
+		ent->wait = -1;
+		SP_trigger_multiple(ent);
 		return;
 	}
 
