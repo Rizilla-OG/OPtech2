@@ -1415,6 +1415,27 @@ Mod_LoadModel_MD5(const char *mod_name, const void *buffer, int modfilelen)
 		ReadMD5Anim(md5file, (char *)buffer + mesh_size + 1, anim_size);
 	}
 
+	/* optech2: the Quake re-release's models (progs/<name>.md5mesh) name no
+	   skin: theirs is progs/<name>_00_00.lmp (skin 0, frame 0) */
+	if (!md5file->num_skins)
+	{
+		char skinname[MAX_QPATH];
+
+		COM_StripExtension(mod_name, skinname);
+		Q_strlcat(skinname, "_00_00.lmp", sizeof(skinname));
+
+		if (FS_FileExists(skinname))
+		{
+			md5file->skins = calloc(1, MAX_SKINNAME);
+
+			if (md5file->skins)
+			{
+				Q_strlcpy(md5file->skins, skinname, MAX_SKINNAME);
+				md5file->num_skins = 1;
+			}
+		}
+	}
+
 	if (!md5file->num_frames)
 	{
 		size_t size;

@@ -753,6 +753,8 @@ WAL_Decode(const char *name, const byte *raw, int len, byte **pic, byte **palett
 	}
 }
 
+static void Mod_LoadQuakePalette(byte **palette);
+
 static void
 LMP_Decode(const char *name, const byte *raw, int len, byte **pic,
 	int *width, int *height)
@@ -868,9 +870,11 @@ Mod_RawDecodeImageWithPalette(const char *filename, const byte *raw, int len,
 		LMP_Decode(filename, raw, len, pic, width, height);
 		*bitsPerPixel = 8;
 
+		/* optech2: a .lmp is Quake 1's: its colours from Quake 1's palette
+		   when the data has one (Quake II's data has none) */
 		if (palette)
 		{
-			*palette = NULL;
+			Mod_LoadQuakePalette(palette);
 		}
 	}
 	else
