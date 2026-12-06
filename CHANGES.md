@@ -7,6 +7,13 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ## Not released yet
 
+### 2026-12-06
+
+- **Spawn check.** A new check (`spawns`, `tests/maps/spawn_check.py`) loads every stock map of the classic and
+  re-release data on the dedicated server, about 330 in 15 seconds. Each must load and spawn, and its "no spawn
+  function" and "is not a field" warnings must match the saved list in `tests/maps/spawn_baseline.json`. A new
+  warning fails the check; a fixed one is reported, and `--update` writes the new list.
+
 ### 2026-12-05
 
 - **README in plainer words.** Shorter sentences, lists instead of dense paragraphs, a table of the files a mod can
