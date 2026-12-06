@@ -1831,6 +1831,7 @@ static const char *object_actions[] = {
 	"banner",
 	"flagg",
 	"flame",
+	"flameb", /* optech2: Quake 1's big flame (progs/flame2.mdl's second group) */
 	"poly",
 };
 
@@ -1847,7 +1848,7 @@ object_spawn(edict_t *self)
 
 	/* Check frame names for optional move animation */
 	frames = gi.GetModelInfo(self->s.modelindex, &num, NULL, NULL);
-	if (!frames || num != 1)
+	if (!frames || num < 1)
 	{
 		gi.dprintf("no known frame groups in %s\n", self->classname);
 		return;
@@ -1856,9 +1857,16 @@ object_spawn(edict_t *self)
 	/* need to use static strings */
 	for (i = 0; i < ARRLEN(object_actions); i++)
 	{
-		if (!strcmp(frames[0].name, object_actions[i]))
+		int group;
+
+		/* optech2: a model with more groups (Quake 1's flame2.mdl): the
+		   first one known here, unless the spawn function chose one */
+		for (group = 0; group < num && !self->monsterinfo.action; group++)
 		{
-			self->monsterinfo.action = object_actions[i];
+			if (!strcmp(frames[group].name, object_actions[i]))
+			{
+				self->monsterinfo.action = object_actions[i];
+			}
 		}
 	}
 

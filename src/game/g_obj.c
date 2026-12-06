@@ -245,6 +245,13 @@ SP_obj_banneronpole(edict_t *self)
 void
 SP_quake_light_flame(edict_t *self)
 {
+	/* optech2: the large flame is the second animation of progs/flame2.mdl
+	   (Quake 1 used frame 1 for it), object_spawn checks the model has it */
+	if (self && !strcmp(self->classname, "light_flame_large_yellow"))
+	{
+		self->monsterinfo.action = "flameb";
+	}
+
 	object_spawn(self);
 }
 
