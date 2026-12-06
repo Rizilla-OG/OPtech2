@@ -315,6 +315,8 @@ void SP_q1_unused(edict_t *ent);
 void SP_item_sigil(edict_t *ent);
 void SP_info_player_start2(edict_t *ent);
 void SP_monster_boss(edict_t *ent);
+void SP_event_lightning(edict_t *ent);
+void SP_monster_oldone(edict_t *ent);
 void SP_trap_spikeshooter(edict_t *ent);
 void SP_trigger_changelevel(edict_t *ent);
 void SP_trigger_onlyregistered(edict_t *ent);
