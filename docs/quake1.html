@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OpenTech2: Quake 1 maps</title>
+<meta name="description" content="OpenTech2 loads Quake 1's maps and plays them with Quake II's weapons and physics, with Quake 1's monsters, bosses, keys, runes and secrets.">
+<meta property="og:title" content="OpenTech2: Quake 1 maps">
+<meta property="og:description" content="Quake 1's maps with Quake II's weapons and physics, in OpenTech2.">
+<meta property="og:image" content="https://rizilla-og.github.io/OPtech2/assets/img/quake1-maps.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="stylesheet" href="assets/style.css">
+</head>
+<body>
+
+<header class="page-head">
+  <div class="wrap">
+    <a class="back" href="./">&larr; OpenTech2</a>
+    <h1>Quake 1 maps</h1>
+    <p class="lead">OpenTech2 loads Quake 1's maps and plays them with Quake II's player, weapons and physics:
+      Quake 1's levels, monsters, items, doors, keys, runes, bosses and secrets, with the re-release's HD models
+      where you have them. It's off by default and needs your own copy of Quake.</p>
+    <p class="updated">Updated 2026-12-06. Not in a release yet: build from <code>main</code>.</p>
+  </div>
+</header>
+
+<section>
+  <div class="wrap">
+    <div class="gallery">
+      <figure>
+        <a href="assets/img/quake1-maps.jpg"><img src="assets/img/quake1-maps.jpg" width="1280" height="720" loading="lazy"
+          alt="Quake 1's e1m2: an HD ogre behind a silver key door"></a>
+        <figcaption>e1m2: the silver key door opens on an HD ogre.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/quake1-bosses.jpg"><img src="assets/img/quake1-bosses.jpg" width="1120" height="315" loading="lazy"
+          alt="Shub-Niggurath and Chthon with the re-release's skins"></a>
+        <figcaption>Shub-Niggurath and Chthon, with the re-release's models and skins.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>What works</h2>
+    <div class="features">
+      <div class="feature">
+        <h3>The maps</h3>
+        <p>Quake 1's BSP 29 maps are converted as they load: brushes, collision, visibility, light styles,
+          water and sky sounds. All of Quake's episodes and the start map load.</p>
+      </div>
+      <div class="feature">
+        <h3>Monsters and bosses</h3>
+        <p>Every Quake 1 monster, with the re-release's HD models and skins. Chthon wakes when you take the rune
+          and dies to the lightning; Shub-Niggurath only to a telefrag. Monsters teleport in from their closets
+          as in Quake 1.</p>
+      </div>
+      <div class="feature">
+        <h3>Items and weapons</h3>
+        <p>Quake 1's items become Quake II's through data definitions, with Quake 1's models. Items sit where
+          Quake 1 put them; none are lost in the floor.</p>
+      </div>
+      <div class="feature">
+        <h3>Doors, keys and secrets</h3>
+        <p>Silver and gold key doors, secret doors you shoot or push, hidden wall plates that open secrets,
+          timed trigger chains, trains, fireballs and air bubbles.</p>
+      </div>
+      <div class="feature">
+        <h3>Runes and episodes</h3>
+        <p>The four runes last from map to map and are kept in saves. The start map's episode gates close once
+          an episode is done, and the boss gate opens with all four.</p>
+      </div>
+      <div class="feature">
+        <h3>Quake 1's speed</h3>
+        <p>On a Quake 1 map you run at Quake 1's 320 units a second with its ground friction; Quake II maps keep
+          Quake II's movement.</p>
+      </div>
+    </div>
+    <div class="gallery" style="margin-top:16px">
+      <figure>
+        <a href="assets/img/quake1-soldier.jpg"><img src="assets/img/quake1-soldier.jpg" width="640" height="360" loading="lazy"
+          alt="A Quake 1 grunt with the re-release's HD model"></a>
+        <figcaption>A Quake 1 grunt with the re-release's HD model.</figcaption>
+      </figure>
+      <figure>
+        <a href="assets/img/quake1-items.jpg"><img src="assets/img/quake1-items.jpg" width="640" height="400" loading="lazy"
+          alt="Quake 1 items with their own models on a ledge"></a>
+        <figcaption>Quake 1's items with their own models.</figcaption>
+      </figure>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="wrap">
+    <h2>Try it</h2>
+    <p>You need the Quake re-release (Steam or GOG). Make a <code>quake1</code> mod folder in your OpenTech2
+      user folder with Quake's <code>pak0.pak</code> and the item and monster definitions, then start:</p>
+    <pre><code>OpenTech2 +set game quake1 +set cm_quake1maps 1 +map start</code></pre>
+    <p>The <a href="https://github.com/Rizilla-OG/OPtech2/wiki/Quake-1-Maps">Quake 1 Maps</a> wiki page has the
+      full setup, the definition files, every entity and what isn't done yet.</p>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <nav>
+      <a href="./">Home</a>
+      <a href="roadmap.html">Roadmap</a>
+      <a href="https://github.com/Rizilla-OG/OPtech2/wiki/Quake-1-Maps">Wiki: Quake 1 Maps</a>
+      <a href="https://github.com/Rizilla-OG/OPtech2">GitHub</a>
+    </nav>
+    <p>OpenTech2 is based on <a href="https://github.com/yquake2/yquake2remaster">Yamagi Quake II Remaster</a> and
+      released under the GNU GPL version 2. Quake and Quake II are trademarks of id Software; the game data is not
+      included.</p>
+  </div>
+</footer>
+
+</body>
+</html>

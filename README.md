@@ -109,6 +109,14 @@ Mods built for the re-release work too:
 
 To build id's stock re-release game code for Linux, see `tools/rerelease/stock_game`.
 
+## Quake 1 maps
+
+OpenTech2 can load Quake 1's maps (BSP 29) and play them with Quake II's player, weapons and physics:
+Quake 1's monsters, items, doors, keys, runes, bosses and secrets, with the re-release's HD models where you
+have them. Bring your own copy of Quake (the Steam or GOG re-release), point a `quake1` folder at its data and
+turn it on with `cm_quake1maps 1` (off by default). Setup and the full list of what works:
+[Quake 1 Maps](https://github.com/Rizilla-OG/OPtech2/wiki/Quake-1-Maps) on the wiki.
+
 ## Map tools
 
 Maps are compiled with [ericw-tools](https://github.com/ericwa/ericw-tools) (qbsp, vis, light).
