@@ -9,7 +9,7 @@ changes were made, with new things first and fixes after. The upstream history i
 
 ### 2026-12-06
 
-- **The macOS build compiles again.** FSR 3 frame generation named its thread with a call macOS doesn't have in that form; the macOS build now skips naming it.
+- **The macOS build compiles again.** FSR 3 frame generation named its thread with a call macOS doesn't have in that form; the macOS build now skips naming it. The Windows build with Microsoft's compiler links again: its FSR 3 files were given GCC's options, which made it compile the Vulkan loader's header as a file of its own and lose the loader.
 
 - **Quake 1 maps are a feature now.** `cm_quake1maps 1` (off by default) loads Quake 1's maps with your own Quake re-release data; the README, the project page and the wiki's Quake 1 Maps page say how. `python3 tools/setup_quake1.py` sets it up in one go: it finds Quake (Steam or GOG, re-release or original), links its paks and soundtrack into a `quake1` folder, copies the monster models (HD ones from the re-release) and writes the item and monster definitions.
 

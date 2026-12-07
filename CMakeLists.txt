@@ -1320,6 +1320,15 @@ endif()
 # generation, written for Windows, built here with two small compat headers; its
 # Vulkan calls go through volk
 set(FSR3_DIR ${REF_SRC_DIR}/vk/fsr3)
+# optech2: MSVC has no -include (it took volk.h for a source file, whose volk.obj
+# then replaced volk.c's); it force-includes with /FI and needs no GCC compat header
+if(MSVC)
+	set(FSR3_COMPILE_OPTIONS "/FI${REF_SRC_DIR}/vk/volk/volk.h;/w;/std:c++17;/DFFX_FSR3UPSCALER;/DFFX_FI;/DFFX_OF")
+	set(FSR3_GLUE_OPTIONS "/std:c++17")
+else()
+	set(FSR3_COMPILE_OPTIONS "-include;${FSR3_DIR}/ffx_linux_compat.h;-include;${REF_SRC_DIR}/vk/volk/volk.h;-w;-std=c++17;-fvisibility=hidden;-DFFX_FSR3UPSCALER;-DFFX_FI;-DFFX_OF")
+	set(FSR3_GLUE_OPTIONS "-std=c++17;-fvisibility=hidden")
+endif()
 set_source_files_properties(
 	${FSR3_DIR}/src/components/fsr3/ffx_fsr3.cpp
 	${FSR3_DIR}/src/components/fsr3upscaler/ffx_fsr3upscaler.cpp
@@ -1338,8 +1347,8 @@ set_source_files_properties(
 	${FSR3_DIR}/src/shared/ffx_breadcrumbs_list.cpp
 	${FSR3_DIR}/src/shared/ffx_message.cpp
 	${FSR3_DIR}/src/shared/ffx_object_management.cpp
-	PROPERTIES COMPILE_OPTIONS "-include;${FSR3_DIR}/ffx_linux_compat.h;-include;${REF_SRC_DIR}/vk/volk/volk.h;-w;-std=c++17;-fvisibility=hidden;-DFFX_FSR3UPSCALER;-DFFX_FI;-DFFX_OF")
-set_source_files_properties(${REF_SRC_DIR}/vk/vk_fsr3_glue.cpp PROPERTIES COMPILE_OPTIONS "-std=c++17;-fvisibility=hidden")
+	PROPERTIES COMPILE_OPTIONS "${FSR3_COMPILE_OPTIONS}")
+set_source_files_properties(${REF_SRC_DIR}/vk/vk_fsr3_glue.cpp PROPERTIES COMPILE_OPTIONS "${FSR3_GLUE_OPTIONS}")
 target_include_directories(ref_vk PRIVATE ${FSR3_DIR} ${FSR3_DIR}/include ${FSR3_DIR}/src/backends/shared
 	${FSR3_DIR}/src/backends/vk ${FSR3_DIR}/src/shared ${FSR3_DIR}/src/components ${FSR3_DIR}/generated)
 
