@@ -113,8 +113,15 @@ To build id's stock re-release game code for Linux, see `tools/rerelease/stock_g
 
 OpenTech2 can load Quake 1's maps (BSP 29) and play them with Quake II's player, weapons and physics:
 Quake 1's monsters, items, doors, keys, runes, bosses and secrets, with the re-release's HD models where you
-have them. Bring your own copy of Quake (the Steam or GOG re-release), point a `quake1` folder at its data and
-turn it on with `cm_quake1maps 1` (off by default). Setup and the full list of what works:
+have them. Bring your own copy of Quake (Steam or GOG; the re-release has the HD models), then set it up and play:
+
+```
+python3 tools/setup_quake1.py
+build/release/OpenTech2 +set game quake1 +set cm_quake1maps 1 +map start
+```
+
+The script finds Quake and links or copies its data into a `quake1` folder in your OpenTech2 user folder
+(`--quake <folder>` if it can't find it). `cm_quake1maps` is off by default. Setup and the full list of what works:
 [Quake 1 Maps](https://github.com/Rizilla-OG/OPtech2/wiki/Quake-1-Maps) on the wiki.
 
 ## Map tools

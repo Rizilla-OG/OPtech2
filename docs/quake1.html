@@ -98,8 +98,11 @@
 <section>
   <div class="wrap">
     <h2>Try it</h2>
-    <p>You need the Quake re-release (Steam or GOG). Make a <code>quake1</code> mod folder in your OpenTech2
-      user folder with Quake's <code>pak0.pak</code> and the item and monster definitions, then start:</p>
+    <p>You need your own Quake: the re-release (Steam or GOG) for the HD models and soundtrack, or the original.
+      From the engine's source folder, run the setup script. It finds Quake, links its data into a
+      <code>quake1</code> folder in your OpenTech2 user folder and writes everything else the game needs:</p>
+    <pre><code>python3 tools/setup_quake1.py</code></pre>
+    <p>If it can't find Quake, add <code>--quake "&lt;Quake's folder&gt;"</code>. Then start:</p>
     <pre><code>OpenTech2 +set game quake1 +set cm_quake1maps 1 +map start</code></pre>
     <p>The <a href="https://github.com/Rizilla-OG/OPtech2/wiki/Quake-1-Maps">Quake 1 Maps</a> wiki page has the
       full setup, the definition files, every entity and what isn't done yet.</p>
