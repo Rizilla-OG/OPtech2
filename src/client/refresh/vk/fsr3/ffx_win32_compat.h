@@ -184,7 +184,9 @@ static inline long SetThreadDescription(HANDLE thread, const wchar_t *descriptio
 {
 	(void)thread;
 	(void)description;
+#ifndef __APPLE__ /* optech2: macOS only names the calling thread (one argument) */
 	pthread_setname_np(thread->thread, "FSR3 framegen");
+#endif
 	return 0;
 }
 
