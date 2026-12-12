@@ -84,7 +84,9 @@ set(yquake2ServerLinkerFlags)
 set(yquake2OpenGLLinkerFlags)
 set(yquake2VulkanLinkerFlags)
 set(yquake2SDLLinkerFlags)
-set(yquake2ZLibLinkerFlags)
+
+find_package(ZLIB)
+set(yquake2ZLibLinkerFlags ZLIB::ZLIB)
 
 # Set directory locations (allowing us to move directories easily)
 set(SOURCE_DIR ${CMAKE_CURRENT_LIST_DIR}/src)
